@@ -1197,8 +1197,7 @@ impl Gallery {
                                     language_items()
                                         .iter()
                                         .find(|item| item.key() == key)
-                                        .map(|item| item.label().to_string())
-                                        .unwrap_or_default()
+                                        .map_or_default(|item| item.label().to_string())
                                 ),
                                 None => "Selected: none".to_owned(),
                             },

@@ -51,7 +51,8 @@ fn main() {
     application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
         herogpui::init(cx); // ThemeProvider::init — registers light + dark
         // or ThemeProvider::init_with(custom, cx);
-        cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| MyRoot));
+        cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| MyRoot))
+            .detach_and_log_err(cx);
     });
 }
 ```

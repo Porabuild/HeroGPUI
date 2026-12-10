@@ -628,7 +628,7 @@ fn multi_month_year_picker_reveals_its_active_column(cx: &mut TestAppContext) {
             let open = Rc::new(std::cell::Cell::new(false));
             let view_open = open.clone();
             let focused = Rc::new(std::cell::Cell::new(Date::new(2020, 8, 10)));
-            let view_focused = focused.clone();
+            let view_focused = focused;
             let cx = open_host(cx, move || {
                 let focused = view_focused.clone();
                 let open = view_open.clone();
@@ -2329,7 +2329,7 @@ fn calendar_is_date_unavailable_blocks_selection_not_focus(cx: &mut TestAppConte
                 focuses.borrow_mut().push(date.format_iso());
             })
             .on_change(move |date, _, _| {
-                let iso = date.map(|d| d.format_iso()).unwrap_or_default();
+                let iso = date.map_or_default(|d| d.format_iso());
                 changes.borrow_mut().push(iso);
             })
             .into_any_element()
@@ -2406,7 +2406,7 @@ fn calendar_pages_dec_to_jan_and_clamps_into_leap_february(cx: &mut TestAppConte
                 focuses.borrow_mut().push(date.format_iso());
             })
             .on_change(move |date, _, _| {
-                let iso = date.map(|d| d.format_iso()).unwrap_or_default();
+                let iso = date.map_or_default(|d| d.format_iso());
                 changes.borrow_mut().push(iso);
             })
             .into_any_element()
@@ -2860,7 +2860,7 @@ fn calendar_multiple_selection_reports_the_full_date_set(cx: &mut TestAppContext
             .on_change(move |date, _, _| {
                 single.borrow_mut().push(format!(
                     "one:{}",
-                    date.map(|date| date.format_iso()).unwrap_or_default()
+                    date.map_or_default(|date| date.format_iso())
                 ));
             })
             .on_change_all(move |dates, _, _| {

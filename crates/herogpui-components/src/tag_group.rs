@@ -695,10 +695,7 @@ impl RenderOnce for TagGroup {
             chip = match &self.tag_content {
                 Some(render) => {
                     let (is_hovered, is_pressed) = if interactive {
-                        interaction
-                            .get(index)
-                            .map(|slot| *slot.read(cx))
-                            .unwrap_or_default()
+                        interaction.get(index).map_or_default(|slot| *slot.read(cx))
                     } else {
                         (false, false)
                     };

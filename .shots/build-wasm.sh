@@ -17,8 +17,9 @@
 #   bash .shots/build-wasm.sh --source ci       # stamp as a CI build
 #   bash .shots/build-wasm.sh --no-opt          # skip wasm-opt (no binaryen)
 #
-# The build runs on the toolchain rust-toolchain.toml pins: since gpui-pre
-# 0.3.10 the workspace turns off gpui_platform's `multithreaded` default, so
+# The build runs on the toolchain rust-toolchain.toml pins: `gpui_platform`
+# forwards `gpui_platform_web`'s `multithreaded` default instead of forcing it,
+# and the workspace turns off `gpui_platform`'s `multithreaded` default, so
 # `wasm_thread` (`#![feature]`) stays out of the wasm32 graph. Never set
 # RUSTFLAGS for this target: `.cargo/config.toml` states `rustflags = []`,
 # and the variable would replace that list. Set CARGO_BUILD_JOBS to limit

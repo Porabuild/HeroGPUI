@@ -1,7 +1,7 @@
 {
   "version": "0.15.5",
-  "rustVersion": "1.99",
-  "gpuiVersion": "0.3.11",
+  "rustVersion": "1.100",
+  "gpuiVersion": "0.3.0",
   "categories": [
     {
       "name": "Buttons",

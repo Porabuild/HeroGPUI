@@ -211,7 +211,7 @@ impl DatePicker {
                     cx.notify();
                 });
                 if let Some(field_state) = restore_field_state.borrow().clone() {
-                    let text = date.map(|date| date.format_iso()).unwrap_or_default();
+                    let text = date.map_or_default(|date| date.format_iso());
                     field_state.update(cx, |state, cx| {
                         state.set_value(text);
                         cx.notify();
@@ -220,9 +220,7 @@ impl DatePicker {
                 if let Some(state) = restore_form_state.upgrade() {
                     let mut state = state.borrow_mut();
                     state.value = crate::form::FormValue::Text(
-                        date.map(|date| date.format_iso())
-                            .unwrap_or_default()
-                            .into(),
+                        date.map_or_default(|date| date.format_iso()).into(),
                     );
                     state.is_invalid = false;
                     state.is_successful = !restore_is_disabled.get();
@@ -279,7 +277,7 @@ impl DatePicker {
         let name = self.name.clone()?;
         self.form_is_disabled.set(self.is_disabled);
         let selected = self.state.read(cx).selected();
-        let text = selected.map(|d| d.format_iso()).unwrap_or_default();
+        let text = selected.map_or_default(|d| d.format_iso());
         if self.form_default.borrow().is_none() {
             *self.form_default.borrow_mut() = self.state.read(cx).selected;
         }
@@ -446,7 +444,7 @@ impl RenderOnce for DatePicker {
         );
         let open = is_open && !self.is_disabled;
         let selected = self.state.read(cx).selected;
-        let selected_text = selected.map(|date| date.format_iso()).unwrap_or_default();
+        let selected_text = selected.map_or_default(|date| date.format_iso());
         self.form_state.borrow_mut().value =
             crate::form::FormValue::Text(selected_text.clone().into());
         let initial_text = selected_text.clone();
@@ -827,10 +825,7 @@ impl RenderOnce for DatePicker {
                 });
                 if date.is_none() || valid_date.is_some() {
                     form_state.borrow_mut().value = crate::form::FormValue::Text(
-                        valid_date
-                            .map(|date| date.format_iso())
-                            .unwrap_or_default()
-                            .into(),
+                        valid_date.map_or_default(|date| date.format_iso()).into(),
                     );
                 }
                 if date.is_none() || valid_date.is_some() {
@@ -933,9 +928,8 @@ impl RenderOnce for DatePicker {
                     cx.notify();
                 });
                 let mut form_state = form_state.borrow_mut();
-                form_state.value = crate::form::FormValue::Text(
-                    d.map(|date| date.format_iso()).unwrap_or_default().into(),
-                );
+                form_state.value =
+                    crate::form::FormValue::Text(d.map_or_default(|date| date.format_iso()).into());
                 form_state.is_invalid = crate::validation::resolve(
                     calendar_forced_invalid,
                     &calendar_validation_errors,

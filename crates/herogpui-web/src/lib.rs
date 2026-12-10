@@ -184,37 +184,43 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
         control::set_specimen_filter(specimen.as_deref(), cx);
         control::set_preview_only(preview_only, cx);
 
-        let window = cx
-            .open_window(
-                WindowOptions {
-                    titlebar: Some(TitlebarOptions {
-                        title: Some("HeroGPUI — Gallery".into()),
+        cx.spawn(async move |cx: &mut gpui::AsyncApp| {
+            let window = cx
+                .open_window(
+                    WindowOptions {
+                        titlebar: Some(TitlebarOptions {
+                            title: Some("HeroGPUI — Gallery".into()),
+                            ..Default::default()
+                        }),
                         ..Default::default()
-                    }),
-                    ..Default::default()
-                },
-                move |_, cx| {
-                    cx.new(move |cx| {
-                        let mut g = Gallery::new(cx);
-                        g.set_initial_page(page);
-                        // Applied before the first frame, so the constructed
-                        // examples start open exactly as `Gallery::new` seeds
-                        // them under the native `HEROGPUI_OPEN_OVERLAYS`.
-                        g.set_overlays_open(overlays_open);
-                        g
-                    })
-                },
-            )
-            .unwrap();
-        WINDOW.with(|current| {
-            *current.borrow_mut() = Some(window);
-        });
-        // `HEROGPUI_CONTROL` is unset on the web -- `std::env::var`
-        // returns `Err` there, and `control::spawn` already treats that
-        // as "no control file", so this is the same no-op it is when a
-        // native run omits the variable.
-        control::spawn(window, cx);
-        cx.activate(true);
+                    },
+                    move |_, cx| {
+                        cx.new(move |cx| {
+                            let mut g = Gallery::new(cx);
+                            g.set_initial_page(page);
+                            // Applied before the first frame, so the constructed
+                            // examples start open exactly as `Gallery::new` seeds
+                            // them under the native `HEROGPUI_OPEN_OVERLAYS`.
+                            g.set_overlays_open(overlays_open);
+                            g
+                        })
+                    },
+                )
+                .await
+                .unwrap();
+            WINDOW.with(|current| {
+                *current.borrow_mut() = Some(window);
+            });
+            // `HEROGPUI_CONTROL` is unset on the web -- `std::env::var`
+            // returns `Err` there, and `control::spawn` already treats that
+            // as "no control file", so this is the same no-op it is when a
+            // native run omits the variable.
+            cx.update(|cx| {
+                control::spawn(window, cx);
+                cx.activate(true);
+            });
+        })
+        .detach();
     };
 
     // Embedded platforms must keep the application handle themselves (see

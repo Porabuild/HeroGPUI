@@ -36,7 +36,7 @@ fn main() {
         // or ThemeProvider::init_with(Theme::dark(), cx);
         let bounds = Bounds::centered(None, size(px(1280.), px(820.)), cx);
         cx.open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() },
-            |_, cx| cx.new(|_| MyRoot)).unwrap();
+            |_, cx| cx.new(|_| MyRoot)).detach_and_log_err(cx);
     });
 }`;
 
@@ -66,8 +66,8 @@ export default function InstallationPage() {
           A Rust toolchain that supports <strong>Rust {SITE.rustVersion}</strong>.
         </li>
         <li>
-          Nothing else: <code>herogpui</code> depends on the published <code>gpui-pre</code> GPUI
-          crates and re-exports them.
+          Nothing else: <code>herogpui</code> depends on the published <code>gpui</code> and{" "}
+          <code>gpui_platform</code> crates and re-exports them.
         </li>
         <li>
           Platform tooling: Xcode on macOS; Wayland/X11 dev packages on Linux; nothing extra on
@@ -85,13 +85,13 @@ export default function InstallationPage() {
         <CodeBlock code={CARGO_TOML} lang="toml" filename="Cargo.toml" />
       </div>
       <p className="mt-4">
-        Do not add <code>gpui</code> or <code>gpui_platform</code> to your own{" "}
-        <code>Cargo.toml</code> — a second copy of GPUI is how versions drift apart. This release
-        carries GPUI <code>{SITE.gpuiVersion}</code>. Zed does not publish <code>gpui</code> under
-        that name, so GPUI arrives as <code>gpui-pre</code>, a prerelease publish of the Zed GPUI
-        sources by crates.io user huacnlee (the gpui-kit maintainer), pinned exactly; the unrelated
-        crates.io <code>gpui</code> 0.2.2 crate is a different library and will not compile against
-        this one.
+        Ordinary applications using HeroGPUI components and <code>herogpui::actions!</code> do not
+        add <code>gpui</code> or <code>gpui_platform</code> to <code>[dependencies]</code> — a
+        second copy of GPUI is how versions drift apart. This release carries official GPUI{" "}
+        <code>{SITE.gpuiVersion}</code> (crates invoking GPUI proc-macros such as{" "}
+        <code>#[gpui::test]</code> or <code>#[derive(IntoElement)]</code> directly add{" "}
+        <code>gpui = &quot;={SITE.gpuiVersion}&quot;</code>). The older crates.io{" "}
+        <code>gpui</code> 0.2.2 crate is incompatible and will not compile against this library.
       </p>
       <p className="mt-4">
         Each layer is a Cargo feature and a named path: <code>herogpui::components</code> (the{" "}

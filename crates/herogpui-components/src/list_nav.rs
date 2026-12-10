@@ -162,7 +162,7 @@ pub fn typeahead(
     };
     for step in 0..stops.len() {
         let index = stops[(start + step) % stops.len()];
-        let label = labels.get(index).map(String::as_str).unwrap_or_default();
+        let label = labels.get(index).map_or_default(String::as_str);
         if label.to_lowercase().starts_with(&needle) {
             return Some(index);
         }

@@ -275,16 +275,422 @@ pub struct Painted {
     pub scale: f32,
 }
 
+/// Reconstructs logical [`gpui::Quad`] values from the interior and up-to-4
+/// perimeter/corner strips emitted by `gpui::Window::insert_quad` in `gpui` 0.3.0.
+pub fn coalesce_split_quads(quads: Vec<gpui::Quad>) -> Vec<gpui::Quad> {
+    use std::collections::HashMap;
+
+    const EPS: f32 = 1e-3;
+
+    #[derive(Clone, Copy, PartialEq, Eq, Hash)]
+    struct BoundsKey(u32, u32, u32, u32);
+
+    fn bounds_key(b: gpui::Bounds<gpui::ScaledPixels>) -> BoundsKey {
+        BoundsKey(
+            b.origin.x.0.to_bits(),
+            b.origin.y.0.to_bits(),
+            b.size.width.0.to_bits(),
+            b.size.height.0.to_bits(),
+        )
+    }
+
+    fn is_contained_in(
+        inner: gpui::Bounds<gpui::ScaledPixels>,
+        outer: gpui::Bounds<gpui::ScaledPixels>,
+    ) -> bool {
+        inner.origin.x.0 >= outer.origin.x.0 - EPS
+            && inner.origin.y.0 >= outer.origin.y.0 - EPS
+            && inner.origin.x.0 + inner.size.width.0 <= outer.origin.x.0 + outer.size.width.0 + EPS
+            && inner.origin.y.0 + inner.size.height.0
+                <= outer.origin.y.0 + outer.size.height.0 + EPS
+    }
+
+    fn is_strict_subrect(
+        inner: gpui::Bounds<gpui::ScaledPixels>,
+        outer: gpui::Bounds<gpui::ScaledPixels>,
+    ) -> bool {
+        is_contained_in(inner, outer)
+            && (inner.size.width.0 < outer.size.width.0 - EPS
+                || inner.size.height.0 < outer.size.height.0 - EPS)
+    }
+
+    fn overlap_area(
+        a: gpui::Bounds<gpui::ScaledPixels>,
+        b: gpui::Bounds<gpui::ScaledPixels>,
+    ) -> bool {
+        let left = a.origin.x.0.max(b.origin.x.0);
+        let right = (a.origin.x.0 + a.size.width.0).min(b.origin.x.0 + b.size.width.0);
+        let top = a.origin.y.0.max(b.origin.y.0);
+        let bottom = (a.origin.y.0 + a.size.height.0).min(b.origin.y.0 + b.size.height.0);
+        right - left > EPS && bottom - top > EPS
+    }
+
+    fn join_bounds(
+        a: gpui::Bounds<gpui::ScaledPixels>,
+        b: gpui::Bounds<gpui::ScaledPixels>,
+    ) -> gpui::Bounds<gpui::ScaledPixels> {
+        let left = a.origin.x.0.min(b.origin.x.0);
+        let top = a.origin.y.0.min(b.origin.y.0);
+        let right = (a.origin.x.0 + a.size.width.0).max(b.origin.x.0 + b.size.width.0);
+        let bottom = (a.origin.y.0 + a.size.height.0).max(b.origin.y.0 + b.size.height.0);
+        gpui::Bounds {
+            origin: point(gpui::ScaledPixels(left), gpui::ScaledPixels(top)),
+            size: gpui::size(
+                gpui::ScaledPixels((right - left).max(0.)),
+                gpui::ScaledPixels((bottom - top).max(0.)),
+            ),
+        }
+    }
+
+    fn is_edge_strip_of(
+        m: gpui::Bounds<gpui::ScaledPixels>,
+        outer: gpui::Bounds<gpui::ScaledPixels>,
+    ) -> bool {
+        if !is_strict_subrect(m, outer) {
+            return false;
+        }
+        let m_right = m.origin.x.0 + m.size.width.0;
+        let m_bottom = m.origin.y.0 + m.size.height.0;
+        let o_right = outer.origin.x.0 + outer.size.width.0;
+        let o_bottom = outer.origin.y.0 + outer.size.height.0;
+        let touches_top =
+            (m.origin.y.0 - outer.origin.y.0).abs() <= EPS && m_bottom < o_bottom - EPS;
+        let touches_bottom =
+            (m_bottom - o_bottom).abs() <= EPS && m.origin.y.0 > outer.origin.y.0 + EPS;
+        let touches_left =
+            (m.origin.x.0 - outer.origin.x.0).abs() <= EPS && m_right < o_right - EPS;
+        let touches_right =
+            (m_right - o_right).abs() <= EPS && m.origin.x.0 > outer.origin.x.0 + EPS;
+        touches_top || touches_bottom || touches_left || touches_right
+    }
+
+    fn plain_border_widths(
+        outer: gpui::Bounds<gpui::ScaledPixels>,
+        interior: Option<gpui::Bounds<gpui::ScaledPixels>>,
+        strips: &[gpui::Bounds<gpui::ScaledPixels>],
+    ) -> gpui::Edges<gpui::ScaledPixels> {
+        let mut widths = gpui::Edges::default();
+        let o_left = outer.origin.x.0;
+        let o_top = outer.origin.y.0;
+        let o_right = outer.origin.x.0 + outer.size.width.0;
+        let o_bottom = outer.origin.y.0 + outer.size.height.0;
+
+        for m in strips {
+            let m_left = m.origin.x.0;
+            let m_top = m.origin.y.0;
+            let m_right = m_left + m.size.width.0;
+            let m_bottom = m_top + m.size.height.0;
+            if let Some(inner) = interior {
+                let i_left = inner.origin.x.0;
+                let i_top = inner.origin.y.0;
+                let i_right = i_left + inner.size.width.0;
+                let i_bottom = i_top + inner.size.height.0;
+                if m_bottom <= i_top + EPS {
+                    widths.top = gpui::ScaledPixels(m.size.height.0);
+                } else if m_top >= i_bottom - EPS {
+                    widths.bottom = gpui::ScaledPixels(m.size.height.0);
+                } else if m_right <= i_left + EPS {
+                    widths.left = gpui::ScaledPixels(m.size.width.0);
+                } else if m_left >= i_right - EPS {
+                    widths.right = gpui::ScaledPixels(m.size.width.0);
+                }
+            } else if (m_top - o_top).abs() <= EPS
+                && m_bottom < o_bottom - EPS
+                && ((m_left - o_left).abs() <= EPS && (m_right - o_right).abs() <= EPS)
+            {
+                widths.top = gpui::ScaledPixels(m.size.height.0);
+            } else if (m_bottom - o_bottom).abs() <= EPS
+                && m_top > o_top + EPS
+                && ((m_left - o_left).abs() <= EPS && (m_right - o_right).abs() <= EPS)
+            {
+                widths.bottom = gpui::ScaledPixels(m.size.height.0);
+            } else if (m_left - o_left).abs() <= EPS && m_right < o_right - EPS {
+                widths.left = gpui::ScaledPixels(m.size.width.0);
+            } else if (m_right - o_right).abs() <= EPS && m_left > o_left + EPS {
+                widths.right = gpui::ScaledPixels(m.size.width.0);
+            } else if (m_top - o_top).abs() <= EPS && m_bottom < o_bottom - EPS {
+                widths.top = gpui::ScaledPixels(m.size.height.0);
+            } else if (m_bottom - o_bottom).abs() <= EPS && m_top > o_top + EPS {
+                widths.bottom = gpui::ScaledPixels(m.size.height.0);
+            }
+        }
+        widths
+    }
+
+    let mut buckets: HashMap<BoundsKey, Vec<(usize, gpui::Quad)>> = HashMap::new();
+    for (idx, quad) in quads.into_iter().enumerate() {
+        buckets
+            .entry(bounds_key(quad.bounds))
+            .or_default()
+            .push((idx, quad));
+    }
+
+    let mut out: Vec<(usize, gpui::Quad)> = Vec::new();
+    for (_, items) in buckets {
+        if items.len() == 1 {
+            let (idx, q) = items[0];
+            if q.corner_radii == gpui::Corners::default()
+                && q.border_widths == gpui::Edges::default()
+                && q.border_style == gpui::BorderStyle::Solid
+                && !q.border_color.is_transparent()
+                && q.background == gpui::Background::from(q.border_color)
+                && is_edge_strip_of(q.content_mask.bounds, q.bounds)
+            {
+                let border_widths = plain_border_widths(q.bounds, None, &[q.content_mask.bounds]);
+                out.push((
+                    idx,
+                    gpui::Quad {
+                        background: gpui::Background::default(),
+                        border_widths,
+                        ..q
+                    },
+                ));
+            } else {
+                out.push((idx, q));
+            }
+            continue;
+        }
+
+        let mut consumed = vec![false; items.len()];
+
+        // Pass 1: `!plain_border` splits (rounded corners, dashed border, or
+        // translucent border over a background).
+        for i in 0..items.len() {
+            if consumed[i] {
+                continue;
+            }
+            let q = items[i].1;
+            let is_non_plain_strip = q.corner_radii != gpui::Corners::default()
+                || q.border_widths != gpui::Edges::default()
+                || q.border_style != gpui::BorderStyle::Solid;
+            if !is_non_plain_strip || !is_strict_subrect(q.content_mask.bounds, q.bounds) {
+                continue;
+            }
+
+            let mut strips = vec![i];
+            for (j, (_, cand)) in items.iter().enumerate() {
+                if j == i || consumed[j] || strips.len() >= 4 {
+                    continue;
+                }
+                if cand.border_style == q.border_style
+                    && cand.background == q.background
+                    && cand.border_color == q.border_color
+                    && cand.corner_radii == q.corner_radii
+                    && cand.border_widths == q.border_widths
+                    && is_strict_subrect(cand.content_mask.bounds, q.bounds)
+                    && !strips.iter().any(|&s| {
+                        overlap_area(items[s].1.content_mask.bounds, cand.content_mask.bounds)
+                    })
+                {
+                    strips.push(j);
+                }
+            }
+
+            let interior = if !q.background.is_transparent() {
+                items.iter().enumerate().find_map(|(k, (_, cand))| {
+                    if consumed[k] || strips.contains(&k) {
+                        return None;
+                    }
+                    let matches = cand.border_style == q.border_style
+                        && cand.background == q.background
+                        && cand.border_color == q.border_color
+                        && cand.corner_radii == gpui::Corners::default()
+                        && cand.border_widths == gpui::Edges::default()
+                        && is_strict_subrect(cand.content_mask.bounds, q.bounds)
+                        && !strips.iter().any(|&s| {
+                            overlap_area(items[s].1.content_mask.bounds, cand.content_mask.bounds)
+                        });
+                    matches.then_some(k)
+                })
+            } else {
+                None
+            };
+
+            if strips.len() > 1 || interior.is_some() {
+                let mut first_idx = items[strips[0]].0;
+                let mut max_order = items[strips[0]].1.order;
+                let mut mask_bounds = items[strips[0]].1.content_mask.bounds;
+                for &s in &strips {
+                    consumed[s] = true;
+                    first_idx = first_idx.min(items[s].0);
+                    max_order = max_order.max(items[s].1.order);
+                    mask_bounds = join_bounds(mask_bounds, items[s].1.content_mask.bounds);
+                }
+                if let Some(k) = interior {
+                    consumed[k] = true;
+                    first_idx = first_idx.min(items[k].0);
+                    max_order = max_order.max(items[k].1.order);
+                    mask_bounds = join_bounds(mask_bounds, items[k].1.content_mask.bounds);
+                }
+                out.push((
+                    first_idx,
+                    gpui::Quad {
+                        order: max_order,
+                        content_mask: gpui::ContentMask {
+                            bounds: mask_bounds,
+                        },
+                        ..q
+                    },
+                ));
+            }
+        }
+
+        // Pass 2a: `plain_border` splits with a background (interior + 1..4 strips).
+        for i in 0..items.len() {
+            if consumed[i] {
+                continue;
+            }
+            let q = items[i].1;
+            if q.corner_radii != gpui::Corners::default()
+                || q.border_widths != gpui::Edges::default()
+                || q.border_style != gpui::BorderStyle::Solid
+                || q.border_color.is_transparent()
+                || q.background.is_transparent()
+                || !is_strict_subrect(q.content_mask.bounds, q.bounds)
+                || (q.background == gpui::Background::from(q.border_color)
+                    && is_edge_strip_of(q.content_mask.bounds, q.bounds))
+            {
+                continue;
+            }
+
+            let strip_bg = gpui::Background::from(q.border_color);
+            let mut strips: Vec<usize> = Vec::new();
+            for (j, (_, cand)) in items.iter().enumerate() {
+                if j == i || consumed[j] || strips.len() >= 4 {
+                    continue;
+                }
+                if cand.corner_radii == gpui::Corners::default()
+                    && cand.border_widths == gpui::Edges::default()
+                    && cand.border_style == gpui::BorderStyle::Solid
+                    && cand.border_color == q.border_color
+                    && cand.background == strip_bg
+                    && is_edge_strip_of(cand.content_mask.bounds, q.bounds)
+                    && !overlap_area(cand.content_mask.bounds, q.content_mask.bounds)
+                    && !strips.iter().any(|&s| {
+                        overlap_area(items[s].1.content_mask.bounds, cand.content_mask.bounds)
+                    })
+                {
+                    strips.push(j);
+                }
+            }
+
+            if !strips.is_empty() {
+                consumed[i] = true;
+                let mut first_idx = items[i].0;
+                let mut max_order = q.order;
+                let mut mask_bounds = q.content_mask.bounds;
+                let mut strip_masks = Vec::with_capacity(strips.len());
+                for &s in &strips {
+                    consumed[s] = true;
+                    first_idx = first_idx.min(items[s].0);
+                    max_order = max_order.max(items[s].1.order);
+                    let m = items[s].1.content_mask.bounds;
+                    mask_bounds = join_bounds(mask_bounds, m);
+                    strip_masks.push(m);
+                }
+                let border_widths =
+                    plain_border_widths(q.bounds, Some(q.content_mask.bounds), &strip_masks);
+                out.push((
+                    first_idx,
+                    gpui::Quad {
+                        order: max_order,
+                        content_mask: gpui::ContentMask {
+                            bounds: mask_bounds,
+                        },
+                        border_widths,
+                        ..q
+                    },
+                ));
+            }
+        }
+
+        // Pass 2b: border-only `plain_border` splits (no interior).
+        for i in 0..items.len() {
+            if consumed[i] {
+                continue;
+            }
+            let s = items[i].1;
+            if s.corner_radii != gpui::Corners::default()
+                || s.border_widths != gpui::Edges::default()
+                || s.border_style != gpui::BorderStyle::Solid
+                || s.border_color.is_transparent()
+                || s.background != gpui::Background::from(s.border_color)
+                || !is_edge_strip_of(s.content_mask.bounds, s.bounds)
+            {
+                continue;
+            }
+
+            let mut strips = vec![i];
+            for (j, (_, cand)) in items.iter().enumerate() {
+                if j == i || consumed[j] || strips.len() >= 4 {
+                    continue;
+                }
+                if cand.corner_radii == gpui::Corners::default()
+                    && cand.border_widths == gpui::Edges::default()
+                    && cand.border_style == gpui::BorderStyle::Solid
+                    && cand.border_color == s.border_color
+                    && cand.background == s.background
+                    && is_edge_strip_of(cand.content_mask.bounds, s.bounds)
+                    && !strips.iter().any(|&k| {
+                        overlap_area(items[k].1.content_mask.bounds, cand.content_mask.bounds)
+                    })
+                {
+                    strips.push(j);
+                }
+            }
+
+            let mut first_idx = items[strips[0]].0;
+            let mut max_order = items[strips[0]].1.order;
+            let mut mask_bounds = items[strips[0]].1.content_mask.bounds;
+            let mut strip_masks = Vec::with_capacity(strips.len());
+            for &k in &strips {
+                consumed[k] = true;
+                first_idx = first_idx.min(items[k].0);
+                max_order = max_order.max(items[k].1.order);
+                let m = items[k].1.content_mask.bounds;
+                mask_bounds = join_bounds(mask_bounds, m);
+                strip_masks.push(m);
+            }
+            let border_widths = plain_border_widths(s.bounds, None, &strip_masks);
+            out.push((
+                first_idx,
+                gpui::Quad {
+                    order: max_order,
+                    background: gpui::Background::default(),
+                    content_mask: gpui::ContentMask {
+                        bounds: mask_bounds,
+                    },
+                    border_widths,
+                    ..s
+                },
+            ));
+        }
+
+        for (i, (idx, q)) in items.into_iter().enumerate() {
+            if !consumed[i] {
+                out.push((idx, q));
+            }
+        }
+    }
+
+    out.sort_by_key(|(idx, _)| *idx);
+    out.into_iter().map(|(_, q)| q).collect()
+}
+
 /// Settles and reads the painted quads.
 pub fn painted(cx: &mut VisualTestContext) -> Painted {
     settle(cx);
-    cx.update(|window, _| Painted {
-        quads: window.painted_quads(),
-        scale: window.scale_factor(),
-    })
+    cx.update(|window, _| Painted::new(window))
 }
 
 impl Painted {
+    /// Captures and coalesces the quads of the last painted frame.
+    pub fn new(window: &Window) -> Self {
+        Self {
+            quads: coalesce_split_quads(window.painted_quads()),
+            scale: window.scale_factor(),
+        }
+    }
     /// A quad's bounds in logical pixels.
     pub fn bounds(&self, quad: &gpui::Quad) -> gpui::Bounds<gpui::Pixels> {
         let b = quad.bounds;

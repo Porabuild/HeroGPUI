@@ -732,7 +732,7 @@ fn time_field_form_state(entity_id: u64) -> TimeFieldFormState {
 /// The time an HTML `<input type="time">` submits at the field's granularity.
 fn time_form_text(value: Option<Time>, granularity: TimeGranularity) -> SharedString {
     value
-        .map(|time| match granularity {
+        .map_or_default(|time| match granularity {
             TimeGranularity::Hour | TimeGranularity::Minute => {
                 format!("{:02}:{:02}", time.hour, time.minute)
             }
@@ -740,7 +740,6 @@ fn time_form_text(value: Option<Time>, granularity: TimeGranularity) -> SharedSt
                 format!("{:02}:{:02}:{:02}", time.hour, time.minute, time.second)
             }
         })
-        .unwrap_or_default()
         .into()
 }
 

@@ -35,7 +35,7 @@ fn apply_theme(cx: &mut VisualTestContext, theme: Theme) {
 fn separator_band(cx: &mut VisualTestContext) -> (f32, f32) {
     let (quads, scale, separator) = cx.update(|window, cx| {
         (
-            window.painted_quads(),
+            harness::coalesce_split_quads(window.painted_quads()),
             window.scale_factor(),
             cx.colors().separator,
         )
@@ -808,8 +808,7 @@ fn a_theme_role_hover_reaches_the_fill_a_primary_button_hovers_to(cx: &mut TestA
 /// Whether any painted quad is filled with exactly `color`.
 fn paints_solid(cx: &mut VisualTestContext, color: gpui::Hsla) -> bool {
     cx.update(|window, _| {
-        window
-            .painted_quads()
+        harness::coalesce_split_quads(window.painted_quads())
             .iter()
             .any(|quad| quad.background.as_solid() == Some(color))
     })

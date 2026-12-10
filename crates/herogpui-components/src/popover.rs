@@ -272,14 +272,6 @@ impl Element for PopoverArrow {
     }
 }
 
-impl IntoElement for PopoverArrow {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 pub(crate) struct PopoverTriggerMeasure {
     child: AnyElement,
     bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
@@ -346,14 +338,6 @@ impl Element for PopoverTriggerMeasure {
         cx: &mut App,
     ) {
         self.child.paint(window, cx);
-    }
-}
-
-impl IntoElement for PopoverTriggerMeasure {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
     }
 }
 
@@ -734,14 +718,6 @@ pub(crate) fn placement_entry_offset(placement: PopoverPlacement) -> (f32, f32) 
         }
     } else {
         (0.0, -4.0)
-    }
-}
-
-impl IntoElement for PopoverPositioner {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
     }
 }
 

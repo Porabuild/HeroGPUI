@@ -49,7 +49,12 @@ fn painted_corners(quad: &gpui::Quad, scale: f32) -> [f32; 4] {
 }
 
 fn md_inner_mark(cx: &mut VisualTestContext) -> [f32; 4] {
-    let (quads, scale) = cx.update(|window, _| (window.painted_quads(), window.scale_factor()));
+    let (quads, scale) = cx.update(|window, _| {
+        (
+            harness::coalesce_split_quads(window.painted_quads()),
+            window.scale_factor(),
+        )
+    });
     let inner = quads
         .iter()
         .find(|quad| {
@@ -234,7 +239,12 @@ fn switch_theme_radius_reaches_the_track(cx: &mut TestAppContext) {
                 .switch(ComponentTheme::new(SwitchStyle::default().radius(px(3.)))),
         ),
     );
-    let (quads, scale) = cx.update(|window, _| (window.painted_quads(), window.scale_factor()));
+    let (quads, scale) = cx.update(|window, _| {
+        (
+            harness::coalesce_split_quads(window.painted_quads()),
+            window.scale_factor(),
+        )
+    });
     let track = quads
         .iter()
         .find(|quad| {
@@ -530,7 +540,12 @@ fn tooltip_theme_defaults_recipes_and_instance_overrides_reach_presenters_and_in
         .debug_bounds("tip-inline-body")
         .expect("inline tooltip body");
     assert_eq!(body.size.width, px(30.));
-    let (quads, scale) = vcx.update(|w, _| (w.painted_quads(), w.scale_factor()));
+    let (quads, scale) = vcx.update(|w, _| {
+        (
+            harness::coalesce_split_quads(w.painted_quads()),
+            w.scale_factor(),
+        )
+    });
     let tip_quad = quads
         .iter()
         .find(|q| {
@@ -600,7 +615,12 @@ fn popover_theme_defaults_recipes_and_instance_overrides(cx: &mut TestAppContext
     );
     settle(vcx);
 
-    let (quads, scale) = vcx.update(|w, _| (w.painted_quads(), w.scale_factor()));
+    let (quads, scale) = vcx.update(|w, _| {
+        (
+            harness::coalesce_split_quads(w.painted_quads()),
+            w.scale_factor(),
+        )
+    });
     let rec_trig = vcx.debug_bounds("pop-rec-trigger").unwrap();
     let rec_probe = vcx.debug_bounds("pop-rec-probe").unwrap();
     // Probe is inset by 4px (`flush` recipe); dialog width is 180px (theme default); offset is 6px.
@@ -674,7 +694,12 @@ fn textarea_theme_cascades_and_keeps_rows_height(cx: &mut TestAppContext) {
     let ta_bounds = vcx.debug_bounds("ta-recipe").unwrap();
     assert_eq!(ta_bounds.size.height, px(76.));
     // Textarea surface quad uses `textarea`'s radius (3.) rather than `text_field`'s (5.).
-    let (quads, scale) = vcx.update(|w, _| (w.painted_quads(), w.scale_factor()));
+    let (quads, scale) = vcx.update(|w, _| {
+        (
+            harness::coalesce_split_quads(w.painted_quads()),
+            w.scale_factor(),
+        )
+    });
     let ta_quad = quads
         .iter()
         .find(|q| close(q.bounds.size.height.0 / scale, 76.))
@@ -774,7 +799,12 @@ fn tabs_theme_defaults_recipes_and_instance_overrides(cx: &mut TestAppContext) {
     );
     settle(vcx);
 
-    let (quads, scale) = vcx.update(|w, _| (w.painted_quads(), w.scale_factor()));
+    let (quads, scale) = vcx.update(|w, _| {
+        (
+            harness::coalesce_split_quads(w.painted_quads()),
+            w.scale_factor(),
+        )
+    });
     let recipe_ind = vcx
         .debug_bounds("Name(\"tabs-recipe\")-indicator")
         .expect("recipe indicator bounds");
@@ -1079,7 +1109,12 @@ fn bare_textarea_and_input_group_suppress_theme_background_and_popover_arrow_mat
     );
     settle(vcx);
 
-    let (quads, scale) = vcx.update(|w, _| (w.painted_quads(), w.scale_factor()));
+    let (quads, scale) = vcx.update(|w, _| {
+        (
+            harness::coalesce_split_quads(w.painted_quads()),
+            w.scale_factor(),
+        )
+    });
     let bare_bounds = vcx.debug_bounds("bare-ta").unwrap();
     let grouped_bounds = vcx.debug_bounds("grouped-input").unwrap();
     let has_bare_bg = quads.iter().any(|q| {

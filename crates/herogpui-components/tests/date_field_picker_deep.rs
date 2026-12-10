@@ -1884,8 +1884,7 @@ fn danger_quads(cx: &mut VisualTestContext) -> usize {
     settle_frames(cx);
     draw_frame(cx);
     let danger = cx.update(|_window, cx| cx.colors().danger.color);
-    let (quads, scale) = cx.update(|window, _| (window.painted_quads(), window.scale_factor()));
-    let scene = harness::Painted { quads, scale };
+    let scene = cx.update(|window, _| harness::Painted::new(window));
     scene
         .quads
         .iter()

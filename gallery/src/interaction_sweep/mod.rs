@@ -1044,8 +1044,7 @@ impl Driver<'_> {
             for finding in self.findings.iter().take(40) {
                 let point = finding
                     .point
-                    .map(|p| format!(" @({:.0},{:.0})", p.0, p.1))
-                    .unwrap_or_default();
+                    .map_or_default(|p| format!(" @({:.0},{:.0})", p.0, p.1));
                 message.push_str(&format!(
                     "  {}/{} {} check{}{}: {}\n",
                     finding.page,

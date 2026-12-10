@@ -45,7 +45,7 @@ fn main() {
         cx.open_window(WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             ..Default::default()
-        }, |_, cx| cx.new(|_| HelloWorld)).unwrap();
+        }, |_, cx| cx.new(|_| HelloWorld)).detach_and_log_err(cx);
     });
 }"#;
 

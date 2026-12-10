@@ -623,7 +623,7 @@ def main(argv=None):
     )
     try:
         # Both branches below shell out to cargo against the published
-        # `gpui-pre` family directly -- no setup step needed.
+        # `gpui` / `gpui_platform` 0.3.0 crates directly -- no setup step needed.
         binary = resolve_binary() if args.skip_build else build_gallery(release=args.release)
     except (DriverError, ValueError, KeyError, OSError) as error:
         print(f"FAIL: {error}", file=sys.stderr)

@@ -419,14 +419,6 @@ impl Element for PlacedBadge {
     }
 }
 
-impl IntoElement for PlacedBadge {
-    type Element = Self;
-
-    fn into_element(self) -> Self {
-        self
-    }
-}
-
 impl RenderOnce for Badge {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.colors();

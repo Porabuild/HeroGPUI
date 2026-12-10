@@ -934,10 +934,7 @@ impl FormField {
         let Some(name) = self.field_name(cx) else {
             return;
         };
-        let messages = record
-            .get(&name)
-            .map(<[SharedString]>::to_vec)
-            .unwrap_or_default();
+        let messages = record.get(&name).map_or_default(<[SharedString]>::to_vec);
         // A record with nothing for this field, over a slot already empty, is
         // an unobservable delivery: a freshly built empty record mints a new
         // revision every frame, and stamping it would rewrite every field's

@@ -215,14 +215,14 @@ impl DateRangePicker {
                     cx.notify();
                 });
                 if let Some(field_state) = restore_start_field.borrow().clone() {
-                    let text = start.map(|date| date.format_iso()).unwrap_or_default();
+                    let text = start.map_or_default(|date| date.format_iso());
                     field_state.update(cx, |state, cx| {
                         state.set_value(text);
                         cx.notify();
                     });
                 }
                 if let Some(field_state) = restore_end_field.borrow().clone() {
-                    let text = end.map(|date| date.format_iso()).unwrap_or_default();
+                    let text = end.map_or_default(|date| date.format_iso());
                     field_state.update(cx, |state, cx| {
                         state.set_value(text);
                         cx.notify();
@@ -231,10 +231,7 @@ impl DateRangePicker {
                 if let Some(state) = restore_start.upgrade() {
                     let mut state = state.borrow_mut();
                     state.value = crate::form::FormValue::Text(
-                        start
-                            .map(|date| date.format_iso())
-                            .unwrap_or_default()
-                            .into(),
+                        start.map_or_default(|date| date.format_iso()).into(),
                     );
                     state.is_invalid = false;
                     state.is_successful = !restore_is_disabled.get();
@@ -242,7 +239,7 @@ impl DateRangePicker {
                 if let Some(state) = restore_end.upgrade() {
                     let mut state = state.borrow_mut();
                     state.value = crate::form::FormValue::Text(
-                        end.map(|date| date.format_iso()).unwrap_or_default().into(),
+                        end.map_or_default(|date| date.format_iso()).into(),
                     );
                     state.is_invalid = false;
                     state.is_successful = !restore_is_disabled.get();
@@ -322,7 +319,7 @@ impl DateRangePicker {
         let custom_error = self.validate.as_ref().and_then(|validate| validate(&range));
         let mut out = Vec::new();
         if let Some(name) = self.start_name.clone() {
-            let text = state.start.map(|d| d.format_iso()).unwrap_or_default();
+            let text = state.start.map_or_default(|d| d.format_iso());
             let mut form_state = self.start_form_state.borrow_mut();
             form_state.value = crate::form::FormValue::Text(text.into());
             form_state.is_successful = !self.is_disabled;
@@ -344,7 +341,7 @@ impl DateRangePicker {
             );
         }
         if let Some(name) = self.end_name.clone() {
-            let text = state.end.map(|d| d.format_iso()).unwrap_or_default();
+            let text = state.end.map_or_default(|d| d.format_iso());
             let mut form_state = self.end_form_state.borrow_mut();
             form_state.value = crate::form::FormValue::Text(text.into());
             form_state.is_successful = !self.is_disabled;
@@ -627,8 +624,8 @@ impl RenderOnce for DateRangePicker {
             let st = self.state.read(cx);
             (st.start, st.end)
         };
-        let start_text = start.map(|date| date.format_iso()).unwrap_or_default();
-        let end_text = end.map(|date| date.format_iso()).unwrap_or_default();
+        let start_text = start.map_or_default(|date| date.format_iso());
+        let end_text = end.map_or_default(|date| date.format_iso());
         let start_initial = start_text.clone();
         let start_field_state = window
             .use_keyed_state(
@@ -1022,10 +1019,7 @@ impl RenderOnce for DateRangePicker {
                 });
                 if date.is_none() || valid_date.is_some() {
                     start_form_state.borrow_mut().value = crate::form::FormValue::Text(
-                        valid_date
-                            .map(|date| date.format_iso())
-                            .unwrap_or_default()
-                            .into(),
+                        valid_date.map_or_default(|date| date.format_iso()).into(),
                     );
                 }
                 if date.is_none() || valid_date.is_some() {
@@ -1086,10 +1080,7 @@ impl RenderOnce for DateRangePicker {
                 });
                 if date.is_none() || valid_date.is_some() {
                     end_form_state.borrow_mut().value = crate::form::FormValue::Text(
-                        valid_date
-                            .map(|date| date.format_iso())
-                            .unwrap_or_default()
-                            .into(),
+                        valid_date.map_or_default(|date| date.format_iso()).into(),
                     );
                 }
                 if date.is_none() || valid_date.is_some() {
@@ -1315,11 +1306,7 @@ impl RenderOnce for DateRangePicker {
                     .and_then(|validate| validate(&range));
                 let mut start_form_state = start_form_state.borrow_mut();
                 start_form_state.value = crate::form::FormValue::Text(
-                    state
-                        .start
-                        .map(|date| date.format_iso())
-                        .unwrap_or_default()
-                        .into(),
+                    state.start.map_or_default(|date| date.format_iso()).into(),
                 );
                 start_form_state.is_invalid = crate::validation::resolve(
                     calendar_forced_invalid,
@@ -1331,11 +1318,7 @@ impl RenderOnce for DateRangePicker {
                 drop(start_form_state);
                 let mut end_form_state = end_form_state.borrow_mut();
                 end_form_state.value = crate::form::FormValue::Text(
-                    state
-                        .end
-                        .map(|date| date.format_iso())
-                        .unwrap_or_default()
-                        .into(),
+                    state.end.map_or_default(|date| date.format_iso()).into(),
                 );
                 end_form_state.is_invalid = crate::validation::resolve(
                     calendar_forced_invalid,

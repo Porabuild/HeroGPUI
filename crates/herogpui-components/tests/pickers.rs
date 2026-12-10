@@ -1538,7 +1538,7 @@ fn date_picker_opens_and_picks_a_day(cx: &mut TestAppContext) {
         DatePicker::new(state_for_view.clone())
             .placement(herogpui_core::Placement::BottomStart)
             .on_change(move |date, _, _| {
-                let iso = date.map(|d| d.format_iso()).unwrap_or_default();
+                let iso = date.map_or_default(|d| d.format_iso());
                 picks.borrow_mut().push(iso);
             })
             .into_any_element()

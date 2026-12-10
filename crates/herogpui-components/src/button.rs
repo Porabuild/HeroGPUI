@@ -1003,10 +1003,7 @@ impl RenderOnce for Button {
         }
 
         el.style().refine(&skin_style);
-        let (hovered, pressed) = interaction
-            .as_ref()
-            .map(|slot| *slot.read(cx))
-            .unwrap_or_default();
+        let (hovered, pressed) = interaction.as_ref().map_or_default(|slot| *slot.read(cx));
         let foreground = if !interactive {
             theme_disabled_fg.or(theme_fg)
         } else if pressed {
@@ -1029,10 +1026,7 @@ impl RenderOnce for Button {
 
         if let Some(render) = self.content.clone() {
             let (is_hovered, is_pressed) = if interactive {
-                interaction
-                    .as_ref()
-                    .map(|slot| *slot.read(cx))
-                    .unwrap_or_default()
+                interaction.as_ref().map_or_default(|slot| *slot.read(cx))
             } else {
                 (false, false)
             };

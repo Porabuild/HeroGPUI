@@ -144,7 +144,7 @@ fn paint(
     }
     vcx.update(|window, cx| {
         (
-            window.painted_quads(),
+            harness::coalesce_split_quads(window.painted_quads()),
             window.scale_factor(),
             f32::from(helper(cx)),
         )

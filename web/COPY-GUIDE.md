@@ -32,7 +32,7 @@ Delete every trace of "not published yet", "prepared but not yet published",
 development", "no git tags". Do not comment on whether the library is
 released. The install instructions are simply the install instructions: quote
 the dependency block from the installation page — `herogpui` from crates.io,
-which brings its exact-pinned `gpui-pre` GPUI with it — and never hardcode a
+which brings its exact-pinned `gpui` / `gpui_platform` with it — and never hardcode a
 version in copy; the requirement snippets derive from `Cargo.toml`
 (`SITE.crateRequirement`).
 

@@ -5,11 +5,15 @@
 //! [GPUI](https://gpui.rs).
 //!
 //! This crate is the single dependency an application needs. GPUI itself ships
-//! as a family of crates that move together (`gpui-pre`,
-//! `gpui-pre-platform`, and their per-platform backends); this
+//! as a family of crates that move together (`gpui`, `gpui_platform`, and
+//! their per-platform backends, `=0.3.0`); this
 //! crate depends on the matching set and re-exports it, so `Cargo.toml` names
-//! `herogpui` alone and nothing else. `use herogpui::*;` **is** GPUI, and each
-//! layer is reachable by name:
+//! `herogpui` alone and nothing else for ordinary apps using HeroGPUI
+//! components and [`actions!`]. Downstream crates that directly invoke GPUI
+//! proc-macros (`#[gpui::test]`, `#[derive(IntoElement)]`, `#[derive(Action)]`,
+//! etc.) must also list `gpui = "=0.3.0"` in `[dev-dependencies]` or
+//! `[dependencies]` because `gpui-macros 0.3.0` expands to `::gpui::...`.
+//! `use herogpui::*;` **is** GPUI, and each layer is reachable by name:
 //!
 //! | Path                        | Crate                 | Feature                    |
 //! | --------------------------- | --------------------- | -------------------------- |
@@ -41,8 +45,10 @@
 //! ## A whole application, one dependency
 //!
 //! [`application`] opens the platform, [`init`] initializes the enabled
-//! layers, and [`HeroGpuiAssets`] supplies the icons. Nothing below names
-//! `gpui` or `gpui_platform` as a dependency:
+//! layers, and [`HeroGpuiAssets`] supplies the icons. Ordinary applications
+//! need no `gpui` or `gpui_platform` dependency (only crates invoking GPUI
+//! proc-macros such as `#[gpui::test]` or `#[derive(IntoElement)]` directly
+//! add `gpui = "=0.3.0"`):
 //!
 //! ```
 //! use herogpui::*;
@@ -76,7 +82,7 @@
 //!             },
 //!             |_, cx| cx.new(|_| Hello),
 //!         )
-//!         .expect("failed to open window");
+//!         .detach_and_log_err(cx);
 //!     });
 //! }
 //!
@@ -145,16 +151,15 @@ pub use ::gpui::*;
 pub use ::gpui::prelude::FluentBuilder;
 
 // The crate name, so code written with `gpui::…` paths still resolves when
-// GPUI is reached only through this facade. It is not decoration: *every*
-// derive macro in GPUI's `gpui_macros` surface -- `Action`, `IntoElement`,
-// `Render`, `AppContext`, `VisualContext`, `register_action` -- expands to
-// hard-coded absolute `gpui::…` paths (`gpui::IntoElement`,
-// `gpui::private::inventory`, ...). A proc macro cannot spell `$crate`, so
-// there is nothing upstream can do about it and nothing this crate can rewrite
-// either. `use herogpui::*;` puts the name `gpui` in the caller's module, which
-// is what makes those expansions resolve. `herogpui::*` is the documented way;
-// a caller who imports selectively instead needs `use herogpui::gpui;` beside
-// it before deriving.
+// GPUI is reached through this facade. Note that `gpui-macros 0.3.0`
+// derive/attribute macros (`#[gpui::test]`, `#[derive(Action)]`,
+// `#[derive(IntoElement)]`, `#[derive(Render)]`, `#[derive(AppContext)]`,
+// `#[derive(VisualContext)]`, `register_action`) expand to leading-`::`
+// `::gpui::...` paths, so a downstream crate invoking those GPUI proc-macros
+// directly must also list `gpui = "=0.3.0"` in `[dev-dependencies]` or
+// `[dependencies]`; ordinary apps using HeroGPUI components and
+// `herogpui::actions!` need only `herogpui` with `use herogpui::*;` (or
+// `use herogpui::gpui;`).
 /// GPUI itself, by name: `herogpui::gpui::Size`, `herogpui::gpui::div`, and
 /// so on. This is the stable spelling for a GPUI item — it also names the
 /// eight GPUI types the HeroUI vocabulary shadows at this crate's root.

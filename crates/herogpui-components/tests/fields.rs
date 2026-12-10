@@ -687,9 +687,7 @@ fn time_field_segments_answer_arrows(cx: &mut TestAppContext) {
         let changes = changes.clone();
         TimeField::new(state_for_view.clone())
             .on_change(move |time, _, _| {
-                let text = time
-                    .map(|t| format!("{:02}:{:02}", t.hour, t.minute))
-                    .unwrap_or_default();
+                let text = time.map_or_default(|t| format!("{:02}:{:02}", t.hour, t.minute));
                 changes.borrow_mut().push(text);
             })
             .into_any_element()

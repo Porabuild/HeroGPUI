@@ -81,8 +81,8 @@ impl OtpState {
     pub fn set_code(&mut self, code: &str) {
         let len = self.cells.len();
         let mut chars = code.chars();
-        for i in 0..len {
-            self.cells[i] = chars.next().unwrap_or(' ');
+        for cell in &mut self.cells {
+            *cell = chars.next().unwrap_or(' ');
         }
         self.cursor = code.chars().count().min(len.saturating_sub(1));
     }

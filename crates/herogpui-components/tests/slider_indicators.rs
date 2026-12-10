@@ -202,7 +202,12 @@ fn rtl_scalar_fill_squares_the_join_with_the_right_cap(cx: &mut TestAppContext) 
         i18n::set_locale("ar", cx);
         window.refresh();
     });
-    let (quads, scale) = cx.update(|window, _| (window.painted_quads(), window.scale_factor()));
+    let (quads, scale) = cx.update(|window, _| {
+        (
+            harness::coalesce_split_quads(window.painted_quads()),
+            window.scale_factor(),
+        )
+    });
     let fill = quads
         .iter()
         .find(|quad| {

@@ -191,8 +191,9 @@ export default function LlmsTxtPage() {
           <C>Image</C> are not part of the library.
         </Li>
         <Li>
-          <strong>Use the pinned framework assumptions.</strong> The repository targets the
-          published <C>gpui-pre</C> GPUI version in <C>Cargo.toml</C> and <C>Cargo.lock</C>, with{" "}
+          <strong>Use the pinned framework assumptions.</strong> The repository targets the official
+          published <C>gpui</C> and <C>gpui_platform</C> crates in <C>Cargo.toml</C> and{" "}
+          <C>Cargo.lock</C>, with{" "}
           <strong>Rust {SITE.rustVersion}</strong>. A newer GPUI API may not be available here.
           Inherited behavior follows React Aria 3.53.1, React Stately 3.51.0 and React Aria
           Components 1.22.1. Check this file and the repository task guides before using an API.

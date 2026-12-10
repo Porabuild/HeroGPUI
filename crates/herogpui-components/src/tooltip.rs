@@ -122,7 +122,7 @@ pub struct TooltipPresentationRequest {
     ///
     /// Native OS presenters (such as AppKit sharing-type exclusion or Win32
     /// `SetWindowDisplayAffinity`) enforce this at the platform window level.
-    /// `gpui-pre-0.3.11`'s cross-platform `WindowOptions` has no capture
+    /// `gpui 0.3.0`'s cross-platform `WindowOptions` has no capture
     /// exclusion flag, so [`TooltipPresenterMode::SeparateWindow`] carries it
     /// as advisory metadata only.
     pub exclude_from_capture: bool,
@@ -1046,14 +1046,22 @@ impl TooltipPresenter for SeparateWindowTooltipPresenter {
             scale_factor_bits: request.scale_factor.to_bits(),
         };
 
-        let (live_handle, prev_bounds, prev_snapshot) = {
+        let (live_handle, has_pending_entry, prev_bounds, prev_snapshot) = {
             let existing = cx.global::<SeparateTooltipRegistry>().windows.get(&map_key);
             let existing_handle = existing.and_then(|entry| entry.handle);
             let prev_bounds = existing.and_then(|entry| entry.bounds);
             let prev_snapshot = existing.and_then(|entry| entry.snapshot.clone());
             let live_handle = existing_handle.filter(|handle| cx.windows().contains(handle));
-            (live_handle, prev_bounds, prev_snapshot)
+            let has_pending_entry = existing.is_some_and(|entry| entry.handle.is_none());
+            (live_handle, has_pending_entry, prev_bounds, prev_snapshot)
         };
+
+        // Do not bump `generation` or spawn a duplicate `open_window` while an
+        // earlier open task for this tooltip is still pending; `dismiss()` still
+        // invalidates it via the generation/entry check before completion.
+        if has_pending_entry {
+            return;
+        }
 
         if live_handle.is_some()
             && request.body.is_none()
@@ -1147,102 +1155,162 @@ impl TooltipPresenter for SeparateWindowTooltipPresenter {
             #[cfg(not(test))]
             let force_fail = false;
 
-            let open_kind =
-                |kind: WindowKind,
-                 view_key: ElementId,
-                 view_content: SharedString,
-                 view_body: Option<Arc<dyn Fn(&mut Window, &mut App) -> AnyElement + 'static>>,
-                 cx: &mut App| {
-                    let options = WindowOptions {
-                        window_bounds: Some(WindowBounds::Windowed(popup_bounds)),
-                        titlebar: None,
-                        focus: false,
-                        show: true,
-                        kind,
-                        is_movable: false,
-                        is_resizable: false,
-                        is_minimizable: false,
-                        display_id,
-                        window_background: WindowBackgroundAppearance::Transparent,
-                        ..Default::default()
-                    };
-                    cx.open_window(options, move |_, cx| {
-                        cx.new(|_| SeparateTooltipView {
-                            key: view_key,
-                            content: view_content,
-                            body: view_body,
-                            radius,
-                            padding,
-                            text_size,
-                            background,
-                            foreground,
-                            show_arrow,
-                            placement: resolved_placement,
-                            owner_handle,
-                        })
-                    })
-                    .ok()
-                };
-            let opened = if force_fail {
-                None
-            } else {
-                #[cfg(target_os = "linux")]
-                {
-                    open_kind(
-                        WindowKind::AnchoredPopup(anchored_popup_options(
-                            owner_handle,
-                            trigger_bounds,
-                            requested_placement,
-                            offset,
-                            show_arrow,
-                        )),
-                        key.clone(),
-                        content.clone(),
-                        body.clone(),
-                        cx,
-                    )
-                    .or_else(|| open_kind(WindowKind::PopUp, key, content, body, cx))
-                }
-                #[cfg(not(target_os = "linux"))]
-                {
-                    let _ = (trigger_bounds, offset, requested_placement);
-                    open_kind(WindowKind::PopUp, key, content, body, cx)
-                }
-            };
-            match opened {
-                Some(opened) => {
-                    let any_handle: AnyWindowHandle = opened.into();
-                    let mut obsolete = true;
-                    cx.update_global::<SeparateTooltipRegistry, _>(|reg, _| {
-                        if let Some(entry) = reg.windows.get_mut(&map_key)
-                            && entry.generation == generation
-                        {
-                            entry.handle = Some(any_handle);
-                            obsolete = false;
-                        }
-                    });
-                    if obsolete {
-                        let _ = any_handle.update(cx, |_, window, _| window.remove_window());
+            if force_fail {
+                let mut fallback_needed = false;
+                cx.update_global::<SeparateTooltipRegistry, _>(|reg, _| {
+                    if reg
+                        .windows
+                        .get(&map_key)
+                        .is_some_and(|entry| entry.generation == generation)
+                    {
+                        reg.windows.remove(&map_key);
+                        reg.failed.insert(map_key.clone());
+                        fallback_needed = true;
                     }
+                });
+                if fallback_needed {
+                    let _ = owner_handle.update(cx, |_, window, _| window.refresh());
                 }
-                None => {
-                    let mut fallback_needed = false;
-                    cx.update_global::<SeparateTooltipRegistry, _>(|reg, _| {
-                        if reg
-                            .windows
+                return;
+            }
+
+            let open_kind = move |kind: WindowKind,
+                                  view_key: ElementId,
+                                  view_content: SharedString,
+                                  view_body: Option<
+                Arc<dyn Fn(&mut Window, &mut App) -> AnyElement + 'static>,
+            >,
+                                  cx: &gpui::AsyncApp| {
+                let options = WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(popup_bounds)),
+                    titlebar: None,
+                    focus: false,
+                    show: true,
+                    kind,
+                    is_movable: false,
+                    is_resizable: false,
+                    is_minimizable: false,
+                    display_id,
+                    window_background: WindowBackgroundAppearance::Transparent,
+                    ..Default::default()
+                };
+                cx.open_window(options, move |_, cx| {
+                    cx.new(|_| SeparateTooltipView {
+                        key: view_key,
+                        content: view_content,
+                        body: view_body,
+                        radius,
+                        padding,
+                        text_size,
+                        background,
+                        foreground,
+                        show_arrow,
+                        placement: resolved_placement,
+                        owner_handle,
+                    })
+                })
+            };
+
+            cx.spawn(async move |cx: &mut gpui::AsyncApp| {
+                let still_current = cx
+                    .try_read_global::<SeparateTooltipRegistry, _>(|reg, _| {
+                        reg.windows
                             .get(&map_key)
                             .is_some_and(|entry| entry.generation == generation)
-                        {
-                            reg.windows.remove(&map_key);
-                            reg.failed.insert(map_key.clone());
-                            fallback_needed = true;
+                    })
+                    .unwrap_or(false);
+                if !still_current {
+                    return;
+                }
+
+                let opened = {
+                    #[cfg(target_os = "linux")]
+                    {
+                        let anchored = open_kind(
+                            WindowKind::AnchoredPopup(anchored_popup_options(
+                                owner_handle,
+                                trigger_bounds,
+                                requested_placement,
+                                offset,
+                                show_arrow,
+                            )),
+                            key.clone(),
+                            content.clone(),
+                            body.clone(),
+                            cx,
+                        )
+                        .await
+                        .ok();
+                        match anchored {
+                            Some(handle) => Some(handle),
+                            None => {
+                                let still_current = cx
+                                    .try_read_global::<SeparateTooltipRegistry, _>(|reg, _| {
+                                        reg.windows
+                                            .get(&map_key)
+                                            .is_some_and(|entry| entry.generation == generation)
+                                    })
+                                    .unwrap_or(false);
+                                if still_current {
+                                    open_kind(WindowKind::PopUp, key, content, body, cx)
+                                        .await
+                                        .ok()
+                                } else {
+                                    None
+                                }
+                            }
                         }
-                    });
-                    if fallback_needed {
-                        let _ = owner_handle.update(cx, |_, window, _| window.refresh());
+                    }
+                    #[cfg(not(target_os = "linux"))]
+                    {
+                        let _ = (trigger_bounds, offset, requested_placement);
+                        open_kind(WindowKind::PopUp, key, content, body, cx)
+                            .await
+                            .ok()
+                    }
+                };
+
+                match opened {
+                    Some(opened) => {
+                        let any_handle: AnyWindowHandle = opened.into();
+                        cx.update(|cx| {
+                            let mut obsolete = true;
+                            cx.update_global::<SeparateTooltipRegistry, _>(|reg, _| {
+                                if let Some(entry) = reg.windows.get_mut(&map_key)
+                                    && entry.generation == generation
+                                {
+                                    entry.handle = Some(any_handle);
+                                    obsolete = false;
+                                }
+                            });
+                            if obsolete {
+                                let _ =
+                                    any_handle.update(cx, |_, window, _| window.remove_window());
+                            }
+                        });
+                    }
+                    None => {
+                        cx.update(|cx| {
+                            let mut fallback_needed = false;
+                            cx.update_global::<SeparateTooltipRegistry, _>(|reg, _| {
+                                if reg
+                                    .windows
+                                    .get(&map_key)
+                                    .is_some_and(|entry| entry.generation == generation)
+                                {
+                                    reg.windows.remove(&map_key);
+                                    reg.failed.insert(map_key.clone());
+                                    fallback_needed = true;
+                                }
+                            });
+                            if fallback_needed {
+                                let _ = owner_handle.update(cx, |_, window, _| window.refresh());
+                            }
+                        });
                     }
                 }
-            }
+            })
+            .detach();
         });
     }
 
@@ -1366,14 +1434,6 @@ impl Element for TooltipTriggerPresent {
     }
 }
 
-impl IntoElement for TooltipTriggerPresent {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
-    }
-}
-
 struct TooltipPositioner {
     trigger: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     resolved_placement: popover::ResolvedPlacementHandle,
@@ -1489,14 +1549,6 @@ impl Element for TooltipPositioner {
             return;
         }
         self.container.paint(window, cx);
-    }
-}
-
-impl IntoElement for TooltipPositioner {
-    type Element = Self;
-
-    fn into_element(self) -> Self::Element {
-        self
     }
 }
 
@@ -2805,6 +2857,107 @@ mod tests {
             2,
             "cleared failure latch should reopen SeparateWindow on next hover session"
         );
+    }
+
+    #[gpui::test]
+    fn separate_window_present_dedups_in_flight_async_open(cx: &mut gpui::TestAppContext) {
+        use super::TooltipPresenter as _;
+        use gpui::{prelude::*, AnyElement, Context, Render, Window};
+
+        struct EmptyView;
+        impl Render for EmptyView {
+            fn render(&mut self, _: &mut Window, _: &mut Context<'_, Self>) -> impl IntoElement {
+                gpui::div().size_full()
+            }
+        }
+
+        cx.update(herogpui_theme::ThemeProvider::init);
+        let (_, vcx) = cx.add_window_view(|_, _| EmptyView);
+        vcx.run_until_parked();
+
+        let (owner_id, request) = vcx.update(|window, cx| {
+            let owner_id = window.window_handle().window_id();
+            let req = super::TooltipPresentationRequest {
+                key: gpui::ElementId::Name("dedup-tip".into()),
+                content: gpui::SharedString::from("Hello"),
+                body: None::<
+                    std::sync::Arc<dyn Fn(&mut Window, &mut gpui::App) -> AnyElement + 'static>,
+                >,
+                radius: px(6.),
+                padding: px(8.),
+                text_size: px(12.),
+                background: None,
+                foreground: None,
+                show_arrow: false,
+                placement: TooltipPlacement::Top,
+                offset: px(6.),
+                trigger_bounds: Bounds {
+                    origin: point(px(40.), px(40.)),
+                    size: size(px(60.), px(28.)),
+                },
+                trigger_screen_bounds: Bounds {
+                    origin: point(px(40.), px(40.)),
+                    size: size(px(60.), px(28.)),
+                },
+                window_bounds: Bounds {
+                    origin: point(px(0.), px(0.)),
+                    size: size(px(500.), px(400.)),
+                },
+                exclude_from_capture: false,
+                tip_size: Some(size(px(80.), px(28.))),
+                display_id: None,
+                display_bounds: None,
+                scale_factor: 1.0,
+            };
+            super::SeparateWindowTooltipPresenter.present(&req, window, cx);
+            (owner_id, req)
+        });
+
+        let map_key = (owner_id, request.key.clone());
+        let (first_gen, first_handle) = vcx.update(|_, cx| {
+            let entry = cx
+                .global::<SeparateTooltipRegistry>()
+                .windows
+                .get(&map_key)
+                .expect("first present must register an entry");
+            (entry.generation, entry.handle)
+        });
+        assert!(
+            first_handle.is_none(),
+            "handle must still be pending before the async open completes"
+        );
+
+        // Calling `present()` again while the async open is still in flight
+        // must not bump `generation` or spawn a second `open_window`.
+        vcx.update(|window, cx| {
+            super::SeparateWindowTooltipPresenter.present(&request, window, cx);
+        });
+        let (second_gen, second_handle) = vcx.update(|_, cx| {
+            let entry = cx
+                .global::<SeparateTooltipRegistry>()
+                .windows
+                .get(&map_key)
+                .expect("entry must remain registered");
+            (entry.generation, entry.handle)
+        });
+        assert_eq!(second_gen, first_gen);
+        assert!(second_handle.is_none());
+
+        vcx.run_until_parked();
+        assert_eq!(
+            vcx.update(|_, cx| cx.windows().len()),
+            2,
+            "deduped in-flight present calls must open only one popup window"
+        );
+        let settled_entry = vcx.update(|_, cx| {
+            let entry = cx
+                .global::<SeparateTooltipRegistry>()
+                .windows
+                .get(&map_key)
+                .expect("settled entry must remain registered");
+            (entry.generation, entry.handle.is_some())
+        });
+        assert_eq!(settled_entry, (first_gen, true));
     }
 }
 

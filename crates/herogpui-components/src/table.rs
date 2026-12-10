@@ -1633,8 +1633,7 @@ impl RenderOnce for Table {
         };
         let virtual_projection = virtual_body
             .projection
-            .map(|projection| std::sync::Arc::clone(&projection.visible))
-            .unwrap_or_default();
+            .map_or_default(|projection| std::sync::Arc::clone(&projection.visible));
 
         body = self.body_rows(
             body,
@@ -2194,10 +2193,7 @@ impl Table {
             || {
                 flat.iter()
                     .map(|(row, _, _, _, _)| {
-                        row.text_value
-                            .as_ref()
-                            .map(ToString::to_string)
-                            .unwrap_or_default()
+                        row.text_value.as_ref().map_or_default(ToString::to_string)
                     })
                     .collect()
             },

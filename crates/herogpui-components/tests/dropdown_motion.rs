@@ -197,6 +197,10 @@ fn menu_motion_reverses_from_the_painted_frame_and_settles(cx: &mut TestAppConte
 
     open.set(true);
     refresh_frame(cx);
+    // gpui 0.3.0's `insert_quad` skips quads whose background and border are
+    // both completely transparent (`alpha == 0.0`), so advance 1ms into the
+    // entry fade before sampling the painted panel fill.
+    harness::wait_ms(cx, 1);
     let remounted = motion_sample(cx);
     assert!(
         remounted.opacity < 0.05,

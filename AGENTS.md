@@ -1,21 +1,21 @@
 # HeroGPUI agent guide
 
 HeroGPUI is a native Rust/GPUI port of HeroUI v3.2.7. The repository targets
-Rust 1.99 and the published `gpui-pre` crates pinned in `Cargo.toml`
-and `Cargo.lock` at exactly `=0.3.11` — a prerelease publish of the Zed GPUI sources by
-crates.io user huacnlee (Jason Lee, the gpui-kit maintainer), 0.3.11 being a
-snapshot of `zed@f816e1f`. `gpui-pre`'s
-version numbers are its own; they do not track Zed release tags. The pin is
-exact (`=0.3.11`), as gpui-kit's is: `gpui-pre` is a 0.x prerelease snapshot,
-so a caret would let any `0.3.x` snapshot of different Zed sources resolve in
-a downstream build. `.shots/package_audit.py` rejects a non-`=` requirement.
+Rust 1.100 and the official published `gpui` and `gpui_platform` crates pinned in
+`Cargo.toml` and `Cargo.lock` at exactly `=0.3.0` (a snapshot of
+`zed@d68056d`). The pin is exact (`=0.3.0`): GPUI is a 0.x crate whose
+point releases can change renderer or API behavior, so a caret would let an
+untested snapshot resolve in a downstream build. `.shots/package_audit.py`
+rejects a non-`=` requirement.
 
 ## No setup step: vanilla registry GPUI
 
-HeroGPUI builds on the published `gpui-pre` family as-is. There is no
+HeroGPUI builds on the published `gpui` / `gpui_platform` family as-is. There is no
 `[patch.crates-io]` table, no generated source tree, and no materialization
 command: a fresh clone (and rust-analyzer on it) runs `cargo` directly, and
-a downstream crate needs only `herogpui` itself. The retired renderer,
+a downstream app using HeroGPUI components and `herogpui::actions!` needs only
+`herogpui` itself (crates invoking GPUI proc-macros like `#[gpui::test]` or
+`#[derive(IntoElement)]` also list `gpui = "=0.3.0"`). The retired renderer,
 accessibility, and web-platform deviations live under
 `docs/upstream/retired-patches/` for the upstream-PR effort only; they are
 not wired into any build. Component-level replacements for them live in
@@ -23,9 +23,9 @@ not wired into any build. Component-level replacements for them live in
 `util::inner_fill_radius`).
 
 Use the unpacked registry sources for API evidence —
-`~/.cargo/registry/src/index.crates.io-*/gpui-pre-0.3.11/`. That is neither a
-Zed git checkout, the older third-party `gpui-unofficial` republish this
-replaced, nor the unrelated crates.io `gpui` 0.2.2 crate.
+`~/.cargo/registry/src/index.crates.io-*/gpui-0.3.0/`. That is neither a
+Zed git checkout, the earlier third-party `gpui-pre` / `gpui-unofficial`
+republishes this replaced, nor the unrelated crates.io `gpui` 0.2.2 crate.
 
 ## Before editing
 
@@ -111,8 +111,9 @@ bash .shots/build-wasm.sh          # -> web/public/gallery/ (gitignored)
 ```
 
 The wasm32 build runs on `rust-toolchain.toml`'s pinned stable like every
-other target. That became possible with `gpui-pre` 0.3.10: upstream's
-`gpui_platform` now forwards `gpui_web`'s `multithreaded` default instead of
+other target. That became possible after `zed#65289` (historically in `gpui-pre`
+0.3.10, carried into official `gpui` / `gpui_platform` 0.3.0): upstream's
+`gpui_platform` now forwards `gpui_platform_web`'s `multithreaded` default instead of
 forcing it (zed#65289), and this workspace sets `default-features = false`
 on the `gpui_platform` edge, so `wasm_thread` — the `#![feature]` crate that
 used to fail stable with `error[E0554]` from a dependency this repository
@@ -128,8 +129,8 @@ because both are easy to get wrong:
   its background executors on web workers over shared wasm memory, which a
   browser grants only in a cross-origin-isolated context — and the gallery
   is served by the Vercel-hosted website (`web/DEPLOYMENT.md`), whose
-  `web/next.config.ts` sends no COOP/COEP headers. Verified in a browser at
-  `gpui-pre` 0.3.3, when the since-retired fork still built this target on
+  `web/next.config.ts` sends no COOP/COEP headers. Historically verified in a
+  browser at `gpui-pre` 0.3.3, when the since-retired fork still built this target on
   stable: that single-threaded artifact booted, rendered, pressed, focused,
   took keyboard input and resolved a `background_executor().timer()`,
   indistinguishably from the nightly/`multithreaded` artifact, which was
