@@ -6,7 +6,7 @@ CLI, the native gallery binaries, and the Git tag.
 This flow only became real once the workspace stopped depending on a Zed GPUI
 git revision: cargo refuses to publish any crate that carries a git dependency,
 so every `cargo publish` below would have failed outright. GPUI now comes from
-the published `gpui-pre` crates named in `[workspace.dependencies]`, with no
+the published `gpui` and `gpui_platform` crates named in `[workspace.dependencies]`, with no
 `[patch.crates-io]` overrides of any kind, and that registry dependency is
 what makes the steps below executable. Reintroducing a git dependency — or a
 `[patch]` override, which downstream builds silently ignore — re-breaks the
@@ -21,13 +21,11 @@ step below runs on a fresh clone with plain `cargo`.
 
 ## Why the GPUI pin is exact
 
-`[workspace.dependencies]` pins `gpui-pre` and `gpui-pre-platform` at
-`=0.3.11`, exactly as gpui-kit does. `gpui-pre` is a prerelease publish of the
-Zed GPUI sources by crates.io user huacnlee (Jason Lee, the gpui-kit
-maintainer), and each 0.3.x is a snapshot of different Zed sources, so a
-caret would let a downstream build resolve GPUI code no HeroGPUI release was
-tested against. `package_audit.py` rejects a non-`=` requirement and fails the
-release if the lockfile drifts off the pinned version.
+`[workspace.dependencies]` pins `gpui` and `gpui_platform` at `=0.3.0`.
+GPUI is a 0.x crate whose point releases can change renderer or API behavior,
+so a caret would let a downstream build resolve GPUI code no HeroGPUI release
+was tested against. `package_audit.py` rejects a non-`=` requirement and fails
+the release if the lockfile drifts off the pinned version.
 
 ## One-time setup
 

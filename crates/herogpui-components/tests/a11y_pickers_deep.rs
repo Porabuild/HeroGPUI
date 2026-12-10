@@ -99,7 +99,7 @@ fn two_calendars_select_independently(cx: &mut TestAppContext) {
                 .on_change(move |date, _, _| {
                     left.borrow_mut().push(format!(
                         "left:{}",
-                        date.as_ref().map(Date::format_iso).unwrap_or_default()
+                        date.as_ref().map_or_default(Date::format_iso)
                     ));
                 })
                 .into_any_element(),
@@ -107,7 +107,7 @@ fn two_calendars_select_independently(cx: &mut TestAppContext) {
                 .on_change(move |date, _, _| {
                     right.borrow_mut().push(format!(
                         "right:{}",
-                        date.as_ref().map(Date::format_iso).unwrap_or_default()
+                        date.as_ref().map_or_default(Date::format_iso)
                     ));
                 })
                 .into_any_element(),
@@ -153,18 +153,15 @@ fn two_date_fields_step_independently(cx: &mut TestAppContext) {
         side_by_side(
             DateField::new(left_view.clone())
                 .on_change(move |date, _, _| {
-                    left.borrow_mut().push(format!(
-                        "left:{}",
-                        date.map(|d| d.format_iso()).unwrap_or_default()
-                    ));
+                    left.borrow_mut()
+                        .push(format!("left:{}", date.map_or_default(|d| d.format_iso())));
                 })
                 .into_any_element(),
             DateField::new(right_view.clone())
                 .on_change(move |date, _, _| {
-                    right.borrow_mut().push(format!(
-                        "right:{}",
-                        date.map(|d| d.format_iso()).unwrap_or_default()
-                    ));
+                    right
+                        .borrow_mut()
+                        .push(format!("right:{}", date.map_or_default(|d| d.format_iso())));
                 })
                 .into_any_element(),
         )
@@ -222,8 +219,7 @@ fn two_time_fields_step_independently(cx: &mut TestAppContext) {
                 .on_change(move |time, _, _| {
                     left.borrow_mut().push(format!(
                         "left:{}",
-                        time.map(|t| format!("{:02}:{:02}", t.hour, t.minute))
-                            .unwrap_or_default()
+                        time.map_or_default(|t| format!("{:02}:{:02}", t.hour, t.minute))
                     ));
                 })
                 .into_any_element(),
@@ -231,8 +227,7 @@ fn two_time_fields_step_independently(cx: &mut TestAppContext) {
                 .on_change(move |time, _, _| {
                     right.borrow_mut().push(format!(
                         "right:{}",
-                        time.map(|t| format!("{:02}:{:02}", t.hour, t.minute))
-                            .unwrap_or_default()
+                        time.map_or_default(|t| format!("{:02}:{:02}", t.hour, t.minute))
                     ));
                 })
                 .into_any_element(),

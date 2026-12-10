@@ -19,7 +19,7 @@ members = [
 [workspace.package]
 version = "0.15.5"
 edition = "2024"
-rust-version = "1.99"
+rust-version = "1.100"
 license = "Apache-2.0"
 readme = "README.md"
 repository = "https://github.com/Porabuild/HeroGPUI"
@@ -27,33 +27,32 @@ keywords = ["gpui", "gui", "components", "heroui", "desktop"]
 categories = ["gui"]
 
 [workspace.dependencies]
-# GPUI comes from `gpui-pre`, a prerelease publish of the Zed GPUI sources by
-# crates.io user huacnlee (Jason Lee, the gpui-kit maintainer); `0.3.11`
-# snapshots `zed@f816e1f`. Zed does not publish `gpui`
-# under that name from its release branch, and a crate with a git dependency
-# can never be published to crates.io, so a Zed git rev would make `herogpui`
-# structurally unpublishable. `gpui-pre` is a registry publish of the same
-# sources that replaced the older `gpui-unofficial` republish.
+# GPUI comes from the official published `gpui` and `gpui_platform` crates;
+# `0.3.0` snapshots `zed@d68056d`. A git dependency can never be published to
+# crates.io, so a Zed git rev would make `herogpui` structurally unpublishable.
 #
-# The pin is exact (`=`), as gpui-kit's is: each `gpui-pre` 0.3.x is a
-# snapshot of different Zed sources, so a caret would let a downstream build
-# resolve GPUI code this workspace never tested. `.shots/package_audit.py`
-# rejects a non-`=` requirement. Deliberately no patched renderer,
-# accessibility, or web-platform forks -- see `docs/upstream/retired-patches/`
-# for what was carried before and why it moved into component-level
-# workarounds plus upstream PRs instead. A downstream application therefore
-# needs nothing but `herogpui` itself: no materialization step, no hooks.
+# The pin is exact (`=`): GPUI is a 0.x crate whose point releases can change
+# renderer or API behavior, so a caret would let a downstream build resolve
+# GPUI code this workspace never tested. `.shots/package_audit.py` rejects a
+# non-`=` requirement. Deliberately no patched renderer, accessibility, or
+# web-platform forks -- see `docs/upstream/retired-patches/` for what was
+# carried before and why it moved into component-level workarounds plus
+# upstream PRs instead. An ordinary downstream application using HeroGPUI
+# components and `herogpui::actions!` therefore needs nothing but `herogpui`
+# itself (crates invoking GPUI proc-macros like `#[gpui::test]` or
+# `#[derive(IntoElement)]` also list `gpui = "=0.3.0"`): no materialization
+# step, no hooks.
 #
-# `gpui_web` is deliberately absent. It still reaches the graph only as
-# `gpui_platform`'s wasm32 dependency, but since 0.3.10 `gpui_platform`
-# forwards `gpui_web`'s `multithreaded` default instead of forcing it
+# `gpui_platform_web` is deliberately absent. It still reaches the graph only as
+# `gpui_platform`'s wasm32 dependency, and `gpui_platform` forwards
+# `gpui_platform_web`'s `multithreaded` default instead of forcing it
 # (zed#65289). This workspace turns `gpui_platform`'s defaults off, so the
 # wasm32 build has no `wasm_thread` (`#![feature]`) and builds on the pinned
 # stable toolchain; the multi-threaded web platform is the facade's opt-in
 # `multithreaded` feature. See `docs/upstream/gpui-web-scroll-and-ime.md`
 # for the known limitations the single-threaded platform accepts.
-gpui = { package = "gpui-pre", version = "=0.3.11" }
-gpui_platform = { package = "gpui-pre-platform", version = "=0.3.11", default-features = false, features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
+gpui = { version = "=0.3.0" }
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
 icu_calendar = { version = "=2.4.0", default-features = false, features = ["compiled_data"] }
 icu_datetime = { version = "=2.4.0", default-features = false, features = ["compiled_data"] }
 icu_locale_core = "=2.4.0"
@@ -165,9 +164,9 @@ lto = "fat"
 codegen-units = 1
 strip = "symbols"
 
-# No `[patch.crates-io]` table: HeroGPUI builds on the published `gpui-pre`
-# family as-is, so a downstream crate needs only `herogpui` and `cargo`
-# works in a fresh clone with no setup step. The retired renderer,
-# accessibility, and web-platform deviations live under
+# No `[patch.crates-io]` table: HeroGPUI builds on the published `gpui` and
+# `gpui_platform` crates as-is, so an ordinary downstream app needs only
+# `herogpui` and `cargo` works in a fresh clone with no setup step. The retired
+# renderer, accessibility, and web-platform deviations live under
 # `docs/upstream/retired-patches/` for the upstream-PR effort only; they are
 # not wired into any build.

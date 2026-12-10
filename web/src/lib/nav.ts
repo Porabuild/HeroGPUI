@@ -21,10 +21,8 @@ export const SITE = {
   upstream: "https://heroui.com",
   llmsTxt: "/llms.txt",
   /**
-   * Published GPUI version for gpui / gpui_platform. Zed does not publish
-   * `gpui` under that name, so both come from `gpui-pre`, zed-industries' own
-   * prerelease publish of the same sources. Read from Cargo.lock at extract
-   * time (catalog.json `gpuiVersion`).
+   * Published GPUI version for `gpui` / `gpui_platform`. Read from
+   * `Cargo.lock` at extract time (catalog.json `gpuiVersion`).
    */
   gpuiVersion: catalog.gpuiVersion,
 } as const;

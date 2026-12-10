@@ -72,8 +72,7 @@ fn horizontal_bar(handle: ScrollHandle, bar: Scrollbar) -> AnyElement {
 /// plus a thumb once an `sx` background is in play.
 fn solid_quads(cx: &mut VisualTestContext) -> Vec<Quad> {
     cx.update(|window, _| {
-        window
-            .painted_quads()
+        harness::coalesce_split_quads(window.painted_quads())
             .into_iter()
             .filter(|quad| quad.background.as_solid().is_some())
             .collect()

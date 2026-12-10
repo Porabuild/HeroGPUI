@@ -484,11 +484,10 @@ jobs:
 
       # Like every other job, this one builds on `rust-toolchain.toml`'s
       # pinned stable: `rustup toolchain install` reads that file when given
-      # no toolchain name. That became possible with gpui-pre 0.3.10: its
-      # `gpui_platform` forwards `gpui_web`'s `multithreaded` default instead
-      # of forcing it (zed#65289), and this workspace sets
-      # `default-features = false` on the `gpui_platform` edge, so
-      # `wasm_thread` — the `#![feature]` crate that made the wasm32 build
+      # no toolchain name. `gpui_platform` forwards `gpui_platform_web`'s
+      # `multithreaded` default instead of forcing it (zed#65289), and this
+      # workspace sets `default-features = false` on the `gpui_platform` edge,
+      # so `wasm_thread` — the `#![feature]` crate that made the wasm32 build
       # nightly-only — stays out of the graph. The facade's opt-in
       # `multithreaded` feature can still pull it back, but it also needs a
       # nightly toolchain and cross-origin isolation (COOP/COEP) the site
@@ -699,8 +698,8 @@ jobs:
           fi
           cargo semver-checks "${args[@]}"
 
-  # No MSRV job, deliberately: `rust-version` (1.99) is the same release as
-  # `rust-toolchain.toml`'s pin (1.99.1), so every job above already builds
+  # No MSRV job, deliberately: `rust-version` (1.100) is the same release as
+  # `rust-toolchain.toml`'s pin (1.100.0), so every job above already builds
   # on the MSRV and a separate job would repeat `test`. `package_audit.py`
   # (in `parity`) fails if the two -- or clippy.toml's `msrv` -- ever differ,
   # which is the point at which a real MSRV job is needed.

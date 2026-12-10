@@ -136,7 +136,7 @@ fn date_picker_closes_when_a_day_is_picked(cx: &mut TestAppContext) {
         DatePicker::new(state_for_view.clone())
             .placement(herogpui_core::Placement::BottomStart)
             .on_change(move |date, _, _| {
-                let iso = date.map(|d| d.format_iso()).unwrap_or_default();
+                let iso = date.map_or_default(|d| d.format_iso());
                 picks.borrow_mut().push(iso);
             })
             .on_open_change(move |open, _, _| {
@@ -209,7 +209,7 @@ fn date_picker_can_remain_open_after_a_day_is_picked(cx: &mut TestAppContext) {
             .on_change(move |date, _, _| {
                 picks
                     .borrow_mut()
-                    .push(date.map(|date| date.format_iso()).unwrap_or_default());
+                    .push(date.map_or_default(|date| date.format_iso()));
             })
             .on_open_change(move |open, _, _| {
                 opens.borrow_mut().push(format!("open:{open}"));
@@ -268,7 +268,7 @@ fn date_picker_change_records_the_pick_once(cx: &mut TestAppContext) {
         DatePicker::new(state_for_view.clone())
             .placement(herogpui_core::Placement::BottomStart)
             .on_change(move |date, _, _| {
-                let iso = date.map(|d| d.format_iso()).unwrap_or_default();
+                let iso = date.map_or_default(|d| d.format_iso());
                 picks.borrow_mut().push(iso);
             })
             .into_any_element()
@@ -324,8 +324,8 @@ fn date_range_picker_stays_open_until_the_end_is_chosen(cx: &mut TestAppContext)
             })
             .on_change(move |_, cx| {
                 let st = state.read(cx);
-                let s = st.start.map(|d| d.format_iso()).unwrap_or_default();
-                let e = st.end.map(|d| d.format_iso()).unwrap_or_default();
+                let s = st.start.map_or_default(|d| d.format_iso());
+                let e = st.end.map_or_default(|d| d.format_iso());
                 changes.borrow_mut().push(format!("{s}->{e}"));
             })
             .into_any_element()
@@ -463,7 +463,7 @@ fn bare_calendar_still_records_a_chosen_date(cx: &mut TestAppContext) {
         let picks = picks.clone();
         Calendar::new(state_for_view.clone())
             .on_change(move |date, _, _| {
-                let iso = date.map(|d| d.format_iso()).unwrap_or_default();
+                let iso = date.map_or_default(|d| d.format_iso());
                 picks.borrow_mut().push(iso);
             })
             .into_any_element()

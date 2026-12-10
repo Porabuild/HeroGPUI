@@ -468,10 +468,8 @@ impl RenderOnce for ToggleButton {
         }
 
         if let Some(render) = self.content.clone() {
-            let (is_hovered, is_pressed) = interaction
-                .as_ref()
-                .map(|slot| *slot.read(cx))
-                .unwrap_or_default();
+            let (is_hovered, is_pressed) =
+                interaction.as_ref().map_or_default(|slot| *slot.read(cx));
             let focused = focus_handle.is_focused(window);
             el = el.child(render(crate::util::InteractiveState {
                 is_hovered,
@@ -992,7 +990,6 @@ impl RenderOnce for ToggleButtonGroup {
                 let on_change = self.on_change.clone();
                 let own = selection_own.clone();
                 let current = selected.clone();
-                let key = key.clone();
                 btn = btn.group_on_press(move |_, window, cx| {
                     let next =
                         crate::selection::next_selection(&current, &key, mode, disallow_empty);

@@ -367,8 +367,7 @@ impl RenderOnce for ColorSwatchPicker {
             let item_disabled = self.is_disabled || self.disabled_keys.contains(&index);
             let (recorded_hover, recorded_press) = interactions
                 .get(index)
-                .map(|slot| *slot.read(cx))
-                .unwrap_or_default();
+                .map_or_default(|slot| *slot.read(cx));
             let item_focused = !item_disabled
                 && cursor_index == Some(index)
                 && (swatch_focus.is_focused(window)

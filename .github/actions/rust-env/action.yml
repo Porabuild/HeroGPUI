@@ -19,8 +19,8 @@ inputs:
 runs:
   using: composite
   steps:
-    # No setup step before cargo: HeroGPUI builds on the published `gpui-pre`
-    # family as-is, with no `[patch.crates-io]` overrides and no generated
+    # No setup step before cargo: HeroGPUI builds on the published `gpui` /
+    # `gpui_platform` family as-is, with no `[patch.crates-io]` overrides and no generated
     # source trees, so a fresh checkout compiles with plain `cargo`. (An
     # earlier revision materialized patched GPUI sources into a gitignored
     # `.vendor/` root here; that mechanism is retired — see

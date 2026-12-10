@@ -346,8 +346,7 @@ impl RadioGroup {
             state.value = crate::form::FormValue::Text(
                 selected
                     .and_then(|index| self.options.get(index))
-                    .map(|option| option.value.clone())
-                    .unwrap_or_default(),
+                    .map_or_default(|option| option.value.clone()),
             );
             state.is_invalid = self.is_invalid
                 || self.error_message.is_some()
@@ -372,8 +371,7 @@ impl RadioGroup {
         self.form_state.borrow_mut().value = crate::form::FormValue::Text(
             self.selected
                 .and_then(|index| self.options.get(index))
-                .map(|option| option.value.clone())
-                .unwrap_or_default(),
+                .map_or_default(|option| option.value.clone()),
         );
         self.is_controlled = true;
         self
@@ -392,8 +390,7 @@ impl RadioGroup {
             self.form_state.borrow_mut().value = crate::form::FormValue::Text(
                 self.default_value
                     .and_then(|index| self.options.get(index))
-                    .map(|option| option.value.clone())
-                    .unwrap_or_default(),
+                    .map_or_default(|option| option.value.clone()),
             );
         }
         self
@@ -479,8 +476,7 @@ impl RenderOnce for RadioGroup {
                 .any(|option| option.error_message.is_some());
         let selected_value = selected
             .and_then(|index| self.options.get(index))
-            .map(|option| option.value.clone())
-            .unwrap_or_default();
+            .map_or_default(|option| option.value.clone());
         {
             let mut state = self.form_state.borrow_mut();
             state.value = crate::form::FormValue::Text(selected_value);
@@ -494,8 +490,7 @@ impl RenderOnce for RadioGroup {
         let reset_index = self.default_value;
         let reset_value = reset_index
             .and_then(|index| self.options.get(index))
-            .map(|option| option.value.clone())
-            .unwrap_or_default();
+            .map_or_default(|option| option.value.clone());
         self.form_state.borrow_mut().restore = (reset_own.is_some() || reset_change.is_some())
             .then(|| {
                 crate::util::shared(move |window: &mut Window, cx: &mut App| {
@@ -637,10 +632,7 @@ impl RenderOnce for RadioGroup {
             // affordance, no click handler and no place in the tab order or
             // the arrow navigation.
             let row_disabled = self.is_disabled || option.is_disabled;
-            let (is_hovered, is_pressed) = interaction
-                .get(i)
-                .map(|slot| *slot.read(cx))
-                .unwrap_or_default();
+            let (is_hovered, is_pressed) = interaction.get(i).map_or_default(|slot| *slot.read(cx));
             let option_state = RadioOptionState {
                 is_selected,
                 is_disabled: row_disabled,

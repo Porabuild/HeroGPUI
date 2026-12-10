@@ -218,14 +218,6 @@ impl Element for DrawerHandle {
     }
 }
 
-impl IntoElement for DrawerHandle {
-    type Element = Self;
-
-    fn into_element(self) -> Self {
-        self
-    }
-}
-
 /// HeroUI Drawer (controlled).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]

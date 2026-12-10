@@ -1417,10 +1417,8 @@ impl RenderOnce for Menu {
                     // lists no `isHovered`, so the hover the slot also tracks
                     // is not handed over; a row is focused when the keyboard
                     // cursor is on it.
-                    let (_, recorded_press) = interaction
-                        .get(i)
-                        .map(|slot| *slot.read(cx))
-                        .unwrap_or_default();
+                    let (_, recorded_press) =
+                        interaction.get(i).map_or_default(|slot| *slot.read(cx));
                     let row_state = crate::util::InteractiveState {
                         is_hovered: false,
                         is_pressed: !is_item_disabled && recorded_press,
@@ -1551,10 +1549,8 @@ impl RenderOnce for Menu {
                         );
                     }
 
-                    row = row.a11y_named(
-                        item_role,
-                        &a11y::Name::labelled(label.clone()).described(described),
-                    );
+                    row = row
+                        .a11y_named(item_role, &a11y::Name::labelled(label).described(described));
                     if has_submenu {
                         let open_key =
                             element_id::scoped(&element_id::scoped(&base_id, "sub"), key.clone());
@@ -1616,7 +1612,7 @@ impl RenderOnce for Menu {
                     // other floating surface.
                     if has_submenu {
                         let open_key =
-                            element_id::scoped(&element_id::scoped(&base_id, "sub"), key.clone());
+                            element_id::scoped(&element_id::scoped(&base_id, "sub"), key);
                         let is_sub_open = submenu_open.as_ref() == Some(&open_key);
                         let held = submenu_state.clone();
                         let hover_focus = submenu_focus.clone();

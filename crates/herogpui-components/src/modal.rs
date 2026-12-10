@@ -371,14 +371,6 @@ macro_rules! close_trigger_part {
                 state.paint(window, cx);
             }
         }
-
-        impl gpui::IntoElement for $part {
-            type Element = Self;
-
-            fn into_element(self) -> Self {
-                self
-            }
-        }
     };
 }
 pub(crate) use close_trigger_part;

@@ -49,7 +49,7 @@ fn main() {
                 },
                 |_, cx| cx.new(|_| Hello { presses: 0 }),
             )
-            .expect("failed to open window");
+            .detach_and_log_err(cx);
             cx.activate(true);
         });
 }

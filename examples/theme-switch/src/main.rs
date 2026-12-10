@@ -65,7 +65,7 @@ fn main() {
                 },
                 |_, cx| cx.new(|_| ThemeSwitch),
             )
-            .expect("failed to open window");
+            .detach_and_log_err(cx);
             cx.activate(true);
         });
 }

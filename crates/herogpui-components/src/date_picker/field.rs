@@ -939,7 +939,7 @@ impl RenderOnce for DateField {
         // uncontrolled seed; the state owns the text afterwards, and
         // `InputState::set_value` is the imperative update.
         if let Some(date) = self.value {
-            let text = date.map(|d| d.format_iso()).unwrap_or_default();
+            let text = date.map_or_default(|d| d.format_iso());
             let state = self.state.clone();
             crate::util::seed_once(
                 window,
@@ -1909,9 +1909,7 @@ mod tests {
     #[test]
     fn granularity_picks_the_time_slots() {
         let slots = |g: Granularity, twelve: bool| {
-            g.time()
-                .map(|t| TimeSegment::order(t, twelve))
-                .unwrap_or_default()
+            g.time().map_or_default(|t| TimeSegment::order(t, twelve))
         };
         assert!(slots(Granularity::Day, false).is_empty());
         assert_eq!(slots(Granularity::Hour, false), vec![TimeSegment::Hour]);

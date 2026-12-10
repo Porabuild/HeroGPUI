@@ -28,8 +28,9 @@ theme = ["core", "dep:herogpui-theme"]
 # The shared v3 vocabularies and colour math alone -- `herogpui::core`. No GPUI
 # state, so it also compiles into non-rendering code (a settings crate, a test).
 core = ["dep:herogpui-core"]
-# GPUI's test harness and its headless native platform, forwarded so a
-# consumer's own `#[gpui::test]` needs no second dependency either.
+# GPUI's test harness and its headless native platform, forwarded for
+# `herogpui::test`; crates invoking `#[gpui::test]` directly also add
+# `gpui = "=0.3.0"` in `[dev-dependencies]` because `gpui-macros` expands to `::gpui::...`.
 test-support = ["gpui/test-support", "gpui_platform/test-support"]
 # Frame-event instrumentation stays opt-in for performance builds.
 profiler = ["gpui/profiler"]

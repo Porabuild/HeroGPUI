@@ -32,7 +32,7 @@ impl Render for MyApp {
 
 ## Installation
 
-Prerequisites: Rust 1.99 and the platform tooling GPUI needs (Xcode on macOS;
+Prerequisites: Rust 1.100 and the platform tooling GPUI needs (Xcode on macOS;
 Wayland/X11 dev packages on Linux; nothing extra on Windows).
 
 `herogpui` is published on crates.io. Add it with `cargo add herogpui`, or:
@@ -42,15 +42,16 @@ Wayland/X11 dev packages on Linux; nothing extra on Windows).
 herogpui = "0.15"
 ```
 
-That is the whole list. A git or path dependency on this repository works the same way. `herogpui` is a facade: it depends on the matching
-`gpui-pre` and `gpui-pre-platform` crates and re-exports them, so
+That is the whole list. A git or path dependency on this repository works the same way. `herogpui` is a facade: it depends on the official published
+`gpui` and `gpui_platform` crates (`=0.3.0`) and re-exports them, so
 `use herogpui::*;` **is** GPUI and `herogpui::application()` opens the
-platform. Do not add `gpui` or `gpui_platform` to your own `Cargo.toml` — a
-second copy of GPUI is how versions drift apart. (Zed does not publish `gpui`
-under that name, which is why GPUI arrives as `gpui-pre`, a prerelease publish of the Zed GPUI
-sources by crates.io user huacnlee (Jason Lee, the gpui-kit maintainer).
-HeroGPUI pins it exactly (`=0.3.11`). The unrelated crates.io `gpui` 0.2.2
-crate is a different library.)
+platform. Ordinary apps using HeroGPUI components and `herogpui::actions!` do
+not add `gpui` or `gpui_platform` to `[dependencies]` — a second copy of
+GPUI is how versions drift apart. (Downstream crates that directly invoke GPUI
+proc-macros such as `#[gpui::test]` or `#[derive(IntoElement)]` also list
+`gpui = "=0.3.0"` in `[dev-dependencies]` or `[dependencies]` because
+`gpui-macros 0.3.0` expands to `::gpui::...` paths.) The unrelated crates.io
+`gpui` 0.2.2 crate is an older library.
 
 Each layer is also reachable by name, and each is a Cargo feature:
 
@@ -122,7 +123,7 @@ fn main() {
             },
             |_, cx| cx.new(|_| Hello),
         )
-        .expect("failed to open window");
+        .detach_and_log_err(cx);
     });
 }
 ```
@@ -130,8 +131,8 @@ fn main() {
 That program is a doctest in `crates/herogpui/src/lib.rs`, so
 `cargo test --doc -p herogpui` compiles it rather than this file asserting that
 it would. `actions!` is HeroGPUI's own copy of GPUI's macro: the upstream one
-expands its derive as the absolute path `gpui::Action`, which does not resolve
-when GPUI is reached only through a facade. Eight names — `ColorSpace`,
+expands its derive as `::gpui::Action`, which requires a direct `gpui`
+dependency. Eight names — `ColorSpace`,
 `FontWeight`, `Menu`, `MenuItem`, `Orientation`, `Size`, `Surface` and
 `TextAlign` — exist in both GPUI and HeroUI v3; at `herogpui`'s root the
 HeroUI spelling wins, and GPUI's keep the `gpui::` path (`gpui::Size`).
@@ -159,8 +160,8 @@ cargo install herogpui-gallery  # or install the published gallery CLI
 ```
 
 There is no setup step: a fresh clone builds with plain `cargo` against the
-published `gpui-pre` crates, with no `[patch.crates-io]` overrides, vendored
-sources or git hooks.
+published `gpui` and `gpui_platform` crates, with no `[patch.crates-io]`
+overrides, vendored sources or git hooks.
 
 `HEROGPUI_PAGE` and `HEROGPUI_THEME` select the page and appearance;
 `HEROGPUI_WINDOW_SIZE` sets the window size.

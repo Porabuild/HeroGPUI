@@ -65,11 +65,11 @@ Use the narrowest source that actually owns the contract:
 2. HeroUI v3.2.7 component code and styles for port parity.
 3. HeroUI's exact pinned dependencies for inherited interaction semantics:
    React Aria 3.53.1, React Stately 3.51.0, and React Aria Components 1.22.1.
-4. The `gpui-pre` 0.3.11 sources pinned in `Cargo.lock` for framework
+4. The `gpui` 0.3.0 sources pinned in `Cargo.lock` for framework
    behavior and available APIs. Cargo unpacks them to
-   `~/.cargo/registry/src/index.crates.io-*/gpui-pre-0.3.11/`; read that tree,
-   not a Zed git checkout, not the older `gpui-unofficial` republish, and not
-   the unrelated crates.io `gpui` 0.2.2 crate.
+   `~/.cargo/registry/src/index.crates.io-*/gpui-0.3.0/`; read that tree,
+   not a Zed git checkout, not the retired `gpui-pre` / `gpui-unofficial`
+   republishes, and not the unrelated crates.io `gpui` 0.2.2 crate.
 5. Other Zed revisions, GPUI republish versions, or GPUI projects only as
    precedent, never as proof that the pinned version supports an API.
 

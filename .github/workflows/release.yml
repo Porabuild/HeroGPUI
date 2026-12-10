@@ -102,7 +102,7 @@ jobs:
             libfontconfig-dev \
             libfreetype-dev
       # No setup step before cargo: the workspace builds on the published
-      # `gpui-pre` family with no `[patch.crates-io]` overrides.
+      # `gpui` / `gpui_platform` family with no `[patch.crates-io]` overrides.
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --locked --release -p herogpui-gallery
       - name: Stage release binary

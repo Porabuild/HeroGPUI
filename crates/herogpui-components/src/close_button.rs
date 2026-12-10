@@ -232,10 +232,8 @@ impl RenderOnce for CloseButton {
         el.style().refine(&skin_style);
         el = match (self.content.clone(), self.icon) {
             (Some(render), _) => {
-                let (is_hovered, is_pressed) = interaction
-                    .as_ref()
-                    .map(|slot| *slot.read(cx))
-                    .unwrap_or_default();
+                let (is_hovered, is_pressed) =
+                    interaction.as_ref().map_or_default(|slot| *slot.read(cx));
                 let is_focused = !self.is_disabled && focus_handle.is_focused(window);
                 el.child(render(crate::util::InteractiveState {
                     is_hovered,

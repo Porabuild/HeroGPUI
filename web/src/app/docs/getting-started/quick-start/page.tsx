@@ -52,7 +52,7 @@ fn main() {
                 },
                 |_, cx| cx.new(|_| MyRoot),
             )
-            .unwrap();
+            .detach_and_log_err(cx);
         });
 }`;
 
@@ -68,10 +68,11 @@ export default function QuickStartPage() {
 
       <p>
         You need a Rust toolchain that supports <strong>Rust {SITE.rustVersion}</strong>. GPUI
-        itself is not a dependency you add: <code>herogpui</code> depends on the published{" "}
-        <code>gpui-pre</code> crates (<code>{SITE.gpuiVersion}</code>) and re-exports them, so{" "}
-        <code>use herogpui::*;</code> <em>is</em> GPUI. The unrelated crates.io <code>gpui</code>{" "}
-        0.2.2 crate will not compile against this library.
+        itself is not a dependency you add for an ordinary app: <code>herogpui</code> depends on
+        the published <code>gpui</code> and <code>gpui_platform</code> crates (
+        <code>{SITE.gpuiVersion}</code>) and re-exports them, so <code>use herogpui::*;</code>{" "}
+        <em>is</em> GPUI. The older crates.io <code>gpui</code> 0.2.2 crate will not compile against
+        this library.
       </p>
 
       <h2 id="create-the-app">1. Create the app</h2>

@@ -139,14 +139,14 @@ must not hand-maintain the same information.
 ### `src/data/catalog.json`
 
 `version` is `[workspace.package].version` from `Cargo.toml` and
-`gpuiVersion` the `gpui-pre` version in `Cargo.lock`; the navbar, install
+`gpuiVersion` the `gpui` version in `Cargo.lock`; the navbar, install
 snippets and GPUI mentions read them from here (`SITE` in `src/lib/nav.ts`).
 `extract-catalog.mjs --check` also verifies `web/package.json`'s version.
 
 ```jsonc
 {
   "version": "0.15.5",
-  "gpuiVersion": "0.3.11",
+  "gpuiVersion": "0.3.0",
   "categories": [
     { "name": "Buttons", "slug": "buttons",
       "components": ["button", "button-group", "close-button", "toggle-button"] }

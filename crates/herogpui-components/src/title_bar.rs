@@ -622,8 +622,7 @@ impl RenderOnce for WindowBorder {
         let size = window.window_bounds().get_bounds().size;
         let active = window.is_window_active();
         let cursor = resize_edge(window.mouse_position(), size, insets, tiling)
-            .map(resize_cursor)
-            .unwrap_or_default();
+            .map_or_default(resize_cursor);
 
         div()
             .size_full()

@@ -17,8 +17,7 @@ use herogpui_theme::ThemeProvider;
 use harness::{events, open_host};
 
 fn time_text(time: Option<Time>) -> String {
-    time.map(|time| format!("{:02}:{:02}", time.hour, time.minute))
-        .unwrap_or_default()
+    time.map_or_default(|time| format!("{:02}:{:02}", time.hour, time.minute))
 }
 
 /// Renders a controlled TimeField so each frame can pass a fresh `.value`.

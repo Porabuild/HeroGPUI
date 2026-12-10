@@ -641,8 +641,7 @@ impl RenderOnce for Sidebar {
                                         Stop::Header { group } => groups[group]
                                             .label
                                             .as_ref()
-                                            .map(|l| l.to_string())
-                                            .unwrap_or_default(),
+                                            .map_or_default(|l| l.to_string()),
                                         Stop::Item { group, item } => {
                                             groups[group].items[item].label.to_string()
                                         }

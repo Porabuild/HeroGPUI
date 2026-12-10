@@ -3,8 +3,9 @@
 Each phrase below was once true, stopped being true, and then survived in a
 comment or guide long enough to mislead a contributor or an agent: a test
 binary count that tripled, "Git GPUI" after the move to the registry, the
-dated wasm32 nightly pin that gpui-pre 0.3.10 retired, the PowerShell-only
-lint gate. The fix for each was made once; this keeps it made.
+dated wasm32 nightly pin that official `gpui` / `gpui_platform` (since
+`gpui-pre` 0.3.10) retired, the PowerShell-only lint gate. The fix for each was
+made once; this keeps it made.
 
 It reads only files that state how the repository works *now* (see `SCANNED`).
 Dated history -- CHANGELOG.md, docs/parity/, docs/upstream/, the roadmap --
@@ -46,15 +47,15 @@ STALE = (
      'them without a number',
      ()),
     (r'not registry-publishable',
-     'GPUI comes from the published gpui-pre crates and every library crate is '
+     'GPUI comes from the published gpui / gpui_platform crates and every library crate is '
      'on crates.io',
      ()),
     (r'\bgit GPUI\b',
      'GPUI is a crates.io dependency; package_audit.py rejects a git source',
      ()),
     (r'wasm-toolchain\.txt',
-     'the dated wasm32 nightly pin is retired: since gpui-pre 0.3.10 the '
-     'workspace turns off gpui_platform\'s `multithreaded` default, so the '
+     'the dated wasm32 nightly pin is retired: the workspace turns off '
+     'gpui_platform\'s `multithreaded` default (since zed#65289), so the '
      'web gallery builds on rust-toolchain.toml\'s stable',
      ()),
     (r'\bnightly-\d{4}-\d{2}-\d{2}\b',

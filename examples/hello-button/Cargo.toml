@@ -13,6 +13,7 @@ herogpui.workspace = true
 
 # The public test kit (`herogpui::test`), exercised by `tests/press.rs`.
 [dev-dependencies]
+gpui.workspace = true
 herogpui = { workspace = true, features = ["test-support"] }
 
 [lints]

@@ -1954,8 +1954,7 @@ fn hovered_unselected_tab_solids(
     cx.simulate_mouse_move(center, None, Modifiers::none());
     flush_frame(cx);
     cx.update(|window, _| {
-        window
-            .painted_quads()
+        harness::coalesce_split_quads(window.painted_quads())
             .into_iter()
             .filter_map(|quad| quad.background.as_solid())
             .collect::<Vec<_>>()
@@ -2119,8 +2118,7 @@ fn tabs_hover_wash_fades_from_the_list_bg_override(cx: &mut TestAppContext) {
     cx.simulate_mouse_move(center, None, Modifiers::none());
     flush_frame(cx);
     let solids = cx.update(|window, _| {
-        window
-            .painted_quads()
+        harness::coalesce_split_quads(window.painted_quads())
             .into_iter()
             .filter_map(|quad| quad.background.as_solid())
             .collect::<Vec<_>>()

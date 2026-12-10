@@ -321,7 +321,7 @@ fn arrow_up_open_with_no_selection_seats_the_last_row(cx: &mut TestAppContext) {
         .on_selection_change(move |v, _, _| {
             recorded
                 .borrow_mut()
-                .push(v.as_ref().map(ToString::to_string).unwrap_or_default());
+                .push(v.as_ref().map_or_default(ToString::to_string));
         })
         .into_any_element()
     });
@@ -358,7 +358,7 @@ fn arrow_down_open_with_disabled_selection_seats_the_first_row(cx: &mut TestAppC
         .on_selection_change(move |v, _, _| {
             recorded
                 .borrow_mut()
-                .push(v.as_ref().map(ToString::to_string).unwrap_or_default());
+                .push(v.as_ref().map_or_default(ToString::to_string));
         })
         .into_any_element()
     });
@@ -394,7 +394,7 @@ fn pointer_open_seats_the_selected_row(cx: &mut TestAppContext) {
         .on_selection_change(move |v, _, _| {
             recorded
                 .borrow_mut()
-                .push(v.as_ref().map(ToString::to_string).unwrap_or_default());
+                .push(v.as_ref().map_or_default(ToString::to_string));
         })
         .into_any_element()
     });
@@ -435,7 +435,7 @@ fn removing_the_highlighted_row_repairs_to_the_next(cx: &mut TestAppContext) {
             .on_selection_change(move |v, _, _| {
                 recorded
                     .borrow_mut()
-                    .push(v.as_ref().map(ToString::to_string).unwrap_or_default());
+                    .push(v.as_ref().map_or_default(ToString::to_string));
             })
             .into_any_element()
     });

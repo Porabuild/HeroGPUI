@@ -39,7 +39,7 @@ def main():
     shared = workspace["workspace"]["package"]
     expected = {
         "edition": "2024",
-        "rust-version": "1.99",
+        "rust-version": "1.100",
         "license": "Apache-2.0",
         "repository": "https://github.com/Porabuild/HeroGPUI",
     }
@@ -49,40 +49,45 @@ def main():
 
     # GPUI must stay a registry dependency. A git dependency anywhere in the
     # workspace makes every crate unpublishable, which is why the published
-    # `gpui-pre` packages (huacnlee's publish of the Zed GPUI sources) are used instead of a Zed git revision.
+    # official `gpui` / `gpui_platform` crates are used directly instead of a Zed git revision.
     internal = workspace["workspace"]["dependencies"]
     gpui = internal.get("gpui", {})
     platform = internal.get("gpui_platform", {})
     requirement = gpui.get("version", "")
-    packages = {"gpui": "gpui-pre", "gpui_platform": "gpui-pre-platform"}
     for name, dependency in (("gpui", gpui), ("gpui_platform", platform)):
         if dependency.get("git") or dependency.get("path"):
             errors.append(f"{name}: must come from crates.io, not git or a path")
-        if dependency.get("package") != packages[name]:
-            errors.append(f"{name}: must rename the {packages[name]} package")
-        # The pin is exact, as gpui-kit's is: each `gpui-pre` 0.3.x is a
-        # snapshot of different Zed sources, so a caret (or any range) would
-        # let a downstream build resolve GPUI code no release was tested on.
+        if dependency.get("package"):
+            errors.append(
+                f"{name}: must depend on official `{name}` directly, not package rename {dependency.get('package')!r}"
+            )
+        # The pin is exact: `gpui` 0.3.x is a 0.x release whose minor/patch
+        # updates can change renderer/API behavior, so a caret (or any range)
+        # would let a downstream build resolve GPUI code no release was tested on.
         pin = dependency.get("version", "")
         if not re.fullmatch(r"=\d+\.\d+\.\d+", pin):
             errors.append(f"{name}: version must be an exact `=X.Y.Z` pin, got {pin!r}")
     if not requirement:
-        errors.append("GPUI must pin a published gpui-pre version")
+        errors.append("GPUI must pin a published gpui version")
     if platform.get("version") != requirement:
         errors.append("GPUI and gpui_platform versions differ")
     version = requirement.lstrip("=^~")
     locked = manifest(ROOT / "Cargo.lock")["package"]
-    # Every `gpui-pre*` member must resolve to the crates.io registry with a
-    # source line. A path- or git-resolved entry means a `[patch]` override
-    # crept back in somewhere, which would reintroduce the setup step for
-    # every downstream user; a missing source used to mean the retired
-    # `.vendor/` substitution, which no longer exists.
+    # Reject any retired `gpui-pre*` packages and require every official `gpui`,
+    # `gpui-macros`, and `gpui_*` crate in the lockfile to resolve to the
+    # crates.io registry at the single pinned version. A path- or git-resolved
+    # entry means a `[patch]` override crept back in somewhere.
     for entry in locked:
-        if not entry["name"].startswith("gpui-pre"):
+        pkg_name = entry["name"]
+        if pkg_name.startswith("gpui-pre"):
+            errors.append(f"{pkg_name}: retired gpui-pre package must not appear in Cargo.lock")
             continue
-        if not (entry.get("source") or "").startswith("registry+"):
-            errors.append(f"{entry['name']}: lockfile source is not the crates.io registry")
-    for name in packages.values():
+        if pkg_name == "gpui" or pkg_name == "gpui-macros" or pkg_name.startswith("gpui_"):
+            if not (entry.get("source") or "").startswith("registry+"):
+                errors.append(f"{pkg_name}: lockfile source is not the crates.io registry")
+            if version and entry.get("version") != version:
+                errors.append(f"{pkg_name}: lockfile version {entry.get('version')!r} is not the pinned {version!r}")
+    for name in ("gpui", "gpui_platform"):
         entries = [entry for entry in locked if entry["name"] == name]
         if len(entries) != 1:
             errors.append(f"{name}: lockfile does not resolve to exactly one version")
@@ -267,10 +272,13 @@ def main():
     if "not on crates.io" in readme:
         errors.append("README still says herogpui is not on crates.io")
     # One dependency is a claim a reader can check, so check it. A README that
-    # tells a consumer to add GPUI directly -- a `cargo add gpui-...` line, or a
-    # `gpui`/`gpui_platform` line inside a `[dependencies]` block -- has
-    # reintroduced the multi-dependency install the facade replaced.
-    for command in ("cargo add gpui-pre", "cargo add gpui-pre-platform"):
+    # tells a basic app consumer to add `gpui-pre*` or `gpui`/`gpui_platform`
+    # inside `[dependencies]` has reintroduced the multi-dependency install the
+    # facade replaced (while `[dev-dependencies]` `gpui` notes for
+    # `#[gpui::test]` remain allowed).
+    if "gpui-pre" in readme:
+        errors.append("README still mentions retired `gpui-pre` package names")
+    for command in ("cargo add gpui", "cargo add gpui_platform"):
         if command in readme:
             errors.append(
                 f"README instructs consumers to run `{command}`; the facade re-exports "
@@ -280,9 +288,14 @@ def main():
         if not block.lstrip().startswith("toml"):
             continue
         body = block.split("\n", 1)[1] if "\n" in block else ""
-        if "[dependencies]" not in body:
-            continue
+        section = None
         for line in body.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("["):
+                section = stripped
+                continue
+            if section != "[dependencies]":
+                continue
             name = line.split("=", 1)[0].strip()
             if name in ("gpui", "gpui_platform"):
                 errors.append(

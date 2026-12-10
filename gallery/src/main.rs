@@ -148,37 +148,43 @@ fn main() {
             // doing. The window still renders, which is what those scripts need;
             // only the activation is skipped.
             let unfocused = std::env::var("HEROGPUI_UNFOCUSED").is_ok_and(|v| v == "1");
-            let window = cx
-                .open_window(
-                    WindowOptions {
-                        window_bounds: Some(WindowBounds::Windowed(bounds)),
-                        focus: !unfocused,
-                        titlebar: Some(TitlebarOptions {
-                            title: Some("HeroGPUI — Gallery".into()),
+            cx.spawn(async move |cx: &mut gpui::AsyncApp| {
+                let window = cx
+                    .open_window(
+                        WindowOptions {
+                            window_bounds: Some(WindowBounds::Windowed(bounds)),
+                            focus: !unfocused,
+                            titlebar: Some(TitlebarOptions {
+                                title: Some("HeroGPUI — Gallery".into()),
+                                ..Default::default()
+                            }),
                             ..Default::default()
-                        }),
-                        ..Default::default()
-                    },
-                    move |_, cx| {
-                        cx.new(move |cx| {
-                            let mut g = Gallery::new(cx);
-                            g.set_initial_page(start_page);
-                            g
-                        })
-                    },
-                )
-                .unwrap();
-            // `HEROGPUI_CONTROL=<file>` lets one process serve a whole batch of
-            // checks: the page, section, specimen, theme and overlay state all
-            // come from that file while the app runs.
-            control::spawn(window, cx);
+                        },
+                        move |_, cx| {
+                            cx.new(move |cx| {
+                                let mut g = Gallery::new(cx);
+                                g.set_initial_page(start_page);
+                                g
+                            })
+                        },
+                    )
+                    .await
+                    .unwrap();
+                cx.update(|cx| {
+                    // `HEROGPUI_CONTROL=<file>` lets one process serve a whole batch of
+                    // checks: the page, section, specimen, theme and overlay state all
+                    // come from that file while the app runs.
+                    control::spawn(window, cx);
 
-            // Activating raises the window and takes the focus, which is the
-            // one thing `HEROGPUI_UNFOCUSED=1` is asked not to do: a capture run
-            // would interrupt whatever the user is doing, once per page.
-            if !unfocused {
-                cx.activate(true);
-            }
+                    // Activating raises the window and takes the focus, which is the
+                    // one thing `HEROGPUI_UNFOCUSED=1` is asked not to do: a capture run
+                    // would interrupt whatever the user is doing, once per page.
+                    if !unfocused {
+                        cx.activate(true);
+                    }
+                });
+            })
+            .detach();
         });
 }
 

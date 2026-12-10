@@ -611,7 +611,7 @@ fn md_sx_corners_reach_inner_mark_and_clipped_caps(cx: &mut TestAppContext) {
             });
             let (quads, scale, key_radius) = cx.update(|window, cx| {
                 (
-                    window.painted_quads(),
+                    harness::coalesce_split_quads(window.painted_quads()),
                     window.scale_factor(),
                     f32::from(herogpui_components::extend::key_radius(cx)),
                 )
@@ -747,8 +747,12 @@ fn single_thumb_fill_cap_joins_are_square_only_with_sx_corners(cx: &mut TestAppC
                             }
                             gpui::div().w(px(600.)).child(slider).into_any_element()
                         });
-                        let (quads, scale) =
-                            cx.update(|window, _| (window.painted_quads(), window.scale_factor()));
+                        let (quads, scale) = cx.update(|window, _| {
+                            (
+                                harness::coalesce_split_quads(window.painted_quads()),
+                                window.scale_factor(),
+                            )
+                        });
                         let inset = if small { 8. } else { 12. };
                         let cross = if small { 8. } else { 20. };
                         let extent = if vertical { 160. } else { 600. };

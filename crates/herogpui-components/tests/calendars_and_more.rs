@@ -174,7 +174,7 @@ fn flush_frame(cx: &mut VisualTestContext) {
 fn calendar_selection_keys_consume_browser_defaults_and_ignore_repeats(cx: &mut TestAppContext) {
     for key in ["enter", "space"] {
         let state = cx.new(|cx| CalendarState::new(cx));
-        let view_state = state.clone();
+        let view_state = state;
         let changes = events();
         let recorded = changes.clone();
         let cx = open_host(cx, move || {
@@ -440,7 +440,7 @@ fn calendar_arrows_walk_days_and_weeks(cx: &mut TestAppContext) {
                 focuses.borrow_mut().push(date.format_iso());
             })
             .on_change(move |date, _, _| {
-                let iso = date.map(|d| d.format_iso()).unwrap_or_default();
+                let iso = date.map_or_default(|d| d.format_iso());
                 changes.borrow_mut().push(iso);
             })
             .into_any_element()
@@ -914,7 +914,7 @@ fn calendar_min_max_blocks_out_of_range_days(cx: &mut TestAppContext) {
             .min_value(Date::new(2026, 8, 10))
             .max_value(Date::new(2026, 8, 20))
             .on_change(move |date, _, _| {
-                let iso = date.map(|d| d.format_iso()).unwrap_or_default();
+                let iso = date.map_or_default(|d| d.format_iso());
                 changes.borrow_mut().push(iso);
             })
             .into_any_element()
@@ -2857,11 +2857,7 @@ fn disclosure_toggles_and_group_reports(cx: &mut TestAppContext) {
                     .expanded_keys(expanded_set)
                     .on_expanded_change(move |keys, window, _| {
                         *expanded.borrow_mut() = keys.clone();
-                        let key = keys
-                            .iter()
-                            .next()
-                            .map(ToString::to_string)
-                            .unwrap_or_default();
+                        let key = keys.iter().next().map_or_default(ToString::to_string);
                         group_keys.borrow_mut().push(key);
                         window.refresh();
                     }),
