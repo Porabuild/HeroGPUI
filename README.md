@@ -39,7 +39,7 @@ Wayland/X11 dev packages on Linux; nothing extra on Windows).
 
 ```toml
 [dependencies]
-herogpui = "0.15"
+herogpui = "0.16"
 ```
 
 That is the whole list. A git or path dependency on this repository works the same way. `herogpui` is a facade: it depends on the official published
@@ -175,6 +175,8 @@ overrides, vendored sources or git hooks.
 - `llms.txt` at the repository root: the full component API reference for
   agents. It is served verbatim at
   <https://porabuild.com/herogpui/llms.txt>.
+- [`docs/migration-0.16.md`](docs/migration-0.16.md): upgrading from 0.15
+  to 0.16, with before/after code for each breaking change.
 - [`docs/migration-0.15.md`](docs/migration-0.15.md): upgrading from 0.14
   to 0.15, with before/after code for each breaking change.
 - [`docs/migration-0.13.md`](docs/migration-0.13.md): upgrading from 0.12
