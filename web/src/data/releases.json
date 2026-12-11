@@ -3,6 +3,14 @@
   "repository": "Porabuild/HeroGPUI",
   "releases": [
     {
+      "tag": "v0.16.0",
+      "name": "v0.16.0",
+      "publishedAt": "2026-12-11",
+      "prerelease": false,
+      "url": "https://github.com/Porabuild/HeroGPUI/releases/tag/v0.16.0",
+      "body": "Upgrading from 0.15: see the\n[migration guide](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.16.md)\nfor each breaking or behaviour change, with before/after code.\n\n### Changed\n\n- Migrated workspace GPUI dependencies from `gpui-pre` / `gpui-pre-platform` `=0.3.11` (`zed@f816e1f`) to official `gpui` `=0.3.0` and `gpui_platform` `=0.3.0` (`zed@d68056d`), and bumped the minimum Rust version to 1.100 (matching `rust-toolchain.toml`'s 1.100.0 pin, required by `gpui-macros 0.3.0`). Downstream crates directly invoking GPUI proc-macros (`#[gpui::test]`, `#[derive(IntoElement)]`, etc.) must also list `gpui = \"=0.3.0\"`, and direct `cx.open_window` callers now use GPUI 0.3.0's async `Task` API. See [`docs/migration-0.16.md`](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.16.md).\n- Website: added `/docs/extensions` generated from `llms.txt` with live links to component examples (#54), published `docs/migration-*.md` as generated `/docs/migration` pages, and documented the full public `extend` module on the styling guide."
+    },
+    {
       "tag": "v0.15.5",
       "name": "v0.15.5",
       "publishedAt": "2026-11-25",

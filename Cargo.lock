@@ -2516,7 +2516,7 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
 name = "herogpui"
-version = "0.15.5"
+version = "0.16.0"
 dependencies = [
  "gpui",
  "gpui_platform",
@@ -2527,7 +2527,7 @@ dependencies = [
 
 [[package]]
 name = "herogpui-components"
-version = "0.15.5"
+version = "0.16.0"
 dependencies = [
  "gpui",
  "herogpui-core",
@@ -2546,21 +2546,21 @@ dependencies = [
 
 [[package]]
 name = "herogpui-core"
-version = "0.15.5"
+version = "0.16.0"
 dependencies = [
  "gpui",
 ]
 
 [[package]]
 name = "herogpui-example-form"
-version = "0.15.5"
+version = "0.16.0"
 dependencies = [
  "herogpui",
 ]
 
 [[package]]
 name = "herogpui-example-hello-button"
-version = "0.15.5"
+version = "0.16.0"
 dependencies = [
  "gpui",
  "herogpui",
@@ -2568,14 +2568,14 @@ dependencies = [
 
 [[package]]
 name = "herogpui-example-theme-switch"
-version = "0.15.5"
+version = "0.16.0"
 dependencies = [
  "herogpui",
 ]
 
 [[package]]
 name = "herogpui-gallery"
-version = "0.15.5"
+version = "0.16.0"
 dependencies = [
  "gpui",
  "gpui_platform",
@@ -2590,7 +2590,7 @@ dependencies = [
 
 [[package]]
 name = "herogpui-theme"
-version = "0.15.5"
+version = "0.16.0"
 dependencies = [
  "gpui",
  "herogpui-core",
@@ -2600,7 +2600,7 @@ dependencies = [
 
 [[package]]
 name = "herogpui-web"
-version = "0.15.5"
+version = "0.16.0"
 dependencies = [
  "gpui",
  "gpui_platform",

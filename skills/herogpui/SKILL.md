@@ -4,7 +4,7 @@ description: "HeroGPUI — native Rust/GPUI port of HeroUI v3.2.7. Use when buil
 metadata:
   author: herogpui
   source: https://github.com/Porabuild/HeroGPUI/blob/master/skills/herogpui/SKILL.md
-  version: "0.15.5"
+  version: "0.16.0"
 ---
 
 # HeroGPUI Development Guide
@@ -41,7 +41,7 @@ Do not invent Poratake-specific or app-specific field names in the library. App 
 ## Installation
 
 ```toml
-herogpui = "0.15.5"
+herogpui = "0.16.0"
 ```
 
 ```rust
@@ -165,6 +165,11 @@ Menu::new("tray", items).recipe("compact").recipe("accent");
 Slider::new("vol", 0.5).recipe("pill");
 Input::new(&state).recipe("search");
 ```
+
+### Changes in 0.16.0
+
+- Migrated from `gpui-pre` `=0.3.11` to official `gpui` `=0.3.0` and `gpui_platform` `=0.3.0`, and bumped the minimum Rust version to 1.100 (`rust-toolchain.toml` 1.100.0).
+- Crates directly invoking GPUI proc-macros (`#[gpui::test]`, `#[derive(IntoElement)]`, etc.) must also list `gpui = "=0.3.0"`; ordinary apps using HeroGPUI components and `herogpui::actions!` still need only `herogpui`.
 
 ### Fixes in 0.15.5
 

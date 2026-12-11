@@ -8,6 +8,17 @@ version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-11
+
+Upgrading from 0.15: see the
+[migration guide](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.16.md)
+for each breaking or behaviour change, with before/after code.
+
+### Changed
+
+- Migrated workspace GPUI dependencies from `gpui-pre` / `gpui-pre-platform` `=0.3.11` (`zed@f816e1f`) to official `gpui` `=0.3.0` and `gpui_platform` `=0.3.0` (`zed@d68056d`), and bumped the minimum Rust version to 1.100 (matching `rust-toolchain.toml`'s 1.100.0 pin, required by `gpui-macros 0.3.0`). Downstream crates directly invoking GPUI proc-macros (`#[gpui::test]`, `#[derive(IntoElement)]`, etc.) must also list `gpui = "=0.3.0"`, and direct `cx.open_window` callers now use GPUI 0.3.0's async `Task` API. See [`docs/migration-0.16.md`](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.16.md).
+- Website: added `/docs/extensions` generated from `llms.txt` with live links to component examples (#54), published `docs/migration-*.md` as generated `/docs/migration` pages, and documented the full public `extend` module on the styling guide.
+
 ## [0.15.5] - 2026-11-25
 
 ### Fixed
@@ -1002,7 +1013,8 @@ for each breaking change with before/after code.
   `herogpui-components` and the `herogpui-gallery` CLI, built on the
   published `gpui-pre` 0.3.5 crates with no GPUI fork.
 
-[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.5...HEAD
+[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.5...v0.16.0
 [0.15.5]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.4...v0.15.5
 [0.15.4]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.3...v0.15.4
 [0.15.3]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.2...v0.15.3
