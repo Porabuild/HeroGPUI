@@ -31,6 +31,33 @@ def write_png(path, width, height, rows, color_type=6):
 
 
 class MetalTests(unittest.TestCase):
+    def test_trace_requires_every_frame_in_order_and_same_final_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            control = Path(tmp) / "control.txt"
+            source = control.with_suffix(".frames")
+            source.mkdir()
+            output = Path(tmp) / "result.png"
+            output.write_bytes(b"last")
+            index = source / "frames.csv"
+            header = "frame,step,elapsed_us\n0000.png,0,5\n"
+            index.write_text(header + "0001.png,1,10\n")
+            (source / "0000.png").write_bytes(b"first")
+            with self.assertRaisesRegex(driver.CaptureError, "invalid frame"):
+                driver.collect_frames(control, output)
+            (source / "0001.png").write_bytes(b"wrong")
+            with self.assertRaisesRegex(driver.CaptureError, "differs"):
+                driver.collect_frames(control, output)
+            (source / "0001.png").write_bytes(b"last")
+            index.write_text(header + "0001.png,1,4\n")
+            with self.assertRaisesRegex(driver.CaptureError, "invalid frame"):
+                driver.collect_frames(control, output)
+            index.write_text(header + "0001.png,1,10\n")
+            self.assertEqual(driver.collect_frames(control, output),
+                             {"directory": "result.frames", "count": 2, "elapsed_us": 10})
+            self.assertTrue((output.with_suffix(".frames") / "frames.csv").is_file())
+            with self.assertRaisesRegex(driver.CaptureError, "already exists"):
+                driver.collect_frames(control, output)
+
     def test_only_trusted_readback_can_replace_a_capture(self):
         with tempfile.TemporaryDirectory() as folder:
             control = Path(folder) / "control.txt"
@@ -74,6 +101,12 @@ class MetalTests(unittest.TestCase):
             driver.capture_plan(args)
 
     def test_input_and_capture_defaults(self):
+        self.assertEqual(driver.parse_args(["--preview", "component"]).input, "move:-1,-1 exit")
+        self.assertEqual(driver.parse_args(["--all-examples", "shots"]).input, "move:-1,-1 exit")
+        self.assertIsNone(driver.parse_args(["--preview", "component", "--frames"]).input)
+        self.assertIsNone(driver.parse_args(["--preview", "component", "--method", "window"]).input)
+        self.assertEqual(driver.parse_args(["--preview", "component", "--input", "move:1,2"]).input,
+                         "move:1,2")
         args = driver.parse_args(["--input", "move:100,200 key:tab"])
         self.assertEqual(args.method, "metal")
         self.assertEqual(driver.control_lines("4", input_steps=args.input),

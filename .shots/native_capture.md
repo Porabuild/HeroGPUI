@@ -22,6 +22,11 @@ and waits for the matching case-sensitive sequence. A rejected request,
 missing frame, invalid scale or blank image fails the run. Temporary files
 and the child are cleaned up on exit.
 
+For idle Metal component previews the driver dispatches a synthetic pointer
+move outside the preview followed by an exit. This prevents the desktop
+pointer location from highlighting a table row during capture. Explicit
+input and frame traces keep their requested sequence.
+
 ## Capture methods
 
 - `--method metal` (default) drives GPUI frame callbacks during input waits
@@ -34,6 +39,28 @@ and the child are cleaned up on exit.
   window chrome. This method needs Screen Recording permission on the host
   terminal or app and a presenting window. The driver checks the aspect
   ratio against the window bounds. An occluded window may stop acknowledging.
+
+### Trace a transition
+
+```sh
+python3 .shots/native_capture.py --page Button --section Usage \
+    --preview component --motion full --window-size 640x420 \
+    --input 'move:320,210 down:320,210 wait:120 up:320,210' \
+    --frames --settle-ms 320 --ack-timeout-ms 30000 \
+    --out-template 'target/button-{theme}.png'
+```
+
+`--frames` saves every frame drawn by the Metal driver, including the
+initial request, input waits and settle period. The sibling `.frames`
+directory must be new. Its `frames.csv` records a filename, input step
+(zero for initial layout, one per input token including waits, then the
+last step during settling) and elapsed microseconds since the request.
+The driver verifies the last frame against the final PNG.
+
+Metal readback adds latency. Use the recorded timestamps for comparisons
+and avoid assuming a fixed frame rate. The gallery buffers up to 512 MiB
+of raw images per request and encodes PNGs after settling. Shorten the
+sequence or reduce the viewport if the buffer fills.
 
 Each PNG has a sibling provenance JSON with the method, host, binary hash,
 profile, git state, control transcript, pixel dimensions and device scale.

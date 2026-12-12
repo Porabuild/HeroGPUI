@@ -267,16 +267,66 @@ impl Gallery {
 
     pub fn page_typography(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let scale = [
-            (h::TypographyType::H1, "h1", "36 / 600"),
-            (h::TypographyType::H2, "h2", "30 / 600"),
-            (h::TypographyType::H3, "h3", "24 / 600"),
-            (h::TypographyType::H4, "h4", "20 / 600"),
-            (h::TypographyType::H5, "h5", "18 / 600"),
-            (h::TypographyType::H6, "h6", "16 / 600"),
-            (h::TypographyType::Body, "body", "16 / 400"),
-            (h::TypographyType::BodySm, "body-sm", "14 / 400"),
-            (h::TypographyType::BodyXs, "body-xs", "12 / 400"),
-            (h::TypographyType::Code, "code", "14 / mono"),
+            (
+                h::TypographyType::H1,
+                "h1",
+                "36px / 600 / 1.11 / tight",
+                "Build better interfaces",
+            ),
+            (
+                h::TypographyType::H2,
+                "h2",
+                "30px / 600 / 1.17 / tight",
+                "Built for the intelligence age",
+            ),
+            (
+                h::TypographyType::H3,
+                "h3",
+                "24px / 600 / 1.25 / tight",
+                "Pricing on your terms",
+            ),
+            (
+                h::TypographyType::H4,
+                "h4",
+                "20px / 600 / 1.33 / tight",
+                "Apply to the startup program",
+            ),
+            (
+                h::TypographyType::H5,
+                "h5",
+                "18px / 600 / 1.39 / tight",
+                "Card titles",
+            ),
+            (
+                h::TypographyType::H6,
+                "h6",
+                "16px / 600 / 1.50 / tight",
+                "Smaller feature headers",
+            ),
+            (
+                h::TypographyType::Body,
+                "body",
+                "16px / 400 / 1.75",
+                "Primary body text used across documentation, marketing copy, and descriptions.",
+            ),
+            (
+                h::TypographyType::BodySm,
+                "body-sm",
+                "14px / 400 / 1.50",
+                "Secondary body, table cells, navigation, and sidebar items.",
+            ),
+            (
+                h::TypographyType::BodyXs,
+                "body-xs",
+                "12px / 400 / 1.25",
+                "Captions, badges, helper text, and fine print.",
+            ),
+            (
+                h::TypographyType::Code,
+                "code",
+                "14px / mono",
+                "pnpm add @heroui/react",
+            ),
         ];
         let muted = cx.colors().muted;
         component_doc_page!(
@@ -288,22 +338,22 @@ impl Gallery {
                     "Usage",
                     wide_col(vec![
                         h::Typography::new("Build better interfaces")
-                            .kind(h::TypographyType::H1)
+                            .kind(h::TypographyType::H1).font_family(crate::app::HEADING_FONT)
                             .into_any_element(),
                         h::Typography::new("Typography that stays semantic")
-                            .kind(h::TypographyType::H2)
+                            .kind(h::TypographyType::H2).font_family(crate::app::HEADING_FONT)
                             .into_any_element(),
                         h::Typography::new("Composable by default")
-                            .kind(h::TypographyType::H3)
+                            .kind(h::TypographyType::H3).font_family(crate::app::HEADING_FONT)
                             .into_any_element(),
                         h::Typography::new("Small heading")
-                            .kind(h::TypographyType::H4)
+                            .kind(h::TypographyType::H4).font_family(crate::app::HEADING_FONT)
                             .into_any_element(),
                         h::Typography::new(
                             "HeroUI Typography uses React Aria Components Text as the \
                              primitive, with semantic typography types and render-prop \
                              polymorphism.",
-                        )
+                        ).font_family(crate::app::BODY_FONT)
                         .into_any_element(),
                         h::Typography::new("Smaller muted body copy for secondary descriptions.")
                             .kind(h::TypographyType::BodySm)
@@ -316,81 +366,74 @@ impl Gallery {
                 ),
                 (
                     "Scale",
-                    col(scale
-                        .iter()
-                        .map(|(kind, name, meta)| {
-                            gpui::div()
-                                .flex()
-                                .items_center()
-                                .gap(px(24.))
-                                .child(
-                                    gpui::div()
-                                        .w(px(110.))
-                                        .flex()
-                                        .flex_col()
-                                        .child(
-                                            gpui::div()
-                                                .text_size(px(13.))
-                                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                                .child(name.to_string()),
-                                        )
-                                        .child(
-                                            gpui::div()
-                                                .text_size(px(11.))
-                                                .text_color(muted)
-                                                .child(meta.to_string()),
-                                        ),
-                                )
-                                .child(
-                                    h::Typography::new("Build better interfaces")
-                                        .kind(*kind)
-                                        .font_family(crate::app::MONO_FONT),
-                                )
-                        })
-                        .els()),
+                    gpui::div()
+                        .id("typography-scale")
+                        .flex().flex_col().w_full().min_h_0().overflow_y_scroll()
+                        .children(scale.iter().enumerate().map(|(i, (kind, name, meta, sample))| {
+                            let family = match kind {
+                                h::TypographyType::Code => crate::app::MONO_FONT,
+                                h::TypographyType::Body => crate::app::BODY_FONT,
+                                h::TypographyType::BodySm | h::TypographyType::BodyXs => crate::app::FONT_FAMILY,
+                                _ => crate::app::HEADING_FONT,
+                            };
+                            gpui::div().flex().flex_wrap().flex_shrink_0()
+                                .items_center().gap_x(px(32.)).gap_y(px(8.)).py(px(20.))
+                                .when(i > 0, |row| row.border_t_1().border_color(cx.colors().border))
+                                .child(gpui::div().w(px(160.)).flex_shrink_0().flex().flex_col().gap(px(2.))
+                                    .child(gpui::div().text_size(px(14.)).line_height(px(20.)).font_weight(gpui::FontWeight::SEMIBOLD).child(*name))
+                                    .child(gpui::div().text_size(px(12.)).line_height(px(16.)).whitespace_nowrap().text_color(muted).child(*meta)))
+                                .child(h::Typography::new(*sample).kind(*kind).font_family(family)
+                                    .sx(|el| el.flex_1().flex_basis(px(240.)).min_w_0()))
+                        })).into_any_element(),
                 ),
                 (
                     "Primitives",
-                    col(vec![
-                        h::Typography::heading(3, "Dashboard").into_any_element(),
-                        h::Typography::paragraph(
-                            h::ParagraphSize::Base,
-                            "Paragraph supports base, sm and xs sizes.",
-                        )
-                        .into_any_element(),
-                        // `radius(px)` rounds the `Code` chip alone; the other
-                        // kinds paint no box.
-                        h::Typography::code("cargo add herogpui")
-                            .radius(px(2.))
-                            .into_any_element(),
+                    wide_col(vec![
+                        h::Typography::heading(1, "Dashboard").font_family(crate::app::HEADING_FONT).into_any_element(),
+                        h::Typography::paragraph(h::ParagraphSize::Base,
+                            "Convenience primitives are thin wrappers over Typography, so you can choose explicit composition without learning a second styling system.")
+                            .font_family(crate::app::BODY_FONT).into_any_element(),
+                        h::Typography::paragraph(h::ParagraphSize::Sm,
+                            "Paragraph supports base, sm, and xs sizes.")
+                            .color(h::TextColor::Muted).into_any_element(),
+                        h::Typography::code("Typography.Code").into_any_element(),
                     ]),
                 ),
                 (
                     "Prose",
-                    col(vec![h::Prose::new()
-                        .child(h::Typography::heading(4, "Body heading"))
-                        .child(h::Typography::paragraph(
-                            h::ParagraphSize::Base,
-                            "Prose applies the shared typographic rhythm to already-semantic children.",
-                        ))
-                        .into_any_element()]),
+                    h::Prose::new()
+                        .sx(|el| el.w_full().max_w(px(576.)).flex().flex_col().gap(px(12.)))
+                        .child(h::Typography::heading(1, "Prose title").font_family(crate::app::HEADING_FONT))
+                        .child(h::Typography::paragraph(h::ParagraphSize::Base,
+                            "Prose is for authored content where the markup is already semantic and HeroUI applies the default typography rhythm.")
+                            .font_family(crate::app::BODY_FONT))
+                        .child(h::Typography::heading(2, "Section title").font_family(crate::app::HEADING_FONT))
+                        .child(
+                            gpui::div().flex().flex_wrap().items_center().gap_x(px(4.))
+                                .children("Inline code like render receives the same code treatment as the Typography primitive."
+                                    .split_whitespace().map(|word| {
+                                        if word == "render" {
+                                            h::Typography::code(word)
+                                        } else {
+                                            h::Typography::new(word).font_family(crate::app::BODY_FONT)
+                                        }
+                                    })),
+                        )
+                        .into_any_element(),
                 ),
                 (
-                    "Render Props", "`Prose` provides only the `text-foreground` color. GPUI has no per-tag CSS selectors, so the per-tag descendant styles of a typographic stylesheet — `h1`–`h6`, `p`, `code`, `a`, lists — cannot be inherited; children must already be semantic elements.",
-                    col(vec![
-                        h::Prose::new()
-                            .child(h::Typography::paragraph(
-                                h::ParagraphSize::Base,
-                                "A paragraph inside `Prose` carries its own body metrics.",
-                            ))
-                            .into_any_element(),
+                    "Render Props", "In GPUI the parent supplies semantics separately from the visual type.",
+                    wide_col(vec![
+                        h::Typography::heading(1, "H1 visual style, h2 semantic element").font_family(crate::app::HEADING_FONT).into_any_element(),
+                        h::Typography::new("The render prop can swap the underlying element while preserving HeroUI props and styles.")
+                            .font_family(crate::app::BODY_FONT).into_any_element(),
                     ]),
                 ),
                 (
                     "Colors & weights",
                     col(vec![
-                        h::Typography::new("Default foreground").into_any_element(),
-                        h::Typography::new("Muted foreground")
+                        h::Typography::new("Default foreground").font_family(crate::app::BODY_FONT).into_any_element(),
+                        h::Typography::new("Muted foreground").font_family(crate::app::BODY_FONT)
                             .color(h::TextColor::Muted)
                             .into_any_element(),
                         h::Typography::new("Medium body")
@@ -406,17 +449,17 @@ impl Gallery {
                 ),
                 (
                     "Alignment & truncation",
-                    col(vec![
+                    wide_col(vec![
                         h::Typography::new("Centered against the measure")
-                            .align(h::TextAlign::Center)
+                            .font_family(crate::app::BODY_FONT).align(h::TextAlign::Center)
                             .into_any_element(),
                         h::Typography::new("Aligned to the end")
-                            .align(h::TextAlign::End)
+                            .font_family(crate::app::BODY_FONT).align(h::TextAlign::End)
                             .into_any_element(),
                         h::Typography::new(
                             "Justify falls back to start alignment: gpui has no text-justify.",
                         )
-                        .align(h::TextAlign::Justify)
+                        .font_family(crate::app::BODY_FONT).align(h::TextAlign::Justify)
                         .into_any_element(),
                         gpui::div()
                             .w(px(220.))
@@ -425,7 +468,7 @@ impl Gallery {
                                     "A long line that truncates to a single ellipsis at the \
                                      edge of its 220px box instead of wrapping.",
                                 )
-                                .truncate(true),
+                                .font_family(crate::app::BODY_FONT).truncate(true),
                             )
                             .into_any_element(),
                     ]),

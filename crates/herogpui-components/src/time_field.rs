@@ -1914,6 +1914,11 @@ mod tests {
             RegionalTimeFormat::for_preferences(&tags).map(|format| format.hour_cycle),
             Some(HourCycle::H12)
         );
+        let browser_tags = ["en-GB".to_owned(), "en-US".to_owned()];
+        assert_eq!(
+            RegionalTimeFormat::for_preferences(&browser_tags).map(|format| format.hour_cycle),
+            Some(HourCycle::H24)
+        );
     }
 
     #[test]

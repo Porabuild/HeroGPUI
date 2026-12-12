@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-12`
-Inventory verification: `15bdb3db627dfc651defd1a63cf1759f78d6cc99fadde8d014d2d53f539e3feb`
+Inventory verification: `491334c1cefa2bb0204beba2990edaf7ff5b8a8725bcddb1b5ac2b3ed33c7ff8`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -49,7 +49,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-12 | yes | 815 | 0 | 815 |
 | `docs/parity/runs/native-a11y.json` | native-a11y | 2026-11-09 | stale | 815 | 0 | 815 |
 | `docs/parity/runs/native-ce7bd3af.json` | native-route-smoke | - | unknown | 0 | 0 | 0 |
-| `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-12 | stale | 815 | 0 | 815 |
+| `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-12 | yes | 815 | 0 | 815 |
 
 Gallery sections with a current passing run: **815** of 815. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 

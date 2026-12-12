@@ -71,7 +71,7 @@ const SCROLL_SHADOW_API: &[ApiDoc] = &[
         prop: "visibility",
         ty: "'auto' | 'both' | 'top' | 'bottom' | 'left' | 'right' | 'none'",
         default: "'auto'",
-        description: "Controls which edge fades are eligible to render.",
+        description: "Controls which edge fades render. Auto updates after layout, including when the content or viewport changes size.",
         rust_owner: "ScrollShadow",
         rust: "visibility(ScrollShadowVisibility)",
         status: ImplementationStatus::Implemented,

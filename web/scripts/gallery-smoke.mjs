@@ -1106,6 +1106,16 @@ async function runTextInput(cdp, checks, ctx, blank) {
   }
 }
 
+// The gallery shell has a 232px navigation rail. Keep the wheel inside
+// the content pane even when the viewport is narrower than the old probe.
+export function pageWheelPoint(width, height) {
+  const contentLeft = Math.min(232, width - 1);
+  return [
+    Math.floor((width + contentLeft) / 2),
+    Math.floor(height * 0.65),
+  ];
+}
+
 /**
  * Wheel delivery checks. `wheel:page-vertical` and `wheel:table-horizontal`
  * pass today; `wheel:scroll-shadow-horizontal` and `wheel:table-shift` are
@@ -1196,10 +1206,11 @@ async function runWheelScroll(cdp, checks, ctx, blank) {
     const origin = await evaluate(cdp, "location.origin");
     await cdp.send("Page.navigate", { url: `${origin}/index.html?story=button` });
     await waitReady(cdp);
+    const [x, y] = pageWheelPoint(...await evaluate(cdp, "[innerWidth, innerHeight]"));
+    await mouseMove(cdp, x, y);
     const before = await settleShot(cdp);
-    await mouseMove(cdp, 600, 450);
     for (let i = 0; i < 3; i++) {
-      await wheel(cdp, 600, 450, 0, 100, 0);
+      await wheel(cdp, x, y, 0, 100, 0);
       await sleep(100);
     }
     const after = await settleShot(cdp);

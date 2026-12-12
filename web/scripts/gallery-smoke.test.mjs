@@ -6,12 +6,21 @@ import {
   blankResult,
   chromeCandidates,
   exampleErrors,
+  pageWheelPoint,
   parseArgs,
   partitionExamples,
   resolveChrome,
   sectionId,
   sectionSlug,
 } from "./gallery-smoke.mjs";
+
+test("page wheel stays inside the visible content pane", () => {
+  for (const [width, height] of [[360, 640], [320, 280], [1024, 681]]) {
+    const [x, y] = pageWheelPoint(width, height);
+    assert.ok(x >= 232 && x < width);
+    assert.ok(y > 80 && y < height);
+  }
+});
 
 test("sectionId follows the inventory slug rule", () => {
   assert.equal(sectionId("button", "Usage"), "gallery/button/usage");

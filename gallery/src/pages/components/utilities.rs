@@ -29,20 +29,32 @@ impl Gallery {
                         .child(
                             h::ScrollShadow::new("ss-usage")
                                 .max_h(px(240.))
-                                .gap(px(16.))
-                                // v3's `p-4` and the `sm:max-w-sm` frame width.
-                                .sx(|el| el.w_full().p(px(16.)))
-                                .children((1..=10).map(|_| {
+                                // Keep the padding inside the 240px scrollport so
+                                // the trailing paragraph fades at the visible edge.
+                                .sx(|el| el.w_full())
+                                .child(
                                     gpui::div()
-                                        .child(concat!(
-                                            "Lorem ipsum dolor sit amet, consectetur ",
-                                            "adipiscing elit. Nullam pulvinar risus non ",
-                                            "risus hendrerit venenatis. Pellentesque sit ",
-                                            "amet hendrerit risus, sed porttitor quam. ",
-                                            "Morbi accumsan cursus enim, sed ultricies ",
-                                            "sapien.",
-                                        ))
-                                })),
+                                        .flex()
+                                        .flex_col()
+                                        .flex_shrink_0()
+                                        .gap(px(16.))
+                                        .p(px(16.))
+                                        .font_family(crate::app::BODY_FONT)
+                                        .text_size(px(16.))
+                                        .line_height(px(24.))
+                                        .children((1..=10).map(|_| {
+                                            gpui::div()
+                                                .flex_shrink_0()
+                                                .child(concat!(
+                                                    "Lorem ipsum dolor sit amet, consectetur ",
+                                                    "adipiscing elit. Nullam pulvinar risus non ",
+                                                    "risus hendrerit venenatis. Pellentesque sit ",
+                                                    "amet hendrerit risus, sed porttitor quam. ",
+                                                    "Morbi accumsan cursus enim, sed ultricies ",
+                                                    "sapien.",
+                                                ))
+                                        })),
+                                ),
                         )
                         .into_any_element(),
                 ),

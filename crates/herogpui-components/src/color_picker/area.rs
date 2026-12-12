@@ -1,6 +1,7 @@
 //! ColorArea.
 
 use super::*;
+use gpui::StyledImage;
 
 // ColorArea
 // ---------------------------------------------------------------------------
@@ -337,14 +338,47 @@ impl RenderOnce for ColorArea {
         // silhouette (`window.rs`: `render_alpha_mask`). The single-curve
         // alternative does not exist on vanilla; the per-layer radii below
         // coincide because every layer shares one box and one radius value.
-        layers = if self.x_channel == ColorChannel::Hue || self.y_channel == ColorChannel::Hue {
+        layers = if self.is_disabled {
+            // GPUI applies opacity separately to each draw. A stack of dimmed
+            // planes leaks the hue through the grey end of a saturation ramp.
+            let plane = DisabledPlane {
+                value: self.value,
+                space: color_space,
+                x: self.x_channel,
+                y: self.y_channel,
+            };
+            let cached = window.use_keyed_state(
+                element_id::scoped(&self.id, "disabled-plane"),
+                cx,
+                |_, cx| {
+                    cx.on_release(|entry: &mut DisabledTexture, cx| {
+                        cx.drop_image(entry.image.clone(), None);
+                    })
+                    .detach();
+                    plane.texture()
+                },
+            );
+            if cached.read(cx).plane != plane {
+                cached.update(cx, |entry, cx| {
+                    let old = std::mem::replace(entry, plane.texture());
+                    cx.drop_image(old.image, Some(window));
+                });
+            }
+            layers.child(
+                gpui::img(cached.read(cx).image.clone())
+                    .absolute()
+                    .inset_0()
+                    .size_full()
+                    .object_fit(gpui::ObjectFit::Fill)
+                    .rounded(radius),
+            )
+        } else if self.x_channel == ColorChannel::Hue || self.y_channel == ColorChannel::Hue {
             layers.child(color_area_hue_layers(
                 self.value,
                 color_space,
                 self.x_channel,
                 self.y_channel,
                 radius,
-                self.is_disabled,
             ))
         } else {
             match (color_space, self.x_channel, self.y_channel) {
@@ -354,7 +388,7 @@ impl RenderOnce for ColorArea {
                         90.,
                         (gpui::white(), 0.),
                         (PickerColor::hsb(self.value.hue, 1., 1.).to_hsla(), 1.),
-                        self.is_disabled,
+                        false,
                     )
                     .child(div().absolute().inset_0().rounded(radius).bg(
                         gpui::linear_gradient(
@@ -367,7 +401,7 @@ impl RenderOnce for ColorArea {
                 (ColorSpace::Hsl, ColorChannel::Saturation, ColorChannel::Lightness) => {
                     let gray = self.value.with_hsl_channels(0.0, 0.5).to_hsla();
                     let hue = self.value.with_hsl_channels(1.0, 0.5).to_hsla();
-                    channel_ramp(layers, 90., (gray, 0.), (hue, 1.), self.is_disabled)
+                    channel_ramp(layers, 90., (gray, 0.), (hue, 1.), false)
                         .child(
                             div()
                                 .absolute()
@@ -405,7 +439,6 @@ impl RenderOnce for ColorArea {
                     radius,
                     gpui::size(self.width, self.height),
                     window.scale_factor(),
-                    self.is_disabled,
                 )),
             }
         };
@@ -798,6 +831,61 @@ impl RenderOnce for ColorArea {
     }
 }
 
+/// A bounded, reusable texture for the disabled control. Sample in channel
+/// space, then let GPUI apply the theme opacity once over any background.
+#[derive(Clone, Copy)]
+struct DisabledPlane {
+    value: PickerColor,
+    space: ColorSpace,
+    x: ColorChannel,
+    y: ColorChannel,
+}
+
+impl PartialEq for DisabledPlane {
+    fn eq(&self, other: &Self) -> bool {
+        // PickerColor equality only covers HSB. HSL can retain a distinct
+        // saturation at black or white, which matters when lightness varies.
+        self.value == other.value
+            && self.value.model == other.value.model
+            && self.space == other.space
+            && self.x == other.x
+            && self.y == other.y
+    }
+}
+
+struct DisabledTexture {
+    plane: DisabledPlane,
+    image: Arc<gpui::RenderImage>,
+}
+
+impl DisabledPlane {
+    fn texture(self) -> DisabledTexture {
+        DisabledTexture {
+            plane: self,
+            image: self.image(),
+        }
+    }
+
+    fn image(self) -> Arc<gpui::RenderImage> {
+        // Match the 8-bit colour channels without allocating at arbitrary
+        // user-supplied sizes. GPUI's RenderImage expects BGRA byte order.
+        const SIDE: u32 = 256;
+        let sample = |axis: ColorChannel, index: u32| {
+            let (min, max) = axis.range();
+            min + (max - min) * (index as f32 + 0.5) / SIDE as f32
+        };
+        let value = self.value.with_alpha(1.);
+        let bytes = image::RgbaImage::from_fn(SIDE, SIDE, |x, y| {
+            let color = value
+                .with_channel_in(self.x, self.space, sample(self.x, x))
+                .with_channel_in(self.y, self.space, sample(self.y, SIDE - 1 - y));
+            let (r, g, b) = color.to_rgb();
+            image::Rgba([b, g, r, color.alpha].map(|v| (v * 255.).round() as u8))
+        });
+        Arc::new(gpui::RenderImage::new([image::Frame::new(bytes)]))
+    }
+}
+
 /// The hue-axis gradient stack: hue bands plus the other channel's overlay.
 ///
 /// Each painted layer carries the area radius itself: vanilla GPUI clips
@@ -808,7 +896,6 @@ pub(super) fn color_area_hue_layers(
     x_channel: ColorChannel,
     y_channel: ColorChannel,
     radius: Pixels,
-    disabled: bool,
 ) -> gpui::Div {
     let hue_is_vertical = y_channel == ColorChannel::Hue;
     let other = if x_channel == ColorChannel::Hue {
@@ -835,7 +922,7 @@ pub(super) fn color_area_hue_layers(
         hue_is_vertical,
         radius,
         0.0,
-        disabled,
+        false,
     ));
     layers = match other {
         ColorChannel::Saturation => {
@@ -1059,7 +1146,6 @@ pub(super) fn channel_strip_edge(index: usize, width: f32, scale: f32) -> f32 {
 /// `corner_arc_inset` at their outermost `x`, so they never poke past the arc;
 /// the base shows through those slivers, at most a couple of samples' worth of
 /// colour away from the strip it backs.
-#[allow(clippy::too_many_arguments)]
 pub(super) fn color_area_channel_grid(
     value: PickerColor,
     color_space: ColorSpace,
@@ -1068,7 +1154,6 @@ pub(super) fn color_area_channel_grid(
     radius: Pixels,
     size: gpui::Size<Pixels>,
     scale: f32,
-    disabled: bool,
 ) -> gpui::Div {
     let gpui::Size { width, height } = size;
     let (x_min, x_max) = x_channel.range();
@@ -1099,7 +1184,7 @@ pub(super) fn color_area_channel_grid(
             0.,
             (bottom, -overshoot),
             (top, 1. + overshoot),
-            disabled,
+            false,
         )
     };
 
@@ -1292,3 +1377,44 @@ pub(super) fn color_field_display_text(
 // ---------------------------------------------------------------------------
 
 crate::util::impl_component_styled!(ColorArea);
+
+#[cfg(test)]
+mod disabled_plane_tests {
+    use super::*;
+
+    #[test]
+    fn hue_fades_to_neutral_before_theme_opacity() {
+        let plane = DisabledPlane {
+            value: PickerColor::hsb(200., 1., 1.),
+            space: ColorSpace::Hsl,
+            x: ColorChannel::Hue,
+            y: ColorChannel::Saturation,
+        };
+        let image = plane.image();
+        let pixels = image.as_bytes(0).unwrap();
+        // Top-left is red in BGRA. Along the bottom, every hue converges
+        // on half lightness without leaking any of the base hue band.
+        assert!(pixels[0] < 4 && pixels[1] < 5 && pixels[2] > 250);
+        for pixel in pixels[pixels.len() - 256 * 4..].as_chunks::<4>().0 {
+            assert!(pixel[..3].iter().all(|v| (126..=129).contains(v)));
+            assert_eq!(pixel[3], 255);
+        }
+    }
+
+    #[test]
+    fn disabled_plane_cache_distinguishes_saturation_at_black() {
+        let plane = DisabledPlane {
+            value: PickerColor::default().with_hsl_channels(0., 0.),
+            space: ColorSpace::Hsl,
+            x: ColorChannel::Hue,
+            y: ColorChannel::Lightness,
+        };
+        let vivid = DisabledPlane {
+            value: plane.value.with_hsl_channels(1., 0.),
+            ..plane
+        };
+        assert_eq!(vivid.value, plane.value);
+        assert!(vivid != plane);
+        assert!(vivid.image().as_bytes(0) != plane.image().as_bytes(0));
+    }
+}

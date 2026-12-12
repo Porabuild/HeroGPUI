@@ -17,7 +17,8 @@
 //! |---|---|---|
 //! | macOS | `NSLocale.currentLocale.localeIdentifier` (the Region setting) | the preferred languages |
 //! | Windows | `HKCU\Control Panel\International\LocaleName` (the Regional format) | the preferred UI languages |
-//! | Linux, other Unix, wasm32 | none beyond the environment | none |
+//! | Web | no separate regional setting | navigator.languages, in preference order |
+//! | Linux, other Unix | none beyond the environment | none |
 //!
 //! This replaced the `locale_config` crate, whose macOS backend pulled in
 //! `objc` 0.2 and `objc-foundation` 0.1 and through them the `block` 0.1.6
@@ -73,7 +74,16 @@ fn native_tags() -> Vec<String> {
         .collect()
 }
 
-#[cfg(not(any(target_os = "macos", windows)))]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+fn native_tags() -> Vec<String> {
+    sys_locale::get_locales().collect()
+}
+
+#[cfg(not(any(
+    target_os = "macos",
+    windows,
+    all(target_arch = "wasm32", target_os = "unknown")
+)))]
 fn native_tags() -> Vec<String> {
     Vec::new()
 }

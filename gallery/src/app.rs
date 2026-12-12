@@ -22,6 +22,20 @@ pub const FONT_FAMILY: &str = if cfg!(any(target_arch = "wasm32", target_os = "m
     "Segoe UI"
 };
 
+// CoreText selects Inter's opsz axis automatically. On the canvas use
+// the same optical size from the static instance for regular 16px copy.
+pub const BODY_FONT: &str = if cfg!(target_arch = "wasm32") {
+    "HeroGPUI Body"
+} else {
+    FONT_FAMILY
+};
+
+pub const HEADING_FONT: &str = if cfg!(any(target_arch = "wasm32", target_os = "macos")) {
+    "HeroGPUI Tight"
+} else {
+    FONT_FAMILY
+};
+
 pub const MONO_FONT: &str = if cfg!(any(target_arch = "wasm32", target_os = "macos")) {
     "JetBrains Mono"
 } else {
