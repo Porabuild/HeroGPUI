@@ -8,6 +8,17 @@ version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-12
+
+### Fixed
+
+- Full-width horizontal toggle groups now accept clicks across each icon button’s entire slot.
+- Disabled color areas composite their gradient before dimming. Scroll shadows appear as soon as layout detects overflow.
+- Web time fields use browser language preferences. The gallery aligns heading spacing, body type and full-width button layouts across desktop and web.
+- Hidden macOS previews clear unintended hover and can record frame sequences.
+
+See the [upgrade notes](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.16.md) for behavior changes and remaining visual differences.
+
 ## [0.16.1] - 2026-12-12
 
 ### Fixed
@@ -1023,7 +1034,8 @@ for each breaking change with before/after code.
   `herogpui-components` and the `herogpui-gallery` CLI, built on the
   published `gpui-pre` 0.3.5 crates with no GPUI fork.
 
-[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.1...HEAD
+[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.2...HEAD
+[0.16.2]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.5...v0.16.0
 [0.15.5]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.4...v0.15.5

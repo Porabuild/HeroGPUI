@@ -10,6 +10,18 @@ Update the dependency first:
 herogpui = "0.16"
 ```
 
+## Updating to 0.16.2
+
+Horizontal full-width toggle groups now stretch icon-only buttons to fill
+their slots. Remove any workaround that enlarged the hit regions manually.
+On the web, check time fields with your supported browser languages. Set an
+explicit hour cycle if the display must stay fixed across locales.
+
+Review snapshots of disabled color areas, initial scroll shadows and gallery
+typography. Text wrapping and icon shapes can still vary across renderers.
+The [visual review](parity/runs/visual-candidate-2026-12-12.md) describes the
+remaining differences.
+
 ## Upgrade checklist
 
 Work through these as you bump the dependency:

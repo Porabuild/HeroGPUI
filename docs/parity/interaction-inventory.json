@@ -25740,10 +25740,10 @@
   },
   "catalog_source": {
     "path": "web/src/data/catalog.json",
-    "sha256": "1a3e80192907b61f0284a5665601fa289fd0dc4591872edcfc33e55547cf4fe7"
+    "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "2fdb99697893591de6579c500724fcd1daa4bc57c6e74bde0a8b59a716cc14b6",
+    "sha256": "30e82932899f23a5d110f0677ec78a1688fa80da31ae198af5e860b0d09b3507",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "0a560d39f04292518fe72516d91e2418d61d5eaa12a15af564dc07e60d391034",
@@ -25810,8 +25810,8 @@
       ".shots/token_audit.py": "31756481a9ebd5bff76e143681b23f091ab5db5a8ca5c1732d8112e9d19e2309",
       ".shots/visual_regression.py": "7b96a7fe80df9f2f19723ce804be1576709dd8525b780947cd1bc894a94809e8",
       ".shots/write_only.py": "ebfacd961c597d8fd625fb9a29f24efaff245dfad9b1032649537fca25f8954a",
-      "Cargo.lock": "82cc115b4a56eaa1a74ea0ce859473d9496839edc5de29b4de7eb232dcf44308",
-      "Cargo.toml": "849cdbfdcb76b95ba4f059a3560d097d93502cfada2bbf0378ea76e2f90b71e3",
+      "Cargo.lock": "48a4e464ef89e382255168a5cea752d00e1d7e4e5aadbc00c4189011566ddf81",
+      "Cargo.toml": "57f232407cb2ca811384e3825f0e9863a4771bce31ab9c51fc58dd552ff227cb",
       "crates/herogpui/Cargo.toml": "3949fcbddf324f41ac286c111335ac60bd610fc2cc4022ce72a2a837db59a707",
       "crates/herogpui/src/lib.rs": "7cd7a9959466b5a0a32c0046f571ec0ec658e57975ce41a3f8040ed51beb7af7",
       "crates/herogpui/src/test.rs": "7c209ca61d7647cbc7fec40a16b344c85b41e38b050af5b8d1561674b795eb7e",
@@ -26151,7 +26151,7 @@
       "gallery/src/pages/components/sheet.rs": "013da20e7df0c1eb571cd4e836a4aa78f419869bf31eb0bb88f32839a08d6ebd",
       "gallery/src/pages/components/typography.rs": "460532e3bff5dbd0833759868dab4f188d37fb773e13bea3342772e9f787851a",
       "gallery/src/pages/components/utilities.rs": "cab924a699de3c749afe9a361322245e9205b42c3bf4132d1e073f098e63d6a9",
-      "gallery/src/pages/docs.rs": "dcf68c6074ca3bf797e22817c2d483fcd9b40917d62cd7c9b5320f32289cbd5e",
+      "gallery/src/pages/docs.rs": "a3020e95ec36317c769fa62e0feb430ccf073a3e821b139edcef703b7fc00505",
       "gallery/src/pages/docs_guides.rs": "32c52a26eb62046b507a9bfb2981dfa3c119c9f20ccdec8098a09c9fbec47a9f",
       "gallery/src/pages/mod.rs": "bdafafdde88c6917bb21e3d00880e364a3f6ad9fbd9f53d46e2d83fc45b5856a",
       "gallery/src/pages/overview.rs": "31c539cc3b441b4923ed283fc9707325565d1bcf1593213ff044c586f340c21d",
@@ -26177,7 +26177,7 @@
       "gallery/src/snippet_check.rs": "c57c94e29b40ea3bb1bee5a468eb01ccbae7f5995b24ea2d57b96dcb5413ebef",
       "rust-toolchain.toml": "ab084f70a3cdfc1e833682e7abfb34d5abd5c33e5ba3bdc23feda9a8af8207e1",
       "web/next.config.ts": "cc5f66350c0d8d35bbeec03d45e1c1182b2c1ae3f7a9023a104254bf64dc6966",
-      "web/package.json": "60a97d5b9593ccb0bfff4f8d3147cb15c991fe5c1d68f5c231100bbccd31852a",
+      "web/package.json": "4f0d5948871f7d071eac8ad870a2139f145c1d19b4061e0c385748f94d8f8708",
       "web/pnpm-lock.yaml": "c8e9653d91d1eb39eb7abaf9bee8bfb2cbf09b2a1ecd8d96010973e0a64093c8",
       "web/public/gallery/index.html": "b76e1e06847168faf21e8e945032f06c05288ed6dee70103fa1946b79ecf2658",
       "web/scripts/build-data.mjs": "4d46b3156f9fd0043b46878b3350acf4555e0d225aea7b2da3fffea55f6acc8e",
@@ -26281,13 +26281,13 @@
       "web/src/components/ui/props-table.tsx": "61eafda14144a31d43cf19e2293ddc5f9c07dbb6d90125c48be35e9310019123",
       "web/src/components/ui/static-table.tsx": "e863e7b9ea6d94ab1a89169e9f03959d3e1dd5ac9649e8d6ec686a043e1f1b25",
       "web/src/components/ui/status-chip.tsx": "c64a34146c0e9a5889f3c3d766b595d7099bcc705ba42b588b79532acb5a3c25",
-      "web/src/data/catalog.json": "1a3e80192907b61f0284a5665601fa289fd0dc4591872edcfc33e55547cf4fe7",
+      "web/src/data/catalog.json": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96",
       "web/src/data/extensions.json": "375d5fd6d08d1415ce837de7ca33895199d80945c1a63470589b276a99fc82b9",
-      "web/src/data/migrations.json": "98052669a324bcc626c346e6e7ffd2807461a1c32cfc6f9b207af50c52e3c789",
+      "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
       "web/src/data/reference.json": "1437bc55116855196d5f6a12ef706ff6ad5f3cc5bdd0778221e0e0868663c784",
-      "web/src/data/releases.json": "dc79604d9f9518e07e82c8f9ced2b088447219cc7a2cea980b47139bd691f61a",
+      "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
       "web/src/data/rust-examples.json": "6c0a69ff0010e1b14d176810c0493ee346985a15eacc4cab7ec11c15f2d37a86",
-      "web/src/data/wasm-parity.json": "12c38fedadbef93e63d5f85559f34189a900b0666d06514f63a9eeeb58fe34eb",
+      "web/src/data/wasm-parity.json": "de6a3a473e5eacf0d3eec44088a592f87b35293d155161e36538696a3586227b",
       "web/src/data/wasm-sections.json": "970d9515eaff8a9c8f2cb344938ec47fad13a0c4d5278a2e7c60cf891faa2917",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -152540,7 +152540,7 @@
       ]
     }
   ],
-  "verification_sha256": "3b1ab345828579277074c5853eb5a1a710acf97a8568d8feaee1f1648d496584",
+  "verification_sha256": "491334c1cefa2bb0204beba2990edaf7ff5b8a8725bcddb1b5ac2b3ed33c7ff8",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -154328,11 +154328,11 @@
   "scripted_runs": [
     {
       "path": "docs/parity/runs/interaction-sweep.json",
-      "sha256": "d491b41b575da8237b02d9f095d07efb1b4f63a8346522dc5fbbaefa7b89de73",
+      "sha256": "5ced93b097c1ac4c6616f0e223b762a7d19bb488d5627b9d702c43909d4bfc81",
       "kind": "interaction-sweep",
       "recorded_on": "2026-12-12",
       "identity": {
-        "source_sha256": "2fdb99697893591de6579c500724fcd1daa4bc57c6e74bde0a8b59a716cc14b6"
+        "source_sha256": "30e82932899f23a5d110f0677ec78a1688fa80da31ae198af5e860b0d09b3507"
       },
       "current": true,
       "counts": {
@@ -156009,11 +156009,11 @@
     },
     {
       "path": "docs/parity/runs/wasm-smoke.json",
-      "sha256": "d02bed81ab34772c44513874660d9c9fd2ca71f8d531c91848104b10e5560510",
+      "sha256": "c195bcba76d8847958af75af5153b5eefb6b101696b2bf550d3bc3a59290803a",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-12",
       "identity": {
-        "inputs_sha256": "ce09a9b76e6f68d4423a1e6c9ebf0b34d24423281fe379700e05cfe6491e762e"
+        "inputs_sha256": "fa4c9e347ae74ec78ca8152975b1ad806147ceb615a9f2185551d0a4e985e70a"
       },
       "current": true,
       "counts": {
