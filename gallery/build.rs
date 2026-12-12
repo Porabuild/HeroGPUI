@@ -32,6 +32,8 @@ fn main() {
     if let Ok(text) = fs::read_to_string(&json) {
         let data: serde_json::Value = serde_json::from_str(&text).expect("rust-examples.json");
         let pages = data.as_object().expect("rust-examples.json is an object");
+        let slugs = pages.keys().collect::<Vec<_>>();
+        let _ = writeln!(code, "const STORY_SLUGS: &[&str] = &{slugs:?};");
         for (slug, examples) in pages {
             for (index, example) in examples
                 .as_array()
@@ -77,6 +79,8 @@ fn main() {
                 count += 1;
             }
         }
+    } else {
+        code.push_str("const STORY_SLUGS: &[&str] = &[];");
     }
     let _ = writeln!(
         code,

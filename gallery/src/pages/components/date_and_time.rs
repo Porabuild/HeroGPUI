@@ -382,10 +382,12 @@ impl Gallery {
                 ),
                 (
                     "Full Width",
-                    specimen_body("df-full", col(vec![h::DateField::new(self.demo_text("df-full", "", cx))
-                        .label("Date")
-                        .full_width(true)
-                        .into_any_element()]), cx),
+                    specimen_body("df-full", col(vec![fixed_demo(
+                        400.,
+                        h::DateField::new(self.demo_text("df-full", "", cx))
+                            .label("Date")
+                            .full_width(true),
+                    )]), cx),
                 ),
                 (
                     "Validation",
@@ -513,7 +515,7 @@ impl Gallery {
                 ),
                 (
                     "Forced Leading Zeros", "The system locale controls date and time segment order, separators, padding, and day-period names. The prop forces month, day, and hour segments to two digits.",
-                    field_col(vec![
+                    gpui::div().w(px(320.)).flex().flex_col().gap(px(12.)).children(vec![
                         specimen_body("df-leading-locale", h::DateField::new(self.demo_text(
                             "df-leading-locale",
                             "2025-02-03T08:05:07",
@@ -533,7 +535,7 @@ impl Gallery {
                         .hour_cycle(h::HourCycle::H12)
                         .should_force_leading_zeros(true)
                         .into_any_element(), cx),
-                    ]),
+                    ]).into_any_element(),
                 ),
                 (
                     "Styling Overrides",
@@ -748,12 +750,14 @@ impl Gallery {
                 ),
                 (
                     "Disabled",
-                    specimen_body("drp-disabled", field_col(vec![h::DateRangePicker::new(
-                        self.demo_range("drp-disabled", cx),
-                    )
-                    .label("Stay")
-                    .is_disabled(true)
-                    .into_any_element()]), cx),
+                    specimen_body("drp-disabled", col(vec![fixed_demo(
+                        320.,
+                        h::DateRangePicker::new(
+                            self.demo_range("drp-disabled", cx),
+                        )
+                        .label("Stay")
+                        .is_disabled(true),
+                    )]), cx),
                 ),
                 (
                     "Controlled", "The range lives in the state entity the caller owns.",
@@ -800,14 +804,16 @@ impl Gallery {
                 ),
                 (
                     "Validation",
-                    specimen_body("drp-invalid", field_col(vec![h::DateRangePicker::new(
-                        self.demo_range("drp-invalid", cx),
-                    )
-                    .label("Stay")
-                    // v3's `minValue={currentDate}`.
-                    .min_value(h::Date::today())
-                    .is_invalid(true)
-                    .into_any_element()]), cx),
+                    specimen_body("drp-invalid", col(vec![fixed_demo(
+                        320.,
+                        h::DateRangePicker::new(
+                            self.demo_range("drp-invalid", cx),
+                        )
+                        .label("Stay")
+                        // v3's `minValue={currentDate}`.
+                        .min_value(h::Date::today())
+                        .is_invalid(true),
+                    )]), cx),
                 ),
                 (
                     "Format Options", "Both ends follow the operating system's regional date order, separators, and numeric padding. Their state and submitted values stay ISO-formatted.",
@@ -887,23 +893,26 @@ impl Gallery {
                 (
                     "International Calendar",
                     "Both fields and the popover grid share the locale override. Segment order follows that locale; selected values stay Gregorian ISO dates.",
-                    specimen_body("drp-indian", field_col(vec![h::DateRangePicker::new(
-                        self.demo_range("drp-indian", cx),
-                    )
-                    .label("Stay")
-                    .locale("en-US-u-ca-indian")
-                    // v3's `defaultValue={{start: today, end: today + 7d}}`.
-                    .default_value((
-                        h::Date::today(),
-                        h::add_days(&h::Date::today(), 7),
-                    ))
-                    .trigger_hover_bg(cx.colors().accent.soft())
-                    .into_any_element()]), cx),
+                    specimen_body("drp-indian", col(vec![fixed_demo(
+                        320.,
+                        h::DateRangePicker::new(
+                            self.demo_range("drp-indian", cx),
+                        )
+                        .label("Stay")
+                        .locale("en-US-u-ca-indian")
+                        // v3's `defaultValue={{start: today, end: today + 7d}}`.
+                        .default_value((
+                            h::Date::today(),
+                            h::add_days(&h::Date::today(), 7),
+                        ))
+                        .trigger_hover_bg(cx.colors().accent.soft()),
+                    )]), cx),
                 ),
                 (
                     "Placement",
                     "The range calendar popover accepts the shared 22-value placement vocabulary. HeroUI defaults to a centered bottom popover; this specimen opts into top placement.",
-                    specimen_body("drp-placement", field_col(vec![
+                    specimen_body("drp-placement", col(vec![fixed_demo(
+                        320.,
                         h::DateRangePicker::new(self.demo_range("drp-placement", cx))
                             .label("Top placement")
                             .placement(h::Placement::Top)
@@ -911,9 +920,8 @@ impl Gallery {
                             .on_open_change(cx.listener(|this, open: &bool, _, cx| {
                                 this.set_demo_flag("drp-placement-open", *open);
                                 cx.notify();
-                            }))
-                            .into_any_element(),
-                    ]), cx),
+                            })),
+                    )]), cx),
                 ),
             ],
             cx,

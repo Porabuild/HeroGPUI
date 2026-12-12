@@ -864,7 +864,7 @@ EVIDENCE = {
     # re-arms nothing either.
     ('Form', 'server-errors-rearm'): (
         'form.rs',
-        r"(?s)routed_revision\(\) == revision \{\s*return;\s*\}"
+        r"(?s)routed_revision\(\) == revision \{\s*return false;\s*\}"
         r".*?set_routed\(messages, revision\)",
     ),
     # The record's identity contract: revisions minted at construction and

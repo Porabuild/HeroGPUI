@@ -8,6 +8,16 @@ version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-12
+
+### Fixed
+
+- Reduced motion keeps buttons at their intrinsic width and dismisses overlays immediately. Tooltips that skip animation respect both delays.
+- Vertical tabs preserve the tab list width alongside the panel. Forms repaint when server validation errors arrive.
+- Color areas tile on physical pixel boundaries. Opaque color ramps now interpolate consistently across Metal and web.
+- The macOS gallery loads the same typefaces as the browser and supports hidden Metal captures. Web previews wait for startup and clear notifications when switching examples.
+- Corrected gallery examples, preview links, and reference fixtures.
+
 ## [0.16.0] - 2026-12-11
 
 Upgrading from 0.15: see the
@@ -1013,7 +1023,8 @@ for each breaking change with before/after code.
   `herogpui-components` and the `herogpui-gallery` CLI, built on the
   published `gpui-pre` 0.3.5 crates with no GPUI fork.
 
-[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.1...HEAD
+[0.16.1]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.5...v0.16.0
 [0.15.5]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.4...v0.15.5
 [0.15.4]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.3...v0.15.4

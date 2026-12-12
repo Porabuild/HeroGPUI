@@ -754,12 +754,11 @@ impl Gallery {
                             )
                             .virtual_text_value(|i| virtual_user(i).0.into())
                             .into_any_element(),
-                        para(
-                            "`estimated_row_height` virtualizes rows that differ: gpui's \
-                             `list` measures each one it builds, and `loader_height` \
-                             fixes the load-more row underneath.",
-                            cx,
-                        ),
+                    ]),
+                ),
+                (
+                    "Variable Row Heights", "`estimated_row_height` lets the list measure each visible row. `loader_height` sets the height of the load-more row below it.",
+                    stretch_col(vec![
                         h::Table::new(vec![])
                             .id("tbl-virtual-var")
                             .column(h::TableColumn::new("Name").is_row_header(true))

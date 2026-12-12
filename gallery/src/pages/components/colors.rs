@@ -23,6 +23,7 @@ impl Gallery {
                             "ca-usage",
                             h::PickerColor::from_hex("#7434FF").unwrap_or_default(),
                         )
+                        .color_space(h::ColorSpace::Rgb)
                         .default_value(h::PickerColor::from_hex("#7434FF").unwrap_or_default())
                         .into_any_element()]),
                         cx
@@ -32,9 +33,16 @@ impl Gallery {
                     "With Dots",
                     specimen_body(
                         "ca-dots",
-                        col(vec![h::ColorArea::new("ca-dots", value)
-                            .show_dots(true)
-                            .into_any_element()]),
+                        col(vec![h::ColorArea::new(
+                            "ca-dots",
+                            h::PickerColor::hsb(200., 1., 1.)
+                        )
+                        .default_value(h::PickerColor::hsb(200., 1., 1.))
+                        .color_space(h::ColorSpace::Hsl)
+                        .x_channel(h::ColorChannel::Hue)
+                        .y_channel(h::ColorChannel::Saturation)
+                        .show_dots(true)
+                        .into_any_element()]),
                         cx
                     ),
                 ),
@@ -69,59 +77,76 @@ impl Gallery {
                     "Disabled",
                     specimen_body(
                         "ca-disabled",
-                        col(vec![h::ColorArea::new("ca-disabled", value)
-                            .size(px(180.), px(120.))
-                            .is_disabled(true)
-                            .into_any_element()]),
+                        col(vec![h::ColorArea::new(
+                            "ca-disabled",
+                            h::PickerColor::hsb(200., 1., 1.)
+                        )
+                        .default_value(h::PickerColor::hsb(200., 1., 1.))
+                        .color_space(h::ColorSpace::Hsl)
+                        .x_channel(h::ColorChannel::Hue)
+                        .y_channel(h::ColorChannel::Saturation)
+                        .is_disabled(true)
+                        .into_any_element()]),
                         cx
                     ),
                 ),
-                (
-                    "Controlled",
+                ("Controlled", {
+                    let color = h::PickerColor::from_hex(&self.demo_text_value("ca-controlled"))
+                        .unwrap_or_else(|| h::PickerColor::from_hex("#9B80FF").unwrap_or_default());
                     specimen_body(
                         "ca-controlled",
-                        col(vec![
-                            h::ColorArea::new("ca-controlled", value)
-                                .size(px(180.), px(120.))
-                                .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
-                                    this.picker_color = *c;
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            row(vec![
-                                h::ColorSwatch::new(value).into_any_element(),
-                                para(&format!("Value: {}", value.to_hex()), cx),
-                            ]),
-                        ]),
-                        cx
-                    ),
-                ),
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .items_start()
+                            .gap(px(16.))
+                            .w(px(300.))
+                            .child(
+                                h::ColorArea::new("ca-controlled", color)
+                                    .color_space(h::ColorSpace::Rgb)
+                                    .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
+                                        this.set_demo_text_value("ca-controlled", c.to_hex());
+                                        cx.notify();
+                                    })),
+                            )
+                            .child(row(vec![
+                                h::ColorSwatch::new(color).into_any_element(),
+                                para(&format!("Current color: {}", color.to_hex()), cx),
+                            ]))
+                            .into_any_element(),
+                        cx,
+                    )
+                },),
                 (
                     "Render Function",
                     specimen_body(
                         "ca-render",
-                        col(vec![h::ColorArea::new("ca-render-state", value)
-                            .default_value(value)
-                            .thumb(|state| {
-                                gpui::div()
-                                    .absolute()
-                                    .inset_0()
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .child(
-                                        gpui::div()
-                                            .size(px(if state.is_dragging { 6. } else { 4. }))
-                                            .rounded_full()
-                                            .bg(if state.is_hovered {
-                                                gpui::black()
-                                            } else {
-                                                gpui::white()
-                                            }),
-                                    )
-                                    .into_any_element()
-                            })
-                            .into_any_element()]),
+                        col(vec![h::ColorArea::new(
+                            "ca-render-state",
+                            h::PickerColor::from_hex("#7434FF").unwrap_or_default()
+                        )
+                        .color_space(h::ColorSpace::Rgb)
+                        .default_value(h::PickerColor::from_hex("#7434FF").unwrap_or_default())
+                        .thumb(|state| {
+                            gpui::div()
+                                .absolute()
+                                .inset_0()
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .child(
+                                    gpui::div()
+                                        .size(px(if state.is_dragging { 6. } else { 4. }))
+                                        .rounded_full()
+                                        .bg(if state.is_hovered {
+                                            gpui::black()
+                                        } else {
+                                            gpui::white()
+                                        }),
+                                )
+                                .into_any_element()
+                        })
+                        .into_any_element()]),
                         cx
                     ),
                 ),

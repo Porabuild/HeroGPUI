@@ -89,17 +89,7 @@ struct Expected {
     reason: &'static str,
 }
 
-const EXPECTED: &[Expected] = &[Expected {
-    page: "Tabs",
-    heading: "Wrapping Labels",
-    check: 3,
-    pass: "hover",
-    reason: "the covered underlines are lines 4-5 of the previous tab's \
-                 wrapped label spilling into the hovered tab; HeroUI's \
-                 .tabs__tab is relative + z-index 1, so a later tab paints its \
-                 hover fill over earlier overflow in v3 too — legitimate paint \
-                 order, not a fill-over-text regression",
-}];
+const EXPECTED: &[Expected] = &[];
 
 struct Finding {
     page: &'static str,

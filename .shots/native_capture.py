@@ -20,20 +20,13 @@ reset/state/ack semantics, and it owns the macOS half of the protocol:
    semantics of `.shots/control.ps1` -- and wait for the case-sensitive
    `seq` in `.ack`, or surface the matching `seq`/`error` record from
    `.error`.
-4. Capture the window through `screencapture -l<window-id> -x -o`, which
-   reads the window's own backing store rather than the screen composition --
-   the closest macOS relative of `PrintWindow`. The window is found by owner
-   process id through CGWindowList, never by title. Every capture is checked
-   for the blank or uniform frame a Screen Recording permission denial
-   produces, and its provenance (window id and bounds, PNG pixel size, DPR,
-   binary sha256, control transcript) is written next to the image.
-5. Stop the child and remove the control, result and log files before exit,
-   whether the run passed or failed.
+4. Read back the hidden GPUI window's Metal scene after the requested
+   frame. --method window instead uses screencapture on the child window.
+   Verify pixels and record the capture method and provenance.
+5. Stop the child and remove the temporary control and capture files.
 
-Requires macOS and Screen Recording permission for the process that runs
-this script (the permission belongs to the host terminal or app). See
-`.shots/native_capture.md` for prerequisites, the computer-use fallback when
-permission cannot be granted, and what an acknowledgement does not prove.
+The optional window method needs Screen Recording permission. See
+`.shots/native_capture.md` for timing, input and provenance.
 """
 from __future__ import annotations
 
@@ -41,6 +34,7 @@ import argparse
 import ctypes
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -53,7 +47,7 @@ import tomllib
 import uuid
 import zlib
 
-from interaction_inventory import ROOT, write_json_atomic
+from interaction_inventory import CATALOG, EXAMPLES, ROOT, gallery_section_id, write_json_atomic
 
 DRIVER = ".shots/native_capture.py"
 PROVENANCE_SCHEMA = "herogpui-native-capture/1"
@@ -79,7 +73,7 @@ class CaptureError(DriverError):
 
 
 def control_lines(seq, page=None, section=None, specimen=None, theme=None,
-                  overlays=None, reset=None, preview=None, motion=None):
+                  overlays=None, reset=None, preview=None, motion=None, input_steps=None):
     """One complete request in the field order the PowerShell drivers use.
 
     Omitted fields stay omitted: the gallery preserves an absent `page`,
@@ -96,6 +90,7 @@ def control_lines(seq, page=None, section=None, specimen=None, theme=None,
         ("reset", reset),
         ("preview", preview),
         ("motion", motion),
+        ("input", input_steps),
     ):
         if value is not None:
             lines.append(f"{key}={value}")
@@ -195,9 +190,11 @@ def resolve_binary(repo=ROOT, release=False, manifest=GALLERY_MANIFEST):
     return binary
 
 
-def build_gallery(repo=ROOT, release=False):
+def build_gallery(repo=ROOT, release=False, metal=True):
     """Build the gallery package; Cargo decides what is stale."""
     command = ["cargo", "build", "-p", "herogpui-gallery"]
+    if metal:
+        command.extend(["--features", "native-capture"])
     if release:
         command.append("--release")
     result = subprocess.run(command, cwd=repo)
@@ -418,6 +415,37 @@ def png_summary(path, sample_pixels=96, distinct_cap=8):
 # -- capture --------------------------------------------------------------------
 
 
+def capture_metal(control, out_path, pid):
+    """Consume the acknowledged frame before publishing the next request."""
+    png = control.with_suffix(".png")
+    try:
+        dpr = float(control.with_suffix(".scale").read_text(encoding="utf-8"))
+        summary = png_summary(png)
+    except (OSError, ValueError) as error:
+        raise CaptureError(
+            f"missing or invalid Metal frame (build with --features native-capture): {error}"
+        ) from error
+    if not math.isfinite(dpr) or dpr <= 0:
+        raise CaptureError(f"invalid Metal scale factor: {dpr}")
+    if summary["uniform"]:
+        raise CaptureError("Metal capture is uniform/blank")
+    width, height = summary["width"] / dpr, summary["height"] / dpr
+    window = {"id": None, "pid": pid, "owner": "herogpui-gallery", "title": None,
+              "bounds": {"w": width, "h": height}}
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # The temporary directory and output can live on different volumes.
+    staging = out_path.with_name(f"{out_path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        staging.write_bytes(png.read_bytes())
+        staging.replace(out_path)
+    finally:
+        staging.unlink(missing_ok=True)
+    return window, {
+        "method": "GPUI Metal render_to_image",
+        "png": summary, "dpr": dpr, "logical": {"width": width, "height": height},
+    }
+
+
 def capture_window(window, out_path):
     """Photograph one window with `screencapture -l<id> -x -o` and verify it.
 
@@ -497,7 +525,7 @@ def provenance(request_lines, window, captured, binary_sha256, binary_path,
             "bounds_pt": window["bounds"],
         },
         "capture": {
-            "method": "screencapture -l<window-id> -x -o",
+            "method": captured.get("method", "screencapture -l<window-id> -x -o"),
             "png_width_px": captured["png"]["width"],
             "png_height_px": captured["png"]["height"],
             "dpr": round(captured["dpr"], 4),
@@ -520,7 +548,7 @@ def slug(value):
     return re.sub(r"[^A-Za-z0-9]+", "-", value or "").strip("-").lower()
 
 
-def launch_gallery(binary, repo, control_path, window_size, log_file):
+def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None):
     """Start the gallery detached; its environment overrides are the child's own.
 
     Every HEROGPUI_* variable of the caller is stripped first, so a stray
@@ -531,6 +559,8 @@ def launch_gallery(binary, repo, control_path, window_size, log_file):
         if not name.startswith("HEROGPUI_")
     }
     environment["HEROGPUI_CONTROL"] = str(control_path)
+    if capture_ms is not None:
+        environment["HEROGPUI_CAPTURE_MS"] = str(capture_ms)
     environment["HEROGPUI_UNFOCUSED"] = "1"
     if window_size:
         environment["HEROGPUI_WINDOW_SIZE"] = window_size
@@ -572,12 +602,44 @@ def tail(path, limit=1500):
         return ""
 
 
+def capture_plan(args, repo=ROOT):
+    """Use the same section inventory and PNG paths as gallery-smoke.mjs."""
+    if not args.all_examples:
+        return [(args.page, args.section, theme, Path(args.out_template.format(
+            n=n, theme=slug(theme), page=slug(args.page), section=slug(args.section))))
+            for n, theme in enumerate(args.theme, start=1)]
+    examples = json.loads((repo / EXAMPLES).read_text(encoding="utf-8"))
+    catalog = json.loads((repo / CATALOG).read_text(encoding="utf-8"))["components"]
+    if not examples or set(examples) != set(catalog):
+        raise DriverError("example inventory and component catalog must agree")
+    plan = []
+    paths = set()
+    for theme in args.theme:
+        for key, sections in examples.items():
+            if not sections or not re.fullmatch(r"[a-z0-9-]+", key):
+                raise DriverError(f"invalid or empty component: {key!r}")
+            for row in sections:
+                heading = row["heading"]
+                section = gallery_section_id(key, heading).split("/")[-1]
+                path = args.all_examples / key / f"{section}-{theme}.png"
+                if path in paths or not heading.strip():
+                    raise DriverError(f"duplicate path or empty heading: {path}")
+                paths.add(path)
+                plan.append((catalog[key]["title"], heading, theme, path))
+    return plan
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="macOS native-surface gallery capture driver",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )
+    parser.add_argument("--all-examples", type=Path, metavar="DIR",
+                        help="capture every isolated preview using web gallery shot paths")
+    parser.add_argument("--method", choices=("metal", "window"), default="metal",
+                        help="hidden Metal scene (default) or macOS window backing store")
+    parser.add_argument("--input", help="gallery control steps, e.g. 'move:512,340 key:tab'")
     parser.add_argument("--page", help="exact navigation title, e.g. 'Combo Box'")
     parser.add_argument("--section", help="case-insensitive substring/CSV section filter")
     parser.add_argument("--specimen", help="stable specimen key; requires --preview component")
@@ -595,13 +657,22 @@ def parse_args(argv=None):
                              "than the display (unlike the Windows drivers)")
     parser.add_argument("--ack-timeout-ms", type=int, default=DEFAULT_ACK_TIMEOUT_MS)
     parser.add_argument("--settle-ms", type=int, default=500,
-                        help="delay between acknowledgement and capture, so a short "
+                        help="delay before capture, so a short "
                              "exit animation can finish")
     parser.add_argument("--release", action="store_true",
                         help="build and launch the release profile")
     parser.add_argument("--skip-build", action="store_true",
                         help="launch the existing image without invoking Cargo")
     args = parser.parse_args(argv)
+    if args.settle_ms < 0 or args.ack_timeout_ms <= 0:
+        parser.error("settle time must be nonnegative and ack timeout positive")
+    if args.input and len(args.input.splitlines()) != 1:
+        parser.error("input must fit on one control line")
+    if args.all_examples:
+        if (args.page or args.section or args.specimen or args.preview == "gallery"
+                or args.reset == "0" or args.out_template != DEFAULT_OUT_TEMPLATE):
+            parser.error("--all-examples uses its own preview, reset, page, section and output")
+        args.preview, args.reset = "component", "1"
     args.theme = args.theme or ["light"]
     return args
 
@@ -617,14 +688,17 @@ def main(argv=None):
         return 2
 
     fields = dict(
-        page=args.page, section=args.section, specimen=args.specimen,
+        specimen=args.specimen,
         overlays=args.overlays, reset=args.reset, preview=args.preview,
-        motion=args.motion,
+        motion=args.motion, input_steps=args.input,
     )
     try:
         # Both branches below shell out to cargo against the published
         # `gpui` / `gpui_platform` 0.3.0 crates directly -- no setup step needed.
-        binary = resolve_binary() if args.skip_build else build_gallery(release=args.release)
+        plan = capture_plan(args)
+        metal = args.method == "metal"
+        binary = (resolve_binary(release=args.release) if args.skip_build
+                  else build_gallery(release=args.release, metal=metal))
     except (DriverError, ValueError, KeyError, OSError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
@@ -639,14 +713,11 @@ def main(argv=None):
     captures = []
     try:
         with log_path.open("w", encoding="utf-8") as log_file:
-            # The seed request renders the subject during startup, like the
-            # PowerShell drivers' `seq=0`; the per-theme steps follow.
-            write_control(control, control_lines("0", page=args.page))
-            child = launch_gallery(binary, ROOT, control, args.window_size, log_file)
+            child = launch_gallery(binary, ROOT, control, args.window_size, log_file,
+                                   args.settle_ms if metal else None)
             started = True
-            window = wait_for_window(child.pid)
-            print(f"gallery pid {child.pid}, window {window['id']} "
-                  f"({window['bounds']['w']:.0f}x{window['bounds']['h']:.0f} pt)")
+            if not metal:
+                wait_for_window(child.pid)
 
             git_info = git_state()
             host = {
@@ -655,37 +726,36 @@ def main(argv=None):
                 "mac_ver": platform.mac_ver()[0],
                 "machine": platform.machine(),
             }
-            for n, theme in enumerate(args.theme, start=1):
+            for n, (page, section, theme, out_path) in enumerate(plan, start=1):
                 if child.poll() is not None:
                     raise DriverError(f"gallery exited before step {n}{tail(log_path)}")
-                lines = control_lines(str(n), theme=theme, **fields)
+                lines = control_lines(str(n), page=page, section=section, theme=theme, **fields)
                 write_control(control, lines)
                 ok, failure = wait_ack(
                     control, str(n), still_running=lambda: child.poll() is None,
-                    timeout_ms=args.ack_timeout_ms)
+                    timeout_ms=args.ack_timeout_ms + (args.settle_ms if metal else 0))
                 if child.poll() is not None:
                     raise DriverError(f"gallery died rendering step {n}{tail(log_path)}")
                 if not ok:
                     raise DriverError(
                         f"step {n} was not acknowledged: {failure}{tail(log_path)}")
-                time.sleep(args.settle_ms / 1000.0)
-
-                # Re-query: the window can move or resize between steps, and
-                # the provenance must describe the frame that was captured.
-                window = choose_window(onscreen_windows(), child.pid)
-                if window is None:
-                    raise DriverError(
-                        f"gallery window vanished before capture {n}{tail(log_path)}")
-                out_path = Path(args.out_template.format(
-                    n=n, theme=slug(theme), page=slug(args.page),
-                    section=slug(args.section)))
-                captured = capture_window(window, out_path)
-                write_json_atomic(out_path.with_suffix(".json"), provenance(
-                    lines, window, captured, binary_sha256, binary, profile,
-                    host, git_info))
+                if metal:
+                    window, captured = capture_metal(control, out_path, child.pid)
+                    control.with_suffix(".png").unlink()
+                    control.with_suffix(".scale").unlink()
+                else:
+                    time.sleep(args.settle_ms / 1000.0)
+                    window = choose_window(onscreen_windows(), child.pid)
+                    if window is None:
+                        raise DriverError(f"gallery window vanished before capture {n}")
+                    captured = capture_window(window, out_path)
+                record = provenance(lines, window, captured, binary_sha256, binary, profile,
+                                    host, git_info)
+                record["capture"]["settle_ms"] = args.settle_ms
+                write_json_atomic(out_path.with_suffix(".json"), record)
                 captures.append(out_path)
                 print(
-                    f"{args.page or '(current page)'} {args.section or ''} {theme}: "
+                    f"{page or '(current page)'} {section or ''} {theme}: "
                     f"{captured['png']['width']}x{captured['png']['height']} px "
                     f"@ {captured['dpr']:.2f}x -> {out_path}")
     except (DriverError, OSError) as failure:
@@ -694,7 +764,8 @@ def main(argv=None):
     finally:
         if started:
             stop_gallery(child)
-        for leftover in (control, ack, error, log_path):
+        for leftover in (control, ack, error, log_path, control.with_suffix(".png"),
+                         control.with_suffix(".scale")):
             Path(leftover).unlink(missing_ok=True)
 
     print(f"{len(captures)} capture(s); provenance JSON beside each PNG")

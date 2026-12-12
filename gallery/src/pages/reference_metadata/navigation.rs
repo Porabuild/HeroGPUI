@@ -837,7 +837,7 @@ const TABS_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".tabs__tab",
         value: "relative flex h-8 w-full rounded-3xl px-4 text-sm font-medium text-muted",
-        description: "The pinned fixed 32px box is matched exactly: the stylesheet ships no truncate, nowrap or overflow utility on the tab, so a constrained label wraps and its overflow lines paint past the pill the way the default overflow does instead of growing the tab. Those lines stay pointer-inert in the port, while browser hit testing follows painted text.",
+        description: "The pinned fixed 32px box is matched exactly: the stylesheet ships no truncate, nowrap or overflow utility on the tab, so a constrained label wraps and its overflow lines paint past the pill the way the default overflow does instead of growing the tab. Those lines stay pointer-inert in the port, while browser hit testing follows painted text. The Wrapping Labels example uses TabItem::height to fit multiple lines.",
         rust: "fixed h(32px) (height override) + 16px padding (padding_x override) + width(px) fixed-width segment + control_radius + 14px medium text; min_w(0) + whitespace_normal label slot",
         status: ImplementationStatus::Implemented,
     },
@@ -894,7 +894,7 @@ const TABS_STYLING: &[StyleDoc] = &[
         class_or_token: ".tabs__panel",
         value: "w-full p-2; horizontal mt-4; vertical ms-4",
         description: "Active panel size, inset and orientation spacing.",
-        rust: "w_full + p(px(8)) + 16px orientation margin",
+        rust: "Full width below horizontal tabs, remaining row width beside vertical tabs, 8px padding and 16px orientation margin",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {

@@ -178,3 +178,14 @@ test("exampleErrors drops expected errors and fails a stale entry", () => {
   assert.equal(exampleErrors("gallery/x/broken", ["load broken.png", "boom"], expected), "boom");
   assert.match(exampleErrors("gallery/x/broken", [], expected), /stale expected-error/);
 });
+
+test("pixel capture accepts an explicit viewport and an exhaustive dark pass", () => {
+  const opts = parseArgs(["--all-dark", "--viewport", "1024x681@2", "--metal"]);
+  assert.equal(opts.metal, true);
+  assert.equal(opts.allDark, true);
+  assert.deepEqual(opts.viewport, { width: 1024, height: 681, deviceScaleFactor: 2 });
+  assert.throws(() => parseArgs(["--skip-dark", "--all-dark"]), /conflicts/);
+  for (const value of ["0x640@1", "480x0@2", "640x480", "640x480@3", "4097x480@2"]) {
+    assert.throws(() => parseArgs(["--viewport", value]), /viewport/);
+  }
+});

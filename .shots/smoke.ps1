@@ -51,9 +51,9 @@ $pages = @(
     "Input Group", "Input OTP", "Number Field", "Radio Group", "Search Field",
     "Text Area", "Text Field",
     "Card", "Separator", "Surface", "Toolbar",
-    "Avatar",
+    "Avatar", "AvatarGroup",
     "Accordion", "Breadcrumbs", "Disclosure", "Link", "Pagination", "Tabs",
-    "Alert Dialog", "Drawer", "Modal", "Popover", "Toast", "Tooltip",
+    "Alert Dialog", "Drawer", "Sheet", "Modal", "Popover", "Toast", "Tooltip",
     "Autocomplete", "Combo Box", "Select",
     "Kbd", "Typography",
     "Scroll Shadow"

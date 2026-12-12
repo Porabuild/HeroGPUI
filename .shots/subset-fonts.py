@@ -8,10 +8,9 @@ alone is 10.1 MiB of CJK the gallery never draws: the pages need the handful of
 ideographs their own labels spell, not the whole standard.
 
 So every source face stays in the repository as `*.source.ttf` and this script
-emits the subsets under the names `crates/herogpui-web/src/lib.rs` already
-names. The `include_bytes!` paths do not change -- the Rust source is not
-touched by adopting this -- which also means a stale subset is invisible to the
-compiler. That is what `--check` is for.
+emits the shared subsets in `gallery/assets/fonts` so the published gallery
+can embed the same faces as the web entry point. Use `--check` to detect
+stale subsets.
 
 The two CJK faces are the exception on the source side: neither
 `*.source.ttf` is the upstream face but a pre-reduction of it, produced with
@@ -88,6 +87,7 @@ import tempfile
 _HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(_HERE)
 FONTS = os.path.join(ROOT, 'crates', 'herogpui-web', 'fonts')
+SUBSETS = os.path.join(ROOT, 'gallery', 'assets', 'fonts')
 
 # Pinned so `--check` compares against the same compiler that produced the
 # committed bytes. Bump this and the subsets in one commit.
@@ -394,7 +394,7 @@ def main(argv):
     print('glyph set: %d characters scraped from %d source roots plus %s'
           % (len(text), len(SOURCE_ROOTS), ', '.join(SOURCE_FILES)))
 
-    destination = FONTS
+    destination = SUBSETS
     temp = None
     if check or only_coverage:
         temp = tempfile.mkdtemp(prefix='herogpui-fonts-')
@@ -407,7 +407,7 @@ def main(argv):
         stale = []
         if check:
             for _source_name, output_name in FACES:
-                committed = os.path.join(FONTS, output_name)
+                committed = os.path.join(SUBSETS, output_name)
                 if not os.path.exists(committed):
                     stale.append((output_name, 'not committed'))
                 elif not filecmp.cmp(

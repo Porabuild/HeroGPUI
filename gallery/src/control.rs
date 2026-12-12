@@ -78,10 +78,34 @@ pub fn init_section_filter(cx: &mut App) {
 
 pub fn set_section_filter(raw: &str, cx: &mut App) {
     let sections = parse_sections(raw);
+    install_sections(sections, cx);
+}
+
+fn install_sections(sections: Vec<String>, cx: &mut App) {
     cx.set_global(SectionFilter {
         matched: Rc::new(RefCell::new(vec![false; sections.len()])),
         sections,
     });
+}
+
+/// The web host reuses a window across examples. Leave notifications alone on
+/// a repeat message, but retire them when their originating preview unmounts.
+#[cfg(any(target_family = "wasm", test))]
+pub fn switch_preview(gallery: &mut Gallery, page: Option<Page>, section: &str, cx: &mut App) {
+    let sections = parse_sections(section);
+    let page = page.unwrap_or(gallery.page);
+    if gallery.page != page
+        || cx
+            .try_global::<SectionFilter>()
+            .is_none_or(|filter| filter.sections != sections)
+    {
+        gallery.toast_promises.clear();
+        herogpui_components::clear_toasts(cx);
+        herogpui_components::pause_toasts(false, cx);
+        crate::app::reset_toast_closed(cx);
+    }
+    install_sections(sections, cx);
+    gallery.set_initial_page(page);
 }
 
 pub fn set_preview_only(preview: bool, cx: &mut App) {
@@ -148,6 +172,18 @@ fn parse_sections(raw: &str) -> Vec<String> {
         .collect()
 }
 
+/// A single preview should prefer the requested heading over an earlier
+/// substring match. Keep partial and multi-section filters for the drivers.
+pub(crate) fn exact_preview_heading<'a>(headings: &[&'a str], cx: &App) -> Option<&'a str> {
+    let [requested] = cx.global::<SectionFilter>().sections.as_slice() else {
+        return None;
+    };
+    headings
+        .iter()
+        .copied()
+        .find(|heading| heading.eq_ignore_ascii_case(requested))
+}
+
 /// Whether `heading` survives the current filter.
 pub fn section_wanted(heading: &str, cx: &App) -> bool {
     let filter = cx.global::<SectionFilter>();
@@ -191,8 +227,7 @@ pub(crate) fn include_section(heading: &str, cx: &App) -> bool {
 
 /// Test-only hooks for the interaction sweep (`interaction_sweep`): heading
 /// recording while a page enumerates its sections, and an exact-heading
-/// matcher because the substring `section=` filter cannot name colliding
-/// headings ("Range" vs "Range with Steps and Marks").
+/// matcher independent of the driver’s partial and comma-separated filters.
 /// `interaction_sweep` is compiled into the lib's test target only, so in
 /// the bin's test build the recording/exact entry points have no caller.
 #[cfg(test)]
@@ -549,6 +584,62 @@ fn report_error(path: &Path, text: &str, message: &str) {
     }
 }
 
+// An occluded macOS window can stop receiving display-link callbacks.
+// Drive its normal GPUI scene and frame callbacks, including during input
+// pauses. Read the scene back through the platform Metal renderer.
+#[cfg(all(target_os = "macos", feature = "native-capture"))]
+pub fn capture_ms() -> Option<u64> {
+    std::env::var("HEROGPUI_CAPTURE_MS").ok()?.parse().ok()
+}
+
+#[cfg(not(all(target_os = "macos", feature = "native-capture")))]
+pub fn capture_ms() -> Option<u64> {
+    None
+}
+
+#[cfg(all(target_os = "macos", feature = "native-capture"))]
+async fn drive_frames(
+    cx: &mut AsyncApp,
+    handle: WindowHandle<Gallery>,
+    ms: u64,
+    output: Option<&Path>,
+) -> Result<(), String> {
+    let started = std::time::Instant::now();
+    let duration = Duration::from_millis(ms);
+    loop {
+        let done = started.elapsed() >= duration;
+        gpui::AppContext::update_window(cx, handle.into(), |_, window, cx| {
+            window.simulate_next_frame(cx);
+            window.draw(cx).clear(cx);
+            if done {
+                if let Some(path) = output {
+                    let image = window.render_to_image().map_err(|e| e.to_string())?;
+                    image
+                        .save(path.with_extension("png"))
+                        .map_err(|e| e.to_string())?;
+                    write_atomic(
+                        &path.with_extension("scale"),
+                        &window.scale_factor().to_string(),
+                    )
+                    .map_err(|e| e.to_string())?;
+                }
+            }
+            Ok::<_, String>(())
+        })
+        .map_err(|e| e.to_string())??;
+        if done {
+            return Ok(());
+        }
+        cx.background_executor()
+            .timer(
+                duration
+                    .saturating_sub(started.elapsed())
+                    .min(Duration::from_millis(16)),
+            )
+            .await;
+    }
+}
+
 /// Starts the poll loop, if `HEROGPUI_CONTROL` names a file.
 pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
     let Ok(path) = std::env::var("HEROGPUI_CONTROL") else {
@@ -557,6 +648,13 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
     let path = PathBuf::from(path);
     let ack = path.with_extension("ack");
     let error = path.with_extension("error");
+    let capture = capture_ms();
+    if capture.is_some()
+        && (path == path.with_extension("png") || path == path.with_extension("scale"))
+    {
+        eprintln!("capture control file cannot use .png or .scale");
+        return;
+    }
     if path == ack || path == error {
         eprintln!("HEROGPUI_CONTROL must use a different extension from .ack and .error");
         return;
@@ -566,7 +664,11 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
         let mut pending: Option<(String, FrameAck, Vec<Step>)> = None;
         loop {
             cx.background_executor()
-                .timer(Duration::from_millis(120))
+                .timer(Duration::from_millis(if capture.is_some() {
+                    5
+                } else {
+                    120
+                }))
                 .await;
             if cx.update(|cx| window.entity(cx).is_err()) {
                 break;
@@ -593,6 +695,14 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
                 }
             }
             if let Some((seq, completion, input)) = &mut pending {
+                #[cfg(all(target_os = "macos", feature = "native-capture"))]
+                if capture.is_some() && completion.0.get().is_none() {
+                    if let Err(message) = drive_frames(cx, window, 0, None).await {
+                        report_error(&error, &text, &message);
+                        pending = None;
+                    }
+                    continue;
+                }
                 if let Some(matched) = completion.0.get() {
                     if !matched {
                         report_error(&error, &text, "section did not match the requested page");
@@ -624,6 +734,14 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
                                 }
                                 Err(_) => return,
                             }
+                            #[cfg(all(target_os = "macos", feature = "native-capture"))]
+                            if capture.is_some() {
+                                if let Err(message) = drive_frames(cx, window, pause, None).await {
+                                    failed = Some(message);
+                                    break;
+                                }
+                                continue;
+                            }
                             cx.background_executor()
                                 .timer(Duration::from_millis(pause))
                                 .await;
@@ -642,10 +760,20 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
                             return;
                         }
                         *completion = after;
-                    } else if let Err(error) = write_atomic(&ack, seq) {
-                        eprintln!("gallery control could not acknowledge {seq}: {error}");
                     } else {
-                        pending = None;
+                        #[cfg(all(target_os = "macos", feature = "native-capture"))]
+                        if let Some(ms) = capture {
+                            if let Err(message) = drive_frames(cx, window, ms, Some(&path)).await {
+                                report_error(&error, &text, &message);
+                                pending = None;
+                                continue;
+                            }
+                        }
+                        if let Err(error) = write_atomic(&ack, seq) {
+                            eprintln!("gallery control could not acknowledge {seq}: {error}");
+                        } else {
+                            pending = None;
+                        }
                     }
                 }
             }
@@ -778,6 +906,37 @@ mod tests {
             Some(" open "),
         ] {
             assert!(!overlays_requested(closed), "{closed:?} must read closed");
+        }
+    }
+
+    #[gpui::test]
+    fn preview_prefers_exact_heading_and_keeps_partial_filter_support(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut visual = gpui::VisualTestContext::from_window(window.into(), cx);
+        for (section, has_steps) in [
+            ("Range with Steps and Marks", true),
+            ("range", false),
+            ("Range with Steps", true),
+        ] {
+            let completion = FrameAck::default();
+            cx.update(|cx| {
+                let request = Request::parse(&format!(
+                    "seq=test\npage=Slider\nsection={section}\npreview=component"
+                ))
+                .unwrap();
+                assert!(apply(request, window, completion.clone(), cx));
+                cx.update_window(window.into(), |_, window, cx| {
+                    window.draw(cx).clear(cx);
+                    window.simulate_next_frame(cx);
+                })
+                .unwrap();
+            });
+            assert_eq!(completion.0.get(), Some(true), "{section}");
+            assert_eq!(
+                visual.debug_bounds("slider-step-0").is_some(),
+                has_steps,
+                "{section}"
+            );
         }
     }
 
@@ -1135,6 +1294,22 @@ mod tests {
         window.entity(cx).unwrap().read_with(cx, |gallery, _| {
             assert!(gallery.overlays_open);
             assert_eq!(gallery.button_clicks, 0);
+        });
+    }
+
+    #[gpui::test]
+    fn preview_notifications_belong_to_their_page_and_section(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        window.entity(cx).unwrap().update(cx, |gallery, cx| {
+            switch_preview(gallery, Some(Page::Avatar), "Custom Image Component", cx);
+            herogpui_components::Toast::new("Loaded").push(None, cx);
+            switch_preview(gallery, None, "Custom Image Component", cx);
+            assert_eq!(gallery.toasts.read(cx).visible_toasts(10).len(), 1);
+            switch_preview(gallery, None, "Usage", cx);
+            assert!(gallery.toasts.read(cx).visible_toasts(10).is_empty());
+            herogpui_components::Toast::new("Loaded").push(None, cx);
+            switch_preview(gallery, Some(Page::Button), "Usage", cx);
+            assert!(gallery.toasts.read(cx).visible_toasts(10).is_empty());
         });
     }
 

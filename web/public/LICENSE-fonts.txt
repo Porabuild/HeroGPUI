@@ -1,8 +1,11 @@
 Inter Variable: https://github.com/rsms/inter/blob/353b61b9f4430d5f420d56605a6e7993e0941470/docs/font-files/InterVariable.woff2
 Decoded to TTF with fontTools 4.64.0; variable axes and all glyphs retained.
-Inter-Medium.ttf, Inter-Semibold.ttf and Inter-Bold.ttf are static instances of that bundled Inter-Regular.ttf, preserving every glyph.
-Reproduce with fontTools 4.64.0 from this directory (WEIGHT/NAME: 500/Medium, 600/Semibold, 700/Bold):
-python -m fontTools.varLib.instancer Inter-Regular.ttf wght=WEIGHT opsz=14 --update-name-table --no-recalc-timestamp -o Inter-NAME.ttf
+Inter-Medium.source.ttf, Inter-Semibold.source.ttf and Inter-Bold.source.ttf are static instances of the bundled Inter-Regular.source.ttf, preserving every glyph.
+Reproduce with fontTools 4.64.0 from crates/herogpui-web/fonts (WEIGHT/NAME: 500/Medium, 600/Semibold, 700/Bold):
+python -m fontTools.varLib.instancer Inter-Regular.source.ttf wght=WEIGHT opsz=14 --update-name-table --no-recalc-timestamp -o Inter-NAME.source.ttf
+Copy each static face's Windows PostScript name to its Macintosh record. CoreText otherwise reports InterVariable for all four weights and GPUI drops the duplicates.
+python -c "from fontTools.ttLib import TTFont; p='Inter-NAME.source.ttf'; f=TTFont(p,recalcTimestamp=False); n=f['name']; n.setName(n.getName(6,3,1,1033).toUnicode(),6,1,0,0); f.save(p)"
+Run python .shots/subset-fonts.py from the repository root to regenerate the embedded files.
 Noto Sans SC, Noto Sans KR and Noto Emoji: https://github.com/google/fonts/tree/5e35378e6bda803962ee6fd257e444a7d459660d/ofl
 Static regular instances generated with fontTools 4.64.0 varLib.instancer: wght=400; Noto Sans SC and Noto Sans KR updateFontNames=True.
 The *.source.ttf files of Noto Sans SC and Noto Sans KR are pre-reduced to a glyph headroom (see .shots/subset-fonts.py); the other sources are not subsetted.
@@ -31,7 +34,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The

@@ -2516,7 +2516,7 @@ const FORM_API: &[ApiDoc] = &[
         prop: "validationErrors",
         ty: "ValidationErrors = Record<string, string | string[]>",
         default: "—",
-        description: "Server-side errors shown immediately, routed by field name: each named field's own state receives its messages and displays them in its error slot, joined in upstream order. Editing a field suppresses only its messages, reset hides them all, and a genuinely new record re-arms every named field even when the content is identical — a clone keeps the record's identity and re-arms nothing. Unmatched names neither display nor block, and fields without an error-display path (the live-registered selects, switches, checkboxes and pickers) receive no routed messages, so a name can never block invisibly.",
+        description: "Errors are routed by field name. Changed messages repaint without waiting for input. Each field displays its messages in upstream order. Editing a field suppresses only its messages, reset hides them all, and a genuinely new record re-arms every named field even when the content is identical — a clone keeps the record's identity and re-arms nothing. Unmatched names neither display nor block, and fields without an error-display path (the live-registered selects, switches, checkboxes and pickers) receive no routed messages, so a name can never block invisibly.",
         rust_owner: "Form",
         rust: "validation_errors(ValidationErrors)",
         status: ImplementationStatus::Implemented,

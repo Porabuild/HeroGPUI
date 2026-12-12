@@ -114,11 +114,11 @@ impl Gallery {
                     "Custom Indicator",
                     specimen_body(
                         "alert-custom-indicator",
-                        h::Alert::new("Review required")
+                        wide_col(vec![h::Alert::new("Review required")
                             .description("A caller-owned warning mark stays inside the pinned indicator box.")
                             .status(Color::Warning)
                             .indicator(icon(h::icons::INFO_CIRCLE, cx))
-                            .into_any_element(),
+                            .into_any_element()]),
                         cx,
                     ),
                 ),

@@ -107,6 +107,28 @@ fn main() {
     gpui_platform::application()
         .with_assets(assets::Assets)
         .run(move |cx: &mut App| {
+            // Use the same faces as the canvas for matching text advances,
+            // line wraps and intrinsic control sizes. Register only in GPUI.
+            #[cfg(target_os = "macos")]
+            cx.text_system()
+                .add_fonts(vec![
+                    std::borrow::Cow::Borrowed(
+                        include_bytes!("../assets/fonts/Inter-Regular.ttf").as_slice(),
+                    ),
+                    std::borrow::Cow::Borrowed(
+                        include_bytes!("../assets/fonts/Inter-Medium.ttf").as_slice(),
+                    ),
+                    std::borrow::Cow::Borrowed(
+                        include_bytes!("../assets/fonts/Inter-Semibold.ttf").as_slice(),
+                    ),
+                    std::borrow::Cow::Borrowed(
+                        include_bytes!("../assets/fonts/Inter-Bold.ttf").as_slice(),
+                    ),
+                    std::borrow::Cow::Borrowed(
+                        include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf").as_slice(),
+                    ),
+                ])
+                .expect("bundled gallery fonts must load");
             ThemeProvider::init_with(theme, cx);
             if reduce_motion {
                 herogpui_theme::set_reduce_motion(true, cx);
@@ -154,7 +176,8 @@ fn main() {
                         WindowOptions {
                             window_bounds: Some(WindowBounds::Windowed(bounds)),
                             focus: !unfocused,
-                            titlebar: Some(TitlebarOptions {
+                            show: control::capture_ms().is_none(),
+                            titlebar: control::capture_ms().is_none().then_some(TitlebarOptions {
                                 title: Some("HeroGPUI — Gallery".into()),
                                 ..Default::default()
                             }),

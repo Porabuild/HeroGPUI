@@ -1085,22 +1085,28 @@ impl Gallery {
                 ),
                 (
                     "Wrapping Labels",
-                    "The label slot releases its min-content width, so long labels wrap inside constrained horizontal shares and vertical tab columns. Tabs keep the pinned fixed 32px height and ship no truncation utility, so wrapped lines paint past the pill exactly as the v3.2.5 sheet renders them.",
+                    "Labels wrap within each tab. The default 32px height fits one line. Use TabItem::height to give multiple lines enough room in either orientation.",
                     specimen_body("tabs-wrapping", col(vec![
                         h::Tabs::new(
                             "tabs-wrapping",
                             vec![
                                 h::TabItem::new(
                                     "profile",
-                                    "Profile and account security and recovery",
+                                    "Account security",
                                 )
+                                .height(px(52.))
+                                .padding_x(px(8.))
                                 .content(gpui::div().child("Security settings.")),
                                 h::TabItem::new(
                                     "notifications",
-                                    "Notification preferences and delivery",
+                                    "Email settings",
                                 )
+                                .height(px(52.))
+                                .padding_x(px(8.))
                                 .content(gpui::div().child("Notification settings.")),
-                                h::TabItem::new("billing", "Billing and invoices")
+                                h::TabItem::new("billing", "Billing history")
+                                    .height(px(52.))
+                                    .padding_x(px(8.))
                                     .content(gpui::div().child("Billing settings.")),
                             ],
                             "profile",
@@ -1117,10 +1123,14 @@ impl Gallery {
                                     vec![
                                         h::TabItem::new(
                                             "profile",
-                                            "Profile and account security and recovery settings",
+                                            "Account security settings",
                                         )
+                                        .width(px(136.))
+                                        .height(px(68.))
                                         .content(gpui::div().child("Security settings.")),
-                                        h::TabItem::new("billing", "Billing and invoices")
+                                        h::TabItem::new("billing", "Billing history")
+                                            .width(px(136.))
+                                            .height(px(68.))
                                             .content(gpui::div().child("Billing settings.")),
                                     ],
                                     "profile",

@@ -30,58 +30,52 @@ export interface FixtureEntry {
 }
 
 /**
- * The fixed collection behind `language_items()` (gallery/src/pages/components/
+ * The fixed collection behind `state_items()` (gallery/src/pages/components/
  * mod.rs): the slug is the stable key, the display name the label. Mirrored
  * verbatim so Select captures line up option-for-option.
  */
-const LANGUAGES = [
-  { id: "rust", label: "Rust" },
-  { id: "typescript", label: "TypeScript" },
-  { id: "python", label: "Python" },
-  { id: "go", label: "Go" },
-  { id: "swift", label: "Swift" },
-  { id: "kotlin", label: "Kotlin" },
+const STATES = [
+  { id: "florida", label: "Florida" },
+  { id: "delaware", label: "Delaware" },
+  { id: "california", label: "California" },
+  { id: "texas", label: "Texas" },
+  { id: "new-york", label: "New York" },
+  { id: "washington", label: "Washington" },
 ] as const;
 
 /**
  * Mirrors `btn-usage` (gallery/src/pages/components/buttons.rs): one default
- * (Primary) Button labelled "Click me" in a centered specimen row. The port
- * example sets `radius(px(8.))` and squares the top-left corner through `sx`;
- * the React Button has no radius prop (only variant/size/fullWidth/isIconOnly,
- * per the installed button.d.ts), so the same geometry enters through inline
- * style. Left square, three round: that asymmetry is the specimen's point.
+ * (Primary) Button labelled "Click me" in a centered specimen row. Keep the
+ * default pill corners, including the top left.
  */
 function ButtonUsageFixture() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button style={{ borderRadius: "8px", borderTopLeftRadius: 0 }}>Click me</Button>
+      <Button>Click me</Button>
     </div>
   );
 }
 
 /**
  * Mirrors `sel-main`, the Select Usage specimen (gallery/src/pages/components/
- * pickers.rs), at rest: label "Language", placeholder "Choose one", the
- * language collection, closed. The gallery seeds `select_lang: None`, so the
- * resting composition shows the placeholder, not a selection — the fixture
- * stays uncontrolled for the same reason, and an interaction capture supplies
- * the selection with real input. The 256px column is the gallery's
+ * pickers.rs). The uncontrolled Select starts closed and unselected with the
+ * six entries from state_items(). The 256px column is the gallery's
  * `field_col`/`DEMO_FIELD_W` frame (v3's own `w-64` demo width).
  */
 function SelectUsageFixture() {
   return (
     <div className="flex w-64 flex-col gap-3">
-      <Select placeholder="Choose one">
-        <Label>Language</Label>
+      <Select placeholder="Select one">
+        <Label>State</Label>
         <Select.Trigger>
           <Select.Value />
           <Select.Indicator />
         </Select.Trigger>
         <Select.Popover>
           <ListBox>
-            {LANGUAGES.map((language) => (
-              <ListBoxItem key={language.id} id={language.id}>
-                {language.label}
+            {STATES.map((state) => (
+              <ListBoxItem key={state.id} id={state.id}>
+                {state.label}
               </ListBoxItem>
             ))}
           </ListBox>

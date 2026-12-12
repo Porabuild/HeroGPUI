@@ -474,6 +474,7 @@ fn modal_custom_close_trigger_children_replace_only_the_glyph(cx: &mut TestAppCo
     let recorded = rec.clone();
     let open_flag = Rc::new(RefCell::new(true));
 
+    let reopen = open_flag.clone();
     let cx = open_host(cx, move || {
         let recorded = rec.clone();
         let open_flag = open_flag.clone();
@@ -508,6 +509,12 @@ fn modal_custom_close_trigger_children_replace_only_the_glyph(cx: &mut TestAppCo
         ["open:false"],
         "the composed custom content must still report the modal's close"
     );
+
+    // The closed dialog must no longer be reachable by keyboard.
+    press(cx, "tab enter");
+    assert_eq!(recorded.borrow().as_slice(), ["open:false"]);
+    *reopen.borrow_mut() = true;
+    cx.update(|window, _| window.refresh());
 
     // Keyboard path: the trigger is the dialog's first tab stop, and Enter
     // must report the same close exactly once more.
@@ -1213,6 +1220,7 @@ fn alert_dialog_custom_close_trigger_children_replace_only_the_glyph(cx: &mut Te
     let recorded_in = rec.clone();
     let cancels_in = cancels.clone();
 
+    let reopen = open_flag.clone();
     let cx = open_host(cx, move || {
         let recorded = recorded_in.clone();
         let cancels = cancels_in.clone();
@@ -1253,6 +1261,12 @@ fn alert_dialog_custom_close_trigger_children_replace_only_the_glyph(cx: &mut Te
         cancels.borrow().is_empty(),
         "the close trigger must never report a cancel"
     );
+
+    // The closed dialog must no longer be reachable by keyboard.
+    press(cx, "tab enter");
+    assert_eq!(rec.borrow().as_slice(), ["open:false"]);
+    *reopen.borrow_mut() = true;
+    cx.update(|window, _| window.refresh());
 
     // Escape is disabled by default and stays disabled; the trigger is the
     // dialog's third tab stop (cancel, confirm, it), and Enter reports the

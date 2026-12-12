@@ -102,13 +102,9 @@ fn content_defaults_to_bottom_placement(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn closing_drawer_stays_mounted_for_its_full_exit_duration(cx: &mut TestAppContext) {
-    still();
     let open = Rc::new(Cell::new(true));
     let open_for_view = open.clone();
-    let hits = events();
-    let hits_for_view = hits.clone();
     let cx = open_host(cx, move || {
-        let hits = hits_for_view.clone();
         Drawer::new()
             .id("drawer-exit-lifetime")
             .is_open(open_for_view.get())
@@ -116,31 +112,24 @@ fn closing_drawer_stays_mounted_for_its_full_exit_duration(cx: &mut TestAppConte
             .child(DrawerHandle::new())
             .child(
                 gpui::div()
-                    .id("drawer-exit-lifetime-probe")
+                    .debug_selector(|| "drawer-exit-lifetime-probe".into())
                     .w_full()
-                    .h(px(40.))
-                    .on_click(move |_, _, _| hits.borrow_mut().push("body".into())),
+                    .h(px(40.)),
             )
             .into_any_element()
     });
-
+    harness::wait_ms(cx, 300);
+    assert!(cx.debug_bounds("drawer-exit-lifetime-probe").is_some());
     open.set(false);
     flush_frame(cx);
-    cx.executor().advance_clock(Duration::from_millis(110));
-    flush_frame(cx);
-    click(cx, 100., 1020.);
-    assert_eq!(
-        hits.borrow().as_slice(),
-        ["body"],
+    harness::wait_ms(cx, 110);
+    assert!(
+        cx.debug_bounds("drawer-exit-lifetime-probe").is_some(),
         "the Drawer body must remain mounted after the shared 100ms exit lifetime"
     );
-
-    cx.executor().advance_clock(Duration::from_millis(100));
-    flush_frame(cx);
-    click(cx, 100., 1020.);
-    assert_eq!(
-        hits.borrow().as_slice(),
-        ["body"],
+    harness::wait_ms(cx, 100);
+    assert!(
+        cx.debug_bounds("drawer-exit-lifetime-probe").is_none(),
         "the Drawer body must unmount after its 200ms exit completes"
     );
 }

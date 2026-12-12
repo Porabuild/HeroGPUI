@@ -569,7 +569,11 @@ fn in_window_tooltip_inside_open_popover_positions_accurately_and_paints_above_p
 ) {
     still();
     let tip_bg = gpui::hsla(0.55, 0.85, 0.42, 1.0);
-    let vcx = open_host(cx, || {
+    // Open the first panel last so it owns keyboard focus. Tab cannot
+    // escape from the sibling dialog, which has no focusable children.
+    let open = std::rc::Rc::new(std::cell::Cell::new(false));
+    let first = open.clone();
+    let vcx = open_host(cx, move || {
         gpui::div()
             .size_full()
             .p(px(24.))
@@ -579,7 +583,7 @@ fn in_window_tooltip_inside_open_popover_positions_accurately_and_paints_above_p
             .child(
                 Popover::new(Button::new("pop-outer-trigger").label("Color picker"))
                     .id("pop-outer")
-                    .default_open(true)
+                    .is_open(first.get())
                     .show_close_button(false)
                     .title("Controls")
                     .child(
@@ -611,6 +615,7 @@ fn in_window_tooltip_inside_open_popover_positions_accurately_and_paints_above_p
             .into_any_element()
     });
 
+    open.set(true);
     // Give the tooltip a distinct solid background so we can locate its exact painted quad.
     vcx.update(|window, cx| {
         let theme = Theme::builder("tooltip-zorder", Theme::light())

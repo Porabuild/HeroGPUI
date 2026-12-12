@@ -33,7 +33,7 @@ const BUTTON_API: &[ApiDoc] = &[
         prop: "fullWidth",
         ty: "boolean",
         default: "false",
-        description: "Whether the button fills its container.",
+        description: "Fills the container when enabled. A content-sized button keeps its width with reduced motion.",
         rust_owner: "Button",
         rust: "full_width(bool)",
         status: ImplementationStatus::Implemented,

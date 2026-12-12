@@ -1014,6 +1014,23 @@ mod tests {
     }
 
     #[test]
+    fn channel_strips_tile_the_area_on_physical_pixel_boundaries() {
+        for (width, scale) in [(160., 1.), (160., 2.), (161., 1.25), (27., 1.)] {
+            let mut left = 0.;
+            for index in 1..=64 {
+                let edge = channel_strip_edge(index, width, scale);
+                assert!(edge >= left && edge <= width);
+                if edge < width {
+                    let physical = edge * scale;
+                    assert!((physical - physical.round()).abs() < 1e-4);
+                }
+                left = edge;
+            }
+            assert!((left - width).abs() < f32::EPSILON);
+        }
+    }
+
+    #[test]
     fn corner_arc_inset_is_zero_outside_the_corner_and_full_at_the_edge() {
         let r = 16.0;
         assert!((corner_arc_inset(0.0, r) - r).abs() < 1e-6);

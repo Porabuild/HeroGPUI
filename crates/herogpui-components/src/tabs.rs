@@ -1777,7 +1777,14 @@ impl RenderOnce for Tabs {
             // item beside the panel. Allow that item to shrink below a long
             // label's max-content width while keeping the list column's
             // vertical main-axis sizing intact.
-            .when(vertical, |c| c.h_full().min_w(px(0.)).flex_shrink(1.))
+            .when(vertical, |c| {
+                let widest_floor = items.iter()
+                    .map(|item| item.width.unwrap_or(vertical_tab_min_width))
+                    .max()
+                    .unwrap_or_default();
+                let inset = if secondary { px(1.) } else { list_padding.unwrap_or(px(4.)) * 2. };
+                c.h_full().min_w(widest_floor + inset).flex_shrink(1.)
+            })
             .child(
                 crate::scroll_shadow::ScrollShadow::new(element_id::scoped(
                     &base, "scroller",
@@ -1897,8 +1904,11 @@ impl RenderOnce for Tabs {
                 // `ms-4` vertically.
                 el = el.child(
                     gpui::div()
-                        .w_full()
                         .p(px(8.))
+                        // In a row, a 100% basis squeezes the scroll viewport
+                        // below the tab widths even when both siblings fit.
+                        .when(!vertical, |panel| panel.w_full())
+                        .when(vertical, |panel| panel.flex_auto().min_w(px(0.)))
                         .when(vertical, |panel| panel.ml(px(16.)))
                         .when(!vertical, |panel| panel.mt(px(16.)))
                         .track_focus(&panel_focus)

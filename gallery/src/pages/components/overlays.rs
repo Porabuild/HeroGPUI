@@ -603,17 +603,21 @@ impl Gallery {
                 (
                     "Controlled State",
                     stretch_col(vec![
-                        para(
-                            &format!(
-                                "The flag lives with the caller: {}",
-                                if self.demo_overlay("dr-controlled") {
-                                    "open"
-                                } else {
-                                    "closed"
-                                }
-                            ),
-                            cx,
-                        ),
+                        gpui::div()
+                            .flex()
+                            .justify_center()
+                            .child(para(
+                                &format!(
+                                    "The flag lives with the caller: {}",
+                                    if self.demo_overlay("dr-controlled") {
+                                        "open"
+                                    } else {
+                                        "closed"
+                                    }
+                                ),
+                                cx,
+                            ))
+                            .into_any_element(),
                         overlay_demo(
                             "dr-controlled",
                             "Open (controlled)",
@@ -917,13 +921,15 @@ impl Gallery {
                 (
                     "Controlled State",
                     stretch_col(vec![
-                        para(
-                            &format!(
-                                "The flag lives with the caller: {}",
-                                if md_controlled { "open" } else { "closed" }
-                            ),
-                            cx,
-                        ),
+                        gpui::div().flex().justify_center().child(
+                            para(
+                                &format!(
+                                    "The flag lives with the caller: {}",
+                                    if md_controlled { "open" } else { "closed" }
+                                ),
+                                cx,
+                            )
+                        ).into_any_element(),
                         overlay_demo(
                             "md-controlled",
                             "Open (controlled)",
@@ -2086,6 +2092,16 @@ impl Gallery {
                             )
                             .into_any_element(),
                     ]),
+                ),
+                (
+                    "Without Animation",
+                    "`should_skip_animation(true)` removes both transitions. Hover to show the tip and move away to hide it immediately.",
+                    row(vec![h::Tooltip::new("No transition")
+                        .delay(0)
+                        .close_delay(0)
+                        .should_skip_animation(true)
+                        .child(h::Button::new("tt-instant").label("Instant").variant(Variant::Secondary))
+                        .into_any_element()]),
                 ),
                 (
                     "Custom Triggers",

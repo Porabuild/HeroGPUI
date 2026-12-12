@@ -19,6 +19,7 @@ PACKAGES = {
 # Crates whose own `license` replaces the inherited Apache-2.0 because they
 # package third-party assets under other licenses.
 OWN_LICENSES = {
+    "herogpui-gallery": "Apache-2.0 AND OFL-1.1",
     "herogpui-components": "Apache-2.0 AND ISC AND MIT",
 }
 
@@ -113,8 +114,7 @@ def main():
         if package.get("name") != name:
             errors.append(f"{directory}: package name is not {name}")
         # herogpui-components packages the Lucide SVGs (ISC, the Feather-derived
-        # icons MIT) and says so in its own expression; every other crate
-        # inherits the workspace's Apache-2.0.
+        # icons MIT). The gallery packages OFL fonts.
         own_license = OWN_LICENSES.get(name)
         if own_license is not None:
             if package.get("license") != own_license:
@@ -172,7 +172,7 @@ def main():
         path.read_text(encoding="utf-8")
         for path in (PACKAGES["herogpui-gallery"] / "src").rglob("*.rs")
     )
-    if "../../../crates/herogpui-components" in gallery_sources:
+    if "../crates/herogpui-" in gallery_sources:
         errors.append("herogpui-gallery: source still reaches outside its package")
 
     ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
@@ -186,6 +186,12 @@ def main():
         errors.append("release workflow does not run the full CI workflow before publishing")
     if "LICENSE-lucide" not in release:
         errors.append("release workflow does not attach the Lucide license")
+    fonts = PACKAGES["herogpui-gallery"] / "assets/fonts/OFL.txt"
+    web_fonts = ROOT / "web/public/LICENSE-fonts.txt"
+    if not fonts.is_file() or not web_fonts.is_file() or fonts.read_bytes() != web_fonts.read_bytes():
+        errors.append("gallery and website must ship the same font license")
+    if "gallery/assets/fonts/OFL.txt" not in release:
+        errors.append("release workflow does not attach the font license")
     if "needs: [plan, ci, github-release]" not in release:
         errors.append("publish-crates does not depend on the CI gate")
     # Public-API breaks are caught by cargo-semver-checks, not only by review:
@@ -308,7 +314,7 @@ def main():
     print(f"facade features      : {' '.join(sorted(facade_features))}")
     print(f"msrv                 : {msrv} (toolchain pin {channel or 'missing'})")
     print("gallery install      : cargo install --path gallery --locked")
-    print("license contract     : Apache-2.0 + NOTICE (components: + ISC AND MIT, Lucide)")
+    print("license contract     : Apache-2.0 + NOTICE (components + ISC AND MIT, gallery + OFL-1.1)")
     print(f"PACKAGING ERRORS     : {len(errors)}")
     for error in errors:
         print(f"- {error}")

@@ -1059,6 +1059,9 @@ pub fn overlay_scope_with_exit(
     keep_exiting: bool,
     exit_ms: u64,
 ) -> (OverlayPhase, OverlayToken) {
+    // Without motion the exit renderer returns the original, fully visible
+    // panel. Drop it on close, even if an earlier exit timer is still running.
+    let keep_exiting = keep_exiting && !ActiveTheme::reduce_motion(cx);
     let key = key.into();
     let window_id = window.window_handle().window_id();
     let registration = window.use_keyed_state(key, cx, |_, _| OverlayRegistration {
@@ -1110,14 +1113,14 @@ pub fn overlay_scope_with_exit(
         })
         .detach();
         OverlayPhase::Exiting
-    } else if current.phase == OverlayPhase::Open {
+    } else if current.phase == OverlayPhase::Exiting && keep_exiting {
+        OverlayPhase::Exiting
+    } else if current.phase != OverlayPhase::Closed {
         registration.update(cx, |state, _| {
             state.phase = OverlayPhase::Closed;
             state.keep_exiting = keep_exiting;
         });
         OverlayPhase::Closed
-    } else if current.phase == OverlayPhase::Exiting {
-        OverlayPhase::Exiting
     } else {
         if current.keep_exiting != keep_exiting {
             registration.update(cx, |state, _| state.keep_exiting = keep_exiting);
@@ -1196,6 +1199,7 @@ fn retained_phase(
     exit_ms: u64,
 ) -> OverlayPhase {
     let key = key.into();
+    let keep_exiting = keep_exiting && !ActiveTheme::reduce_motion(cx);
     let held = window.use_keyed_state(key, cx, |_, _| PhaseState::default());
     let current = *held.read(cx);
 
@@ -1231,7 +1235,7 @@ fn retained_phase(
         })
         .detach();
         OverlayPhase::Exiting
-    } else if current.was_open {
+    } else if current.was_open || (current.exiting && !keep_exiting) {
         held.update(cx, |s, _| {
             s.was_open = false;
             s.exiting = false;
@@ -2170,6 +2174,11 @@ pub fn trap_tab<T: InteractiveElement>(el: T, scope: &gpui::FocusHandle) -> T {
         // Out of the scope: re-enter from the other side.
         window.focus(&scope, cx);
         window.focus_next(cx);
+        if !scope.contains_focused(window, cx) {
+            // No tabbable descendants. Keep subsequent keys in the dialog.
+            window.focus(&scope, cx);
+            return;
+        }
         if !back {
             return;
         }

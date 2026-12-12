@@ -8,7 +8,7 @@
 //
 //   node scripts/gallery-smoke.mjs [--dir <gallery dir>] [--chrome <path>]
 //                                  [--record <run.json>] [--shots <dir>]
-//                                  [--only <slug>[,<slug>...]] [--skip-dark]
+//                                  [--only <slug>[,<slug>...]] [--skip-dark | --all-dark] [--viewport WxH@DPR] [--metal]
 //                                  [--workers <n>]
 //
 // `--dir` defaults to public/gallery and must hold index.html,
@@ -102,6 +102,7 @@ const FLAGS = {
   "--shots": "shots",
   "--only": "only",
   "--workers": "workers",
+  "--viewport": "viewport",
 };
 
 /** Parse the CLI into options; throws on an unknown or valueless flag. */
@@ -113,12 +114,23 @@ export function parseArgs(argv) {
     shots: null,
     only: null,
     skipDark: false,
+    allDark: false,
+    metal: false,
+    viewport: null,
     workers: 1,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--skip-dark") {
       opts.skipDark = true;
+      continue;
+    }
+    if (arg === "--metal") {
+      opts.metal = true;
+      continue;
+    }
+    if (arg === "--all-dark") {
+      opts.allDark = true;
       continue;
     }
     const key = FLAGS[arg];
@@ -130,6 +142,20 @@ export function parseArgs(argv) {
     i++;
     if (key === "only") {
       opts.only = value.split(",").filter(Boolean);
+    } else if (key === "viewport") {
+      const match = /^([1-9]\d*)x([1-9]\d*)@([12])$/.exec(value);
+      if (
+        !match ||
+        Number(match[1]) * Number(match[3]) > 8192 ||
+        Number(match[2]) * Number(match[3]) > 8192
+      ) {
+        throw new Error("--viewport requires WxH@1 or WxH@2, up to 8192 device pixels per axis");
+      }
+      opts.viewport = {
+        width: Number(match[1]),
+        height: Number(match[2]),
+        deviceScaleFactor: Number(match[3]),
+      };
     } else if (key === "workers") {
       if (!/^[1-9]\d*$/.test(value)) {
         throw new Error("--workers must be a positive integer");
@@ -139,6 +165,7 @@ export function parseArgs(argv) {
       opts[key] = value;
     }
   }
+  if (opts.skipDark && opts.allDark) throw new Error("--skip-dark conflicts with --all-dark");
   return opts;
 }
 
@@ -296,18 +323,22 @@ function abortError(signal) {
 }
 
 /** Launch headless Chrome and connect to its page target over CDP. */
-async function launchChrome(chromePath, signal) {
+async function launchChrome(chromePath, signal, { viewport, metal }) {
   if (signal?.aborted) throw abortError(signal);
   const profile = await mkdtemp(join(tmpdir(), "herogpui-smoke-"));
   const args = [
     "--headless=new",
     "--remote-debugging-port=0",
     `--user-data-dir=${profile}`,
-    "--use-angle=swiftshader",
-    "--enable-unsafe-swiftshader",
+    ...(metal ? ["--use-angle=metal"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]),
     "--window-size=1024,768",
-    "--force-device-scale-factor=1",
+    // GPUI sizes the backing store from devicePixelContentBoxSize. A CDP
+    // override alone can change devicePixelRatio without changing that box.
+    `--force-device-scale-factor=${viewport?.deviceScaleFactor ?? 1}`,
     "--hide-scrollbars",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
     "--no-first-run",
     "--no-default-browser-check",
     "--disable-extensions",
@@ -647,7 +678,7 @@ async function browserVersion(cdp) {
 /** Run one Chrome worker over its assigned `examples` and optional checks. */
 async function runWorker({
   chrome,
-  launch = () => launchChrome(chrome, signal),
+  launch = () => launchChrome(chrome, signal, opts),
   base,
   examples,
   opts,
@@ -712,6 +743,9 @@ async function runWorker({
     await cdp.send("Runtime.enable");
     await cdp.send("Page.enable");
     await cdp.send("Log.enable");
+    if (opts.viewport) {
+      await cdp.send("Emulation.setDeviceMetricsOverride", { ...opts.viewport, mobile: false });
+    }
 
     // Phase 1: the gallery shell boots.
     if (runBootCheck) {
@@ -747,6 +781,23 @@ async function runWorker({
       });
     }
     const blankLight = await settleShot(cdp);
+    if (opts.viewport) {
+      const { width, height, deviceScaleFactor } = opts.viewport;
+      const size = await evaluate(
+        cdp,
+        "[innerWidth, innerHeight, devicePixelRatio, document.querySelector('canvas')?.width, document.querySelector('canvas')?.height]",
+      );
+      const expected = [
+        width,
+        height,
+        deviceScaleFactor,
+        width * deviceScaleFactor,
+        height * deviceScaleFactor,
+      ];
+      if (size.some((value, i) => value !== expected[i])) {
+        throw new Error(`unexpected viewport or canvas size: ${size} (expected ${expected})`);
+      }
+    }
     let blankDark = null;
     if (!opts.skipDark && examples.length > 0) {
       await postGallery(cdp, { type: "herogpui:set-theme", dark: true });
@@ -790,14 +841,16 @@ async function runWorker({
       }
     }
 
-    // Phase 4: dark, first example of each assigned page.
+    // Phase 4: dark, first example per page or every example for visual comparisons.
     if (!opts.skipDark && examples.length > 0) {
       if (signal?.aborted) throw abortError(signal);
       setStep("dark");
       await postGallery(cdp, { type: "herogpui:set-theme", dark: true });
       await settleShot(cdp);
-      const first = firstSectionBySlug(examples);
-      for (const [slug, heading] of first) {
+      const darkExamples = opts.allDark
+        ? examples.map(({ slug, heading }) => [slug, heading])
+        : firstSectionBySlug(examples);
+      for (const [slug, heading] of darkExamples) {
         if (signal?.aborted) throw abortError(signal);
         const id = sectionId(slug, heading);
         setStep(`dark:${id}`);
@@ -896,8 +949,11 @@ async function run(opts) {
     recorded_on: new Date().toISOString().slice(0, 10),
     artifact: await artifactInfo(opts.dir),
     browser: null,
+    ...(opts.metal ? { requestedAngleBackend: "metal" } : {}),
     platform: `${process.platform}-${process.arch}`,
-    viewport: "1024x768@1",
+    viewport: opts.viewport
+      ? `${opts.viewport.width}x${opts.viewport.height}@${opts.viewport.deviceScaleFactor}`
+      : "1024x768@1",
     boot_ms: 0,
     checks: [],
     examples: [],
@@ -923,7 +979,7 @@ async function run(opts) {
       effectiveBuckets.map((bucket, idx) =>
         runWorker({
           chrome,
-          launch: () => acquireLaunch(() => launchChrome(chrome, controller.signal)),
+          launch: () => acquireLaunch(() => launchChrome(chrome, controller.signal, opts)),
           base,
           examples: bucket,
           opts,
@@ -1192,7 +1248,7 @@ async function main() {
   } catch (error) {
     console.error(error.message);
     console.error(
-      "usage: gallery-smoke.mjs [--dir <dir>] [--chrome <path>] [--record <run.json>] [--shots <dir>] [--only <slug>[,<slug>...]] [--skip-dark] [--workers <n>]",
+      "usage: gallery-smoke.mjs [--dir <dir>] [--chrome <path>] [--record <run.json>] [--shots <dir>] [--only <slug>[,<slug>...]] [--skip-dark | --all-dark] [--viewport WxH@DPR] [--metal] [--workers <n>]",
     );
     process.exitCode = 2;
     return;

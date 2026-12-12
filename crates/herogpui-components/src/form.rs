@@ -190,7 +190,8 @@ type ReadServerErrors = Arc<dyn Fn(&App) -> Vec<SharedString> + 'static>;
 /// registration — is a no-op, and only a genuinely new revision re-arms.
 /// Present only on fields with an error-display path of their own: a control
 /// that cannot show a routed message must never be blocked by one.
-type SetServerErrors = Arc<dyn Fn(&mut App, Vec<SharedString>, u64) + 'static>;
+/// Returns whether the displayed messages changed during prepaint.
+type SetServerErrors = Arc<dyn Fn(&mut App, Vec<SharedString>, u64) -> bool + 'static>;
 /// Clears the routed server messages *without rewinding the delivery
 /// receipt* — the reset half. The record that delivered already named the
 /// field, so its clones must stay hidden; only a genuinely new revision
@@ -348,12 +349,14 @@ impl FormField {
                     // and messages move in one update, so no frame can see
                     // one without the other.
                     if routed_set_state.read(cx).routed_revision() == revision {
-                        return;
+                        return false;
                     }
+                    let changed = routed_set_state.read(cx).routed_errors() != messages.as_slice();
                     routed_set_state.update(cx, |s, cx| {
                         s.set_routed(messages, revision);
                         cx.notify();
                     });
+                    changed
                 },
             )),
             clear_server_errors: Some(Arc::new(move |cx: &mut App| {
@@ -499,12 +502,14 @@ impl FormField {
                     // down: a revision the inner state has already delivered
                     // is a clone, never a re-arm.
                     if inner.read(cx).routed_revision() == revision {
-                        return;
+                        return false;
                     }
+                    let changed = inner.read(cx).routed_errors() != messages.as_slice();
                     inner.update(cx, |s, cx| {
                         s.set_routed(messages, revision);
                         cx.notify();
                     });
+                    changed
                 },
             )),
             clear_server_errors: Some(Arc::new(move |cx: &mut App| {
@@ -596,12 +601,14 @@ impl FormField {
                 move |cx: &mut App, messages: Vec<SharedString>, revision: u64| {
                     // Same per-field receipt as the text field.
                     if routed_set_state.read(cx).routed_revision() == revision {
-                        return;
+                        return false;
                     }
+                    let changed = routed_set_state.read(cx).routed_errors() != messages.as_slice();
                     routed_set_state.update(cx, |s, cx| {
                         s.set_routed(messages, revision);
                         cx.notify();
                     });
+                    changed
                 },
             )),
             clear_server_errors: Some(Arc::new(move |cx: &mut App| {
@@ -922,9 +929,9 @@ impl FormField {
     /// calling this every frame — or after this field moved or was replaced
     /// within the registration — delivers nothing until a genuinely new
     /// record arrives.
-    fn deliver_server_errors(&self, record: &ValidationErrors, cx: &mut App) {
+    fn deliver_server_errors(&self, record: &ValidationErrors, cx: &mut App) -> bool {
         let Some(set) = self.set_server_errors.as_ref() else {
-            return;
+            return false;
         };
         // An unnamed field — its control has not rendered yet, so its name
         // reader still answers None — receives nothing and stamps no receipt.
@@ -932,7 +939,7 @@ impl FormField {
         // revision on an empty delivery, and the error would never reach the
         // field once its control later renders and publishes its name.
         let Some(name) = self.field_name(cx) else {
-            return;
+            return false;
         };
         let messages = record.get(&name).map_or_default(<[SharedString]>::to_vec);
         // A record with nothing for this field, over a slot already empty, is
@@ -942,9 +949,9 @@ impl FormField {
         // guard and clears below, so an emptied record still hides what it
         // used to name; a non-empty entry always reaches the receipted write.
         if messages.is_empty() && self.server_errors(cx).is_empty() {
-            return;
+            return false;
         }
-        set(cx, messages, record.revision());
+        set(cx, messages, record.revision())
     }
 
     fn is_successful(&self, cx: &App) -> bool {
@@ -1414,9 +1421,15 @@ impl RenderOnce for Form {
             let delivery_fields = fields;
             el = el.child(
                 gpui::canvas(
-                    move |_, _, cx| {
+                    move |_, window, cx| {
+                        // Fields have already rendered. An otherwise idle window
+                        // needs another frame to display a changed error slot.
+                        let mut changed = false;
                         for field in &delivery_fields {
-                            field.deliver_server_errors(&record, cx);
+                            changed |= field.deliver_server_errors(&record, cx);
+                        }
+                        if changed {
+                            window.request_animation_frame();
                         }
                     },
                     |_, _, _, _| {},

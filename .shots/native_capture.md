@@ -1,14 +1,11 @@
 # macOS native-surface capture driver
 
-`.shots/native_capture.py` is the macOS counterpart of the Windows capture
-drivers (plan section 5.2: same reset/state/ack semantics, host-specific
-input and capture). The `.ps1` drivers own two Windows-only levers — posted
-`WM_*` input and `PrintWindow` — and neither exists here, so this driver
-ports the half that travels (build, launch, control file, acknowledgements,
-cleanup) and replaces the half that does not with its macOS equivalent
-(`screencapture -l<window-id>`). It is evidence tooling for the `native`
-surface in `docs/parity/interaction-inventory.json`; it changes no component
-source.
+`.shots/native_capture.py` builds the gallery with the opt-in
+`native-capture` feature. GPUI draws a hidden, untitled macOS window using
+the current display scale and reads the scene back through its Metal renderer.
+This captures the application content even when WindowServer would throttle
+or stop frames. It does not photograph the desktop or the window chrome.
+Normal gallery builds retain the regular window and display-link behavior.
 
 ```sh
 python3 .shots/native_capture.py --page Button --section Usage \
@@ -17,97 +14,49 @@ python3 .shots/native_capture.py --page Button --section Usage \
     --out-template 'docs/parity/evidence/native-button-usage/native-usage-{theme}.png'
 ```
 
-One process serves every `--theme` step, like `batch.ps1`: the first request
-is seeded before startup (`seq=0` plus `--page`), each theme is a control
-request that must be acknowledged before its capture, and the child is
-stopped and its control/result/log files removed before exit whether the run
-passed or failed. `--skip-build` launches the existing image; without it the
-driver runs `cargo build -p herogpui-gallery` and lets Cargo decide what is
-stale. The binary is resolved from `gallery/Cargo.toml`'s `[[bin]]` table and
-`cargo metadata`'s target directory — never an assumed path, so a
-`CARGO_TARGET_DIR` build cannot be missed.
+Use macOS, Python 3.11 or newer and the workspace Rust toolchain.
+`--skip-build` requires the matching profile and feature set. One gallery
+process handles all theme steps. The driver resolves the binary from the
+manifest and Cargo metadata, publishes each request by atomic replacement
+and waits for the matching case-sensitive sequence. A rejected request,
+missing frame, invalid scale or blank image fails the run. Temporary files
+and the child are cleaned up on exit.
 
-## Prerequisites
+## Capture methods
 
-- macOS, python 3.11+ (`tomllib`), and a Rust toolchain for the build. No
-  third-party python packages: CGWindowList is reached through `ctypes`, and
-  the captured PNG is verified by a stdlib decoder.
-- **Screen Recording permission** for the process that runs the script — in
-  practice the host terminal or app, since the permission belongs to the
-  calling process's TCC identity. The denial is silent: `screencapture`
-  exits 0 and writes a uniform frame or the desktop wallpaper instead of the
-  window. The driver therefore refuses to record a capture whose decoded
-  pixels are uniform, or whose aspect ratio does not match the window's
-  CGWindow bounds, and fails with that explanation.
-- When the permission cannot be granted, the fallback is the computer-use
-  tool chain, which captures through its own granted permission: load the
-  computer-use skill, `list_windows` to find the gallery window (title
-  `HeroGPUI — Gallery`; the driver prints the child pid to match against),
-  then `get_window_state` with `include_screenshot`. That path cannot be
-  scripted inside `native_capture.py` and does not exercise the control
-  protocol's capture half, so its output must be filed by hand with the same
-  provenance fields (window id, bounds, DPR, binary sha256, control
-  transcript) and the capture method named in the evidence README. The pilot
-  set in `docs/parity/evidence/native-button-usage/` did not need it:
-  `screencapture -l` worked.
+- `--method metal` (default) drives GPUI frame callbacks during input waits
+  and the settle interval. After the requested view draws, the gallery saves
+  the PNG and scale beside its private control file before acknowledging.
+  This method requires no Screen Recording permission. It exercises the
+  actual application renderer but cannot verify compositor effects.
+- `--method window` requests the visible, unfocused window by child PID with
+  CGWindowList and runs `screencapture -l<id> -x -o`. Use this to inspect
+  window chrome. This method needs Screen Recording permission on the host
+  terminal or app and a presenting window. The driver checks the aspect
+  ratio against the window bounds. An occluded window may stop acknowledging.
 
-## Semantics mapping
+Each PNG has a sibling provenance JSON with the method, host, binary hash,
+profile, git state, control transcript, pixel dimensions and device scale.
+The hidden window has no CGWindow ID or title. Use the same logical content
+size and device scale on each target before comparing pixels. Inspect the
+result for the requested state. A frame acknowledgement cannot establish
+asset readiness, animation completion or the effect of an input.
 
-| Windows driver | native_capture.py |
-|---|---|
-| `rebuild.ps1` moves a locked image aside; Windows keeps it open after a capture | Unix unlinks freely; `cargo build -p herogpui-gallery` is run in-process and Cargo is the staleness oracle |
-| `control.ps1` `Write-GalleryControl`: sibling temp file, UTF-8 no BOM, results retired, replacing move | `write_control`: identical order of operations on `tempfile` + `os.replace` |
-| `control.ps1` `Wait-GalleryControl`: case-sensitive `seq` in `.ack`, matching `seq=`/`error` record surfaced from `.error`, dead-process and timeout failures | `wait_ack`: same comparisons, same defaults (3600 ms, 50 ms poll) |
-| `batch.ps1`: one process, one seq per step, env overrides on the child only | one process, one seq per theme step; every `HEROGPUI_*` variable is stripped from the child's environment before `HEROGPUI_CONTROL`/`HEROGPUI_UNFOCUSED`/`HEROGPUI_WINDOW_SIZE` are set |
-| `drive.ps1`/`batch.ps1` post `WM_*` messages for clicks, keys, text, wheel | **not ported** — see "Input" below |
-| `PrintWindow(hwnd, hdc, 2)` reads the window's own bitmap, off-screen | `screencapture -l<id> -x -o` reads the window's backing store (`-o` drops the shadow, so the PNG is exactly the window) |
-| window parked off-screen at −32000, never minimized | macOS has no off-screen parking here: with `--window-size` the gallery creates the window at (0, 0); unfocused, it still renders. Minimizing would stop rendering — the same rule as Windows |
-| window found via `Process.MainWindowHandle` | window found via CGWindowList by **owner pid**, never by title (titles are redacted without permission, and another app's window can carry the same words) |
-| `capture2.ps1` real foreground input | not ported — see "Input" below |
+## Input and timing
 
-The gallery already renders the requested page before the first ack: the
-`seq` acknowledgement is scheduled from the requested render and delivered
-on a later frame, identical to the Windows protocol. An acknowledgement
-proves one rendered frame — not asset completion, settled motion, or the
-success of any later input — exactly as `docs/agents/gallery.md` states for
-the PowerShell drivers.
+```sh
+python3 .shots/native_capture.py --page Button --section Usage \
+    --preview component --window-size 1024x681 --motion full \
+    --input 'move:512,340 down:512,340' --settle-ms 300
+```
 
-## Provenance
-
-Every capture writes a JSON beside the PNG (`native-usage-light.png` →
-`native-usage-light.json`): capture timestamp, host and git state, the
-binary's path and sha256 with its Cargo profile, the CGWindow id, owner pid
-and title, the window's logical bounds (points), the PNG's pixel size, the
-device pixel ratio (`png px / bounds pt`; 2.0 on a Retina display), the
-logical-size conversion, and the exact control lines that produced the
-frame. Comparisons against the WASM evidence sets (captured at DPR 1) must
-go through that conversion.
-
-Captures are verified before they are recorded: non-uniform pixels, PNG
-dimensions consistent with the window bounds, and a rendered-frame ack for
-the exact `seq`. Still open the image and confirm the requested page,
-section, theme and state — a correctly rendered wrong page is a failed
-capture, here as in the Windows guide.
-
-## Input
-
-The control protocol moves no input; it changes view state. This driver
-adds no input injection of its own: macOS has no posted-message equivalent
-of `drive.ps1`'s `PostMessage` path, and synthetic events through the
-accessibility or event system need their own permission grants and a
-running harness. For interaction evidence on macOS:
-
-1. Launch and position the gallery (this driver, left running via a
-   foreground terminal, or any launch with the wanted env).
-2. Drive real input through the computer-use tool chain (its skill
-   documents `click`, `type` and `press_key`), which moves the real cursor
-   and can interrupt the user — the same intrusiveness contract as
-   `capture2.ps1`, so it is opt-in, never a default.
-3. Assert on the resulting rendered state, and record in the evidence
-   README that interaction came from that path.
-
-A control-file ack combined with a computer-use screenshot of an
-un-interacted window is framing evidence, not an interaction proof.
+`--input` uses the gallery's `Window::dispatch_event` path, with coordinates
+in logical points. The pointer on the user's desktop stays put. See
+`gallery/src/control.rs` for the step grammar. Each action receives time to
+draw and `wait:<ms>` adds a pause. Increase `--ack-timeout-ms` for long
+sequences. `--settle-ms` defaults to 500 and accepts zero. Intervals are
+wall-clock delays, so separate runs do not sample precisely the same
+animation phase. Use `--motion reduce` for resting geometry checks.
 
 ## Tests
 
@@ -118,3 +67,28 @@ manifest, the CGWindow choice filter, and the PNG verifier (filters,
 uniformity, truncated input). Nothing there launches the gallery, Cargo, or
 any GUI, so CI runs it on every platform; the driver itself remains
 macOS-only and says so loudly when launched elsewhere.
+
+## Comparing the entire gallery
+
+Use the same commit and font assets for both builds. For example, on a
+Retina Mac with a local gallery artifact, run these commands from the root.
+
+```sh
+bash .shots/build-wasm.sh --no-opt
+python3 .shots/native_capture.py --all-examples target/shots/native \
+    --theme light --theme dark --window-size 1024x681 --settle-ms 500
+node web/scripts/gallery-smoke.mjs --shots target/shots/web \
+    --viewport 1024x681@2 --all-dark --metal
+```
+
+Both trees use `<component>/<section>-<theme>.png`. The native batch requests
+a fresh root for each preview. The web smoke driver switches sections in a
+live instance. Inspect stateful differences on a fresh load too. Use the
+native sidecar's DPR in the browser viewport option. The web driver checks
+the canvas backing dimensions to catch accidental scaling. `--metal` requests
+Chrome's Metal ANGLE backend on macOS. Omit it for software rendering.
+
+A nonblank screenshot proves neither pixel parity nor a particular interaction
+outcome. Differences in date values, asynchronous content, active animations
+and glyph rasterization need separate review. The HeroUI React fixtures in
+`docs/parity/fixtures.md` have their own compositions and stage dimensions.

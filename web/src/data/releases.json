@@ -3,6 +3,14 @@
   "repository": "Porabuild/HeroGPUI",
   "releases": [
     {
+      "tag": "v0.16.1",
+      "name": "v0.16.1",
+      "publishedAt": "2026-12-12",
+      "prerelease": false,
+      "url": "https://github.com/Porabuild/HeroGPUI/releases/tag/v0.16.1",
+      "body": "### Fixed\n\n- Reduced motion keeps buttons at their intrinsic width and dismisses overlays immediately. Tooltips that skip animation respect both delays.\n- Vertical tabs preserve the tab list width alongside the panel. Forms repaint when server validation errors arrive.\n- Color areas tile on physical pixel boundaries. Opaque color ramps now interpolate consistently across Metal and web.\n- The macOS gallery loads the same typefaces as the browser and supports hidden Metal captures. Web previews wait for startup and clear notifications when switching examples.\n- Corrected gallery examples, preview links, and reference fixtures."
+    },
+    {
       "tag": "v0.16.0",
       "name": "v0.16.0",
       "publishedAt": "2026-12-11",

@@ -30,37 +30,54 @@ pub fn page_named(name: &str) -> Option<Page> {
 /// The page whose website slug is `slug`, if there is one (e.g.
 /// `"date-picker"` for the nav title `"Date Picker"`).
 ///
-/// A slug is the nav title lowercased with every non-alphanumeric run
+/// A slug is the nav title split at word boundaries, lowercased with every non-alphanumeric run
 /// collapsed to a single `-` and edge separators trimmed -- the same scheme
 /// the documentation generator (`web/scripts/lib/rust.mjs` `slugify`) uses
 /// for component URLs, so the website's `?story=` values resolve here
 /// without a hand-maintained mapping.
 pub fn page_from_slug(slug: &str) -> Option<Page> {
+    // Preserve links made before camel-case titles were split.
+    if slug == "avatargroup" {
+        return Some(Page::AvatarGroup);
+    }
     herogpui_gallery_pages::all_pages()
         .into_iter()
-        .find(|p| slug_of_title(section_title(*p)) == slug)
+        .find(|p| slug_of_title(p.title()) == slug)
 }
 
-/// The website slug for a nav title. Mirrors `slugify` in
-/// `web/scripts/lib/rust.mjs` for every nav title in use (Title Case words,
-/// at most one `&`); the camel-case-splitting rules there never fire on
-/// these titles.
-fn slug_of_title(title: String) -> String {
+/// Mirror the documentation generator's slugify in web/scripts/lib/rust.mjs.
+/// Split before a capital following a lowercase letter or digit, and at the
+/// last capital of an acronym when a lowercase word follows.
+fn slug_of_title(title: &str) -> String {
     let mut slug = String::with_capacity(title.len());
-    let mut previous_was_separator = true;
-    for ch in title.chars() {
-        if ch.is_ascii_alphanumeric() {
-            slug.push(ch.to_ascii_lowercase());
-            previous_was_separator = false;
-        } else if !previous_was_separator {
-            slug.push('-');
-            previous_was_separator = true;
+    let bytes = title.as_bytes();
+    for (i, &ch) in bytes.iter().enumerate() {
+        if !ch.is_ascii_alphanumeric() {
+            continue;
         }
-    }
-    while slug.ends_with('-') {
-        slug.pop();
+        if !slug.is_empty() {
+            let prev = bytes[i - 1];
+            if !prev.is_ascii_alphanumeric()
+                || (ch.is_ascii_uppercase()
+                    && (!prev.is_ascii_uppercase()
+                        || bytes.get(i + 1).is_some_and(u8::is_ascii_lowercase)))
+            {
+                slug.push('-');
+            }
+        }
+        slug.push(char::from(ch.to_ascii_lowercase()));
     }
     slug
+}
+
+#[test]
+fn story_links_resolve_mixed_case_titles_and_acronyms() {
+    assert_eq!(page_from_slug("avatar-group"), Some(Page::AvatarGroup));
+    assert_eq!(page_from_slug("avatargroup"), Some(Page::AvatarGroup));
+    assert_eq!(page_from_slug("input-otp"), Some(Page::InputOtp));
+    assert_eq!(page_from_slug("label-messages"), Some(Page::FieldSlots));
+    assert_eq!(slug_of_title("URLField 2FA"), "url-field-2-fa");
+    assert_eq!(page_from_slug("missing-story"), None);
 }
 
 /// Flat list of every page for CLI lookup.
