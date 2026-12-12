@@ -889,11 +889,11 @@ impl RenderOnce for Button {
         let fade = interactive
             .then(|| button_hover_colors(self.variant, cx))
             .and_then(|variant| util::fade_endpoints(variant, sx_background, self.hover_bg));
-        // The pressed endpoint both press paths resolve: the theme's
+        // The pressed endpoint: the theme's
         // `pressed_bg` when a recipe names one, else the variant's
         // `--button-bg-pressed`. The hover fade eases to it while the
-        // interaction slot's pressed bit is set; the reduced-motion press
-        // refinement paints it outright.
+        // interaction slot's pressed bit is set; reduced motion snaps
+        // to that same endpoint.
         let pressed_bg = theme_pressed_bg.unwrap_or(button_pressed_background(self.variant, cx));
 
         // The size ladder is the default; the instance text and padding
@@ -1088,23 +1088,18 @@ impl RenderOnce for Button {
                     && resolved_style.flex_grow.unwrap_or(0.) == 0.,
                 scale: press_scale,
             };
-            if ActiveTheme::reduce_motion(cx) {
-                el = crate::anim::pressed_with_background(el, press_box, pressed_bg, cx);
-            } else {
-                // The hover fade owns the colour whenever it is mounted —
-                // its pressed endpoint is the same `pressed_bg` — so the
-                // ramp keeps only the transform track, the shape
-                // CloseButton's press takes.
-                el = crate::anim::pressed_with_background_ramp(
-                    el,
-                    press_box,
-                    None,
-                    crate::anim::BUTTON_PRESS,
-                    interaction.as_ref(),
-                    window,
-                    cx,
-                );
-            }
+            // Keep the same content-fit slot under reduced motion. The ramp
+            // snaps its tween without mounting an animation, and the hover
+            // fade above already owns the pressed colour in both modes.
+            el = crate::anim::pressed_with_background_ramp(
+                el,
+                press_box,
+                None,
+                crate::anim::BUTTON_PRESS,
+                interaction.as_ref(),
+                window,
+                cx,
+            );
         }
 
         // When the press wrapper is present, `el` is now the stable press

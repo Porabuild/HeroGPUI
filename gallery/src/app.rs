@@ -14,24 +14,16 @@ use herogpui_theme::{
 
 use crate::pages::{nav_sections, Page};
 
-pub const FONT_FAMILY: &str = if cfg!(target_arch = "wasm32") {
-    // The web shell bundles Inter Variable and JetBrains Mono; the system
-    // families below do not exist in the browser and panic text resolution.
+pub const FONT_FAMILY: &str = if cfg!(any(target_arch = "wasm32", target_os = "macos")) {
     "Inter Variable"
-} else if cfg!(target_os = "macos") {
-    "Helvetica Neue"
 } else if cfg!(target_os = "linux") {
     "Ubuntu"
 } else {
     "Segoe UI"
 };
 
-pub const MONO_FONT: &str = if cfg!(target_arch = "wasm32") {
-    // The web shell bundles JetBrains Mono; the literal family "monospace"
-    // resolves to nothing there and panics text resolution.
+pub const MONO_FONT: &str = if cfg!(any(target_arch = "wasm32", target_os = "macos")) {
     "JetBrains Mono"
-} else if cfg!(target_os = "macos") {
-    "Menlo"
 } else {
     "Consolas"
 };

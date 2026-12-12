@@ -2090,7 +2090,7 @@
         "prop": "colorSpace",
         "type": "ColorSpace",
         "default": "—",
-        "description": "Selects HSB, HSL, or RGB channel interpretation and default axes.",
+        "description": "Selects HSB, HSL, or RGB channel interpretation and default axes. Sampled gradients share pixel-aligned strip edges. Opaque ramps interpolate channel values through alpha.",
         "rustOwner": "ColorArea",
         "rust": "color_space(ColorSpace)",
         "status": "implemented"
@@ -2110,7 +2110,7 @@
         "prop": "showDots",
         "type": "boolean",
         "default": "false",
-        "description": "Overlays the pinned eight-pixel precision grid.",
+        "description": "Overlays white dots at 20% opacity on an eight-pixel grid.",
         "rustOwner": "ColorArea",
         "rust": "show_dots(bool)",
         "status": "implemented"
@@ -2300,7 +2300,7 @@
         "prop": "channel",
         "type": "ColorChannel",
         "default": "—",
-        "description": "Required channel supplied positionally and edited with its pinned range and step.",
+        "description": "Required channel supplied positionally and edited with its pinned range and step. Opaque hue bands use the same interpolation as ColorArea.",
         "rustOwner": "ColorSlider",
         "rust": "new(id, value, channel)",
         "status": "implemented"
@@ -5311,7 +5311,7 @@
         "prop": "fullWidth",
         "type": "boolean",
         "default": "false",
-        "description": "Whether the button fills its container.",
+        "description": "Fills the container when enabled. A content-sized button keeps its width with reduced motion.",
         "rustOwner": "Button",
         "rust": "full_width(bool)",
         "status": "implemented"
@@ -11489,7 +11489,7 @@
       },
       {
         "token": ".tabs__tab",
-        "description": "The pinned fixed 32px box is matched exactly: the stylesheet ships no truncate, nowrap or overflow utility on the tab, so a constrained label wraps and its overflow lines paint past the pill the way the default overflow does instead of growing the tab. Those lines stay pointer-inert in the port, while browser hit testing follows painted text.",
+        "description": "The pinned fixed 32px box is matched exactly: the stylesheet ships no truncate, nowrap or overflow utility on the tab, so a constrained label wraps and its overflow lines paint past the pill the way the default overflow does instead of growing the tab. Those lines stay pointer-inert in the port, while browser hit testing follows painted text. The Wrapping Labels example uses TabItem::height to fit multiple lines.",
         "rust": "fixed h(32px) (height override) + 16px padding (padding_x override) + width(px) fixed-width segment + control_radius + 14px medium text; min_w(0) + whitespace_normal label slot",
         "status": "implemented"
       },
@@ -11538,7 +11538,7 @@
       {
         "token": ".tabs__panel",
         "description": "Active panel size, inset and orientation spacing.",
-        "rust": "w_full + p(px(8)) + 16px orientation margin",
+        "rust": "Full width below horizontal tabs, remaining row width beside vertical tabs, 8px padding and 16px orientation margin",
         "status": "implemented"
       },
       {
@@ -21029,7 +21029,7 @@
       },
       {
         "token": "reduced motion / shouldSkipAnimation",
-        "description": "Reduced motion and the explicit skip both leave the tip fully visible without geometric animation.",
+        "description": "Reduced motion and shouldSkipAnimation preserve the delays, then show or remove the tip immediately.",
         "rust": "reduce_motion + should_skip_animation",
         "status": "implemented"
       }
@@ -21945,7 +21945,7 @@
       {
         "name": "Table",
         "slot": "table",
-        "description": "Root tray that owns variant, selection, sort, virtualization and load-more state.",
+        "description": "Root tray that owns variant, selection, sort, fixed or variable row virtualization and load-more state.",
         "rustOwner": "Table",
         "status": "implemented"
       },
@@ -23389,7 +23389,7 @@
         "prop": "validationErrors",
         "type": "ValidationErrors = Record<string, string | string[]>",
         "default": "—",
-        "description": "Server-side errors shown immediately, routed by field name: each named field's own state receives its messages and displays them in its error slot, joined in upstream order. Editing a field suppresses only its messages, reset hides them all, and a genuinely new record re-arms every named field even when the content is identical — a clone keeps the record's identity and re-arms nothing. Unmatched names neither display nor block, and fields without an error-display path (the live-registered selects, switches, checkboxes and pickers) receive no routed messages, so a name can never block invisibly.",
+        "description": "Errors are routed by field name. Changed messages repaint without waiting for input. Each field displays its messages in upstream order. Editing a field suppresses only its messages, reset hides them all, and a genuinely new record re-arms every named field even when the content is identical — a clone keeps the record's identity and re-arms nothing. Unmatched names neither display nor block, and fields without an error-display path (the live-registered selects, switches, checkboxes and pickers) receive no routed messages, so a name can never block invisibly.",
         "rustOwner": "Form",
         "rust": "validation_errors(ValidationErrors)",
         "status": "implemented"

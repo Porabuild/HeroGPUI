@@ -519,6 +519,8 @@ impl Gallery {
                         .child(
                             h::TextArea::new(self.input_bio.clone())
                                 .placeholder("Secondary text area")
+                                .variant(FieldVariant::Secondary)
+                                .full_width()
                                 .rows(3),
                         )
                         .into_any_element()]),

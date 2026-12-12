@@ -159,7 +159,7 @@ jobs:
       - run: cp crates/herogpui-components/assets/lucide/LICENSE LICENSE-lucide
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/* LICENSE NOTICE LICENSE-lucide --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+        run: gh release create "$GITHUB_REF_NAME" release/* LICENSE NOTICE LICENSE-lucide gallery/assets/fonts/OFL.txt --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
 
   publish-crates:
     # crates.io publish over OIDC trusted publishing: no registry secret is

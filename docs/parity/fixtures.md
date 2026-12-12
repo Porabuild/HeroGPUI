@@ -2,7 +2,7 @@
 
 Development-only reference rendering for matched native/WASM comparison, per
 [section 5.1](ui-design-plan.md) of the UI design plan: the exact pinned
-HeroUI packages (`@heroui/react` 3.2.6 as resolved by this repository's
+HeroUI packages (`@heroui/react` 3.2.7 as resolved by this repository's
 `web/pnpm-lock.yaml`) render reference compositions that mirror keyed
 specimens from the native gallery, so an upstream capture and a port capture
 show the same content under the same framing.
@@ -43,8 +43,8 @@ every valid value — still behind the development gate.
 
 | Fixture id | Mirrors | Port source |
 | --- | --- | --- |
-| `button-usage` | `btn-usage` — Button Usage row: default (Primary) variant, label "Click me", 8px radius with a squared top-left corner | `gallery/src/pages/components/buttons.rs` |
-| `select-usage` | `sel-main` — Select Usage specimen at rest: label "Language", placeholder "Choose one", the fixed six-language collection, closed and unselected (the gallery seeds `select_lang: None`) | `gallery/src/pages/components/pickers.rs` |
+| `button-usage` | `btn-usage` — Button Usage row: default (Primary) variant, label "Click me", default pill corners | `gallery/src/pages/components/buttons.rs` |
+| `select-usage` | `sel-main` — Select Usage specimen at rest: label "State", placeholder "Select one", the six states from `state_items()`, closed and unselected | `gallery/src/pages/components/pickers.rs` |
 | `modal-open` | `md-size-md` — Modal Sizes, Md, rendered open: title "Size: Md", close trigger, one-line body | `gallery/src/pages/components/overlays.rs` |
 
 Each fixture renders inside a fixed stage that frames the composition the way
@@ -70,7 +70,7 @@ Every resting capture must be reproducible. The fixture page holds the line on:
 - **Pinned font.** The stage sets `font-family: var(--font-sans, …)` — the
   token `@heroui/styles` defines in its theme layer and the token this site's
   body text already resolves to.
-- **Fixed collections and explicit initial state.** The language list, labels,
+- **Fixed collections and explicit initial state.** The state list, labels,
   placeholder, and variant are literals mirrored from the gallery sources; the
   Select starts unselected because that is the port specimen's seeded state.
 - **No live content.** No network fetches, no randomness, no moving dates, no

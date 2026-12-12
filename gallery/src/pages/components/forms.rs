@@ -1054,11 +1054,13 @@ impl Gallery {
                 ),
                 (
                     "Full Width",
-                    specimen_body("in-full-width", col(vec![h::Input::new(self.demo_text("in-full", "", cx))
-                        .label("Name")
-                        .placeholder("Full width input")
-                        .full_width()
-                        .into_any_element()]), cx),
+                    specimen_body("in-full-width", col(vec![fixed_demo(
+                        400.,
+                        h::Input::new(self.demo_text("in-full", "", cx))
+                            .label("Name")
+                            .placeholder("Full width input")
+                            .full_width(),
+                    )]), cx),
                 ),
                 (
                     "Input Types",
@@ -1277,15 +1279,17 @@ impl Gallery {
                 ),
                 (
                     "Full Width",
-                    specimen_body("ig-full-width", col(vec![h::InputGroup::new()
-                        .label("Website")
-                        .full_width(true)
-                        .prefix(h::InputAddon::new("https://"))
-                        .input(
-                            h::Input::new(self.demo_text("ig-full", "", cx))
-                                .placeholder("name@email.com"),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-full-width", col(vec![fixed_demo(
+                        400.,
+                        h::InputGroup::new()
+                            .label("Website")
+                            .full_width(true)
+                            .prefix(h::InputAddon::new("https://"))
+                            .input(
+                                h::Input::new(self.demo_text("ig-full", "", cx))
+                                    .placeholder("name@email.com"),
+                            ),
+                    )]), cx),
                 ),
                 (
                     "Text Prefix",
@@ -1861,12 +1865,14 @@ impl Gallery {
                 ),
                 (
                     "Full Width",
-                    specimen_body("nf-full-width", col(vec![h::NumberField::new(
-                        self.demo_number("nf-full", 3., 0., 99., 1., cx),
-                    )
-                    .label("Quantity")
-                    .full_width(true)
-                    .into_any_element()]), cx),
+                    specimen_body("nf-full-width", col(vec![fixed_demo(
+                        400.,
+                        h::NumberField::new(
+                            self.demo_number("nf-full", 3., 0., 99., 1., cx),
+                        )
+                        .label("Quantity")
+                        .full_width(true),
+                    )]), cx),
                 ),
                 (
                     "Validation",
@@ -2368,11 +2374,13 @@ impl Gallery {
                 ),
                 (
                     "Full Width",
-                    specimen_body("sf-full-width", col(vec![h::SearchField::new(full)
-                        .label("Search")
-                        .placeholder("Search...")
-                        .full_width()
-                        .into_any_element()]), cx),
+                    specimen_body("sf-full-width", col(vec![fixed_demo(
+                        400.,
+                        h::SearchField::new(full)
+                            .label("Search")
+                            .placeholder("Search...")
+                            .full_width(),
+                    )]), cx),
                 ),
                 (
                     "Validation",
@@ -2570,12 +2578,14 @@ impl Gallery {
                 ),
                 (
                     "Full Width",
-                    specimen_body("ta-full-width", col(vec![h::TextArea::new(self.demo_text("ta-full", "", cx))
-                        .label("Notes")
-                        .placeholder("Full width textarea")
-                        .rows(3)
-                        .full_width()
-                        .into_any_element()]), cx),
+                    specimen_body("ta-full-width", col(vec![fixed_demo(
+                        400.,
+                        h::TextArea::new(self.demo_text("ta-full", "", cx))
+                            .label("Notes")
+                            .placeholder("Full width textarea")
+                            .rows(3)
+                            .full_width(),
+                    )]), cx),
                 ),
                 (
                     "Controlled",
@@ -2707,11 +2717,13 @@ impl Gallery {
                     "Full Width",
                     specimen_body(
                         "tf-full-width",
-                        col(vec![h::TextField::new(self.demo_text("tf-full", "", cx))
-                            .label("Full name")
-                            .placeholder("John")
-                            .full_width()
-                            .into_any_element()]),
+                        col(vec![fixed_demo(
+                            400.,
+                            h::TextField::new(self.demo_text("tf-full", "", cx))
+                                .label("Full name")
+                                .placeholder("John")
+                                .full_width(),
+                        )]),
                         cx
                     ),
                 ),

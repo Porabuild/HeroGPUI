@@ -38,7 +38,7 @@
 //! deployed consumer of a GPUI web platform), cross-checked against
 //! `gpui_web`'s own `examples/hello_web`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use gpui::{prelude::*, App, ApplicationHandle, TitlebarOptions, WindowHandle, WindowOptions};
 use herogpui_gallery::pages::Page;
@@ -59,6 +59,10 @@ thread_local! {
     /// gallery on screen.
     static APPLICATION: RefCell<Option<ApplicationHandle>> = const { RefCell::new(None) };
     static WINDOW: RefCell<Option<WindowHandle<Gallery>>> = const { RefCell::new(None) };
+    // The host can send changes while GPUI is initializing the GPU. The
+    // application handle already exists then, but its globals do not.
+    static PENDING_DARK: Cell<Option<bool>> = const { Cell::new(None) };
+    static PENDING_PREVIEW: RefCell<Option<(Option<Page>, String)>> = const { RefCell::new(None) };
 }
 
 /// One `key` from this page's URL query string (`?key=value`), if present.
@@ -156,25 +160,35 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
         // weight faces; it does not apply the variable Inter weight axis.
         cx.text_system()
             .add_fonts(vec![
-                std::borrow::Cow::Borrowed(include_bytes!("../fonts/Inter-Regular.ttf").as_slice()),
-                std::borrow::Cow::Borrowed(include_bytes!("../fonts/Inter-Medium.ttf").as_slice()),
                 std::borrow::Cow::Borrowed(
-                    include_bytes!("../fonts/Inter-Semibold.ttf").as_slice(),
-                ),
-                std::borrow::Cow::Borrowed(include_bytes!("../fonts/Inter-Bold.ttf").as_slice()),
-                std::borrow::Cow::Borrowed(
-                    include_bytes!("../fonts/JetBrainsMono-Regular.ttf").as_slice(),
+                    include_bytes!("../../../gallery/assets/fonts/Inter-Regular.ttf").as_slice(),
                 ),
                 std::borrow::Cow::Borrowed(
-                    include_bytes!("../fonts/NotoSansSC-Regular.ttf").as_slice(),
+                    include_bytes!("../../../gallery/assets/fonts/Inter-Medium.ttf").as_slice(),
+                ),
+                std::borrow::Cow::Borrowed(
+                    include_bytes!("../../../gallery/assets/fonts/Inter-Semibold.ttf").as_slice(),
+                ),
+                std::borrow::Cow::Borrowed(
+                    include_bytes!("../../../gallery/assets/fonts/Inter-Bold.ttf").as_slice(),
+                ),
+                std::borrow::Cow::Borrowed(
+                    include_bytes!("../../../gallery/assets/fonts/JetBrainsMono-Regular.ttf")
+                        .as_slice(),
+                ),
+                std::borrow::Cow::Borrowed(
+                    include_bytes!("../../../gallery/assets/fonts/NotoSansSC-Regular.ttf")
+                        .as_slice(),
                 ),
                 // Hangul for the ko-KR chrome strings (`i18n`); SC carries
                 // the hanzi, kana and kanji, Inter the Latin and Cyrillic.
                 std::borrow::Cow::Borrowed(
-                    include_bytes!("../fonts/NotoSansKR-Regular.ttf").as_slice(),
+                    include_bytes!("../../../gallery/assets/fonts/NotoSansKR-Regular.ttf")
+                        .as_slice(),
                 ),
                 std::borrow::Cow::Borrowed(
-                    include_bytes!("../fonts/NotoEmoji-Regular.ttf").as_slice(),
+                    include_bytes!("../../../gallery/assets/fonts/NotoEmoji-Regular.ttf")
+                        .as_slice(),
                 ),
             ])
             .expect("bundled gallery fonts must load");
@@ -216,6 +230,18 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
             // as "no control file", so this is the same no-op it is when a
             // native run omits the variable.
             cx.update(|cx| {
+                if let Some(dark) = PENDING_DARK.take() {
+                    activate_theme(dark, cx);
+                }
+                if let Some((story, section)) = PENDING_PREVIEW.take() {
+                    control::set_section_filter(&section, cx);
+                    let _ = window.update(cx, |gallery, _, cx| {
+                        if let Some(page) = story {
+                            gallery.set_initial_page(page);
+                        }
+                        cx.notify();
+                    });
+                }
                 control::spawn(window, cx);
                 cx.activate(true);
             });
@@ -231,6 +257,16 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
     });
 }
 
+/// Whether the asynchronous launch has initialized the theme and window.
+#[wasm_bindgen]
+pub fn is_ready() -> bool {
+    WINDOW.with_borrow(Option::is_some)
+}
+
+fn activate_theme(dark: bool, cx: &mut App) {
+    let _ = herogpui_theme::use_theme(if dark { "dark" } else { "light" }, cx);
+}
+
 /// Switches the gallery between light and dark after it is running.
 ///
 /// The embedding documentation page calls this when its own appearance
@@ -239,11 +275,15 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
 /// an activation, not a rebuild.
 #[wasm_bindgen]
 pub fn set_theme(dark: bool) {
+    if !is_ready() {
+        PENDING_DARK.set(Some(dark));
+        return;
+    }
     APPLICATION.with(|application| {
         if let Some(handle) = application.borrow().as_ref() {
             handle.update(|cx| {
                 // Both ids are pre-registered, so activation cannot fail.
-                let _ = herogpui_theme::use_theme(if dark { "dark" } else { "light" }, cx);
+                activate_theme(dark, cx);
                 WINDOW.with(|window| {
                     if let Some(window) = window.borrow().as_ref() {
                         let _ = window.update(cx, |_, _, cx| cx.notify());
@@ -260,18 +300,7 @@ pub fn set_theme(dark: bool) {
 /// when a reader selects another example, avoiding another wasm instance.
 #[wasm_bindgen]
 pub fn set_preview_section(section: String) {
-    APPLICATION.with(|application| {
-        if let Some(handle) = application.borrow().as_ref() {
-            handle.update(|cx| {
-                control::set_section_filter(&section, cx);
-                WINDOW.with(|window| {
-                    if let Some(window) = window.borrow().as_ref() {
-                        let _ = window.update(cx, |_, _, cx| cx.notify());
-                    }
-                });
-            });
-        }
-    });
+    set_preview(None, section);
 }
 
 /// Switches the focused component preview to another component and section.
@@ -285,14 +314,25 @@ pub fn set_preview_story(story: String, section: String) {
     let Some(page) = page_named(&story).or_else(|| page_from_slug(&story)) else {
         return;
     };
+    set_preview(Some(page), section);
+}
+
+fn set_preview(page: Option<Page>, section: String) {
+    if !is_ready() {
+        PENDING_PREVIEW.with_borrow_mut(|pending| {
+            // A section-only change keeps a previously requested story.
+            let story = page.or_else(|| pending.as_ref().and_then(|(story, _)| *story));
+            *pending = Some((story, section));
+        });
+        return;
+    }
     APPLICATION.with(|application| {
         if let Some(handle) = application.borrow().as_ref() {
             handle.update(|cx| {
-                control::set_section_filter(&section, cx);
                 WINDOW.with(|window| {
                     if let Some(window) = window.borrow().as_ref() {
                         let _ = window.update(cx, |gallery, _, cx| {
-                            gallery.set_initial_page(page);
+                            control::switch_preview(gallery, page, &section, cx);
                             cx.notify();
                         });
                     }

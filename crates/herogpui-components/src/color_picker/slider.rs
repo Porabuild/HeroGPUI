@@ -651,7 +651,16 @@ impl RenderOnce for ColorSlider {
                 vertical,
                 track_r,
                 inset,
+                self.is_disabled,
             ))
+        } else if !self.is_disabled && self.channel != ColorChannel::Alpha {
+            channel_ramp(
+                ramp,
+                if vertical { 0. } else { 90. },
+                (start_color, inset),
+                (end_color, 1. - inset),
+                false,
+            )
         } else {
             ramp.bg(gpui::linear_gradient(
                 if vertical { 0.0 } else { 90.0 },

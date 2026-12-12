@@ -131,3 +131,39 @@ for (const html of ["../public/gallery/index.html", "../../crates/herogpui-web/i
     assert.match(source, /await init\(\{ module_or_path: wasmUrl \}\)/);
   });
 }
+
+for (const html of ["../public/gallery/index.html", "../../crates/herogpui-web/index.html"]) {
+  test(`${html} waits for the GPUI window before hiding the loader`, async () => {
+    const bootstrap = readFileSync(new URL(html, import.meta.url), "utf8");
+    const script = bootstrap.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(script);
+    const events = [];
+    const window = {
+      location: new URL("http://localhost/gallery/index.html"),
+      addEventListener() {},
+    };
+    window.parent = window;
+    const bindings = {
+      default: async () => {},
+      run: () => events.push("launch"),
+      is_ready: () => events.includes("window"),
+    };
+    await runInNewContext(script.replace("import(assetUrl('herogpui_web.js'))", "bindings"), {
+      window,
+      bindings,
+      URL,
+      URLSearchParams,
+      performance,
+      fetch: async () => ({ ok: false }),
+      document: {
+        documentElement: { classList: { toggle() {} } },
+        getElementById: () => ({ remove: () => events.push("remove") }),
+      },
+      setTimeout(resolve) {
+        events.push("window");
+        resolve();
+      },
+    });
+    assert.deepEqual(events, ["launch", "window", "remove"]);
+  });
+}

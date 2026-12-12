@@ -1996,3 +1996,20 @@ fn clicking_color_area_thumb_does_not_change_color_and_drag_preserves_grab_offse
     assert_eq!(changes.borrow().as_slice(), ["0.30,0.30", "0.20,0.20"]);
     assert_eq!(ends.borrow().as_slice(), ["0.20,0.20"]);
 }
+
+#[gpui::test]
+fn opaque_hsb_area_bases_the_alpha_ramp_on_white(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        ColorArea::new("saturation-ramp", PickerColor::hsb(210., 0.5, 0.5))
+            .size(px(224.), px(224.))
+            .into_any_element()
+    });
+    let painted = harness::painted(cx);
+    assert!(
+        painted.filled(gpui::white()).iter().any(|quad| {
+            let bounds = painted.bounds(quad);
+            bounds.size.width == px(224.) && bounds.size.height == px(224.)
+        }),
+        "the base must span the whole area, including the unsaturated edge"
+    );
+}

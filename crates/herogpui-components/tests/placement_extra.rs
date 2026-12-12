@@ -655,3 +655,29 @@ fn slider_step_snaps_pointer_to_marks_and_clamps_both_ends(cx: &mut TestAppConte
          both ends of the range"
     );
 }
+
+#[gpui::test]
+fn tooltip_skip_animation_drops_the_body_after_the_close_delay(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        Tooltip::new("Instant")
+            .delay(0)
+            .close_delay(50)
+            .should_skip_animation(true)
+            .body(|_, _| {
+                gpui::div()
+                    .size(px(20.))
+                    .debug_selector(|| "instant-tip".into())
+                    .into_any_element()
+            })
+            .child(gpui::div().w(px(120.)).h(px(36.)))
+            .into_any_element()
+    });
+    cx.simulate_mouse_move(point(px(20.), px(10.)), None, Modifiers::none());
+    flush_frame(cx);
+    assert!(cx.debug_bounds("instant-tip").is_some());
+    cx.simulate_mouse_move(point(px(500.), px(500.)), None, Modifiers::none());
+    harness::wait_ms(cx, 40);
+    assert!(cx.debug_bounds("instant-tip").is_some());
+    harness::wait_ms(cx, 20);
+    assert!(cx.debug_bounds("instant-tip").is_none());
+}

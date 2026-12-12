@@ -1870,7 +1870,7 @@ impl Tooltip {
         self
     }
 
-    /// `shouldSkipAnimation` — reveal without the entry animation.
+    /// `shouldSkipAnimation` — show and hide without animation, keeping both delays.
     ///
     /// v3 uses this when moving quickly between neighbouring triggers, where
     /// re-animating each tip reads as flicker.
@@ -2165,7 +2165,7 @@ impl RenderOnce for Tooltip {
             cx,
             element_id::scoped(&key, "tip-phase"),
             open,
-            external_presenter.is_none(),
+            external_presenter.is_none() && !self.should_skip_animation,
         );
         if using_separate_fallback && !open && phase == util::OverlayPhase::Closed {
             clear_separate_tooltip_failed(window_id, &key, cx);

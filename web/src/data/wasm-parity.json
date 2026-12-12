@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "7ab2297b6957e5cdcaa7bb54f761204b3d719489968967bd9823f4d83a00c7d1",
+  "inputsSha256": "b8ee792ade5933705ceedd2f729e893e5190b39ac1eb4692f52f8de773743c71",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -107,7 +107,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "alert/Custom Indicator": {
-      "codeSha256": "bea16263992dc1da16193c920df3512b285c188914bc7cb18711d3117639bee0",
+      "codeSha256": "a9b0b73dee51a3725e4ad2b4e9086560435d3a03916e82535f9f031155992204",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "alert/Styling Overrides": {
@@ -707,15 +707,15 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-area/Controlled": {
-      "codeSha256": "1d4832f50f660b5e19d79a7360064847ce9589df0345bc067acc4938fd25c4a1",
+      "codeSha256": "52ac160aa55f877e7fe6941f84a14996d4c8b6c860e5960691581845d8c7db8d",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-area/Disabled": {
-      "codeSha256": "09934fa7d6017b27c2ead0fbcfa97dd1c0060f7c34daf13266d51fa9edb37335",
+      "codeSha256": "ba424370674b047dd3d81f6d4c3ed1a61ee81d6d36082ae19b60736b0c15b8bd",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-area/Render Function": {
-      "codeSha256": "5db151e90329a47702d2fd2309909cd49d4bd6a3776ee7d7439a4fb31b751026",
+      "codeSha256": "2b93dac36ba25589d57977e3208d245f6eb3f1aa7e33b67e8a17ab54967e7124",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-area/Saturation & brightness": {
@@ -723,11 +723,11 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-area/Usage": {
-      "codeSha256": "6db676b21e72278d6734df117cf408b164b357c2f8f88a67f1063f246ba72a4c",
+      "codeSha256": "2f872caca79fec19d6350c0b81ddd2ec0f31e1df8f129a2994505cc21bd059e5",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-area/With Dots": {
-      "codeSha256": "5a31ac66ce8c536f402421f3c73a27e6bad29e1fef79494325e9156b825a274e",
+      "codeSha256": "67eb3ad2f1cb988943038ccf690711b03379e6629ead2f7da54b589bd36813a3",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-field/Blur Behaviour": {
@@ -1083,7 +1083,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "date-field/Forced Leading Zeros": {
-      "codeSha256": "e60d326702864d42ad18874aae5d12b7ee22cd5ff228f58df28bb214342f2eab",
+      "codeSha256": "85b34be92c3262a1268b745270884e5367a24f49866f0a4ce3bd76e269bd73f4",
       "descriptionSha256": "3dce0b512b9bfe840bec6bb631fcdfaf09e5190d9c34a09cd6bfd707f9b54f05"
     },
     "date-field/Form Example": {
@@ -1091,7 +1091,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "date-field/Full Width": {
-      "codeSha256": "e28c384805c05baf1f4f618b4fefa93dc7ae32f2679d57a330c03a559fce4c2b",
+      "codeSha256": "7584818cf3ebef2177b14398591844ea7eea866ded24ec3ccfa9359666734b5d",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "date-field/Granularity": {
@@ -1183,7 +1183,7 @@
       "descriptionSha256": "5b270a101b87079801f119b3fa2844207c7b53f1fe1a296f415bfae9e4e62fe6"
     },
     "date-range-picker/Disabled": {
-      "codeSha256": "80d61281b44d5adf127e6d20083a445184019618fc530b1c2beebb95b98cbeac",
+      "codeSha256": "44d233461fee4301f595e3f1f007435484f9ca8a0af02d26f8e2b2568fb7b9ee",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "date-range-picker/Form Example": {
@@ -1195,11 +1195,11 @@
       "descriptionSha256": "ae8f71201c0fd7cc4fed1278d4a0a8ce455358e7627c4ae2e2a2a46bd7036087"
     },
     "date-range-picker/International Calendar": {
-      "codeSha256": "b12d4061190cdff53a9ee79d41956ba61f690ad603d62d3dccec125504647db1",
+      "codeSha256": "2044dc10745c3463a6aec461f628ef73b5119650127c9c2d1abbb3d1f4ffec34",
       "descriptionSha256": "df97bb1d2990763138aa96fc52a58fb4035093986cf1edc7c04cdd201caffef7"
     },
     "date-range-picker/Placement": {
-      "codeSha256": "d41c93ba7e8675634e42f5d065ff63130cfb68f2d6fc95f42acff685d8bec60f",
+      "codeSha256": "ce88c697afcfcd9016cd782e1dd7b80704c083a046098afbc1b9d1641e10b453",
       "descriptionSha256": "844f9c2152b7251d4730ff62a7a3d09a1648d05ede1feccaa66988a34cab4db8"
     },
     "date-range-picker/Render Function": {
@@ -1211,7 +1211,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "date-range-picker/Validation": {
-      "codeSha256": "9a015f2f8abeda9a31ad16ce0f8385e0530a44baebdfe1e8182a29e8f7c7d1c7",
+      "codeSha256": "b7e9e1a293aba9586d3c1457e0fbce0fa812194ef419f1c84b296c977e594d39",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "disclosure/Controlled": {
@@ -1243,7 +1243,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "drawer/Controlled State": {
-      "codeSha256": "d07099de542253b2d0863aa371a4f6f4522bc01dd546f9baf64ec68f2a89f69d",
+      "codeSha256": "9e389131e0fa540974bfe96605c4525a2b44d52e791141b5c514e425edfbd1e1",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "drawer/Navigation Drawer": {
@@ -1411,7 +1411,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "input-group/Full Width": {
-      "codeSha256": "2b3f535b35aeeaa2b931f3a96ac30e4ca50adfa7ce8da843427d3edfa74cdcae",
+      "codeSha256": "335f6e2380f46152b1c5233f7fe8e9c7aabf07247b7d01adc9216333b4c1dba1",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "input-group/Hover Colour": {
@@ -1555,7 +1555,7 @@
       "descriptionSha256": "020967004201f0fac1210f76a395020c601631c6277b753b9e6ee3b4e6a92ad4"
     },
     "input/Full Width": {
-      "codeSha256": "50e6ac238e6d35b85b454ac8fd3c99dc1b944ea1eb5b872f0a875887430b3428",
+      "codeSha256": "4e07f72d4edf4273106759fbb32ad6c8a344827e1becd534819e80792903ad06",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "input/In Surface": {
@@ -1791,7 +1791,7 @@
       "descriptionSha256": "bfcfbbd4bc2aea32fd7a515d750743b01a9f7cee22b2cb5d09d66701ecbe4494"
     },
     "modal/Controlled State": {
-      "codeSha256": "05af722bd32bee03b684d98c9ad039bba5232ceff3e65e677dfad120c28e6a54",
+      "codeSha256": "5b265d56d0bcd421f7ef94c89fbfafb07484a803507dc51a31c38062174ac5b9",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "modal/Custom Animations": {
@@ -1855,7 +1855,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "number-field/Full Width": {
-      "codeSha256": "cba2919e3f37e520b3a736de013b500e2c135803b282c95f0051d58f591c732d",
+      "codeSha256": "be1a2fa2432e2b8665f2416612a96d3a0c1ee80508858aa1fd8d5c54329be4de",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "number-field/Hover Colour": {
@@ -2223,7 +2223,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "search-field/Full Width": {
-      "codeSha256": "6183d49f6181c615e0ee43bc95fdf2d9fd51db5dc6ec2bd2de48df8bafa3de62",
+      "codeSha256": "dcca5eab08e32c46b778c4083a2aa2c7f299ae1756f25b1315b55df4bd0ef917",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "search-field/In Surface": {
@@ -2619,7 +2619,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "surface/With Form Components": {
-      "codeSha256": "84f905b060c5e3a8310d63141e3a82232863bd0f392e13660b7c63a57f7af41a",
+      "codeSha256": "52ef76c8ba3cab9e9dfc458a1ab82ae4cfeffd461afeedb23e334683e0e0e46c",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "switch/Controlled": {
@@ -2754,12 +2754,16 @@
       "codeSha256": "1146d453badf9722a76ed5f92a39aa364bd72f2f64a151857bff72b8bbbc6cb2",
       "descriptionSha256": "682e8e6231ce59fe062f96af06dc5ea1cc43176af969f43cc9efe1d029bd4ee2"
     },
+    "table/Variable Row Heights": {
+      "codeSha256": "fd6712d8237fd7bd376a5d53aca2717bdf9ded0b812645d702bbe7a9890fcf6b",
+      "descriptionSha256": "ae68b3669160756a6511166e3649a0807f9eb0a5a3f8fb42ccf00237087d5021"
+    },
     "table/Variants": {
       "codeSha256": "a2c14e771bd97fa5423b8566ab651670dd16e9506eb2268be3a482651688338f",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "table/Virtualization": {
-      "codeSha256": "34c4da9dcabd1bdb1c09bb9997a85797f93ddc5eeb237db65395c86473900d64",
+      "codeSha256": "081cf8b902978919d76f92d15384499bdca382f3e10f3858370ec3bd75e1b97e",
       "descriptionSha256": "bd1b170b2d53af8e5c000a001ec33e070a5a4f4ccc15d7a3ea277b09e6dae9a6"
     },
     "tabs/Alignment": {
@@ -2827,8 +2831,8 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "tabs/Wrapping Labels": {
-      "codeSha256": "a4c4e195ae326b017313362064622c7bc892ec525c2b8dfcffb78f72bf16ebdd",
-      "descriptionSha256": "e7a80ce3ee9c870277eba0c11c64bbfe303068658f254295317578a5040ae281"
+      "codeSha256": "27ac64f09a988a4ee0425091c469a30c18a1bccd3d30101c194e547a9909a561",
+      "descriptionSha256": "c09b64dcccc41db96081b98405974bf57972b13619748df44248d40c7972ccb5"
     },
     "tag-group/Controlled": {
       "codeSha256": "0c603501f7ed022f818fce956390c981b2cc94da28b6ad99c179d944337111e5",
@@ -2903,7 +2907,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "text-area/Full Width": {
-      "codeSha256": "4aeedb50a7bc763236371574f189b6e63a667699c01d924cd60bf091e2beede9",
+      "codeSha256": "72738711f5a3438cd08e982912d7478889b6b8070dc03ed12216c8e80e837431",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "text-area/In Surface": {
@@ -2935,7 +2939,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "text-field/Full Width": {
-      "codeSha256": "70165b5d84ba5fbd2a2e68ce40db0820b51fbdbb0e4c3163b0db15e89b505a20",
+      "codeSha256": "5b469b73dd5579ac1d50d6e529aae1e1a1856e0be1c781b99d9b40ec7f8ba3a5",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "text-field/In Surface": {
@@ -3225,6 +3229,10 @@
     "tooltip/With Arrow": {
       "codeSha256": "9455cf6687841d2960a73d01eb3c1a3db296351202a6d6103f79682b0727402d",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tooltip/Without Animation": {
+      "codeSha256": "8b34899f3c7c5328111993a1b760e97707c593780db2dcd920e1e3b580b81e62",
+      "descriptionSha256": "037fc9585d5bbefb90d96661a3bec42ffb3d2ccc363c9477f79c7f51fd1227ce"
     },
     "typography/Alignment & truncation": {
       "codeSha256": "cba529b712fca9f2060a177a028350f24177c5b3c7bf58fe90eae5e352b41834",

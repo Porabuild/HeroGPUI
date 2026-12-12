@@ -2,18 +2,18 @@
   "schema_version": 1,
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
-  "inventory_recorded_on": "2026-12-11",
-  "inventory_verification_sha256": "3c2c8c5ae379ac1e2b7351baa0ec699056f97bcdff2fe55d9217703cc9e29390",
-  "source_snapshot_sha256": "c3b6c4b03bf20c61ef66d913151d70c1e2f199a7051b654539d4413376e30ac8",
+  "inventory_recorded_on": "2026-12-12",
+  "inventory_verification_sha256": "15bdb3db627dfc651defd1a63cf1759f78d6cc99fadde8d014d2d53f539e3feb",
+  "source_snapshot_sha256": "c95279a66e76c9d85992b705d86c0fd14bfb6ddec0ab34ceddb3c7e51ee3ce65",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 820,
+    "specimens": 822,
     "verified": 0,
-    "outstanding": 820,
-    "unobserved": 820,
+    "outstanding": 822,
+    "unobserved": 822,
     "components": 69,
-    "gallery_sections": 813
+    "gallery_sections": 815
   },
   "status_counts": {
     "implemented-unverified": 7,
@@ -22,35 +22,35 @@
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
-    "unreviewed": 813,
+    "unreviewed": 815,
     "verified": 0
   },
   "scope_counts": {
     "component-state": 4,
     "cross-component": 1,
-    "gallery-section": 813,
+    "gallery-section": 815,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
       "specimens_with_evidence": 5,
-      "specimens_missing_evidence": 815
+      "specimens_missing_evidence": 817
     },
     "native": {
       "specimens_with_evidence": 1,
-      "specimens_missing_evidence": 819
+      "specimens_missing_evidence": 821
     },
     "wasm": {
       "specimens_with_evidence": 1,
-      "specimens_missing_evidence": 819
+      "specimens_missing_evidence": 821
     },
     "tests": {
       "specimens_with_evidence": 5,
-      "specimens_missing_evidence": 815
+      "specimens_missing_evidence": 817
     },
     "all_surfaces": {
       "specimens_with_evidence": 1,
-      "specimens_missing_evidence": 819
+      "specimens_missing_evidence": 821
     }
   },
   "unobserved_statuses": [
@@ -4893,6 +4893,13 @@
       "state": "section-seed"
     },
     {
+      "id": "gallery/table/variable-row-heights",
+      "component": "Table",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
       "id": "gallery/table/variants",
       "component": "Table",
       "scope": "gallery-section",
@@ -5713,6 +5720,13 @@
     },
     {
       "id": "gallery/tooltip/with-arrow",
+      "component": "Tooltip",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/tooltip/without-animation",
       "component": "Tooltip",
       "scope": "gallery-section",
       "status": "unreviewed",
@@ -7525,7 +7539,7 @@
     },
     {
       "component": "Table",
-      "specimens": 20,
+      "specimens": 21,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
@@ -7533,11 +7547,11 @@
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 20,
+        "unreviewed": 21,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 20,
+      "outstanding": 21,
       "unresolved_ids": [
         "gallery/table/async-loading",
         "gallery/table/cell-selection",
@@ -7557,6 +7571,7 @@
         "gallery/table/selection-behavior",
         "gallery/table/sorting",
         "gallery/table/usage",
+        "gallery/table/variable-row-heights",
         "gallery/table/variants",
         "gallery/table/virtualization"
       ]
@@ -7816,7 +7831,7 @@
     },
     {
       "component": "Tooltip",
-      "specimens": 9,
+      "specimens": 10,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
@@ -7824,11 +7839,11 @@
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 9,
+        "unreviewed": 10,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 9,
+      "outstanding": 10,
       "unresolved_ids": [
         "gallery/tooltip/custom-triggers",
         "gallery/tooltip/delay",
@@ -7838,7 +7853,8 @@
         "gallery/tooltip/presenter-boundary",
         "gallery/tooltip/rich-content",
         "gallery/tooltip/usage",
-        "gallery/tooltip/with-arrow"
+        "gallery/tooltip/with-arrow",
+        "gallery/tooltip/without-animation"
       ]
     },
     {
@@ -7871,14 +7887,14 @@
     {
       "path": "docs/parity/runs/interaction-sweep.json",
       "kind": "interaction-sweep",
-      "recorded_on": "2026-11-09",
-      "current": false,
+      "recorded_on": "2026-12-12",
+      "current": true,
       "counts": {
-        "pass": 809,
+        "pass": 815,
         "fail": 0,
         "skip": 0
       },
-      "sections_passing": 809,
+      "sections_passing": 815,
       "failing_ids": []
     },
     {
@@ -7887,11 +7903,11 @@
       "recorded_on": "2026-11-09",
       "current": false,
       "counts": {
-        "pass": 813,
+        "pass": 815,
         "fail": 0,
         "skip": 0
       },
-      "sections_passing": 813,
+      "sections_passing": 815,
       "failing_ids": []
     },
     {
@@ -7910,18 +7926,18 @@
     {
       "path": "docs/parity/runs/wasm-smoke.json",
       "kind": "wasm-smoke",
-      "recorded_on": "2026-11-09",
+      "recorded_on": "2026-12-12",
       "current": false,
       "counts": {
-        "pass": 809,
+        "pass": 815,
         "fail": 0,
         "skip": 0
       },
-      "sections_passing": 809,
+      "sections_passing": 815,
       "failing_ids": []
     }
   ],
-  "sections_with_current_passing_run": 0,
+  "sections_with_current_passing_run": 815,
   "notes": [
     "This report summarizes the inventory; it does not establish visual or interaction parity.",
     "Gallery-section seeds must be expanded into concrete variant/state specimens before verification.",

@@ -4925,3 +4925,20 @@ fn form_combo_box_form_value_text_submits_the_label_without_custom_values(cx: &m
         "formValue text must submit the picked label, not the key"
     );
 }
+
+#[gpui::test]
+fn routing_new_errors_requests_one_repaint_after_prepaint(cx: &mut TestAppContext) {
+    harness::still();
+    let state = cx.new(|cx| InputState::with_value(cx, "ada@example.org"));
+    let record = ValidationErrors::new().set("email", "Already registered");
+    let cx = open_host(cx, move || {
+        Form::new()
+            .validation_errors(record.clone())
+            .field(FormField::text(state.clone()))
+            .child(Input::new(state.clone()).name("email"))
+            .into_any_element()
+    });
+    assert!(cx.update(|window, cx| window.simulate_next_frame(cx)) > 0);
+    cx.update(|window, _| window.refresh());
+    assert_eq!(cx.update(|window, cx| window.simulate_next_frame(cx)), 0);
+}

@@ -105,7 +105,6 @@ fn nested_tooltip_open_probe(id: &'static str, seen: Rc<RefCell<Vec<bool>>>) -> 
 
 #[gpui::test]
 fn legacy_overlay_phase_ignores_a_stale_exit_timer(cx: &mut TestAppContext) {
-    still();
     let open = Rc::new(Cell::new(true));
     let phases = events();
     let seen = phases.clone();
@@ -140,7 +139,6 @@ fn legacy_overlay_phase_ignores_a_stale_exit_timer(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn explicit_overlay_scope_ignores_a_stale_exit_timer(cx: &mut TestAppContext) {
-    still();
     let open = Rc::new(Cell::new(true));
     let phases = events();
     let seen = phases.clone();
@@ -173,7 +171,6 @@ fn explicit_overlay_scope_ignores_a_stale_exit_timer(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn explicit_overlay_scope_honours_a_custom_exit_duration(cx: &mut TestAppContext) {
-    still();
     let open = Rc::new(Cell::new(true));
     let phases = events();
     let seen = phases.clone();
@@ -802,4 +799,70 @@ fn open_popover_panel_paints_after_later_siblings(cx: &mut TestAppContext) {
         "every panel-background quad must paint after the later sibling\n{}",
         scene.describe()
     );
+}
+
+#[gpui::test]
+fn reduced_motion_unmounts_closed_popover_immediately(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Popover::new(Button::new("instant-trigger").label("Trigger"))
+            .id("instant-popover")
+            .default_open(true)
+            .child(
+                gpui::div()
+                    .size(px(40.))
+                    .debug_selector(|| "instant-body".into()),
+            )
+            .into_any_element()
+    });
+    assert!(cx.debug_bounds("instant-body").is_some());
+    press(cx, "escape");
+    assert!(cx.debug_bounds("instant-body").is_none());
+}
+
+#[gpui::test]
+fn enabling_reduced_motion_finishes_an_exit_in_progress(cx: &mut TestAppContext) {
+    let open = Rc::new(Cell::new(true));
+    let control = open.clone();
+    let cx = open_host(cx, move || {
+        Popover::new(Button::new("changing-trigger").label("Trigger"))
+            .id("changing-popover")
+            .is_open(control.get())
+            .child(
+                gpui::div()
+                    .size(px(40.))
+                    .debug_selector(|| "changing-body".into()),
+            )
+            .into_any_element()
+    });
+    harness::wait_ms(cx, 200);
+    open.set(false);
+    cx.update(|window, _| window.refresh());
+    harness::wait_ms(cx, 30);
+    assert!(cx.debug_bounds("changing-body").is_some());
+    cx.update(|window, cx| {
+        herogpui_theme::set_reduce_motion(true, cx);
+        window.refresh();
+    });
+    assert!(cx.debug_bounds("changing-body").is_none());
+}
+
+#[gpui::test]
+fn plain_popover_keeps_tab_on_the_dialog_when_there_are_no_stops(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Popover::new(Button::new("plain-trigger").label("Trigger"))
+            .id("plain-popover")
+            .default_open(true)
+            .child("Read only information")
+            .into_any_element()
+    });
+    let dialog = cx.update(|window, cx| window.focused(cx).expect("dialog focused"));
+    for key in ["tab", "shift-tab"] {
+        press(cx, key);
+        assert!(
+            cx.update(|window, _| dialog.is_focused(window)),
+            "{key} escaped the dialog"
+        );
+    }
 }

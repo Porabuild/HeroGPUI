@@ -68,6 +68,13 @@ pub(super) fn preview_wrapper(body: impl IntoElement, cx: &gpui::App) -> AnyElem
         .into_any_element()
 }
 
+// Inspect headings without constructing the examples or their demo state.
+macro_rules! component_heading {
+    (($heading:expr, $($rest:tt)*)) => {
+        $heading
+    };
+}
+
 macro_rules! component_preview_section {
     (($heading:expr, $body:expr $(,)?), $cx:expr) => {
         if crate::control::include_section($heading, $cx) {
@@ -112,7 +119,14 @@ macro_rules! component_doc_page {
             if crate::control::has_specimen($cx) {
                 $(component_preview_specimen_section!($section, $cx);)*
             } else {
-                $(component_preview_section!($section, $cx);)*
+                let exact = crate::control::exact_preview_heading(
+                    &[$(component_heading!($section)),*], $cx,
+                );
+                $(
+                    if exact.is_none_or(|name| name == component_heading!($section)) {
+                        component_preview_section!($section, $cx);
+                    }
+                )*
             }
             gpui::div().into_any_element()
         } else {
@@ -1066,12 +1080,15 @@ mod example_quality {
     }
 
     #[test]
-    fn full_width_examples_stay_on_hugging_column() {
+    fn full_width_examples_supply_a_definite_parent_width() {
         for name in [
             "input",
             "text_area",
             "text_field",
             "search_field",
+            "input_group",
+            "date_field",
+            "number_field",
             "select",
             "combo_box",
             "autocomplete",
@@ -1079,7 +1096,14 @@ mod example_quality {
             let page = page_fn(SRC, name);
             let full_width = section_body(page, "Full Width");
             assert!(full_width.contains(".full_width"));
-            assert!(full_width.contains("col(vec!["));
+            assert!(
+                full_width.contains(".w(px(400.))")
+                    || full_width
+                        .split_whitespace()
+                        .collect::<String>()
+                        .contains("fixed_demo(400.,"),
+                "{name} needs a width to fill"
+            );
             assert!(!full_width.contains("field_col("));
         }
     }

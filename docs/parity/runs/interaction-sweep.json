@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "interaction-sweep",
-  "recorded_on": "2026-11-09",
-  "source_sha256": "1e552986ee51ff0b27f2eda5fa0acb55473c9eb9c95be51012acb67e30371dd9",
+  "recorded_on": "2026-12-12",
+  "source_sha256": "c95279a66e76c9d85992b705d86c0fd14bfb6ddec0ab34ceddb3c7e51ee3ce65",
   "platform": "Darwin arm64 (gpui headless test platform)",
   "command": "cargo test -p herogpui-gallery --lib interaction_sweep",
   "exit_status": 0,
@@ -1616,6 +1616,13 @@
       "id": "gallery/color-swatch-picker/item-render-state",
       "page": "Color Swatch Picker",
       "heading": "Item Render State",
+      "result": "pass",
+      "failed_checks": []
+    },
+    {
+      "id": "gallery/color-swatch-picker/single-row-palette",
+      "page": "Color Swatch Picker",
+      "heading": "Single-row Palette",
       "result": "pass",
       "failed_checks": []
     },
@@ -4035,9 +4042,23 @@
       "failed_checks": []
     },
     {
+      "id": "gallery/select/icon-only-options",
+      "page": "Select",
+      "heading": "Icon-only Options",
+      "result": "pass",
+      "failed_checks": []
+    },
+    {
       "id": "gallery/select/in-surface",
       "page": "Select",
       "heading": "In Surface",
+      "result": "pass",
+      "failed_checks": []
+    },
+    {
+      "id": "gallery/select/intrinsic-panel-width",
+      "page": "Select",
+      "heading": "Intrinsic Panel Width",
       "result": "pass",
       "failed_checks": []
     },
@@ -4801,6 +4822,13 @@
       "id": "gallery/table/usage",
       "page": "Table",
       "heading": "Usage",
+      "result": "pass",
+      "failed_checks": []
+    },
+    {
+      "id": "gallery/table/variable-row-heights",
+      "page": "Table",
+      "heading": "Variable Row Heights",
       "result": "pass",
       "failed_checks": []
     },
@@ -5603,6 +5631,13 @@
       "failed_checks": []
     },
     {
+      "id": "gallery/tooltip/presenter-boundary",
+      "page": "Tooltip",
+      "heading": "Presenter Boundary",
+      "result": "pass",
+      "failed_checks": []
+    },
+    {
       "id": "gallery/tooltip/rich-content",
       "page": "Tooltip",
       "heading": "Rich Content",
@@ -5620,6 +5655,13 @@
       "id": "gallery/tooltip/with-arrow",
       "page": "Tooltip",
       "heading": "With Arrow",
+      "result": "pass",
+      "failed_checks": []
+    },
+    {
+      "id": "gallery/tooltip/without-animation",
+      "page": "Tooltip",
+      "heading": "Without Animation",
       "result": "pass",
       "failed_checks": []
     },
@@ -5674,8 +5716,8 @@
     }
   ],
   "summary": {
-    "sections": 809,
-    "passed": 809,
+    "sections": 815,
+    "passed": 815,
     "failed": 0
   }
 }

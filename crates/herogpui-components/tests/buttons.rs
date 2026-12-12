@@ -2571,3 +2571,26 @@ fn explicit_button_metrics_override_theme_style_metrics(cx: &mut TestAppContext)
     );
     assert!(!painted.is_empty());
 }
+
+#[gpui::test]
+fn reduced_motion_keeps_the_button_skin_content_sized_in_a_column(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .w(px(360.))
+            .child(Button::new("submit").label("Submit"))
+            .into_any_element()
+    });
+    let still = skin(&harness::painted(cx));
+    assert!(
+        still.size.width < px(360.),
+        "unrequested stretch: {still:?}"
+    );
+    cx.update(|window, cx| {
+        herogpui_theme::set_reduce_motion(false, cx);
+        window.refresh();
+    });
+    assert_eq!(still, skin(&harness::painted(cx)));
+}

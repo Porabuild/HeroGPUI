@@ -337,82 +337,78 @@ impl RenderOnce for ColorArea {
         // silhouette (`window.rs`: `render_alpha_mask`). The single-curve
         // alternative does not exist on vanilla; the per-layer radii below
         // coincide because every layer shares one box and one radius value.
-        layers =
-            if self.x_channel == ColorChannel::Hue || self.y_channel == ColorChannel::Hue {
-                layers.child(color_area_hue_layers(
+        layers = if self.x_channel == ColorChannel::Hue || self.y_channel == ColorChannel::Hue {
+            layers.child(color_area_hue_layers(
+                self.value,
+                color_space,
+                self.x_channel,
+                self.y_channel,
+                radius,
+                self.is_disabled,
+            ))
+        } else {
+            match (color_space, self.x_channel, self.y_channel) {
+                (ColorSpace::Hsb, ColorChannel::Saturation, ColorChannel::Brightness) => {
+                    channel_ramp(
+                        layers,
+                        90.,
+                        (gpui::white(), 0.),
+                        (PickerColor::hsb(self.value.hue, 1., 1.).to_hsla(), 1.),
+                        self.is_disabled,
+                    )
+                    .child(div().absolute().inset_0().rounded(radius).bg(
+                        gpui::linear_gradient(
+                            180.0,
+                            gpui::linear_color_stop(gpui::transparent_black(), 0.0),
+                            gpui::linear_color_stop(gpui::black(), 1.0),
+                        ),
+                    ))
+                }
+                (ColorSpace::Hsl, ColorChannel::Saturation, ColorChannel::Lightness) => {
+                    let gray = self.value.with_hsl_channels(0.0, 0.5).to_hsla();
+                    let hue = self.value.with_hsl_channels(1.0, 0.5).to_hsla();
+                    channel_ramp(layers, 90., (gray, 0.), (hue, 1.), self.is_disabled)
+                        .child(
+                            div()
+                                .absolute()
+                                .top_0()
+                                .left_0()
+                                .right_0()
+                                .rounded(radius)
+                                .h(px(f32::from(self.height) / 2.0))
+                                .bg(gpui::linear_gradient(
+                                    180.0,
+                                    gpui::linear_color_stop(gpui::white(), 0.0),
+                                    gpui::linear_color_stop(gpui::transparent_white(), 1.0),
+                                )),
+                        )
+                        .child(
+                            div()
+                                .absolute()
+                                .bottom_0()
+                                .left_0()
+                                .right_0()
+                                .rounded(radius)
+                                .h(px(f32::from(self.height) / 2.0))
+                                .bg(gpui::linear_gradient(
+                                    180.0,
+                                    gpui::linear_color_stop(gpui::transparent_black(), 0.0),
+                                    gpui::linear_color_stop(gpui::black(), 1.0),
+                                )),
+                        )
+                }
+                _ => layers.child(color_area_channel_grid(
                     self.value,
                     color_space,
                     self.x_channel,
                     self.y_channel,
                     radius,
-                ))
-            } else {
-                match (color_space, self.x_channel, self.y_channel) {
-                    (ColorSpace::Hsb, ColorChannel::Saturation, ColorChannel::Brightness) => layers
-                        .bg(gpui::linear_gradient(
-                            90.0,
-                            gpui::linear_color_stop(gpui::white(), 0.0),
-                            gpui::linear_color_stop(
-                                PickerColor::hsb(self.value.hue, 1.0, 1.0).to_hsla(),
-                                1.0,
-                            ),
-                        ))
-                        .child(div().absolute().inset_0().rounded(radius).bg(
-                            gpui::linear_gradient(
-                                180.0,
-                                gpui::linear_color_stop(gpui::transparent_black(), 0.0),
-                                gpui::linear_color_stop(gpui::black(), 1.0),
-                            ),
-                        )),
-                    (ColorSpace::Hsl, ColorChannel::Saturation, ColorChannel::Lightness) => {
-                        let gray = self.value.with_hsl_channels(0.0, 0.5).to_hsla();
-                        let hue = self.value.with_hsl_channels(1.0, 0.5).to_hsla();
-                        layers
-                            .bg(gpui::linear_gradient(
-                                90.0,
-                                gpui::linear_color_stop(gray, 0.0),
-                                gpui::linear_color_stop(hue, 1.0),
-                            ))
-                            .child(
-                                div()
-                                    .absolute()
-                                    .top_0()
-                                    .left_0()
-                                    .right_0()
-                                    .rounded(radius)
-                                    .h(px(f32::from(self.height) / 2.0))
-                                    .bg(gpui::linear_gradient(
-                                        180.0,
-                                        gpui::linear_color_stop(gpui::white(), 0.0),
-                                        gpui::linear_color_stop(gpui::transparent_white(), 1.0),
-                                    )),
-                            )
-                            .child(
-                                div()
-                                    .absolute()
-                                    .bottom_0()
-                                    .left_0()
-                                    .right_0()
-                                    .rounded(radius)
-                                    .h(px(f32::from(self.height) / 2.0))
-                                    .bg(gpui::linear_gradient(
-                                        180.0,
-                                        gpui::linear_color_stop(gpui::transparent_black(), 0.0),
-                                        gpui::linear_color_stop(gpui::black(), 1.0),
-                                    )),
-                            )
-                    }
-                    _ => layers.child(color_area_channel_grid(
-                        self.value,
-                        color_space,
-                        self.x_channel,
-                        self.y_channel,
-                        radius,
-                        self.width,
-                        self.height,
-                    )),
-                }
-            };
+                    gpui::size(self.width, self.height),
+                    window.scale_factor(),
+                    self.is_disabled,
+                )),
+            }
+        };
 
         // `showDots` — the dot-grid overlay. gpui has no repeating background,
         // so the grid is drawn as rows of small translucent dots. Dots sit on
@@ -436,7 +432,7 @@ impl RenderOnce for ColorArea {
                                 div()
                                     .size(px(2.))
                                     .rounded_full()
-                                    .bg(gpui::white().alpha(0.25)),
+                                    .bg(gpui::white().alpha(0.2)),
                             ),
                     );
                 }
@@ -812,6 +808,7 @@ pub(super) fn color_area_hue_layers(
     x_channel: ColorChannel,
     y_channel: ColorChannel,
     radius: Pixels,
+    disabled: bool,
 ) -> gpui::Div {
     let hue_is_vertical = y_channel == ColorChannel::Hue;
     let other = if x_channel == ColorChannel::Hue {
@@ -838,6 +835,7 @@ pub(super) fn color_area_hue_layers(
         hue_is_vertical,
         radius,
         0.0,
+        disabled,
     ));
     layers = match other {
         ColorChannel::Saturation => {
@@ -876,6 +874,35 @@ pub(super) fn color_area_hue_layers(
     layers
 }
 
+/// GPUI 0.3.0's Metal shader mixes sRGB components directly. Its WGPU
+/// shader converts the same stops as if they were linear, turning a 50%
+/// red channel into about 21%. Vary only alpha between identical colours
+/// over a solid base to get the same sRGB interpolation on both renderers.
+/// Keep a single fill for translucent or disabled ramps: GPUI applies opacity
+/// to each layer individually, so stacking would darken those controls.
+pub(super) fn channel_ramp(
+    mut layer: gpui::Div,
+    angle: f32,
+    (start, from): (Hsla, f32),
+    (end, to): (Hsla, f32),
+    disabled: bool,
+) -> gpui::Div {
+    if disabled || start.a < 1.0 || end.a < 1.0 {
+        return layer.bg(gpui::linear_gradient(
+            angle,
+            gpui::linear_color_stop(start, from),
+            gpui::linear_color_stop(end, to),
+        ));
+    }
+    let mut overlay = div().absolute().inset_0();
+    overlay.style().corner_radii = layer.style().corner_radii.clone();
+    layer.bg(start).child(overlay.bg(gpui::linear_gradient(
+        angle,
+        gpui::linear_color_stop(end.alpha(0.), from),
+        gpui::linear_color_stop(end, to),
+    )))
+}
+
 /// Six hue bands laid across the box.
 ///
 /// `inset` is the fraction of the box at each end that must hold a constant
@@ -900,6 +927,7 @@ pub(super) fn hue_gradient(
     vertical: bool,
     radius: Pixels,
     inset: f32,
+    disabled: bool,
 ) -> gpui::Div {
     let stops = hue_stop_colors(value, color_space);
     let mut gradient = div().absolute().inset_0();
@@ -908,39 +936,29 @@ pub(super) fn hue_gradient(
         let offset = hue_band_offset(index, vertical, inset);
         let extent = hue_band_extent(index, inset);
         let (from, to) = hue_band_stop_percentages(index, inset);
-        gradient = if vertical {
-            gradient.child(
-                div()
-                    .absolute()
-                    .left_0()
-                    .right_0()
-                    .top(gpui::relative(offset))
-                    .h(gpui::relative(extent))
-                    .when(first, |band| band.rounded_bl(radius).rounded_br(radius))
-                    .when(last, |band| band.rounded_tl(radius).rounded_tr(radius))
-                    .bg(gpui::linear_gradient(
-                        0.0,
-                        gpui::linear_color_stop(stops[index], from),
-                        gpui::linear_color_stop(stops[index + 1], to),
-                    )),
-            )
+        let band = div().absolute();
+        let band = if vertical {
+            band.left_0()
+                .right_0()
+                .top(gpui::relative(offset))
+                .h(gpui::relative(extent))
+                .when(first, |band| band.rounded_bl(radius).rounded_br(radius))
+                .when(last, |band| band.rounded_tl(radius).rounded_tr(radius))
         } else {
-            gradient.child(
-                div()
-                    .absolute()
-                    .top_0()
-                    .bottom_0()
-                    .left(gpui::relative(offset))
-                    .w(gpui::relative(extent))
-                    .when(first, |band| band.rounded_tl(radius).rounded_bl(radius))
-                    .when(last, |band| band.rounded_tr(radius).rounded_br(radius))
-                    .bg(gpui::linear_gradient(
-                        90.0,
-                        gpui::linear_color_stop(stops[index], from),
-                        gpui::linear_color_stop(stops[index + 1], to),
-                    )),
-            )
+            band.top_0()
+                .bottom_0()
+                .left(gpui::relative(offset))
+                .w(gpui::relative(extent))
+                .when(first, |band| band.rounded_tl(radius).rounded_bl(radius))
+                .when(last, |band| band.rounded_tr(radius).rounded_br(radius))
         };
+        gradient = gradient.child(channel_ramp(
+            band,
+            if vertical { 0. } else { 90. },
+            (stops[index], from),
+            (stops[index + 1], to),
+            disabled,
+        ));
     }
     gradient
 }
@@ -1017,6 +1035,17 @@ pub(super) fn corner_arc_inset(d: f32, r: f32) -> f32 {
     r - (r * r - leg * leg).max(0.0).sqrt()
 }
 
+const CHANNEL_STRIPS: usize = 64;
+
+/// Snap shared boundaries once. At 1x, rounding each 2.5px strip's
+/// position and width independently can expose a pixel of background.
+pub(super) fn channel_strip_edge(index: usize, width: f32, scale: f32) -> f32 {
+    if index == CHANNEL_STRIPS {
+        return width;
+    }
+    ((index as f32 * width * scale / CHANNEL_STRIPS as f32).round() / scale).min(width)
+}
+
 /// Sampled channel grid: 64 vertical strips, each its own bottom-to-top
 /// gradient.
 ///
@@ -1030,16 +1059,18 @@ pub(super) fn corner_arc_inset(d: f32, r: f32) -> f32 {
 /// `corner_arc_inset` at their outermost `x`, so they never poke past the arc;
 /// the base shows through those slivers, at most a couple of samples' worth of
 /// colour away from the strip it backs.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn color_area_channel_grid(
     value: PickerColor,
     color_space: ColorSpace,
     x_channel: ColorChannel,
     y_channel: ColorChannel,
     radius: Pixels,
-    width: Pixels,
-    height: Pixels,
+    size: gpui::Size<Pixels>,
+    scale: f32,
+    disabled: bool,
 ) -> gpui::Div {
-    const STRIPS: usize = 64;
+    let gpui::Size { width, height } = size;
     let (x_min, x_max) = x_channel.range();
     let (y_min, y_max) = y_channel.range();
     let width_px = f32::from(width).max(1.0);
@@ -1053,7 +1084,7 @@ pub(super) fn color_area_channel_grid(
     // are pushed past the shortened box: the shader remaps
     // `t = (t - p0) / (p1 - p0)` and clamps, which lands `t = 0` at
     // `inset / height` and `t = 1` at `1 - inset / height`.
-    let ramp_at = |x: f32, inset_px: f32| {
+    let ramp_at = |layer, x: f32, inset_px: f32| {
         let at_x = value.with_channel_in(x_channel, color_space, x_min + x * (x_max - x_min));
         let bottom = at_x
             .with_channel_in(y_channel, color_space, y_min)
@@ -1063,10 +1094,12 @@ pub(super) fn color_area_channel_grid(
             .to_hsla();
         let visible = (height_px - 2.0 * inset_px).max(1.0);
         let overshoot = inset_px / visible;
-        gpui::linear_gradient(
-            0.0,
-            gpui::linear_color_stop(bottom, -overshoot),
-            gpui::linear_color_stop(top, 1.0 + overshoot),
+        channel_ramp(
+            layer,
+            0.,
+            (bottom, -overshoot),
+            (top, 1. + overshoot),
+            disabled,
         )
     };
 
@@ -1087,7 +1120,7 @@ pub(super) fn color_area_channel_grid(
                 .w(base_w)
                 .rounded_tl(radius)
                 .rounded_bl(radius)
-                .bg(ramp_at(base_sample, 0.0)),
+                .map(|layer| ramp_at(layer, base_sample, 0.0)),
         )
         .child(
             div()
@@ -1098,15 +1131,18 @@ pub(super) fn color_area_channel_grid(
                 .w(base_w)
                 .rounded_tr(radius)
                 .rounded_br(radius)
-                .bg(ramp_at(1.0 - base_sample, 0.0)),
+                .map(|layer| ramp_at(layer, 1.0 - base_sample, 0.0)),
         );
 
-    let strip_w = width_px / STRIPS as f32;
-    for index in 0..STRIPS {
-        let x = index as f32 / (STRIPS - 1) as f32;
-        let left = index as f32 * strip_w;
-        // The outermost x of the strip is its own outer edge.
-        let distance = left.min(width_px - (left + strip_w));
+    for index in 0..CHANNEL_STRIPS {
+        let x = index as f32 / (CHANNEL_STRIPS - 1) as f32;
+        let left = channel_strip_edge(index, width_px, scale);
+        let right = channel_strip_edge(index + 1, width_px, scale);
+        let strip_w = right - left;
+        if strip_w <= 0.0 {
+            continue;
+        }
+        let distance = left.min(width_px - right);
         let inset_px = corner_arc_inset(distance, radius_px);
         let inset = px(inset_px);
         grid = grid.child(
@@ -1116,7 +1152,7 @@ pub(super) fn color_area_channel_grid(
                 .w(px(strip_w))
                 .top(inset)
                 .bottom(inset)
-                .bg(ramp_at(x, inset_px)),
+                .map(|layer| ramp_at(layer, x, inset_px)),
         );
     }
     grid

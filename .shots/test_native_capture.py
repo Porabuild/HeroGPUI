@@ -30,6 +30,57 @@ def write_png(path, width, height, rows, color_type=6):
         + png_chunk(b"IDAT", zlib.compress(raw)) + png_chunk(b"IEND", b""))
 
 
+class MetalTests(unittest.TestCase):
+    def test_only_trusted_readback_can_replace_a_capture(self):
+        with tempfile.TemporaryDirectory() as folder:
+            control = Path(folder) / "control.txt"
+            png = control.with_suffix(".png")
+            scale = control.with_suffix(".scale")
+            dest = Path(folder) / "shots" / "result.png"
+            row = bytes([30, 40, 50, 255]) * 4
+            with self.assertRaises(driver.CaptureError):
+                driver.capture_metal(control, dest, 17)
+            scale.write_text("2")
+            write_png(png, 4, 2, [row, row])
+            with self.assertRaisesRegex(driver.CaptureError, "blank"):
+                driver.capture_metal(control, dest, 17)
+            write_png(png, 4, 2, [row, bytes(16)])
+            for invalid in ("0", "-1", "nan", "inf", "bad"):
+                scale.write_text(invalid)
+                with self.assertRaises(driver.CaptureError):
+                    driver.capture_metal(control, dest, 17)
+            self.assertFalse(dest.exists())
+            scale.write_text("2")
+            window, frame = driver.capture_metal(control, dest, 17)
+            self.assertEqual(dest.read_bytes(), png.read_bytes())
+            self.assertEqual(frame["logical"], {"width": 2, "height": 1})
+            record = driver.provenance(["seq=2"], window, frame, "sha", Path("bin"),
+                                       "debug", {}, {})
+            self.assertIsNone(record["window"]["cg_window_id"])
+            self.assertEqual(record["window"]["owner_pid"], 17)
+            self.assertIn("Metal", record["capture"]["method"])
+
+    def test_batch_has_one_path_per_example_and_theme(self):
+        args = driver.parse_args(["--all-examples", "shots", "--theme", "dark", "--theme", "light"])
+        plan = driver.capture_plan(args)
+        self.assertEqual(args.preview, "component")
+        self.assertEqual(args.reset, "1")
+        self.assertIn(("Button", "Usage", "dark", Path("shots/button/usage-dark.png")), plan)
+        self.assertEqual(len(plan), len({path for *_, path in plan}))
+        self.assertEqual({(p, h) for p, h, t, _ in plan if t == "light"},
+                         {(p, h) for p, h, t, _ in plan if t == "dark"})
+        args.theme = ["dark", "dark"]
+        with self.assertRaisesRegex(driver.DriverError, "duplicate path"):
+            driver.capture_plan(args)
+
+    def test_input_and_capture_defaults(self):
+        args = driver.parse_args(["--input", "move:100,200 key:tab"])
+        self.assertEqual(args.method, "metal")
+        self.assertEqual(driver.control_lines("4", input_steps=args.input),
+                         ["seq=4", "input=move:100,200 key:tab"])
+        self.assertEqual(driver.parse_args(["--method", "window"]).method, "window")
+
+
 class ControlPublicationTests(unittest.TestCase):
     def setUp(self):
         self.directory = Path(tempfile.mkdtemp(prefix="herogpui-native-test-"))

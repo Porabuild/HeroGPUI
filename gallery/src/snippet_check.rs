@@ -16,3 +16,16 @@ fn website_examples_are_compiled() {
         "web/src/data/rust-examples.json was not found; no website example was compiled"
     );
 }
+
+/// An ignored story switch leaves the previous preview visible, so a
+/// nonblank screenshot alone cannot prove a generated URL works.
+#[test]
+fn every_website_story_resolves_to_a_distinct_gallery_page() {
+    assert!(!STORY_SLUGS.is_empty());
+    let mut seen = Vec::new();
+    for &slug in STORY_SLUGS {
+        let page = crate::page_from_slug(slug).unwrap_or_else(|| panic!("unknown story {slug}"));
+        assert!(!seen.contains(&page), "duplicate page for {slug}");
+        seen.push(page);
+    }
+}

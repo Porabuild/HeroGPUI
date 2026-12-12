@@ -798,6 +798,44 @@ fn tabs_vertical_panel_is_to_the_right_of_the_list(cx: &mut TestAppContext) {
     );
 }
 
+/// Even a short panel used to claim the full row as its flex basis,
+/// clipping the end of an explicitly sized vertical tab inside its scroller.
+#[gpui::test]
+fn tabs_vertical_scroller_keeps_the_full_tab_and_tray_insets(cx: &mut TestAppContext) {
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(320.))
+            .h(px(180.))
+            .child(
+                Tabs::new(
+                    "tb-tray",
+                    vec![
+                        TabItem::new("a", "Account").width(px(136.)).content(
+                            gpui::div()
+                                .debug_selector(|| "panel-body".into())
+                                .child("Settings"),
+                        ),
+                        TabItem::new("b", "Billing"),
+                    ],
+                    "a",
+                )
+                .orientation(Orientation::Vertical),
+            )
+            .into_any_element()
+    });
+    for _ in 0..4 {
+        flush_frame(cx);
+    }
+    let indicator = cx.debug_bounds("Name(\"tb-tray\")-indicator").unwrap();
+    let body = cx.debug_bounds("panel-body").unwrap();
+    assert_eq!(indicator.size.width, px(136.));
+    // trailing tray inset, root gap, panel margin and panel inset
+    assert!(
+        body.left() >= indicator.right() + px(4. + 8. + 16. + 8.),
+        "{indicator:?} {body:?}"
+    );
+}
+
 /// A constrained vertical Tabs list must release its intrinsic min-content
 /// width so long labels wrap inside the available tab column, as the pinned
 /// `.tabs__tab { width: 100% }` layout does. The panel stays beside the list;

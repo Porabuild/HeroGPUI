@@ -296,6 +296,7 @@
           const {
             default: init,
             run,
+            is_ready,
             set_preview_section,
             set_preview_story,
             set_theme,
@@ -314,6 +315,15 @@
             pendingPreview = undefined;
           }
           followParentTheme();
+          // A canvas can exist before GPUI has created its window and globals.
+          // Older fallback artifacts have no readiness export.
+          if (is_ready) {
+            const deadline = performance.now() + 60000;
+            while (!is_ready()) {
+              if (performance.now() >= deadline) throw new Error('Gallery window did not start');
+              await new Promise((resolve) => setTimeout(resolve, 16));
+            }
+          }
           loading?.remove();
           const build = await buildInfo;
           if (build?.status === 'fallback') {

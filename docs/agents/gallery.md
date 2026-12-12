@@ -76,8 +76,9 @@ raises the gallery, and can interrupt the user.
 
 On macOS, where the `PrintWindow` and posted-input drivers above do not run,
 [`native_capture.py`](../../.shots/native_capture.py) is the host-specific
-driver with the same control-file semantics: it captures the window with
-`screencapture -l<window-id>` and injects no input. Its prerequisites,
+driver. It reads the hidden window through GPUI Metal by default, supports
+`--input` through GPUI and retains `--method window` for captures with
+`screencapture -l<window-id>`. Its prerequisites,
 permission notes, and the mapping to the PowerShell drivers are in
 [`native_capture.md`](../../.shots/native_capture.md).
 

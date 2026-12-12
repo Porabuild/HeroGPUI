@@ -15,3 +15,6 @@ under the ISC License. The Lucide icons derived from the Feather project are
 Copyright (c) 2013-present Cole Bemis and are licensed under the MIT License.
 The full license text, including the list of Feather-derived icons, is in
 crates/herogpui-components/assets/lucide/LICENSE.
+
+The gallery bundles Inter, JetBrains Mono and Noto font subsets under the
+SIL Open Font License 1.1. See assets/fonts/OFL.txt for attribution and terms.
