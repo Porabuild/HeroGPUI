@@ -175,10 +175,10 @@ impl Gallery {
                     // v3 stretches two `fullWidth` buttons inside a 400px
                     // column; `full_width` resolves against its container, so
                     // the container is what has to be definite.
-                    col(vec![gpui::div()
+                    gpui::div()
                         .flex()
                         .flex_col()
-                        .w(px(400.))
+                        .w_full().max_w(px(400.))
                         .gap(px(12.))
                         .child(
                             h::Button::new("btn-full")
@@ -191,7 +191,7 @@ impl Gallery {
                                 .child(icon(h::icons::PLUS, cx))
                                 .child("With Icon"),
                         )
-                        .into_any_element()]),
+                        .into_any_element(),
                 ),
                 (
                     "Disabled State",
@@ -802,18 +802,51 @@ impl Gallery {
                     "Full Width",
                     specimen_body(
                         "bgroup-full-width",
-                        col(vec![gpui::div()
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(12.))
                             .w_full()
+                            .max_w(px(400.))
                             .child(
                                 h::ButtonGroup::new()
-                                    .variant(Variant::Secondary)
                                     .full_width(true)
                                     .separators(true)
-                                    .button(h::Button::new("bgf-1").label("Cancel"))
-                                    .button(h::Button::new("bgf-2").label("Save draft"))
-                                    .button(h::Button::new("bgf-3").label("Publish")),
+                                    .button(h::Button::new("bgf-1").label("First"))
+                                    .button(h::Button::new("bgf-2").label("Second"))
+                                    .button(h::Button::new("bgf-3").label("Third")),
                             )
-                            .into_any_element()]),
+                            .child({
+                                let foreground = cx.colors().accent.foreground;
+                                let align =
+                                    |id: &'static str, name: &'static str, icon: h::IconName| {
+                                        h::Button::new(id)
+                                            .is_icon_only(true)
+                                            .aria_label(name)
+                                            .child(
+                                                h::Icon::new(icon).size(px(16.)).color(foreground),
+                                            )
+                                    };
+                                h::ButtonGroup::new()
+                                    .full_width(true)
+                                    .separators(true)
+                                    .button(align(
+                                        "bgf-left",
+                                        "Align left",
+                                        h::IconName::TextAlignStart,
+                                    ))
+                                    .button(align(
+                                        "bgf-center",
+                                        "Align center",
+                                        h::IconName::TextAlignCenter,
+                                    ))
+                                    .button(align(
+                                        "bgf-right",
+                                        "Align right",
+                                        h::IconName::TextAlignEnd,
+                                    ))
+                            })
+                            .into_any_element(),
                         cx
                     ),
                 ),
@@ -1048,17 +1081,27 @@ impl Gallery {
                 ),
                 (
                     "Full Width",
-                    specimen_body("toggle-full-width", col(vec![gpui::div()
-                        .w_full()
+                    specimen_body("toggle-full-width", gpui::div()
+                        .w_full().max_w(px(448.)).flex().flex_col().gap(px(12.))
+                        .child(
+                            h::ToggleButtonGroup::new("toggle-format-full-width")
+                                .full_width(true)
+                                .selection_mode(SelectionMode::Multiple)
+                                .separators(true)
+                                .child_toggle(h::ToggleButton::new("tbf-bold").is_icon_only(true).aria_label("Bold").child(h::Icon::new(h::IconName::Bold)))
+                                .child_toggle(h::ToggleButton::new("tbf-italic").is_icon_only(true).aria_label("Italic").child(h::Icon::new(h::IconName::Italic)))
+                                .child_toggle(h::ToggleButton::new("tbf-underline").is_icon_only(true).aria_label("Underline").child(h::Icon::new(h::IconName::Underline)))
+                                .child_toggle(h::ToggleButton::new("tbf-strike").is_icon_only(true).aria_label("Strikethrough").child(h::Icon::new(h::IconName::Strikethrough))),
+                        )
                         .child(
                             h::ToggleButtonGroup::new("toggle-full-width")
                                 .full_width(true)
                                 .separators(true)
-                                .child_toggle(h::ToggleButton::new("tbf-1").label("Left"))
-                                .child_toggle(h::ToggleButton::new("tbf-2").label("Center"))
-                                .child_toggle(h::ToggleButton::new("tbf-3").label("Right")),
+                                .child_toggle(h::ToggleButton::new("tbf-1").aria_label("Left").child(h::Icon::new(h::IconName::TextAlignStart)).child("Left"))
+                                .child_toggle(h::ToggleButton::new("tbf-2").aria_label("Center").child(h::Icon::new(h::IconName::TextAlignCenter)).child("Center"))
+                                .child_toggle(h::ToggleButton::new("tbf-3").aria_label("Right").child(h::Icon::new(h::IconName::TextAlignEnd)).child("Right")),
                         )
-                        .into_any_element()]), cx),
+                        .into_any_element(), cx),
                 ),
                 (
                     "Disabled",

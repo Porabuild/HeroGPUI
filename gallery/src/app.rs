@@ -30,6 +30,12 @@ pub const BODY_FONT: &str = if cfg!(target_arch = "wasm32") {
     FONT_FAMILY
 };
 
+pub const HEADING_FONT: &str = if cfg!(any(target_arch = "wasm32", target_os = "macos")) {
+    "HeroGPUI Tight"
+} else {
+    FONT_FAMILY
+};
+
 pub const MONO_FONT: &str = if cfg!(any(target_arch = "wasm32", target_os = "macos")) {
     "JetBrains Mono"
 } else {

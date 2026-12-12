@@ -22,6 +22,11 @@ and waits for the matching case-sensitive sequence. A rejected request,
 missing frame, invalid scale or blank image fails the run. Temporary files
 and the child are cleaned up on exit.
 
+For idle Metal component previews the driver dispatches a synthetic pointer
+move outside the preview followed by an exit. This prevents the desktop
+pointer location from highlighting a table row during capture. Explicit
+input and frame traces keep their requested sequence.
+
 ## Capture methods
 
 - `--method metal` (default) drives GPUI frame callbacks during input waits

@@ -706,6 +706,10 @@ def parse_args(argv=None):
                 or args.reset == "0" or args.out_template != DEFAULT_OUT_TEMPLATE):
             parser.error("--all-examples uses its own preview, reset, page, section and output")
         args.preview, args.reset = "component", "1"
+    # An occluded window can start with the real pointer over a control.
+    # Keep idle comparisons deterministic without changing interaction traces.
+    if args.method == "metal" and args.preview == "component" and args.input is None and not args.frames:
+        args.input = "move:-1,-1 exit"
     args.theme = args.theme or ["light"]
     return args
 

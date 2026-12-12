@@ -7,8 +7,11 @@ use gpui::{
 use herogpui_core::{element_id, FieldVariant};
 use herogpui_theme::ActiveTheme;
 
-// Browser hosts register the bundled mono family before opening a window.
-pub(crate) const MONO_FONT: &str = if cfg!(target_family = "wasm") {
+// Both galleries register JetBrains Mono. Keep the system fallback for native hosts.
+pub(crate) const MONO_FONT: &str = if cfg!(any(
+    target_family = "wasm",
+    all(target_os = "macos", feature = "gallery-source")
+)) {
     "JetBrains Mono"
 } else {
     "Consolas"

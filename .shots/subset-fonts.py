@@ -137,6 +137,7 @@ FACES = (
     ('Inter-Regular.source.ttf', 'Inter-Body.ttf'),
     ('Inter-Medium.source.ttf', 'Inter-Medium.ttf'),
     ('Inter-Semibold.source.ttf', 'Inter-Semibold.ttf'),
+    ('Inter-Semibold.source.ttf', 'Inter-Tight.ttf'),
     ('Inter-Bold.source.ttf', 'Inter-Bold.ttf'),
     ('JetBrainsMono-Regular.source.ttf', 'JetBrainsMono-Regular.ttf'),
     ('NotoSansSC-Regular.source.ttf', 'NotoSansSC-Regular.ttf'),
@@ -339,17 +340,30 @@ def coverage(wanted, subset_dir):
 
 # Cosmic Text doesn't adjust the optical size of variable fonts to match
 # the point size. Give the 16px body face its own family for explicit use.
-_BODY_FACE = """
+_GALLERY_FACE = """
 import sys
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 font = TTFont(sys.argv[1], recalcTimestamp=False)
-instantiateVariableFont(font, {'opsz': 16, 'wght': 400}, inplace=True)
+if sys.argv[2] == 'Inter-Body.ttf':
+    instantiateVariableFont(font, {'opsz': 16, 'wght': 400}, inplace=True)
+    family, style = 'HeroGPUI Body', 'Regular'
+else:
+    # Tailwind tracking-tight is -0.025em. GPUI lacks letter-spacing.
+    # Limit the approximation to the gallery's Latin heading face and
+    # preserve zero-advance marks and the missing-glyph advance.
+    family, style = 'HeroGPUI Tight', 'Semibold'
+    metrics = font['hmtx'].metrics
+    tracking = round(font['head'].unitsPerEm / 40)
+    for name in set(font.getBestCmap().values()):
+        advance, bearing = metrics[name]
+        if advance > tracking and name != '.notdef':
+            metrics[name] = (advance - tracking, bearing)
+postscript = family.replace(' ', '') + '-' + style
 names = font['name']
 for platform, encoding, language in [(1, 0, 0), (3, 1, 1033)]:
-    for key, value in {1: 'HeroGPUI Body', 2: 'Regular', 3: 'HeroGPUIBody-Regular',
-                       4: 'HeroGPUI Body Regular', 6: 'HeroGPUIBody-Regular',
-                       16: 'HeroGPUI Body', 17: 'Regular'}.items():
+    for key, value in {1: family, 2: style, 3: postscript, 4: family + ' ' + style,
+                       6: postscript, 16: family, 17: style}.items():
         names.setName(value, key, platform, encoding, language)
 font.save(sys.argv[1])
 """
@@ -373,8 +387,8 @@ def build(destination, text):
                 )
             output = os.path.join(destination, output_name)
             subset(command, source, output, text_file)
-            if output_name == 'Inter-Body.ttf':
-                subprocess.run(_fonttools_python() + ['-c', _BODY_FACE, output],
+            if output_name in ('Inter-Body.ttf', 'Inter-Tight.ttf'):
+                subprocess.run(_fonttools_python() + ['-c', _GALLERY_FACE, output, output_name],
                                env=_child_env(), check=True)
             rows.append((output_name, None if source in seen else os.path.getsize(source),
                          os.path.getsize(output)))

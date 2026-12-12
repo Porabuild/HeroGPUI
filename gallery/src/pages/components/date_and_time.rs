@@ -1183,7 +1183,7 @@ impl Gallery {
             crate::pages::Page::TimeField.import_line(),
             vec![
                 (
-                    "Usage", "Uses your system regional segment order, separators, padding, day-period names, and 12- or 24-hour cycle.",
+                    "Usage", "Uses your system region or browser language for segment order, separators, padding, day-period names and the hour cycle.",
                     specimen_body("tmf-usage", field_col(vec![
                         h::TimeField::new(self.demo_time("tmf-usage", cx))
                             .label("Time")

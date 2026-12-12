@@ -182,6 +182,38 @@ fn settle(cx: &mut VisualTestContext) {
 // ---------------------------------------------------------------------------
 
 #[gpui::test]
+fn full_width_toggle_icons_are_clickable_across_their_slots(cx: &mut TestAppContext) {
+    let changes = events();
+    let recorded = changes.clone();
+    let cx = open_host(cx, move || {
+        let changes = changes.clone();
+        ToggleButtonGroup::new("wide-icons")
+            .full_width(true)
+            .on_selection_change(move |next, _, _| {
+                changes.borrow_mut().push(next[0].to_string());
+            })
+            .child_toggle(
+                ToggleButton::new("wide-a")
+                    .key("a")
+                    .is_icon_only(true)
+                    .aria_label("A")
+                    .child("A"),
+            )
+            .child_toggle(
+                ToggleButton::new("wide-b")
+                    .key("b")
+                    .is_icon_only(true)
+                    .aria_label("B")
+                    .child("B"),
+            )
+            .into_any_element()
+    });
+    click(cx, 940., 18.);
+    click(cx, 1900., 18.);
+    assert_eq!(recorded.borrow().as_slice(), ["a", "b"]);
+}
+
+#[gpui::test]
 fn button_press_reports_once(cx: &mut TestAppContext) {
     let presses = events();
     let recorded = presses.clone();

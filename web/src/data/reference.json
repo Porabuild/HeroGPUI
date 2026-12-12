@@ -5701,7 +5701,7 @@
       {
         "state": "Full width",
         "selector": ".button-group--full-width",
-        "description": "The group fills its parent; each member that resolves fullWidth ?? context.fullWidth shares the width equally, and an explicit child false frees its share.",
+        "description": "The group fills its parent for text and icon buttons; each member that resolves fullWidth ?? context.fullWidth shares the width equally, and an explicit child false frees its share.",
         "rust": "full_width + w_full + resolved member flex_1 slots",
         "status": "implemented"
       },
@@ -7596,7 +7596,7 @@
       {
         "state": "Full width group",
         "selector": ".toggle-button-group--full-width",
-        "description": "The group fills its parent and stretches each member.",
+        "description": "The group stretches text and icon members across the available width.",
         "rust": "full_width(true) + child slots flex_1",
         "status": "implemented"
       },
@@ -7723,7 +7723,7 @@
       {
         "token": ".toggle-button-group--full-width",
         "description": "Full-width group and equal-width member slots.",
-        "rust": "full_width(true) + slot.flex_1",
+        "rust": "full_width(true) + slot.flex_1 + horizontal icon buttons fill each slot",
         "status": "implemented"
       },
       {
@@ -12463,7 +12463,7 @@
         "prop": "hourCycle",
         "type": "12 | 24",
         "default": "locale",
-        "description": "Defaults to the system regional time format; an explicit cycle overrides it.",
+        "description": "Defaults to the system regional format or browser language preferences; an explicit cycle overrides it.",
         "rustOwner": "DateField",
         "rust": "hour_cycle(HourCycle)",
         "status": "implemented"
@@ -14416,7 +14416,7 @@
         "prop": "hourCycle",
         "type": "12 | 24",
         "default": "locale",
-        "description": "Defaults to the system regional time format; an explicit cycle overrides it.",
+        "description": "Defaults to the system regional format or browser language preferences; an explicit cycle overrides it.",
         "rustOwner": "TimeField",
         "rust": "hour_cycle(HourCycle)",
         "status": "implemented"
@@ -24956,31 +24956,31 @@
       },
       {
         "token": ".typography--h2",
-        "description": "30/36 semibold; `tracking-tight` unsupported (no letter-spacing in GPUI).",
+        "description": "30/36 semibold; GPUI lacks letter spacing. The macOS and web galleries approximate tracking-tight with a dedicated Inter face.",
         "rust": "H2 => text_size(px(30.)) + line_height(px(36.)) + FontWeight::SEMIBOLD",
         "status": "partial"
       },
       {
         "token": ".typography--h3",
-        "description": "24/32 semibold; `tracking-tight` unsupported (no letter-spacing in GPUI).",
+        "description": "24/32 semibold; GPUI lacks letter spacing. The macOS and web galleries approximate tracking-tight with a dedicated Inter face.",
         "rust": "H3 => text_size(px(24.)) + line_height(px(32.)) + FontWeight::SEMIBOLD",
         "status": "partial"
       },
       {
         "token": ".typography--h4",
-        "description": "20/28 semibold; `tracking-tight` unsupported (no letter-spacing in GPUI).",
+        "description": "20/28 semibold; GPUI lacks letter spacing. The macOS and web galleries approximate tracking-tight with a dedicated Inter face.",
         "rust": "H4 => text_size(px(20.)) + line_height(px(28.)) + FontWeight::SEMIBOLD",
         "status": "partial"
       },
       {
         "token": ".typography--h5",
-        "description": "18/28 semibold; `tracking-tight` unsupported (no letter-spacing in GPUI).",
+        "description": "18/28 semibold; GPUI lacks letter spacing. The macOS and web galleries approximate tracking-tight with a dedicated Inter face.",
         "rust": "H5 => text_size(px(18.)) + line_height(px(28.)) + FontWeight::SEMIBOLD",
         "status": "partial"
       },
       {
         "token": ".typography--h6",
-        "description": "16/24 semibold; `tracking-tight` unsupported (no letter-spacing in GPUI).",
+        "description": "16/24 semibold; GPUI lacks letter spacing. The macOS and web galleries approximate tracking-tight with a dedicated Inter face.",
         "rust": "H6 => text_size(px(16.)) + line_height(px(24.)) + FontWeight::SEMIBOLD",
         "status": "partial"
       },

@@ -101,6 +101,12 @@ class MetalTests(unittest.TestCase):
             driver.capture_plan(args)
 
     def test_input_and_capture_defaults(self):
+        self.assertEqual(driver.parse_args(["--preview", "component"]).input, "move:-1,-1 exit")
+        self.assertEqual(driver.parse_args(["--all-examples", "shots"]).input, "move:-1,-1 exit")
+        self.assertIsNone(driver.parse_args(["--preview", "component", "--frames"]).input)
+        self.assertIsNone(driver.parse_args(["--preview", "component", "--method", "window"]).input)
+        self.assertEqual(driver.parse_args(["--preview", "component", "--input", "move:1,2"]).input,
+                         "move:1,2")
         args = driver.parse_args(["--input", "move:100,200 key:tab"])
         self.assertEqual(args.method, "metal")
         self.assertEqual(driver.control_lines("4", input_steps=args.input),
