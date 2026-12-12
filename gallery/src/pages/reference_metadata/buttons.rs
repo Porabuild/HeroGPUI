@@ -349,7 +349,7 @@ const BUTTON_GROUP_PARTS: &[PartDoc] = &[
 const BUTTON_GROUP_STATES: &[StateDoc] = &[
     StateDoc { state: "Horizontal", selector: ".button-group--horizontal", description: "Members form a row with start/end outer corners.", rust: "Orientation::Horizontal + GroupEdge", status: ImplementationStatus::Implemented },
     StateDoc { state: "Vertical", selector: ".button-group--vertical", description: "Members form a column with top/bottom outer corners.", rust: "Orientation::Vertical + GroupEdge", status: ImplementationStatus::Implemented },
-    StateDoc { state: "Full width", selector: ".button-group--full-width", description: "The group fills its parent; each member that resolves fullWidth ?? context.fullWidth shares the width equally, and an explicit child false frees its share.", rust: "full_width + w_full + resolved member flex_1 slots", status: ImplementationStatus::Implemented },
+    StateDoc { state: "Full width", selector: ".button-group--full-width", description: "The group fills its parent for text and icon buttons; each member that resolves fullWidth ?? context.fullWidth shares the width equally, and an explicit child false frees its share.", rust: "full_width + w_full + resolved member flex_1 slots", status: ImplementationStatus::Implemented },
     StateDoc { state: "Disabled", selector: "ButtonGroup isDisabled context", description: "Unset children inherit disabled; an explicit child false overrides it.", rust: "Button::group_defaults precedence", status: ImplementationStatus::Implemented },
     StateDoc { state: "Pressed", selector: ".button-group .button[data-pressed=true]", description: "Grouped buttons suppress the standalone press scale.", rust: "Button group_edge skips anim::pressed", status: ImplementationStatus::Implemented },
     StateDoc { state: "Focus visible", selector: ".button-group .button[data-focus-visible=true]", description: "The focus ring is present, but GPUI has no z-index elevation equivalent for overlapping adjacent controls.", rust: "Button ring_if_focused without z-10", status: ImplementationStatus::Partial },
@@ -1044,7 +1044,7 @@ const TOGGLE_BUTTON_STATES: &[StateDoc] = &[
     StateDoc {
         state: "Full width group",
         selector: ".toggle-button-group--full-width",
-        description: "The group fills its parent and stretches each member.",
+        description: "The group stretches text and icon members across the available width.",
         rust: "full_width(true) + child slots flex_1",
         status: ImplementationStatus::Implemented,
     },
@@ -1189,7 +1189,7 @@ const TOGGLE_BUTTON_STYLING: &[StyleDoc] = &[
         class_or_token: ".toggle-button-group--full-width",
         value: "w-full; child buttons flex-1",
         description: "Full-width group and equal-width member slots.",
-        rust: "full_width(true) + slot.flex_1",
+        rust: "full_width(true) + slot.flex_1 + horizontal icon buttons fill each slot",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {

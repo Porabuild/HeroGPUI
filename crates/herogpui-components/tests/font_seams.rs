@@ -28,7 +28,11 @@ use herogpui_components::{
 };
 
 /// `util::MONO_FONT` on a native target.
-const MONO: &str = "Consolas";
+const MONO: &str = if cfg!(all(target_os = "macos", feature = "gallery-source")) {
+    "JetBrains Mono"
+} else {
+    "Consolas"
+};
 const CUSTOM: &str = "Custom Family";
 
 fn family(cx: &mut TestAppContext, build: impl Fn(StyleSink) -> AnyElement + 'static) -> String {

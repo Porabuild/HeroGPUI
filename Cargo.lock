@@ -2536,6 +2536,7 @@ dependencies = [
  "icu_datetime",
  "icu_locale",
  "icu_locale_core",
+ "image",
  "jiff",
  "objc2-foundation 0.3.2",
  "sys-locale",
@@ -2583,6 +2584,7 @@ dependencies = [
  "herogpui-components",
  "herogpui-core",
  "herogpui-theme",
+ "image",
  "prettyplease",
  "serde_json",
  "syn 3.0.9",
@@ -5448,7 +5450,10 @@ version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8eab9a99a024a169fe8a903cf9d4a3b3601109bcc13bd9e3c6fff259138626c4"
 dependencies = [
+ "js-sys",
  "libc",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]

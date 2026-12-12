@@ -69,6 +69,7 @@ pub struct ToggleButton {
     /// Set by [`ToggleButtonGroup`]: which end of the group this member is,
     /// and whether the group stacks. `.toggle-button-group .toggle-button` is
     /// `rounded-none` with the outer radius on the first and last member.
+    fill_group_slot: bool,
     group_edge: Option<(crate::button::GroupEdge, bool)>,
     is_disabled: bool,
     disabled_explicit: bool,
@@ -119,6 +120,7 @@ impl ToggleButton {
             is_icon_only: false,
             group_focus_handle: None,
             group_single_selection: false,
+            fill_group_slot: false,
             group_edge: None,
             is_disabled: false,
             disabled_explicit: false,
@@ -419,7 +421,11 @@ impl RenderOnce for ToggleButton {
         };
         el = el.h(height).text_size(text).line_height(line);
         el = if self.is_icon_only {
-            el.w(height)
+            if self.fill_group_slot {
+                el.w_full()
+            } else {
+                el.w(height)
+            }
         } else {
             el.px(pad_x).gap(gap)
         };
@@ -1017,6 +1023,8 @@ impl RenderOnce for ToggleButtonGroup {
             } else {
                 crate::button::GroupEdge::Middle
             };
+            // A square icon skin would leave most of the expanded slot inert.
+            btn.fill_group_slot = full_width && !is_vertical;
             let mut slot = div()
                 .relative()
                 .child(btn.group_edge(edge, is_vertical))

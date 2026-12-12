@@ -241,8 +241,13 @@ fn code_renders_the_mono_chip(cx: &mut TestAppContext) {
     let run = run_of(&probe);
     assert_metrics(&run, 14., 20., 400., "code run");
     assert_eq!(
-        run.family, "Consolas",
-        "the mono stack resolves to Consolas"
+        run.family,
+        if cfg!(all(target_os = "macos", feature = "gallery-source")) {
+            "JetBrains Mono"
+        } else {
+            "Consolas"
+        },
+        "the code run must use the host mono stack"
     );
 
     let after = need(cx, "code-after");

@@ -1080,6 +1080,24 @@ mod example_quality {
     }
 
     #[test]
+    fn full_width_button_examples_fill_a_bounded_column() {
+        for (name, width, groups) in [
+            ("button", 400, 2),
+            ("button_group", 400, 2),
+            ("toggle_button", 448, 2),
+        ] {
+            let full = section_body(page_fn(SRC, name), "Full Width");
+            assert!(full.contains(".w_full()"));
+            assert!(full.contains(&format!(".max_w(px({width}.))")));
+            assert_eq!(full.matches(".full_width(true)").count(), groups);
+            assert!(
+                !full.contains("col(vec!"),
+                "an intrinsic column collapses {name}"
+            );
+        }
+    }
+
+    #[test]
     fn full_width_examples_supply_a_definite_parent_width() {
         for name in [
             "input",
@@ -1270,7 +1288,8 @@ mod example_quality {
     fn time_field_examples_separate_system_and_explicit_hour_cycles() {
         let page = page_fn(SRC, "time_field");
         let usage = section_body(page, "Usage");
-        assert!(usage.contains("system regional segment order, separators, padding"));
+        assert!(usage.contains("system region or browser language"));
+        assert!(usage.contains("segment order, separators, padding"));
         assert!(!usage.contains(".hour_cycle("));
         assert!(section_body(page, "24-hour").contains(".hour_cycle(h::HourCycle::H24)"));
         assert!(

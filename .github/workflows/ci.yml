@@ -75,7 +75,7 @@ jobs:
           emit build_config '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|\.cargo/config\.toml|\.github/actions/rust-env/action\.yml|\.shots/run-tests\.sh)$'
           emit rust '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|rustfmt\.toml|deny\.toml|clippy\.toml|\.cargo/|crates/|gallery/|examples/|\.shots/(lint|run-tests)\.sh$|\.shots/(test-control|control|batch|smoke)\.ps1$|\.github/(workflows/|actions/)|web/src/data/rust-examples\.json$)'
           emit rust_libs '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|\.cargo/|crates/herogpui(-core|-theme|-components)?/|\.github/(workflows/ci\.yml|actions/rust-env/))'
-          emit wasm '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|\.cargo/|crates/|gallery/|\.shots/build-wasm\.sh$|web/scripts/gallery-smoke(\.test)?\.mjs$|web/scripts/gallery-artifact\.mjs$|web/scripts/extract-wasm-sections\.mjs$|web/scripts/extract-rust-examples\.mjs$|web/scripts/lib/|web/public/gallery/index\.html$|web/src/data/rust-examples\.json$|\.github/workflows/ci\.yml$)'
+          emit wasm '^(\.shots/visual_regression\.py$|Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|\.cargo/|crates/|gallery/|\.shots/build-wasm\.sh$|web/scripts/gallery-smoke(\.test)?\.mjs$|web/scripts/gallery-artifact\.mjs$|web/scripts/extract-wasm-sections\.mjs$|web/scripts/extract-rust-examples\.mjs$|web/scripts/lib/|web/public/gallery/index\.html$|web/src/data/rust-examples\.json$|\.github/workflows/ci\.yml$)'
           emit web_site '^(web/|crates/|gallery/|examples/|Cargo\.toml$|Cargo\.lock$|rust-toolchain\.toml$|\.cargo/config\.toml$|CHANGELOG\.md$|docs/migration-[^/]+\.md$|llms\.txt$|\.shots/build-wasm\.sh$|\.shots/[^/]+-tile(-dark)?-v3\.png$|\.github/(workflows/ci\.yml|actions/))'
 
   # Everything that needs no Rust build. A formatting or gallery-sync failure
@@ -593,6 +593,22 @@ jobs:
           --record "$RUNNER_TEMP/wasm-smoke.json"
           --shots "$RUNNER_TEMP/shots"
 
+      - name: Capture the visual regression set at 2x
+        run: >-
+          node web/scripts/gallery-smoke.mjs
+          --dir "$RUNNER_TEMP/gallery"
+          --only button,checkbox,color-area,scroll-shadow,typography
+          --all-dark
+          --viewport 1024x681@2
+          --workers 4
+          --record "$RUNNER_TEMP/visual-smoke.json"
+          --shots "$RUNNER_TEMP/visual-shots"
+
+      - uses: astral-sh/setup-uv@v10.3.3
+
+      - name: Check light and dark preview pixels
+        run: uv run --no-project --with pillow==13.0.0 python .shots/visual_regression.py "$RUNNER_TEMP/visual-shots"
+
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -600,6 +616,8 @@ jobs:
           path: |
             ${{ runner.temp }}/wasm-smoke.json
             ${{ runner.temp }}/shots/
+            ${{ runner.temp }}/visual-smoke.json
+            ${{ runner.temp }}/visual-shots/
           retention-days: 7
           if-no-files-found: warn
 

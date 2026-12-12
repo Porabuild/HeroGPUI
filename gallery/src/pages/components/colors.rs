@@ -75,6 +75,7 @@ impl Gallery {
                 ),
                 (
                     "Disabled",
+                    "The disabled gradient fades as one surface, including its neutral edge.",
                     specimen_body(
                         "ca-disabled",
                         col(vec![h::ColorArea::new(

@@ -1690,7 +1690,15 @@ fn scroll_shadow_reports_first_edge_after_content_grows(cx: &mut TestAppContext)
     // range, so the first edge is reported by the frame after it.
     *child_h.borrow_mut() = 300.;
     flush_frame(cx);
-    flush_frame(cx);
+    assert!(
+        cx.update(|window, cx| window.simulate_next_frame(cx)) > 0,
+        "a changed scroll range must schedule its own redraw on an idle window"
+    );
+    assert_eq!(
+        cx.update(|window, cx| window.simulate_next_frame(cx)),
+        0,
+        "a settled range must stop requesting frames"
+    );
     assert_eq!(
         recorded.borrow().as_slice(),
         ["bottom"],

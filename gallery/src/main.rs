@@ -122,6 +122,9 @@ fn main() {
                         include_bytes!("../assets/fonts/Inter-Semibold.ttf").as_slice(),
                     ),
                     std::borrow::Cow::Borrowed(
+                        include_bytes!("../assets/fonts/Inter-Tight.ttf").as_slice(),
+                    ),
+                    std::borrow::Cow::Borrowed(
                         include_bytes!("../assets/fonts/Inter-Bold.ttf").as_slice(),
                     ),
                     std::borrow::Cow::Borrowed(
