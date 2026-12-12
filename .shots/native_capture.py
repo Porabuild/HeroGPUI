@@ -31,6 +31,7 @@ The optional window method needs Screen Recording permission. See
 from __future__ import annotations
 
 import argparse
+import csv
 import ctypes
 import hashlib
 import json
@@ -39,6 +40,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -548,7 +550,32 @@ def slug(value):
     return re.sub(r"[^A-Za-z0-9]+", "-", value or "").strip("-").lower()
 
 
-def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None):
+def collect_frames(control, output):
+    """Validate an entire Metal trace before publishing its directory."""
+    source = control.with_suffix(".frames")
+    destination = output.with_suffix(".frames")
+    if destination.exists():
+        raise CaptureError(f"frame directory already exists: {destination}")
+    if not (source / "frames.csv").is_file():
+        raise CaptureError("missing frame index; rebuild with native-capture")
+    with (source / "frames.csv").open(newline="", encoding="utf-8") as index:
+        rows = list(csv.reader(index))
+    if len(rows) < 2 or rows[0] != ["frame", "step", "elapsed_us"]:
+        raise CaptureError("missing frames or invalid frame index")
+    step = elapsed = 0
+    for i, row in enumerate(rows[1:]):
+        if (len(row) != 3 or row[0] != f"{i:04}.png" or not (source / row[0]).is_file()
+                or not row[1].isdecimal() or int(row[1]) < step
+                or not row[2].isdecimal() or int(row[2]) < elapsed):
+            raise CaptureError(f"missing or invalid frame {i}")
+        step, elapsed = int(row[1]), int(row[2])
+    if (source / rows[-1][0]).read_bytes() != output.read_bytes():
+        raise CaptureError("final trace frame differs from the capture")
+    shutil.move(str(source), str(destination))
+    return {"directory": destination.name, "count": len(rows) - 1, "elapsed_us": elapsed}
+
+
+def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None, frames=False):
     """Start the gallery detached; its environment overrides are the child's own.
 
     Every HEROGPUI_* variable of the caller is stripped first, so a stray
@@ -561,6 +588,8 @@ def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms
     environment["HEROGPUI_CONTROL"] = str(control_path)
     if capture_ms is not None:
         environment["HEROGPUI_CAPTURE_MS"] = str(capture_ms)
+        if frames:
+            environment["HEROGPUI_CAPTURE_FRAMES"] = "1"
     environment["HEROGPUI_UNFOCUSED"] = "1"
     if window_size:
         environment["HEROGPUI_WINDOW_SIZE"] = window_size
@@ -639,6 +668,8 @@ def parse_args(argv=None):
                         help="capture every isolated preview using web gallery shot paths")
     parser.add_argument("--method", choices=("metal", "window"), default="metal",
                         help="hidden Metal scene (default) or macOS window backing store")
+    parser.add_argument("--frames", action="store_true",
+                        help="save every driver-drawn Metal frame and its timestamp alongside the PNG")
     parser.add_argument("--input", help="gallery control steps, e.g. 'move:512,340 key:tab'")
     parser.add_argument("--page", help="exact navigation title, e.g. 'Combo Box'")
     parser.add_argument("--section", help="case-insensitive substring/CSV section filter")
@@ -664,6 +695,8 @@ def parse_args(argv=None):
     parser.add_argument("--skip-build", action="store_true",
                         help="launch the existing image without invoking Cargo")
     args = parser.parse_args(argv)
+    if args.frames and args.method != "metal":
+        parser.error("--frames requires --method metal")
     if args.settle_ms < 0 or args.ack_timeout_ms <= 0:
         parser.error("settle time must be nonnegative and ack timeout positive")
     if args.input and len(args.input.splitlines()) != 1:
@@ -696,6 +729,10 @@ def main(argv=None):
         # Both branches below shell out to cargo against the published
         # `gpui` / `gpui_platform` 0.3.0 crates directly -- no setup step needed.
         plan = capture_plan(args)
+        if args.frames:
+            for *_, output in plan:
+                if output.with_suffix(".frames").exists():
+                    raise CaptureError(f"frame directory already exists for {output}")
         metal = args.method == "metal"
         binary = (resolve_binary(release=args.release) if args.skip_build
                   else build_gallery(release=args.release, metal=metal))
@@ -714,7 +751,7 @@ def main(argv=None):
     try:
         with log_path.open("w", encoding="utf-8") as log_file:
             child = launch_gallery(binary, ROOT, control, args.window_size, log_file,
-                                   args.settle_ms if metal else None)
+                                   args.settle_ms if metal else None, frames=args.frames)
             started = True
             if not metal:
                 wait_for_window(child.pid)
@@ -752,6 +789,8 @@ def main(argv=None):
                 record = provenance(lines, window, captured, binary_sha256, binary, profile,
                                     host, git_info)
                 record["capture"]["settle_ms"] = args.settle_ms
+                if args.frames:
+                    record["capture"]["frames"] = collect_frames(control, out_path)
                 write_json_atomic(out_path.with_suffix(".json"), record)
                 captures.append(out_path)
                 print(
@@ -764,6 +803,8 @@ def main(argv=None):
     finally:
         if started:
             stop_gallery(child)
+        if args.frames:
+            shutil.rmtree(control.with_suffix(".frames"), ignore_errors=True)
         for leftover in (control, ack, error, log_path, control.with_suffix(".png"),
                          control.with_suffix(".scale")):
             Path(leftover).unlink(missing_ok=True)

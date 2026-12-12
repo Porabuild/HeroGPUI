@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-12",
   "artifact": {
-    "inputsSha256": "ae95214aae794da7b4ff8d8ad72c8ee8d99077cd1118c6b33a23e23903fbfc1e",
-    "artifactSha256": "fe99a9ffd86acbb2feb177e465a48dd81aa3333f42efde71c867e16433640b25",
-    "glueSha256": "cbb74a45cd47be89d0b8d6947141dd82203675e4ccc5670ef7caa8ef77938f74",
+    "inputsSha256": "0f6ec1e4f6d4de1913ea291d364d1f7c0c8a686b3606531f50702fb4bfb463d5",
+    "artifactSha256": "8cf17fe474f72e257b3caab7333b1f20ffd1682b242b53c701a255b426c6a0c7",
+    "glueSha256": "85cb6ae83d568cbbe077f78b56c2abe28a3da6371c2abe61b2addd03d232bbf4",
     "commit": null,
     "source": "local"
   },
@@ -13,12 +13,12 @@
   "requestedAngleBackend": "metal",
   "platform": "darwin-arm64",
   "viewport": "1024x681@2",
-  "boot_ms": 1058,
+  "boot_ms": 669,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "1058 ms"
+      "detail": "669 ms"
     },
     {
       "name": "blank-baseline",
@@ -128,7 +128,7 @@
       "section": "Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "af17baecced7eeefba3bb5590bc05d3d9467bc64c370244bd7c681d1c70e0dbc",
+      "screenshot_sha256": "655d8193209ca6dc0ee7ce8b3e3b93b7d372bdde916de653d8ae51b806273fbc",
       "detail": null
     },
     {
@@ -1118,7 +1118,7 @@
       "section": "Disabled",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "69481aa0e82a167c28d3b5b87eb24fbf92e5407c7724dd95c339f079ea123679",
+      "screenshot_sha256": "29f97cf855e8bf1e2302eb9c2f3f6bc89f0c9a148710ed001db84cfa7e89730d",
       "detail": null
     },
     {
@@ -2126,7 +2126,7 @@
       "section": "Async Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "da9ff6a50ae25bf624569e9bf24d270d8c5aef3805a046e05c28970f9c961b5d",
+      "screenshot_sha256": "3640ce7f026a1f5bfbf182526542e55a6db92690aa90ca2cea447f3ca5e13939",
       "detail": null
     },
     {
@@ -2198,7 +2198,7 @@
       "section": "Variable Row Heights",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "fb348f8487d64c2db21bc6decad9242fddc6d43ee8fa1b289e8bfeb1b9e60eb5",
+      "screenshot_sha256": "13bbaad6e23d1ac9933868fe1ab03e85bd465fe0a36f395fb62d9d4eeddc151e",
       "detail": null
     },
     {
@@ -2261,7 +2261,7 @@
       "section": "Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "ee7380dccbbaf011a8b843d3c537ae2a9fb06585fefaa4b8dd099b37c5af2fab",
+      "screenshot_sha256": "c92ad1525d3f39c72f9f33783a3e42a2725a1b1b3e7f9bdef000d9514d9e1e73",
       "detail": null
     },
     {
@@ -3152,7 +3152,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "ec3d2dadcf50628e8666a70a26e278e36a96fee9cb6764e0cbd501afeeaa6972",
+      "screenshot_sha256": "1c37043ecb2e8566ab99c8164ea3a18b3558852bb6f07a486178378e0ccf594f",
       "detail": null
     },
     {
@@ -3341,7 +3341,7 @@
       "section": "Indeterminate",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "b62a5935c36cd2fbbca426fdcf86c94440b798e3b020a58cab4da2d77fb91b8d",
+      "screenshot_sha256": "d1b2f45256cb9579d88ab86b779ddf37f49db235cf0227a6d199f048bb93b078",
       "detail": null
     },
     {
@@ -3431,7 +3431,7 @@
       "section": "Animation Types",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "bda7344f8b81885ac5543883755dc9a8d165306a171f0673ec50d0325afedda0",
+      "screenshot_sha256": "194e3824ce05a3b15e49c0db2b86229728567a7116de554ec8fde518133545d8",
       "detail": null
     },
     {
@@ -3449,7 +3449,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "3fbd1a6b5f30832b4f6164b0a0c80eac69c620fbc2d54c8218dfcf01ca5eb6b0",
+      "screenshot_sha256": "b19e99c724233c18352650dbb2850b00b501b6d5e1d021bbd8fe49900d5f0da1",
       "detail": null
     },
     {
@@ -3458,7 +3458,7 @@
       "section": "Colors",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "b41d5bb0c3423ac266d8365904d7daa9d929900542b187061eac2515cfeed969",
+      "screenshot_sha256": "bf1195fc7a20bc34378d7980efd79c1b3e750119f49c237b20f162d9e91093b9",
       "detail": null
     },
     {
@@ -3467,7 +3467,7 @@
       "section": "Sizes",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "4181dc5d769190527e7a4a9de50a20f104bb2a2b4de04e94577135b5aa5eca5e",
+      "screenshot_sha256": "c8d4a3459a6a286f67e53967996710866b1b6e26117283b3d3fe8fa2fa288e11",
       "detail": null
     },
     {
@@ -3476,7 +3476,7 @@
       "section": "Speed",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "34ad5c2300da36ddfe913b03ad1c2bea0b6902417b9dcadaff9a167e6ff80a6d",
+      "screenshot_sha256": "7af6a04bf725fec29bc9b6772b983c5c59ed1befb6044b16b4050e8b483f45f9",
       "detail": null
     },
     {
@@ -3485,7 +3485,7 @@
       "section": "Pixel Sizes",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "c20604ad5e6367dbfe6193ee5319c13c2bb3eeab104324e6c3fd8414af413911",
+      "screenshot_sha256": "2b7bbb1ac389d32839feceb55b3c85834e6c106baa6d3565c74cf40065f70c3d",
       "detail": null
     },
     {
@@ -3494,7 +3494,7 @@
       "section": "Custom Glyph",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "1e28ecbe6504155cab2766f8ba5080e8098051d622ae8b323908ea26687a8002",
+      "screenshot_sha256": "8f1a524b7da4caca68761ecb19dbfc6ffb85bf9fe6402f19f8b07511ca07d403",
       "detail": null
     },
     {
@@ -4007,7 +4007,7 @@
       "section": "Loading State",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "7d57ed282d387996f4587308493c38ee5351ae3a8abc3de8496ce9b85629a260",
+      "screenshot_sha256": "251e2338e153342726526748e6641d30faedcf8b1362bff7232a5d87a6dbdd2f",
       "detail": null
     },
     {
@@ -4304,7 +4304,7 @@
       "section": "Filled & Active",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "4350e3b98f2db87f74164a88da287718e67a9f9c6e230efa9abc87bc1797a742",
+      "screenshot_sha256": "cd7b389c2364793d654bb1cba7aabac55f6b5bb55d3376b8faa44fb40d5c032d",
       "detail": null
     },
     {
@@ -6455,7 +6455,7 @@
       "section": "Asynchronous Filtering",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "8da5c25352a0386ccd2a66fddbf1d7da0be617e45b1fc575fc07fddd5b62aaa3",
+      "screenshot_sha256": "01f7410351e0bf0eeb5a37cb52395129a002aa81f4cd130957e4e05e4573fcc5",
       "detail": null
     },
     {
@@ -6626,7 +6626,7 @@
       "section": "Asynchronous Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "045c9171664034d3ea384ecabcac0ec864113fa739bf693d8a715da9d8bb57a4",
+      "screenshot_sha256": "e445c9fb6484ce470cb2a6c5a43110098fc7a61600d79974064830fcb47d7c78",
       "detail": null
     },
     {
@@ -6932,7 +6932,7 @@
       "section": "Asynchronous Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "2ae7aa3aa39ebeca059f6d457b03c56ad906273e15d4f3eef4f4fdc156b6e890",
+      "screenshot_sha256": "60b8faa01683e04214e24787f72d5a8ea12a7503244bdbafd49eb7e4231fee6b",
       "detail": null
     },
     {
@@ -7337,7 +7337,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "135de9df79b1ab12047384513cc1cd8766cc628ff5b5615fd0aff63bd651a55d",
+      "screenshot_sha256": "3736dbaa11a9a091e5ad5737e75b1363d8129119d9cee3fe16cf5d8e2b52c795",
       "detail": null
     },
     {
@@ -7346,7 +7346,7 @@
       "section": "Orientation",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "724ac11c792cc1d30323c38a5f50ab5b58f75104b0dff40b3ceaa0664898a9f3",
+      "screenshot_sha256": "f25365636c70a8e4162826683cac872f76a3d45636e2589b4922711d1cc2ee16",
       "detail": null
     },
     {
@@ -7355,7 +7355,7 @@
       "section": "Shadow Size",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "e58729fcd50ebaaf8259b1b1cf770e75aa48c3300cef292509f5e02f8ea3e84f",
+      "screenshot_sha256": "8aba899b90ce81ce733dca332113c11290c512bdb2f71663aa6440254fcbe224",
       "detail": null
     },
     {
@@ -7364,7 +7364,7 @@
       "section": "With Card",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "8517b4b7d8c6e746e57363b4df960cab48b15a95cbf63e113b1d54c089778050",
+      "screenshot_sha256": "a80478081182c3d58dd31bbbad4ceb24ceb414bcb43649984d6a04347a353d13",
       "detail": null
     },
     {
@@ -7373,7 +7373,7 @@
       "section": "Hide Scroll Bar",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "2dacd053d018f150d0ad6e7997723702b3d8a4908adf71974cd9a9cebac23433",
+      "screenshot_sha256": "7a7573e9d98a9201c95f284fce85568931fa1a5e160cdd70739fe11e5ae5d593",
       "detail": null
     },
     {
@@ -7382,7 +7382,7 @@
       "section": "Visibility Change",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "51353f3f3ef7c899a37864e785cf051b3e52b2a165318b64489427aafefb1e13",
+      "screenshot_sha256": "270e6f3a9bee85e3ec43fcbb57da08fbbe3db28598ce87d146b96fe61a6a179f",
       "detail": null
     },
     {
@@ -7391,7 +7391,7 @@
       "section": "Vertical",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "19dc22e5e087d6a6e5a73e6bd93e6a2dec0ee37ff5af1031b77bdfa4f35a8487",
+      "screenshot_sha256": "a3e369227c29bcdf023065f7783099809e07fe0958f849cd84a9b9e9326407bf",
       "detail": null
     },
     {
@@ -7400,7 +7400,7 @@
       "section": "Horizontal",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "dfaf12e4d16f951754d261e144790163143b835ccb6445f3df314929bf01fd69",
+      "screenshot_sha256": "ea212787abcb68d8492dd99a74dcdce338f0d92db796a99e5cd5062e4e97284e",
       "detail": null
     },
     {

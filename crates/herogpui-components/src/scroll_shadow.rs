@@ -391,6 +391,11 @@ impl RenderOnce for ScrollShadow {
                 el.child(
                     canvas(
                         move |_, window, cx| {
+                            // Layout just populated the range. An idle preview may
+                            // never draw again without an explicit request.
+                            if scroll.max_offset() != max {
+                                window.request_animation_frame();
+                            }
                             if *reported.read(cx) != resolved {
                                 reported.update(cx, |value, cx| {
                                     *value = resolved;

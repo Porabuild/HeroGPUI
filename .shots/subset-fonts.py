@@ -134,6 +134,7 @@ KNOWN_UNAVAILABLE = {
 # `crates/herogpui-web/src/lib.rs` passes to `include_bytes!`.
 FACES = (
     ('Inter-Regular.source.ttf', 'Inter-Regular.ttf'),
+    ('Inter-Regular.source.ttf', 'Inter-Body.ttf'),
     ('Inter-Medium.source.ttf', 'Inter-Medium.ttf'),
     ('Inter-Semibold.source.ttf', 'Inter-Semibold.ttf'),
     ('Inter-Bold.source.ttf', 'Inter-Bold.ttf'),
@@ -269,29 +270,25 @@ print(json.dumps(out))
 """
 
 
+def _fonttools_python():
+    try:
+        import fontTools
+    except ImportError:
+        fontTools = None
+    if fontTools is not None and fontTools.version == FONTTOOLS:
+        return [sys.executable]
+    if not shutil.which('uv'):
+        _fail('need FontTools %s or uv on PATH' % FONTTOOLS)
+    return ['uv', 'run', '--no-project', '--with', 'fonttools==%s' % FONTTOOLS, 'python']
+
+
 def cmaps(paths):
     """Mapping of font path -> set of characters its cmap covers."""
     paths = [p for p in paths if os.path.exists(p)]
     if not paths:
         return {}
-    try:
-        import fontTools  # noqa: F401
-
-        runner = [sys.executable, '-c', _CMAP_PROBE]
-    except ImportError:
-        if not shutil.which('uv'):
-            _fail('reading a font cmap needs FontTools or uv on PATH')
-        runner = [
-            'uv',
-            'run',
-            '--no-project',
-            '--with',
-            'fonttools==%s' % FONTTOOLS,
-            'python',
-            '-c',
-            _CMAP_PROBE,
-        ]
-    result = subprocess.run(runner + paths, capture_output=True, text=True)
+    result = subprocess.run(_fonttools_python() + ['-c', _CMAP_PROBE] + paths,
+                            capture_output=True, text=True)
     if result.returncode:
         sys.stderr.write(result.stdout + result.stderr)
         _fail('could not read font cmaps')
@@ -340,10 +337,29 @@ def coverage(wanted, subset_dir):
     return dropped, [c for c in absent if c not in KNOWN_UNAVAILABLE]
 
 
+# Cosmic Text doesn't adjust the optical size of variable fonts to match
+# the point size. Give the 16px body face its own family for explicit use.
+_BODY_FACE = """
+import sys
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+font = TTFont(sys.argv[1], recalcTimestamp=False)
+instantiateVariableFont(font, {'opsz': 16, 'wght': 400}, inplace=True)
+names = font['name']
+for platform, encoding, language in [(1, 0, 0), (3, 1, 1033)]:
+    for key, value in {1: 'HeroGPUI Body', 2: 'Regular', 3: 'HeroGPUIBody-Regular',
+                       4: 'HeroGPUI Body Regular', 6: 'HeroGPUIBody-Regular',
+                       16: 'HeroGPUI Body', 17: 'Regular'}.items():
+        names.setName(value, key, platform, encoding, language)
+font.save(sys.argv[1])
+"""
+
+
 def build(destination, text):
     command, how = _subset_command()
     print('pyftsubset via %s' % how)
     rows = []
+    seen = set()
     with tempfile.TemporaryDirectory() as temp:
         text_file = os.path.join(temp, 'characters.txt')
         io.open(text_file, 'w', encoding='utf-8').write(text)
@@ -357,9 +373,12 @@ def build(destination, text):
                 )
             output = os.path.join(destination, output_name)
             subset(command, source, output, text_file)
-            rows.append(
-                (output_name, os.path.getsize(source), os.path.getsize(output))
-            )
+            if output_name == 'Inter-Body.ttf':
+                subprocess.run(_fonttools_python() + ['-c', _BODY_FACE, output],
+                               env=_child_env(), check=True)
+            rows.append((output_name, None if source in seen else os.path.getsize(source),
+                         os.path.getsize(output)))
+            seen.add(source)
     return rows
 
 
@@ -367,11 +386,14 @@ def table(rows):
     print()
     print('%-32s %12s %12s %8s' % ('face', 'source', 'subset', 'kept'))
     for name, before, after in rows:
+        if before is None:
+            print('%-32s %12s %11.1fK %8s' % (name, 'shared', after / 1024.0, '-'))
+            continue
         print(
             '%-32s %11.1fK %11.1fK %7.1f%%'
             % (name, before / 1024.0, after / 1024.0, 100.0 * after / before)
         )
-    before = sum(r[1] for r in rows)
+    before = sum(r[1] or 0 for r in rows)
     after = sum(r[2] for r in rows)
     print(
         '%-32s %11.1fK %11.1fK %7.1f%%'

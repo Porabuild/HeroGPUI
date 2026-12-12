@@ -20,6 +20,7 @@ gallery-source = []
 gpui.workspace = true
 herogpui-core.workspace = true
 herogpui-theme.workspace = true
+image.workspace = true
 icu_calendar.workspace = true
 icu_datetime.workspace = true
 icu_locale_core.workspace = true

@@ -598,11 +598,56 @@ pub fn capture_ms() -> Option<u64> {
 }
 
 #[cfg(all(target_os = "macos", feature = "native-capture"))]
+struct FrameTrace {
+    start: std::time::Instant,
+    step: usize,
+    bytes: usize,
+    frames: Vec<(usize, u128, image::RgbaImage)>,
+}
+
+#[cfg(all(target_os = "macos", feature = "native-capture"))]
+impl FrameTrace {
+    fn new() -> Self {
+        Self {
+            start: std::time::Instant::now(),
+            step: 0,
+            bytes: 0,
+            frames: Vec::new(),
+        }
+    }
+
+    fn push(&mut self, time: u128, frame: image::RgbaImage) -> Result<(), String> {
+        // Encode after settling so PNG compression never stalls a transition.
+        self.bytes += frame.len();
+        if self.bytes > 512 * 1024 * 1024 {
+            return Err(
+                "frame trace exceeds 512 MiB; shorten the input or reduce --window-size".into(),
+            );
+        }
+        self.frames.push((self.step, time, frame));
+        Ok(())
+    }
+
+    fn save(self, path: &Path) -> Result<(), String> {
+        let dir = path.with_extension("frames");
+        std::fs::create_dir(&dir).map_err(|e| e.to_string())?;
+        let mut index = String::from("frame,step,elapsed_us\n");
+        for (i, (step, time, frame)) in self.frames.into_iter().enumerate() {
+            let name = format!("{i:04}.png");
+            frame.save(dir.join(&name)).map_err(|e| e.to_string())?;
+            index.push_str(&format!("{name},{step},{time}\n"));
+        }
+        write_atomic(&dir.join("frames.csv"), &index).map_err(|e| e.to_string())
+    }
+}
+
+#[cfg(all(target_os = "macos", feature = "native-capture"))]
 async fn drive_frames(
     cx: &mut AsyncApp,
     handle: WindowHandle<Gallery>,
     ms: u64,
     output: Option<&Path>,
+    mut trace: Option<&mut FrameTrace>,
 ) -> Result<(), String> {
     let started = std::time::Instant::now();
     let duration = Duration::from_millis(ms);
@@ -611,9 +656,10 @@ async fn drive_frames(
         gpui::AppContext::update_window(cx, handle.into(), |_, window, cx| {
             window.simulate_next_frame(cx);
             window.draw(cx).clear(cx);
-            if done {
-                if let Some(path) = output {
-                    let image = window.render_to_image().map_err(|e| e.to_string())?;
+            if trace.is_some() || (done && output.is_some()) {
+                let time = trace.as_ref().map(|t| t.start.elapsed().as_micros());
+                let image = window.render_to_image().map_err(|e| e.to_string())?;
+                if let Some(path) = output.filter(|_| done) {
                     image
                         .save(path.with_extension("png"))
                         .map_err(|e| e.to_string())?;
@@ -622,6 +668,9 @@ async fn drive_frames(
                         &window.scale_factor().to_string(),
                     )
                     .map_err(|e| e.to_string())?;
+                }
+                if let (Some(trace), Some(time)) = (trace.as_deref_mut(), time) {
+                    trace.push(time, image)?;
                 }
             }
             Ok::<_, String>(())
@@ -662,6 +711,8 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
     cx.spawn(async move |cx: &mut AsyncApp| {
         let mut last = String::new();
         let mut pending: Option<(String, FrameAck, Vec<Step>)> = None;
+        #[cfg(all(target_os = "macos", feature = "native-capture"))]
+        let mut trace = None;
         loop {
             cx.background_executor()
                 .timer(Duration::from_millis(if capture.is_some() {
@@ -681,6 +732,12 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
                 pending = None;
                 match Request::parse(&text) {
                     Ok(mut request) => {
+                        #[cfg(all(target_os = "macos", feature = "native-capture"))]
+                        {
+                            trace = (capture.is_some()
+                                && std::env::var("HEROGPUI_CAPTURE_FRAMES").as_deref() == Ok("1"))
+                            .then(FrameTrace::new);
+                        }
                         let completion = FrameAck::default();
                         let seq = request.seq.clone();
                         let input = std::mem::take(&mut request.input);
@@ -697,7 +754,7 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
             if let Some((seq, completion, input)) = &mut pending {
                 #[cfg(all(target_os = "macos", feature = "native-capture"))]
                 if capture.is_some() && completion.0.get().is_none() {
-                    if let Err(message) = drive_frames(cx, window, 0, None).await {
+                    if let Err(message) = drive_frames(cx, window, 0, None, trace.as_mut()).await {
                         report_error(&error, &text, &message);
                         pending = None;
                     }
@@ -736,7 +793,12 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
                             }
                             #[cfg(all(target_os = "macos", feature = "native-capture"))]
                             if capture.is_some() {
-                                if let Err(message) = drive_frames(cx, window, pause, None).await {
+                                if let Some(trace) = &mut trace {
+                                    trace.step += 1;
+                                }
+                                if let Err(message) =
+                                    drive_frames(cx, window, pause, None, trace.as_mut()).await
+                                {
                                     failed = Some(message);
                                     break;
                                 }
@@ -763,7 +825,11 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
                     } else {
                         #[cfg(all(target_os = "macos", feature = "native-capture"))]
                         if let Some(ms) = capture {
-                            if let Err(message) = drive_frames(cx, window, ms, Some(&path)).await {
+                            let result =
+                                drive_frames(cx, window, ms, Some(&path), trace.as_mut()).await;
+                            if let Err(message) = result.and_then(|_| {
+                                trace.take().map_or(Ok(()), |trace| trace.save(&path))
+                            }) {
                                 report_error(&error, &text, &message);
                                 pending = None;
                                 continue;

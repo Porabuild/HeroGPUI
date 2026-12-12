@@ -35,6 +35,28 @@ and the child are cleaned up on exit.
   terminal or app and a presenting window. The driver checks the aspect
   ratio against the window bounds. An occluded window may stop acknowledging.
 
+### Trace a transition
+
+```sh
+python3 .shots/native_capture.py --page Button --section Usage \
+    --preview component --motion full --window-size 640x420 \
+    --input 'move:320,210 down:320,210 wait:120 up:320,210' \
+    --frames --settle-ms 320 --ack-timeout-ms 30000 \
+    --out-template 'target/button-{theme}.png'
+```
+
+`--frames` saves every frame drawn by the Metal driver, including the
+initial request, input waits and settle period. The sibling `.frames`
+directory must be new. Its `frames.csv` records a filename, input step
+(zero for initial layout, one per input token including waits, then the
+last step during settling) and elapsed microseconds since the request.
+The driver verifies the last frame against the final PNG.
+
+Metal readback adds latency. Use the recorded timestamps for comparisons
+and avoid assuming a fixed frame rate. The gallery buffers up to 512 MiB
+of raw images per request and encodes PNGs after settling. Shorten the
+sequence or reduce the viewport if the buffer fills.
+
 Each PNG has a sibling provenance JSON with the method, host, binary hash,
 profile, git state, control transcript, pixel dimensions and device scale.
 The hidden window has no CGWindow ID or title. Use the same logical content

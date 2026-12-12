@@ -164,6 +164,9 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
                     include_bytes!("../../../gallery/assets/fonts/Inter-Regular.ttf").as_slice(),
                 ),
                 std::borrow::Cow::Borrowed(
+                    include_bytes!("../../../gallery/assets/fonts/Inter-Body.ttf").as_slice(),
+                ),
+                std::borrow::Cow::Borrowed(
                     include_bytes!("../../../gallery/assets/fonts/Inter-Medium.ttf").as_slice(),
                 ),
                 std::borrow::Cow::Borrowed(

@@ -53,6 +53,8 @@ categories = ["gui"]
 # for the known limitations the single-threaded platform accepts.
 gpui = { version = "=0.3.0" }
 gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
+# GPUI already uses image 0.25. Build raw colour planes without enabling codecs.
+image = { version = "0.25.10", default-features = false }
 icu_calendar = { version = "=2.4.0", default-features = false, features = ["compiled_data"] }
 icu_datetime = { version = "=2.4.0", default-features = false, features = ["compiled_data"] }
 icu_locale_core = "=2.4.0"
