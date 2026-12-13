@@ -11565,8 +11565,8 @@
       },
       {
         "token": ".tabs__tab:focus-visible",
-        "description": "Keyboard focus treatment.",
-        "rust": "with_focus_ring",
+        "description": "The focus ring grows and fades over 150ms with ease-out. Reduced motion applies the endpoint immediately.",
+        "rust": "tab_focus_ring + Tween::binary_duration + focus_ring_overlay",
         "status": "implemented"
       },
       {
@@ -22847,7 +22847,7 @@
       {
         "token": ".accordion__panel",
         "description": "A toggled panel stays clipped until its body height is measured. Height and opacity animate for 200ms, including exit. Initially expanded panels and reduced motion show the endpoint immediately.",
-        "rust": "anim::collapsible_panel + panel_phase + keyed Tween<Pixels/f32>",
+        "rust": "anim::collapsible_panel + Motion::DISCLOSURE + Motion::DISCLOSURE_OPACITY + panel_phase + keyed Tween<Pixels/f32>",
         "status": "implemented"
       },
       {
@@ -23234,7 +23234,7 @@
       {
         "token": ".disclosure__content",
         "description": "A toggled panel is measured inside a zero-height clip. Height and opacity animate for 200ms with the closing body mounted until exit. Reduced motion snaps to the endpoint.",
-        "rust": "anim::collapsible_panel + panel_phase + keyed Tween<Pixels/f32>",
+        "rust": "anim::collapsible_panel + Motion::DISCLOSURE + Motion::DISCLOSURE_OPACITY + panel_phase + keyed Tween<Pixels/f32>",
         "status": "implemented"
       },
       {

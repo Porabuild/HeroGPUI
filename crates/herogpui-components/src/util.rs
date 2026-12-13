@@ -2206,7 +2206,7 @@ pub(crate) fn ring_overlay_at(radius: Pixels, gap: Pixels, color: Hsla, progress
 /// The `ring-offset` band, in the background colour, which is what separates
 /// the accent from the control: it fills the carrier's box, `gap` wide from
 /// the control's edge outward.
-fn ring_overlay_gap(radius: Pixels, gap: Pixels, background: Hsla) -> Div {
+pub(crate) fn ring_overlay_gap(radius: Pixels, gap: Pixels, background: Hsla) -> Div {
     gpui::div()
         .absolute()
         .inset(gpui::px(0.))

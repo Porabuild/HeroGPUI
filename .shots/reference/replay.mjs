@@ -151,6 +151,18 @@ function inject(installTimers) {
       timerCallbacks,
       callbacks,
       focus: document.activeElement?.getAttribute("aria-label") || document.activeElement?.tagName,
+      // Record state on the same clock as the pixels. A dispatched key
+      // alone cannot prove that the intended panel or tab changed.
+      controls: Array.from(
+        document.querySelectorAll('button[aria-expanded], [role="button"][aria-expanded], [role="tab"]'),
+        (el) => ({
+          name: el.getAttribute("aria-label") || el.textContent.trim().replace(/\s+/g, " "),
+          expanded: el.getAttribute("aria-expanded"),
+          selected: el.getAttribute("aria-selected"),
+          disabled: el.matches(":disabled") || el.getAttribute("aria-disabled") === "true",
+          focused: el === document.activeElement,
+        }),
+      ),
       checked: Array.from(document.querySelectorAll("input[type=checkbox], [role=checkbox]"),
         (el) => el.getAttribute("aria-checked") ?? String(el.checked)),
       animations,

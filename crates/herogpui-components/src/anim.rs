@@ -254,6 +254,11 @@ impl Motion {
         curve: Curve::OutQuad,
     };
 
+    const DISCLOSURE_OPACITY: Motion = Motion {
+        curve: Curve::Out,
+        ..Self::DISCLOSURE
+    };
+
     /// `field-error.css` expands the error row over 350ms with the smooth
     /// curve, independently of its shorter 150ms opacity transition.
     pub const FIELD_ERROR_HEIGHT: Motion = Motion {
@@ -352,7 +357,6 @@ pub(crate) fn tailwind_default_ease() -> impl Fn(f32) -> f32 {
 /// resumes from the frame that was actually painted. The bare Tailwind
 /// `transition` utility uses the pinned default curve, rather than the named
 /// `ease-smooth` token used by several other HeroUI transitions.
-#[allow(dead_code)]
 pub(crate) const INDICATOR_ROTATION_MS: u64 = 250;
 
 /// HeroUI's calendar year-picker indicator uses the same transition timing
@@ -375,10 +379,7 @@ pub(crate) fn rotating_indicator(
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
-    // Keep the chevron duration tied to the disclosure motion token so an
-    // application theme can audit one source of truth for both the panel and
-    // its indicator (the stock value is `Motion::DISCLOSURE.ms` = 250ms).
-    rotating_indicator_with_duration(id, expanded, svg, Motion::DISCLOSURE.ms, window, cx)
+    rotating_indicator_with_duration(id, expanded, svg, INDICATOR_ROTATION_MS, window, cx)
 }
 
 /// Render a rotating SVG indicator with an owner-specific transition length.
@@ -2438,7 +2439,7 @@ pub(crate) fn collapsible_panel(
         panel,
         body,
         Motion::DISCLOSURE,
-        Motion::DISCLOSURE,
+        Motion::DISCLOSURE_OPACITY,
         window,
         cx,
     )
@@ -2612,17 +2613,29 @@ fn collapsible_panel_with_timings(
             opacity.generation()
         ),
     );
-    let duration_ms = height_motion.ms.max(opacity_motion.ms).max(1);
+    // A reversal covers only the remaining eased distance. The opacity
+    // and height curves reach different progress at the same instant.
+    // Initial measurement and resizing an already visible body keep the
+    // full height duration. Only shorten the return to either endpoint.
+    let height_ms = match natural_height {
+        Some(extent) if extent > px(0.) && (height_to == px(0.) || opacity_from < 1.) => {
+            let fraction = (f32::from(height_to - height_from) / f32::from(extent)).abs();
+            height_motion.ms as f32 * fraction.min(1.)
+        }
+        _ => height_motion.ms as f32,
+    };
+    let opacity_ms = opacity.binary_duration(opacity_motion.ms, 1.).as_secs_f32() * 1000.;
+    let duration_ms = height_ms.max(opacity_ms).max(1.);
     let panel = panel.with_animation(
         animation_id,
-        gpui::Animation::new(Duration::from_millis(duration_ms)),
+        gpui::Animation::new(Duration::from_secs_f32(duration_ms / 1000.)),
         move |panel, delta| {
             let height_delta = height_motion
                 .curve
-                .at((delta * duration_ms as f32 / height_motion.ms.max(1) as f32).min(1.0));
+                .at((delta * duration_ms / height_ms.max(1.)).min(1.0));
             let opacity_delta = opacity_motion
                 .curve
-                .at((delta * duration_ms as f32 / opacity_motion.ms.max(1) as f32).min(1.0));
+                .at((delta * duration_ms / opacity_ms.max(1.)).min(1.0));
             let next_height = height_from + (height_to - height_from) * height_delta;
             let next_opacity = opacity_from + (opacity_to - opacity_from) * opacity_delta;
             height_value.set(next_height);
@@ -2723,6 +2736,15 @@ mod tests {
     use super::*;
     use gpui::px;
     use herogpui_theme::{set_reduce_motion, set_theme, Theme, ThemeProvider};
+
+    #[test]
+    fn disclosure_separates_panel_tracks_from_indicator_rotation() {
+        assert_eq!(Motion::DISCLOSURE.ms, 200);
+        assert_eq!(Motion::DISCLOSURE.curve, Curve::OutQuad);
+        assert_eq!(Motion::DISCLOSURE_OPACITY.ms, 200);
+        assert_eq!(Motion::DISCLOSURE_OPACITY.curve, Curve::Out);
+        assert_eq!(INDICATOR_ROTATION_MS, 250);
+    }
 
     #[test]
     fn binary_duration_shortens_only_the_remaining_eased_span() {

@@ -656,6 +656,32 @@ fn tabs_indicator_moves_between_measured_tab_boxes(cx: &mut TestAppContext) {
     );
 }
 
+#[gpui::test]
+fn tabs_keyboard_ring_transitions_then_settles(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        Tabs::new(
+            "tb-focus-motion",
+            vec![
+                TabItem::new("first", "First"),
+                TabItem::new("second", "Second"),
+            ],
+            "first",
+        )
+        .into_any_element()
+    });
+    flush_frame(cx);
+    assert!(cx.debug_bounds("tab-focus-transition").is_none());
+    press(cx, "tab");
+    flush_frame(cx);
+    cx.executor().advance_clock(Duration::from_millis(75));
+    flush_frame(cx);
+    assert!(cx.debug_bounds("tab-focus-transition").is_some());
+    cx.executor().advance_clock(Duration::from_millis(90));
+    flush_frame(cx);
+    flush_frame(cx);
+    assert!(cx.debug_bounds("tab-focus-transition").is_none());
+}
+
 /// Theme changes rebuild every rendered element. The uncontrolled selection is
 /// keyed component state, so switching from light to dark must not reseed it
 /// from `defaultSelectedKey` between two arrow presses.

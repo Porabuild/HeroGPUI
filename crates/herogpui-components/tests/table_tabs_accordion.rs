@@ -1242,6 +1242,11 @@ fn accordion_and_disclosure_indicators_use_shared_rotating_chevrons() {
     assert!(disclosure.contains("crate::anim::rotating_indicator"));
     assert!(disclosure.contains(".path(crate::icons::CHEVRON_DOWN)"));
     assert!(animation.contains("INDICATOR_ROTATION_MS: u64 = 250"));
+    // A declared but unused 250ms constant previously hid a 200ms rotation.
+    assert!(animation.contains(
+        "rotating_indicator_with_duration(id, expanded, svg, INDICATOR_ROTATION_MS, window, cx)"
+    ));
+    assert!(animation.contains("Motion::DISCLOSURE_OPACITY,"));
     assert!(animation.contains("with_easing(tailwind_default_ease())"));
     assert!(animation.contains("rotation.target() * angle"));
     assert!(animation.contains("progress * angle"));

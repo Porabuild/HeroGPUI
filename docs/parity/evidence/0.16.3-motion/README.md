@@ -1215,3 +1215,37 @@ The top of the ink still varies by one pixel. Check the light and dark
 first-line crops with `.shots/visual_regression.py`. All three comparisons
 use the original images. The baseline correction improves both reference
 comparisons and leaves small native versus web differences in the fades.
+
+### Interrupted keyboard motion in Tabs and Accordion
+
+[Navigation keyboard traces](navigation-keyboard.json) store full-frame
+errors, digests, browser states and application clock times. To reproduce
+a run, pass the exact page, section, viewport, theme and space-joined
+actions from its contract to the fixed-clock instructions in
+[the fixture guide](../../fixtures.md). Use 60 Hz, 2×, a plain stage,
+full motion and 340ms settling. Each frame index starts at zero.
+The browser records the focused element, selected tab, expanded controls
+and disabled states alongside the pixels. These DOM observations do not
+measure native screen-reader speech.
+
+In Accordion → Controlled, the two Space presses activate Next item.
+Core Concepts expands on frame 10 and Advanced Usage on frame 19.
+The old chevrons finished early because their 250ms constant was unused.
+The panel now varies height and opacity on independent curves and shortens
+the return trip on interruption. The final image first persists on frame
+34 across the three renderers. At the disabled Next boundary, browser
+focus moves to the document or the gallery keyboard proxy on different
+frames. This remains a focus difference.
+
+In Tabs → Disabled Tab, Right skips Disabled to select Available on
+frame 10. Left returns to Active on frame 17 during the indicator slide.
+The focus shadow now animates independently of the indicator. Inspect
+the original frame metrics for remaining label color, indicator position,
+corner antialiasing and focus differences. The matched actions cover
+these two keyboard paths in light mode only.
+
+The Tabs slide still settles one frame earlier on both ports (31 versus
+32), and the native-to-web sum increased slightly in both traces.
+The two browser runs produced matching reference image hashes at each
+timestamp. The new regression tests check focus transfer, ring lifetime
+and panel timing separately.
