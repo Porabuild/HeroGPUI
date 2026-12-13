@@ -1126,6 +1126,15 @@ the reports to live example IDs and interaction specs. A local build match
 only identifies the captured artifact. The raw errors remain open for
 review, including regressions between the two renderers.
 
+A stale test file means the recorded digest differs from the current
+driver or test source. Check the per-surface flags before recapturing a
+fixture. Keep the historical digest with its original recording.
+For a named run, both triage and verified specimen validation require
+one unambiguous, nonempty record or sequence. They reject conflicting
+theme, viewport, motion, frame rate and gallery section fields when
+present. A resolved path does not establish that every field was captured
+or that the interaction succeeded.
+
 The Color Field follow-up compares the tagged fixtures with the updated
 examples at 360×640 and 1024×681, 2×, in both themes. The form now shows an empty checkerboard swatch. Its border and
 disabled label still differ. The channel editor now renders the hue unit

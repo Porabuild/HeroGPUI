@@ -13,22 +13,14 @@ from pathlib import Path
 import subprocess
 
 from interaction_inventory import (ROOT, INVENTORY, EXAMPLES, PINNED_RELEASE,
-                                   gallery_section_id, json_digest, write_json_atomic)
+                                   gallery_section_id, json_digest, write_json_atomic,
+                                   unique, evidence_run, run_conflicts)
 
 METRICS = ('nativeReference', 'webReference', 'nativeWeb')
 SIZES = ('1024x681', '360x640')
 SURFACES = ('upstream', 'native', 'wasm', 'tests')
 EVIDENCE = ROOT / 'docs/parity/evidence/0.16.3-motion'
 PURPOSE = 'Diagnostic only. Build matches do not verify release cases.'
-
-
-def unique(entries):
-    out = {}
-    for key, value in entries:
-        if key in out:
-            raise ValueError(f'duplicate key: {key}')
-        out[key] = value
-    return out
 
 
 @lru_cache(None)
@@ -82,31 +74,6 @@ def examples():
     return out
 
 
-def locate(data, path):
-    """Evidence uses literal slash-containing IDs as well as nested paths."""
-    if not path:
-        return data
-    if not isinstance(data, dict):
-        return None
-    if path in data:
-        return data[path]
-    for sep in ('/', '.'):
-        pieces = path.split(sep)
-        for i in range(len(pieces)-1, 0, -1):
-            key = sep.join(pieces[:i])
-            if key in data:
-                return locate(data[key], sep.join(pieces[i:]))
-    return None
-
-
-def evidence_run(doc, key):
-    for table in (doc, doc.get('runs'), doc.get('loopChecks', {}).get('sequences')):
-        found = locate(table, key)
-        if found is not None:
-            return found
-    return None
-
-
 def interaction(row, catalog, builds):
     port = row['port']
     heading = port.get('gallerySection')
@@ -126,25 +93,24 @@ def interaction(row, catalog, builds):
             path = ROOT / ref['path']
             if not sha(path) or sha(path) != ref.get('sha256'):
                 flags.add('missing-or-stale-file')
+                flags.add('stale-' + surface + '-file' if sha(path) else 'missing-' + surface + '-file')
                 refs[surface].append(dict(ref, rejected='missing-or-stale-file'))
                 continue
             item = dict(ref)
-            if ref.get('run'):
+            if 'run' in ref:
                 doc = read(path)
                 run = evidence_run(doc, ref['run'])
-                if run is None:
-                    flags.add('unresolved-run')
+                issues = run_conflicts(row, run)
+                if issues:
+                    flags.update(issues)
+                    refs[surface].append(dict(ref, rejected=sorted(issues)))
                     continue
                 if isinstance(run, dict):
-                    for field in ('theme', 'viewport', 'motion', 'fps'):
-                        if field in run and field in config and run[field] != config[field]:
-                            flags.add('conflicting-' + field)
-                    if run.get('section', heading) != heading:
-                        flags.add('conflicting-section')
                     if run.get('comparisons'):
                         item['comparisons'] = run['comparisons']
-                    identity = dict(artifactSha256=doc.get('artifact', {}).get('artifactSha256'),
-                                    inputsSha256=run.get('webInputsSha256', doc.get('artifact', {}).get('inputsSha256')),
+                    artifact = doc.get('artifact') or doc.get('web') or {}
+                    identity = dict(artifactSha256=artifact.get('artifactSha256'),
+                                    inputsSha256=run.get('webInputsSha256', artifact.get('inputsSha256')),
                                     nativeBinarySha256=doc.get('nativeBinarySha256'))
                     item['build'] = build_status(identity, builds)
             refs[surface].append(item)

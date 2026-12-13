@@ -104,11 +104,14 @@ class TriageTests(unittest.TestCase):
             def flags():
                 return triage.interaction(row, {'select/usage'}, {})['flags']
             self.assertIn('conflicting-theme', flags())
+            self.assertIn('missing-native', flags())
             row['configuration']['theme'] = 'dark'
             self.assertNotIn('conflicting-theme', flags())
+            self.assertNotIn('missing-native', flags())
             ref['run'] = 'missing'
             self.assertIn('unresolved-run', flags())
             ref['sha256'] = 'other'
+            self.assertIn('stale-native-file', flags())
             self.assertIn('missing-native', flags())
 
     def test_delta_requires_identical_reference_and_current_output(self):
