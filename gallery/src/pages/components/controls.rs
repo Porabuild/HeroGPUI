@@ -356,98 +356,90 @@ impl Gallery {
                 ),
                 (
                     "Sizes",
-                    row(Size::ALL
-                        .iter()
-                        .map(|s| {
-                            let key = format!("sw-size-{s:?}");
-                            specimen_body(
-                                &key,
-                                spec(
-                                    s.label(),
-                                    h::Switch::new(el_id(format!("sw-{s:?}"))).aria_label("Notifications")
-                                        .default_selected(true)
-                                        .size(*s),
-                                    cx,
-                                ),
-                                cx,
-                            )
+                    gpui::div().flex().gap(px(24.)).children([
+                        (Size::Sm, "Small"), (Size::Md, "Medium"), (Size::Lg, "Large"),
+                    ].into_iter().filter_map(|(size, label)| {
+                        let key = format!("sw-size-{size:?}");
+                        crate::control::specimen_wanted(&key, cx).then(|| {
+                            h::Switch::new(el_id(format!("sw-{size:?}"))).label(label).size(size)
                         })
-                        .collect()),
+                    })).into_any_element(),
                 ),
                 (
                     "With Icons",
-                    row(vec![
-                        specimen_body("sw-icon-selected", h::Switch::new("sw-icon-1")
-                            .default_selected(true)
-                            .thumb_icons(icon(h::icons::MOON, cx), icon(h::icons::SUN, cx))
-                            .label(gpui::div().child("Appearance")).aria_label("Appearance")
-                            .into_any_element(), cx),
-                        specimen_body("sw-icon-unselected", h::Switch::new("sw-icon-2")
-                            .thumb_icons(icon(h::icons::EYE_OFF, cx), icon(h::icons::EYE, cx))
-                            .label(gpui::div().child("Show preview")).aria_label("Show preview")
-                            .into_any_element(), cx),
-                    ]),
+                    {
+                        let accent = cx.colors().accent.color;
+                        gpui::div().flex().gap(px(12.)).children([
+                            ("sw-icon-selected", "check", "herogpui/icons/switch-power.svg", "herogpui/icons/switch-check.svg", Some(0x00c950)),
+                            ("sw-icon-unselected", "darkMode", "herogpui/icons/switch-moon.svg", "herogpui/icons/switch-sun.svg", None),
+                            ("sw-icon-microphone", "microphone", "herogpui/icons/switch-microphone.svg", "herogpui/icons/switch-microphone-slash.svg", Some(0xfb2c36)),
+                            ("sw-icon-notification", "notification", "herogpui/icons/switch-bell-slash.svg", "herogpui/icons/switch-bell-fill.svg", Some(0xad46ff)),
+                            ("sw-icon-volume", "volume", "herogpui/icons/switch-volume-fill.svg", "herogpui/icons/switch-volume-slash-fill.svg", Some(0x2b7fff)),
+                        ].into_iter().filter_map(|(key, name, off, on, fill)| {
+                            if !crate::control::specimen_wanted(key, cx) {
+                                return None;
+                            }
+                            let mut switch = h::Switch::new(key)
+                                .aria_label(name)
+                                .size(Size::Lg)
+                                .default_selected(true)
+                                .thumb_icons(
+                                    gpui::svg().path(off).size(px(12.)).text_color(gpui::black().alpha(0.7)),
+                                    gpui::svg().path(on).size(px(12.)).text_color(accent),
+                                );
+                            if let Some(rgb) = fill {
+                                switch = switch.selected_bg(gpui::Hsla::from(gpui::rgb(rgb)).alpha(0.8));
+                            }
+                            Some(switch)
+                        })).into_any_element()
+                    },
                 ),
                 (
                     "Disabled",
-                    row(vec![
-                        specimen_body("sw-disabled-off", h::Switch::new("sw-d-off").aria_label("Notifications")
-                            .is_disabled(true)
-                            .into_any_element(), cx),
-                        specimen_body("sw-disabled-on", h::Switch::new("sw-d-on").aria_label("Notifications")
-                            .is_selected(true)
-                            .is_disabled(true)
-                            .into_any_element(), cx),
-                    ]),
+                    specimen_body("sw-disabled-off", h::Switch::new("sw-d-off")
+                        .label("Enable notifications")
+                        .is_disabled(true)
+                        .into_any_element(), cx),
                 ),
                 (
                     "Without Label",
-                    row(vec![
-                        specimen_body("sw-without-label-on", h::Switch::new("sw-nolabel-1").aria_label("Notifications")
-                            .default_selected(true)
-                            .into_any_element(), cx),
-                        specimen_body("sw-without-label-off", h::Switch::new("sw-nolabel-2").aria_label("Notifications").into_any_element(), cx),
-                    ]),
+                    specimen_body("sw-without-label-on", h::Switch::new("sw-nolabel-1")
+                        .aria_label("Enable notifications")
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Description",
                     specimen_body("sw-description", col(vec![h::Switch::new("sw-desc")
-                        .default_selected(true)
-                        .label(gpui::div().child("Sync across devices")).aria_label("Sync across devices")
-                        .description("Changes are pushed to every signed-in device.")
+                        .label("Public profile")
+                        .description("Allow others to see your profile information")
                         .into_any_element()]), cx),
                 ),
                 (
                     "Default Selected",
                     specimen_body("sw-default-selected", col(vec![h::Switch::new("sw-default")
                         .default_selected(true)
-                        .label(gpui::div().child("On by default")).aria_label("On by default")
+                        .label("Enable notifications")
                         .into_any_element()]), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("sw-controlled", col(vec![
-                        h::Switch::new("sw-controlled")
+                    specimen_body("sw-controlled", gpui::div().flex().flex_col().items_start().gap(px(16.))
+                        .child(h::Switch::new("sw-controlled")
                             .is_selected(controlled)
-                            .label(gpui::div().child("Notifications")).aria_label("Notifications")
+                            .label("Enable notifications")
                             .on_change(cx.listener(|this, v: &bool, _, cx| {
                                 this.set_demo_flag("sw-controlled", *v);
                                 cx.notify();
                             }))
-                            .into_any_element(),
-                        para(
-                            if controlled {
-                                "Status: selected"
-                            } else {
-                                "Status: not selected"
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                        )
+                        .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                            .text_color(cx.colors().muted)
+                            .child(if controlled { "Switch is on" } else { "Switch is off" }))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Label Position",
-                    specimen_body("sw-label-position", col(vec![
+                    specimen_body("sw-label-position", gpui::div().flex().flex_col().items_start().gap(px(16.)).children([
                         h::Switch::new("sw-lp-after")
                             .label(gpui::div().child("Label after")).aria_label("Label after")
                             .into_any_element(),
@@ -455,7 +447,7 @@ impl Gallery {
                             .label_first(true)
                             .label(gpui::div().child("Label before")).aria_label("Label before")
                             .into_any_element(),
-                    ]), cx),
+                    ]).into_any_element(), cx),
                 ),
                 (
                     "Group",

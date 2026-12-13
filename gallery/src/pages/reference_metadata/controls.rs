@@ -1054,7 +1054,7 @@ const SWITCH_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".switch__control",
         value: "background-color 250ms ease-smooth",
-        description: "Track colors interpolate over 250ms and switch to an immediate fill under reduced motion.",
+        description: "Track colors interpolate over 250ms and switch to an immediate fill under reduced motion. selected_bg sets the checked fill, including translucent colors.",
         rust: "TrackMotionFrame + TRACK_TRANSITION_MS",
         status: ImplementationStatus::Implemented,
     },

@@ -1375,50 +1375,49 @@
       "heading": "Sizes",
       "imports": "use herogpui::prelude::{Size, Switch};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(Size::ALL\n        .iter()\n        .map(|s| {\n            let key = format!(\"sw-size-{s:?}\");\n            Switch::new(format!(\"switch-{s:?}\")).aria_label(\"Notifications\")\n                .default_selected(true)\n                .size(*s)\n                .into_any_element()\n        }))"
+      "code": "gpui::div().flex().gap(px(24.)).children([\n    (Size::Sm, \"Small\"), (Size::Md, \"Medium\"), (Size::Lg, \"Large\"),\n].into_iter().filter_map(|(size, label)| {\n    let key = format!(\"sw-size-{size:?}\");\n    Some({\n        Switch::new(format!(\"switch-{size:?}\")).label(label).size(size)\n    })\n}))"
     },
     {
       "heading": "With Icons",
-      "imports": "use herogpui::prelude::{ActiveTheme, Switch, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ActiveTheme, Size, Switch};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{px, rgb};\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Switch::new(\"switch-icon-1\")\n            .default_selected(true)\n            .thumb_icons(gpui::svg()\n                             .size(px(16.))\n                             .path(icons::MOON)\n                             .text_color(cx.colors().foreground)\n                             .into_any_element(), gpui::svg()\n                                                       .size(px(16.))\n                                                       .path(icons::SUN)\n                                                       .text_color(cx.colors().foreground)\n                                                       .into_any_element())\n            .label(gpui::div().child(\"Appearance\")).aria_label(\"Appearance\")\n            .into_any_element(),\n        Switch::new(\"switch-icon-2\")\n            .thumb_icons(gpui::svg()\n                             .size(px(16.))\n                             .path(icons::EYE_OFF)\n                             .text_color(cx.colors().foreground)\n                             .into_any_element(), gpui::svg()\n                                                          .size(px(16.))\n                                                          .path(icons::EYE)\n                                                          .text_color(cx.colors().foreground)\n                                                          .into_any_element())\n            .label(gpui::div().child(\"Show preview\")).aria_label(\"Show preview\")\n            .into_any_element(),\n    ])"
+      "code": "{\n    let accent = cx.colors().accent.color;\n    gpui::div().flex().gap(px(12.)).children([\n        (\"sw-icon-selected\", \"check\", \"herogpui/icons/switch-power.svg\", \"herogpui/icons/switch-check.svg\", Some(0x00c950)),\n        (\"sw-icon-unselected\", \"darkMode\", \"herogpui/icons/switch-moon.svg\", \"herogpui/icons/switch-sun.svg\", None),\n        (\"sw-icon-microphone\", \"microphone\", \"herogpui/icons/switch-microphone.svg\", \"herogpui/icons/switch-microphone-slash.svg\", Some(0xfb2c36)),\n        (\"sw-icon-notification\", \"notification\", \"herogpui/icons/switch-bell-slash.svg\", \"herogpui/icons/switch-bell-fill.svg\", Some(0xad46ff)),\n        (\"sw-icon-volume\", \"volume\", \"herogpui/icons/switch-volume-fill.svg\", \"herogpui/icons/switch-volume-slash-fill.svg\", Some(0x2b7fff)),\n    ].into_iter().filter_map(|(key, name, off, on, fill)| {\n        let mut switch = Switch::new(key)\n            .aria_label(name)\n            .size(Size::Lg)\n            .default_selected(true)\n            .thumb_icons(\n                gpui::svg().path(off).size(px(12.)).text_color(gpui::black().alpha(0.7)),\n                gpui::svg().path(on).size(px(12.)).text_color(accent),\n            );\n        if let Some(rgb) = fill {\n            switch = switch.selected_bg(gpui::Hsla::from(gpui::rgb(rgb)).alpha(0.8));\n        }\n        Some(switch)\n    })).into_any_element()\n}"
     },
     {
       "heading": "Disabled",
-      "imports": "use herogpui::prelude::Switch;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::Switch;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Switch::new(\"switch-d-off\").aria_label(\"Notifications\")\n            .is_disabled(true)\n            .into_any_element(),\n        Switch::new(\"switch-d-on\").aria_label(\"Notifications\")\n            .is_selected(true)\n            .is_disabled(true)\n            .into_any_element(),\n    ])"
+      "code": "Switch::new(\"switch-d-off\")\n    .label(\"Enable notifications\")\n    .is_disabled(true)"
     },
     {
       "heading": "Without Label",
-      "imports": "use herogpui::prelude::Switch;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::Switch;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Switch::new(\"switch-nolabel-1\").aria_label(\"Notifications\")\n            .default_selected(true)\n            .into_any_element(),\n        Switch::new(\"switch-nolabel-2\").aria_label(\"Notifications\").into_any_element(),\n    ])"
+      "code": "Switch::new(\"switch-nolabel-1\")\n    .aria_label(\"Enable notifications\")"
     },
     {
       "heading": "With Description",
       "imports": "use herogpui::prelude::Switch;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![Switch::new(\"switch-desc\")\n        .default_selected(true)\n        .label(gpui::div().child(\"Sync across devices\")).aria_label(\"Sync across devices\")\n        .description(\"Changes are pushed to every signed-in device.\")\n        .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![Switch::new(\"switch-desc\")\n        .label(\"Public profile\")\n        .description(\"Allow others to see your profile information\")\n        .into_any_element()])"
     },
     {
       "heading": "Default Selected",
       "imports": "use herogpui::prelude::Switch;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![Switch::new(\"switch-default\")\n        .default_selected(true)\n        .label(gpui::div().child(\"On by default\")).aria_label(\"On by default\")\n        .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![Switch::new(\"switch-default\")\n        .default_selected(true)\n        .label(\"Enable notifications\")\n        .into_any_element()])"
     },
     {
       "heading": "Controlled",
-      "imports": "use herogpui::prelude::{ActiveTheme, Switch};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{App, px};\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ActiveTheme, Switch};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "let controlled = self.demo_flag(\"sw-controlled\", false);\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Switch::new(\"switch-controlled\")\n            .is_selected(controlled)\n            .label(gpui::div().child(\"Notifications\")).aria_label(\"Notifications\")\n            .on_change(cx.listener(|this, v: &bool, _, cx| {\n                this.set_demo_flag(\"sw-controlled\", *v);\n                cx.notify();\n            }))\n            .into_any_element(),\n        para(\n            if controlled {\n                \"Status: selected\"\n            } else {\n                \"Status: not selected\"\n            },\n            cx,\n        ),\n    ])",
-      "helpers": "fn para(text: &str, cx: &App) -> gpui::AnyElement {\n    let colors = cx.colors();\n    gpui::div()\n        .text_size(px(14.5))\n        .line_height(px(24.))\n        .text_color(colors.foreground)\n        .max_w(px(720.))\n        .child(text.to_owned())\n        .into_any_element()\n}"
+      "code": "let controlled = self.demo_flag(\"sw-controlled\", false);\n\ngpui::div().flex().flex_col().items_start().gap(px(16.))\n    .child(Switch::new(\"switch-controlled\")\n        .is_selected(controlled)\n        .label(\"Enable notifications\")\n        .on_change(cx.listener(|this, v: &bool, _, cx| {\n            this.set_demo_flag(\"sw-controlled\", *v);\n            cx.notify();\n        }))\n    )\n    .child(gpui::div().text_size(px(14.)).line_height(px(20.))\n        .text_color(cx.colors().muted)\n        .child(if controlled { \"Switch is on\" } else { \"Switch is off\" }))"
     },
     {
       "heading": "Label Position",
       "imports": "use herogpui::prelude::Switch;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Switch::new(\"switch-lp-after\")\n            .label(gpui::div().child(\"Label after\")).aria_label(\"Label after\")\n            .into_any_element(),\n        Switch::new(\"switch-lp-before\")\n            .label_first(true)\n            .label(gpui::div().child(\"Label before\")).aria_label(\"Label before\")\n            .into_any_element(),\n    ])"
+      "code": "gpui::div().flex().flex_col().items_start().gap(px(16.)).children([\n    Switch::new(\"switch-lp-after\")\n        .label(gpui::div().child(\"Label after\")).aria_label(\"Label after\")\n        .into_any_element(),\n    Switch::new(\"switch-lp-before\")\n        .label_first(true)\n        .label(gpui::div().child(\"Label before\")).aria_label(\"Label before\")\n        .into_any_element(),\n])"
     },
     {
       "heading": "Group",

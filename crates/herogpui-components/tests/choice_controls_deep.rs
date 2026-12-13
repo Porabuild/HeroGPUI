@@ -84,6 +84,31 @@ fn switch_read_only_ignores_pointer_press(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn switch_custom_track_swaps_thumb_icons_on_toggle(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        Switch::new("custom-track")
+            .size(Size::Lg)
+            .default_selected(true)
+            .selected_bg(gpui::black().alpha(0.8))
+            .thumb_icons(
+                gpui::div()
+                    .size(px(12.))
+                    .debug_selector(|| "thumb-off".into()),
+                gpui::div()
+                    .size(px(12.))
+                    .debug_selector(|| "thumb-on".into()),
+            )
+            .into_any_element()
+    });
+    assert!(cx.debug_bounds("thumb-on").is_some());
+    assert!(cx.debug_bounds("thumb-off").is_none());
+    click(cx, 24., 12.);
+    flush_frame(cx);
+    assert!(cx.debug_bounds("thumb-off").is_some());
+    assert!(cx.debug_bounds("thumb-on").is_none());
+}
+
+#[gpui::test]
 fn switch_label_row_toggles_once(cx: &mut TestAppContext) {
     let changes = events();
     let recorded = changes.clone();

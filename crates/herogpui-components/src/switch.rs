@@ -316,6 +316,7 @@ pub struct Switch {
     /// The track's hover/press fill, in place of the checked / unchecked
     /// hover token. The Tween motion is unchanged.
     hover_bg: Option<gpui::Hsla>,
+    selected_bg: Option<gpui::Hsla>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
     recipes: Vec<gpui::SharedString>,
@@ -393,6 +394,7 @@ impl Switch {
             label_first: false,
             on_change: None,
             hover_bg: None,
+            selected_bg: None,
             recipes: Vec::new(),
             form_state: Rc::new(RefCell::new(crate::form::LiveFormFieldState {
                 commit_validation: None,
@@ -490,6 +492,13 @@ impl Switch {
     /// state and toggles itself.
     pub fn default_selected(mut self, v: bool) -> Self {
         self.default_checked = v;
+        self
+    }
+
+    /// Override the selected track color without changing the thumb or
+    /// unchecked track. An explicit hover color still takes precedence.
+    pub fn selected_bg(mut self, color: impl Into<gpui::Hsla>) -> Self {
+        self.selected_bg = Some(color.into());
         self
     }
 
@@ -735,8 +744,8 @@ impl RenderOnce for Switch {
             let sem = cx.role(Color::Accent);
             let colors = cx.colors();
             (
-                sem.color,
-                sem.hover(),
+                self.selected_bg.unwrap_or(sem.color),
+                self.selected_bg.unwrap_or_else(|| sem.hover()),
                 sem.foreground,
                 colors.default.color,
                 colors.default.hover(),
@@ -794,7 +803,8 @@ impl RenderOnce for Switch {
             // `util::inner_fill_radius`); the track clip remains as the
             // backstop for anything those layers do not cover.
             .overflow_hidden()
-            .bg(track_bg)
+            // The animated fill paints both resting and moving frames.
+            // Painting the target underneath would composite alpha twice.
             .flex()
             .items_center()
             .px(scaled_thumb_inset)
