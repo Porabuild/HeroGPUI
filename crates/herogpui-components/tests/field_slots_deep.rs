@@ -122,6 +122,37 @@ fn a_long_description_wraps_inside_its_field(cx: &mut TestAppContext) {
     );
 }
 
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn standalone_description_exposes_one_label_without_changing_line_height(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer, PaintedControl},
+        Role,
+    };
+    thread_local! {
+        static FRAME: std::cell::RefCell<Vec<PaintedControl>> = const { std::cell::RefCell::new(Vec::new()) };
+    }
+    let cx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(Description::new("Shared with the field"))
+            .child(Description::new("Calendar is disabled").id("caption"))
+            .child(probe("caption-end", 20., 10.))
+            .into_any_element()
+    });
+    cx.update(|window, cx| {
+        cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+        observer::begin_frame(window, cx);
+        window.draw(cx).clear(cx);
+    });
+    let controls = FRAME.take();
+    assert_eq!(controls.len(), 1);
+    assert_eq!(controls[0].node.role(), Role::Label);
+    assert_eq!(controls[0].node.value(), Some("Calendar is disabled"));
+    assert_eq!(bounds(cx, "caption-end").origin.y, px(32.));
+}
+
 #[gpui::test]
 fn error_message_and_description_always_render_their_lines(cx: &mut TestAppContext) {
     // Unlike FieldError, `ErrorMessage` and `Description` carry no visibility

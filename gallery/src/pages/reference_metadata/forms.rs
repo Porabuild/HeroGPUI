@@ -2938,7 +2938,7 @@ const FIELD_SLOTS_API: &[ApiDoc] = &[
         prop: "children",
         ty: "ReactNode",
         default: "—",
-        description: "The content of the description. The port takes the text.",
+        description: "The port takes text. Use Description::id for a standalone accessible label when the field does not already expose the same copy.",
         rust_owner: "Description",
         rust: "Description::new(text)",
         status: ImplementationStatus::Partial,

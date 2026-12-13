@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "054b01d71ea2efc5e3fd6c9fa87d65c88e31ece8c9d22cedfd539474b1057885",
+  "inputsSha256": "978f1f54c73cae1d0a666fa63c3f576e330348eb427f969cb1208ac7e5ea61d4",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -459,7 +459,7 @@
       "descriptionSha256": "d0c17d1039ac19bf084ec1d9bdb2a08503852ff4dcbc788f6f686678601b0ee0"
     },
     "calendar/Disabled": {
-      "codeSha256": "fce8469575cfd8e29dbed257d93039870324380f8cf15ec17437123703774897",
+      "codeSha256": "86254944dff06a591797a402e72ce3726f5e52cf6cb43ece551c78affa74d912",
       "descriptionSha256": "bad849df34c4d702c3366dd320f0fb73f443378ff717978670ced688644f98eb"
     },
     "calendar/First day of week": {
@@ -467,7 +467,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Focused Value": {
-      "codeSha256": "df0ac3922aeabdb4ddf0fa4eab28118cb493e8523e48203d8e2aeb47e8325f40",
+      "codeSha256": "cdb4b11209870595c6214e90175c5e20a3f869b1a1eba84f8607a4aa2430749f",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Heading Offset": {
@@ -479,7 +479,7 @@
       "descriptionSha256": "a7d8d77e3619363bad870671171af7c8aa4a4fcaebb77bcd58acdd4db569caf1"
     },
     "calendar/Min and Max Dates": {
-      "codeSha256": "5beabd0d6c5f1d73eba7a01a9f09aab69813ca7a2de55e4756ec1c29c810a857",
+      "codeSha256": "0708553db670afcee8cd73d4b7c6a293bd68e527b84356917a2b9cdde2471715",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Multiple Months": {
@@ -491,7 +491,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Read Only": {
-      "codeSha256": "277ecc7cc9dce4387cd7e054636d61b4ce4be8cd30e127899e476e4aec3648d4",
+      "codeSha256": "7d84597b8806b62588c613a09ef14b9d1cbef28f88c5074075e849e4d0e421a1",
       "descriptionSha256": "467de2b2868f504b654334f92faf9ce775ed2804f881ee1a59b4e78ee1f3598c"
     },
     "calendar/Real-World Example": {
@@ -503,7 +503,7 @@
       "descriptionSha256": "a705a28ddfe2fce8a3bd46a95958a4718fcb529d9ffd6d9476abe4485b415057"
     },
     "calendar/Unavailable Dates": {
-      "codeSha256": "2bdbe4138d3299861a76768803bc9fc87b824a7a3795c721341643f9f0ed6671",
+      "codeSha256": "1b33582f1b44f1768f09120fda00a7bdb0eed290dcb59b928fedf5bc369e73f0",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Usage": {
@@ -515,7 +515,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Weeks in Month": {
-      "codeSha256": "5ee6d5ace86d48368a10d8bb0a59c6a3c79515870ce6b3e89f9893b5fd69d240",
+      "codeSha256": "d424ed21a954d102b92deea7f836ddf4aaf9c36476b1ef5f3c25b805994413a5",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Year Picker": {
@@ -2107,11 +2107,11 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Allows Non-Contiguous Ranges": {
-      "codeSha256": "2881d39952a881153b8a1789ddfdc13da6864423139643a047e91456974073ff",
+      "codeSha256": "03e73d7f50a153ce789ac59d51be3ab513a3046daabb02b78caa56d78802bf4d",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Anchor-Based Unavailable Dates": {
-      "codeSha256": "628c7651754bcc86b93e75abf90f0d9c9cb2a0bd0d8397e48e4e019afe2d45f4",
+      "codeSha256": "8c995cda651fafa4dff978a27ef2772ec236424e35dd44db164c7612d685fa8c",
       "descriptionSha256": "02808b4dd5f4a52f947260d2150306c0b7d0bf181c4e6031fe490b97c1a8938d"
     },
     "range-calendar/Cell Indicators": {
@@ -2131,11 +2131,11 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Disabled": {
-      "codeSha256": "18bede7421f5d22ef0b43a92f9a52a53cd40989b1aac3e48a22537e64437a41a",
+      "codeSha256": "fbe213ed2fea723980f7a8d3287b0587d7929a6c269c5c8437cddb92ce509440",
       "descriptionSha256": "26d18c806b77a2fc2e179ad0e84a6a7115be9e422cb088390575af44a43858e8"
     },
     "range-calendar/Focused Value": {
-      "codeSha256": "8a25ef2c53a2fecac6d24643428a8668af97098d04e4138dc3bf64e242ac8512",
+      "codeSha256": "a64518d37ec2fbf128bb0efb2e349d15991b148ae3fddb51d4769a39342ce622",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Heading Offset": {
@@ -2151,7 +2151,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Min and Max Dates": {
-      "codeSha256": "be18f6c97fc40e505a2ec3bdea4873d3a112c77ed0d3f9b9357cc3a844776363",
+      "codeSha256": "8041f4f40d066f2adda87c4a761b563e61a3dd3e49f3b2c37be81b9126ec8344",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Multiple Months": {
@@ -2159,7 +2159,7 @@
       "descriptionSha256": "bbc39243d6813c0454b8777ded9834021f9ed87e63669bfa33dd9f2d606c9ff9"
     },
     "range-calendar/Read Only": {
-      "codeSha256": "7044b50244bf847c8d45caf99bb68fca2369a56956508647e93bef8646dd9923",
+      "codeSha256": "30dd1fec8465e610c1410cd007152fdefbfae05289ef075e8338587f5af115bb",
       "descriptionSha256": "3fb71b42050da10fb5a305e3018f3ce67a65cde81d92db9ff2615cc9fcbdd335"
     },
     "range-calendar/Real-World Example": {
@@ -2171,7 +2171,7 @@
       "descriptionSha256": "c843172580bc4097f36215bf9c637e997b14f4a10463b8451fde49e25d6cba92"
     },
     "range-calendar/Unavailable Dates": {
-      "codeSha256": "2c7a597f22dfb1d9e51e4cfc70fdbf577d8cd3203976963d9b5a6249e5cf10a0",
+      "codeSha256": "971b8cab7fbb0d027882c94ed078a7a60515c43ddc2893ba51d0b39fcc673988",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Usage": {
@@ -2183,7 +2183,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Weeks in Month": {
-      "codeSha256": "2776e91abb5f171b50a6087f85b4ae750b11183beba3103e87927f193d72b92e",
+      "codeSha256": "8c1b3cfbeb933266d0484771e76cca32305a096e554b7d1f66fe2614c210158b",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Year Picker": {
@@ -2543,7 +2543,7 @@
       "descriptionSha256": "ee627c42f7d6c9116a9007042b386346f44c7ee8b0f127d35ffc6df579936442"
     },
     "slider/Custom Value Formatting": {
-      "codeSha256": "2b85608ba0e2235c3d62ac08410e506e8e3585cc1cef2bfb3370deb5c9eb595f",
+      "codeSha256": "15cfdcbabec24720161acff57954418bbd61d15f9744260d745bf5d23d213c08",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "slider/Disabled": {
@@ -2667,15 +2667,15 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "switch/Form Integration": {
-      "codeSha256": "aa1c0ae64d9127ee019a0679a8fd23748f6293cc501da8b6179baf5440cad78b",
+      "codeSha256": "f6927179cfff30a3a75c2969cd9c4ee628c66dc4b24a7fdedf3b35fafa8f773a",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "switch/Group": {
-      "codeSha256": "2217d5a88914f8490acd67ecf918f1f9eb8c0dd8606a049f84b07602d55cd523",
+      "codeSha256": "1b48da4bc8c32b508b2efbab66602dff23795027f47d17950ac0ffbbe496f0b4",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "switch/Group Horizontal": {
-      "codeSha256": "3d953f3af6ffcfc41be19a2049dacbf4d77a327d095a0d3c29dd8c3c16732c8f",
+      "codeSha256": "789b9d9d5667a1b07905d3cccb0a9ed384305f9f48058b17486c334fcf5de8b9",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "switch/Label Position": {
@@ -2700,7 +2700,7 @@
     },
     "switch/Usage": {
       "codeSha256": "18751cd5555c7d1358e40f10115a539835ef6afaafbab5b4b32d2eb08cedcb95",
-      "descriptionSha256": "bb086c7ff10911f199a4f9ca30375dafce77fbdaaee942579dfb0b372c926baa"
+      "descriptionSha256": "dc145463556bd444b0fe4f409b1ce4fdc344506f1c77d961eef684f017a12092"
     },
     "switch/With Description": {
       "codeSha256": "882f4c3c3c2ea52790da163be754ef5ab799336494382d12c9abda72f807286b",

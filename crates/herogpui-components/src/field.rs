@@ -124,24 +124,42 @@ impl RenderOnce for Label {
 #[derive(IntoElement)]
 pub struct Description {
     text: SharedString,
+    id: Option<ElementId>,
 }
 
 impl Description {
     /// Creates a description with the given text.
     pub fn new(text: impl Into<SharedString>) -> Self {
-        Self { text: text.into() }
+        Self {
+            text: text.into(),
+            id: None,
+        }
+    }
+
+    /// Expose a standalone description as a non-interactive accessible label.
+    /// Omit this when the owning control already exposes the description.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
+        self
     }
 }
 
 impl RenderOnce for Description {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        div()
+        let root = div()
             .relative()
             .top(crate::util::field_text_offset(window, px(12.)))
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(cx.colors().muted)
-            .child(self.text.to_string())
+            .child(self.text.clone());
+        match self.id {
+            Some(id) => a11y::observe(root.id(id), cx, None, |el| {
+                el.a11y(a11y::Role::Label).a11y_text(&self.text, None)
+            })
+            .into_any_element(),
+            None => root.into_any_element(),
+        }
     }
 }
 

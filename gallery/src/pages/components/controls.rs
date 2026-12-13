@@ -126,30 +126,14 @@ impl Gallery {
                 ),
                 (
                     "Custom Value Formatting",
-                    col(vec![
-                        fixed_demo(
-                            320.,
-                            h::Slider::new("sl-fmt-pct", 0.35)
-                                .default_value(0.35)
-                                .min_value(0.)
-                                .max_value(1.)
-                                .step(0.01)
-                                .label("Opacity")
-                                .show_value(true)
-                                .format_options(herogpui_core::NumberFormat::percent()),
-                        ),
-                        fixed_demo(
-                            320.,
-                            h::Slider::new("sl-fmt-cur", 1200.)
-                                .default_value(1200.)
-                                .min_value(0.)
-                                .max_value(5000.)
-                                .step(50.)
-                                .label("Budget")
-                                .show_value(true)
-                                .format_options(herogpui_core::NumberFormat::currency("USD")),
-                        ),
-                    ]),
+                    fixed_demo(
+                        320.,
+                        h::Slider::new("sl-fmt-cur", 60.)
+                            .default_value(60.)
+                            .label("Price")
+                            .show_value(true)
+                            .format_options(herogpui_core::NumberFormat::currency("USD")),
+                    ),
                 ),
                 (
                     "Format options",
@@ -358,17 +342,13 @@ impl Gallery {
 
     pub fn page_switch(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let controlled = self.demo_flag("sw-controlled", false);
-        let wifi = self.demo_flag("sw-group-wifi", true);
-        let bluetooth = self.demo_flag("sw-group-bt", false);
-        let airplane = self.demo_flag("sw-group-air", false);
-        let terms = self.demo_flag("sw-form", false);
         component_doc_page!(
             "Switch",
             crate::pages::Page::Switch.description(),
             crate::pages::Page::Switch.import_line(),
             vec![
                 (
-                    "Usage", "Content uses 14px text with 20px lines; the built-in label uses 16px text with 24px lines.",
+                    "Usage", "The control and its label share a 20px line height. The label uses 14px medium text.",
                     // v3's Usage is a single uncontrolled switch.
                     specimen_body("sw-main", col(vec![h::Switch::new("sw-a")
                         .label("Enable notifications")
@@ -479,96 +459,53 @@ impl Gallery {
                 ),
                 (
                     "Group",
-                    specimen_body("sw-group-vertical", col(vec![h::SwitchGroup::new()
+                    specimen_body("sw-group-vertical", h::SwitchGroup::new()
                         .orientation(Orientation::Vertical)
-                        .child(
-                            h::Switch::new("sw-g-wifi")
-                                .is_selected(wifi)
-                                .label(gpui::div().child("Wi-Fi")).aria_label("Wi-Fi")
-                                .on_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("sw-group-wifi", *v);
-                                    cx.notify();
-                                })),
-                        )
-                        .child(
-                            h::Switch::new("sw-g-bt")
-                                .is_selected(bluetooth)
-                                .label(gpui::div().child("Bluetooth")).aria_label("Bluetooth")
-                                .on_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("sw-group-bt", *v);
-                                    cx.notify();
-                                })),
-                        )
-                        .child(
-                            h::Switch::new("sw-g-air")
-                                .is_selected(airplane)
-                                .label(gpui::div().child("Airplane mode")).aria_label("Airplane mode")
-                                .on_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("sw-group-air", *v);
-                                    cx.notify();
-                                })),
-                        )
-                        .into_any_element()]), cx),
+                        .child(h::Switch::new("sw-g-notifications").name("notifications").label("Allow Notifications"))
+                        .child(h::Switch::new("sw-g-marketing").name("marketing").label("Marketing emails"))
+                        .child(h::Switch::new("sw-g-social").name("social").label("Social media updates"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Group Horizontal",
-                    specimen_body("sw-group-horizontal", row(vec![h::SwitchGroup::new()
-                        .orientation(Orientation::Horizontal)
-                        .child(
-                            h::Switch::new("sw-gh-1")
-                                .default_selected(true)
-                                .label(gpui::div().child("Email")).aria_label("Email"),
-                        )
-                        .child(h::Switch::new("sw-gh-2").label(gpui::div().child("SMS")).aria_label("SMS"))
-                        .child(h::Switch::new("sw-gh-3").label(gpui::div().child("Push")).aria_label("Push"))
-                        .into_any_element()]), cx),
+                    specimen_body("sw-group-horizontal", gpui::div().id("sw-horizontal-scroll")
+                        .max_w_full().overflow_x_scroll().flex()
+                        .child(h::SwitchGroup::new()
+                            .orientation(Orientation::Horizontal)
+                            .sx(|el| el.flex_none())
+                            .child(h::Switch::new("sw-gh-1").name("notifications").label("Notifications"))
+                            .child(h::Switch::new("sw-gh-2").name("marketing").label("Marketing"))
+                            .child(h::Switch::new("sw-gh-3").name("social").label("Social")))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Form Integration",
-                    specimen_body("sw-form", col(vec![
-                        {
-                            let switch = h::Switch::new("sw-form")
-                                .name("terms")
-                                // `value` is what a checked switch submits.
-                                .value("accepted")
-                                .is_selected(terms)
-                                .is_required(true)
-                                .label(gpui::div().child("Accept the terms")).aria_label("Accept the terms")
-                                .is_invalid(!terms)
-                                .on_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("sw-form", *v);
-                                    cx.notify();
-                                }));
-                            let form = h::Form::new()
-                                .field(switch.form_field().expect("named switch field"))
-                                .on_submit(cx.listener(|this, data: &h::FormData, _, cx| {
-                                    this.input_submitted =
-                                        format!("terms={}", data.text("terms").unwrap_or_default());
-                                    cx.notify();
-                                }))
-                                .on_invalid(cx.listener(|this, _: &h::FormData, _, cx| {
-                                    this.input_submitted =
-                                        "Accept the terms before submitting".to_owned();
-                                    cx.notify();
-                                }));
-                            let submit = form.submit_handler();
-                            form.child(switch)
-                                .child(
-                                    h::Button::new("sw-form-submit")
-                                        .label("Submit")
-                                        .on_press(move |_, window, cx| submit(window, cx)),
-                                )
-                                .into_any_element()
-                        },
-                        para(
-                            if self.input_submitted.is_empty() {
-                                "Toggle the required switch, then submit the live form field."
-                            } else {
-                                &self.input_submitted
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("sw-form", {
+                        let mut group = h::SwitchGroup::new().orientation(Orientation::Vertical);
+                        let mut form = h::Form::new();
+                        for (name, label, selected) in [
+                            ("notifications", "Enable notifications", false),
+                            ("newsletter", "Subscribe to newsletter", true),
+                            ("marketing", "Receive marketing updates", false),
+                        ] {
+                            let switch = h::Switch::new(el_id(format!("sw-form-{name}")))
+                                .name(name).value("on").default_selected(selected).label(label);
+                            form = form.field(switch.form_field().expect("named switch field"));
+                            group = group.child(switch);
+                        }
+                        let form = form.on_submit(|data: &h::FormData, _, cx| {
+                            let entries = data.iter().map(|(key, value)| format!("{key}: {}", value.as_text()))
+                                .collect::<Vec<_>>().join("\n");
+                            h::Toast::new("Form submitted with:").description(entries).push(None, cx);
+                        });
+                        let submit = form.submit_handler();
+                        gpui::div().w(px(234.)).max_w_full()
+                            .child(form.child(group)
+                                .child(gpui::div().flex().pt(px(16.)).child(h::Button::new("sw-form-submit")
+                                    .label("Submit").size(Size::Sm)
+                                    .on_press(move |_, window, cx| submit(window, cx)))))
+                            .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Render Props",

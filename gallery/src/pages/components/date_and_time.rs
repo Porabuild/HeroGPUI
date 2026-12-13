@@ -199,11 +199,7 @@ impl Gallery {
                                 .is_disabled(true),
                         )
                         .child(
-                            h::a11y::static_text("cal-disabled-caption", "Calendar is disabled", cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new("Calendar is disabled").id("cal-disabled-caption")),
                         )
                         .into_any_element(), cx),
                 ),
@@ -220,11 +216,7 @@ impl Gallery {
                                 .is_read_only(true),
                         )
                         .child(
-                            h::a11y::static_text("cal-readonly-caption", "Calendar is read-only", cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new("Calendar is read-only").id("cal-readonly-caption")),
                         )
                         .into_any_element(), cx),
                 ),
@@ -307,11 +299,7 @@ impl Gallery {
                                 .max_value(max_date),
                         )
                         .child(
-                            h::a11y::static_text("cal-minmax-caption", format!("Select a date between today and {}", max_date.format_iso()), cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new(format!("Select a date between today and {}", max_date.format_iso())).id("cal-minmax-caption")),
                         )
                         .into_any_element()
                     }, cx),
@@ -330,11 +318,7 @@ impl Gallery {
                                 .is_date_unavailable(move |date| weekend.contains(&h::weekday_index(date))),
                         )
                         .child(
-                            h::a11y::static_text("cal-unavailable-caption", "Weekends are unavailable", cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new("Weekends are unavailable").id("cal-unavailable-caption")),
                         )
                         .into_any_element()
                     }, cx),
@@ -351,11 +335,7 @@ impl Gallery {
                                 .weeks_in_month(6),
                         )
                         .child(
-                            h::a11y::static_text("cal-weeks-caption", "Always shows 6 weeks per month to avoid layout shift when navigating", cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new("Always shows 6 weeks per month to avoid layout shift when navigating").id("cal-weeks-caption")),
                         )
                         .into_any_element(), cx),
                 ),
@@ -419,11 +399,7 @@ impl Gallery {
                                 })),
                         )
                         .child(
-                            h::a11y::static_text("cal-focused-caption", format!("Focused: {}", focused.format_iso()), cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new(format!("Focused: {}", focused.format_iso())).id("cal-focused-caption")),
                         )
                         .child(
                             gpui::div()
@@ -1375,11 +1351,7 @@ impl Gallery {
                                 .is_disabled(true),
                         )
                         .child(
-                            h::a11y::static_text("rc-disabled-caption", "Range calendar is disabled", cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new("Range calendar is disabled").id("rc-disabled-caption")),
                         )
                         .into_any_element(), cx),
                 ),
@@ -1475,11 +1447,7 @@ impl Gallery {
                                 .max_value(max_date),
                         )
                         .child(
-                            h::a11y::static_text("rc-minmax-caption", format!("Select dates between today and {}", max_date.format_iso()), cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new(format!("Select dates between today and {}", max_date.format_iso())).id("rc-minmax-caption")),
                         )
                         .into_any_element()
                     }, cx),
@@ -1501,11 +1469,7 @@ impl Gallery {
                                 }),
                         )
                         .child(
-                            h::a11y::static_text("rc-unavailable-caption", "Some days are unavailable", cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new("Some days are unavailable").id("rc-unavailable-caption")),
                         )
                         .into_any_element(), cx),
                 ),
@@ -1526,11 +1490,7 @@ impl Gallery {
                                 }),
                         )
                         .child(
-                            h::a11y::static_text("rc-anchor-caption", "After selecting a start date, only dates within 7 days are available", cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new("After selecting a start date, only dates within 7 days are available").id("rc-anchor-caption")),
                         )
                         .into_any_element(), cx),
                 ),
@@ -1546,11 +1506,7 @@ impl Gallery {
                                 .weeks_in_month(6),
                         )
                         .child(
-                            h::a11y::static_text("rc-weeks-caption", "Always shows 6 weeks per month to avoid layout shift when navigating", cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new("Always shows 6 weeks per month to avoid layout shift when navigating").id("rc-weeks-caption")),
                         )
                         .into_any_element(), cx),
                 ),
@@ -1589,11 +1545,7 @@ impl Gallery {
                                 }),
                         )
                         .child(
-                            h::a11y::static_text("rc-noncontig-caption", "Non-contiguous ranges are allowed across unavailable dates", cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new("Non-contiguous ranges are allowed across unavailable dates").id("rc-noncontig-caption")),
                         )
                         .into_any_element(), cx),
                 ),
@@ -1611,11 +1563,7 @@ impl Gallery {
                                 .is_read_only(true),
                         )
                         .child(
-                            h::a11y::static_text("rc-readonly-caption", "Range calendar is read-only", cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new("Range calendar is read-only").id("rc-readonly-caption")),
                         )
                         .into_any_element(), cx),
                 ),
@@ -1670,11 +1618,7 @@ impl Gallery {
                                 })),
                         )
                         .child(
-                            h::a11y::static_text("rc-focused-caption", format!("Focused: {}", focused.format_iso()), cx)
-                                .text_size(px(12.))
-                                .line_height(px(16.))
-                                .text_color(cx.colors().muted)
-                                .text_center(),
+                            gpui::div().text_center().child(h::Description::new(format!("Focused: {}", focused.format_iso())).id("rc-focused-caption")),
                         )
                         .child(
                             gpui::div()

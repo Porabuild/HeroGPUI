@@ -1970,13 +1970,7 @@ impl Gallery {
                             .font_weight(gpui::FontWeight::MEDIUM)
                             .child(title),
                     )
-                    .child(
-                        gpui::div()
-                            .text_size(px(12.))
-                            .line_height(px(16.))
-                            .text_color(colors.muted)
-                            .child(detail),
-                    ),
+                    .child(h::Description::new(detail)),
             )
         };
         let history = crate::app::toast_history(cx).to_vec();
