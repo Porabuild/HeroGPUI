@@ -163,24 +163,73 @@ impl Gallery {
                 .map(|(i, name)| h::Avatar::new((example, i)).name(*name))
                 .collect()
         }
-        // v3's Overlap example mixes image and fallback avatars.
-        fn overlap_group(id: &'static str, overlap: h::AvatarGroupOverlap) -> h::AvatarGroup {
-            h::AvatarGroup::new(id)
-                .overlap(overlap)
-                .size(Size::Lg)
+        // The tagged backdrop moves by one complete 24px tile each cycle.
+        fn overlap_group(
+            id: &'static str,
+            overlap: h::AvatarGroupOverlap,
+            cx: &gpui::App,
+        ) -> AnyElement {
+            use gpui::AnimationExt as _;
+            let colors = cx.colors();
+            let danger = colors.danger.color;
+            let base = herogpui_core::mix_oklab(colors.surface.background, danger, 0.06);
+            // Tint opaque masks against the known backdrop. The web and
+            // Metal renderers apply different gamma to low-alpha SVG fills.
+            let stripes = gpui::div()
+                .absolute()
+                .left(px(-24.))
+                .top(px(-24.))
+                .w(px(288.))
+                .h(px(120.))
+                .children(
+                    [
+                        ("herogpui/icons/group-stripes-light.svg", 0.12),
+                        ("herogpui/icons/group-stripes.svg", 0.28),
+                    ]
+                    .into_iter()
+                    .map(|(path, strength)| {
+                        gpui::svg()
+                            .absolute()
+                            .inset_0()
+                            .size_full()
+                            .path(path)
+                            .text_color(base.blend(danger.opacity(strength)))
+                    }),
+                );
+            let backdrop = if cx.reduce_motion() {
+                stripes.into_any_element()
+            } else {
+                stripes
+                    .with_animation(
+                        (id, 5usize),
+                        gpui::Animation::new(std::time::Duration::from_millis(2800)).repeat(),
+                        |tile, progress| {
+                            let offset = px(24. * (progress - 1.));
+                            tile.left(offset).top(offset)
+                        },
+                    )
+                    .into_any_element()
+            };
+            gpui::div()
+                .relative()
+                .overflow_hidden()
+                .rounded(px(12.))
+                .p(px(24.))
+                .bg(base)
+                .child(backdrop)
                 .child(
-                    h::Avatar::new((id, 0usize))
-                        .src(sample_avatar_source())
-                        .name("JD"),
+                    h::AvatarGroup::new(id)
+                        .overlap(overlap)
+                        .size(Size::Lg)
+                        .children(
+                            ["JD", "AB", "EC", "SM"]
+                                .into_iter()
+                                .enumerate()
+                                .map(|(i, initials)| h::Avatar::new((id, i)).fallback(initials)),
+                        )
+                        .count(h::AvatarGroupCount::new((id, 4usize)).child("+2")),
                 )
-                .child(h::Avatar::new((id, 1usize)).name("AB"))
-                .child(
-                    h::Avatar::new((id, 2usize))
-                        .src(sample_avatar_source())
-                        .name("EC"),
-                )
-                .child(h::Avatar::new((id, 3usize)).name("SM"))
-                .count(h::AvatarGroupCount::new((id, 4usize)).child("+2"))
+                .into_any_element()
         }
         let colors = cx.colors();
         component_doc_page!(
@@ -221,29 +270,18 @@ impl Gallery {
                 ),
                 (
                     "Sizes",
-                    specimen_body("avatar-group-sizes", col(vec![
-                        spec(
-                            "Small",
-                            h::AvatarGroup::new("ag-size-sm")
-                                .size(Size::Sm)
-                                .children(users("ag-size-sm-user", 4)),
-                            cx,
-                        ),
-                        spec(
-                            "Medium (default)",
-                            h::AvatarGroup::new("ag-size-md")
-                                .size(Size::Md)
-                                .children(users("ag-size-md-user", 4)),
-                            cx,
-                        ),
-                        spec(
-                            "Large",
-                            h::AvatarGroup::new("ag-size-lg")
-                                .size(Size::Lg)
-                                .children(users("ag-size-lg-user", 4)),
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("avatar-group-sizes",
+                        gpui::div().flex().flex_col().items_center().gap(px(24.))
+                            .children([
+                                ("Small", Size::Sm, "ag-size-sm", "ag-size-sm-user"),
+                                ("Medium (default)", Size::Md, "ag-size-md", "ag-size-md-user"),
+                                ("Large", Size::Lg, "ag-size-lg", "ag-size-lg-user"),
+                            ].into_iter().map(|(label, size, id, user_id)| {
+                                gpui::div().flex().flex_col().items_center().gap(px(8.))
+                                    .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                        .text_color(colors.muted).child(label))
+                                    .child(h::AvatarGroup::new(id).size(size).children(users(user_id, 4)))
+                            })).into_any_element(), cx),
                 ),
                 (
                     "Grid",
@@ -255,10 +293,17 @@ impl Gallery {
                 ),
                 (
                     "Overlap", "`ring` is a solid 2px outline in the background color. v3's default `clip` cuts a transparent crescent, which gpui cannot mask; the port paints that crescent in the background color, so both read the same on a solid background.",
-                    specimen_body("avatar-group-overlap", col(vec![
-                        spec("clip", overlap_group("ag-overlap-clip", h::AvatarGroupOverlap::Clip), cx),
-                        spec("ring", overlap_group("ag-overlap-ring", h::AvatarGroupOverlap::Ring), cx),
-                    ]), cx),
+                    specimen_body("avatar-group-overlap",
+                        gpui::div().flex().flex_col().items_start().gap(px(24.))
+                            .children([
+                                ("clip", "ag-overlap-clip", h::AvatarGroupOverlap::Clip),
+                                ("ring", "ag-overlap-ring", h::AvatarGroupOverlap::Ring),
+                            ].into_iter().map(|(label, id, overlap)| {
+                                gpui::div().flex().flex_col().gap(px(8.))
+                                    .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                        .text_color(colors.muted).child(label))
+                                    .child(overlap_group(id, overlap, cx))
+                            })).into_any_element(), cx),
                 ),
                 (
                     "Custom Styles", "`overlap_distance` and `seam` stand in for the `--avatar-group-overlap` and `--avatar-group-seam` custom properties.",
@@ -283,7 +328,7 @@ impl Gallery {
                                 .children(users("ag-custom-user", 3))
                                 .child(
                                     h::Avatar::new("ag-custom-icon")
-                                        .fallback(icon(h::icons::HEART_FILL, cx)),
+                                        .fallback(icon("herogpui/icons/person.svg", cx)),
                                 )
                                 .count(h::AvatarGroupCount::new("ag-custom-count").child("+3")),
                         )

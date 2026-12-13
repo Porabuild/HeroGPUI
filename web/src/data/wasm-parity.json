@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "ebbdbbaf114cae722073501878d88095ea353b07dbc19d228b87c6787551b5b4",
+  "inputsSha256": "c4dee698cbc1a5b00a83e3f9bd45eb5a52ea55a50c169e5ad47f388f8bf86199",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -211,7 +211,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "avatar-group/Custom Styles": {
-      "codeSha256": "9accc4f08c3875faaec1fb99355e6735b49bccaddc72bb5d757468c9c6c0efc2",
+      "codeSha256": "dee45c51abac79b220977aeb946550f6176a37dbed31738a94cda30c533f34a4",
       "descriptionSha256": "9d842735dfcd0fe535c189841ddd537df05cde586bb69bca6b32c1696915dd66"
     },
     "avatar-group/Grid": {
@@ -223,11 +223,11 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "avatar-group/Overlap": {
-      "codeSha256": "bfed48cda52dabf865700468ce7fd6d8bbdd5c8d633e99eaa01dd81236a75147",
+      "codeSha256": "3395440fa6f4ee15385bedede3e00d037fe7fe48e676afe1b2598997338139fe",
       "descriptionSha256": "de7936e788e6510b497b6f3c4741de4b22b71a0f2afbf9b509c14d4993a7a850"
     },
     "avatar-group/Sizes": {
-      "codeSha256": "737fe61f75fb5170a477a4702b04226c45933382b505192a98e3956ccd02b2c6",
+      "codeSha256": "fe9f5527a2a87d91008d32e898b3acdbadfac78adc825816703ce342c0f35077",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "avatar-group/Usage": {
@@ -295,7 +295,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "badge/With Content": {
-      "codeSha256": "fa2e8085ef896c3e4fd0720ebf69a7b3310fa3e2300f1e63f509eaaa3315ef0a",
+      "codeSha256": "2717efc795b3690ec49b56b9037e278986f4f8d5548783a777dc77e9193930e3",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "breadcrumbs/Custom Separator": {

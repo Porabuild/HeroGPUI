@@ -689,47 +689,19 @@ impl Gallery {
                     "With Content",
                     specimen_body(
                         "badge-content",
-                        row(vec![
-                            spec(
-                                "Number",
+                        gpui::div().flex().items_center().gap(px(24.))
+                            .children(["5", "New", "99+"].into_iter().enumerate().map(|(i, text)| {
                                 h::BadgeAnchor::new()
-                                    .child(avatar_box(("badge-anchor", 3usize), "Jane Doe"))
-                                    .child(
-                                        h::Badge::new()
-                                            .color(Color::Danger)
-                                            .size(Size::Sm)
-                                            .child(h::BadgeLabel::new().child("5")),
-                                    ),
-                                cx,
-                            ),
-                            spec(
-                                "Text",
-                                h::BadgeAnchor::new()
-                                    .child(avatar_box(("badge-anchor", 4usize), "Alex Brown"))
-                                    .child(
-                                        h::Badge::new()
-                                            .color(Color::Accent)
-                                            .child(h::BadgeLabel::new().child("NEW")),
-                                    ),
-                                cx,
-                            ),
-                            spec(
-                                "Icon",
-                                // Only plain text is auto-wrapped upstream; an
-                                // element child composes straight into the badge.
-                                h::BadgeAnchor::new()
-                                    .child(avatar_box(("badge-anchor", 5usize), "Chris Davis"))
-                                    .child(
-                                        h::Badge::new().color(Color::Success).child(
-                                            gpui::svg()
-                                                .size(px(10.))
-                                                .path(h::icons::CHECK)
-                                                .text_color(cx.colors().success.foreground),
-                                        ),
-                                    ),
-                                cx,
-                            ),
-                        ]),
+                                    .child(avatar_box(("badge-content", i), "Jane Doe"))
+                                    .child(h::Badge::new().size(Size::Sm).color(Color::Danger)
+                                        .child(h::BadgeLabel::new().child(text)))
+                            }))
+                            .child(h::BadgeAnchor::new()
+                                .child(avatar_box(("badge-content", 3usize), "Jane Doe"))
+                                .child(h::Badge::new().color(Color::Accent).size(Size::Sm)
+                                    .child(gpui::svg().size(px(10.)).path("herogpui/icons/bell.svg")
+                                        .text_color(cx.colors().accent.foreground))))
+                            .into_any_element(),
                         cx
                     ),
                 ),

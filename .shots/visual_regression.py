@@ -214,6 +214,20 @@ def check_range_segments(image):
     check_box(mask.crop((590, 560, 700, 620)), (29, 18, 55, 45), tolerance=2)
 
 
+def check_avatar_sizes(image):
+    """The small caption leads the three evenly spaced avatar groups."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    check_box(ink(image.convert("RGB")), (217, 397, 503, 857))
+
+
+def check_badge_content(image):
+    """All four anchors, including the bell at the far right, fit on one row."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    check_box(ink(image.convert("RGB")), (150, 594, 598, 651))
+
+
 def check_vertical_notifications(image):
     """Keep Notifications on a single line between Security and Billing."""
     if image.size != (720, 1280):
@@ -247,6 +261,8 @@ def main():
         for name, check_narrow in (("typography/scale", check_scale),
                                    ("accordion/faq-layout", check_faq),
                                    ("accordion/controlled", check_accordion_controls),
+                                   ("avatar-group/sizes", check_avatar_sizes),
+                                   ("badge/with-content", check_badge_content),
                                    ("button/with-icons", check_button_icons),
                                    ("date-range-picker/form-example", check_range_segments),
                                    ("toggle-button/controlled", check_toggle_controlled),
