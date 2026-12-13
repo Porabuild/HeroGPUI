@@ -504,6 +504,100 @@ fn estimated_height_list_box_arrow_keeps_a_visible_neighbor_in_place(cx: &mut Te
     );
 }
 
+#[gpui::test]
+fn list_box_sections_keep_only_top_level_gaps(cx: &mut TestAppContext) {
+    let handle = gpui::ScrollHandle::new();
+    let tracked = handle.clone();
+    let _cx = open_host(cx, move || {
+        ListBox::new(
+            "section-layout",
+            vec![
+                ListBoxItem::section("Create"),
+                ListBoxItem::new("a", "Add"),
+                ListBoxItem::new("b", "Build"),
+                ListBoxItem::separator(),
+                ListBoxItem::section("Modify"),
+                ListBoxItem::new("c", "Change"),
+            ],
+        )
+        .max_h(px(280.))
+        .track_scroll(&tracked)
+        .selection_mode(SelectionMode::Single)
+        .into_any_element()
+    });
+    let bounds = |i| handle.bounds_for_item(i).unwrap();
+    for (i, gap) in [0., 0., 4., 4., 0.].into_iter().enumerate() {
+        assert_eq!(
+            bounds(i + 1).top() - bounds(i).bottom(),
+            px(gap),
+            "after row {i}"
+        );
+    }
+}
+
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn list_box_virtual_positions_count_disabled_options_and_skip_headings(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer, PaintedControl},
+        Role,
+    };
+    thread_local! {
+        static FRAME: RefCell<Vec<PaintedControl>> = const {RefCell::new(Vec::new())};
+    }
+    let cx = open_host(cx, || {
+        ListBox::new(
+            "positioned",
+            vec![
+                ListBoxItem::section("First"),
+                ListBoxItem::new("a", "Alpha").is_disabled(true),
+                ListBoxItem::separator(),
+                ListBoxItem::section("Second"),
+                ListBoxItem::new("b", "Beta"),
+                ListBoxItem::new("c", "Charlie"),
+            ],
+        )
+        .row_height(px(40.))
+        .max_h(px(240.))
+        .selection_mode(SelectionMode::Multiple)
+        .into_any_element()
+    });
+    press(cx, "tab");
+    press(cx, "space");
+    cx.update(|window, cx| {
+        cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+        observer::begin_frame(window, cx);
+        window.draw(cx).clear(cx);
+    });
+    let frame = FRAME.take();
+    let list = frame
+        .iter()
+        .find(|e| e.node.role() == Role::ListBox)
+        .unwrap();
+    assert!(list.node.is_multiselectable());
+    let options: Vec<_> = frame
+        .iter()
+        .filter(|e| e.node.role() == Role::ListBoxOption)
+        .map(|e| {
+            (
+                e.node.label(),
+                e.node.position_in_set(),
+                e.node.size_of_set(),
+                e.node.is_disabled(),
+                e.node.is_selected(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        options,
+        [
+            (Some("Alpha"), Some(1), Some(3), true, Some(false)),
+            (Some("Beta"), Some(2), Some(3), false, Some(true)),
+            (Some("Charlie"), Some(3), Some(3), false, Some(false)),
+        ]
+    );
+}
+
 #[cfg(feature = "gallery-source")]
 #[gpui::test]
 fn list_box_web_observer_keeps_row_indices_and_reports_the_revealed_option(
@@ -555,6 +649,8 @@ fn list_box_web_observer_keeps_row_indices_and_reports_the_revealed_option(
         .find(|entry| entry.node.label() == Some("Fox"))
         .expect("the selected option is visible");
     assert_eq!(fox.node.role(), Role::ListBoxOption);
+    assert_eq!(fox.node.position_in_set(), None);
+    assert_eq!(fox.node.size_of_set(), None);
     assert_eq!(fox.node.is_selected(), Some(true));
     assert_eq!(fox.bounds.size.height, px(36.));
     assert!(fox.focus.is_some());
@@ -570,6 +666,7 @@ fn list_box_web_observer_keeps_row_indices_and_reports_the_revealed_option(
         .iter()
         .find(|entry| entry.node.role() == Role::ListBox)
         .expect("the list must not disappear from the tree when scrolled");
+    assert!(!list.node.is_multiselectable());
     assert_eq!(list.bounds.size.height, px(208.));
 }
 

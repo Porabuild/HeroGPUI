@@ -7,6 +7,22 @@
 use gpui::SharedString;
 use herogpui_core::{SelectionBehavior, SelectionMode};
 
+/// Pinned React Aria's en-US list conjunction, preserving the caller's key order.
+pub(crate) fn format_selected_names(names: &[SharedString]) -> String {
+    let mut text = String::new();
+    for (i, name) in names.iter().enumerate() {
+        if i > 0 {
+            text.push_str(match (names.len(), i + 1 == names.len()) {
+                (2, _) => " and ",
+                (_, true) => ", and ",
+                _ => ", ",
+            });
+        }
+        text.push_str(name);
+    }
+    text
+}
+
 /// What an unmodified Escape press does in a selectable collection.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum EscapeKeyBehavior {

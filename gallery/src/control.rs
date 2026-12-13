@@ -121,6 +121,10 @@ pub fn switch_preview(gallery: &mut Gallery, page: Option<Page>, section: &str, 
             .is_none_or(|filter| filter.sections != sections)
     {
         gallery.toast_promises.clear();
+        gallery.picker_loads.clear();
+        gallery.order_submission = None;
+        gallery.color_submission = None;
+        gallery.search_submission = None;
         gallery.table_load = None;
         gallery.table_batches = 1;
         herogpui_components::clear_toasts(cx);
@@ -909,6 +913,10 @@ pub(crate) fn apply(
                 window.blur(cx);
                 herogpui_components::extend::set_focus_visible(false, cx);
                 gallery.toast_promises.clear();
+                gallery.picker_loads.clear();
+                gallery.order_submission = None;
+                gallery.color_submission = None;
+                gallery.search_submission = None;
                 gallery.table_load = None;
                 Gallery::reset_shared_demo_state(cx);
                 window.replace_root(cx, |_, cx| {
@@ -1690,7 +1698,7 @@ mod tests {
                     let allows_custom = &gallery.demo_text["cb-custom"];
                     assert_ne!(allows_custom.entity_id(), first.entity_id());
                     assert_ne!(allows_custom.entity_id(), second.entity_id());
-                    assert_eq!(allows_custom.read(cx).value(), "Zig");
+                    assert_eq!(allows_custom.read(cx).value(), "");
                     assert!(gallery.demo_flag("cb-usage-open", false));
                     assert!(!gallery.demo_flag("cb-custom-open", false));
                 });
@@ -1862,6 +1870,167 @@ mod tests {
             crate::app::select_theme("purple", cx);
             assert_eq!(cx.theme().id.as_ref(), "light");
         });
+    }
+
+    #[gpui::test]
+    fn preview_copy_buttons_use_current_content(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        for (page, title, key) in [
+            (Page::Toast, "Setup", None),
+            (Page::InputGroup, "Copy Button Suffix", Some("ig-copy")),
+            (
+                Page::InputGroup,
+                "Icon Prefix and Copy Button",
+                Some("ig-key"),
+            ),
+        ] {
+            window
+                .update(&mut vcx, |gallery, _, cx| {
+                    switch_preview(gallery, Some(page), title, cx);
+                    cx.notify();
+                })
+                .unwrap();
+            vcx.run_until_parked();
+            if let Some(key) = key {
+                vcx.simulate_keystrokes("tab");
+                vcx.simulate_input(key);
+                vcx.run_until_parked();
+            }
+            vcx.simulate_keystrokes("tab enter");
+            // GPUI dispatches keyboard clicks on release.
+            let os = vcx.cx.read(|app| app.platform_info().os);
+            vcx.simulate_event(gpui::KeyUpEvent {
+                keystroke: gpui::Keystroke::parse_with_os("enter", os).unwrap(),
+            });
+            vcx.run_until_parked();
+            window
+                .update(&mut vcx, |gallery, _, cx| {
+                    let text = cx.read_from_clipboard().and_then(|item| item.text());
+                    if let Some(key) = key {
+                        let state = gallery.demo_text[key].read(cx);
+                        assert!(state.value().contains(key), "{title}");
+                        assert_eq!(text.as_deref(), Some(state.value()), "{title}");
+                    } else {
+                        assert_eq!(
+                            text.as_deref(),
+                            Some(crate::pages::components::toast_setup_block())
+                        );
+                    }
+                })
+                .unwrap();
+        }
+    }
+
+    #[gpui::test]
+    fn brand_color_requires_valid_input_and_clears_after_submission(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, Some(Page::ColorField), "Form Example", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        vcx.simulate_keystrokes("tab enter");
+        vcx.run_until_parked();
+        let check = |vcx: &mut gpui::VisualTestContext, pending: bool, text: &str| {
+            window
+                .update(vcx, |g, _, cx| {
+                    assert_eq!(g.demo_text["cf-form"].read(cx).value(), text);
+                    assert_eq!(g.color_submission.is_some(), pending);
+                })
+                .unwrap();
+        };
+        check(&mut vcx, false, "");
+        vcx.simulate_input("#0485F7");
+        vcx.run_until_parked();
+        vcx.simulate_keystrokes("enter");
+        vcx.run_until_parked();
+        check(&mut vcx, true, "#0485F7");
+        vcx.executor().advance_clock(Duration::from_millis(1500));
+        vcx.run_until_parked();
+        check(&mut vcx, false, "");
+    }
+
+    #[gpui::test]
+    fn search_form_submits_once_and_resets_the_live_editor(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, Some(Page::SearchField), "Form Example", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        vcx.simulate_keystrokes("tab");
+        vcx.simulate_input("ab");
+        vcx.simulate_keystrokes("enter");
+        vcx.run_until_parked();
+        let check = |vcx: &mut gpui::VisualTestContext, pending: bool, text: &str| {
+            window
+                .update(vcx, |g, _, cx| {
+                    assert_eq!(g.demo_text["sf-form"].read(cx).value(), text);
+                    assert_eq!(g.search_submission.is_some(), pending);
+                })
+                .unwrap();
+        };
+        check(&mut vcx, false, "ab");
+        vcx.simulate_input("c");
+        vcx.run_until_parked();
+        vcx.simulate_keystrokes("enter");
+        vcx.run_until_parked();
+        check(&mut vcx, true, "abc");
+        vcx.executor().advance_clock(Duration::from_millis(1000));
+        vcx.simulate_keystrokes("enter");
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(500));
+        vcx.run_until_parked();
+        check(&mut vcx, false, "");
+    }
+
+    #[gpui::test]
+    fn search_shortcut_focus_and_escape_are_scoped_to_the_demo(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(
+                    gallery,
+                    Some(Page::SearchField),
+                    "With Keyboard Shortcut",
+                    cx,
+                );
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        let state = window
+            .update(&mut vcx, |g, _, _| g.demo_text["sf-shortcut"].clone())
+            .unwrap();
+        let focused = |vcx: &mut gpui::VisualTestContext| {
+            vcx.update(|w, cx| state.read(cx).focus_handle(cx).is_focused(w))
+        };
+        vcx.simulate_keystrokes("shift-s");
+        vcx.run_until_parked();
+        assert!(focused(&mut vcx));
+        vcx.simulate_input("query");
+        vcx.simulate_keystrokes("escape");
+        vcx.run_until_parked();
+        assert!(!focused(&mut vcx));
+        vcx.update(|_, cx| assert_eq!(state.read(cx).value(), "query"));
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, None, "Usage", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        vcx.simulate_keystrokes("shift-s");
+        vcx.run_until_parked();
+        assert!(!focused(&mut vcx));
     }
 
     /// The CommandPalette demo opens from Cmd/Ctrl-K on any page, filters the

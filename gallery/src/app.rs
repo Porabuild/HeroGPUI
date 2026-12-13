@@ -4,8 +4,8 @@
 use std::collections::{HashMap, HashSet};
 
 use gpui::{
-    prelude::*, px, App, Context, Entity, IntoElement, ParentElement, Render, SharedString,
-    StatefulInteractiveElement, Styled, Window,
+    prelude::*, px, App, Context, Entity, Focusable, IntoElement, ParentElement, Render,
+    SharedString, StatefulInteractiveElement, Styled, Window,
 };
 use herogpui_components as h;
 use herogpui_theme::{
@@ -115,7 +115,6 @@ pub struct Gallery {
     pub dropdown_last_basic: SharedString,
     pub dropdown_doc_marks: Vec<SharedString>,
     pub lb_pair_selection: HashSet<SharedString>,
-    pub select_lang_controlled: Option<SharedString>,
     pub pagination_page: usize,
     pub alert_visible: bool,
     pub input_submitted: String,
@@ -125,8 +124,6 @@ pub struct Gallery {
     pub input_bio: Entity<h::InputState>,
 
     // -- parity batch state --------------------------------------------------
-    pub select_lang: Option<SharedString>,
-    pub select_multi: Vec<SharedString>,
     pub select_open: bool,
     pub ac_entity: Entity<h::InputState>,
     pub drawer_open: bool,
@@ -134,7 +131,6 @@ pub struct Gallery {
     /// InputOTP "Controlled": every keystroke, not just completion.
     pub otp_typed: String,
     pub number: Entity<h::NumberState>,
-    pub price: Entity<h::NumberState>,
     pub cal_picked: Option<h::Date>,
     pub calendar_focus: h::Date,
     pub range_calendar_focus: h::Date,
@@ -163,6 +159,7 @@ pub struct Gallery {
     pub tag_selection: HashSet<SharedString>,
     pub checkbox_group: HashSet<SharedString>,
     pub alert_dialog_open: bool,
+    pub channel_color: Option<h::PickerColor>,
     pub picker_color: h::PickerColor,
     pub slider_hue: h::PickerColor,
     pub slider_hsl: h::PickerColor,
@@ -170,6 +167,9 @@ pub struct Gallery {
     pub area_axes: (h::ColorSpace, h::ColorChannel, h::ColorChannel),
     pub area_color: h::PickerColor,
     pub swatch_selected: h::PickerColor,
+    pub(crate) order_submission: Option<gpui::Task<()>>,
+    pub(crate) color_submission: Option<gpui::Task<()>>,
+    pub(crate) search_submission: Option<gpui::Task<()>>,
     pub search_state: Entity<h::InputState>,
     /// The Icons page's name filter.
     pub icons_search: Entity<h::InputState>,
@@ -181,6 +181,7 @@ pub struct Gallery {
     pub worker_sort: Option<h::SortDescriptor>,
     pub(crate) table_batches: usize,
     // Dropping the gallery on reset cancels any in-flight page.
+    pub(crate) picker_loads: HashMap<&'static str, gpui::Task<()>>,
     pub(crate) table_load: Option<gpui::Task<()>>,
     pub dropdown_multi: Vec<SharedString>,
 
@@ -267,6 +268,40 @@ impl Gallery {
 
     /// Cmd-K (Ctrl-K off macOS) toggles the CommandPalette demo from anywhere
     /// in the shell.
+    fn search_shortcut(
+        &mut self,
+        event: &gpui::KeyDownEvent,
+        window: &mut Window,
+        cx: &mut Context<'_, Self>,
+    ) {
+        if self.page != Page::SearchField
+            || self.command_palette_open
+            || !crate::control::section_wanted("With Keyboard Shortcut", cx)
+        {
+            return;
+        }
+        let Some(state) = self.demo_text.get("sf-shortcut") else {
+            return;
+        };
+        let key = &event.keystroke;
+        let modifiers = key.modifiers;
+        let focus = state.read(cx).focus_handle(cx);
+        if key.key.eq_ignore_ascii_case("s")
+            && modifiers.shift
+            && !modifiers.platform
+            && !modifiers.control
+            && !modifiers.alt
+        {
+            window.focus(&focus, cx);
+        } else if key.key == "escape" && focus.is_focused(window) {
+            window.blur(cx);
+        } else {
+            return;
+        }
+        window.prevent_default();
+        cx.stop_propagation();
+    }
+
     fn toggle_command_palette(
         &mut self,
         event: &gpui::KeyDownEvent,
@@ -443,12 +478,6 @@ impl Gallery {
             n.set_step(1.0);
             n
         });
-        let price = cx.new(|cx| {
-            let mut n = h::NumberState::new(cx, 1200.0);
-            n.set_range(0.0, 100_000.0);
-            n.set_step(50.0);
-            n
-        });
         let search_state = cx.new(|cx| h::InputState::new(cx));
         let icons_search = cx.new(|cx| h::InputState::new(cx));
         let group_amount = cx.new(|cx| h::InputState::new(cx));
@@ -503,22 +532,18 @@ impl Gallery {
                 keys.insert(SharedString::from("opt-1"));
                 keys
             },
-            select_lang_controlled: None,
             pagination_page: 1,
             alert_visible: true,
             input_submitted: String::new(),
             input_name: name,
             input_email: email,
             input_bio: bio,
-            select_lang: None,
-            select_multi: vec![SharedString::from("Rust")],
             select_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             ac_entity: ac,
             drawer_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             otp_done: String::new(),
             otp_typed: String::new(),
             number,
-            price,
             cal_picked: None,
             calendar_focus: h::Date::new(2025, 6, 15),
             range_calendar_focus: h::Date::new(2025, 6, 15),
@@ -545,6 +570,7 @@ impl Gallery {
             tag_selection: HashSet::new(),
             checkbox_group: HashSet::from([SharedString::from("email")]),
             alert_dialog_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
+            channel_color: h::PickerColor::from_hex("#7F007F"),
             picker_color: h::PickerColor::from_hex("#0085F5").unwrap_or_default(),
             slider_hue: h::PickerColor::hsb(200., 1., 1.),
             slider_hsl: h::PickerColor::hsb(0., 1., 1.),
@@ -556,6 +582,9 @@ impl Gallery {
             ),
             area_color: h::PickerColor::hsb(219., 0.58, 0.93),
             swatch_selected: h::PickerColor::from_hex("#0085F5").unwrap_or_default(),
+            order_submission: None,
+            color_submission: None,
+            search_submission: None,
             search_state,
             icons_search,
             icons_query: String::new(),
@@ -565,6 +594,7 @@ impl Gallery {
             table_sort: None,
             worker_sort: None,
             table_batches: 1,
+            picker_loads: HashMap::new(),
             table_load: None,
             dropdown_multi: Vec::new(),
             demo_text: HashMap::new(),
@@ -646,6 +676,7 @@ impl Render for Gallery {
                 .text_size(px(14.))
                 .line_height(px(20.))
                 .relative()
+                .capture_key_down(cx.listener(Self::search_shortcut))
                 .on_key_down(cx.listener(Self::toggle_command_palette))
                 .child(self.render_current_page(cx))
                 .child(self.command_palette(cx))
@@ -965,6 +996,7 @@ impl Render for Gallery {
             .text_size(px(14.))
             .line_height(px(20.))
             .relative()
+            .capture_key_down(cx.listener(Self::search_shortcut))
             .on_key_down(cx.listener(Self::toggle_command_palette))
             .child(navbar)
             .child(gpui::div().flex().flex_1().min_h_0().child(sidebar).child(content))

@@ -7,13 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sources import ROOT, TAG, collect, supplemental
+from sources import ROOT, TAG, collect, live_sections, supplemental
 
 
 class DemoSourceTests(unittest.TestCase):
     def test_supplemental_must_be_distinct_and_belong_to_gallery(self):
-        inventory = dict(specimens=[dict(id='gallery/button/flex-fill', scope='gallery-section',
-                                         port=dict(gallerySection='Flex Fill'))])
+        inventory = live_sections({'button': [{'heading': 'Flex Fill'}]})
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             with self.assertRaisesRegex(ValueError, 'no supplemental'):
@@ -27,10 +26,15 @@ class DemoSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'already paired'):
                 supplemental(inventory, root, {'button/flex-fill': 'button/basic'})
             with self.assertRaisesRegex(ValueError, 'invalid'):
-                supplemental(dict(specimens=[]), root, {})
+                supplemental({}, root, {})
             path.write_bytes(b' ')
             with self.assertRaisesRegex(ValueError, 'empty supplemental'):
                 supplemental(inventory, root, {})
+
+    def test_live_gallery_rejects_colliding_or_missing_ids(self):
+        for rows in ([], [{'heading': ' '}], [{'heading': 'One Two'}, {'heading': 'one-two'}]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                live_sections({'button': rows})
 
     def test_repository(self):
         inventory = json.loads((ROOT / 'docs/parity/interaction-inventory.json').read_text())
@@ -38,12 +42,12 @@ class DemoSourceTests(unittest.TestCase):
         self.assertEqual(len(demos), sum(map(len, inventory['upstream_demos'].values())))
         here = Path(__file__).resolve().parent
         candidates = json.loads((here / 'candidates.json').read_text())
-        gallery = {s['id'].removeprefix('gallery/') for s in inventory['specimens']
-                   if s['scope'] == 'gallery-section'}
+        headings = live_sections()
+        gallery = set(headings)
         self.assertLessEqual(set(candidates), gallery)
         self.assertLessEqual(set(candidates.values()), set(demos))
         self.assertEqual(len(set(candidates.values())), len(candidates))
-        local = supplemental(inventory, here / 'supplemental', candidates)
+        local = supplemental(headings, here / 'supplemental', candidates)
         self.assertTrue(set(local).isdisjoint(candidates))
         self.assertIn('Typography', demos['typography/typography-scale']['source'])
         for group in ('date-picker', 'date-range-picker'):

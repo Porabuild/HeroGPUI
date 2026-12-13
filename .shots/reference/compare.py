@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
-from sources import ROOT, TAG, collect, supplemental
+from sources import ROOT, TAG, collect, live_sections, supplemental
 
 HERE = Path(__file__).resolve().parent
 THEMES = ('light', 'dark')
@@ -112,11 +112,11 @@ def main():
                         help='measure only local compositions with no tagged pair')
     args = parser.parse_args()
     inventory = read(ROOT / 'docs/parity/interaction-inventory.json')
-    gallery = {s['id'].removeprefix('gallery/') for s in inventory['specimens']
-               if s['scope'] == 'gallery-section'}
+    headings = live_sections()
+    gallery = set(headings)
     pairs = read(HERE / 'candidates.json')
     if args.supplemental:
-        demos = supplemental(inventory, HERE / 'supplemental', pairs)
+        demos = supplemental(headings, HERE / 'supplemental', pairs)
         gallery = set(demos)
         pairs = {key: key for key in demos}
         corpus = 'supplemental'

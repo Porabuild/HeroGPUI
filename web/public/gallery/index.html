@@ -324,7 +324,7 @@
                                 'sort', 'level', 'posinset', 'setsize', 'rowindex', 'colindex', 'rowcount', 'colcount']) {
               set(el, 'aria-' + attr, row[attr]);
             }
-            for (const attr of ['disabled', 'invalid', 'required', 'readonly']) {
+            for (const attr of ['disabled', 'invalid', 'required', 'readonly', 'multiselectable']) {
               set(el, 'aria-' + attr, row[attr] || null);
             }
             set(el, role === 'button' ? 'aria-pressed' : 'aria-checked', row.toggled);

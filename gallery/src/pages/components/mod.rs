@@ -530,7 +530,7 @@ Toast::new("Saved")
     .push(Some(Duration::from_secs(4)), cx);"#;
 
 #[cfg(test)]
-pub(super) fn toast_setup_block() -> &'static str {
+pub(crate) fn toast_setup_block() -> &'static str {
     TOAST_SETUP
 }
 
@@ -943,7 +943,7 @@ mod example_quality {
             ("number_field", 18),
             ("text_area", 6),
             ("date_range_picker", 11),
-            ("list_box", 19),
+            ("list_box", 20),
             ("tag_group", 17),
             ("meter", 6),
             ("progress_bar", 7),
@@ -951,7 +951,7 @@ mod example_quality {
             assert_eq!(
                 section_titles(page_fn(SRC, name)).len(),
                 count,
-                "page_{name} lost a gallery section"
+                "page_{name} section count changed"
             );
         }
     }
@@ -1091,14 +1091,14 @@ mod example_quality {
             ("list_box", "Virtualization", "gpui::div()"),
             ("list_box", "Custom Check Icon", "list_panel("),
             ("tag_group", "Escape Key Behavior", "h::TagGroup::new"),
-            ("autocomplete", "Virtualization", "demo_field("),
-            ("autocomplete", "Asynchronous Filtering", "row(vec!["),
+            ("autocomplete", "Virtualization", "gpui::div()"),
+            ("autocomplete", "Asynchronous Filtering", "field_col(vec!["),
             ("autocomplete", "Custom Value", "h::Autocomplete::new"),
             ("combo_box", "Virtualization", "demo_field("),
-            ("combo_box", "Asynchronous Loading", "row(vec!["),
+            ("combo_box", "Asynchronous Loading", "field_col(vec!["),
             ("combo_box", "Custom Filtering", "h::ComboBox::new"),
             ("select", "Virtualization", "demo_field("),
-            ("select", "Asynchronous Loading", "row(vec!["),
+            ("select", "Asynchronous Loading", "field_col(vec!["),
         ] {
             let section = section_body(page_fn(SRC, name), title);
             let after_heading = &section[section.find("\",").unwrap() + 2..];
@@ -1243,7 +1243,12 @@ mod example_quality {
             let full_width = section_body(page, "Full Width");
             assert!(full_width.contains(".full_width"));
             assert!(
-                full_width.contains(".w(px(400.))")
+                (name == "autocomplete"
+                    && full_width
+                        .split_whitespace()
+                        .collect::<String>()
+                        .contains("picker_surface(380.,"))
+                    || full_width.contains(".w(px(400.))")
                     || full_width
                         .split_whitespace()
                         .collect::<String>()
@@ -1269,21 +1274,21 @@ mod example_quality {
         assert!(area.contains("placeholder(\"Share a quick project update...\")"));
 
         let select = page_fn(SRC, "select");
-        assert!(select.contains("placeholder(\"Choose one\")"));
-        assert!(select.contains("placeholder(\"Pick several\")"));
-        assert!(select.contains(".default_value(Some(SharedString::from(\"rust\")))"));
-
+        assert!(section_body(select, "With Clear Button")
+            .contains(".default_value(Some(\"california\".into()))"));
+        assert!(
+            section_body(select, "Multiple Select").contains(".placeholder(\"Select countries\")")
+        );
         let combo = page_fn(SRC, "combo_box");
-        assert!(combo.contains("placeholder(\"Select a user\")"));
-        assert!(combo.contains("placeholder(\"Pick or type\")"));
-        assert!(combo.contains("demo_text(\"cb-default-key\", \"TypeScript\""));
-        assert!(combo.contains(".default_value([\"typescript\"])"));
-        assert!(combo.contains("placeholder(\"Search languages...\")"));
-
+        let default = section_body(combo, "Default Selected Key");
+        assert!(default.contains("demo_text(\"cb-default-key\", \"Cat\""));
+        assert!(default.contains(".default_value([\"cat\"])"));
+        assert!(section_body(combo, "Form Value").contains("ComboBoxFormValue::Text"));
+        assert!(section_body(combo, "Form Value").contains("picker_form(form, \"cb-form-submit\")"));
         let ac = page_fn(SRC, "autocomplete");
-        assert!(ac.contains("placeholder(\"Select a user\")"));
-        assert!(ac.contains("placeholder(\"Select a language\")"));
-        assert!(ac.contains("default_value([\"rust\"])"));
+        assert!(section_body(ac, "Virtualization").contains("placeholder(\"Select a user\")"));
+        assert!(section_body(ac, "Virtualization").contains(".row_height(px(50.))"));
+        assert!(section_body(ac, "Custom Value").contains("default_value([\"usd\"])"));
 
         let search = page_fn(SRC, "search_field");
         assert!(search.contains("placeholder(\"Search...\")"));
@@ -1293,11 +1298,14 @@ mod example_quality {
     }
 
     #[test]
-    fn controlled_empty_examples_remain_empty() {
+    fn picker_examples_keep_controlled_and_uncontrolled_values_separate() {
         let autocomplete = page_fn(SRC, "autocomplete");
         assert!(autocomplete.contains("demo_text(\"ac-controlled\", \"\", cx)"));
         let combo_box = page_fn(SRC, "combo_box");
-        assert!(combo_box.contains("demo_text(\"cb-controlled\", \"\", cx)"));
+        assert!(section_body(combo_box, "Controlled").contains(".selected_key(cb_picked.clone())"));
+        assert!(!section_body(combo_box, "Controlled").contains(".input_value("));
+        assert!(section_body(combo_box, "Controlled Input Value")
+            .contains(".input_value(cb_typed.clone())"));
         let select = page_fn(SRC, "select");
         assert!(select.contains("h::Select::new(\"sel-main\", state_items())"));
         assert!(!section_body(select, "Usage").contains("default_value("));

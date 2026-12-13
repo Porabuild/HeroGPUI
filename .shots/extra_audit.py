@@ -741,6 +741,8 @@ EXTRA_OK_SCOPED = {
     'RangeCalendar.cell_indicator': 'composition',
     # v3 documents `ColorField.Suffix` as a sub-component
     # (`.color-input-group__suffix`), which a monolithic builder takes as a slot.
+    'ColorField.prefix': 'composition',
+    'ColorField.show_swatch': 'composition',
     'ColorField.suffix': 'composition',
     # v3 composes `<Tabs.Separator />` inside the tab it precedes.
     'TabItem.separator': 'composition',
@@ -1006,6 +1008,7 @@ EXTRA_OK_SCOPED = {
     'Select.clear_button': 'composition',
     'Autocomplete.value_content': 'composition',
     'ComboBox.value_content': 'composition',
+    'ComboBox.trigger_indicator': 'composition',
     'Checkbox.is_round': 'no-classname',
     'Link.icon': 'composition',
     'Link.icon_first': 'composition',

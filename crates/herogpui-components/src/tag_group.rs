@@ -1175,10 +1175,12 @@ impl RenderOnce for TagGroup {
         // (`role: state.collection.size ? 'grid' : 'group'`); the grid comes
         // from `useGridList` underneath it, and RAC's `TagGroup.mjs` spreads
         // those props onto the `TagList` unmodified.
-        root = root
-            .child(list.id(element_id::scoped(&self.id, "list")).map(|el| {
-                a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Grid, &name))
-            }));
+        root = root.child(list.id(element_id::scoped(&self.id, "list")).map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(a11y::Role::Grid, &name)
+                    .a11y_multiselectable(self.selection_mode == SelectionMode::Multiple)
+            })
+        }));
 
         crate::util::apply_sx(with_description(root), &self.sx)
     }

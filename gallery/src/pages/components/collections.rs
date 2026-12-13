@@ -916,7 +916,7 @@ impl Gallery {
                         .child(h::ListBox::new("lb-virtual", virtual_users())
                             .aria_label("Virtualized list with 1000 items")
                             .selection_mode(SelectionMode::None)
-                            .row_height(px(50.)).max_h(px(400.)))
+                            .row_height(px(50.)).max_h(px(400. - 2. * 4.)))
                         .into_any_element(), cx),
                 ),
                 (
@@ -925,7 +925,7 @@ impl Gallery {
                         .child(h::ListBox::new("lb-virtual-var", virtual_users_described())
                             .aria_label("Users with descriptions")
                             .selection_mode(SelectionMode::None)
-                            .estimated_row_height(px(44.)).heading_height(px(28.)).max_h(px(400.)))
+                            .estimated_row_height(px(44.)).heading_height(px(28.)).max_h(px(400. - 2. * 4.)))
                         .into_any_element(), cx),
                 ),
                 (

@@ -24,6 +24,7 @@ pub struct NumberState {
     has_min: bool,
     has_max: bool,
     step: f64,
+    explicit_step: bool,
     /// `formatOptions`, written in by [`NumberField::format_options`]. The
     /// state owns it because the state is what turns a value into text.
     format: NumberFormat,
@@ -51,6 +52,7 @@ impl NumberState {
             has_min: false,
             has_max: false,
             step: 1.0,
+            explicit_step: false,
             format,
             validation_display: crate::validation::ValidationDisplay::default(),
         }
@@ -64,7 +66,7 @@ impl NumberState {
         Self::new(cx, value)
     }
 
-    /// The current numeric value.
+    /// The current numeric value, or NaN for an empty editor.
     pub fn value(&self) -> f64 {
         self.value
     }
@@ -114,6 +116,13 @@ impl NumberState {
         if self.format == format {
             return;
         }
+        if !self.explicit_step {
+            self.step = if format.style == herogpui_core::NumberStyle::Percent {
+                0.01
+            } else {
+                1.
+            };
+        }
         self.format = format;
         let text = self.display_text();
         self.input.update(cx, |i, _| i.set_value(text));
@@ -157,6 +166,7 @@ impl NumberState {
 
     /// Sets the step size; non-finite or non-positive values fall back to 1.
     pub fn set_step(&mut self, step: f64) {
+        self.explicit_step = true;
         self.step = if step.is_finite() && step > 0.0 {
             step
         } else {
@@ -171,24 +181,44 @@ impl NumberState {
     /// group separators and affixes come off before parsing — the field would
     /// otherwise reject its own output.
     pub fn sync_from_input(&mut self, cx: &mut App) {
-        if let Some(v) = parse_number(self.input.read(cx).value()) {
-            self.value = v.clamp(self.min, self.max);
+        let draft = self.input.read(cx).value();
+        if draft.trim().is_empty() {
+            self.value = f64::NAN;
+        } else if let Some(v) = parse_number(draft) {
+            // The editor contains a display percentage. The number exposed
+            // to application code and bounds checks is a fraction.
+            let value = if self.format.style == herogpui_core::NumberStyle::Percent {
+                v / 100.
+            } else {
+                v
+            };
+            self.value = value.clamp(self.min, self.max);
         } else {
             let text = self.display_text();
             self.input.update(cx, |i, _| i.set_value(text));
         }
     }
 
-    fn bump(&mut self, dir: f64, cx: &mut App) -> Option<f64> {
+    fn next_step(&self, dir: f64) -> f64 {
         let min = self.has_min.then_some(self.min);
         let max = self.has_max.then_some(self.max);
+        // React Stately safeNextStep starts an empty editor at the
+        // directional bound, or zero when that bound is absent.
+        if self.value.is_nan() {
+            let bound = if dir > 0. { min } else { max };
+            return snap_to_step(bound.unwrap_or(0.), min, max, self.step);
+        }
         let snapped = snap_to_step(self.value, min, max, self.step);
-        let next = if (dir > 0.0 && snapped > self.value) || (dir < 0.0 && snapped < self.value) {
+        if (dir > 0.0 && snapped > self.value) || (dir < 0.0 && snapped < self.value) {
             snapped
         } else {
             snap_to_step(self.value + dir * self.step, min, max, self.step)
-        };
-        if next.to_bits() == self.value.to_bits() {
+        }
+    }
+
+    fn bump(&mut self, dir: f64, cx: &mut App) -> Option<f64> {
+        let next = self.next_step(dir);
+        if next == self.value {
             return None;
         }
         self.set_value(next, cx);
@@ -667,7 +697,9 @@ impl RenderOnce for NumberField {
             });
         }
         if let Some(step) = self.step {
-            if step.to_bits() != self.state.read(cx).step_size().to_bits() {
+            if !self.state.read(cx).explicit_step
+                || step.to_bits() != self.state.read(cx).step_size().to_bits()
+            {
                 self.state.update(cx, |s, _| s.set_step(step));
             }
         }
@@ -872,7 +904,11 @@ impl RenderOnce for NumberField {
         // InputGroup's addon-padding behavior. The group owns the row and its
         // chrome; a padding override travels through Input's crate-internal
         // grouped seam so the public `Input::padding_x` contract is untouched.
-        field = field.in_group(false, false).tabular_numbers().height(h);
+        field = field
+            .in_group(false, false)
+            .group_dim(self.is_disabled)
+            .tabular_numbers()
+            .height(h);
         if let Some(padding_x) = field_box.padding_x {
             field = field.group_padding_x(padding_x);
         }
@@ -890,6 +926,7 @@ impl RenderOnce for NumberField {
         let mut settled_ring = None;
         let mut escaped_ring = None;
         let mut carries_ring = false;
+        let mut show_outline = false;
         let mut group = gpui::div()
             .id(element_id::scoped(&base_id, "group"))
             .map(|el| crate::a11y::observe(el, cx, None, |el| el.a11y_named(crate::a11y::Role::Group, &a11y_name)
@@ -920,7 +957,7 @@ impl RenderOnce for NumberField {
             group = crate::util::apply_field_chrome_ringless(
                 group,
                 self.variant,
-                display.is_invalid,
+                false,
                 focused,
                 show_focus_ring,
                 None,
@@ -941,6 +978,7 @@ impl RenderOnce for NumberField {
             // no border at all (the ring replaces the chrome), and an invalid
             // group that is not ringed carries the one-pixel danger outline.
             let outlined = display.is_invalid && !ringed;
+            show_outline = outlined;
             let idle = crate::anim::FieldChrome {
                 bg: match self.variant {
                     // `--field-focus: var(--field-background)` — focus and
@@ -953,9 +991,7 @@ impl RenderOnce for NumberField {
                 } else {
                     colors.field.border
                 },
-                border_width: if outlined {
-                    layout.border_width.max(px(1.))
-                } else if ringed {
+                border_width: if ringed {
                     px(0.)
                 } else {
                     layout.field_border_width
@@ -1260,6 +1296,13 @@ impl RenderOnce for NumberField {
                 cx.stop_propagation();
             });
         }
+        // The group clips the input and stepper content. Its disabled
+        // shadow must sit on the outer carrier so the exterior remains visible.
+        let carrier_shadows = if self.is_disabled && carries_ring && layout.disabled_opacity < 1. {
+            group.style().box_shadow.take()
+        } else {
+            None
+        };
         if self.is_disabled {
             group = group.opacity(layout.disabled_opacity);
         }
@@ -1281,8 +1324,16 @@ impl RenderOnce for NumberField {
         // The carrier must hug the group's box: it stretches with the field
         // column, and an overlay ring anchored to a wider carrier would span
         // the column instead of the group.
+        let outline = || crate::util::invalid_field_outline(group_radius, colors.danger.color);
         el = el.child(if carries_ring {
             crate::util::field_ring_carrier(group, settled_ring, group_radius, cx)
+                .when_some(carrier_shadows, |carrier, mut shadows| {
+                    for shadow in &mut shadows {
+                        shadow.color = shadow.color.opacity(layout.disabled_opacity);
+                    }
+                    crate::util::exterior_field_shadow(carrier.shadow(shadows), group_radius)
+                })
+                .when(show_outline, |carrier| carrier.child(outline()))
                 .when(!self.full_width, |carrier| carrier.w(px(220.)))
                 .into_any_element()
         } else if let Some(overlay) = escaped_ring {
@@ -1290,6 +1341,11 @@ impl RenderOnce for NumberField {
             // hangs on the same non-clipping carrier the settled ring uses,
             // outside the group's `overflow-hidden`.
             crate::util::field_ring_carrier_overlay(group, overlay)
+                .when(show_outline, |carrier| carrier.child(outline()))
+                .when(!self.full_width, |carrier| carrier.w(px(220.)))
+                .into_any_element()
+        } else if show_outline {
+            crate::util::field_ring_carrier_overlay(group, outline())
                 .when(!self.full_width, |carrier| carrier.w(px(220.)))
                 .into_any_element()
         } else {
@@ -1346,6 +1402,8 @@ fn stepper_btn(
     window: &mut Window,
     cx: &mut App,
 ) -> gpui::Stateful<gpui::Div> {
+    let at_limit = state.read(cx).next_step(dir) == state.read(cx).value();
+    let is_disabled = is_disabled || at_limit;
     let st = state.clone();
     let on_change = on_change.clone();
     let edit_validation_errors = validation_errors;
@@ -1393,6 +1451,12 @@ fn stepper_btn(
     // The icon joins the skin before the press wrap: children added after
     // `pressed` land on the slot and fight the skin for width.
     b = b.text_color(colors.field.foreground).child(icon);
+    if is_disabled {
+        b = b.opacity(cx.layout().disabled_opacity);
+        if press.read(cx).active {
+            press.update(cx, |held, _| held.active = false);
+        }
+    }
     if !is_disabled {
         let release = press.clone();
         b = b.child(

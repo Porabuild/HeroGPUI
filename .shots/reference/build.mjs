@@ -40,7 +40,7 @@ export async function compile(dir, groups, { supplemental = false } = {}) {
   const entries = Object.entries(all);
   if (groups)
     for (const group of groups) {
-      if (!entries.some(([id]) => id.startsWith(group + "/")))
+      if (!entries.some(([id]) => id === group || id.startsWith(group + "/")))
         throw Error("Unknown demo group " + group);
     }
   const out = join(dir, "site");
@@ -58,7 +58,7 @@ export async function compile(dir, groups, { supplemental = false } = {}) {
   const imports = [],
     registry = [];
   for (const [id, { source, ...record }] of entries) {
-    if (groups && !groups.includes(id.split("/")[0])) continue;
+    if (groups && !groups.includes(id.split("/")[0]) && !groups.includes(id)) continue;
     manifest.demos[id] = record;
     if (record.clientAlias) continue;
     const index = imports.length;

@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 import tarfile
 from pathlib import Path
 
@@ -46,10 +47,30 @@ def collect(inventory, archive):
     return demos
 
 
-def supplemental(inventory, directory, candidates):
+def live_sections(examples=None):
+    """Read current gallery IDs without refreshing the release inventory."""
+    sys.path.insert(0, str(ROOT / '.shots'))
+    try:
+        from interaction_inventory import EXAMPLES, gallery_section_id
+    finally:
+        sys.path.pop(0)
+    if examples is None:
+        examples = json.loads((ROOT / EXAMPLES).read_text(encoding='utf8'))
+    result = {}
+    for slug, rows in examples.items():
+        for row in rows:
+            heading = row['heading']
+            key = gallery_section_id(slug, heading).removeprefix('gallery/')
+            if not heading.strip() or key in result:
+                raise ValueError(f'blank or duplicate gallery heading: {key}')
+            result[key] = heading
+    if not result:
+        raise ValueError('empty gallery')
+    return result
+
+
+def supplemental(sections, directory, candidates):
     """Local, resting-state review leads only. Never shadow a tagged pairing."""
-    sections = {s['id'].removeprefix('gallery/'): s for s in inventory['specimens']
-                if s['scope'] == 'gallery-section'}
     fixtures = {}
     for path in sorted(directory.rglob('*.tsx')):
         key = path.relative_to(directory).with_suffix('').as_posix()
@@ -60,7 +81,7 @@ def supplemental(inventory, directory, candidates):
         if not data.strip():
             raise ValueError(f'empty supplemental fixture: {key}')
         fixtures[key] = dict(source=data.decode('utf8'), sourceSHA256=hashlib.sha256(data).hexdigest(),
-                             heading=sections[key]['port']['gallerySection'],
+                             heading=sections[key],
                              fixture='supplemental', path=f'supplemental/{key}.tsx')
     if not fixtures:
         raise ValueError('no supplemental fixtures')
@@ -74,7 +95,7 @@ if __name__ == '__main__':
     inventory = json.loads((ROOT / 'docs/parity/interaction-inventory.json').read_text(encoding='utf8'))
     if args.supplemental:
         here = Path(__file__).resolve().parent
-        print(json.dumps(supplemental(inventory, here / 'supplemental',
+        print(json.dumps(supplemental(live_sections(), here / 'supplemental',
                                       json.loads((here / 'candidates.json').read_text(encoding='utf8')))))
     else:
         print(json.dumps(collect(inventory, ROOT / '.shots' / f'heroui-demos-{TAG}.tar.gz')))

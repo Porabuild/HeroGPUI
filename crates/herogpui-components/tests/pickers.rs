@@ -2190,3 +2190,45 @@ fn autocomplete_removing_the_highlighted_row_repairs_to_the_next(cx: &mut TestAp
         "removing the highlighted row must repair the cursor to the next row"
     );
 }
+
+#[gpui::test]
+fn picker_values_follow_the_viewport_breakpoint_and_keep_explicit_height(cx: &mut TestAppContext) {
+    use herogpui_components::Select;
+    let state = search_state(cx);
+    let selector: &'static str = Box::leak(
+        format!(
+            "autocomplete-{}-trigger-suppressed-false",
+            state.entity_id().as_u64()
+        )
+        .into_boxed_str(),
+    );
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .w(px(256.))
+            .child(Select::new("dynamic", keyed(&["Texas"])).placeholder("Select one"))
+            .child(Autocomplete::new(state.clone(), keyed(&["Texas"])).default_value(["Texas"]))
+            .child(Select::new("fixed", keyed(&["Texas"])).height(px(32.)))
+            .into_any_element()
+    });
+    for (width, expected) in [(640., 36.), (639., 40.), (360., 40.), (800., 36.)] {
+        cx.simulate_resize(gpui::size(px(width), px(480.)));
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        for probe in [selector, "select-trigger-Name(\"dynamic\")"] {
+            assert_eq!(
+                cx.debug_bounds(probe).unwrap().size.height,
+                px(expected),
+                "{probe} at {width}"
+            );
+        }
+        assert_eq!(
+            cx.debug_bounds("select-trigger-Name(\"fixed\")")
+                .unwrap()
+                .size
+                .height,
+            px(32.)
+        );
+    }
+}

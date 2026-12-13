@@ -759,7 +759,7 @@ const LIST_BOX_REQUIRED_PARTS: &[&str] = &[
 ];
 
 const LIST_BOX_API: &[ApiDoc] = &[
-    ApiDoc { owner: "ListBox", prop: "selectionMode", ty: "\"none\" | \"single\" | \"multiple\"", default: "\"none\"", description: "Chooses inert, single, or multiple selection semantics; the wrapper sets no default, so the pinned React Stately one applies.", rust_owner: "ListBox", rust: "selection_mode(SelectionMode)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "ListBox", prop: "selectionMode", ty: "\"none\" | \"single\" | \"multiple\"", default: "\"none\"", description: "Multiple mode marks the list as multiselectable. Virtual positions count disabled options and skip headings and separators.", rust_owner: "ListBox", rust: "selection_mode(SelectionMode)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListBox", prop: "selectedKeys", ty: "Selection", default: "—", description: "Controlled selected keys; the owner must accept reported changes.", rust_owner: "ListBox", rust: "selected_keys(keys)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListBox", prop: "defaultSelectedKeys", ty: "Selection", default: "—", description: "Seeds the list's uncontrolled selected-key set once.", rust_owner: "ListBox", rust: "default_selected_keys(keys)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListBox", prop: "onSelectionChange", ty: "(keys: Selection) => void", default: "—", description: "Reports the complete selected-key set after pointer and keyboard changes.", rust_owner: "ListBox", rust: "on_selection_change(callback)", status: ImplementationStatus::Implemented },
@@ -819,7 +819,7 @@ const LIST_BOX_STYLING: &[StyleDoc] = &[
     StyleDoc { class_or_token: ".list-box-item hover", value: "bg-default", description: "Enabled pointer hover uses the default surface fill.", rust: "colors.default.color hover", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".list-box-item__indicator", value: "absolute end-2 size-4 text-default-foreground", description: "Size, end offset, vertical centering and default/danger colors match; the row reserves the pinned 28px end padding for both built-in and custom indicators.", rust: "absolute trailing 16px indicator + pr(28px)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".list-box-item--danger", value: "indicator and label text-danger", description: "Danger options and their indicator use the danger semantic color.", rust: "ListBoxItemVariant::Danger", status: ImplementationStatus::Implemented },
-    StyleDoc { class_or_token: ".list-box-section", value: "flex flex-col items-start gap-0", description: "The port flattens section heading records into the list rather than nesting a section container.", rust: "ListBoxItem::Section row", status: ImplementationStatus::Partial },
+    StyleDoc { class_or_token: ".list-box-section", value: "flex flex-col items-start gap-0", description: "Heading and options have zero internal gap. The list keeps a flat scroll index for each row.", rust: "ListBoxItem::Section row", status: ImplementationStatus::Partial },
     StyleDoc { class_or_token: ".list-box separator", value: "ms-[3%] w-[94%]", description: "Separators are centered at 94% width.", rust: "separator margin and width", status: ImplementationStatus::Implemented },
 ];
 
@@ -842,7 +842,7 @@ const TAG_GROUP_REQUIRED_PARTS: &[&str] = &["TagGroup", "TagGroup.List", "Tag", 
 
 const TAG_GROUP_API: &[ApiDoc] = &[
     ApiDoc { owner: "TagGroup", prop: "aria-label", ty: "string", default: "—", description: "Names a populated grid or empty group without painting a label. Overrides the visible label for accessibility.", rust_owner: "TagGroup", rust: "aria_label(text)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "TagGroup", prop: "selectionMode", ty: "\"none\" | \"single\" | \"multiple\"", default: "\"none\"", description: "Chooses inert, single, or multiple tag selection.", rust_owner: "TagGroup", rust: "selection_mode(SelectionMode)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "TagGroup", prop: "selectionMode", ty: "\"none\" | \"single\" | \"multiple\"", default: "\"none\"", description: "Chooses inert, single, or multiple tag selection. The grid reports multiselectable in multiple mode.", rust_owner: "TagGroup", rust: "selection_mode(SelectionMode)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TagGroup", prop: "selectedKeys", ty: "Selection", default: "—", description: "Controlled selected keys; the owner must accept reported changes.", rust_owner: "TagGroup", rust: "selected_keys(keys)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TagGroup", prop: "defaultSelectedKeys", ty: "Selection", default: "—", description: "Seeds the group's uncontrolled selected-key set once.", rust_owner: "TagGroup", rust: "default_selected_keys(keys)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TagGroup", prop: "onSelectionChange", ty: "(keys: Selection) => void", default: "—", description: "Reports the complete selected-key set after pointer and keyboard changes.", rust_owner: "TagGroup", rust: "on_selection_change(callback)", status: ImplementationStatus::Implemented },

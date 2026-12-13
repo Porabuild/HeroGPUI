@@ -43,7 +43,7 @@ use herogpui_core::{element_id, FieldVariant, Placement, SelectionMode};
 use herogpui_theme::ActiveTheme;
 
 use crate::{
-    a11y::{self, A11y as _},
+    a11y::{self, A11y as _, ControlA11y as _, ControlState},
     icons,
     input::{Input, InputState},
     matches::{empty_matches, MatchesCache},
@@ -247,6 +247,7 @@ pub struct ComboBox {
     /// `ListBox.ItemIndicator` — draws the tick. The closure is handed whether
     /// the row is the selected one.
     indicator: Option<Box<dyn Fn(bool) -> gpui::AnyElement + 'static>>,
+    trigger_indicator: Option<Box<dyn Fn(bool) -> gpui::AnyElement + 'static>>,
     disabled_keys: std::collections::HashSet<SharedString>,
     selection_mode: SelectionMode,
     /// The selection as ordered unique item keys — pinned react-stately
@@ -418,6 +419,16 @@ impl ComboBox {
         self
     }
 
+    /// Custom children of `ComboBox.Trigger`. The closure receives the
+    /// current open state. The button keeps its focus and toggle handlers.
+    pub fn trigger_indicator(
+        mut self,
+        render: impl Fn(bool) -> gpui::AnyElement + 'static,
+    ) -> Self {
+        self.trigger_indicator = Some(Box::new(render));
+        self
+    }
+
     /// `ListBox.ItemIndicator` — draw the selected tick yourself.
     pub fn indicator(mut self, render: impl Fn(bool) -> gpui::AnyElement + 'static) -> Self {
         self.indicator = Some(Box::new(render));
@@ -549,6 +560,7 @@ impl ComboBox {
             should_focus_wrap: false,
             sections: Vec::new(),
             indicator: None,
+            trigger_indicator: None,
             disabled_keys: std::collections::HashSet::new(),
             selection_mode: SelectionMode::Single,
             selected_keys: Vec::new(),
@@ -1640,20 +1652,24 @@ impl ComboBox {
         // style rather than the inherited text color, so the hover refinement
         // goes on the glyph as well as the trigger that wraps it.
         let trigger_hover_fg = colors.field.foreground;
-        let trigger_indicator = crate::anim::rotating_indicator_with_duration(
-            &element_id::scoped(base_id, "trigger-indicator"),
-            is_open,
-            gpui::svg()
-                .size(util::FIELD_ICON)
-                .path(icons::CHEVRON_DOWN)
-                .text_color(colors.muted)
-                .when(!self.is_disabled && !self.is_read_only, |glyph| {
-                    glyph.hover(move |st| st.text_color(trigger_hover_fg))
-                }),
-            150,
-            window,
-            cx,
-        );
+        let trigger_indicator = if let Some(render) = &self.trigger_indicator {
+            render(is_open)
+        } else {
+            crate::anim::rotating_indicator_with_duration(
+                &element_id::scoped(base_id, "trigger-indicator"),
+                is_open,
+                gpui::svg()
+                    .size(util::FIELD_ICON)
+                    .path(icons::CHEVRON_DOWN)
+                    .text_color(colors.muted)
+                    .when(!self.is_disabled && !self.is_read_only, |glyph| {
+                        glyph.hover(move |st| st.text_color(trigger_hover_fg))
+                    }),
+                150,
+                window,
+                cx,
+            )
+        };
         let mut trigger = div()
             .id(element_id::scoped(base_id, "trigger"))
             // `combo-box/combo-box.js` composes an RAC `Button` here, whose
@@ -1661,8 +1677,8 @@ impl ComboBox {
             // `useMenuTrigger({type: 'listbox'})`, so
             // `.../overlays/useOverlayTrigger.mjs` gives it
             // `'aria-haspopup': 'listbox'`, `'aria-expanded': isOpen` and
-            // `'aria-controls'`. Only the expansion flag ports; the other two
-            // are recorded omissions in `crate::a11y`. RAC names the button
+            // `'aria-controls'`. GPUI carries the popup type and expansion flag.
+            // RAC names the button
             // `buttonLabel` ("Show suggestions"); the chevron is the only
             // child and carries no text of its own.
             .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
@@ -1672,7 +1688,12 @@ impl ComboBox {
                     cx,
                 )),
             )
-            .a11y_expanded(is_open)))
+            .a11y_expanded(is_open)
+            .a11y_state(ControlState {
+                disabled: self.is_disabled || self.is_read_only,
+                popup: Some(gpui::accesskit::HasPopup::Listbox),
+                ..ControlState::default()
+            })))
             .flex()
             .items_center()
             .justify_center()
@@ -1914,11 +1935,7 @@ impl ComboBox {
                     indices.push(index);
                 }
             }
-            let text = labels
-                .iter()
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(", ");
+            let text = crate::selection::format_selected_names(&labels);
             let value_selector = format!("combobox-value-{entity_id}");
             let default_children = div()
                 .debug_selector(move || value_selector)
@@ -2296,6 +2313,7 @@ impl ComboBox {
         // The panel is the ListBox. Its observer must follow the indexed rows.
         let panel = a11y::observe_viewport(panel, cx, None, Some(&panel_scroll_now), |el| {
             el.a11y(a11y::Role::ListBox)
+                .a11y_multiselectable(multiple)
                 .a11y_orientation(herogpui_core::Orientation::Vertical)
         });
         let (slide_x, slide_y) = crate::popover::placement_entry_offset(entry_placement);
@@ -2823,11 +2841,12 @@ impl ComboRows {
                             a11y::Role::ListBoxOption,
                             &a11y::Name::labelled(item.label().clone()),
                         )
-                        .a11y_selected(row_selected_keys.contains(item.key()))))
-                        .when(cursor_at == Some(index), |row| row.a11y_active_descendant())
-                        .when(row_virtualized, |row| {
+                        .a11y_selected(row_selected_keys.contains(item.key()))
+                    .a11y_state(ControlState::disabled(item_disabled))
+                    .when(row_virtualized, |row| {
                             row.a11y_set_position(index, row_count)
-                        })
+                        })))
+                    .when(cursor_at == Some(index), |row| row.a11y_active_descendant())
                         .debug_selector(move || row_selector)
                         // `.list-box-item`: `min-h-9 rounded-2xl px-2 py-1.5 gap-3`.
                         .min_h(util::FIELD_HEIGHT)

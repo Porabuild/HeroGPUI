@@ -64,6 +64,7 @@ fn publish(controls: Vec<PaintedControl>, window: &Window) {
             "focused": focused == Some(index), "focusable": control.focus.is_some(),
             "role": if control.is_separator { "separator".to_owned() } else { format!("{:?}", n.role()) },
             "label": n.label(), "description": n.description(), "placeholder": n.placeholder(),
+            "multiselectable": n.is_multiselectable(),
             "disabled": n.is_disabled(), "readonly": n.is_read_only(), "required": n.is_required(),
             "invalid": n.invalid().is_some(), "expanded": n.is_expanded(), "selected": n.is_selected(),
             "toggled": n.toggled().map(|v| format!("{v:?}").to_lowercase()),

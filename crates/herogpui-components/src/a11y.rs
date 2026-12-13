@@ -67,7 +67,6 @@
 //! | `aria-hidden` | `useDisclosure`'s collapsed panel, `useToast`'s hidden content | No gpui builder. A collapsed panel leaves the element tree here instead, which is the stronger version of the same thing. |
 //! | `role="presentation"` | `useMenuSection`'s heading | No gpui builder, and none is needed: an element with no role already produces no node (`window/a11y.rs`), which is what `presentation` asks for. |
 //! | `role="separator"` | `useSeparator` | AccessKit 0.24 has no `Role::Separator`. `Role::Splitter` is a pane splitter, not a rule (it is what [`crate::resizable::ResizablePanelGroup`]'s handles report). [`crate::separator::Separator`] uses an optional `.id()` for the web gallery observer. Native support stays `PENDING`. |
-//! | `aria-multiselectable` | `useListBox`, `useGridList`, `useGrid` — `selectionMode === 'multiple' ? 'true' : undefined` | The collection flag still needs a mapping. Each row's [`A11y::a11y_selected`] still reports its own state. |
 //! | `aria-sort` | `useTableColumnHeader` — `isSortedColumn ? sortDirection : 'none'` on a sortable column | The web observer reports sort direction. Native GPUI has no sort builder. |
 //! | `aria-autocomplete="list"` | `useComboBox`, `useAutocomplete` | No gpui builder. |
 //! | `aria-live` / `aria-atomic` / `aria-relevant` | `useTagGroup`'s grid (`'aria-live': isFocusWithin ? 'polite' : 'off'`) | gpui exposes no live-region builder at all, the same reason the toast's inner `role="alert"` node is omitted. |
@@ -475,6 +474,7 @@ pub fn label_text<E: 'static>(el: &E) -> Option<SharedString> {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct ControlState {
     pub disabled: bool,
+    pub multiselectable: bool,
     pub read_only: bool,
     pub required: bool,
     pub invalid: bool,
@@ -493,6 +493,9 @@ impl ControlState {
     fn apply(self, node: &mut gpui::accesskit::Node) {
         if self.disabled {
             node.set_disabled();
+        }
+        if self.multiselectable {
+            node.set_multiselectable();
         }
         if self.read_only {
             node.set_read_only();
@@ -513,6 +516,15 @@ impl ControlState {
 }
 
 pub(crate) trait ControlA11y: StatefulInteractiveElement + Sized {
+    /// React Aria useListBox, useGrid and useGridList omit the flag in
+    /// single and action-only mode. For collection roots without other state.
+    fn a11y_multiselectable(self, multiple: bool) -> Self {
+        self.a11y_state(ControlState {
+            multiselectable: multiple,
+            ..ControlState::default()
+        })
+    }
+
     fn a11y_state(self, state: ControlState) -> Self {
         record(|node| state.apply(node));
         if state == ControlState::default() {
@@ -807,6 +819,14 @@ mod tests {
         }
         .apply(&mut link);
         assert!(link.is_disabled());
+        assert!(!link.is_multiselectable());
+        let mut grid = gpui::accesskit::Node::new(Role::Grid);
+        ControlState {
+            multiselectable: true,
+            ..ControlState::default()
+        }
+        .apply(&mut grid);
+        assert!(grid.is_multiselectable());
         assert_eq!(link.aria_current(), Some(AriaCurrent::Page));
     }
 

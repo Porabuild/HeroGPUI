@@ -736,7 +736,7 @@
         "prop": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "default": "\"none\"",
-        "description": "Chooses inert, single, or multiple selection semantics; the wrapper sets no default, so the pinned React Stately one applies.",
+        "description": "Multiple mode marks the list as multiselectable. Virtual positions count disabled options and skip headings and separators.",
         "rustOwner": "ListBox",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -1183,7 +1183,7 @@
       },
       {
         "token": ".list-box-section",
-        "description": "The port flattens section heading records into the list rather than nesting a section container.",
+        "description": "Heading and options have zero internal gap. The list keeps a flat scroll index for each row.",
         "rust": "ListBoxItem::Section row",
         "status": "partial"
       },
@@ -1224,7 +1224,7 @@
         "prop": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "default": "\"none\"",
-        "description": "Chooses inert, single, or multiple tag selection.",
+        "description": "Chooses inert, single, or multiple tag selection. The grid reports multiselectable in multiple mode.",
         "rustOwner": "TagGroup",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -4430,10 +4430,10 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "The built-in ColorSwatch follows the current color and is omitted for the null empty state; arbitrary replacement remains unavailable.",
+        "description": "Custom content replaces the automatic swatch even for empty values.",
         "rustOwner": "ColorField",
-        "rust": "built-in ColorSwatch",
-        "status": "partial"
+        "rust": "prefix(element), show_swatch(bool)",
+        "status": "implemented"
       },
       {
         "owner": "ColorField.Suffix",
@@ -4481,9 +4481,9 @@
       {
         "name": "ColorField.Prefix",
         "slot": "color-input-group-prefix",
-        "description": "Fixed current-color swatch; arbitrary replacement is unavailable.",
-        "rustOwner": "ColorSwatch",
-        "status": "partial"
+        "description": "Optional custom content or automatic current-color swatch.",
+        "rustOwner": "ColorField",
+        "status": "implemented"
       },
       {
         "name": "ColorField.Input",
@@ -4635,7 +4635,7 @@
       },
       {
         "token": ".color-input-group__prefix",
-        "description": "The fixed 16px swatch starts at the 12px field inset; text follows after the pinned eight-pixel prefix gap.",
+        "description": "The optional 16px swatch starts at the 12px field inset; text follows after the pinned eight-pixel prefix gap.",
         "rust": "Input start_content(ColorSwatch)",
         "status": "implemented"
       },
@@ -13849,7 +13849,7 @@
         "prop": "formatOptions",
         "type": "Intl.NumberFormatOptions",
         "default": "—",
-        "description": "The default decimal format groups thousands on initial display, stepping, Enter and blur. Currency and percentage formats are supported with a subset of Intl options.",
+        "description": "The default decimal format groups thousands on initial display, stepping, Enter and blur. Percentage edits return fractions and default to a 0.01 step. Currency and percentage formatting support a subset of Intl options.",
         "rustOwner": "NumberField",
         "rust": "format_options(NumberFormat)",
         "status": "partial"
@@ -17400,7 +17400,7 @@
         "prop": "selectionMode",
         "type": "\"single\" | \"multiple\"",
         "default": "\"single\"",
-        "description": "Whether one or multiple options may be selected.",
+        "description": "Multiple selection also marks the popup list box as multiselectable.",
         "rustOwner": "ComboBox",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -17780,10 +17780,10 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Custom trigger content; the port draws a fixed chevron hit surface.",
+        "description": "The trigger accepts custom content that receives the open state.",
         "rustOwner": "ComboBox",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "trigger_indicator(render)",
+        "status": "implemented"
       },
       {
         "owner": "ComboBox.Popover",
@@ -17890,7 +17890,7 @@
         "prop": "selectedText",
         "type": "string",
         "default": "—",
-        "description": "Comma-separated selected labels supplied to the local value closure.",
+        "description": "Selected labels joined with the en-US list conjunction.",
         "rustOwner": "ComboBox",
         "rust": "value_content(render)",
         "status": "implemented"
@@ -17931,7 +17931,7 @@
       {
         "name": "ComboBox.Trigger",
         "slot": "combo-box-trigger",
-        "description": "Built-in chevron hit surface that toggles the list and focuses the input; it is not a separate browser Button element.",
+        "description": "The button toggles the list and focuses the input. Supply trigger_indicator to replace its rotating chevron.",
         "rustOwner": "ComboBox",
         "status": "partial"
       },
@@ -18203,7 +18203,7 @@
         "prop": "selectionMode",
         "type": "\"single\" | \"multiple\"",
         "default": "\"single\"",
-        "description": "Whether one or multiple options may be selected.",
+        "description": "Multiple selection also marks the popup list box as multiselectable.",
         "rustOwner": "Autocomplete",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -18593,7 +18593,7 @@
         "prop": "selectedText",
         "type": "string",
         "default": "—",
-        "description": "Selected labels joined with comma-space separators.",
+        "description": "Selected labels joined with the en-US list conjunction.",
         "rustOwner": "Autocomplete",
         "rust": "value_content(render)",
         "status": "implemented"
@@ -18786,8 +18786,8 @@
       },
       {
         "token": ".autocomplete__value",
-        "description": "Selected and placeholder values keep their 14px/20px typography and wrap long labels inside the available trigger width.",
-        "rust": "flex_1 + min_w_0 + whitespace_normal + FIELD_TEXT + field colors",
+        "description": "Values use 16px/24px below 640px and 14px/20px above or at 640px. They wrap long labels inside the available trigger width.",
+        "rust": "flex_1 + min_w_0 + whitespace_normal + field_value_metrics + field colors",
         "status": "implemented"
       },
       {
@@ -19899,7 +19899,7 @@
         "prop": "selectionMode",
         "type": "\"single\" | \"multiple\"",
         "default": "\"single\"",
-        "description": "Chooses single or multiple selection.",
+        "description": "Chooses single or multiple selection. The popup reports multiselectable in multiple mode.",
         "rustOwner": "Select",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -20396,7 +20396,7 @@
       {
         "token": ".select__trigger",
         "description": "Primary trigger dimensions, chrome and typography.",
-        "rust": "h(px(36.)) + px(px(12.)) + field chrome",
+        "rust": "field_value_metrics + px(px(12.)) + field chrome",
         "status": "implemented"
       },
       {
@@ -20437,8 +20437,8 @@
       },
       {
         "token": ".select__value",
-        "description": "Selected and placeholder values keep their 14px/20px typography and wrap long words inside the available trigger width.",
-        "rust": "flex_1 + min_w_0 + whitespace_normal + text_size(px(14.))",
+        "description": "Values use 16px/24px below 640px and 14px/20px above or at 640px. They wrap long words inside the available trigger width.",
+        "rust": "flex_1 + min_w_0 + whitespace_normal + field_value_metrics",
         "status": "implemented"
       },
       {
@@ -21257,7 +21257,7 @@
         "prop": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "default": "\"none\"",
-        "description": "The leading track defaults to 40px. selection_column_width_fr(shares) lets it grow from 32px alongside flexible columns. Multiple selection adds a primary select-all checkbox above the secondary row checkboxes.",
+        "description": "Multiple selection marks the grid as multiselectable. The leading track defaults to 40px. selection_column_width_fr(shares) lets it grow from 32px alongside flexible columns. Multiple selection adds a primary select-all checkbox above the secondary row checkboxes.",
         "rustOwner": "Table",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"

@@ -332,7 +332,7 @@ function abortError(signal) {
 }
 
 /** Launch headless Chrome and connect to its page target over CDP. */
-async function launchChrome(chromePath, signal, { viewport, metal }) {
+async function launchChrome(chromePath, signal, { viewport, metal, emulateFocus = true }) {
   if (signal?.aborted) throw abortError(signal);
   const profile = await mkdtemp(join(tmpdir(), "herogpui-smoke-"));
   const args = [
@@ -403,6 +403,10 @@ async function launchChrome(chromePath, signal, { viewport, metal }) {
     const page = targets.find((target) => target.type === "page");
     if (!page) throw new Error("Chrome opened no page target");
     const cdp = await Cdp.connect(page.webSocketDebuggerUrl);
+    // Headless macOS tabs can become hidden mid-run. Timers keep firing
+    // but requestAnimationFrame stops, leaving WASM and its AX tree stale.
+    // This affects only the test page. Window-blur tests must opt out.
+    if (emulateFocus) await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true });
     signal?.removeEventListener("abort", onAbort);
     return { proc, cdp, profile };
   } catch (error) {
@@ -476,11 +480,20 @@ export class Cdp {
 
 /** Two animation frames, awaited inside the page. */
 async function nextFrames(cdp) {
-  await cdp.send("Runtime.evaluate", {
-    expression:
-      "new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
+  const { exceptionDetails } = await cdp.send("Runtime.evaluate", {
+    expression: `new Promise((resolve, reject) => {
+      if (document.hidden) return reject(new Error("hidden gallery page"));
+      const timer = setTimeout(() => reject(new Error("gallery frames stalled")), 5000);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        clearTimeout(timer);
+        resolve();
+      }));
+    })`,
     awaitPromise: true,
   });
+  if (exceptionDetails) {
+    throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+  }
 }
 
 /** A PNG screenshot as a Buffer. */

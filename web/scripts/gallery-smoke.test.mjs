@@ -6,6 +6,7 @@ import {
   blankResult,
   chromeCandidates,
   exampleErrors,
+  nextFrames,
   pageWheelPoint,
   parseArgs,
   partitionExamples,
@@ -203,4 +204,16 @@ test("pixel capture accepts an explicit viewport and an exhaustive dark pass", (
   for (const value of ["0x640@1", "480x0@2", "640x480", "640x480@3", "4097x480@2"]) {
     assert.throws(() => parseArgs(["--viewport", value]), /viewport/);
   }
+});
+
+test("frame waits report a hidden target instead of accepting stale state", async () => {
+  const cdp = {
+    async send(method, { expression, awaitPromise }) {
+      assert.equal(method, "Runtime.evaluate");
+      assert.equal(awaitPromise, true);
+      assert.match(expression, /document.hidden/);
+      return { exceptionDetails: { exception: { description: "hidden gallery page" } } };
+    },
+  };
+  await assert.rejects(nextFrames(cdp), /hidden gallery page/);
 });

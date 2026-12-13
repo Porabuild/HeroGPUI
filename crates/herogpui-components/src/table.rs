@@ -16,7 +16,7 @@ use herogpui_core::{element_id, SelectionBehavior, SelectionMode};
 use herogpui_theme::ActiveTheme;
 
 use crate::{
-    a11y::{self, A11y as _},
+    a11y::{self, A11y as _, ControlA11y as _},
     checkbox::Checkbox,
     icons,
 };
@@ -2494,9 +2494,7 @@ impl Table {
             // longer collection and the counts cannot be read off the tree —
             // and `useTable` then makes the row count
             // `state.collection.size + state.collection.headerRows.length`,
-            // which is why the one header row is added to it. The
-            // `aria-multiselectable` that `useGrid` sets beside them has no
-            // gpui builder (see `crate::a11y`).
+            // which is why the one header row is added to it.
             .id(element_id::scoped(base_id, "grid"));
         table = a11y::observe(table, cx, None, |el| {
             el.a11y_named(
@@ -2507,6 +2505,7 @@ impl Table {
                 },
                 &a11y::Name::maybe(self.aria_label.clone()),
             )
+            .a11y_multiselectable(self.selection_mode == SelectionMode::Multiple)
             .when_some(virtual_row_total, |table, rows| {
                 table.a11y_grid_size(rows + 1, grid_column_count)
             })

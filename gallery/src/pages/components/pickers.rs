@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// v3.2.6's "Custom Value" currencies: `(id, code, name, symbol)`.
+/// v3.2.7's "Custom Value" currencies: `(id, code, name, symbol)`.
 const CURRENCIES: [(&str, &str, &str, &str); 5] = [
     ("usd", "USD", "US Dollar", "$"),
     ("eur", "EUR", "Euro", "€"),
@@ -12,14 +12,515 @@ const CURRENCIES: [(&str, &str, &str, &str); 5] = [
     ("chf", "CHF", "Swiss Franc", "₣"),
 ];
 
+fn options(names: &[&'static str]) -> Vec<h::PickerItem> {
+    names
+        .iter()
+        .map(|&name| {
+            let key = match name {
+                "United States" => "usa".to_string(),
+                "United Kingdom" => "uk".to_string(),
+                _ => name.to_lowercase().replace(' ', "-"),
+            };
+            h::PickerItem::new(key, name)
+        })
+        .collect()
+}
+
+// Deterministic local pages let the gallery exercise pending, replacement
+// and cancellation without depending on the demo APIs being reachable.
+fn request_picker_page(
+    gallery: &mut Gallery,
+    key: &'static str,
+    query: &str,
+    cx: &mut Context<'_, Gallery>,
+) {
+    let query = query.to_lowercase();
+    let task = cx.spawn(async move |this, cx| {
+        cx.background_executor()
+            .timer(std::time::Duration::from_millis(350))
+            .await;
+        let _ = this.update(cx, |gallery, cx| {
+            gallery.set_demo_text_value(key, query);
+            gallery.set_demo_flag(key, true);
+            gallery.picker_loads.remove(key);
+            cx.notify();
+        });
+    });
+    // Dropping the old task cancels a superseded response.
+    gallery.picker_loads.insert(key, task);
+    cx.notify();
+}
+
+fn picker_open(
+    gallery: &mut Gallery,
+    key: &'static str,
+    open: bool,
+    cx: &mut Context<'_, Gallery>,
+) {
+    if !open {
+        gallery.picker_loads.remove(key);
+        gallery.set_demo_text_value(key, String::new());
+        cx.notify();
+    } else if !gallery.demo_flag(key, false) && !gallery.picker_loads.contains_key(key) {
+        request_picker_page(gallery, key, "", cx);
+    }
+}
+
+fn character_page(loaded: bool) -> Vec<h::PickerItem> {
+    let mut items = options(&[
+        "Luke Skywalker",
+        "C-3PO",
+        "R2-D2",
+        "Darth Vader",
+        "Leia Organa",
+        "Owen Lars",
+        "Beru Whitesun lars",
+        "R5-D4",
+        "Biggs Darklighter",
+        "Obi-Wan Kenobi",
+    ]);
+    if loaded {
+        items.extend(options(&[
+            "Anakin Skywalker",
+            "Wilhuff Tarkin",
+            "Chewbacca",
+            "Han Solo",
+            "Greedo",
+            "Jabba Desilijic Tiure",
+            "Wedge Antilles",
+            "Jek Tono Porkins",
+            "Yoda",
+            "Palpatine",
+        ]));
+    }
+    items
+}
+
+fn pokemon_page(loaded: bool) -> Vec<h::PickerItem> {
+    let mut items = options(&[
+        "bulbasaur",
+        "ivysaur",
+        "venusaur",
+        "charmander",
+        "charmeleon",
+        "charizard",
+        "squirtle",
+        "wartortle",
+        "blastoise",
+        "caterpie",
+    ]);
+    if loaded {
+        items.extend(options(&[
+            "metapod",
+            "butterfree",
+            "weedle",
+            "kakuna",
+            "beedrill",
+            "pidgey",
+            "pidgeotto",
+            "pidgeot",
+            "rattata",
+            "raticate",
+        ]));
+    }
+    items
+}
+
+fn controlled_states() -> Vec<h::PickerItem> {
+    options(&[
+        "California",
+        "Texas",
+        "Florida",
+        "New York",
+        "Illinois",
+        "Pennsylvania",
+    ])
+}
+
+fn countries() -> Vec<h::PickerItem> {
+    options(&[
+        "United States",
+        "Canada",
+        "Mexico",
+        "United Kingdom",
+        "France",
+        "Germany",
+        "Spain",
+        "Italy",
+        "Japan",
+        "China",
+        "India",
+        "South Korea",
+    ])
+}
+
+fn destinations() -> Vec<h::PickerItem> {
+    options(&[
+        "Argentina",
+        "Venezuela",
+        "Japan",
+        "France",
+        "Italy",
+        "Spain",
+        "Thailand",
+        "New Zealand",
+        "Iceland",
+    ])
+}
+
+fn pets() -> Vec<h::PickerItem> {
+    options(&["Cat", "Dog", "Bird", "Fish", "Hamster"])
+}
+
+fn picker_users() -> Vec<h::PickerItem> {
+    ["Bob", "Fred", "Martha", "John", "Jane"]
+        .into_iter()
+        .enumerate()
+        .map(|(index, name)| h::PickerItem::new((index + 1).to_string(), name))
+        .collect()
+}
+
+fn numbered_options(count: usize) -> Vec<h::PickerItem> {
+    (1..=count)
+        .map(|i| h::PickerItem::new(format!("option{i}"), format!("Option {i}")))
+        .collect()
+}
+
+fn picker_stack(gap: f32) -> gpui::Div {
+    gpui::div()
+        .flex()
+        .flex_col()
+        .w(px(DEMO_FIELD_W))
+        .gap(px(gap))
+}
+
+fn picker_surface(width: f32, child: impl IntoElement) -> AnyElement {
+    gpui::div()
+        .w(px(width))
+        .max_w_full()
+        .child(
+            h::Surface::new()
+                .padding(px(24.))
+                .sx(|el| el.rounded(px(24.)))
+                .child(child),
+        )
+        .into_any_element()
+}
+
+fn picker_caption(
+    id: &'static str,
+    text: impl Into<SharedString>,
+    cx: &gpui::App,
+) -> gpui::Stateful<gpui::Div> {
+    h::a11y::static_text(id, text, cx)
+        .text_size(px(14.))
+        .line_height(px(20.))
+        .text_color(cx.colors().muted)
+}
+
+fn selected_label(items: &[h::PickerItem], key: &str) -> String {
+    let label = items
+        .iter()
+        .find(|i| i.key().as_ref() == key)
+        .map_or("None", |i| i.label().as_ref());
+    format!("Selected: {label}")
+}
+
+fn selected_keys_caption(keys: &[SharedString]) -> String {
+    let value = if keys.is_empty() {
+        "None".to_owned()
+    } else {
+        keys.iter()
+            .map(|k| k.as_ref())
+            .collect::<Vec<&str>>()
+            .join(", ")
+    };
+    format!("Selected: {value}")
+}
+
+fn picker_form(form: h::Form, id: &'static str) -> h::Form {
+    let submit = form.submit_handler();
+    form.child(
+        gpui::div().flex().child(
+            h::Button::new(id)
+                .label("Submit")
+                .on_press(move |_, w, cx| submit(w, cx)),
+        ),
+    )
+}
+
+fn picker_success(
+    _: &mut Gallery,
+    data: &h::FormData,
+    _: &mut gpui::Window,
+    cx: &mut Context<'_, Gallery>,
+) {
+    let values = ["animal", "state", "country"]
+        .into_iter()
+        .filter_map(|name| data.text(name))
+        .map(|value| value.to_string())
+        .collect::<Vec<_>>()
+        .join(", ");
+    h::Toast::new(format!("Submitted: {values}")).push(Some(std::time::Duration::from_secs(4)), cx);
+}
+
+fn required_combo(
+    gallery: &mut Gallery,
+    id: &'static str,
+    variant: FieldVariant,
+    custom: bool,
+    cx: &mut Context<'_, Gallery>,
+) -> h::Form {
+    let mut field = h::ComboBox::new(gallery.demo_text(id, "", cx), animal_items())
+        .label("Favorite Animal")
+        .placeholder("Search animals...")
+        .name("animal")
+        .is_required(true)
+        .variant(variant)
+        .full_width(true);
+    if custom {
+        field = field.validate(|value| match value {
+            "" => Some("Please select an animal".into()),
+            "Snake" | "snake" => Some("Snakes are not allowed".into()),
+            _ => None,
+        });
+    }
+    let form = h::Form::new()
+        .field(field.form_field().expect("named animal"))
+        .on_submit(cx.listener(picker_success))
+        .child(field);
+    picker_form(form, id)
+}
+
+fn required_states(gallery: &mut Gallery, surface: bool, cx: &mut Context<'_, Gallery>) -> h::Form {
+    let (state_id, country_id, submit_id, variant) = if surface {
+        (
+            "sel-surface-state",
+            "sel-surface-country",
+            "sel-surface-submit",
+            FieldVariant::Secondary,
+        )
+    } else {
+        (
+            "sel-required-state",
+            "sel-required-country",
+            "sel-required-submit",
+            FieldVariant::Primary,
+        )
+    };
+    let state = h::Select::new(state_id, state_items())
+        .label("State")
+        .placeholder("Select one");
+    let country = h::Select::new(country_id, countries().into_iter().take(6).collect())
+        .label("Country")
+        .placeholder("Select a country");
+    let mut form = h::Form::new()
+        .on_submit(cx.listener(picker_success))
+        .on_invalid(cx.listener(move |this, data: &h::FormData, _, cx| {
+            for (id, name) in [(state_id, "state"), (country_id, "country")] {
+                this.set_demo_flag(id, data.text(name).is_none_or(|value| value.is_empty()));
+            }
+            cx.notify();
+        }));
+    for (field, id, name) in [(state, state_id, "state"), (country, country_id, "country")] {
+        let invalid = gallery.demo_flag(id, false);
+        let field = field
+            .name(name)
+            .variant(variant)
+            .is_required(true)
+            .full_width(true)
+            .is_invalid(invalid)
+            .on_selection_change(cx.listener(move |this, _: &Option<SharedString>, _, cx| {
+                this.set_demo_flag(id, false);
+                cx.notify();
+            }));
+        form = form.field(field.form_field().expect("named select")).child(
+            gpui::div()
+                .flex()
+                .flex_col()
+                .gap(px(4.))
+                .child(field)
+                .when(invalid, |el| {
+                    el.child(h::FieldError::new().message("Please select an item in the list."))
+                }),
+        );
+    }
+    picker_form(form, submit_id)
+}
+
+fn required_autocomplete(gallery: &mut Gallery, cx: &mut Context<'_, Gallery>) -> h::Form {
+    let fields = [
+        (
+            "ac-required-state",
+            "state",
+            "State",
+            "Select one",
+            state_items(),
+        ),
+        (
+            "ac-required-country",
+            "country",
+            "Country",
+            "Select a country",
+            countries().into_iter().take(6).collect(),
+        ),
+    ];
+    let mut form = h::Form::new()
+        .on_submit(cx.listener(picker_success))
+        .on_invalid(cx.listener(|this, data: &h::FormData, _, cx| {
+            for (id, name) in [
+                ("ac-required-state", "state"),
+                ("ac-required-country", "country"),
+            ] {
+                this.set_demo_flag(id, data.text(name).is_none_or(|value| value.is_empty()));
+            }
+            cx.notify();
+        }));
+    for (id, name, label, placeholder, items) in fields {
+        let invalid = gallery.demo_flag(id, false);
+        let mut field = h::Autocomplete::new(gallery.demo_text(id, "", cx), items)
+            .label(label)
+            .placeholder(placeholder)
+            .name(name)
+            .is_required(true)
+            .full_width(true)
+            .on_change(cx.listener(move |this, _: &SharedString, _, cx| {
+                this.set_demo_flag(id, false);
+                cx.notify();
+            }));
+        if invalid {
+            field = field.error_message("Please select an item in the list.");
+        }
+        form = form
+            .field(field.form_field().expect("named autocomplete"))
+            .child(field);
+    }
+    picker_form(form, "ac-required-submit")
+}
+
+fn variant_autocompletes(
+    gallery: &mut Gallery,
+    multiple: bool,
+    cx: &mut Context<'_, Gallery>,
+) -> AnyElement {
+    let (mode, title, placeholder, variants) = if multiple {
+        (
+            SelectionMode::Multiple,
+            "Multiple Select Variants",
+            "Select multiple",
+            [
+                (
+                    "ac-variant-multiple-Primary",
+                    "ac-multiple-primary",
+                    FieldVariant::Primary,
+                ),
+                (
+                    "ac-variant-multiple-Secondary",
+                    "ac-multiple-secondary",
+                    FieldVariant::Secondary,
+                ),
+            ],
+        )
+    } else {
+        (
+            SelectionMode::Single,
+            "Single Select Variants",
+            "Select one",
+            [
+                ("ac-variant-Primary", "ac-primary", FieldVariant::Primary),
+                (
+                    "ac-variant-Secondary",
+                    "ac-secondary",
+                    FieldVariant::Secondary,
+                ),
+            ],
+        )
+    };
+    let mut stack = picker_stack(16.).child(
+        h::a11y::static_text(title, title, cx)
+            .text_size(px(18.))
+            .line_height(px(28.))
+            .font_weight(gpui::FontWeight::SEMIBOLD),
+    );
+    for (key, id, variant) in variants {
+        if !crate::control::specimen_wanted(key, cx) {
+            continue;
+        }
+        stack = stack.child(
+            h::Autocomplete::new(gallery.demo_text(id, "", cx), numbered_options(4))
+                .label(format!("{} variant", variant.label()))
+                .placeholder(placeholder)
+                .selection_mode(mode)
+                .variant(variant),
+        );
+    }
+    stack.into_any_element()
+}
+
+fn combo_validation(
+    gallery: &mut Gallery,
+    behavior: h::ValidationBehavior,
+    cx: &mut Context<'_, Gallery>,
+) -> AnyElement {
+    let (id, name, label, description, message) = match behavior {
+        h::ValidationBehavior::Native => (
+            "cb-vb-native",
+            "animal",
+            "Animal (native)",
+            "Blocks submission when the value is missing",
+            "Submitted with native validation.",
+        ),
+        h::ValidationBehavior::Allow => (
+            "cb-vb-allow",
+            "animal-aria",
+            "Animal (ARIA)",
+            "Shows errors in realtime and does not block submission",
+            "Submitted with ARIA validation.",
+        ),
+    };
+    let field = h::ComboBox::new(gallery.demo_text(id, "", cx), animal_items())
+        .name(name)
+        .label(label)
+        .placeholder("Select an animal...")
+        .full_width(true)
+        .description(description)
+        .is_required(true)
+        .validation_behavior(behavior);
+    let form = h::Form::new()
+        .validation_behavior(behavior)
+        .field(
+            field
+                .form_field()
+                .expect("named combo field")
+                .validation_behavior(behavior),
+        )
+        .on_submit(cx.listener(move |this, _: &h::FormData, _, cx| {
+            this.set_demo_flag(id, true);
+            cx.notify();
+        }))
+        .child(field);
+    picker_form(form, id)
+        .when(gallery.demo_flag(id, false), |form| {
+            form.child(picker_caption(name, message, cx))
+        })
+        .into_any_element()
+}
+
 impl Gallery {
     // Pickers
     // -----------------------------------------------------------------------
 
     pub fn page_autocomplete(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let ac_picked = self.demo_text_value("ac-picked");
-        let ac_typed = self.demo_text_value("ac-typed");
-        let ac_multi = self.demo_selection("ac-multi");
+        let ac_picked = self
+            .demo_strings
+            .get("ac-picked")
+            .cloned()
+            .unwrap_or_else(|| "california".into());
+        let ac_multi = self
+            .demo_selections
+            .get("ac-controlled-multi")
+            .cloned()
+            .unwrap_or_else(|| vec!["california".into(), "texas".into()]);
         let ac_usage = self.demo_selection("ac-usage");
         let ac_open = self.demo_flag("ac-open", false);
         let ac_muted = cx.colors().muted;
@@ -31,7 +532,7 @@ impl Gallery {
                 // v3's Usage is a controlled multi-select: six states,
                 // selected keys rendered as removable tags in the value.
                 (
-                    "Usage", "Values and options use 14px text with 20px lines. Section headers use 12px text with 16px lines and keep their own spacing. The popup anchors to the trigger with an 8px gap, flips when the preferred side cannot fit and the opposite side has more room, keeps the search visible, and scrolls the list within the available height up to 320px; virtual paging follows the visible list height.",
+                    "Usage", "Values use 16px text with 24px lines below a 640px viewport and 14px text with 20px lines at larger widths. Options stay at 14px with 20px lines. Section headers use 12px text with 16px lines and keep their own spacing. The popup anchors to the trigger with an 8px gap, flips when the preferred side cannot fit and the opposite side has more room, keeps the search visible, and scrolls the list within the available height up to 320px; virtual paging follows the visible list height.",
                     specimen_body("ac-main", field_col(vec![h::Autocomplete::new(
                         self.ac_entity.clone(),
                         state_items(),
@@ -48,235 +549,297 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    field_col(vec![
-                        specimen_body(
-                            "ac-variant-Primary",
-                            h::Autocomplete::new(self.demo_text("ac-primary", "", cx), language_items())
-                                .label("Primary")
-                                .placeholder("Select a language")
-                                .into_any_element(),
-                            cx,
-                        ),
-                        specimen_body(
-                            "ac-variant-Secondary",
-                            h::Autocomplete::new(self.demo_text("ac-secondary", "", cx), language_items())
-                                .label("Secondary")
-                                .placeholder("Select a language")
-                                .variant(FieldVariant::Secondary)
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    picker_stack(32.)
+                        .child(variant_autocompletes(self, false, cx))
+                        .child(variant_autocompletes(self, true, cx))
+                        .into_any_element(),
                 ),
                 (
                     "Full Width",
-                    specimen_body("ac-full-width", col(vec![gpui::div()
-                        .w(px(400.))
-                        .child(
-                            h::Autocomplete::new(
-                                self.demo_text("ac-full", "", cx),
-                                language_items(),
-                            )
-                            .label("Language")
-                            .placeholder("Select a language")
-                            .full_width(true),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-full-width",
+                        picker_surface(
+                            380.,
+                            h::Autocomplete::new(self.demo_text("ac-full", "", cx), state_items())
+                                .label("State")
+                                .placeholder("Select one")
+                                .variant(FieldVariant::Secondary)
+                                .full_width(true),
+                        ),
+                        cx,
+                    ),
                 ),
                 (
                     "With Description",
-                    specimen_body("ac-description", field_col(vec![h::Autocomplete::new(
-                        self.demo_text("ac-desc", "", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .description("Type to filter the list")
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-description",
+                        field_col(vec![h::Autocomplete::new(
+                            self.demo_text("ac-desc", "", cx),
+                            state_items(),
+                        )
+                        .label("State")
+                        .placeholder("Select one")
+                        .description("Select your state of residence")
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Required",
-                    specimen_body("ac-required", field_col(vec![h::Autocomplete::new(
-                        self.demo_text("ac-required", "", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .is_required(true)
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-required",
+                        picker_stack(16.)
+                            .child(required_autocomplete(self, cx))
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "Disabled",
-                    specimen_body("ac-disabled", field_col(vec![h::Autocomplete::new(
-                        self.demo_text("ac-disabled", "Rust", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .is_disabled(true)
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-disabled",
+                        picker_stack(16.)
+                            .child(
+                                h::Autocomplete::new(self.demo_text("ac-disabled", "", cx), state_items())
+                                    .label("State")
+                                    .placeholder("Select one")
+                                    .is_disabled(true)
+                                    .default_value(["california"]),
+                            )
+                            .child(
+                                h::Autocomplete::new(
+                                    self.demo_text("ac-disabled-multiple", "", cx),
+                                    destinations(),
+                                )
+                                .label("Countries to Visit")
+                                .placeholder("Select countries")
+                                .selection_mode(SelectionMode::Multiple)
+                                .is_disabled(true)
+                                .default_value(["argentina", "japan", "france"]),
+                            )
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "With Disabled Options",
-                    specimen_body("ac-disabled-options", field_col(vec![h::Autocomplete::new(
-                        self.demo_text("ac-disabled-opts", "", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .disabled_keys([SharedString::from("go"), SharedString::from("python")])
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-disabled-options",
+                        field_col(vec![h::Autocomplete::new(
+                            self.demo_text("ac-disabled-opts", "", cx),
+                            options(&["Dog", "Cat", "Bird", "Kangaroo", "Elephant", "Tiger"]),
+                        )
+                        .label("Animal")
+                        .placeholder("Select an animal")
+                        .disabled_keys([SharedString::from("cat"), SharedString::from("kangaroo")])
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Allows Empty Collection",
-                    specimen_body("ac-empty-collection", field_col(vec![h::Autocomplete::new(
-                        self.demo_text("ac-empty", "zzz", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .allows_empty_collection(true)
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-empty-collection",
+                        field_col(vec![h::Autocomplete::new(
+                            self.demo_text("ac-empty", "", cx),
+                            state_items(),
+                        )
+                        .label("State")
+                        .placeholder("Select one")
+                        .allows_empty_collection(true)
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "With Sections",
-                    specimen_body("ac-sections", field_col(vec![h::Autocomplete::new(
-                        self.demo_text("ac-sections", "", cx),
-                        vec![
-                            h::PickerItem::new("rust", "Rust"),
-                            h::PickerItem::new("go", "Go"),
-                            h::PickerItem::new("typescript", "TypeScript"),
-                            h::PickerItem::new("python", "Python"),
-                        ],
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .section_before("rust", "Systems")
-                    .section_before("typescript", "Scripting")
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-sections",
+                        field_col(vec![h::Autocomplete::new(
+                            self.demo_text("ac-sections", "", cx),
+                            countries(),
+                        )
+                        .label("Country")
+                        .placeholder("Select a country")
+                        .section_before("usa", "North America")
+                        .section_before("uk", "Europe")
+                        .section_before("japan", "Asia")
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Multiple Select",
-                    specimen_body("ac-multiple-select", field_col(vec![h::Autocomplete::new(
-                        self.demo_text("ac-multi-select", "", cx),
-                        language_items(),
-                    )
-                    .label("Languages")
-                    .placeholder("Select languages")
-                    .selection_mode(SelectionMode::Multiple)
-                    // `defaultValue` is `Key | Key[]`: the uncontrolled
-                    // selection, seeded once, by key.
-                    .default_value(["rust"])
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-multiple-select",
+                        field_col(vec![h::Autocomplete::new(
+                            self.demo_text("ac-multi-select", "", cx),
+                            state_items(),
+                        )
+                        .label("States")
+                        .placeholder("Select states")
+                        .selection_mode(SelectionMode::Multiple)
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
-                    "Controlled",
-                    specimen_body("ac-controlled", col(vec![
-                        h::Autocomplete::new(self.demo_text("ac-controlled", "", cx), language_items())
-                            .label("Language")
-                            .placeholder("Select a language")
-                            .input_value(ac_typed)
-                            .on_input_change(cx.listener(|this, text: &str, _, cx| {
-                                this.set_demo_text_value("ac-typed", text.to_owned());
-                                cx.notify();
-                            }))
-                            .on_change(cx.listener(|this, key: &SharedString, _, cx| {
-                                this.set_demo_text_value("ac-picked", key.to_string());
-                                cx.notify();
-                            }))
+                    "Controlled", "The owner keeps the selected key. The caption shows the matching label.",
+                    specimen_body(
+                        "ac-controlled",
+                        picker_stack(8.)
+                            .child(
+                                h::Autocomplete::new(
+                                    self.demo_text("ac-controlled", "", cx),
+                                    controlled_states(),
+                                )
+                                .label("State (controlled)")
+                                .placeholder("Select a state")
+                                .value([ac_picked.clone()])
+                                .on_selection_change(cx.listener(
+                                    |this, key: &SharedString, _, cx| {
+                                        this.set_demo_text_value("ac-picked", key.to_string());
+                                        cx.notify();
+                                    },
+                                )),
+                            )
+                            .child(picker_caption(
+                                "ac-selection-status",
+                                selected_label(&controlled_states(), &ac_picked),
+                                cx,
+                            ))
                             .into_any_element(),
-                        para(
-                            &if ac_picked.is_empty() {
-                                "Nothing picked yet".to_owned()
-                            } else {
-                                format!("Picked: {ac_picked}")
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                        cx,
+                    ),
                 ),
                 (
                     "Controlled Multiple",
-                    specimen_body("ac-controlled-multiple", field_col(vec![h::Autocomplete::new(
-                        self.demo_text("ac-ctl-multi", "", cx),
-                        language_items(),
-                    )
-                    .label("Languages")
-                    .placeholder("Select languages")
-                    .selection_mode(SelectionMode::Multiple)
-                    .selected_keys(ac_multi.iter().cloned())
-                    .on_selection_change_all(cx.listener(|this, keys: &[SharedString], _, cx| {
-                        this.set_demo_selection("ac-multi", keys.to_vec());
-                        cx.notify();
-                    }))
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-controlled-multiple",
+                        picker_stack(8.)
+                            .child(
+                                h::Autocomplete::new(
+                                    self.demo_text("ac-ctl-multi", "", cx),
+                                    controlled_states(),
+                                )
+                                .label("States")
+                                .placeholder("Select states")
+                                .selection_mode(SelectionMode::Multiple)
+                                .value(ac_multi.iter().cloned())
+                                .on_selection_change_all(cx.listener(
+                                    |this, keys: &[SharedString], _, cx| {
+                                        this.set_demo_selection("ac-controlled-multi", keys.to_vec());
+                                        cx.notify();
+                                    },
+                                )),
+                            )
+                            .child(picker_caption(
+                                "ac-multiple-status",
+                                selected_keys_caption(&ac_multi),
+                                cx,
+                            ))
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "Controlled Open State",
-                    specimen_body("ac-controlled-open", col(vec![
-                        row(vec![
-                            h::Button::new("ac-open-btn")
-                                .label(if ac_open { "Close" } else { "Open" })
-                                .size(Size::Sm)
-                                .variant(Variant::Secondary)
-                                .on_press(cx.listener(move |this, _, _, cx| {
-                                    this.set_demo_flag("ac-open", !ac_open);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            para(if ac_open { "Open" } else { "Closed" }, cx),
-                        ]),
-                        h::Autocomplete::new(self.demo_text("ac-open", "", cx), language_items())
-                            .label("Language")
-                            .placeholder("Select a language")
-                            .is_open(ac_open)
-                            .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                this.set_demo_flag("ac-open", *v);
-                                cx.notify();
-                            }))
+                    specimen_body(
+                        "ac-controlled-open",
+                        picker_stack(16.)
+                            .items_start()
+                            .child(
+                                h::Autocomplete::new(self.demo_text("ac-open", "", cx), state_items())
+                                    .label("State")
+                                    .placeholder("Select one")
+                                    .is_open(ac_open)
+                                    .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                                        this.set_demo_flag("ac-open", *open);
+                                        cx.notify();
+                                    }))
+                                    .full_width(true),
+                            )
+                            .child(
+                                h::Button::new("ac-open-btn")
+                                    .label(if ac_open {
+                                        "Close Autocomplete"
+                                    } else {
+                                        "Open Autocomplete"
+                                    })
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        this.set_demo_flag("ac-open", !ac_open);
+                                        cx.notify();
+                                    })),
+                            )
+                            .child(picker_caption(
+                                "ac-open-status",
+                                if ac_open {
+                                    "Autocomplete is open"
+                                } else {
+                                    "Autocomplete is closed"
+                                },
+                                cx,
+                            ))
                             .into_any_element(),
-                    ]), cx),
+                        cx,
+                    ),
                 ),
                 (
-                    "Asynchronous Filtering", "The matches are fetched as the query changes. `filter` is the hook for that -- it decides what counts as a match -- and a spinner beside the field says a request is in flight.",
-                    specimen_body("ac-async-filtering", col(vec![
-                        row(vec![
-                            h::Autocomplete::new(self.demo_text("ac-async", "", cx), language_items())
-                                .label("Language")
-                                .placeholder("Select a language")
-                                // `useFilter({sensitivity: "base"}).contains`:
-                                // case and accents both ignored, so "cafe"
-                                // finds "Café". The closure receives
-                                // `(item_label, input)`.
-                                .filter(|item, input| {
-                                    h::Filter::new(h::Sensitivity::Base).contains(item, input)
-                                })
-                                .into_any_element(),
-                            h::Spinner::new("ac-async-spinner")
-                                .size(h::SpinnerSize::Sm)
-                            .into_any_element(),
-                        ]),
-                    ]), cx),
+                    "Asynchronous Filtering", "Type to filter local sample data asynchronously.",
+                    specimen_body(
+                        "ac-async-filtering",
+                        field_col(vec![h::Autocomplete::new(
+                            self.demo_text("ac-async", "", cx),
+                            character_page(self.demo_flag("ac-async", false)),
+                        )
+                        .label("Search a Star Wars characters")
+                        .placeholder("Search...")
+                        .allows_empty_collection(true)
+                        .filter({
+                            let settled = self.demo_text_value("ac-async");
+                            move |label, _| label.to_lowercase().contains(&settled)
+                        })
+                        .on_input_change(cx.listener(|this, text: &str, _, cx| {
+                            request_picker_page(this, "ac-async", text, cx);
+                        }))
+                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                            picker_open(this, "ac-async", *open, cx);
+                        }))
+                        .when(self.picker_loads.contains_key("ac-async"), |picker| {
+                            picker.indicator(|_| h::Spinner::new("ac-async-spinner").size(Size::Sm).into_any_element())
+                        })
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Custom Indicator",
-                    specimen_body("ac-custom-indicator", field_col(vec![h::Autocomplete::new(
-                        self.demo_text("ac-indicator", "", cx),
-                        language_items(),
-                    )
-                    .label("Languages")
-                    .placeholder("Select languages")
-                    .indicator(|is_open| {
-                        gpui::div()
-                            .text_size(px(16.))
-                            .child(if is_open { "−" } else { "+" })
-                            .into_any_element()
-                    })
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-custom-indicator",
+                        field_col(vec![h::Autocomplete::new(
+                            self.demo_text("ac-indicator", "", cx),
+                            state_items(),
+                        )
+                        .label("State")
+                        .placeholder("Select one")
+                        .is_open(self.demo_overlay("ac-indicator-open"))
+                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                            this.set_demo_flag("ac-indicator-open", *open);
+                            cx.notify();
+                        }))
+                        .indicator(|_| {
+                            gpui::svg()
+                                .path(h::IconName::ChevronsUpDown.path())
+                                .size(px(16.))
+                                .into_any_element()
+                        })
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Custom Value", "`Autocomplete.Value` takes a render function that is handed the placeholder and selection state — `is_placeholder`, `selected_keys`, `selected_items` and `selected_text`. This one draws the chosen currency as its symbol, code and muted name, and hands the default back while nothing is chosen. The port's rows carry one text run, so each currency row shows its code and name together, the text v3 filters on.",
-                    specimen_body("ac-custom-value", col(vec![
+                    specimen_body("ac-custom-value", field_col(vec![
                         h::Autocomplete::new(
                             self.demo_text("ac-custom", "", cx),
                             CURRENCIES
@@ -328,30 +891,40 @@ impl Gallery {
                 ),
                 (
                     "In Surface",
-                    specimen_body("ac-in-surface", field_col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .child(
-                            h::Autocomplete::new(self.demo_text("ac-surface", "", cx), language_items())
-                                .label("Language")
-                                .placeholder("Select a language")
-                                .variant(FieldVariant::Secondary),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "ac-in-surface",
+                        picker_surface(
+                            320.,
+                            h::Autocomplete::new(self.demo_text("ac-surface", "", cx), state_items())
+                                .label("State")
+                                .placeholder("Select one")
+                                .variant(FieldVariant::Secondary)
+                                .full_width(true),
+                        ),
+                        cx,
+                    ),
                 ),
                 (
-                    "Virtualization", "`row_height` makes the list geometry computable, so gpui's `uniform_list` builds only the rows in view. A thousand options, forty pixels each.",
-                    specimen_body("ac-virtualization", col(vec![
-                        demo_field(
-                            h::Autocomplete::new(
-                                self.demo_text("ac-virtual", "", cx),
-                                virtual_picker_items(),
+                    "Virtualization", "The virtual list renders the visible 50-pixel rows from a thousand users.",
+                    specimen_body(
+                        "ac-virtualization",
+                        gpui::div()
+                            .w(px(300.))
+                            .child(
+                                h::Autocomplete::new(
+                                    self.demo_text("ac-virtual", "", cx),
+                                    (0..1000)
+                                        .map(|i| h::PickerItem::new((i + 1).to_string(), virtual_user(i).0))
+                                        .collect(),
+                                )
+                                .label("User")
+                                .placeholder("Select a user")
+                                .max_items(1000)
+                                .row_height(px(50.)),
                             )
-                            .label("User")
-                            .placeholder("Select a user")
-                            .max_items(1000)
-                            .row_height(px(40.)),
-                        ),
-                    ]), cx),
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "Placement",
@@ -440,7 +1013,11 @@ impl Gallery {
     }
 
     pub fn page_combo_box(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let cb_picked = self.demo_text_value("cb-picked");
+        let cb_picked = self
+            .demo_strings
+            .get("cb-picked")
+            .cloned()
+            .unwrap_or_else(|| "cat".into());
         let cb_typed = self.demo_text_value("cb-typed");
         let cb_multi = self.demo_selection("cb-multi");
         let cb_value = self
@@ -475,392 +1052,432 @@ impl Gallery {
                 ),
                 (
                     "Full Width",
-                    specimen_body("cb-full-width", col(vec![gpui::div()
-                        .w(px(400.))
-                        .child(
-                            h::ComboBox::new(
-                                self.demo_text("cb-full", "", cx),
-                                language_items(),
+                    specimen_body(
+                        "cb-full-width",
+                        gpui::div()
+                            .w(px(400.))
+                            .max_w_full()
+                            .child(
+                                h::ComboBox::new(
+                                    self.demo_text("cb-full", "", cx),
+                                    options(&["Aardvark", "Cat", "Dog"]),
+                                )
+                                .label("Favorite Animal")
+                                .placeholder("Search animals...")
+                                .full_width(true),
                             )
-                            .label("Language")
-                            .placeholder("Pick or type")
-                            .full_width(true),
-                        )
-                        .into_any_element()]), cx),
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "With Description",
-                    specimen_body("cb-description", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-desc", "", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .description("Pick from the list or type your own")
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-description",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-desc", "", cx),
+                            animal_items(),
+                        )
+                        .label("Favorite Animal")
+                        .placeholder("Search animals...")
+                        .description("Search and select your favorite animal")
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Required",
-                    specimen_body("cb-required", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-required", "", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .is_required(true)
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-required",
+                        picker_stack(16.)
+                            .child(required_combo(self, "cb-required", FieldVariant::Primary, false, cx))
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "Disabled",
-                    specimen_body("cb-disabled", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-disabled", "Rust", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .is_disabled(true)
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-disabled",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-disabled", "Cat", cx),
+                            animal_items(),
+                        )
+                        .label("Favorite Animal")
+                        .placeholder("Search animals...")
+                        .default_value(["cat"])
+                        .is_disabled(true)
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "With Disabled Options",
-                    specimen_body("cb-disabled-options", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-disabled-opts", "", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .disabled_keys([SharedString::from("go")])
-                    .is_open(self.demo_overlay("cb-disabled-options-open"))
-                    .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                        this.set_demo_flag("cb-disabled-options-open", *open);
-                        cx.notify();
-                    }))
-                    .on_selection_change(cx.listener(|this, _key: &SharedString, _, cx| {
-                        this.set_demo_flag("cb-disabled-options-open", false);
-                        cx.notify();
-                    }))
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-disabled-options",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-disabled-opts", "", cx),
+                            options(&["Dog", "Cat", "Bird", "Kangaroo", "Elephant", "Tiger"]),
+                        )
+                        .label("Animal")
+                        .placeholder("Search animals...")
+                        .disabled_keys([SharedString::from("cat"), SharedString::from("kangaroo")])
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "With Sections",
-                    specimen_body("cb-sections", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-sections", "", cx),
-                        vec![
-                            h::PickerItem::new("rust", "Rust"),
-                            h::PickerItem::new("go", "Go"),
-                            h::PickerItem::new("typescript", "TypeScript"),
-                            h::PickerItem::new("python", "Python"),
-                        ],
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .section_before("rust", "Systems")
-                    .section_before("typescript", "Scripting")
-                    .is_open(self.demo_overlay("cb-sections-open"))
-                    .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                        this.set_demo_flag("cb-sections-open", *open);
-                        cx.notify();
-                    }))
-                    .on_selection_change(cx.listener(|this, _key: &SharedString, _, cx| {
-                        this.set_demo_flag("cb-sections-open", false);
-                        cx.notify();
-                    }))
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-sections",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-sections", "", cx),
+                            countries(),
+                        )
+                        .label("Country")
+                        .placeholder("Search countries...")
+                        .section_before("usa", "North America")
+                        .section_before("uk", "Europe")
+                        .section_before("japan", "Asia")
+                        .is_open(self.demo_overlay("cb-sections-open"))
+                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                            this.set_demo_flag("cb-sections-open", *open);
+                            cx.notify();
+                        }))
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
-                    "Controlled",
-                    specimen_body("cb-controlled", col(vec![
-                        h::ComboBox::new(self.demo_text("cb-controlled", "", cx), language_items())
-                            .label("Language")
-                            .placeholder("Select a language")
-                            // `selectedKey` is the controlled selection key
-                            // (empty string is v3's `null`); the input shows
-                            // that key's label and `inputValue` holds the
-                            // typed text. The pick reports the key, which is
-                            // what the line below displays.
-                            .selected_key(cb_picked.clone())
-                            .input_value(cb_typed.clone())
-                            .on_selection_change(cx.listener(
-                                |this, key: &SharedString, _, cx| {
-                                    this.set_demo_text_value("cb-picked", key.to_string());
-                                    cx.notify();
-                                },
+                    "Controlled", "The owner keeps the selected key. The caption shows the matching label.",
+                    specimen_body(
+                        "cb-controlled",
+                        picker_stack(8.)
+                            .child(
+                                h::ComboBox::new(self.demo_text("cb-controlled", "Cat", cx), pets())
+                                    .label("Animal (controlled)")
+                                    .placeholder("Search animals...")
+                                    .selected_key(cb_picked.clone())
+                                    .on_selection_change(cx.listener(|this, key: &SharedString, _, cx| {
+                                        this.set_demo_text_value("cb-picked", key.to_string());
+                                        cx.notify();
+                                    })),
+                            )
+                            .child(picker_caption(
+                                "cb-selection-status",
+                                selected_label(&pets(), &cb_picked),
+                                cx,
                             ))
                             .into_any_element(),
-                        para(
-                            &if cb_picked.is_empty() {
-                                "Nothing picked yet".to_owned()
-                            } else {
-                                format!("Picked: {cb_picked}")
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                        cx,
+                    ),
                 ),
                 (
                     "Controlled Input Value",
-                    specimen_body("cb-controlled-input", col(vec![
-                        h::ComboBox::new(self.demo_text("cb-input", "", cx), language_items())
-                            .label("Language")
-                            .placeholder("Select a language")
-                            .on_input_change(cx.listener(|this, text: &str, _, cx| {
-                                this.set_demo_text_value("cb-typed", text.to_owned());
-                                cx.notify();
-                            }))
+                    specimen_body(
+                        "cb-controlled-input",
+                        picker_stack(8.)
+                            .child(
+                                h::ComboBox::new(self.demo_text("cb-input", "", cx), animal_items())
+                                    .label("Search (controlled input)")
+                                    .placeholder("Type to search...")
+                                    .input_value(cb_typed.clone())
+                                    .on_input_change(cx.listener(|this, text: &str, _, cx| {
+                                        this.set_demo_text_value("cb-typed", text.to_owned());
+                                        cx.notify();
+                                    })),
+                            )
+                            .child(picker_caption(
+                                "cb-input-status",
+                                format!(
+                                    "Input value: {}",
+                                    if cb_typed.is_empty() {
+                                        "(empty)"
+                                    } else {
+                                        &cb_typed
+                                    }
+                                ),
+                                cx,
+                            ))
                             .into_any_element(),
-                        para(&format!("Typed: {cb_typed}"), cx),
-                    ]), cx),
+                        cx,
+                    ),
                 ),
                 (
-                    "Asynchronous Loading", "The list is filled from a request. The spinner beside the field is what says one is in flight; the options are the caller's own data. `allows_empty_collection` keeps the panel up with its empty state while a query has no matches instead of collapsing it.",
-                    specimen_body("cb-async-loading", col(vec![
-                        row(vec![
-                            h::ComboBox::new(self.demo_text("cb-async", "", cx), language_items())
-                                .label("Language")
-                                .placeholder("Select a language")
-                                .allows_empty_collection(true)
-                                // v3 pairs the flag with async loading: type a
-                                // query nothing matches and the panel stays up
-                                // with "No matching options" instead of closing.
-                                .filter(|item, input| {
-                                    h::Filter::new(h::Sensitivity::Base).contains(item, input)
-                                })
-                                .into_any_element(),
-                            h::Spinner::new("cb-async-spinner")
-                                .size(h::SpinnerSize::Sm)
-                            .into_any_element(),
-                        ]),
-                    ]), cx),
+                    "Asynchronous Loading", "Open the picker to load a second page of local sample data.",
+                    specimen_body(
+                        "cb-async-loading",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-async", "", cx),
+                            character_page(self.demo_flag("cb-async", false)),
+                        )
+                        .label("Pick a Character")
+                        .placeholder("Star Wars characters...")
+                        .max_items(20)
+                        .allows_empty_collection(true)
+                        .filter({
+                            let settled = self.demo_text_value("cb-async");
+                            move |label, _| label.to_lowercase().contains(&settled)
+                        })
+                        .on_input_change(cx.listener(|this, text: &str, _, cx| {
+                            request_picker_page(this, "cb-async", text, cx);
+                        }))
+                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                            picker_open(this, "cb-async", *open, cx);
+                        }))
+                        .when(self.picker_loads.contains_key("cb-async"), |picker| {
+                            picker.trigger_indicator(|_| h::Spinner::new("cb-async-spinner").size(Size::Sm).into_any_element())
+                        })
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Default Selected Key",
-                    specimen_body("cb-default-selected", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-default-key", "TypeScript", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Search languages...")
-                    .default_value(["typescript"])
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-default-selected",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-default-key", "Cat", cx),
+                            animal_items(),
+                        )
+                        .label("Favorite Animal")
+                        .placeholder("Search animals...")
+                        .default_value(["cat"])
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Allows Custom Value",
-                    specimen_body("cb-allows-custom-value", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-custom", "Zig", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Pick or type")
-                    .allows_custom_value(true)
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-allows-custom-value",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-custom", "", cx),
+                            animal_items(),
+                        )
+                        .label("Favorite Animal")
+                        .placeholder("Search or type an animal...")
+                        .allows_custom_value(true)
+                        .description("You can type any animal name, even if it's not in the list")
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Custom Indicator",
-                    specimen_body("cb-custom-indicator", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-indicator", "", cx),
-                        language_items(),
-                    )
-                    .label("Languages")
-                    .placeholder("Select languages")
-                    .selection_mode(SelectionMode::Multiple)
-                    .is_open(self.demo_overlay("cb-indicator-open"))
-                    .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                        this.set_demo_flag("cb-indicator-open", *open);
-                        cx.notify();
-                    }))
-                    .indicator(|is_selected| {
-                        gpui::div()
-                            .text_size(px(12.))
-                            .child(if is_selected { "\u{2714}" } else { "" })
-                            .into_any_element()
-                    })
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-custom-indicator",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-indicator", "", cx),
+                            animal_items(),
+                        )
+                        .label("Favorite Animal")
+                        .placeholder("Search animals...")
+                        .is_open(self.demo_overlay("cb-indicator-open"))
+                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                            this.set_demo_flag("cb-indicator-open", *open);
+                            cx.notify();
+                        }))
+                        .trigger_indicator(|_| {
+                            gpui::svg()
+                                .path(h::IconName::ChevronsUpDown.path())
+                                .size(px(12.))
+                                .into_any_element()
+                        })
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Custom Value",
-                    specimen_body("cb-custom-value", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-custom-value", "", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Pick or type")
-                    .allows_custom_value(true)
-                    .is_open(self.demo_overlay("cb-custom-open"))
-                    .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                        this.set_demo_flag("cb-custom-open", *open);
-                        cx.notify();
-                    }))
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-custom-value",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-custom-value", "", cx),
+                            picker_users(),
+                        )
+                        .label("User")
+                        .placeholder("Search users...")
+                        .is_open(self.demo_overlay("cb-custom-open"))
+                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                            this.set_demo_flag("cb-custom-open", *open);
+                            cx.notify();
+                        }))
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
-                    "Custom Filtering", "`defaultFilter` here is `useFilter`'s `startsWith`, so it matches on the start of the name only.",
-                    specimen_body("cb-custom-filtering", col(vec![
-                        h::ComboBox::new(self.demo_text("cb-filter", "", cx), language_items())
-                            .label("Language")
-                            .placeholder("Select a language")
-                            .filter(|item, input| {
-                                h::Filter::new(h::Sensitivity::Base).starts_with(item, input)
-                            })
-                            .is_open(self.demo_overlay("cb-filter-open"))
-                            .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                                this.set_demo_flag("cb-filter-open", *open);
-                                cx.notify();
-                            }))
-                            .on_selection_change(cx.listener(|this, _key: &SharedString, _, cx| {
-                                this.set_demo_flag("cb-filter-open", false);
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                    ]), cx),
+                    "Custom Filtering", "The custom filter matches a case-insensitive substring anywhere in the name.",
+                    specimen_body(
+                        "cb-custom-filtering",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-filter", "", cx),
+                            pets(),
+                        )
+                        .label("Animal (custom filter)")
+                        .placeholder("Search animals...")
+                        .filter(|item, input| item.to_lowercase().contains(&input.to_lowercase()))
+                        .is_open(self.demo_overlay("cb-filter-open"))
+                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                            this.set_demo_flag("cb-filter-open", *open);
+                            cx.notify();
+                        }))
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Menu Trigger",
-                    specimen_body("cb-menu-trigger", col(vec![
-                        spec(
-                            "Input (opens as you type)",
-                            h::ComboBox::new(self.demo_text("cb-mt-input", "", cx), language_items())
-                                .label("Language")
-                                .placeholder("Select a language")
-                                .menu_trigger(h::MenuTrigger::Input),
-                            cx,
-                        ),
-                        spec(
-                            "Manual (only the chevron opens it)",
-                            h::ComboBox::new(self.demo_text("cb-mt-manual", "", cx), language_items())
-                                .label("Language")
-                                .placeholder("Select a language")
-                                .menu_trigger(h::MenuTrigger::Manual),
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body(
+                        "cb-menu-trigger",
+                        {
+                            let triggers = [
+                                ("cb-mt-focus", h::MenuTrigger::Focus, "Focus (default)",
+                                    "Popover opens when the input is focused"),
+                                ("cb-mt-input", h::MenuTrigger::Input, "Input",
+                                    "Popover opens when the user edits the input text"),
+                                ("cb-mt-manual", h::MenuTrigger::Manual, "Manual",
+                                    "Popover only opens when the trigger button is pressed or arrow keys are used"),
+                            ];
+                            picker_stack(32.)
+                                .children(triggers.into_iter().map(|(id, trigger, title, description)| {
+                                    picker_stack(8.)
+                                        .child(picker_caption(id, title, cx).font_weight(gpui::FontWeight::MEDIUM))
+                                        .child(h::ComboBox::new(self.demo_text(id, "", cx), animal_items())
+                                            .label("Favorite Animal")
+                                            .placeholder("Search animals...")
+                                            .menu_trigger(trigger)
+                                            .description(description))
+                                }))
+                                .into_any_element()
+                        },
+                        cx,
+                    ),
                 ),
                 (
-                    "Form Value", "Items are keyed `PickerItem`s: the selection is the item's key while the input shows its label, and `form_value` decides what a named field submits. The default (`ComboBoxFormValue::Key`) submits the picked key -- save with a pick and the submitted value is `language=rust`, not `Rust` -- and `allows_custom_value` keeps the typed text.",
-                    specimen_body("cb-form-value", col(vec![
+                    "Form Value", "Choose an animal in each field. The first submits its key and the second submits its display text.",
+                    specimen_body(
+                        "cb-form-value",
                         {
-                            let combo = h::ComboBox::new(
-                                self.demo_text("cb-form", "", cx),
-                                language_items(),
-                            )
-                            .label("Language")
-                            .placeholder("Select a language")
-                            .name("language")
-                            .is_required(true);
-                            h::Form::new()
-                                .field(combo.form_field().expect("named combo field"))
+                            let key = h::ComboBox::new(self.demo_text("cb-form", "", cx), animal_items())
+                                .name("animal")
+                                .is_required(true)
+                                .form_value(h::ComboBoxFormValue::Key)
+                                .label("Animal")
+                                .placeholder("Select an animal...")
+                                .description("Submits the selected key");
+                            let text = h::ComboBox::new(self.demo_text("cb-form-text", "", cx), animal_items())
+                                .name("animal-text")
+                                .is_required(true)
+                                .form_value(h::ComboBoxFormValue::Text)
+                                .label("Animal (text)")
+                                .placeholder("Select an animal...")
+                                .description("Submits the selected text");
+                            let form = h::Form::new()
+                                .field(key.form_field().expect("named key field"))
+                                .field(text.form_field().expect("named text field"))
                                 .on_submit(cx.listener(|this, data: &h::FormData, _, cx| {
+                                    let key = data.text("animal").unwrap_or_default();
+                                    let text = data.text("animal-text").unwrap_or_default();
                                     this.set_demo_text_value(
                                         "cb-form-submitted",
-                                        data.text("language").unwrap_or_default().to_string(),
+                                        format!("Key: {key}. Text: {text}."),
                                     );
                                     cx.notify();
                                 }))
-                                .child(combo)
-                                .child(h::Button::new("cb-form-submit").label("Save"))
+                                .child(key)
+                                .child(text);
+                            let message = self.demo_text_value("cb-form-submitted");
+                            picker_stack(16.)
+                                .child(
+                                    picker_form(form, "cb-form-submit").when(!message.is_empty(), |form| {
+                                        form.child(picker_caption("cb-form-result", message, cx))
+                                    }),
+                                )
                                 .into_any_element()
                         },
-                        para(
-                            &if self.demo_text_value("cb-form-submitted").is_empty() {
-                                "Nothing submitted yet".to_owned()
-                            } else {
-                                format!(
-                                    "Submitted: {}",
-                                    self.demo_text_value("cb-form-submitted")
-                                )
-                            },
-                            cx,
-                        ),
-                        spec(
-                            "allowsCustomValue submits the text",
-                            h::ComboBox::new(
-                                self.demo_text("cb-form-custom", "", cx),
-                                language_items(),
-                            )
-                            .label("Language")
-                            .placeholder("Pick or type")
-                            .name("custom-language")
-                            .allows_custom_value(true)
-                            .form_value(h::ComboBoxFormValue::Text),
-                            cx,
-                        ),
-                    ]), cx),
+                        cx,
+                    ),
                 ),
                 (
                     "Validation Behavior",
-                    specimen_body("cb-validation-behavior", col(vec![
-                        spec(
-                            "Native (blocks the submit)",
-                            h::ComboBox::new(self.demo_text("cb-vb-native", "", cx), language_items())
-                                .label("Language")
-                                .placeholder("Select a language")
-                                .is_required(true)
-                                .validation_behavior(h::ValidationBehavior::Native),
-                            cx,
-                        ),
-                        spec(
-                            "Allow (shows the message, submits anyway)",
-                            h::ComboBox::new(self.demo_text("cb-vb-allow", "", cx), language_items())
-                                .label("Language")
-                                .placeholder("Select a language")
-                                .is_required(true)
-                                .validation_behavior(h::ValidationBehavior::Allow),
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body(
+                        "cb-validation-behavior",
+                        picker_stack(32.)
+                            .child(combo_validation(self, h::ValidationBehavior::Native, cx))
+                            .child(combo_validation(self, h::ValidationBehavior::Allow, cx))
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "Custom Validation",
-                    specimen_body("cb-custom-validation", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-validate", "Zig", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .allows_custom_value(true)
-                    .validate(|value| {
-                        (!value.is_empty() && !languages().iter().any(|l| l == value))
-                            .then(|| "Pick one of the listed languages".into())
-                    })
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-custom-validation",
+                        picker_stack(16.)
+                            .child(required_combo(self, "cb-custom-validation", FieldVariant::Primary, true, cx))
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "Read Only",
-                    specimen_body("cb-read-only", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-readonly", "Rust", cx),
-                        language_items(),
-                    )
-                    .label("Language")
-                    .placeholder("Select a language")
-                    .is_read_only(true)
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-read-only",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-read-only", "Cat", cx),
+                            animal_items(),
+                        )
+                        .label("Favorite Animal")
+                        .placeholder("Search animals...")
+                        .default_value(["cat"])
+                        .is_read_only(true)
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Multiple Selection",
-                    specimen_body("cb-multiple-selection", field_col(vec![h::ComboBox::new(
-                        self.demo_text("cb-multi-sel", "", cx),
-                        language_items(),
-                    )
-                    .label("Languages")
-                    .placeholder("Select languages")
-                    .selection_mode(SelectionMode::Multiple)
-                    .is_open(self.demo_overlay("cb-multi-sel-open"))
-                    .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                        this.set_demo_flag("cb-multi-sel-open", *open);
-                        cx.notify();
-                    }))
-                    .into_any_element()]), cx),
+                    specimen_body(
+                        "cb-multiple-selection",
+                        field_col(vec![h::ComboBox::new(
+                            self.demo_text("cb-multi-sel", "", cx),
+                            animal_items(),
+                        )
+                        .label("Favorite Animals")
+                        .placeholder("Search animals...")
+                        .selection_mode(SelectionMode::Multiple)
+                        .is_open(self.demo_overlay("cb-multi-sel-open"))
+                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                            this.set_demo_flag("cb-multi-sel-open", *open);
+                            cx.notify();
+                        }))
+                        .value_content(|value| {
+                            if value.is_placeholder {
+                                gpui::div()
+                                    .text_size(px(14.))
+                                    .line_height(px(20.))
+                                    .child("No animals selected")
+                                    .into_any_element()
+                            } else {
+                                value.default_children
+                            }
+                        })
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "In Surface",
-                    specimen_body("cb-in-surface", field_col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .child(
-                            h::ComboBox::new(self.demo_text("cb-surface", "", cx), language_items())
-                                .label("Language")
-                                .placeholder("Select a language")
-                                .variant(FieldVariant::Secondary),
-                        )
-                        .into_any_element()]),
-                        cx),
+                    specimen_body(
+                        "cb-in-surface",
+                        picker_surface(
+                            320.,
+                            required_combo(self, "cb-surface", FieldVariant::Secondary, false, cx),
+                        ),
+                        cx,
+                    ),
                 ),
                 (
                     "Placement",
@@ -1027,9 +1644,18 @@ impl Gallery {
     }
 
     pub fn page_select(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let selected = self.select_lang.clone();
+        let sel_picked = self
+            .demo_strings
+            .get("sel-picked")
+            .cloned()
+            .unwrap_or_else(|| "california".into());
+        let sel_open = self.demo_flag("sel-open", false);
         let is_open = self.select_open;
-        let sel_multi = self.select_multi.clone();
+        let sel_multi = self
+            .demo_selections
+            .get("sel-controlled-multi")
+            .cloned()
+            .unwrap_or_else(|| vec!["california".into(), "texas".into()]);
         component_doc_page!(
             "Select",
             crate::pages::Page::Select.description(),
@@ -1038,7 +1664,7 @@ impl Gallery {
                 // v3's Usage is an uncontrolled "State" select over six
                 // states; `is_open` stays wired for the overlay deep link.
                 (
-                    "Usage", "Use the arrow keys and Enter or Space to select a state. Selection closes the list and keeps focus on the trigger. Enabled options use the pinned 98% press scale over 250ms ease-out-quart inside a stable row slot. Values and options use 14px text with 20px lines. Section headers use 12px text with 16px lines and keep their own spacing. The popup flips near window edges and scrolls to keep options reachable in short windows.",
+                    "Usage", "Use the arrow keys and Enter or Space to select a state. Selection closes the list and keeps focus on the trigger. Enabled options use the pinned 98% press scale over 250ms ease-out-quart inside a stable row slot. Values use 16px text with 24px lines below a 640px viewport and 14px text with 20px lines at larger widths. Options stay at 14px with 20px lines. Section headers use 12px text with 16px lines and keep their own spacing. The popup flips near window edges and scrolls to keep options reachable in short windows.",
                     specimen_body("sel-main", field_col(vec![h::Select::new("sel-main", state_items())
                         .label("State")
                         .placeholder("Select one")
@@ -1055,297 +1681,320 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    field_col(FieldVariant::ALL
-                        .iter()
-                        .filter_map(|v| {
-                            let key = format!("sel-variant-{v:?}");
+                    picker_stack(16.)
+                        .children(FieldVariant::ALL.iter().filter_map(|variant| {
+                            let key = format!("sel-variant-{variant:?}");
                             crate::control::specimen_wanted(&key, cx).then(|| {
-                                h::Select::new(el_id(format!("sel-{v:?}")), language_items())
-                                    .label(v.label())
-                                    .placeholder("Choose one")
-                                    .value(selected.clone())
-                                    .on_selection_change(cx.listener(
-                                        |this, key: &Option<SharedString>, _, cx| {
-                                            this.select_lang = key.clone();
-                                            cx.notify();
-                                        },
-                                    ))
-                                    .variant(*v)
+                                h::Select::new(el_id(format!("sel-{variant:?}")), numbered_options(2))
+                                    .label(format!("{} variant", variant.label()))
+                                    .placeholder("Select one")
+                                    .variant(*variant)
                             })
-                        })
-                        .els()),
+                        }))
+                        .into_any_element(),
                 ),
                 (
                     "Full Width",
-                    specimen_body("sel-full-width", col(vec![gpui::div()
-                        .w(px(400.))
-                        .child(
-                            h::Select::new("sel-full", language_items())
-                                .label("Language")
-                                .placeholder("Choose one")
-                                .value(selected.clone())
-                                .on_selection_change(cx.listener(
-                                    |this, key: &Option<SharedString>, _, cx| {
-                                        this.select_lang = key.clone();
-                                        cx.notify();
-                                    },
-                                ))
-                                .full_width(true),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "sel-full-width",
+                        gpui::div()
+                            .w(px(400.))
+                            .max_w_full()
+                            .child(
+                                h::Select::new("sel-full", options(&["Cat", "Dog", "Bird"]))
+                                    .label("Favorite Animal")
+                                    .placeholder("Select one")
+                                    .full_width(true),
+                            )
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "With Description",
-                    specimen_body("sel-description", field_col(vec![h::Select::new("sel-desc", language_items())
-                        .label("Language")
-                        .placeholder("Choose one")
-                        .description("Used for spell-checking")
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "sel-description",
+                        field_col(vec![h::Select::new("sel-desc", state_items())
+                            .label("State")
+                            .placeholder("Select one")
+                            .description("Select your state of residence")
+                            .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Required",
-                    specimen_body("sel-required", field_col(vec![h::Select::new("sel-required", language_items())
-                        .label("Language")
-                        .placeholder("Choose one")
-                        .is_required(true)
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "sel-required",
+                        picker_stack(16.)
+                            .child(required_states(self, false, cx))
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "Disabled",
-                    specimen_body("sel-disabled", field_col(vec![h::Select::new("sel-disabled", language_items())
-                        .label("Language")
-                        .placeholder("Choose one")
-                        .is_disabled(true)
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "sel-disabled",
+                        picker_stack(16.)
+                            .child(
+                                h::Select::new("sel-disabled", state_items())
+                                    .label("State")
+                                    .placeholder("Select one")
+                                    .is_disabled(true)
+                                    .default_value(Some("california".into())),
+                            )
+                            .child(
+                                h::Select::new("sel-disabled-multiple", destinations())
+                                    .label("Countries to Visit")
+                                    .placeholder("Select countries")
+                                    .selection_mode(SelectionMode::Multiple)
+                                    .is_disabled(true)
+                                    .default_selected_keys([
+                                        "argentina".into(),
+                                        "japan".into(),
+                                        "france".into(),
+                                    ]),
+                            )
+                            .into_any_element(),
+                        cx,
+                    ),
                 ),
                 (
                     "With Disabled Options",
-                    specimen_body("sel-disabled-options", field_col(vec![h::Select::new("sel-disabled-opts", language_items())
-                        .label("Language")
-                        .placeholder("Choose one")
-                        .disabled_keys([SharedString::from("typescript"), SharedString::from("go")])
-                        .is_open(self.demo_overlay("sel-disabled-opts-open"))
-                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                            this.set_demo_flag("sel-disabled-opts-open", *open);
-                            cx.notify();
-                        }))
-                        .on_selection_change(cx.listener(|this, _key: &Option<SharedString>, _, cx| {
-                            this.set_demo_flag("sel-disabled-opts-open", false);
-                            cx.notify();
-                        }))
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "sel-disabled-options",
+                        field_col(vec![h::Select::new(
+                            "sel-disabled-opts",
+                            options(&["Dog", "Cat", "Bird", "Kangaroo", "Elephant", "Tiger"]),
+                        )
+                        .label("Animal")
+                        .placeholder("Select an animal")
+                        .disabled_keys([SharedString::from("cat"), SharedString::from("kangaroo")])
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Multiple Select",
-                    specimen_body("sel-multiple-select", field_col(vec![h::Select::new("sel-multi", language_items())
-                        .label("Languages")
-                        .placeholder("Pick several")
-                        .selection_mode(SelectionMode::Multiple)
-                        .default_selected_keys([SharedString::from("rust"), SharedString::from("python")])
-                        .is_open(self.demo_overlay("sel-multi-open"))
-                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                            this.set_demo_flag("sel-multi-open", *open);
-                            cx.notify();
-                        }))
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "sel-multiple-select",
+                        field_col(vec![h::Select::new("sel-multiple", destinations())
+                            .label("Countries to Visit")
+                            .placeholder("Select countries")
+                            .selection_mode(SelectionMode::Multiple)
+                            .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "With Sections",
-                    specimen_body("sel-sections", field_col(vec![h::Select::new(
+                    specimen_body(
                         "sel-sections",
-                        vec![
-                            h::PickerItem::new("us", "United States"),
-                            h::PickerItem::new("ca", "Canada"),
-                            h::PickerItem::new("mx", "Mexico"),
-                            h::PickerItem::new("fr", "France"),
-                            h::PickerItem::new("de", "Germany"),
-                        ],
-                    )
-                    .label("Country")
-                    .placeholder("Select a country")
-                    .section_before("us", "North America")
-                    .section_before("fr", "Europe")
-                    .is_open(self.demo_overlay("sel-sections-open"))
-                    .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                        this.set_demo_flag("sel-sections-open", *open);
-                        cx.notify();
-                    }))
-                    .on_selection_change(cx.listener(|this, _key: &Option<SharedString>, _, cx| {
-                        this.set_demo_flag("sel-sections-open", false);
-                        cx.notify();
-                    }))
-                    .into_any_element()]), cx),
+                        field_col(vec![h::Select::new("sel-sections", countries())
+                            .label("Country")
+                            .placeholder("Select a country")
+                            .section_before("usa", "North America")
+                            .section_before("uk", "Europe")
+                            .section_before("japan", "Asia")
+                            .is_open(self.demo_overlay("sel-sections-open"))
+                            .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                                this.set_demo_flag("sel-sections-open", *open);
+                                cx.notify();
+                            }))
+                            .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
-                    "Controlled", "The selected key lives in the caller: the trigger reads `value` and the caption prints the same state.",
-                    specimen_body("sel-controlled", field_col(vec![
-                        h::Select::new("sel-controlled", language_items())
-                            .label("Language (controlled)")
-                            .placeholder("Choose one")
-                            .value(self.select_lang_controlled.clone())
-                            .on_change(cx.listener(
-                                |this, key: &Option<SharedString>, _, cx| {
-                                    this.select_lang_controlled = key.clone();
-                                    cx.notify();
-                                },
+                    "Controlled", "The owner keeps the selected key. The caption shows the matching label.",
+                    specimen_body(
+                        "sel-controlled",
+                        picker_stack(8.)
+                            .child(
+                                h::Select::new("sel-controlled", controlled_states())
+                                    .label("State (controlled)")
+                                    .placeholder("Select a state")
+                                    .value(Some(sel_picked.clone().into()))
+                                    .on_selection_change(cx.listener(
+                                        |this, key: &Option<SharedString>, _, cx| {
+                                            this.set_demo_text_value(
+                                                "sel-picked",
+                                                key.clone().unwrap_or_default().to_string(),
+                                            );
+                                            cx.notify();
+                                        },
+                                    )),
+                            )
+                            .child(picker_caption(
+                                "sel-selection-status",
+                                selected_label(&controlled_states(), &sel_picked),
+                                cx,
                             ))
                             .into_any_element(),
-                        para(
-                            &match self.select_lang_controlled.as_ref() {
-                                Some(key) => format!(
-                                    "Selected: {}",
-                                    language_items()
-                                        .iter()
-                                        .find(|item| item.key() == key)
-                                        .map_or_default(|item| item.label().to_string())
-                                ),
-                                None => "Selected: none".to_owned(),
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                        cx,
+                    ),
                 ),
                 (
                     "Controlled Multiple",
-                    specimen_body("sel-controlled-multiple", col(vec![
-                        h::Select::new("sel-ctl-multi", language_items())
-                            .label("Languages")
-                            .placeholder("Choose any")
-                            .selection_mode(SelectionMode::Multiple)
-                            .selected_keys(sel_multi.iter().cloned())
-                            .on_selection_change_all(cx.listener(
-                                |this, keys: &[SharedString], _, cx| {
-                                    this.select_multi = keys.to_vec();
-                                    cx.notify();
-                                },
+                    specimen_body(
+                        "sel-controlled-multiple",
+                        picker_stack(16.)
+                            .child(
+                                h::Select::new("sel-ctl-multi", controlled_states())
+                                    .label("States (controlled multiple)")
+                                    .placeholder("Select states")
+                                    .selection_mode(SelectionMode::Multiple)
+                                    .selected_keys(sel_multi.iter().cloned())
+                                    .on_selection_change_all(cx.listener(
+                                        |this, keys: &[SharedString], _, cx| {
+                                            this.set_demo_selection("sel-controlled-multi", keys.to_vec());
+                                            cx.notify();
+                                        },
+                                    )),
+                            )
+                            .child(picker_caption(
+                                "sel-multiple-status",
+                                selected_keys_caption(&sel_multi),
+                                cx,
                             ))
                             .into_any_element(),
-                        para(&format!("{} selected", sel_multi.len()), cx),
-                    ]), cx),
+                        cx,
+                    ),
                 ),
                 (
                     "Controlled Open State",
-                    specimen_body("sel-open", col(vec![
-                        row(vec![
-                            h::Button::new("sel-open-btn")
-                                .label(if is_open { "Close" } else { "Open" })
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(cx.listener(move |this, _, _, cx| {
-                                    this.select_open = !this.select_open;
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            para(if is_open { "Open" } else { "Closed" }, cx),
-                        ]),
-                        h::Select::new("sel-open", language_items())
-                            .label("Language")
-                            .placeholder("Choose one")
-                            .is_open(is_open)
-                            .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                                this.select_open = *open;
-                                cx.notify();
-                            }))
+                    specimen_body(
+                        "sel-open",
+                        picker_stack(16.)
+                            .items_start()
+                            .child(
+                                h::Select::new("sel-open", state_items())
+                                    .label("State")
+                                    .placeholder("Select one")
+                                    .is_open(sel_open)
+                                    .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                                        this.set_demo_flag("sel-open", *open);
+                                        cx.notify();
+                                    }))
+                                    .full_width(true),
+                            )
+                            .child(
+                                h::Button::new("sel-open-btn")
+                                    .label(if sel_open {
+                                        "Close Select"
+                                    } else {
+                                        "Open Select"
+                                    })
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        this.set_demo_flag("sel-open", !sel_open);
+                                        cx.notify();
+                                    })),
+                            )
+                            .child(picker_caption(
+                                "sel-open-status",
+                                if sel_open {
+                                    "Select is open"
+                                } else {
+                                    "Select is closed"
+                                },
+                                cx,
+                            ))
                             .into_any_element(),
-                    ]), cx),
+                        cx,
+                    ),
                 ),
                 (
-                    "Asynchronous Loading", "The list is filled from a request and a spinner shows while it is in flight. The spinner is composed beside the label, since the options are the caller's own data.",
-                    specimen_body("sel-async-loading", col(vec![
-                        row(vec![
-                            h::Select::new("sel-async", language_items())
-                                .label("Language")
-                                .placeholder("Loading\u{2026}")
-                                .into_any_element(),
-                            h::Spinner::new("sel-async-spinner")
-                                .size(h::SpinnerSize::Sm)
-                            .into_any_element(),
-                        ]),
-                    ]), cx),
+                    "Asynchronous Loading", "Open the picker to load a second page of local sample data.",
+                    specimen_body(
+                        "sel-async-loading",
+                        field_col(vec![h::Select::new(
+                            "sel-async",
+                            pokemon_page(self.demo_flag("sel-async", false)),
+                        )
+                        .label("Pick a Pokemon")
+                        .placeholder("Select a Pokemon")
+                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                            picker_open(this, "sel-async", *open, cx);
+                        }))
+                        .when(self.picker_loads.contains_key("sel-async"), |picker| {
+                            picker.trigger_indicator(|_| h::Spinner::new("sel-async-spinner").size(Size::Sm).into_any_element())
+                        })
+                        .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Custom Indicator",
-                    specimen_body("sel-custom-indicator", field_col(vec![h::Select::new("sel-indicator", language_items())
-                        .label("Language")
-                        .placeholder("Choose one")
-                        .value(selected.clone())
-                        .on_selection_change(cx.listener(
-                            |this, key: &Option<SharedString>, _, cx| {
-                                this.select_lang = key.clone();
-                                this.set_demo_flag("sel-indicator-open", false);
+                    specimen_body(
+                        "sel-custom-indicator",
+                        field_col(vec![h::Select::new("sel-indicator", state_items())
+                            .label("State")
+                            .placeholder("Select one")
+                            .is_open(self.demo_overlay("sel-indicator-open"))
+                            .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                                this.set_demo_flag("sel-indicator-open", *open);
                                 cx.notify();
-                            },
-                        ))
-                        .is_open(self.demo_overlay("sel-indicator-open"))
-                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                            this.set_demo_flag("sel-indicator-open", *open);
-                            cx.notify();
-                        }))
-                        .indicator(|is_selected| {
-                            gpui::div()
-                                .text_size(px(12.))
-                                .child(if is_selected { "\u{2714}" } else { "" })
-                                .into_any_element()
-                        })
-                        .into_any_element()]),
-                        cx),
+                            }))
+                            .trigger_indicator(|_| {
+                                gpui::svg()
+                                    .path(h::IconName::ChevronsUpDown.path())
+                                    .size(px(16.))
+                                    .into_any_element()
+                            })
+                            .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "With Clear Button", "Clear the selection with the close control or Backspace/Delete on the closed trigger. An empty selection retains the control's layout space.",
-                    specimen_body("sel-clear", field_col(vec![
-                        h::Select::new("select-clear-single", language_items())
-                            .label("Language").default_value(Some("rust".into()))
-                            .clear_button(h::SelectClearButton::new()).into_any_element(),
-                        h::Select::new("select-clear-multiple", language_items())
-                            .label("Languages").variant(FieldVariant::Secondary)
-                            .selection_mode(SelectionMode::Multiple)
-                            .default_selected_keys(["rust".into(), "go".into()])
-                            .clear_button(h::SelectClearButton::new()).into_any_element(),
-                    ]), cx),
+                    specimen_body(
+                        "sel-clear",
+                        field_col(vec![h::Select::new("sel-clear", state_items())
+                            .label("State")
+                            .placeholder("Select one")
+                            .default_value(Some("california".into()))
+                            .clear_button(h::SelectClearButton::new())
+                            .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "Custom Value",
-                    specimen_body("sel-custom-value", field_col(vec![h::Select::new("sel-value", language_items())
-                        .label("Language")
-                        .placeholder("Choose one")
-                        .value(selected.clone())
-                        .on_selection_change(cx.listener(
-                            |this, key: &Option<SharedString>, _, cx| {
-                                this.select_lang = key.clone();
-                                cx.notify();
-                            },
-                        ))
-                        .value_content(move |value| match value.selected_indices.first() {
-                            Some(i) => gpui::div()
-                                .flex()
-                                .items_center()
-                                .gap(px(8.))
-                                .child(
-                                    h::Chip::new()
-                                        .size(Size::Sm)
-                                        .variant(h::ChipVariant::Soft)
-                                        .child(h::ChipLabel::new().child(format!("#{}", i + 1))),
-                                )
-                                .child(languages().get(*i).cloned().unwrap_or_default().to_string())
-                                .into_any_element(),
-                            // v3's own example hands `defaultChildren` back for
-                            // the placeholder case rather than rebuilding it.
-                            None => value.default_children,
-                        })
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "sel-custom-value",
+                        field_col(vec![h::Select::new("sel-value", picker_users())
+                            .label("User")
+                            .placeholder("Select a user")
+                            .value_content(|value| match value.selected_indices.first() {
+                                Some(&i) => {
+                                    let users = picker_users();
+                                    let name = users[i].label().clone();
+                                    gpui::div()
+                                        .flex()
+                                        .items_center()
+                                        .gap(px(8.))
+                                        .child(
+                                            h::Avatar::new("sel-chosen-user")
+                                                .name(name.clone())
+                                                .size(Size::Sm),
+                                        )
+                                        .child(name)
+                                        .into_any_element()
+                                }
+                                None => value.default_children,
+                            })
+                            .into_any_element()]),
+                        cx,
+                    ),
                 ),
                 (
                     "In Surface",
-                    specimen_body("sel-in-surface", col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .child(
-                            h::Select::new("sel-surface", language_items())
-                                .label("Language")
-                                .placeholder("Choose one")
-                                .variant(FieldVariant::Secondary),
-                        )
-                        .into_any_element()]),
-                        cx),
+                    specimen_body(
+                        "sel-in-surface",
+                        picker_surface(320., required_states(self, true, cx)),
+                        cx,
+                    ),
                 ),
                 (
                     "Placement",
@@ -1587,4 +2236,45 @@ impl Gallery {
     }
 
     // -----------------------------------------------------------------------
+}
+
+#[cfg(test)]
+mod async_tests {
+    use super::*;
+    #[gpui::test]
+    fn picker_requests_replace_stale_queries_and_cancel_on_close(cx: &mut gpui::TestAppContext) {
+        cx.update(herogpui_theme::ThemeProvider::init);
+        let gallery = cx.new(Gallery::new);
+        let advance = |cx: &mut gpui::TestAppContext, ms| {
+            cx.run_until_parked();
+            cx.executor()
+                .advance_clock(std::time::Duration::from_millis(ms));
+            cx.run_until_parked();
+        };
+        gallery.update(cx, |g, cx| {
+            request_picker_page(g, "ac-async", "Luke", cx);
+            picker_open(g, "sel-async", true, cx);
+            picker_open(g, "cb-async", true, cx);
+        });
+        advance(cx, 200);
+        gallery.update(cx, |g, cx| {
+            request_picker_page(g, "ac-async", "YODA", cx);
+            picker_open(g, "cb-async", false, cx);
+        });
+        advance(cx, 150);
+        gallery.read_with(cx, |g, _| {
+            assert_eq!(g.picker_loads.len(), 1);
+            assert_eq!(pokemon_page(g.demo_flag("sel-async", false)).len(), 20);
+            assert!(!g.demo_flag("cb-async", false));
+            assert!(g.demo_text_value("ac-async").is_empty());
+        });
+        advance(cx, 200);
+        gallery.read_with(cx, |g, _| {
+            assert!(g.picker_loads.is_empty());
+            assert_eq!(g.demo_text_value("ac-async"), "yoda");
+            assert!(character_page(g.demo_flag("ac-async", false))
+                .iter()
+                .any(|item| item.label() == "Yoda"));
+        });
+    }
 }

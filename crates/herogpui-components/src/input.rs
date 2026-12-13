@@ -2135,9 +2135,6 @@ impl RenderOnce for Input {
         if self.tabular_numbers {
             text_font.features = crate::util::tabular_font_features();
         }
-        if let Some(family) = &self.font_family {
-            text_font.family = family.clone();
-        }
         let disabled_opacity = cx.layout().disabled_opacity;
         let focused = focus_handle.is_focused(window);
         // v3 commits a field's validation on blur — but only when the value
@@ -2256,14 +2253,13 @@ impl RenderOnce for Input {
         // HeroUI uses text-base below sm and text-sm from sm up. The
         // single-line input adds 8px padding above and below the line.
         // Fixed-height owners such as NumberField supply their own height.
-        let (h, text) = (crate::util::FIELD_HEIGHT, crate::util::FIELD_TEXT);
-        let (h, text, line_height) = if window.viewport_size().width < px(640.) {
-            (px(40.), px(16.), px(24.))
-        } else {
-            (h, text, px(20.))
-        };
+        let (h, text, line_height) = crate::util::field_value_metrics(window);
         let h = self.height.unwrap_or(h);
         let text = self.text_size.or(field_theme.text_size).unwrap_or(text);
+        let family = crate::util::field_value_family(window, text, &self.font_family);
+        if let Some(family) = &family {
+            text_font.family = family.clone();
+        }
 
         let is_invalid = display_validity.is_invalid;
         let show_focus_ring = self.focus_ring.unwrap_or(true);
@@ -2352,7 +2348,7 @@ impl RenderOnce for Input {
             .text_size(text)
             .line_height(line_height)
             .when(self.tabular_numbers, |f| f.font_features(crate::util::tabular_font_features()))
-            .when_some(self.font_family.clone(), |f, family| f.font_family(family))
+            .when_some(family, |f, family| f.font_family(family))
             // A grouped input is the transparent middle of the shared
             // `.input-group` shell. HeroUI's `.input-group__input` is
             // `rounded-none`; letting the inner field keep its field radius
@@ -2479,14 +2475,7 @@ impl RenderOnce for Input {
         // HeroUI's invalid-field-ring uses outline-1 outside the box until
         // focus replaces it with the danger ring. A layout border would
         // shift the text and increase a multi-line field's natural height.
-        let invalid_outline = || {
-            gpui::div()
-                .absolute()
-                .inset(-px(1.))
-                .rounded(radius + px(1.))
-                .border_1()
-                .border_color(colors.danger.color)
-        };
+        let invalid_outline = || crate::util::invalid_field_outline(radius, colors.danger.color);
 
         // Inside an `InputGroup` the group is the field: v3's
         // `.input-group__input` is `rounded-none border-0 bg-transparent
@@ -2510,6 +2499,9 @@ impl RenderOnce for Input {
                 Some(radius),
                 cx,
             );
+            if self.is_disabled && !self.group_dim && !multiline && disabled_opacity < 1. {
+                field = crate::util::exterior_field_shadow(field, radius);
+            }
             let transition = crate::anim::input_ring_transition(&base_id, ring, radius, window, cx);
             // The tagged outline remains visible over the shadow while
             // the focused field changes from valid to invalid.
@@ -2782,6 +2774,19 @@ impl RenderOnce for Input {
         let platform_max = self.max_length;
         let platform_multiline = self.multiline;
         let platform_disabled = self.is_disabled;
+        if !multiline {
+            let mut offset = if self.font_family.is_none() {
+                crate::util::field_text_offset(window, text)
+            } else {
+                px(0.)
+            };
+            // NumberField uses a grid. Its 40px mobile editor starts at
+            // the top of the 36px clipped track, unlike a centred flex row.
+            if self.tabular_numbers && h == px(36.) && line_height == px(24.) && text == px(16.) {
+                offset += px(2.);
+            }
+            row = row.top(offset);
+        }
         row = row.relative().child(
             gpui::canvas(
                 |_, _, _| {},

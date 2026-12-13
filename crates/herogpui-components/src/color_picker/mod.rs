@@ -471,7 +471,11 @@ impl PickerColor {
 
     /// Parses `#rgb`, `#rrggbb` or `#rrggbbaa`.
     pub fn from_hex(text: &str) -> Option<Self> {
-        let hex = text.trim().trim_start_matches('#');
+        let text = text.trim();
+        let hex = text.strip_prefix('#').unwrap_or(text);
+        if !hex.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return None;
+        }
         let expand = |c: char| {
             let d = c.to_digit(16)? as f32;
             Some(d * 17.0 / 255.0)
@@ -1191,6 +1195,23 @@ mod tests {
     fn rejects_bad_hex() {
         assert!(PickerColor::from_hex("#12345").is_none());
         assert!(PickerColor::from_hex("nope").is_none());
+        assert!(PickerColor::from_hex("##abcdef").is_none());
+        assert!(PickerColor::from_hex("#ab+1cd").is_none());
+    }
+
+    #[test]
+    fn channel_input_rejects_non_finite_and_repeated_units() {
+        let parse = |text| {
+            parse_color_field(
+                PickerColor::default(),
+                Some(ColorChannel::Saturation),
+                ColorSpace::Hsl,
+                text,
+            )
+        };
+        assert!(parse("NaN").is_none());
+        assert!(parse("12%%").is_none());
+        assert!(parse("12%").is_some());
     }
 
     #[test]

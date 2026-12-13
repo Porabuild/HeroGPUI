@@ -134,8 +134,10 @@ impl Description {
 }
 
 impl RenderOnce for Description {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         div()
+            .relative()
+            .top(crate::util::field_text_offset(window, px(12.)))
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(cx.colors().muted)
@@ -158,8 +160,10 @@ impl ErrorMessage {
 }
 
 impl RenderOnce for ErrorMessage {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         div()
+            .relative()
+            .top(crate::util::field_text_offset(window, px(12.)))
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(cx.colors().danger.color)

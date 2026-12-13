@@ -1,9 +1,174 @@
 //! Colors gallery pages.
 #![allow(clippy::redundant_clone)]
 
+use super::forms::pending_submit;
 use super::*;
 
+fn color_stack(width: f32) -> gpui::Div {
+    gpui::div()
+        .flex()
+        .flex_col()
+        .w(px(width))
+        .max_w_full()
+        .gap(px(16.))
+}
+
+fn submit_brand_color(
+    gallery: &mut Gallery,
+    _: &h::FormData,
+    _: &mut gpui::Window,
+    cx: &mut Context<'_, Gallery>,
+) {
+    if gallery.color_submission.is_some()
+        || h::PickerColor::from_hex(gallery.demo_text["cf-form"].read(cx).value()).is_none()
+    {
+        return;
+    }
+    gallery.color_submission = Some(cx.spawn(async move |this, cx| {
+        cx.background_executor()
+            .timer(std::time::Duration::from_millis(1500))
+            .await;
+        let _ = this.update(cx, |gallery, cx| {
+            gallery.color_submission = None;
+            gallery.demo_text["cf-form"].update(cx, |field, cx| {
+                field.set_value("");
+                cx.notify();
+            });
+            cx.notify();
+        });
+    }));
+    cx.notify();
+}
+
 impl Gallery {
+    pub(crate) fn hex_demo(
+        &mut self,
+        id: &'static str,
+        seed: &'static str,
+        name: &'static str,
+        label: &'static str,
+        cx: &mut gpui::App,
+    ) -> h::ColorField {
+        let initial = h::PickerColor::from_hex(seed);
+        h::ColorField::new(id, initial)
+            .default_value(initial)
+            .state(self.demo_text(id, seed, cx))
+            .name(name)
+            .label(label)
+            .show_swatch(false)
+            .full_width(true)
+    }
+
+    pub(crate) fn channel_fields(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
+        let value = self.channel_color;
+        let mut fields = gpui::div().flex().gap(px(16.));
+        for (id, name, label, channel) in [
+            ("cf-ch-hue", "hue", "Hue", h::ColorChannel::Hue),
+            (
+                "cf-ch-sat",
+                "saturation",
+                "Saturation",
+                h::ColorChannel::Saturation,
+            ),
+            (
+                "cf-ch-light",
+                "lightness",
+                "Lightness",
+                h::ColorChannel::Lightness,
+            ),
+        ] {
+            let number = value
+                .map(|v| {
+                    let n = v.channel_in(channel, h::ColorSpace::Hsl);
+                    if channel == h::ColorChannel::Hue {
+                        n.round().to_string()
+                    } else {
+                        format!("{}%", (n * 100.).round())
+                    }
+                })
+                .unwrap_or_default();
+            let field = h::ColorField::new(id, value)
+                .state(self.demo_text(id, &number, cx))
+                .name(name)
+                .label(label)
+                .show_swatch(false)
+                .color_space(h::ColorSpace::Hsl)
+                .channel(channel)
+                .full_width(true)
+                .on_change(
+                    cx.listener(|gallery, next: &Option<h::PickerColor>, _, cx| {
+                        gallery.channel_color = *next;
+                        cx.notify();
+                    }),
+                );
+            fields = fields.child(color_stack(100.).child(field));
+        }
+        let current = value
+            .map(|c| c.to_hex())
+            .unwrap_or_else(|| "(empty)".into());
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap(px(16.))
+            .child(muted_para("Edit individual HSL channels:", cx))
+            .child(fields)
+            .child(
+                gpui::div()
+                    .flex()
+                    .items_center()
+                    .gap(px(8.))
+                    .text_size(px(14.))
+                    .line_height(px(20.))
+                    .children(value.map(h::ColorSwatch::new))
+                    .child(format!("Current: {current}")),
+            )
+            .into_any_element()
+    }
+
+    pub(crate) fn controlled_hex(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
+        let state = self.demo_text("cf-ctl", "#0485F7", cx);
+        let value = h::PickerColor::from_hex(state.read(cx).value());
+        let current = value
+            .map(|c| c.to_hex())
+            .unwrap_or_else(|| "(empty)".into());
+        let buttons = [
+            ("Set Red", "#EF4444"),
+            ("Set Green", "#10B981"),
+            ("Clear", ""),
+        ]
+        .into_iter()
+        .map(|(label, hex)| {
+            let state = state.clone();
+            h::Button::new(format!("cf-set-{label}"))
+                .label(label)
+                .variant(Variant::Tertiary)
+                .on_press(cx.listener(move |_, _, _, cx| {
+                    state.update(cx, |input, cx| {
+                        input.set_value(hex);
+                        cx.notify();
+                    });
+                    cx.notify();
+                }))
+        });
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap(px(16.))
+            .child(
+                color_stack(280.).child(
+                    h::ColorField::new("cf-ctl", value)
+                        .state(state.clone())
+                        .name("color")
+                        .full_width(true)
+                        .label("Color")
+                        .description(format!("Current value: {current}"))
+                        .on_change(cx.listener(|_, _: &Option<h::PickerColor>, _, cx| cx.notify())),
+                ),
+            )
+            .child(gpui::div().flex().gap(px(8.)).children(buttons))
+            .into_any_element()
+    }
+
     // Colors
     // -----------------------------------------------------------------------
 
@@ -258,180 +423,104 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    specimen_body("cf-variants", col(vec![
-                        h::ColorField::new("cf-v-primary", value)
-                            .state(self.demo_text("cf-v-primary", "#0085F5", cx))
-                            .label("Primary")
-                            .into_any_element(),
-                        h::ColorField::new("cf-v-secondary", value)
-                            .state(self.demo_text("cf-v-secondary", "#0085F5", cx))
-                            .label("Secondary")
-                            .variant(FieldVariant::Secondary)
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("cf-variants", color_stack(280.)
+                        .child(self.hex_demo("cf-v-primary", "#0485F7", "primary-color", "Primary variant", cx))
+                        .child(self.hex_demo("cf-v-secondary", "#F43F5E", "secondary-color", "Secondary variant", cx)
+                            .variant(FieldVariant::Secondary)).into_any_element(), cx),
                 ),
                 (
                     "On Surface",
-                    specimen_body("cf-surface", col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .gap(px(16.))
-                        .child(
-                            h::ColorField::new("cf-surface", value)
-                                .state(self.demo_text("cf-surface", "#0085F5", cx))
-                                .label("Color")
-                                .variant(FieldVariant::Secondary),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("cf-surface", color_stack(320.).child(h::Surface::new()
+                        .padding(px(16.))
+                        .child(self.hex_demo("cf-surface", "#3B82F6", "color", "Theme Color", cx)
+                            .description("Select your theme color")
+                            .variant(FieldVariant::Secondary))).into_any_element(), cx),
                 ),
                 (
                     "With Description",
-                    specimen_body("cf-description", field_col(vec![h::ColorField::new("cf-desc", value)
-                        .state(self.demo_text("cf-desc", "#0085F5", cx))
-                        .label("Brand color")
-                        .description("Any CSS hex value")
-                        .into_any_element()]), cx),
+                    specimen_body("cf-description", color_stack(280.)
+                        .child(self.hex_demo("cf-desc", "#3B82F6", "color", "Primary Color", cx)
+                            .description("Enter your brand's primary color"))
+                        .child(self.hex_demo("cf-accent", "#F59E0B", "accent-color", "Accent Color", cx)
+                            .description("Used for highlights and CTAs")).into_any_element(), cx),
                 ),
                 (
                     "Required Field",
-                    specimen_body("cf-required", field_col(vec![h::ColorField::new("cf-req", value)
-                        .state(self.demo_text("cf-req", "", cx))
-                        .label("Color")
-                        .is_required(true)
-                        .into_any_element()]), cx),
+                    specimen_body("cf-required", color_stack(280.)
+                        .child(self.hex_demo("cf-req", "", "color", "Brand Color", cx)
+                            .placeholder("#000000").is_required(true))
+                        .child(self.hex_demo("cf-theme", "", "theme-color", "Theme Color", cx)
+                            .placeholder("#000000").is_required(true).description("Required field")).into_any_element(), cx),
                 ),
                 (
                     "Disabled State",
-                    specimen_body("cf-disabled", field_col(vec![h::ColorField::new("cf-dis", value)
-                        .state(self.demo_text("cf-dis", "#0085F5", cx))
-                        .label("Color")
-                        .is_disabled(true)
-                        .into_any_element()]), cx),
+                    specimen_body("cf-disabled", color_stack(280.)
+                        .child(self.hex_demo("cf-dis", "#0485F7", "color", "Color", cx)
+                            .is_disabled(true).description("This color field is disabled"))
+                        .child(self.hex_demo("cf-dis-empty", "", "color-empty", "Color", cx)
+                            .placeholder("#000000").is_disabled(true)
+                            .description("This color field is disabled")).into_any_element(), cx),
                 ),
                 (
                     "Full Width",
-                    gpui::div()
-                        .w(px(400.))
-                        .child(col(vec![
-                            h::ColorField::new("cf-full", value)
-                                .state(self.demo_text("cf-full", "#0085F5", cx))
-                                .label("Color")
-                                .full_width(true)
-                                .into_any_element(),
-                            h::ColorField::new("cf-full-display", value)
-                                .label("Display color")
-                                .full_width(true)
-                                .into_any_element(),
-                        ]))
+                    color_stack(400.)
+                        .child(self.hex_demo("cf-full", "#10B981", "color", "Brand Color", cx))
+                        .child(self.hex_demo("cf-full-display", "#8B5CF6", "color-with-suffix", "Theme Color", cx))
                         .into_any_element(),
                 ),
                 (
                     "Validation",
-                    specimen_body("cf-validation", field_col(vec![h::ColorField::new("cf-invalid", value)
-                        .state(self.demo_text("cf-invalid", "not-a-color", cx))
-                        .label("Color")
-                        .is_required(true)
-                        .is_invalid(true)
-                        .validation_errors(["Enter a valid hex colour"])
-                        .into_any_element()]), cx),
+                    specimen_body("cf-validation", color_stack(280.)
+                        .child(self.hex_demo("cf-invalid", "", "color", "Color", cx)
+                            .placeholder("#000000").is_required(true).is_invalid(true)
+                            .validation_errors(["Please enter a valid hex color"]))
+                        .child(self.hex_demo("cf-invalid-bg", "not-a-color", "invalid-color", "Background Color", cx)
+                            .is_invalid(true).validation_errors(["Invalid color format. Use hex (e.g., #FF5733)"]))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Channel Editing",
-                    "Edit individual HSL channels:",
-                    specimen_body("cf-channel-editing", col(vec![spec_row(vec![
-                        h::ColorField::new("cf-ch-hue", value)
-                                .state(self.demo_text("cf-ch-hue", "", cx))
-                                // `colorSpace` names the channel set; `channel`
-                                // picks one of them.
-                                .color_space(h::ColorSpace::Hsl)
-                                .channel(h::ColorChannel::Hue)
-                                // `ColorField.Suffix` -- the unit after the value.
-                                .suffix(gpui::div().child("\u{00b0}"))
-                                .label("Hue")
-                                .into_any_element(),
-                        h::ColorField::new("cf-ch-sat", value)
-                            .state(self.demo_text("cf-ch-sat", "", cx))
-                            .channel(h::ColorChannel::Saturation)
-                            .label("Saturation")
-                            .into_any_element(),
-                        h::ColorField::new("cf-ch-light", value)
-                            .state(self.demo_text("cf-ch-light", "", cx))
-                            .channel(h::ColorChannel::Lightness)
-                            .label("Lightness")
-                            .into_any_element(),
-                        h::ColorSwatch::new(value).into_any_element(),
-                    ]),]), cx),
+                    specimen_body("cf-channel-editing", self.channel_fields(cx), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("cf-controlled", col(vec![
-                        h::ColorField::new("cf-ctl", value)
-                            .state(self.demo_text("cf-ctl", "#0085F5", cx))
-                            .label("Color")
-                            .on_change(cx.listener(
-                                |this, parsed: &Option<h::PickerColor>, _, cx| {
-                                    if let Some(c) = parsed {
-                                        this.picker_color = *c;
-                                    }
-                                    cx.notify();
-                                },
-                            ))
-                            .into_any_element(),
-                        row(vec![
-                            h::ColorSwatch::new(value).into_any_element(),
-                            para(&format!("Value: {}", value.to_hex()), cx),
-                        ]),
-                    ]), cx),
+                    specimen_body("cf-controlled", self.controlled_hex(cx), cx),
                 ),
                 (
                     "Form Example",
-                    specimen_body("cf-form", col(vec![{
-                        let state = self.demo_text("cf-form", "#0085F5", cx);
-                        h::Form::new()
-                            .field(h::FormField::text(state.clone()).name("color"))
-                            .child(
-                                h::ColorField::new("cf-form", value)
-                                    .state(state)
-                                    .label("Brand color")
-                                    .name("color")
-                                    .is_required(true),
-                            )
-                            .child(h::Button::new("cf-form-submit").label("Save"))
-                            .into_any_element()
-                    }]), cx),
+                    specimen_body("cf-form", color_stack(280.).child({
+                        let state = self.demo_text("cf-form", "", cx);
+                        let parsed = h::PickerColor::from_hex(state.read(cx).value());
+                        let form = h::Form::new().field(h::FormField::text(state.clone()).name("brand-color"))
+                            .on_submit(cx.listener(submit_brand_color));
+                        let submit = form.submit_handler();
+                        form.child(h::ColorField::new("cf-form", parsed)
+                            .state(state).full_width(true).label("Brand Color")
+                            .name("brand-color").placeholder("#000000")
+                            .description("Choose your brand's primary color")
+                            .is_required(true)
+                            .on_change(cx.listener(|_, _: &Option<h::PickerColor>, _, cx| cx.notify())))
+                            .child(pending_submit("cf-form-submit", "Save Color", "Saving...", self.color_submission.is_some(), cx)
+                                .is_disabled(parsed.is_none()).on_press(move |_, w, cx| submit(w,cx)))
+                    }).into_any_element(), cx),
                 ),
                 (
                     "Render Function",
-                    specimen_body("cf-render", col(vec![{
-                        let state = self.demo_text("cf-render", "#0085F5", cx);
-                        let inner = state.clone();
-                        h::ColorField::new("cf-render-root", value)
-                            .state(state)
-                            .is_required(true)
+                    specimen_body("cf-render", color_stack(280.).child({
+                        let state = self.demo_text("cf-render", "#0485F7", cx);
+                        h::ColorField::new("cf-render-root", usage_value)
+                            .state(state.clone())
                             .content(move |field| {
-                                gpui::div()
-                                    .flex()
-                                    .flex_col()
-                                    .gap(px(4.))
-                                    .child(
-                                        h::ColorField::new("cf-render-input", value)
-                                            .state(inner.clone())
-                                            .label("Rendered color")
-                                            .is_disabled(field.is_disabled)
-                                            .is_invalid(field.is_invalid)
-                                            .is_read_only(field.is_read_only)
-                                            .is_required(field.is_required),
-                                    )
-                                    .child(format!(
-                                        "required={} focused={} focus-within={} focus-visible={}",
-                                        field.is_required,
-                                        field.is_focused,
-                                        field.is_focus_within,
-                                        field.is_focus_visible,
-                                    ))
+                                h::ColorField::new("cf-render-input", usage_value)
+                                    .default_value(usage_value)
+                                    .state(state.clone()).full_width(true).name("color").label("Color")
+                                    .is_disabled(field.is_disabled)
+                                    .is_invalid(field.is_invalid)
+                                    .is_read_only(field.is_read_only)
+                                    .is_required(field.is_required)
                                     .into_any_element()
                             })
-                            .into_any_element()
-                    }]), cx),
+                    }).into_any_element(), cx),
                 ),
                 (
                     "Empty Value",

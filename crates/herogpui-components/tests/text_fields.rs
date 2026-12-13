@@ -3819,3 +3819,17 @@ fn color_field_static_bare_drops_the_invalid_border(cx: &mut TestAppContext) {
          its suffix: chromed={chromed_invalid:?} valid={valid:?}"
     );
 }
+
+#[gpui::test]
+fn input_group_invalid_outline_keeps_the_editor_height(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| InputState::new(cx));
+    let probe = input_group_probe(state.entity_id().as_u64(), "group");
+    let cx = open_host(cx, move || {
+        InputGroup::new()
+            .is_invalid(true)
+            .full_width(true)
+            .input(Input::new(state.clone()))
+            .into_any_element()
+    });
+    assert_eq!(cx.debug_bounds(probe).unwrap().size.height, px(36.));
+}

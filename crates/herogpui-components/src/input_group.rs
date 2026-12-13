@@ -369,15 +369,20 @@ impl RenderOnce for InputGroup {
             // ring rides as an overlay child and keeps a corner concentric
             // with the box's own rather than the squarer one a spread
             // shadow re-uses.
+            let outlined = is_invalid && !(focus_within && field_box.focus_ring.unwrap_or(true));
             group = util::apply_field_chrome_overlay(
                 group,
                 self.variant,
-                is_invalid,
+                is_invalid && !outlined,
                 focus_within,
                 field_box.focus_ring.unwrap_or(true),
                 Some(radius),
                 cx,
             );
+
+            if outlined {
+                group = group.child(util::invalid_field_outline(radius, colors.danger.color));
+            }
 
             // HeroUI's focus-within and invalid rules both use the field-focus
             // endpoint.  The shared chrome supplies the ring/border; this
@@ -401,6 +406,9 @@ impl RenderOnce for InputGroup {
         // only dims here, it does not go inert.
         if is_disabled {
             group = group.opacity(layout.disabled_opacity);
+            if layout.disabled_opacity < 1. && !field_box.is_bare {
+                group = util::exterior_field_shadow(group, radius);
+            }
         }
 
         // `.input-group:hover:not(:focus-within)` is `bg-field-hover` plus

@@ -1110,3 +1110,33 @@ total web-to-native error fell 0.31% and tagged-reference errors fell
 the supplemental Loading example worsened on both ports and Variants
 on macOS. Content, row counts, custom controls and text rendering
 still differ.
+
+### Picker and field follow-up
+
+`pickers-and-fields.json` preserves successive focused runs so a comparison
+with the preceding build stays distinct from the archived baseline.
+`local-compositions.json` records supplemental HeroUI compositions for
+Danger Soft, Fixed Visibility and Variable Row Heights. These compositions
+are separate from tagged examples. Toast Setup demonstrates a Rust code
+block and has no equivalent tagged React specimen.
+
+With the archived captures present, run
+`python3.13 .shots/parity_triage.py --baseline target/final46` to join
+the reports to live example IDs and interaction specs. A local build match
+only identifies the captured artifact. The raw errors remain open for
+review, including regressions between the two renderers.
+
+The Color Field follow-up compares the tagged fixtures with the updated
+examples at 360×640 and 1024×681, 2×, in both themes. The form still differs
+in its empty swatch and disabled label, and the channel editor in its hue
+unit. Both ports moved closer to the tagged pixels in aggregate while the
+sum of native-to-WASM errors grew. This is a regression to investigate.
+
+For a web timing reproducer, open Color Field → Form Example in a headless
+macOS Chrome target. Tab, type `#0485F7` and press Enter. Observe the
+disabled Saving button, then the cleared Brand Color field and disabled
+Save Color button after the 1500 ms task. Check visibility before drawing
+conclusions from a stalled frame. A hidden target stopped producing frames
+even with timer throttling disabled. The smoke launcher now emulates a
+focused page by default. Pass `emulateFocus: false` for window blur tests.
+This workaround supplies no evidence of OS focus or background rendering.

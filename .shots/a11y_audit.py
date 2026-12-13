@@ -513,8 +513,8 @@ EXPOSES_A_ROLE = {
         '`useTableHeaderRow.mjs` and `useTableRow.mjs` index the header first in flat virtual grids. '
         'Tree rows report level and position among direct siblings and '
         'expandable rows report their expanded state. The web observer '
-        'forwards sort direction. Native sort direction and multiselectable '
-        'have no GPUI builder. The header has no separate rowgroup.',
+        'forwards sort direction. Multiple-selection grids set the AccessKit '
+        'multiselectable flag. Native sort direction has no GPUI builder. The header has no separate rowgroup.',
     ('select.rs', 'Select'):
         'Role::Button plus `aria-expanded` on the trigger, Role::ListBox on '
         'the popover list, Role::ListBoxOption plus `aria-selected` on each '

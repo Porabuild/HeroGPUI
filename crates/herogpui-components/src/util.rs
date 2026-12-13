@@ -28,12 +28,55 @@ pub(crate) fn responsive_control_size(desktop: Pixels, window: &gpui::Window) ->
     }
 }
 
-/// The one height every v3 form field has: `.date-input-group` and
-/// `.color-input-group` are `h-9`, and `.input`'s `py-2` plus its line box comes
-/// to the same 36px. v3 removed `size` from the field
-/// components (Input, Select, ComboBox, DateField, ...), keeping it only on the
-/// nineteen where a scale is documented, so a field's metrics are constants
-/// rather than a [`herogpui_core::Size`] lookup.
+/// Apply the gallery's Inter metrics only to its regular-weight default
+/// field text. Leave application faces, explicit overrides and 1x layout
+/// alone. At 2x a 12px helper and a 16px value start one physical pixel
+/// below the pinned CSS baseline. 14px labels already agree.
+pub(crate) fn field_text_offset(window: &gpui::Window, size: Pixels) -> Pixels {
+    if cfg!(all(
+        feature = "gallery-source",
+        any(target_family = "wasm", target_os = "macos")
+    )) && (size == gpui::px(12.) || size == gpui::px(16.))
+        && window.scale_factor() == 2.
+        && window.text_style().font_family.as_ref() == "Inter Variable"
+        && window.text_style().font_weight == gpui::FontWeight::NORMAL
+    {
+        gpui::px(-0.5)
+    } else {
+        gpui::px(0.)
+    }
+}
+
+/// CoreText automatically chooses optical size 16. The gallery's web
+/// renderer needs the corresponding static instance for the same advances.
+pub(crate) fn field_value_family(
+    window: &gpui::Window,
+    size: Pixels,
+    explicit: &Option<gpui::SharedString>,
+) -> Option<gpui::SharedString> {
+    if cfg!(all(feature = "gallery-source", target_family = "wasm"))
+        && explicit.is_none()
+        && size == gpui::px(16.)
+        && window.text_style().font_family.as_ref() == "Inter Variable"
+        && window.text_style().font_weight == gpui::FontWeight::NORMAL
+    {
+        return Some("HeroGPUI Body".into());
+    }
+    explicit.clone()
+}
+
+/// Input and the value slots in Select and Autocomplete use
+/// `text-base sm:text-sm` with 8px above and below a single line.
+/// Return height, font size and line height in logical pixels.
+pub(crate) fn field_value_metrics(window: &gpui::Window) -> (Pixels, Pixels, Pixels) {
+    if window.viewport_size().width < gpui::px(640.) {
+        (gpui::px(40.), gpui::px(16.), gpui::px(24.))
+    } else {
+        (FIELD_HEIGHT, FIELD_TEXT, gpui::px(20.))
+    }
+}
+
+/// The desktop single-line height and the fixed height of `h-9` controls.
 pub const FIELD_HEIGHT: Pixels = gpui::px(36.);
 /// Type size inside a form field.
 pub const FIELD_TEXT: Pixels = gpui::px(14.);
@@ -91,12 +134,7 @@ pub(crate) fn tabular_font_features() -> gpui::FontFeatures {
 pub(crate) struct FieldBox {
     pub(crate) height: Option<Pixels>,
     pub(crate) padding_x: Option<Pixels>,
-    /// Vertical padding, in place of the family's unpadded `min-h` box.
-    ///
-    /// Only meaningful where the box's content can grow past one line — v3's
-    /// select trigger carries `py-2` for exactly that reason, and the rest of
-    /// the family holds a single-line editor whose height `height` already
-    /// names. `None` reproduces the stock unpadded box everywhere.
+    /// Optional vertical padding override for wrapping picker triggers.
     pub(crate) padding_y: Option<Pixels>,
     pub(crate) is_bare: bool,
     pub(crate) is_bare_is_set: bool,
@@ -110,6 +148,13 @@ impl FieldBox {
     /// The explicit single-line height, or the stock [`FIELD_HEIGHT`].
     pub(crate) fn resolved_height(&self) -> Pixels {
         self.height.unwrap_or(FIELD_HEIGHT)
+    }
+
+    /// HeroUI py-2 leaves breathing room on both edges of a wrapped value.
+    /// Preserve custom heights and bare layouts unless explicitly padded.
+    pub(crate) fn picker_padding_y(&self) -> Option<Pixels> {
+        self.padding_y
+            .or_else(|| (self.height.is_none() && !self.is_bare).then_some(gpui::px(8.)))
     }
 
     /// The explicit horizontal padding, or v3's `px-3`.
@@ -310,6 +355,51 @@ pub fn apply_field_chrome<T: Styled>(
     )
 }
 
+/// GPUI fades each primitive separately. An ordinary drop shadow would
+/// therefore darken the inside of a translucent disabled field. Paint the
+/// drop layers only in four disjoint exterior strips, keeping inset layers
+/// on the field. The rounded corner cutouts stay clear.
+pub(crate) fn exterior_field_shadow<T: Styled + ParentElement>(mut el: T, radius: Pixels) -> T {
+    let Some(layers) = el.style().box_shadow.take() else {
+        return el;
+    };
+    let (insets, drops): (Vec<_>, Vec<_>) = layers.into_iter().partition(|s| s.inset);
+    let el = el.shadow(insets);
+    if drops.is_empty() {
+        return el;
+    }
+    el.child(
+        gpui::canvas(
+            |_, _, _| (),
+            move |bounds, _, window, _| {
+                let clip = window.content_mask().bounds;
+                let radii = gpui::Corners::all(radius).clamp_radii_for_quad_size(bounds.size);
+                for (left, top, right, bottom) in [
+                    (clip.left(), clip.top(), clip.right(), bounds.top()),
+                    (clip.left(), bounds.bottom(), clip.right(), clip.bottom()),
+                    (clip.left(), bounds.top(), bounds.left(), bounds.bottom()),
+                    (bounds.right(), bounds.top(), clip.right(), bounds.bottom()),
+                ] {
+                    if left >= right || top >= bottom {
+                        continue;
+                    }
+                    let mask = gpui::ContentMask {
+                        bounds: gpui::Bounds::from_corners(
+                            gpui::point(left, top),
+                            gpui::point(right, bottom),
+                        ),
+                    };
+                    window.with_content_mask(Some(mask), |window| {
+                        window.paint_drop_shadows(bounds, radii, &drops);
+                    });
+                }
+            },
+        )
+        .absolute()
+        .inset_0(),
+    )
+}
+
 /// Applies the v3 field chrome with an explicit focus-ring switch.
 ///
 /// `show_focus_ring` changes only the focused visual treatment. The element
@@ -453,6 +543,16 @@ pub fn field_ring_color(
     } else {
         cx.colors().focus
     })
+}
+
+/// CSS outline-1 sits outside the control without consuming layout space.
+pub(crate) fn invalid_field_outline(radius: Pixels, color: Hsla) -> Div {
+    gpui::div()
+        .absolute()
+        .inset(-gpui::px(1.))
+        .rounded(radius + gpui::px(1.))
+        .border_1()
+        .border_color(color)
 }
 
 /// Hangs the ring [`field_ring_color`] resolved on an element, as an overlay
@@ -1410,8 +1510,7 @@ pub struct SelectionValue<'a> {
     /// items, so async-loaded or missing keys can make their lengths differ
     /// from `selected_keys`.
     pub selected_keys: Option<&'a [gpui::SharedString]>,
-    /// `selectedText` — the same items joined. Select approximates v3's en-US
-    /// list formatter; the other two use plain comma-space in this port.
+    /// `selectedText` joins resolved labels with the en-US list conjunction.
     pub selected_text: &'a str,
     /// `isPlaceholder` — nothing is chosen, so the placeholder shows.
     pub is_placeholder: bool,

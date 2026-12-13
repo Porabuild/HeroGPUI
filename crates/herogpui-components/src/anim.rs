@@ -2459,6 +2459,8 @@ pub(crate) fn field_error_panel(
         .line_height(px(16.))
         .text_color(cx.colors().danger.color);
     let body = gpui::div()
+        .relative()
+        .top(crate::util::field_text_offset(window, px(12.)))
         .flex_shrink_0()
         .child(message.to_string())
         .into_any_element();

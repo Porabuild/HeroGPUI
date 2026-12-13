@@ -46,6 +46,8 @@ assets! {
     "herogpui/icons/worker-pencil.svg" => "herogpui/icons/worker-pencil.svg",
     "herogpui/icons/worker-eye.svg" => "herogpui/icons/worker-eye.svg",
     "herogpui/icons/worker-copy.svg" => "herogpui/icons/worker-copy.svg",
+    "herogpui/icons/search-database.svg" => "herogpui/icons/search-database.svg",
+    "herogpui/icons/search-clear.svg" => "herogpui/icons/search-clear.svg",
     "herogpui/icons/tray.svg" => "herogpui/icons/tray.svg",
     "herogpui/icons/check.svg" => "herogpui/icons/check.svg",
     "herogpui/icons/calendar.svg" => "herogpui/icons/calendar.svg",

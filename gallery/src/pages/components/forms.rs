@@ -3,6 +3,243 @@
 
 use super::*;
 
+/// A 280px editor between two 28px icon slots. The clear slot remains
+/// reserved when the query is empty.
+fn search_stack() -> gpui::Div {
+    gpui::div()
+        .flex()
+        .flex_col()
+        .w(px(336.))
+        .max_w_full()
+        .gap(px(16.))
+}
+
+fn submit_search(
+    gallery: &mut Gallery,
+    data: &h::FormData,
+    _: &mut gpui::Window,
+    cx: &mut Context<'_, Gallery>,
+) {
+    if gallery.search_submission.is_some()
+        || data
+            .text("search")
+            .unwrap_or_default()
+            .encode_utf16()
+            .count()
+            < 3
+    {
+        return;
+    }
+    gallery.search_submission = Some(cx.spawn(async move |this, cx| {
+        cx.background_executor()
+            .timer(std::time::Duration::from_millis(1500))
+            .await;
+        let _ = this.update(cx, |gallery, cx| {
+            gallery.search_submission = None;
+            gallery.demo_text["sf-form"].update(cx, |field, cx| {
+                field.set_value("");
+                cx.notify();
+            });
+            cx.notify();
+        });
+    }));
+    cx.notify();
+}
+
+pub(super) fn pending_submit(
+    id: &'static str,
+    label: &'static str,
+    busy: &'static str,
+    pending: bool,
+    cx: &gpui::App,
+) -> h::Button {
+    let foreground = cx.colors().accent.foreground;
+    h::Button::new(id)
+        .full_width(true)
+        .aria_label(if pending { busy } else { label })
+        .is_pending(pending)
+        .content(move |state| {
+            gpui::div()
+                .flex()
+                .items_center()
+                .gap(px(8.))
+                .when(state.is_pending, |row| {
+                    row.child(
+                        h::Spinner::new(format!("{id}-spinner"))
+                            .size(Size::Sm)
+                            .current_color(foreground),
+                    )
+                })
+                .child(if state.is_pending { busy } else { label })
+                .into_any_element()
+        })
+}
+
+fn submit_order(
+    gallery: &mut Gallery,
+    data: &h::FormData,
+    _: &mut gpui::Window,
+    cx: &mut Context<'_, Gallery>,
+) {
+    let valid = data
+        .text("quantity")
+        .and_then(|s| s.parse::<f64>().ok())
+        .is_some_and(|n| (1.0..=3.0).contains(&n));
+    if gallery.order_submission.is_some() || !valid {
+        return;
+    }
+    gallery.order_submission = Some(cx.spawn(async move |this, cx| {
+        cx.background_executor()
+            .timer(std::time::Duration::from_millis(1500))
+            .await;
+        let _ = this.update(cx, |gallery, cx| {
+            gallery.order_submission = None;
+            if let Some(field) = gallery.demo_number.get("nf-form") {
+                field.update(cx, |state, cx| {
+                    state.set_value(f64::NAN, cx);
+                    cx.notify();
+                });
+            }
+            cx.notify();
+        });
+    }));
+    cx.notify();
+}
+
+fn number_stack() -> gpui::Div {
+    gpui::div()
+        .flex()
+        .flex_col()
+        .w(px(256.))
+        .max_w_full()
+        .gap(px(16.))
+}
+
+fn number_pair(
+    gallery: &mut Gallery,
+    width: &'static str,
+    percentage: &'static str,
+    disabled: bool,
+    variant: FieldVariant,
+    cx: &mut gpui::App,
+) -> gpui::Div {
+    gpui::div()
+        .flex()
+        .flex_col()
+        .gap(px(16.))
+        .w_full()
+        .child(
+            h::NumberField::new(gallery.demo_number(width, 1024., 0., f64::MAX, 1., cx))
+                .name("width")
+                .label("Width")
+                .full_width(true)
+                .variant(variant)
+                .is_disabled(disabled)
+                .description("Enter the width in pixels"),
+        )
+        .child(
+            h::NumberField::new(gallery.demo_number(percentage, 0.5, 0., 1., 0.1, cx))
+                .name("percentage")
+                .label("Percentage")
+                .full_width(true)
+                .variant(variant)
+                .is_disabled(disabled)
+                .format_options(h::NumberFormat::percent())
+                .description("Value must be between 0 and 100"),
+        )
+}
+
+fn addon_icon(path: &'static str, cx: &gpui::App) -> gpui::Svg {
+    gpui::svg()
+        .size(px(16.))
+        .path(path)
+        .text_color(cx.colors().muted)
+}
+
+/// Intrinsic input widths follow the editor font at the sm breakpoint.
+#[derive(gpui::IntoElement)]
+struct IntrinsicGroup {
+    body: gpui::Div,
+    surface: bool,
+}
+
+impl RenderOnce for IntrinsicGroup {
+    fn render(self, window: &mut gpui::Window, _: &mut gpui::App) -> impl IntoElement {
+        let narrow = window.viewport_size().width < px(640.);
+        let width = match (self.surface, narrow) {
+            (true, true) => 280.,
+            (true, false) | (false, true) => 268.,
+            (false, false) => 246.,
+        };
+        self.body.w(px(width))
+    }
+}
+
+fn addon_stack() -> gpui::Div {
+    gpui::div()
+        .flex()
+        .flex_col()
+        .w(px(280.))
+        .max_w_full()
+        .gap(px(16.))
+}
+
+fn email_group(state: gpui::Entity<h::InputState>, cx: &gpui::App) -> h::InputGroup {
+    h::InputGroup::new()
+        .full_width(true)
+        .label("Email address")
+        .prefix(addon_icon(h::icons::MAIL, cx))
+        .input(
+            h::Input::new(state)
+                .name("email")
+                .input_type(h::InputType::Email)
+                .placeholder("name@email.com"),
+        )
+}
+
+fn price_group(state: gpui::Entity<h::InputState>) -> h::InputGroup {
+    h::InputGroup::new()
+        .full_width(true)
+        .label("Set a price")
+        .prefix(h::InputAddon::new("$"))
+        .input(
+            h::Input::new(state)
+                .name("price")
+                .input_type(h::InputType::Number)
+                .placeholder("0"),
+        )
+        .suffix(h::InputAddon::new("USD"))
+}
+
+fn website_copy(
+    state: gpui::Entity<h::InputState>,
+    id: &'static str,
+    cx: &gpui::App,
+) -> h::InputGroup {
+    h::InputGroup::new()
+        .full_width(true)
+        .label("Website")
+        .input(
+            h::Input::new(state.clone())
+                .name("website")
+                .aria_label("Website"),
+        )
+        .suffix(
+            gpui::div().mr(-px(12.)).child(
+                h::Button::new(id)
+                    .is_icon_only(true)
+                    .aria_label("Copy")
+                    .variant(Variant::Ghost)
+                    .size(Size::Sm)
+                    .child(icon(h::icons::COPY, cx))
+                    .on_press(move |_, _, cx| {
+                        let text = state.read(cx).value().to_owned();
+                        cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
+                    }),
+            ),
+        )
+}
+
 /// Both grids retain a single radio group and a single tab stop at every width.
 #[derive(gpui::IntoElement)]
 struct CheckoutChoices;
@@ -1334,279 +1571,116 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    field_col(vec![
-                        specimen_body(
-                            "ig-variant-Primary",
-                            h::InputGroup::new()
-                                .label("Primary")
-                                .prefix(h::InputAddon::new("@"))
-                                .input(
-                                    h::Input::new(self.demo_text("ig-v-primary", "", cx))
-                                        .placeholder("name@email.com"),
-                                )
-                                .into_any_element(),
-                            cx,
-                        ),
-                        specimen_body(
-                            "ig-variant-Secondary",
-                            h::InputGroup::new()
-                                .label("Secondary")
-                                .variant(FieldVariant::Secondary)
-                                .prefix(h::InputAddon::new("@"))
-                                .input(
-                                    h::Input::new(self.demo_text("ig-v-secondary", "", cx))
-                                        .placeholder("name@email.com"),
-                                )
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    addon_stack()
+                        .child(specimen_body("ig-variant-Primary", email_group(self.demo_text("ig-v-primary","",cx),cx).label("Primary variant").into_any_element(),cx))
+                        .child(specimen_body("ig-variant-Secondary", email_group(self.demo_text("ig-v-secondary","",cx),cx).label("Secondary variant").variant(FieldVariant::Secondary).into_any_element(),cx))
+                        .into_any_element(),
                 ),
                 (
                     "In Surface",
-                    specimen_body("ig-in-surface", field_col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .child(
-                            h::InputGroup::new()
-                                .label("Handle")
-                                .variant(FieldVariant::Secondary)
-                                .prefix(h::InputAddon::new("@"))
-                                .input(
-                                    h::Input::new(self.demo_text("ig-surface", "", cx))
-                                        .placeholder("name@email.com"),
-                                ),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-in-surface", IntrinsicGroup {surface:true,body:addon_stack().child(h::Surface::new().padding(px(24.)).sx(|el| el.rounded(px(16.)))
+                        .child(email_group(self.demo_text("ig-surface","",cx),cx).variant(FieldVariant::Secondary)
+                            .description("We'll never share this with anyone else")))}.into_any_element(), cx),
                 ),
                 (
                     "Loading State",
-                    specimen_body("ig-loading", field_col(vec![h::InputGroup::new()
-                        .label("Checking availability")
-                        .input(h::Input::new(self.demo_text("ig-loading", "example", cx)).aria_label("Checking availability"))
-                        .suffix(
-                            gpui::div()
-                                .pr(px(8.))
-                                .child(h::Spinner::new("ig-spinner").size(h::SpinnerSize::Sm)),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-loading", addon_stack().child(h::InputGroup::new().full_width(true)
+                        .input(h::Input::new(self.demo_text("ig-loading","Sending...",cx)).name("status").aria_label("Status"))
+                        .suffix(h::Spinner::new("ig-spinner").size(h::SpinnerSize::Sm))).into_any_element(), cx),
                 ),
                 (
                     "Required Field",
-                    specimen_body("ig-required", field_col(vec![h::InputGroup::new()
-                        .label("Website")
-                        .is_required(true)
-                        .prefix(h::InputAddon::new("https://"))
-                        .input(
-                            h::Input::new(self.demo_text("ig-required", "", cx))
-                                .placeholder("name@email.com"),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-required", IntrinsicGroup {surface:false,body:addon_stack()
+                        .child(email_group(self.demo_text("ig-required","",cx),cx).is_required(true))
+                        .child(price_group(self.demo_text("ig-required-price","",cx)).is_required(true).description("What customers would pay"))}.into_any_element(), cx),
                 ),
                 (
                     "Disabled State",
-                    specimen_body("ig-disabled", field_col(vec![h::InputGroup::new()
-                        .label("Website")
-                        .is_disabled(true)
-                        .prefix(h::InputAddon::new("https://"))
-                        .input(
-                            h::Input::new(self.demo_text("ig-disabled", "example.com", cx)).aria_label("Website")
-                                .is_disabled(true),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-disabled", IntrinsicGroup {surface:false,body:addon_stack()
+                        .child(email_group(self.demo_text("ig-disabled","name@email.com",cx),cx).is_disabled(true))
+                        .child(price_group(self.demo_text("ig-disabled-price","10",cx)).is_disabled(true))}.into_any_element(), cx),
                 ),
                 (
                     "Full Width",
-                    specimen_body("ig-full-width", col(vec![fixed_demo(
-                        400.,
-                        h::InputGroup::new()
-                            .label("Website")
-                            .full_width(true)
-                            .prefix(h::InputAddon::new("https://"))
-                            .input(
-                                h::Input::new(self.demo_text("ig-full", "", cx))
-                                    .placeholder("name@email.com"),
-                            ),
-                    )]), cx),
+                    specimen_body("ig-full-width", addon_stack().w(px(400.))
+                        .child(email_group(self.demo_text("ig-full","",cx),cx))
+                        .child(h::InputGroup::new().label("Password").full_width(true)
+                            .input(h::Input::new(self.demo_text("ig-full-password","",cx)).name("password").input_type(h::InputType::Password).placeholder("Enter password"))
+                            .suffix(addon_icon(h::icons::EYE,cx))).into_any_element(), cx),
                 ),
                 (
                     "Text Prefix",
-                    specimen_body("ig-text-prefix", field_col(vec![h::InputGroup::new()
-                        .prefix(h::InputAddon::new("https://"))
-                        .input(
-                            h::Input::new(self.demo_text("ig-text-prefix", "", cx))
-                                .placeholder("example.com"),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-text-prefix", addon_stack().child(h::InputGroup::new().label("Website").full_width(true)
+                        .input(h::Input::new(self.demo_text("ig-text-prefix","heroui.com",cx)).name("website"))
+                        .prefix(h::InputAddon::new("https://"))).into_any_element(), cx),
                 ),
                 (
                     "Text Suffix",
-                    specimen_body("ig-text-suffix", field_col(vec![h::InputGroup::new()
-                        .input(
-                            h::Input::new(self.demo_text("ig-text-suffix", "", cx))
-                                .placeholder("example"),
-                        )
-                        .suffix(h::InputAddon::new(".com"))
-                        .into_any_element()]), cx),
+                    specimen_body("ig-text-suffix", addon_stack().child(h::InputGroup::new().label("Website").full_width(true)
+                        .input(h::Input::new(self.demo_text("ig-text-suffix","heroui",cx)).name("website"))
+                        .suffix(h::InputAddon::new(".com"))).into_any_element(), cx),
                 ),
                 (
                     "Icon Prefix and Text Suffix",
-                    specimen_body("ig-icon-prefix-text-suffix", field_col(vec![h::InputGroup::new()
-                        .prefix(gpui::div().pl(px(12.)).child(icon(h::icons::MAIL, cx)))
-                        .input(
-                            h::Input::new(self.demo_text("ig-icon-text", "", cx))
-                                .placeholder("name")
-                        )
-                        .suffix(h::InputAddon::new("@example.com"))
-                        .into_any_element()]), cx),
+                    specimen_body("ig-icon-prefix-text-suffix", addon_stack().child(h::InputGroup::new().label("Website").full_width(true)
+                        .input(h::Input::new(self.demo_text("ig-icon-prefix-text-suffix","heroui",cx)).name("website"))
+                        .prefix(addon_icon(h::icons::GLOBE,cx)).suffix(h::InputAddon::new(".com"))).into_any_element(), cx),
                 ),
                 (
                     "Copy Button Suffix",
-                    specimen_body("ig-copy-suffix", field_col(vec![h::InputGroup::new()
-                        .label("Website")
-                        .input(h::Input::new(self.demo_text("ig-copy", "example.com", cx)).aria_label("Website"))
-                        .suffix(
-                            gpui::div().pr(px(4.)).child(
-                                h::Button::new("ig-copy-btn")
-                                    .is_icon_only(true)
-                                    .aria_label("Copy")
-                                    .variant(Variant::Ghost)
-                                    .size(Size::Sm)
-                                    .child(icon(h::icons::COPY, cx)),
-                            ),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-copy-suffix", addon_stack().child(website_copy(self.demo_text("ig-copy","heroui.com",cx),"ig-copy-btn",cx)).into_any_element(), cx),
                 ),
                 (
                     "Icon Prefix and Copy Button",
-                    specimen_body("ig-icon-copy", field_col(vec![h::InputGroup::new()
-                        .prefix(gpui::div().pl(px(12.)).child(icon(h::icons::KEY, cx)))
-                        .input(h::Input::new(self.demo_text(
-                            "ig-key",
-                            "sk_live_51H...",
-                            cx,
-                        )).aria_label("API key"))
-                        .suffix(
-                            gpui::div().pr(px(4.)).child(
-                                h::Button::new("ig-key-copy")
-                                    .is_icon_only(true)
-                                    .aria_label("Copy")
-                                    .variant(Variant::Ghost)
-                                    .size(Size::Sm)
-                                    .child(icon(h::icons::COPY, cx)),
-                            ),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-icon-copy", addon_stack().child(website_copy(self.demo_text("ig-key","heroui.com",cx),"ig-key-copy",cx).prefix(addon_icon(h::icons::GLOBE,cx))).into_any_element(), cx),
                 ),
                 (
                     "Password Toggle",
-                    specimen_body("ig-password-toggle", field_col(vec![h::InputGroup::new()
-                        .label("Password")
-                        .input(
-                            h::Input::new(self.demo_text("ig-pw", "correct horse", cx)).aria_label("Password").input_type(
-                                if ig_reveal {
-                                    h::InputType::Text
-                                } else {
-                                    h::InputType::Password
-                                },
-                            ),
-                        )
-                        .suffix(
-                            gpui::div().pr(px(4.)).child(
-                                h::Button::new("ig-pw-toggle")
-                                    .is_icon_only(true)
-                                    .aria_label(if ig_reveal { "Hide password" } else { "Show password" })
-                                    .variant(Variant::Ghost)
-                                    .size(Size::Sm)
-                                    .child(icon(
-                                        if ig_reveal {
-                                            h::icons::EYE_OFF
-                                        } else {
-                                            h::icons::EYE
-                                        },
-                                        cx,
-                                    ))
-                                    .on_press(cx.listener(move |this, _, _, cx| {
-                                        this.set_demo_flag("ig-reveal", !ig_reveal);
-                                        cx.notify();
-                                    })),
-                            ),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-password-toggle", addon_stack().child(h::InputGroup::new().label("Password").full_width(true)
+                        .input(h::Input::new(self.demo_text("ig-pw","",cx)).name("password").aria_label("Password").input_type(
+                            if ig_reveal { h::InputType::Text } else { h::InputType::Password }))
+                        .suffix(gpui::div().mr(-px(12.)).child(
+                            h::Button::new("ig-pw-toggle").is_icon_only(true)
+                                .aria_label(if ig_reveal { "Hide password" } else { "Show password" })
+                                .variant(Variant::Ghost).size(Size::Sm)
+                                .child(icon(if ig_reveal { h::icons::EYE_OFF } else { h::icons::EYE },cx))
+                                .on_press(cx.listener(move |this, _, _, cx| {
+                                    this.set_demo_flag("ig-reveal", !ig_reveal);
+                                    cx.notify();
+                                }))))).into_any_element(), cx),
                 ),
                 (
                     "Keyboard Shortcut",
-                    specimen_body("ig-keyboard-shortcut", field_col(vec![h::InputGroup::new()
-                        .prefix(gpui::div().pl(px(12.)).child(icon(h::icons::SEARCH, cx)))
-                        .input(
-                            h::Input::new(self.demo_text("ig-kbd", "", cx)).placeholder("Search"),
-                        )
-                        .suffix(
-                            gpui::div()
-                                .pr(px(8.))
-                                .flex()
-                                .gap(px(4.))
-                                .child(h::Kbd::new().variant(h::KbdVariant::Light).child("Ctrl"))
-                                .child(h::Kbd::new().variant(h::KbdVariant::Light).child("K")),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-keyboard-shortcut", addon_stack().child(h::InputGroup::new().full_width(true)
+                        .input(h::Input::new(self.demo_text("ig-kbd","",cx)).name("command").aria_label("Command").placeholder("Command"))
+                        .suffix(gpui::div().mr(-px(4.)).child(h::Kbd::new().child(h::KbdAbbr::new(h::KbdKey::Command)).child("K")))).into_any_element(), cx),
                 ),
                 (
                     "Badge Suffix",
-                    specimen_body("ig-badge-suffix", field_col(vec![h::InputGroup::new()
-                        .label("Plan")
-                        .input(h::Input::new(self.demo_text("ig-badge", "Pro", cx)).aria_label("Plan"))
-                        .suffix(
-                            gpui::div().pr(px(8.)).child(
-                                h::Chip::new()
-                                    .size(Size::Sm)
-                                    .variant(h::ChipVariant::Soft)
-                                    .color(Color::Accent)
-                                    .child(h::ChipLabel::new().child("Trial")),
-                            ),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-badge-suffix", addon_stack().child(h::InputGroup::new().full_width(true)
+                        .input(h::Input::new(self.demo_text("ig-badge","",cx)).name("email").aria_label("Email address").placeholder("Email address"))
+                        .suffix(gpui::div().mr(-px(4.)).child(h::Chip::new().size(Size::Md).variant(h::ChipVariant::Soft)
+                            .color(Color::Accent).child(h::ChipLabel::new().child("Pro"))))).into_any_element(), cx),
                 ),
                 (
                     "Validation",
-                    specimen_body("ig-validation", field_col(vec![h::InputGroup::new()
-                        .label("Website")
-                        .is_required(true)
-                        .is_invalid(true)
-                        .error_message("Enter a valid URL")
-                        .prefix(h::InputAddon::new("https://"))
-                        .input(h::Input::new(self.demo_text("ig-invalid", "not a url", cx)).aria_label("Website"))
-                        .into_any_element()]), cx),
+                    specimen_body("ig-validation", IntrinsicGroup {surface:false,body:addon_stack()
+                        .child(email_group(self.demo_text("ig-validation","",cx),cx).is_required(true).is_invalid(true).error_message("Please enter a valid email address"))
+                        .child(price_group(self.demo_text("ig-validation-price","",cx)).is_required(true).is_invalid(true).error_message("Price must be greater than 0"))}.into_any_element(), cx),
                 ),
                 (
                     "With Prefix Icon",
-                    specimen_body("ig-prefix-icon", field_col(vec![h::InputGroup::new()
-                        .prefix(gpui::div().pl(px(12.)).child(icon(h::icons::GLOBE, cx)))
-                        .input(
-                            h::Input::new(self.demo_text("ig-prefix-icon", "", cx))
-                                .placeholder("name@email.com"),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-prefix-icon", addon_stack().child(email_group(self.demo_text("ig-prefix-icon","",cx),cx).description("We'll never share this with anyone else")).into_any_element(), cx),
                 ),
                 (
                     "With Suffix Icon",
-                    specimen_body("ig-suffix-icon", field_col(vec![h::InputGroup::new()
-                        .input(
-                            h::Input::new(self.demo_text("ig-suffix-icon", "", cx))
-                                .placeholder("name@email.com"),
-                        )
-                        .suffix(gpui::div().pr(px(12.)).child(icon(h::icons::CHECK, cx)))
-                        .into_any_element()]), cx),
+                    specimen_body("ig-suffix-icon", addon_stack().child(h::InputGroup::new().full_width(true).label("Email address")
+                        .input(h::Input::new(self.demo_text("ig-suffix-icon","",cx)).name("email").placeholder("name@email.com"))
+                        .suffix(addon_icon(h::icons::MAIL,cx)).description("We don't send spam")).into_any_element(), cx),
                 ),
                 (
                     "With Prefix and Suffix",
-                    specimen_body("ig-prefix-suffix", field_col(vec![h::InputGroup::new()
-                        .prefix(gpui::div().pl(px(12.)).child(icon(h::icons::SEARCH, cx)))
-                        .input(
-                            h::Input::new(self.demo_text("ig-both", "", cx))
-                                .placeholder("Search..."),
-                        )
-                        .suffix(gpui::div().pr(px(12.)).child(icon(h::icons::CLOSE, cx)))
-                        .into_any_element()]), cx),
+                    specimen_body("ig-prefix-suffix", addon_stack().child(price_group(self.demo_text("ig-both","10",cx)).description("What customers would pay")).into_any_element(), cx),
                 ),
                 (
                     "With TextArea",
@@ -1911,10 +1985,8 @@ impl Gallery {
     }
 
     pub fn page_number_field(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let nf_controlled = self
-            .demo_number("nf-ctl", 5., 0., 20., 1., cx)
-            .read(cx)
-            .value();
+        let width_state = self.demo_number("nf-ctl", 1024., 0., f64::MAX, 1., cx);
+        let nf_controlled = width_state.read(cx).value();
         component_doc_page!(
             "Number Field",
             crate::pages::Page::NumberField.description(),
@@ -1940,186 +2012,124 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    col(vec![
-                        specimen_body(
-                            "nf-variant-Primary",
-                            h::NumberField::new(self.demo_number("nf-primary", 5., 0., 20., 1., cx))
-                                .label("Primary")
-                                .into_any_element(),
-                            cx,
-                        ),
-                        specimen_body(
-                            "nf-variant-Secondary",
-                            h::NumberField::new(self.demo_number("nf-secondary", 5., 0., 20., 1., cx))
-                                .label("Secondary")
-                                .variant(FieldVariant::Secondary)
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    number_stack().w(px(200.))
+                        .child(specimen_body("nf-variant-Primary", h::NumberField::new(self.demo_number("nf-primary",100.,0.,f64::MAX,1.,cx)).name("primary-width").label("Primary variant").full_width(true).into_any_element(),cx))
+                        .child(specimen_body("nf-variant-Secondary", h::NumberField::new(self.demo_number("nf-secondary",100.,0.,f64::MAX,1.,cx)).name("secondary-width").label("Secondary variant").full_width(true).variant(FieldVariant::Secondary).into_any_element(),cx))
+                        .into_any_element(),
                 ),
                 (
                     "In Surface",
-                    specimen_body("nf-in-surface", col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .gap(px(16.))
-                        .child(
-                            h::NumberField::new(self.demo_number(
-                                "nf-surface",
-                                2.,
-                                0.,
-                                10.,
-                                1.,
-                                cx,
-                            ))
-                            .label("Seats")
-                            .variant(FieldVariant::Secondary)
-                            .description("The secondary variant, for use on a surface"),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("nf-in-surface", number_stack().w(px(280.)).child(h::Surface::new().padding(px(24.)).sx(|el| el.rounded(px(24.)))
+                        .child(number_pair(self,"nf-surface","nf-surface-percent",false,FieldVariant::Secondary,cx))).into_any_element(), cx),
                 ),
                 (
                     "With Description",
-                    specimen_body("nf-description", col(vec![h::NumberField::new(
-                        self.demo_number("nf-desc", 1., 0., 99., 1., cx),
-                    )
-                    .label("Quantity")
-                    .description("How many licences to buy")
-                    .into_any_element()]), cx),
+                    specimen_body("nf-description", number_stack().child(number_pair(self,"nf-desc","nf-desc-percent",false,FieldVariant::Primary,cx)).into_any_element(), cx),
                 ),
                 (
                     "Required Field",
-                    specimen_body("nf-required", col(vec![h::NumberField::new(
-                        self.demo_number("nf-req", 1., 0., 99., 1., cx),
-                    )
-                    .label("Quantity")
-                    .is_required(true)
-                    .into_any_element()]), cx),
+                    specimen_body("nf-required", number_stack()
+                        .child(h::NumberField::new(self.demo_number("nf-req",f64::NAN,0.,f64::MAX,1.,cx)).name("quantity").label("Quantity").full_width(true).is_required(true))
+                        .child(h::NumberField::new(self.demo_number("nf-rating",1.,1.,10.,1.,cx)).name("rating").label("Rating").description("Rate from 1 to 10").full_width(true).is_required(true)).into_any_element(), cx),
                 ),
                 (
                     "Disabled State",
-                    specimen_body("nf-disabled", col(vec![h::NumberField::new(
-                        self.demo_number("nf-dis", 8., 0., 99., 1., cx),
-                    )
-                    .label("Quantity")
-                    .is_disabled(true)
-                    .into_any_element()]), cx),
+                    specimen_body("nf-disabled", number_stack().child(number_pair(self,"nf-dis","nf-dis-percent",true,FieldVariant::Primary,cx)).into_any_element(), cx),
                 ),
                 (
                     "Full Width",
-                    specimen_body("nf-full-width", col(vec![fixed_demo(
-                        400.,
-                        h::NumberField::new(
-                            self.demo_number("nf-full", 3., 0., 99., 1., cx),
-                        )
-                        .label("Quantity")
-                        .full_width(true),
-                    )]), cx),
+                    specimen_body("nf-full-width", number_stack().w(px(400.)).pb(px(16.)).child(h::NumberField::new(self.demo_number("nf-full",1024.,0.,f64::MAX,1.,cx)).name("width").label("Width").full_width(true)).into_any_element(), cx),
                 ),
                 (
                     "Validation",
-                    specimen_body("nf-validation", col(vec![h::NumberField::new(self.demo_number(
-                        "nf-invalid",
-                        0.,
-                        0.,
-                        99.,
-                        1.,
-                        cx,
-                    ))
-                    .label("Quantity")
-                    // `minValue`/`maxValue` on the component, which is what
-                    // clamps the steppers and the typed value.
-                    .min_value(1.)
-                    .max_value(99.)
-                    .is_required(true)
-                    .is_invalid(true)
-                    .validation_errors(["Order at least one"])
-                    .into_any_element()]), cx),
+                    specimen_body("nf-validation", number_stack()
+                        .child(h::NumberField::new(self.demo_number("nf-invalid",-5.,0.,f64::MAX,1.,cx)).value(-5.)
+                            .name("quantity").label("Quantity").full_width(true).is_required(true).is_invalid(true)
+                            .validation_errors(["Quantity must be greater than or equal to 0"]))
+                        .child(h::NumberField::new(self.demo_number("nf-invalid-percent",1.5,0.,1.,0.1,cx)).value(1.5)
+                            .name("percentage").label("Percentage").full_width(true).format_options(h::NumberFormat::percent()).is_invalid(true)
+                            .validation_errors(["Percentage must be between 0 and 100"])).into_any_element(), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("nf-controlled", col(vec![
-                        h::NumberField::new(self.demo_number("nf-ctl", 5., 0., 20., 1., cx))
-                            .label("Quantity")
-                            .on_change(cx.listener(|_, _v: &f64, _, cx| cx.notify()))
-                            .into_any_element(),
-                        para(&format!("Value: {nf_controlled}"), cx),
-                    ]), cx),
+                    specimen_body("nf-controlled", number_stack()
+                        .child(h::NumberField::new(width_state.clone()).name("width").label("Width").full_width(true)
+                            .description(format!("Current value: {nf_controlled}"))
+                            .on_change(cx.listener(|_, _v: &f64, _, cx| cx.notify())))
+                        .child(gpui::div().flex().gap(px(8.)).children([
+                            ("nf-reset","Reset to 0",0.),("nf-set","Set to 2048",2048.)
+                        ].map(|(id,label,value)| {
+                            let field=width_state.clone();
+                            h::Button::new(id).label(label).variant(Variant::Tertiary)
+                                .on_press(cx.listener(move |_,_,_,cx| {
+                                    field.update(cx, |state,cx| { state.set_value(value,cx); cx.notify(); });
+                                    cx.notify();
+                                }))
+                        }))).into_any_element(), cx),
                 ),
                 (
                     "Step Values",
-                    specimen_body("nf-step-values", col(vec![
-                        h::NumberField::new(self.demo_number("nf-step-5", 10., 0., 100., 5., cx))
-                            .label("Step 5")
-                            .into_any_element(),
-                        h::NumberField::new(self.demo_number(
-                            "nf-step-tenth",
-                            1.5,
-                            0.,
-                            10.,
-                            0.1,
-                            cx,
-                        ))
-                        .label("Step 0.1")
-                        .into_any_element(),
-                    ]), cx),
+                    specimen_body("nf-step-values", number_stack().children([("step1",1.),("step5",5.),("step10",10.)].map(|(name,step)|
+                        h::NumberField::new(self.demo_number(name,0.,0.,100.,step,cx)).name(name)
+                            .label(format!("Step: {step}")).description(format!("Increments by {step}")).full_width(true))).into_any_element(), cx),
                 ),
                 (
                     "Format Options",
-                    specimen_body("nf-format-options", col(vec![h::NumberField::new(self.price.clone())
-                        .label("Price")
-                        .format_options(h::NumberFormat::currency("USD"))
-                        .into_any_element()]), cx),
+                    specimen_body("nf-format-options", number_stack().children([
+                        ("currency-eur",99.,"Currency (EUR - Accounting)","Accounting format with EUR currency",h::NumberFormat::currency("EUR").currency_sign(h::CurrencySign::Accounting)),
+                        ("currency-usd",99.99,"Currency (USD)","Standard USD currency format",h::NumberFormat::currency("USD")),
+                        ("percentage",0.5,"Percentage","Percentage format (0-1, where 0.5 = 50%)",h::NumberFormat::percent()),
+                        ("decimal",1234.56,"Decimal (2 decimal places)","Decimal format with 2 decimal places",h::NumberFormat::decimal().minimum_fraction_digits(2).maximum_fraction_digits(2)),
+                        ("unit",1000.,"Unit (Kilograms)","Unit format with kilograms",h::NumberFormat::unit("kilogram")),
+                    ].map(|(name,value,label,description,format)| {
+                        let (max,step)=if name=="percentage" { (1.,0.1) } else { (f64::MAX,1.) };
+                        h::NumberField::new(self.demo_number(name,value,0.,max,step,cx))
+                            .name(name).label(label).description(description).format_options(format).full_width(true)
+                    })).into_any_element(), cx),
                 ),
                 (
                     "Form Example",
-                    specimen_body("nf-form-example", col(vec![{
-                        let seats = self.demo_number("nf-form", 1., 1., 99., 1., cx);
-                        h::Form::new()
-                            .field(h::FormField::number(seats.clone()).name("seats"))
-                            .child(
-                                h::NumberField::new(seats)
-                                    .label("Seats")
-                                    .name("seats")
-                                    .is_required(true),
-                            )
-                            .child(h::Button::new("nf-form-submit").label("Buy"))
-                            .into_any_element()
-                    }]), cx),
+                    specimen_body("nf-form-example", {
+                        let quantity = self.demo_number("nf-form",f64::NAN,1.,5.,1.,cx);
+                        let value = quantity.read(cx).value();
+                        let form = h::Form::new().field(h::FormField::number(quantity.clone()).is_required(true))
+                            .on_submit(cx.listener(submit_order));
+                        let submit = form.submit_handler();
+                        number_stack().w(px(280.)).child(form
+                            .child(h::NumberField::new(quantity).name("quantity").label("Order quantity").full_width(true)
+                                .is_required(true).description("Only 3 items available")
+                                .when(value > 3., |field| field.is_invalid(true).validation_errors(["Only 3 items left in stock"]))
+                                .on_change(cx.listener(|_,_:&f64,_,cx|cx.notify())))
+                            .child(pending_submit("nf-form-submit","Place Order","Processing...",self.order_submission.is_some(),cx)
+                                .is_disabled(!(1.0..=3.0).contains(&value))
+                                .on_press(move |_,w,cx| submit(w,cx))))
+                    }.into_any_element(), cx),
                 ),
                 (
                     "With Validation",
-                    specimen_body("nf-with-validation", col(vec![h::NumberField::new(self.demo_number(
-                        "nf-validate",
-                        200.,
-                        0.,
-                        1000.,
-                        10.,
-                        cx,
-                    ))
-                    .label("Budget")
-                    .description("At least 100")
-                    .validate(|value| (*value < 100.).then(|| "Budget must be at least 100".into()))
-                    .into_any_element()]), cx),
+                    specimen_body("nf-with-validation", number_stack().child(h::NumberField::new(self.demo_number("nf-validate",f64::NAN,0.,1.,0.1,cx))
+                        .name("percentage").label("Percentage").full_width(true).is_required(true)
+                        .format_options(h::NumberFormat::percent()).description("Enter a value between 0 and 100")
+                        .validate(|value| (!value.is_nan() && !(0.0..=1.0).contains(value)).then(|| "Percentage must be between 0 and 100".into()))).into_any_element(), cx),
                 ),
                 (
                     "Custom Icons",
-                    specimen_body("nf-custom-icons", col(vec![h::NumberField::new(
+                    specimen_body("nf-custom-icons", number_stack().child(h::NumberField::new(
                         self.demo_number("nf-icons", 1024., 0., 4096., 1., cx,)
                     )
-                    .label("Width (Custom Icons)")
+                    .name("width").full_width(true).label("Width (Custom Icons)")
                     .description("Custom icon children")
                     .decrement_icon(icon(h::icons::CHEVRON_LEFT, cx))
                     .increment_icon(icon(h::icons::CHEVRON_RIGHT, cx))
-                    .into_any_element()]), cx),
+                    ).into_any_element(), cx),
                 ),
                 (
                     "With Chevrons",
-                    specimen_body("nf-with-chevrons", col(vec![h::NumberField::new(
+                    specimen_body("nf-with-chevrons", number_stack().child(h::NumberField::new(
                         self.demo_number("nf-chev", 99., 0., 999., 1., cx),
                     )
-                    .label("Amount")
-                    .format_options(h::NumberFormat::currency("EUR"))
+                    .name("amount").full_width(true).label("Number field with chevrons")
+                    .format_options(h::NumberFormat::currency("EUR").currency_sign(h::CurrencySign::Accounting))
                     .vertical_steppers(true)
                     .increment_icon(
                         gpui::svg()
@@ -2133,7 +2143,7 @@ impl Gallery {
                             .path(h::icons::CHEVRON_DOWN)
                             .text_color(cx.colors().foreground),
                     )
-                    .into_any_element()]), cx),
+                    ).into_any_element(), cx),
                 ),
                 (
                     "Box Customisation",
@@ -2422,16 +2432,19 @@ impl Gallery {
         let surface = self.demo_text("sf-surface", "", cx);
         let described = self.demo_text("sf-desc", "", cx);
         let required = self.demo_text("sf-required", "", cx);
-        let disabled = self.demo_text("sf-disabled", "Read-only query", cx);
+        let disabled = self.demo_text("sf-disabled", "Disabled search", cx);
         let full = self.demo_text("sf-full", "", cx);
         let invalid = self.demo_text("sf-invalid", "ab", cx);
         let controlled = self.demo_text("sf-controlled", "", cx);
         let validated = self.demo_text("sf-validated", "", cx);
         let form_field = self.demo_text("sf-form", "", cx);
-        let icons = self.demo_text("sf-icons", "HeroGPUI", cx);
+        let icons = self.demo_text("sf-icons", "", cx);
         let shortcut = self.demo_text("sf-shortcut", "", cx);
         let render_props = self.demo_text("sf-render-props", "hero", cx);
         let controlled_text = controlled.read(cx).value().to_owned();
+        let query = form_field.read(cx).value().to_owned();
+        let too_short = query.encode_utf16().count() < 3;
+        let pending = self.search_submission.is_some();
 
         component_doc_page!(
             "Search Field",
@@ -2459,64 +2472,41 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    field_col(vec![
-                        specimen_body(
-                            "sf-variant-Primary",
-                            h::SearchField::new(self.demo_text("sf-v-primary", "", cx))
-                                .label("Primary")
-                                .placeholder("Search...")
-                                .into_any_element(),
-                            cx,
-                        ),
-                        specimen_body(
-                            "sf-variant-Secondary",
-                            h::SearchField::new(self.demo_text("sf-v-secondary", "", cx))
-                                .label("Secondary")
-                                .placeholder("Search...")
-                                .variant(FieldVariant::Secondary)
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    search_stack()
+                        .child(specimen_body("sf-variant-Primary", h::SearchField::new(self.demo_text("sf-v-primary", "", cx)).name("search").label("Primary variant").placeholder("Search...").full_width().into_any_element(), cx))
+                        .child(specimen_body("sf-variant-Secondary", h::SearchField::new(self.demo_text("sf-v-secondary", "", cx)).name("search-2").label("Secondary variant").placeholder("Search...").variant(FieldVariant::Secondary).full_width().into_any_element(), cx))
+                        .into_any_element(),
                 ),
                 (
                     "In Surface",
-                    specimen_body("sf-in-surface", field_col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .gap(px(16.))
-                        .child(
-                            h::SearchField::new(surface)
-                                .label("Search")
-                                .placeholder("Search...")
-                                .variant(FieldVariant::Secondary)
-                                .description("Enter keywords to search"),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("sf-in-surface", gpui::div().w(px(384.)).max_w_full().child(h::Surface::new()
+                        .padding(px(24.)).gap(px(16.)).sx(|el| el.rounded(px(24.)))
+                        .child(h::SearchField::new(surface).full_width().name("search").label("Search")
+                            .placeholder("Search...").variant(FieldVariant::Secondary).description("Enter keywords to search"))
+                        .child(h::SearchField::new(self.demo_text("sf-advanced","",cx)).full_width().name("search-2").label("Advanced search")
+                            .placeholder("Advanced search...").variant(FieldVariant::Secondary).description("Use filters to refine your search"))
+                        ).into_any_element(),cx),
                 ),
                 (
                     "With Description",
-                    "Labels use 14px text with 20px lines; helper and error text use 12px text with 16px lines.",
-                    specimen_body("sf-description", field_col(vec![h::SearchField::new(described)
-                        .label("Search")
-                        .placeholder("Search products...")
-                        .description("Searches titles and body text")
-                        .into_any_element()]), cx),
+                    specimen_body("sf-description", search_stack()
+                        .child(h::SearchField::new(described).name("search").label("Search products").placeholder("Search products...").description("Enter keywords to search for products").full_width())
+                        .child(h::SearchField::new(self.demo_text("sf-users","",cx)).name("search-users").label("Search users").placeholder("Search users...").description("Search by name, email, or username").full_width())
+                        .into_any_element(),cx),
                 ),
                 (
                     "Required Field",
-                    specimen_body("sf-required", field_col(vec![h::SearchField::new(required)
-                        .label("Search")
-                        .placeholder("Enter search query...")
-                        .is_required(true)
-                        .into_any_element()]), cx),
+                    specimen_body("sf-required", search_stack()
+                        .child(h::SearchField::new(required).name("search").label("Search").placeholder("Search...").is_required(true).full_width())
+                        .child(h::SearchField::new(self.demo_text("sf-query","",cx)).name("search-query").label("Search query").placeholder("Enter search query...").is_required(true).description("Minimum 3 characters required").full_width())
+                        .into_any_element(),cx),
                 ),
                 (
                     "Disabled State",
-                    specimen_body("sf-disabled", field_col(vec![h::SearchField::new(disabled)
-                        .label("Search")
-                        .placeholder("Search...")
-                        .is_disabled(true)
-                        .into_any_element()]), cx),
+                    specimen_body("sf-disabled", search_stack()
+                        .child(h::SearchField::new(disabled).name("search").label("Search").placeholder("Search...").is_disabled(true).description("This search field is disabled").full_width())
+                        .child(h::SearchField::new(self.demo_text("sf-disabled-empty","",cx)).name("search-empty").label("Search").placeholder("Search...").is_disabled(true).description("This search field is disabled").full_width())
+                        .into_any_element(),cx),
                 ),
                 (
                     "Full Width",
@@ -2530,66 +2520,54 @@ impl Gallery {
                 ),
                 (
                     "Validation",
-                    specimen_body("sf-validation", field_col(vec![h::SearchField::new(invalid)
-                        .label("Search")
-                        .placeholder("Search...")
-                        .is_required(true)
-                        .is_invalid(true)
-                        .validation_errors(["Search query must be at least 3 characters"])
-                        .into_any_element()]), cx),
+                    specimen_body("sf-validation", search_stack()
+                        .child(h::SearchField::new(invalid).name("search").label("Search").placeholder("Search...").value("ab").is_required(true).is_invalid(true).validation_errors(["Search query must be at least 3 characters"]).full_width())
+                        .child(h::SearchField::new(self.demo_text("sf-invalid-symbol","invalid@query",cx)).name("search-invalid").label("Search").placeholder("Search...").is_invalid(true).validation_errors(["Invalid characters in search query"]).full_width())
+                        .into_any_element(),cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("sf-controlled", col(vec![
-                        demo_field(
-                            h::SearchField::new(controlled)
-                                .label("Search")
-                                .placeholder("Search...")
-                                .on_change(|_, _, _| {}),
-                        ),
-                        para(
-                            &if controlled_text.is_empty() {
-                                "Empty".to_owned()
-                            } else {
-                                format!("Value: {controlled_text}")
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("sf-controlled", search_stack()
+                        .child(h::SearchField::new(controlled).name("search").full_width()
+                            .label("Search").placeholder("Search...")
+                            .description(format!("Current value: {}", if controlled_text.is_empty() { "(empty)" } else { &controlled_text }))
+                            .value(controlled_text)
+                            .on_change(cx.listener(|_,_:&str,_,cx| { cx.notify(); })))
+                        .child(gpui::div().flex().gap(px(8.))
+                            .child(h::Button::new("sf-reset").label("Clear").variant(Variant::Tertiary)
+                                .on_press(cx.listener(|this,_,_,cx| {
+                                    this.demo_text["sf-controlled"].update(cx,|field,cx| {field.set_value("");cx.notify();});
+                                    cx.notify();
+                                })))
+                            .child(h::Button::new("sf-set").label("Set example").variant(Variant::Tertiary)
+                                .on_press(cx.listener(|this,_,_,cx| {
+                                    this.demo_text["sf-controlled"].update(cx,|field,cx| {field.set_value("example query");cx.notify();});
+                                    cx.notify();
+                                }))))
+                        .into_any_element(),cx),
                 ),
                 (
                     "Form Example",
-                    specimen_body("sf-form-example", field_col(vec![{
-                        let field = h::SearchField::new(form_field)
-                            .label("Search")
-                            .placeholder("Search products...")
-                            .name("query")
-                            .is_required(true)
-                            .validate(|value| {
-                                (value.chars().count() < 3)
-                                    .then(|| "Enter at least 3 characters".into())
-                            });
-                        h::Form::new()
-                            .field(h::FormField::text(self.demo_text("sf-form", "", cx)))
-                            // v3's `onSubmit` logs the query; the toast is the
-                            // gallery's transient stand-in for it.
-                            .on_submit(cx.listener(|_, data: &h::FormData, _, cx| {
-                                h::Toast::new(format!(
-                                    "Search submitted: {}",
-                                    data.text("query").unwrap_or_default()
-                                ))
-                                .push(Some(std::time::Duration::from_secs(4)), cx);
-                            }))
-                            .child(field)
-                            .child(h::Button::new("sf-form-submit").label("Search"))
-                            .into_any_element()
-                    }]), cx),
+                    specimen_body("sf-form-example", fixed_demo(280., {
+                        let form = h::Form::new().field(h::FormField::text(form_field.clone())).on_submit(cx.listener(submit_search));
+                        let submit = form.submit_handler();
+                        form.child(h::SearchField::new(form_field).name("search").full_width()
+                            .label("Search products").placeholder("Search products...")
+                            .is_required(true).description("Enter at least 3 characters to search")
+                            .when(too_short && !query.is_empty(), |field| field.is_invalid(true)
+                                .validation_errors(["Search query must be at least 3 characters"]))
+                            .value(query)
+                            .on_change(cx.listener(|_,_:&str,_,cx| { cx.notify(); })))
+                            .child(pending_submit("sf-form-submit","Search","Searching...",pending,cx)
+                                .is_disabled(too_short)
+                                .on_press(move |_,w,cx| submit(w,cx)))
+                    }),cx),
                 ),
                 (
                     "With Validation", "`validate` is run by the component: it returns the message, and the field shows it. Type one or two characters.",
                     specimen_body("sf-with-validation", col(vec![
-                        demo_field(
-                            h::SearchField::new(validated)
+                        search_stack().child(
+                            h::SearchField::new(validated).name("search").full_width()
                                 .label("Search")
                                 .placeholder("Search...")
                                 .is_required(true)
@@ -2599,26 +2577,27 @@ impl Gallery {
                                         "Search query must be at least 3 characters".into()
                                     })
                                 }),
-                        ),
+                        ).into_any_element(),
                     ]), cx),
                 ),
                 (
                     "Custom Icons",
-                    specimen_body("sf-custom-icons", field_col(vec![h::SearchField::new(icons)
-                        .label("Search")
-                        .placeholder("Search...")
-                        .search_icon(icon(h::icons::GLOBE, cx))
-                        .clear_icon(icon(h::icons::CHECK, cx))
-                        .into_any_element()]), cx),
+                    specimen_body("sf-custom-icons",search_stack().child(h::SearchField::new(icons)
+                        .name("search-custom").full_width().label("Search (Custom Icons)")
+                        .placeholder("Search...").description("Custom icon children")
+                        .search_icon(gpui::svg().path("herogpui/icons/search-database.svg").size(px(16.)).text_color(cx.colors().muted))
+                        .clear_icon(gpui::svg().path("herogpui/icons/search-clear.svg").size(px(16.)).text_color(cx.colors().muted))).into_any_element(),cx),
                 ),
                 (
                     "With Keyboard Shortcut",
-                    specimen_body("sf-keyboard-shortcut", field_col(vec![h::SearchField::new(shortcut)
-                        .label("Search")
-                        .placeholder("Search...")
-                        .end_content(h::Kbd::new().child("Shift S"))
-                        .description("Press Shift+S to focus")
-                        .into_any_element()]), cx),
+                    specimen_body("sf-keyboard-shortcut",search_stack()
+                        .child(h::SearchField::new(shortcut).name("search").label("Search").placeholder("Search...")
+                            .full_width().description("Use keyboard shortcut to quickly focus this field"))
+                        .child(gpui::div().flex().items_center().gap(px(8.)).text_size(px(14.)).line_height(px(20.))
+                            .child("Press")
+                            .child(h::Kbd::new().child(h::KbdAbbr::new(h::KbdKey::Shift)).child("S"))
+                            .child("to focus the search field"))
+                        .into_any_element(),cx),
                 ),
                 (
                     "Box Customisation",

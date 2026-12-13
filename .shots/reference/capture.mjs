@@ -163,7 +163,7 @@ async function worker(entries) {
 }
 
 try {
-  const workers = Math.min(3, demos.length);
+  const workers = Math.min(2, demos.length);
   const jobs = await Promise.allSettled(
     Array.from({ length: workers }, (_, i) => worker(demos.filter((_, j) => j % workers === i))),
   );

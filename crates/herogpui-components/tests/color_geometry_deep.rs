@@ -1432,6 +1432,12 @@ fn uncontrolled_color_field_form_reads_hex_after_typing(cx: &mut TestAppContext)
     flush_frame(cx);
     click(cx, 60., 70.);
     assert_eq!(submitted.borrow().as_slice(), ["#00FF00"]);
+
+    click(cx, 60., 18.);
+    press(cx, "ctrl-a backspace");
+    flush_frame(cx);
+    click(cx, 60., 70.);
+    assert_eq!(submitted.borrow().as_slice(), ["#00FF00", ""]);
 }
 
 #[gpui::test]
@@ -1704,11 +1710,17 @@ fn color_text_metrics_do_not_inherit_host_leading(cx: &mut TestAppContext) {
                     PickerColor::hsb(0., 1., 1.),
                 ))
                 .child(
-                    ColorField::new("leading-field", PickerColor::hsb(0., 1., 1.)).suffix(
-                        gpui::div()
-                            .debug_selector(|| "leading-suffix".to_owned())
-                            .child("HEX"),
-                    ),
+                    ColorField::new("leading-field", None::<PickerColor>)
+                        .prefix(
+                            gpui::div()
+                                .debug_selector(|| "leading-prefix".to_owned())
+                                .child("#"),
+                        )
+                        .suffix(
+                            gpui::div()
+                                .debug_selector(|| "leading-suffix".to_owned())
+                                .child("HEX"),
+                        ),
                 )
                 .into_any_element()
         });
@@ -1718,6 +1730,7 @@ fn color_text_metrics_do_not_inherit_host_leading(cx: &mut TestAppContext) {
             [px(44.), px(24.), px(36.)],
             "host leading {inherited}"
         );
+        assert!(cx.debug_bounds("leading-prefix").is_some());
         assert_eq!(
             cx.debug_bounds("leading-suffix")
                 .expect("suffix paints")
