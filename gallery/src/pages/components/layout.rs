@@ -442,26 +442,6 @@ impl Gallery {
     }
 
     pub fn page_surface(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let panel = |variant: h::SurfaceVariant| {
-            h::Surface::new()
-                .variant(variant)
-                // The upstream examples dress their skeletons through
-                // className (`p-6`, `gap-3`, plus `rounded-3xl`/borders).
-                // className customization stays unavailable, so the demo's
-                // paddings/gaps only exercise the layout knobs this port's
-                // Surface builders expose.
-                .padding(px(24.))
-                .gap(px(12.))
-                .child(h::Typography::heading(6, "Surface content").into_any_element())
-                .child(
-                    h::Typography::paragraph(
-                        h::ParagraphSize::Sm,
-                        "Nested content inherits the surface foreground.",
-                    )
-                    .color(h::TextColor::Muted)
-                    .into_any_element(),
-                )
-        };
         component_doc_page!(
             "Surface",
             crate::pages::Page::Surface.description(),
@@ -469,38 +449,55 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    // v3: `flex min-w-[320px] flex-col gap-3 rounded-3xl p-6`
-                    // on the default variant, an `h3` and a muted `p` inside.
-                    col(vec![h::Surface::new()
+                    h::Surface::new()
                         .padding(px(24.))
                         .gap(px(12.))
-                        .sx(|el| el.min_w(px(320.)).rounded(px(24.)))
-                        .child(
-                            gpui::div()
-                                .text_size(px(16.))
-                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .text_color(cx.colors().foreground)
-                                .child("Surface Content"),
-                        )
-                        .child(
-                            gpui::div()
-                                .text_size(px(14.))
-                                .text_color(cx.colors().muted)
-                                .child(
-                                    "This is a default surface variant. It uses bg-surface \
-                                     styling.",
-                                ),
-                        )
-                        .into_any_element()]),
+                        .sx(|el| el.min_w(px(320.)).max_w_full().rounded(px(24.)))
+                        .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .text_color(cx.colors().foreground)
+                            .child("Surface Content"))
+                        .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                            .text_color(cx.colors().muted)
+                            .child("This is a default surface variant. It uses bg-surface styling."))
+                        .into_any_element(),
                 ),
                 (
                     "Variants",
-                    col(vec![
-                        panel(h::SurfaceVariant::Default).into_any_element(),
-                        panel(h::SurfaceVariant::Secondary).into_any_element(),
-                        panel(h::SurfaceVariant::Tertiary).into_any_element(),
-                        panel(h::SurfaceVariant::Transparent).into_any_element(),
-                    ]),
+                    gpui::div().id("surface-variants").flex().flex_col().gap(px(16.))
+                        .max_w_full().max_h_full().overflow_y_scroll()
+                        .children([
+                            ("Default", h::SurfaceVariant::Default,
+                                "This is a default surface variant. It uses bg-surface styling."),
+                            ("Secondary", h::SurfaceVariant::Secondary,
+                                "This is a secondary surface variant. It uses bg-surface-secondary styling."),
+                            ("Tertiary", h::SurfaceVariant::Tertiary,
+                                "This is a tertiary surface variant. It uses bg-surface-tertiary styling."),
+                            ("Transparent", h::SurfaceVariant::Transparent,
+                                "This is a transparent surface variant. It has no background, suitable for overlays and cards with custom backgrounds."),
+                        ].into_iter().map(|(label, variant, description)| {
+                            let border = cx.colors().border;
+                            gpui::div().flex().flex_col().flex_shrink_0().gap(px(8.))
+                                .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                    .font_weight(gpui::FontWeight::MEDIUM)
+                                    .text_color(cx.colors().muted)
+                                    .child(label))
+                                .child(h::Surface::new()
+                                    .variant(variant)
+                                    .padding(px(24.))
+                                    .gap(px(12.))
+                                    .sx(move |el| el.min_w(px(320.)).rounded(px(24.))
+                                        .when(variant == h::SurfaceVariant::Transparent, |el| {
+                                            el.border_1().border_color(border)
+                                        }))
+                                    .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                                        .text_color(cx.colors().foreground)
+                                        .child("Surface Content"))
+                                    .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                        .text_color(cx.colors().muted).child(description)))
+                        }))
+                        .into_any_element(),
                 ),
                 (
                     "With Form Components",

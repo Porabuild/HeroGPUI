@@ -2486,22 +2486,13 @@ fn collapsible_panel_with_timings(
     cx: &mut App,
 ) -> Option<AnyElement> {
     let reduce_motion = ActiveTheme::reduce_motion(cx);
-    // Remember whether this panel has ever been visited. A default-open panel
-    // has no opening transition in React Aria (its initial effect sets the
-    // height to `auto`), while a panel opened after starting closed animates
-    // from zero. This state is created even while the panel is closed so the
-    // first later open is distinguishable from a default-open render.
-    let lifecycle = window.use_keyed_state(element_id::scoped(id, "lifecycle"), cx, |_, _| {
-        CollapsibleLifecycle::default()
-    });
-    let lifecycle_snapshot = *lifecycle.read(cx);
-    let default_open = lifecycle_snapshot.default_open;
-    if !lifecycle_snapshot.seen {
-        lifecycle.update(cx, |state, _| {
-            state.seen = true;
-            state.default_open = is_open;
-        });
+    // Only the initial, default-open mount uses intrinsic height. After
+    // the first close even a default-open panel must animate on re-entry.
+    let initial = window.use_keyed_state(element_id::scoped(id, "lifecycle"), cx, |_, _| is_open);
+    if !is_open && *initial.read(cx) {
+        initial.update(cx, |default_open, _| *default_open = false);
     }
+    let opening = is_open && !*initial.read(cx);
 
     let exit_ms = height_motion.ms.max(opacity_motion.ms);
     let phase = crate::util::panel_phase(
@@ -2534,11 +2525,10 @@ fn collapsible_panel_with_timings(
         .child(body);
 
     let natural_height = measured.read(cx).get();
-    // The first open frame must remain intrinsically sized so content is
-    // immediately usable and its natural extent can be measured. Skipping
-    // the height tween until that measurement exists also prevents an
-    // initial default-open panel from animating from an invented zero height.
-    if natural_height.is_none() {
+    // A toggled panel measures its non-shrinking body inside a zero-height
+    // clip. Painting its intrinsic height for even one frame would move
+    // siblings all the way down and back before the transition starts.
+    if natural_height.is_none() && (reduce_motion || !opening) {
         let panel = panel.flex_shrink_0().child(body);
         return Some(
             panel
@@ -2551,12 +2541,11 @@ fn collapsible_panel_with_timings(
     } else {
         px(0.)
     };
-    let initial_open = is_open && !default_open && natural_height.is_some();
     let mut height = Tween::keyed_with_initial(
         id,
         "panel-height",
         target_height,
-        initial_open.then_some(px(0.)),
+        opening.then_some(px(0.)),
         window,
         cx,
     );
@@ -2564,7 +2553,7 @@ fn collapsible_panel_with_timings(
         id,
         "panel-opacity",
         if is_open { 1.0 } else { 0.0 },
-        initial_open.then_some(0.0),
+        opening.then_some(0.0),
         window,
         cx,
     );
@@ -2595,7 +2584,10 @@ fn collapsible_panel_with_timings(
         id,
         format!(
             "panel-motion-{}-{}",
-            height.generation(),
+            // While measuring, the height is still settled at zero
+            // (generation 0). Use the first target's clock immediately,
+            // so the following measured frame continues the same animation.
+            height.generation().max(1),
             opacity.generation()
         ),
     );
@@ -2618,12 +2610,6 @@ fn collapsible_panel_with_timings(
         },
     );
     Some(panel.into_any_element())
-}
-
-#[derive(Clone, Copy, Debug, Default)]
-struct CollapsibleLifecycle {
-    seen: bool,
-    default_open: bool,
 }
 
 /// Like [`entering`] but for content that also slides in — used by `Drawer`,

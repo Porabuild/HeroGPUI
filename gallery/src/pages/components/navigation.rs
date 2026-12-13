@@ -192,25 +192,68 @@ impl Gallery {
                 ),
                 (
                     "FAQ Layout",
-                    specimen_body("acc-faq", col(vec![h::Surface::new()
-                        .padding(px(20.))
-                        .gap(px(12.))
-                        .child(gpui::div().child("Frequently asked"))
-                        .child(
-                            h::Accordion::new(vec![
-                                h::AccordionItem::new("ship", "When does it ship?").content(
-                                    gpui::div().child("Orders leave the warehouse next day."),
-                                ),
-                                h::AccordionItem::new("returns", "Can I return it?").content(
-                                    gpui::div().child("Within thirty days, in any condition."),
-                                ),
-                                h::AccordionItem::new("warranty", "Is there a warranty?")
-                                    .content(gpui::div().child("Two years, parts and labour.")),
-                            ])
-                            .id("acc-faq")
-                            .variant(h::AccordionVariant::Surface),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("acc-faq", {
+                        // Like Typography Scale, allow the line-end space to
+                        // hang outside the column without widening the panel.
+                        let text = cx.text_system();
+                        let font = text.resolve_font(&gpui::font(crate::app::FONT_FAMILY));
+                        let space = text.layout_width(font, px(14.), ' ');
+                        let answer = |copy: &str| gpui::div().mr(-space).child(format!("{copy} "));
+                        gpui::div().id("acc-faq-scroll").w_full()
+                            .flex().flex_col().gap(px(24.)).max_h_full().overflow_y_scroll()
+                            .child(gpui::div().flex().flex_col().flex_shrink_0().gap(px(4.)).pb(px(16.))
+                                .child(gpui::div().text_size(px(24.)).line_height(px(32.))
+                                    .font_weight(gpui::FontWeight::BOLD)
+                                    .child("Frequently Asked Questions"))
+                                .child(gpui::div().text_size(px(18.)).line_height(px(28.))
+                                    .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().muted)
+                                    .child("Everything you need to know about licensing and usage.")))
+                            .child(gpui::div().flex().flex_col().flex_shrink_0().gap(px(8.))
+                                .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                                    .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().muted)
+                                    .child("General"))
+                                .child(h::Accordion::new(vec![
+                                    h::AccordionItem::new("order", "How do I place an order?")
+                                        .content(answer(
+                                            "Browse our products, add items to your cart, and proceed to checkout. You'll need to provide shipping and payment information to complete your purchase.",
+                                        )),
+                                    h::AccordionItem::new("cancel", "Can I modify or cancel my order?")
+                                        .content(answer(
+                                            "Yes, you can modify or cancel your order before it's shipped. Once your order is processed, you can't make changes.",
+                                        )),
+                                ])
+                                .id("acc-faq-general")
+                                .variant(h::AccordionVariant::Surface)))
+                            .child(gpui::div().flex().flex_col().flex_shrink_0().gap(px(8.))
+                                .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                                    .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().muted)
+                                    .child("Licensing"))
+                                .child(h::Accordion::new(vec![
+                                    h::AccordionItem::new("purchase", "How do I purchase a license?")
+                                        .content(answer(
+                                            "You can purchase a license directly from our website. Select the license type that fits your needs and proceed to checkout.",
+                                        )),
+                                    h::AccordionItem::new("compare", "What is the difference between a standard and a pro license?")
+                                        .content(answer(
+                                            "A standard license is for personal use or small projects, while a pro license includes commercial use rights and priority support.",
+                                        )),
+                                ])
+                                .id("acc-faq-licensing")
+                                .variant(h::AccordionVariant::Surface)))
+                            .child(gpui::div().flex().flex_col().flex_shrink_0().gap(px(8.))
+                                .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                                    .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().muted)
+                                    .child("Support"))
+                                .child(h::Accordion::new(vec![
+                                    h::AccordionItem::new("support", "How do I get support?")
+                                        .content(answer(
+                                            "You can reach our support team through the contact form on our website, or email us directly at support@example.com.",
+                                        )),
+                                ])
+                                .id("acc-faq-support")
+                                .variant(h::AccordionVariant::Surface)))
+                            .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Hover Colour",

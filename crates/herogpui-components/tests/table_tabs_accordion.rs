@@ -1124,11 +1124,19 @@ fn accordion_and_disclosure_panels_ease_open_and_closed(cx: &mut TestAppContext)
         }),
     ];
     for (name, build) in builds {
+        // A settled probe misses a full-height flash during the first
+        // measurement. Record every layout, including same-clock redraws.
+        let positions = Rc::new(RefCell::new(Vec::new()));
+        let observed = positions.clone();
         let cx = open_host(cx, move || {
+            let observed = observed.clone();
             gpui::div()
                 .flex()
                 .flex_col()
                 .w(px(400.))
+                .on_children_prepainted(move |bounds, _, _| {
+                    observed.borrow_mut().push(f32::from(bounds[1].origin.y));
+                })
                 .child(build())
                 .child(harness::probe("below"))
                 .into_any_element()
@@ -1144,10 +1152,20 @@ fn accordion_and_disclosure_panels_ease_open_and_closed(cx: &mut TestAppContext)
             )
         };
         let closed = below(cx);
+        positions.borrow_mut().clear();
         click(cx, 100., closed / 2.);
         let opening = below(cx);
+        assert!(
+            !positions.borrow().is_empty()
+                && positions.borrow().iter().all(|y| (*y - closed).abs() < 0.5),
+            "{name} moved before the clock advanced from {closed}: {:?}",
+            positions.borrow()
+        );
+        harness::wait_ms(cx, 50);
+        let partial = below(cx);
         harness::wait_ms(cx, 400);
         let open = below(cx);
+        assert!(opening < partial && partial < open, "{name} must ease open");
         assert!(
             open >= closed + 119.,
             "{name}: the open panel must take its 120px body ({closed} -> {open})"
@@ -1169,6 +1187,44 @@ fn accordion_and_disclosure_panels_ease_open_and_closed(cx: &mut TestAppContext)
             (below(cx) - closed).abs() < 0.5,
             "{name}: the closed panel must give its height back"
         );
+    }
+}
+
+#[gpui::test]
+fn accordion_default_open_is_immediate_but_reopening_respects_motion(cx: &mut TestAppContext) {
+    for reduced in [false, true] {
+        if reduced {
+            harness::still();
+        }
+        let cx = open_host(cx, || {
+            gpui::div()
+                .flex()
+                .flex_col()
+                .w(px(400.))
+                .child(
+                    Accordion::new(vec![
+                        AccordionItem::new("one", "First").content(gpui::div().h(px(120.)))
+                    ])
+                    .id("default-open-motion")
+                    .default_expanded("one"),
+                )
+                .child(harness::probe("after-panel"))
+                .into_any_element()
+        });
+        let height = |cx: &mut VisualTestContext| {
+            harness::settle(cx);
+            cx.debug_bounds("after-panel").unwrap().origin.y
+        };
+        let open = height(cx);
+        assert_eq!(open, px(188.));
+        click(cx, 100., 26.);
+        harness::wait_ms(cx, 400);
+        let closed = height(cx);
+        assert_eq!(closed, px(52.));
+        click(cx, 100., 26.);
+        assert_eq!(height(cx), if reduced { open } else { closed });
+        harness::wait_ms(cx, 250);
+        assert_eq!(height(cx), open);
     }
 }
 

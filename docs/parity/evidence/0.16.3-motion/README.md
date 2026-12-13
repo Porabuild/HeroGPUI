@@ -726,3 +726,46 @@ previews with `referenceTime=1` use noon in the TimeField examples, matching
 the pinned fixture. Both native and browser runs now repeat exactly,
 including Time Field and the formerly unstable left edge of the disabled
 Color Area. No tolerance is applied.
+
+## Accordion FAQ and Surface
+
+[Focused measurements](faq-surface-layout.json) compare the resting examples
+from 3787c33e with the builds identified in `after`. The tagged HeroUI 3.2.7
+reference is fixed across each pair. Both sizes use a plain stage at 2× in
+light and dark. The FAQ now uses independent groups, a wrapping Licensing
+trigger and separators that overlay the last pixel of each non-final row.
+Surface shows the variant labels, descriptions and transparent border.
+The larger examples reduced total RGB error against the tagged demos but
+increased total RGB error between the two ports. Inspect text weight and
+glyph edges on both surfaces. No text is masked.
+
+Run `.shots/visual_regression.py WIDE --narrow NARROW` on the corresponding
+gallery captures. The narrow checks cover the question lines, chevron,
+Support trigger and two Surface labels. In Surface Variants at 360 × 640,
+wheel down at (180, 310) by 400 points. The bottom view shifted 76 physical
+pixels on both ports. Every overlapping pixel matched the original within
+its own renderer. Scrolling up restored the original Chrome image.
+
+The six FAQ steps at 1024 × 681 use the named controls in Chrome and native
+button centers from the macOS accessibility tree. Compare the Chrome
+expanded names with changes in distance between adjacent native buttons.
+The native tree supplied names and bounds. The measurements do not
+establish spoken announcements or native expanded-state reporting.
+
+For motion, replay the recorded pointer steps on FAQ Layout at 360 × 640
+with `.shots/native_capture.py --frames` and `.shots/reference/replay.py`.
+Use a plain stage at 2×, 180 ms settling time and the rate and motion setting
+in the sequence name. The intermediate build predates the separator and
+answer-wrap corrections. The subsequent `beforePanelFix` build includes
+both corrections. It briefly painted the whole answer while measuring it.
+The final panel starts the opening clock with its body clipped. The headless
+test records every prepaint, including redraws before the clock advances.
+
+The heading measurement is the first physical row in the top-left 550 × 110
+crop with over 20 pixels differing from the top-left background by more
+than 100 in any RGB channel. Maxima compare native with web, native with
+HeroUI, then web with HeroUI. The answer line ends are the rightmost ink
+pixels in x = 32 through 687 in 38-row strips starting at y = 906, 946 and
+986, using contrast over 55 against x = 31. The open sample precedes the
+second press. Each sequence hash covers the raw comparison JSON. These
+fixed-clock measurements cover the recorded interactions only.

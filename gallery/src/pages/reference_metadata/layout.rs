@@ -589,7 +589,7 @@ const SURFACE_API: &[ApiDoc] = &[
         prop: "variant",
         ty: "\"transparent\" | \"default\" | \"secondary\" | \"tertiary\"",
         default: "\"default\"",
-        description: "The visual variant of the surface. The strict root is only `relative text-foreground` plus each variant's fill and foreground pair — no padding, gap, radius or border of its own.",
+        description: "The variant sets the fill and foreground. The examples add padding, gaps and rounding, plus a border on the transparent example.",
         rust_owner: "Surface",
         rust: "variant(SurfaceVariant)",
         status: ImplementationStatus::Implemented,

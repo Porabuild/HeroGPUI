@@ -1,0 +1,2374 @@
+{
+  "status": "measured-gap",
+  "version": "3.2.7",
+  "stage": "plain",
+  "motion": "reduce",
+  "before": {
+    "nativeBinarySha256": "0ddc2ba783d1b688ca4a90916e50ba96723b3721cf7229c4fc8adc6e08b24192",
+    "artifact": {
+      "inputsSha256": "be26e1d1653159a9ff1683459b197ad202e9b4c4de196af57b696ac5ef26c88d",
+      "artifactSha256": "bf58345ca7803e454382972f919d329ce52a1458fddbad940389708b854f601f",
+      "glueSha256": "df75da5754d6032d5807bddfa53117cf8084a5166b0a466b1b1b39e07f61d876",
+      "commit": null,
+      "source": "local"
+    }
+  },
+  "after": {
+    "nativeBinarySha256": "805c04e39ee036da227120e772a0e3f44d305e405f42beb592a68ec2d9adae6e",
+    "artifact": {
+      "inputsSha256": "c450b0f76af5003bc73d3df080bfbc25affbfce55f41c185adc8b2dd44f4274a",
+      "artifactSha256": "e76d4e155ecb4f2dd8a5656a6cc83b13fb7554f7adc52ae21c4becbc56d585d0",
+      "glueSha256": "bc7d16e8663c2f39ddf09ec20c5b92b00a6f457b40e987e7e738875bf6c9e5af",
+      "commit": null,
+      "source": "local"
+    }
+  },
+  "resting": {
+    "1024x681": {
+      "accordion/faq-layout-light.png": {
+        "before": {
+          "nativeSHA256": "cc1505a61d43f0f067986a0b9689d75c39989cbbed76a0737fe7abb97391d7e8",
+          "webSHA256": "05b43d805b60003b52a2e4b8707e6f0a0273b4d8281d4089a8fe190a8da2a259",
+          "referenceSHA256": "c659a982594de0211ac175d9cdddec2bfc669cee98105986f191eac59927f4bd",
+          "nativeReference": {
+            "changedPixels": 994328,
+            "maxChannelError": 231,
+            "absoluteError": 55363973,
+            "bounds": [
+              0,
+              184,
+              2048,
+              1189
+            ]
+          },
+          "webReference": {
+            "changedPixels": 993464,
+            "maxChannelError": 231,
+            "absoluteError": 54929328,
+            "bounds": [
+              0,
+              184,
+              2048,
+              1189
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 6224,
+            "maxChannelError": 194,
+            "absoluteError": 788019,
+            "bounds": [
+              845,
+              500,
+              1167,
+              835
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "44b5e893dea60b19d25e7c325809795ab0666236b75eed1e095f8100bdee6fce",
+          "webSHA256": "b34fa9e7da3bcc18efbec558a8f36b0d9fdaafd6489f118ffe7b419c26d7499b",
+          "referenceSHA256": "c659a982594de0211ac175d9cdddec2bfc669cee98105986f191eac59927f4bd",
+          "nativeReference": {
+            "changedPixels": 23988,
+            "maxChannelError": 132,
+            "absoluteError": 853879,
+            "bounds": [
+              0,
+              184,
+              2048,
+              1189
+            ]
+          },
+          "webReference": {
+            "changedPixels": 29523,
+            "maxChannelError": 211,
+            "absoluteError": 3386751,
+            "bounds": [
+              0,
+              184,
+              2048,
+              1189
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 28779,
+            "maxChannelError": 211,
+            "absoluteError": 3239894,
+            "bounds": [
+              1,
+              184,
+              2010,
+              1154
+            ]
+          }
+        }
+      },
+      "accordion/faq-layout-dark.png": {
+        "before": {
+          "nativeSHA256": "372dba6b3fea3e3edac478510ee343ab0323060900196103b362d89b182bb950",
+          "webSHA256": "fb2b84402a574b28259a9c33d75674acf56403a2f5aa73b91ce4ea655b199777",
+          "referenceSHA256": "bb02cc51dd9f36a44bf2af7b72b3f0e9ebc9d2525a5e0cf211dbe2f29d570fbe",
+          "nativeReference": {
+            "changedPixels": 994949,
+            "maxChannelError": 246,
+            "absoluteError": 85834699,
+            "bounds": [
+              0,
+              184,
+              2048,
+              1189
+            ]
+          },
+          "webReference": {
+            "changedPixels": 993502,
+            "maxChannelError": 246,
+            "absoluteError": 85226818,
+            "bounds": [
+              0,
+              184,
+              2048,
+              1189
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 6785,
+            "maxChannelError": 190,
+            "absoluteError": 784321,
+            "bounds": [
+              845,
+              500,
+              1167,
+              835
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "3001c74c6d122722c5104146ca35f3371efd037b0eb1b3b515fe9ee0c4f34ada",
+          "webSHA256": "e540b33af36e9940519dc03fd79f9bce58a496ed2fecf6efc6cb3776fc793e51",
+          "referenceSHA256": "bb02cc51dd9f36a44bf2af7b72b3f0e9ebc9d2525a5e0cf211dbe2f29d570fbe",
+          "nativeReference": {
+            "changedPixels": 25797,
+            "maxChannelError": 162,
+            "absoluteError": 1569023,
+            "bounds": [
+              0,
+              184,
+              2048,
+              1189
+            ]
+          },
+          "webReference": {
+            "changedPixels": 29722,
+            "maxChannelError": 230,
+            "absoluteError": 3841365,
+            "bounds": [
+              0,
+              184,
+              2048,
+              1189
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 30413,
+            "maxChannelError": 230,
+            "absoluteError": 3352856,
+            "bounds": [
+              1,
+              184,
+              2010,
+              1154
+            ]
+          }
+        }
+      },
+      "surface/usage-light.png": {
+        "before": {
+          "nativeSHA256": "a2eabbf37ce45f2bc264a3c7ba41139b32f6e83ab0f31267f41e886dca7c584c",
+          "webSHA256": "93cdf167fc0afced02bad9169c526706e3beeceaaf98ea42b58ae67adbe2f971",
+          "referenceSHA256": "0c5a485244bad94f4ade72317e7e83c2a8966ea01517684f76298f26e9a2e9b0",
+          "nativeReference": {
+            "changedPixels": 18490,
+            "maxChannelError": 231,
+            "absoluteError": 3066491,
+            "bounds": [
+              587,
+              577,
+              1461,
+              785
+            ]
+          },
+          "webReference": {
+            "changedPixels": 18159,
+            "maxChannelError": 231,
+            "absoluteError": 3028497,
+            "bounds": [
+              587,
+              577,
+              1461,
+              785
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 6694,
+            "maxChannelError": 172,
+            "absoluteError": 578974,
+            "bounds": [
+              636,
+              636,
+              1411,
+              730
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "521846e684d80ab5d62fc33f2f971def5a0f4469077f3c5168c5aa2f6c4033ad",
+          "webSHA256": "352e6803af05cb03d41950347fb7ceac56b7872ed95c46e83015a4ab7339304a",
+          "referenceSHA256": "0c5a485244bad94f4ade72317e7e83c2a8966ea01517684f76298f26e9a2e9b0",
+          "nativeReference": {
+            "changedPixels": 6205,
+            "maxChannelError": 231,
+            "absoluteError": 666605,
+            "bounds": [
+              588,
+              578,
+              1460,
+              784
+            ]
+          },
+          "webReference": {
+            "changedPixels": 6883,
+            "maxChannelError": 231,
+            "absoluteError": 938819,
+            "bounds": [
+              588,
+              578,
+              1460,
+              784
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 6694,
+            "maxChannelError": 172,
+            "absoluteError": 578974,
+            "bounds": [
+              636,
+              636,
+              1411,
+              734
+            ]
+          }
+        }
+      },
+      "surface/usage-dark.png": {
+        "before": {
+          "nativeSHA256": "6b74ed50c0ce2a9dc0580ee29861d179697a9cf7b3b66b103154ac5e04eb05e7",
+          "webSHA256": "5bf665d4b552302478f6c06f919656dbb73344556f1467619aaf575276408a1c",
+          "referenceSHA256": "c26aa902044bc4ea1543e3d5a1b073e591b60f793979c6f29425b71eae09d05f",
+          "nativeReference": {
+            "changedPixels": 18497,
+            "maxChannelError": 228,
+            "absoluteError": 3245857,
+            "bounds": [
+              587,
+              577,
+              1461,
+              785
+            ]
+          },
+          "webReference": {
+            "changedPixels": 18172,
+            "maxChannelError": 228,
+            "absoluteError": 3231621,
+            "bounds": [
+              587,
+              577,
+              1461,
+              785
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 7108,
+            "maxChannelError": 187,
+            "absoluteError": 629534,
+            "bounds": [
+              636,
+              636,
+              1411,
+              730
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "11a7abb36768a44d91940ee113841b1959fe6ce87ec41fb05e35b687c75d8f1a",
+          "webSHA256": "640ce9a8f1da5d0cb6e793ded4202a270569e2b698d3e975bcf5ce31c77d4900",
+          "referenceSHA256": "c26aa902044bc4ea1543e3d5a1b073e591b60f793979c6f29425b71eae09d05f",
+          "nativeReference": {
+            "changedPixels": 6264,
+            "maxChannelError": 228,
+            "absoluteError": 661471,
+            "bounds": [
+              636,
+              635,
+              1411,
+              734
+            ]
+          },
+          "webReference": {
+            "changedPixels": 6911,
+            "maxChannelError": 228,
+            "absoluteError": 958695,
+            "bounds": [
+              636,
+              635,
+              1411,
+              734
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 7108,
+            "maxChannelError": 187,
+            "absoluteError": 629534,
+            "bounds": [
+              636,
+              636,
+              1411,
+              734
+            ]
+          }
+        }
+      },
+      "surface/variants-light.png": {
+        "before": {
+          "nativeSHA256": "3e5359b4548ca94e63b447468fdd45e4a763f24e71b6e979720072b324b29dbe",
+          "webSHA256": "dd627db0296523597628bd7df15b8b69f69f1e1a08c61f78da3c333950690d50",
+          "referenceSHA256": "e91636352885651932b6947cbfd2da93856bef534ebd98ab2b83c80522d21942",
+          "nativeReference": {
+            "changedPixels": 814750,
+            "maxChannelError": 231,
+            "absoluteError": 50270829,
+            "bounds": [
+              199,
+              111,
+              1849,
+              1259
+            ]
+          },
+          "webReference": {
+            "changedPixels": 810704,
+            "maxChannelError": 231,
+            "absoluteError": 49053549,
+            "bounds": [
+              199,
+              111,
+              1849,
+              1259
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 23195,
+            "maxChannelError": 172,
+            "absoluteError": 1950438,
+            "bounds": [
+              710,
+              272,
+              1337,
+              1094
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "50fb5a6193d9518ded264937f88eadc6e8205bff233016b11e99692a17f9508c",
+          "webSHA256": "91b2300f24cfb7a3d0699c7e8c926edaf84c1152aa25ccfb8f0924ec35b53c97",
+          "referenceSHA256": "e91636352885651932b6947cbfd2da93856bef534ebd98ab2b83c80522d21942",
+          "nativeReference": {
+            "changedPixels": 51889,
+            "maxChannelError": 231,
+            "absoluteError": 6326945,
+            "bounds": [
+              198,
+              111,
+              1850,
+              1259
+            ]
+          },
+          "webReference": {
+            "changedPixels": 55300,
+            "maxChannelError": 231,
+            "absoluteError": 7864377,
+            "bounds": [
+              198,
+              111,
+              1850,
+              1259
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 37363,
+            "maxChannelError": 172,
+            "absoluteError": 2884818,
+            "bounds": [
+              199,
+              111,
+              1797,
+              1206
+            ]
+          }
+        }
+      },
+      "surface/variants-dark.png": {
+        "before": {
+          "nativeSHA256": "c552968a51163177afa4d2bca29218e5c2d5ffc1983acf22541be812d136b013",
+          "webSHA256": "9f0381aa8517d07566792c19d9130f52f6187459abe0398cb33570cdc34e71ef",
+          "referenceSHA256": "e71a9e2240de64040a843939a827c14b5f61d8a7d78d2c5755b0dd680d2a0c77",
+          "nativeReference": {
+            "changedPixels": 816798,
+            "maxChannelError": 246,
+            "absoluteError": 93589590,
+            "bounds": [
+              199,
+              111,
+              1849,
+              1259
+            ]
+          },
+          "webReference": {
+            "changedPixels": 810790,
+            "maxChannelError": 246,
+            "absoluteError": 91895741,
+            "bounds": [
+              199,
+              111,
+              1849,
+              1259
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 24878,
+            "maxChannelError": 202,
+            "absoluteError": 2242415,
+            "bounds": [
+              710,
+              272,
+              1337,
+              1094
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "09fd1581acb298ff56d22a44c0f27fdd141e6b51e656baabf94d886f60c25960",
+          "webSHA256": "c3cecf810eba8b6d92660670e3a332493db3fa81e1e0523e0d46dfa930c3ae2d",
+          "referenceSHA256": "e71a9e2240de64040a843939a827c14b5f61d8a7d78d2c5755b0dd680d2a0c77",
+          "nativeReference": {
+            "changedPixels": 45653,
+            "maxChannelError": 246,
+            "absoluteError": 6826299,
+            "bounds": [
+              198,
+              111,
+              1850,
+              1259
+            ]
+          },
+          "webReference": {
+            "changedPixels": 48979,
+            "maxChannelError": 246,
+            "absoluteError": 8646302,
+            "bounds": [
+              198,
+              111,
+              1850,
+              1259
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 39727,
+            "maxChannelError": 202,
+            "absoluteError": 3452487,
+            "bounds": [
+              198,
+              111,
+              1797,
+              1206
+            ]
+          }
+        }
+      }
+    },
+    "360x640": {
+      "accordion/faq-layout-light.png": {
+        "before": {
+          "nativeSHA256": "31c832c9314c9c987a5fd7cad3189b2d37da5851de09e127e9547aaaec67b6b1",
+          "webSHA256": "4c4fc6c90b126179cbfae0e58728b2596e2dff9d35a87ed0ffe2977184b84dc9",
+          "referenceSHA256": "063653df15de0c7e73109a50359e1e1c54870bb99f7081450f5b12fad5a5b816",
+          "nativeReference": {
+            "changedPixels": 339188,
+            "maxChannelError": 231,
+            "absoluteError": 34230904,
+            "bounds": [
+              0,
+              95,
+              720,
+              1196
+            ]
+          },
+          "webReference": {
+            "changedPixels": 338644,
+            "maxChannelError": 231,
+            "absoluteError": 33977123,
+            "bounds": [
+              0,
+              95,
+              720,
+              1196
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 6224,
+            "maxChannelError": 194,
+            "absoluteError": 788019,
+            "bounds": [
+              181,
+              459,
+              503,
+              794
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "78ca6e60e62d637fb6ee957bfcf3fad0dd6dc64725a49e8626d4146488d7324a",
+          "webSHA256": "03028e7d6171d3c3fe223f65e772c5b245f75e2403b9a201c2c3b5000aada532",
+          "referenceSHA256": "063653df15de0c7e73109a50359e1e1c54870bb99f7081450f5b12fad5a5b816",
+          "nativeReference": {
+            "changedPixels": 24042,
+            "maxChannelError": 132,
+            "absoluteError": 852030,
+            "bounds": [
+              0,
+              95,
+              720,
+              1196
+            ]
+          },
+          "webReference": {
+            "changedPixels": 29332,
+            "maxChannelError": 211,
+            "absoluteError": 3384411,
+            "bounds": [
+              0,
+              95,
+              720,
+              1196
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 28592,
+            "maxChannelError": 211,
+            "absoluteError": 3235037,
+            "bounds": [
+              1,
+              95,
+              682,
+              1161
+            ]
+          }
+        }
+      },
+      "accordion/faq-layout-dark.png": {
+        "before": {
+          "nativeSHA256": "09aeb9598447f6f1df97882ae66ac46415ae3f93598132c7e43a01578f78e1ed",
+          "webSHA256": "9fd24bce1cfcdd787d32776c709e9756f9358ebdda263414cfeefcc7f06f0131",
+          "referenceSHA256": "b0f877eba2eee4d5117417d6e21cbf08cf26072b666594f23425f5eb6574fdc7",
+          "nativeReference": {
+            "changedPixels": 339516,
+            "maxChannelError": 246,
+            "absoluteError": 46400477,
+            "bounds": [
+              0,
+              95,
+              720,
+              1196
+            ]
+          },
+          "webReference": {
+            "changedPixels": 338678,
+            "maxChannelError": 246,
+            "absoluteError": 46053134,
+            "bounds": [
+              0,
+              95,
+              720,
+              1196
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 6785,
+            "maxChannelError": 190,
+            "absoluteError": 784321,
+            "bounds": [
+              181,
+              459,
+              503,
+              794
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "f379b0afcb1fd3b3a8238557e3d3a548be0647012ee8a156e70a4a75bfe96fa6",
+          "webSHA256": "965996c4a1f3c036db6f4ffee262382d2b5f2a35561e0ce0ad74f1458f50e59d",
+          "referenceSHA256": "b0f877eba2eee4d5117417d6e21cbf08cf26072b666594f23425f5eb6574fdc7",
+          "nativeReference": {
+            "changedPixels": 25654,
+            "maxChannelError": 162,
+            "absoluteError": 1572019,
+            "bounds": [
+              0,
+              95,
+              720,
+              1196
+            ]
+          },
+          "webReference": {
+            "changedPixels": 29422,
+            "maxChannelError": 230,
+            "absoluteError": 3835743,
+            "bounds": [
+              0,
+              95,
+              720,
+              1196
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 30165,
+            "maxChannelError": 230,
+            "absoluteError": 3345204,
+            "bounds": [
+              1,
+              95,
+              682,
+              1161
+            ]
+          }
+        }
+      },
+      "surface/usage-light.png": {
+        "before": {
+          "nativeSHA256": "ffe4d18d17f2c6904ba1089cdb03d7558358fb389e424018182670702bcad4f6",
+          "webSHA256": "df20d6a9552ddbe4252e94999d90723f05d520d8f9de21e9820ec627b1812abd",
+          "referenceSHA256": "73eb28a3b248fbd0dd02cde6115f9f72ae70b868f5a5b2cb5a036b5f42501e7e",
+          "nativeReference": {
+            "changedPixels": 17156,
+            "maxChannelError": 231,
+            "absoluteError": 2971313,
+            "bounds": [
+              0,
+              516,
+              720,
+              764
+            ]
+          },
+          "webReference": {
+            "changedPixels": 16850,
+            "maxChannelError": 231,
+            "absoluteError": 2923502,
+            "bounds": [
+              0,
+              516,
+              720,
+              764
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 6663,
+            "maxChannelError": 172,
+            "absoluteError": 578849,
+            "bounds": [
+              49,
+              575,
+              621,
+              709
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "f2ac5377f043a84583edef4b8c6a97f05a94e5ca5aa7ac2cfdbde1b56e994554",
+          "webSHA256": "3b089a08b8a105d48a9724a292b99be136c724b13576f2d955526db5de607204",
+          "referenceSHA256": "73eb28a3b248fbd0dd02cde6115f9f72ae70b868f5a5b2cb5a036b5f42501e7e",
+          "nativeReference": {
+            "changedPixels": 5957,
+            "maxChannelError": 231,
+            "absoluteError": 558729,
+            "bounds": [
+              1,
+              517,
+              719,
+              763
+            ]
+          },
+          "webReference": {
+            "changedPixels": 6707,
+            "maxChannelError": 231,
+            "absoluteError": 828194,
+            "bounds": [
+              1,
+              517,
+              719,
+              763
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 6663,
+            "maxChannelError": 172,
+            "absoluteError": 578849,
+            "bounds": [
+              49,
+              575,
+              621,
+              713
+            ]
+          }
+        }
+      },
+      "surface/usage-dark.png": {
+        "before": {
+          "nativeSHA256": "092dc7f3b3cd517323c4573753afb61962bac88db3696aad93e1bd0d15f09620",
+          "webSHA256": "5e143995aa8854aaeeb6638e4224ef65831ac4eb293b8cf1409bd43645112368",
+          "referenceSHA256": "e53e92fe1910a0f1b821d6e4b5bb8e4fd805955cab465615b28c57b494be20b7",
+          "nativeReference": {
+            "changedPixels": 17225,
+            "maxChannelError": 228,
+            "absoluteError": 3121266,
+            "bounds": [
+              0,
+              516,
+              720,
+              764
+            ]
+          },
+          "webReference": {
+            "changedPixels": 16867,
+            "maxChannelError": 228,
+            "absoluteError": 3095737,
+            "bounds": [
+              0,
+              516,
+              720,
+              764
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 7082,
+            "maxChannelError": 187,
+            "absoluteError": 629483,
+            "bounds": [
+              49,
+              575,
+              621,
+              709
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "52b791cb6a25609081aa5c6ab65f75fd3de040ec01402d95bdcaf61817019fa5",
+          "webSHA256": "d08e485d006c53ed2d8d5c75ec09d8d6e506e0039fcd479c78d652af30989c52",
+          "referenceSHA256": "e53e92fe1910a0f1b821d6e4b5bb8e4fd805955cab465615b28c57b494be20b7",
+          "nativeReference": {
+            "changedPixels": 6121,
+            "maxChannelError": 228,
+            "absoluteError": 564740,
+            "bounds": [
+              49,
+              574,
+              621,
+              712
+            ]
+          },
+          "webReference": {
+            "changedPixels": 6743,
+            "maxChannelError": 228,
+            "absoluteError": 852913,
+            "bounds": [
+              49,
+              574,
+              621,
+              713
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 7082,
+            "maxChannelError": 187,
+            "absoluteError": 629483,
+            "bounds": [
+              49,
+              575,
+              621,
+              713
+            ]
+          }
+        }
+      },
+      "surface/variants-light.png": {
+        "before": {
+          "nativeSHA256": "c8d0a053185a2eef403019268eec0be534f2d7f5fd880f562da1f48a6a0c3ba0",
+          "webSHA256": "c1318c06f2215cf5752a0e8627893794783d4e804ca77b7af250104e22600428",
+          "referenceSHA256": "f231b36dfc36564b8b032d60d1d0084834106a0bc0b26178038f810586e4d4be",
+          "nativeReference": {
+            "changedPixels": 252800,
+            "maxChannelError": 231,
+            "absoluteError": 34040818,
+            "bounds": [
+              0,
+              8,
+              720,
+              1280
+            ]
+          },
+          "webReference": {
+            "changedPixels": 248740,
+            "maxChannelError": 231,
+            "absoluteError": 32830000,
+            "bounds": [
+              0,
+              8,
+              720,
+              1280
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 23269,
+            "maxChannelError": 172,
+            "absoluteError": 1940578,
+            "bounds": [
+              48,
+              135,
+              513,
+              1149
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "eb633356036212f0e26b1cd3e323e7bad733fb8272e71b06c22b6d92a8baf31f",
+          "webSHA256": "aa2b24aa836ff879a10cb2d8aca8d5fad152cf714efce0bec0576eaf9d3f3bec",
+          "referenceSHA256": "f231b36dfc36564b8b032d60d1d0084834106a0bc0b26178038f810586e4d4be",
+          "nativeReference": {
+            "changedPixels": 32854,
+            "maxChannelError": 231,
+            "absoluteError": 2252073,
+            "bounds": [
+              0,
+              8,
+              720,
+              1280
+            ]
+          },
+          "webReference": {
+            "changedPixels": 36987,
+            "maxChannelError": 231,
+            "absoluteError": 3650256,
+            "bounds": [
+              0,
+              8,
+              720,
+              1280
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 34978,
+            "maxChannelError": 172,
+            "absoluteError": 2681273,
+            "bounds": [
+              1,
+              8,
+              669,
+              1280
+            ]
+          }
+        }
+      },
+      "surface/variants-dark.png": {
+        "before": {
+          "nativeSHA256": "9d574e77c10463186186f91eacb82d04b403d7105b4ec802ef003cf3e5e6cc93",
+          "webSHA256": "0c565f3c79c725bbe8da3f4f454bab308caecbe7caa9b407566761d4afc35bda",
+          "referenceSHA256": "19590d872b20446a176ea64ec15caf6245ecf779ca0ee9e8b1775a4708c25213",
+          "nativeReference": {
+            "changedPixels": 254863,
+            "maxChannelError": 246,
+            "absoluteError": 47109208,
+            "bounds": [
+              0,
+              8,
+              720,
+              1280
+            ]
+          },
+          "webReference": {
+            "changedPixels": 248919,
+            "maxChannelError": 246,
+            "absoluteError": 45450932,
+            "bounds": [
+              0,
+              8,
+              720,
+              1280
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 24946,
+            "maxChannelError": 202,
+            "absoluteError": 2232914,
+            "bounds": [
+              47,
+              135,
+              514,
+              1149
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "6c8ba53f62af8ed97dbac3264a336d8b68f5f4b976c30c131b7d91e42c2de025",
+          "webSHA256": "eb489f78f8bfba5ede63311e96d8065f333c1e13a8638469b2d73dbfc7e2ee3f",
+          "referenceSHA256": "19590d872b20446a176ea64ec15caf6245ecf779ca0ee9e8b1775a4708c25213",
+          "nativeReference": {
+            "changedPixels": 32171,
+            "maxChannelError": 246,
+            "absoluteError": 2502292,
+            "bounds": [
+              0,
+              8,
+              720,
+              1280
+            ]
+          },
+          "webReference": {
+            "changedPixels": 35354,
+            "maxChannelError": 246,
+            "absoluteError": 4064101,
+            "bounds": [
+              0,
+              8,
+              720,
+              1280
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 37303,
+            "maxChannelError": 202,
+            "absoluteError": 3203975,
+            "bounds": [
+              0,
+              8,
+              669,
+              1280
+            ]
+          }
+        }
+      }
+    }
+  },
+  "macSteps": [
+    {
+      "request": [
+        "seq=1",
+        "page=Accordion",
+        "section=FAQ Layout",
+        "theme=light",
+        "overlays=0",
+        "reset=1",
+        "preview=component",
+        "motion=reduce",
+        "input=move:-1,-1 exit"
+      ],
+      "sha256": "44b5e893dea60b19d25e7c325809795ab0666236b75eed1e095f8100bdee6fce",
+      "buttons": [
+        {
+          "name": "How do I place an order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 287.5
+          }
+        },
+        {
+          "name": "Can I modify or cancel my order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 339.5
+          }
+        },
+        {
+          "name": "How do I purchase a license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 447.5
+          }
+        },
+        {
+          "name": "What is the difference between a standard and a pro license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 499.5
+          }
+        },
+        {
+          "name": "How do I get support?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 607.5
+          }
+        }
+      ]
+    },
+    {
+      "request": [
+        "seq=2",
+        "page=Accordion",
+        "section=FAQ Layout",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:512,248 wait:300 move:-1,-1 exit"
+      ],
+      "sha256": "415929e58b5ca2066c5fddcda01fa8d006ecb9f3fdd14710465f8014baa94586",
+      "buttons": [
+        {
+          "name": "How do I place an order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 259.5
+          }
+        },
+        {
+          "name": "Can I modify or cancel my order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 367.5
+          }
+        },
+        {
+          "name": "How do I purchase a license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 475.5
+          }
+        },
+        {
+          "name": "What is the difference between a standard and a pro license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 527.5
+          }
+        },
+        {
+          "name": "How do I get support?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 635.5
+          }
+        }
+      ]
+    },
+    {
+      "request": [
+        "seq=3",
+        "page=Accordion",
+        "section=FAQ Layout",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:512,436 wait:300 move:-1,-1 exit"
+      ],
+      "sha256": "5fec9cfab348ce2fd9dac3dd5626b48ea2c65b94e6569a122fcb1ed007dd6847",
+      "buttons": [
+        {
+          "name": "How do I place an order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 241.5
+          }
+        },
+        {
+          "name": "Can I modify or cancel my order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 349.5
+          }
+        },
+        {
+          "name": "How do I purchase a license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 457.5
+          }
+        },
+        {
+          "name": "What is the difference between a standard and a pro license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 545.5
+          }
+        },
+        {
+          "name": "How do I get support?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 653.5
+          }
+        }
+      ]
+    },
+    {
+      "request": [
+        "seq=4",
+        "page=Accordion",
+        "section=FAQ Layout",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:512,310 wait:300 move:-1,-1 exit"
+      ],
+      "sha256": "53d98b7a671c9dd462c0dbddc93eaca4ea81d0b80d75382f6a25c998bde14e9e",
+      "buttons": [
+        {
+          "name": "How do I place an order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 251.5
+          }
+        },
+        {
+          "name": "Can I modify or cancel my order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 303.5
+          }
+        },
+        {
+          "name": "How do I purchase a license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 447.5
+          }
+        },
+        {
+          "name": "What is the difference between a standard and a pro license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 535.5
+          }
+        },
+        {
+          "name": "How do I get support?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 643.5
+          }
+        }
+      ]
+    },
+    {
+      "request": [
+        "seq=5",
+        "page=Accordion",
+        "section=FAQ Layout",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:512,408 wait:300 move:-1,-1 exit"
+      ],
+      "sha256": "19cf452f6c49ecdb9bce4fd915586d8f58e2c1b314bb8eb9eac4d74cd11cb606",
+      "buttons": [
+        {
+          "name": "How do I place an order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 269.5
+          }
+        },
+        {
+          "name": "Can I modify or cancel my order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 321.5
+          }
+        },
+        {
+          "name": "How do I purchase a license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 465.5
+          }
+        },
+        {
+          "name": "What is the difference between a standard and a pro license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 517.5
+          }
+        },
+        {
+          "name": "How do I get support?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 625.5
+          }
+        }
+      ]
+    },
+    {
+      "request": [
+        "seq=6",
+        "page=Accordion",
+        "section=FAQ Layout",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:512,282 wait:300 move:-1,-1 exit"
+      ],
+      "sha256": "44b5e893dea60b19d25e7c325809795ab0666236b75eed1e095f8100bdee6fce",
+      "buttons": [
+        {
+          "name": "How do I place an order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 287.5
+          }
+        },
+        {
+          "name": "Can I modify or cancel my order?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 339.5
+          }
+        },
+        {
+          "name": "How do I purchase a license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 447.5
+          }
+        },
+        {
+          "name": "What is the difference between a standard and a pro license?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 499.5
+          }
+        },
+        {
+          "name": "How do I get support?",
+          "bounds": {
+            "h": 52,
+            "w": 1024,
+            "x": 0,
+            "y": 607.5
+          }
+        }
+      ]
+    }
+  ],
+  "chromeSteps": [
+    {
+      "action": null,
+      "expanded": []
+    },
+    {
+      "action": "How do I place an order?",
+      "expanded": [
+        "How do I place an order?"
+      ]
+    },
+    {
+      "action": "How do I purchase a license?",
+      "expanded": [
+        "How do I place an order?",
+        "How do I purchase a license?"
+      ]
+    },
+    {
+      "action": "Can I modify or cancel my order?",
+      "expanded": [
+        "Can I modify or cancel my order?",
+        "How do I purchase a license?"
+      ]
+    },
+    {
+      "action": "How do I purchase a license?",
+      "expanded": [
+        "Can I modify or cancel my order?"
+      ]
+    },
+    {
+      "action": "Can I modify or cancel my order?",
+      "expanded": []
+    }
+  ],
+  "surfaceScroll": {
+    "macOS": {
+      "deltaPx": 76,
+      "overlapDiffPixels": 0,
+      "top": "eb633356036212f0e26b1cd3e323e7bad733fb8272e71b06c22b6d92a8baf31f",
+      "bottom": "030f36fad27f4193fbe84a60f7890b204d7946fd8eb5eec45a635afd8f0941be"
+    },
+    "web": {
+      "deltaPx": 76,
+      "overlapDiffPixels": 0,
+      "top": "aa2b24aa836ff879a10cb2d8aca8d5fad152cf714efce0bec0576eaf9d3f3bec",
+      "bottom": "74fc96cda739a95723ee6b566ce94b4ba86344d5400f7ac0dd26c251404e57b0"
+    }
+  },
+  "faqMotion": {
+    "faq-dark-full-120": {
+      "actions": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "frames": 134,
+      "openIndex": 65,
+      "sequenceSHA256": "64a4ff375824e3141bdd9ff78230907e34dac6bc47bc0ae874e2fd8bb9d403d9",
+      "referenceRepeated": 134,
+      "restored": true,
+      "intermediate": {
+        "nativeWeb": {
+          "totalAbsError": 945934081,
+          "exact": 0,
+          "openError": 4254164
+        },
+        "nativeReference": {
+          "totalAbsError": 1843610240,
+          "exact": 0,
+          "openError": 15554023
+        },
+        "webReference": {
+          "totalAbsError": 2110977877,
+          "exact": 0,
+          "openError": 16258781
+        }
+      },
+      "final": {
+        "nativeWeb": {
+          "totalAbsError": 484147309,
+          "exact": 0,
+          "openError": 4257319
+        },
+        "nativeReference": {
+          "totalAbsError": 486436336,
+          "exact": 0,
+          "openError": 1880019
+        },
+        "webReference": {
+          "totalAbsError": 799497979,
+          "exact": 0,
+          "openError": 4685382
+        }
+      },
+      "intermediateEnds": {
+        "native": [
+          638,
+          518,
+          599
+        ],
+        "web": [
+          638,
+          518,
+          599
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "finalEnds": {
+        "native": [
+          638,
+          678,
+          438
+        ],
+        "web": [
+          638,
+          678,
+          437
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "beforePanelFix": {
+        "nativeWeb": {
+          "totalAbsError": 949121416,
+          "exact": 0,
+          "openError": 4257319
+        },
+        "nativeReference": {
+          "totalAbsError": 486436336,
+          "exact": 0,
+          "openError": 1880019
+        },
+        "webReference": {
+          "totalAbsError": 1179380404,
+          "exact": 0,
+          "openError": 4685382
+        }
+      },
+      "beforePanelReferenceRepeated": 134,
+      "beforeHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 1,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "beforeMaxHeadingDelta": [
+        76,
+        1,
+        76
+      ],
+      "afterHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "afterMaxHeadingDelta": [
+        0,
+        1,
+        1
+      ]
+    },
+    "faq-dark-full-60": {
+      "actions": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "frames": 71,
+      "openIndex": 34,
+      "sequenceSHA256": "02d3307268fe1c370d380f5e2a0a2292395509fbdd9ad3e1ca8b4d2e3be2f0cf",
+      "referenceRepeated": 71,
+      "restored": true,
+      "intermediate": {
+        "nativeWeb": {
+          "totalAbsError": 628734105,
+          "exact": 0,
+          "openError": 4254164
+        },
+        "nativeReference": {
+          "totalAbsError": 970291835,
+          "exact": 0,
+          "openError": 15554023
+        },
+        "webReference": {
+          "totalAbsError": 1242231484,
+          "exact": 0,
+          "openError": 16258781
+        }
+      },
+      "final": {
+        "nativeWeb": {
+          "totalAbsError": 256361030,
+          "exact": 0,
+          "openError": 4257319
+        },
+        "nativeReference": {
+          "totalAbsError": 240018321,
+          "exact": 0,
+          "openError": 1880019
+        },
+        "webReference": {
+          "totalAbsError": 408430639,
+          "exact": 0,
+          "openError": 4685382
+        }
+      },
+      "intermediateEnds": {
+        "native": [
+          638,
+          518,
+          599
+        ],
+        "web": [
+          638,
+          518,
+          599
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "finalEnds": {
+        "native": [
+          638,
+          678,
+          438
+        ],
+        "web": [
+          638,
+          678,
+          437
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "beforePanelFix": {
+        "nativeWeb": {
+          "totalAbsError": 630634317,
+          "exact": 0,
+          "openError": 4257319
+        },
+        "nativeReference": {
+          "totalAbsError": 240018321,
+          "exact": 0,
+          "openError": 1880019
+        },
+        "webReference": {
+          "totalAbsError": 754842660,
+          "exact": 0,
+          "openError": 4685382
+        }
+      },
+      "beforePanelReferenceRepeated": 71,
+      "beforeHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 1,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "beforeMaxHeadingDelta": [
+        76,
+        1,
+        76
+      ],
+      "afterHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "afterMaxHeadingDelta": [
+        0,
+        1,
+        1
+      ]
+    },
+    "faq-dark-reduce-60": {
+      "actions": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "frames": 71,
+      "openIndex": 34,
+      "sequenceSHA256": "3c80294015010388f4b1bcf5a146a613dec4c4cda17dc484f318966cf428cbfe",
+      "referenceRepeated": 71,
+      "restored": true,
+      "intermediate": {
+        "nativeWeb": {
+          "totalAbsError": 257740174,
+          "exact": 0,
+          "openError": 4254164
+        },
+        "nativeReference": {
+          "totalAbsError": 960375596,
+          "exact": 0,
+          "openError": 15554023
+        },
+        "webReference": {
+          "totalAbsError": 1019236932,
+          "exact": 0,
+          "openError": 16258781
+        }
+      },
+      "final": {
+        "nativeWeb": {
+          "totalAbsError": 257812739,
+          "exact": 0,
+          "openError": 4257319
+        },
+        "nativeReference": {
+          "totalAbsError": 198146286,
+          "exact": 0,
+          "openError": 1880019
+        },
+        "webReference": {
+          "totalAbsError": 372315869,
+          "exact": 0,
+          "openError": 4685382
+        }
+      },
+      "intermediateEnds": {
+        "native": [
+          638,
+          518,
+          599
+        ],
+        "web": [
+          638,
+          518,
+          599
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "finalEnds": {
+        "native": [
+          638,
+          678,
+          438
+        ],
+        "web": [
+          638,
+          678,
+          437
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "beforePanelFix": {
+        "nativeWeb": {
+          "totalAbsError": 257812739,
+          "exact": 0,
+          "openError": 4257319
+        },
+        "nativeReference": {
+          "totalAbsError": 198146286,
+          "exact": 0,
+          "openError": 1880019
+        },
+        "webReference": {
+          "totalAbsError": 372315869,
+          "exact": 0,
+          "openError": 4685382
+        }
+      },
+      "beforePanelReferenceRepeated": 71,
+      "beforeHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "beforeMaxHeadingDelta": [
+        0,
+        0,
+        0
+      ],
+      "afterHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "afterMaxHeadingDelta": [
+        0,
+        0,
+        0
+      ]
+    },
+    "faq-light-full-120": {
+      "actions": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "frames": 134,
+      "openIndex": 65,
+      "sequenceSHA256": "6854d72f61168cb6eaa01219777a8a1fc833a3ca69a6aad857e452500a496989",
+      "referenceRepeated": 134,
+      "restored": true,
+      "intermediate": {
+        "nativeWeb": {
+          "totalAbsError": 871723088,
+          "exact": 0,
+          "openError": 4030494
+        },
+        "nativeReference": {
+          "totalAbsError": 1761971678,
+          "exact": 0,
+          "openError": 14647771
+        },
+        "webReference": {
+          "totalAbsError": 1996863538,
+          "exact": 0,
+          "openError": 15230621
+        }
+      },
+      "final": {
+        "nativeWeb": {
+          "totalAbsError": 464783483,
+          "exact": 0,
+          "openError": 4040170
+        },
+        "nativeReference": {
+          "totalAbsError": 439263332,
+          "exact": 0,
+          "openError": 1047019
+        },
+        "webReference": {
+          "totalAbsError": 791565523,
+          "exact": 0,
+          "openError": 4197969
+        }
+      },
+      "intermediateEnds": {
+        "native": [
+          638,
+          518,
+          599
+        ],
+        "web": [
+          638,
+          518,
+          599
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "finalEnds": {
+        "native": [
+          638,
+          678,
+          438
+        ],
+        "web": [
+          638,
+          678,
+          437
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "beforePanelFix": {
+        "nativeWeb": {
+          "totalAbsError": 869325588,
+          "exact": 0,
+          "openError": 4040170
+        },
+        "nativeReference": {
+          "totalAbsError": 439263332,
+          "exact": 0,
+          "openError": 1047019
+        },
+        "webReference": {
+          "totalAbsError": 1123512222,
+          "exact": 0,
+          "openError": 4197969
+        }
+      },
+      "beforePanelReferenceRepeated": 134,
+      "beforeHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 1,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 98,
+          "open": 22,
+          "end": 98,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "beforeMaxHeadingDelta": [
+        76,
+        2,
+        77
+      ],
+      "afterHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 98,
+          "open": 22,
+          "end": 98,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "afterMaxHeadingDelta": [
+        0,
+        2,
+        2
+      ]
+    },
+    "faq-light-full-60": {
+      "actions": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "frames": 71,
+      "openIndex": 34,
+      "sequenceSHA256": "5f75e52f9f91d66ff971b3c8e480dc0c8c8aecdf1425b6a9b6978c43429766b6",
+      "referenceRepeated": 71,
+      "restored": true,
+      "intermediate": {
+        "nativeWeb": {
+          "totalAbsError": 570054168,
+          "exact": 0,
+          "openError": 4030494
+        },
+        "nativeReference": {
+          "totalAbsError": 927078476,
+          "exact": 0,
+          "openError": 14647771
+        },
+        "webReference": {
+          "totalAbsError": 1160234924,
+          "exact": 0,
+          "openError": 15230621
+        }
+      },
+      "final": {
+        "nativeWeb": {
+          "totalAbsError": 246115834,
+          "exact": 0,
+          "openError": 4040170
+        },
+        "nativeReference": {
+          "totalAbsError": 214924441,
+          "exact": 0,
+          "openError": 1047019
+        },
+        "webReference": {
+          "totalAbsError": 403694557,
+          "exact": 0,
+          "openError": 4197969
+        }
+      },
+      "intermediateEnds": {
+        "native": [
+          638,
+          518,
+          599
+        ],
+        "web": [
+          638,
+          518,
+          599
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "finalEnds": {
+        "native": [
+          638,
+          678,
+          438
+        ],
+        "web": [
+          638,
+          678,
+          437
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "beforePanelFix": {
+        "nativeWeb": {
+          "totalAbsError": 568771174,
+          "exact": 0,
+          "openError": 4040170
+        },
+        "nativeReference": {
+          "totalAbsError": 214924441,
+          "exact": 0,
+          "openError": 1047019
+        },
+        "webReference": {
+          "totalAbsError": 703461121,
+          "exact": 0,
+          "openError": 4197969
+        }
+      },
+      "beforePanelReferenceRepeated": 71,
+      "beforeHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 1,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 98,
+          "open": 22,
+          "end": 98,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "beforeMaxHeadingDelta": [
+        76,
+        2,
+        77
+      ],
+      "afterHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 98,
+          "open": 22,
+          "end": 98,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "afterMaxHeadingDelta": [
+        0,
+        2,
+        2
+      ]
+    },
+    "faq-light-reduce-60": {
+      "actions": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "frames": 71,
+      "openIndex": 34,
+      "sequenceSHA256": "d611172c89d451fd17e7de471285b1bcc8eb90f95aaf8faa373d535adb7fa8da",
+      "referenceRepeated": 71,
+      "restored": true,
+      "intermediate": {
+        "nativeWeb": {
+          "totalAbsError": 247108458,
+          "exact": 0,
+          "openError": 4030494
+        },
+        "nativeReference": {
+          "totalAbsError": 915225047,
+          "exact": 0,
+          "openError": 14647771
+        },
+        "webReference": {
+          "totalAbsError": 967539473,
+          "exact": 0,
+          "openError": 15230621
+        }
+      },
+      "final": {
+        "nativeWeb": {
+          "totalAbsError": 247331006,
+          "exact": 0,
+          "openError": 4040170
+        },
+        "nativeReference": {
+          "totalAbsError": 170915591,
+          "exact": 0,
+          "openError": 1047019
+        },
+        "webReference": {
+          "totalAbsError": 364749199,
+          "exact": 0,
+          "openError": 4197969
+        }
+      },
+      "intermediateEnds": {
+        "native": [
+          638,
+          518,
+          599
+        ],
+        "web": [
+          638,
+          518,
+          599
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "finalEnds": {
+        "native": [
+          638,
+          678,
+          438
+        ],
+        "web": [
+          638,
+          678,
+          437
+        ],
+        "hero": [
+          638,
+          678,
+          438
+        ]
+      },
+      "beforePanelFix": {
+        "nativeWeb": {
+          "totalAbsError": 247331006,
+          "exact": 0,
+          "openError": 4040170
+        },
+        "nativeReference": {
+          "totalAbsError": 170915591,
+          "exact": 0,
+          "openError": 1047019
+        },
+        "webReference": {
+          "totalAbsError": 364749199,
+          "exact": 0,
+          "openError": 4197969
+        }
+      },
+      "beforePanelReferenceRepeated": 71,
+      "beforeHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 98,
+          "open": 22,
+          "end": 98,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "beforeMaxHeadingDelta": [
+        0,
+        1,
+        1
+      ],
+      "afterHeading": {
+        "native": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "web": {
+          "rest": 97,
+          "open": 21,
+          "end": 97,
+          "openingReversals": 0,
+          "closingReversals": 0
+        },
+        "hero": {
+          "rest": 98,
+          "open": 22,
+          "end": 98,
+          "openingReversals": 0,
+          "closingReversals": 0
+        }
+      },
+      "afterMaxHeadingDelta": [
+        0,
+        1,
+        1
+      ]
+    }
+  },
+  "intermediate": {
+    "binary": "b39a8242b9a19a3d14e75584bed249aa6f71fd3b045368cb9a8e9227c42294b2",
+    "inputsSha256": "73df8522d45321147ee024fc92af540414388d0d28d6587e41d9e2416aebdf0f"
+  },
+  "beforePanelFix": {
+    "binary": "638cb73c4a9d843f3a6230b546d08d28a731239a3a02759d24aa9306392ffb5f",
+    "inputsSha256": "520e869f25adf8122163645e7dafda69248446193fc79a96ec3bce625af5fb3b"
+  }
+}

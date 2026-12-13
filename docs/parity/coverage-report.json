@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "900d79f580066111aff7d578ea46275ffdf33a0be424e565cba66645ad8ed869",
-  "source_snapshot_sha256": "851cf07e552a1dda77f5f7a09713bd35dc2aeaa04c197234fb6f4530cfa7cd7d",
+  "inventory_verification_sha256": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+  "source_snapshot_sha256": "8b20189a1430f3f0693ec7d057ff1ec0c60e021719cb960dfa986249c4485812",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 950,
+    "specimens": 968,
     "verified": 0,
-    "outstanding": 950,
+    "outstanding": 968,
     "unobserved": 822,
     "components": 69,
     "gallery_sections": 815
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 128,
+    "measured-gap": 146,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 132,
+    "component-state": 150,
     "cross-component": 1,
     "gallery-section": 815,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 133,
+      "specimens_with_evidence": 151,
       "specimens_missing_evidence": 817
     },
     "native": {
-      "specimens_with_evidence": 129,
+      "specimens_with_evidence": 147,
       "specimens_missing_evidence": 821
     },
     "wasm": {
-      "specimens_with_evidence": 129,
+      "specimens_with_evidence": 147,
       "specimens_missing_evidence": 821
     },
     "tests": {
-      "specimens_with_evidence": 133,
+      "specimens_with_evidence": 151,
       "specimens_missing_evidence": 817
     },
     "all_surfaces": {
-      "specimens_with_evidence": 129,
+      "specimens_with_evidence": 147,
       "specimens_missing_evidence": 821
     }
   },
@@ -59,6 +59,76 @@
     "implemented-unverified"
   ],
   "measured_gaps": [
+    {
+      "id": "accordion/faq-layout/faq-dark-full-120",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-reduce-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-full-120",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-reduce-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/rest-dark-1024x681",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-dark-360x640",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-light-1024x681",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-light-360x640",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
     {
       "id": "accordion/usage/pointer-full-60",
       "component": "Accordion",
@@ -788,6 +858,62 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "surface/usage/rest-dark-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-dark-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-light-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-light-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-dark-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-dark-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-light-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-light-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
       "id": "switch/usage/pointer-full-120",
       "component": "Switch",
       "scope": "component-state",
@@ -959,6 +1085,76 @@
   "intentional_deviations": [],
   "platform_limits": [],
   "unresolved": [
+    {
+      "id": "accordion/faq-layout/faq-dark-full-120",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-reduce-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-full-120",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-reduce-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/rest-dark-1024x681",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-dark-360x640",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-light-1024x681",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-light-360x640",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
     {
       "id": "accordion/usage/pointer-full-60",
       "component": "Accordion",
@@ -7428,6 +7624,62 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "surface/usage/rest-dark-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-dark-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-light-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-light-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-dark-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-dark-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-light-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-light-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
       "id": "switch/usage/pointer-full-120",
       "component": "Switch",
       "scope": "component-state",
@@ -7613,11 +7865,11 @@
   "components": [
     {
       "component": "Accordion",
-      "specimens": 12,
+      "specimens": 22,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 1,
+        "measured-gap": 11,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7625,8 +7877,18 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 12,
+      "outstanding": 22,
       "unresolved_ids": [
+        "accordion/faq-layout/faq-dark-full-120",
+        "accordion/faq-layout/faq-dark-full-60",
+        "accordion/faq-layout/faq-dark-reduce-60",
+        "accordion/faq-layout/faq-light-full-120",
+        "accordion/faq-layout/faq-light-full-60",
+        "accordion/faq-layout/faq-light-reduce-60",
+        "accordion/faq-layout/rest-dark-1024x681",
+        "accordion/faq-layout/rest-dark-360x640",
+        "accordion/faq-layout/rest-light-1024x681",
+        "accordion/faq-layout/rest-light-360x640",
         "accordion/usage/pointer-full-60",
         "gallery/accordion/controlled",
         "gallery/accordion/custom-indicator",
@@ -9381,11 +9643,11 @@
     },
     {
       "component": "Surface",
-      "specimens": 4,
+      "specimens": 12,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 1,
+        "measured-gap": 9,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -9393,12 +9655,20 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 4,
+      "outstanding": 12,
       "unresolved_ids": [
         "gallery/surface/usage",
         "gallery/surface/variants",
         "gallery/surface/with-form-components",
-        "surface/usage/pointer-full-60"
+        "surface/usage/pointer-full-60",
+        "surface/usage/rest-dark-1024x681",
+        "surface/usage/rest-dark-360x640",
+        "surface/usage/rest-light-1024x681",
+        "surface/usage/rest-light-360x640",
+        "surface/variants/rest-dark-1024x681",
+        "surface/variants/rest-dark-360x640",
+        "surface/variants/rest-light-1024x681",
+        "surface/variants/rest-light-360x640"
       ]
     },
     {
@@ -9845,6 +10115,19 @@
       "failing_ids": []
     },
     {
+      "path": "docs/parity/runs/native-faq-surface-routes.json",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "current": true,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 0,
+      "failing_ids": []
+    },
+    {
       "path": "docs/parity/runs/native-route-smoke.json",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
@@ -9861,13 +10144,39 @@
       "path": "docs/parity/runs/native-tag-group-routes.json",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 0,
         "fail": 0,
         "skip": 0
       },
       "sections_passing": 0,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-faq-surface-narrow.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": true,
+      "counts": {
+        "pass": 14,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 14,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-faq-surface-wide.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": true,
+      "counts": {
+        "pass": 14,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 14,
       "failing_ids": []
     },
     {
@@ -9887,7 +10196,7 @@
       "path": "docs/parity/runs/wasm-tag-group-narrow.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 40,
         "fail": 0,
@@ -9900,7 +10209,7 @@
       "path": "docs/parity/runs/wasm-tag-group-wide.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 40,
         "fail": 0,
@@ -9910,7 +10219,7 @@
       "failing_ids": []
     }
   ],
-  "sections_with_current_passing_run": 40,
+  "sections_with_current_passing_run": 14,
   "notes": [
     "This report summarizes the inventory; it does not establish visual or interaction parity.",
     "Gallery-section seeds must be expanded into concrete variant/state specimens before verification.",

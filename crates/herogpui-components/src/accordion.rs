@@ -478,7 +478,8 @@ impl RenderOnce for Accordion {
                     header.rounded_bl(surface_radius).rounded_br(surface_radius)
                 });
 
-            let mut title_col = gpui::div().flex().flex_col();
+            // Let text wrap within the space left by the fixed-size indicator.
+            let mut title_col = gpui::div().flex().flex_col().flex_1().min_w(px(0.));
             title_col = title_col.child(
                 gpui::div()
                     .text_size(px(14.))
@@ -577,7 +578,7 @@ impl RenderOnce for Accordion {
             // `.accordion__heading` wraps the trigger and `.accordion__panel`
             // the body. The panel owns the measured height transition while
             // its body carries the pinned inset and text metrics.
-            let mut section = gpui::div().flex().flex_col().child(header);
+            let mut section = gpui::div().relative().flex().flex_col().child(header);
             let item_id = element_id::scoped(&id, item.key.clone());
             let panel_id = element_id::scoped(&item_id, "panel");
             let panel = gpui::div()
@@ -604,24 +605,22 @@ impl RenderOnce for Accordion {
                 section = section.child(panel);
             }
 
-            // `.accordion__item::after` is a 1px `bg-separator` line at the
-            // bottom of every item but the last, inset to 3%/94% on a surface.
-            let inset = self.variant == AccordionVariant::Surface;
-            section = section.when(!self.hide_separator && i + 1 < count, |s| {
-                s.child(
-                    gpui::div()
-                        .h(px(1.))
-                        .rounded(crate::util::hairline_radius(cx))
-                        .bg(colors.separator)
-                        .map(|line| {
-                            if inset {
-                                line.mx(gpui::relative(0.03)).w(gpui::relative(0.94))
-                            } else {
-                                line.w_full()
-                            }
-                        }),
-                )
-            });
+            // The ::after rule overlays the last pixel of the item, so
+            // hiding it must leave subsequent triggers in the same place.
+            if !self.hide_separator && !last {
+                let line = gpui::div()
+                    .absolute()
+                    .bottom_0()
+                    .h(px(1.))
+                    .rounded(crate::util::hairline_radius(cx));
+                section = section.child(if surface {
+                    line.left(gpui::relative(0.03))
+                        .w(gpui::relative(0.94))
+                        .bg(herogpui_core::soft_mix(colors.surface.foreground, 0.06))
+                } else {
+                    line.left_0().w_full().bg(colors.separator)
+                });
+            }
 
             container = container.child(section);
         }

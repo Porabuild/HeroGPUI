@@ -134,10 +134,31 @@ def check_scale(image):
         check_box(mask.crop((384, top, 720, top + height)), bounds)
 
 
+def check_faq(image):
+    """The long Licensing question wraps, with a separate centered chevron."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    mask = ink(image.convert("RGB"))
+    check_box(mask.crop((0, 850, 640, 903)), (33, 26, 597, 48))
+    check_box(mask.crop((0, 903, 640, 955)), (33, 13, 274, 41))
+    check_box(mask.crop((648, 850, 720, 955)), (14, 52, 34, 64))
+    # The Support trigger must remain visible below the wrapped row.
+    check_box(mask.crop((0, 1110, 630, 1180)), (34, 23, 325, 50))
+
+
+def check_surface_variants(image):
+    """An overflowing stack starts at Default, with Transparent below Tertiary."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    mask = ink(image.convert("RGB"))
+    check_box(mask.crop((0, 0, 720, 55)), (2, 8, 96, 30))
+    check_box(mask.crop((0, 1010, 720, 1060)), (1, 7, 161, 34))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("shots", type=Path)
-    parser.add_argument("--narrow", type=Path, help="also check 360x640@2 Typography Scale captures")
+    parser.add_argument("--narrow", type=Path, help="also check 360x640@2 Typography, FAQ and Surface captures")
     args = parser.parse_args()
     failures = []
     for name in [*BOUNDS, "color-slider/vertical", "color-slider/disabled",
@@ -152,13 +173,16 @@ def main():
             except (OSError, ValueError) as error:
                 failures.append(f"{path}: {error}")
     if args.narrow:
-        for theme in ("light", "dark"):
-            path = args.narrow / f"typography/scale-{theme}.png"
-            try:
-                with Image.open(path) as image:
-                    check_scale(image)
-            except (OSError, ValueError) as error:
-                failures.append(f"{path}: {error}")
+        for name, check_narrow in (("typography/scale", check_scale),
+                                   ("accordion/faq-layout", check_faq),
+                                   ("surface/variants", check_surface_variants)):
+            for theme in ("light", "dark"):
+                path = args.narrow / f"{name}-{theme}.png"
+                try:
+                    with Image.open(path) as image:
+                        check_narrow(image)
+                except (OSError, ValueError) as error:
+                    failures.append(f"{path}: {error}")
     if failures:
         raise SystemExit("\n".join(failures))
     print("Light and dark visual regression checks passed")

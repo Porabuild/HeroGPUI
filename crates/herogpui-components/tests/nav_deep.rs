@@ -56,11 +56,10 @@
 //! carries its arithmetic in the test that uses it:
 //!
 //! - Accordion: a trigger is `px-4 py-4` (16px all round) around one 20px
-//!   line, so 52px; items are joined by a 1px separator. An open body is
-//!   `pt-2 pb-4` (2/16) around its content, so with a 36px Button inside it
-//!   is 54px tall. Header 0 spans y 0..52 (centre 26); header 1 sits at
-//!   53..105 (centre 79); with item 0 open and a 36px body, header 1 sits at
-//!   107..159 and the open body's button spans y 107..143.
+//!   line, so 52px. Separators overlay the bottom pixel of the item.
+//!   The first two closed headers span y 0..52 and 52..104. A 36px
+//!   button in the first body plus 16px bottom padding moves the second
+//!   header to 104..156.
 //! - DisclosureGroup: each trigger is a md `Button` (`h-9`, 36px) stretched to
 //!   the group width; an open body is `p-2` (8px all round) around a 36px
 //!   probe, so 52px. With both items open the probes sit at y 44..80 (centre
@@ -103,6 +102,62 @@ use herogpui_components::{
 };
 
 use harness::{click, events, open_host, press, Events};
+
+#[gpui::test]
+fn accordion_separators_do_not_move_the_next_trigger(cx: &mut TestAppContext) {
+    for variant in [
+        herogpui_components::AccordionVariant::Default,
+        herogpui_components::AccordionVariant::Surface,
+    ] {
+        for hidden in [false, true] {
+            let cx = open_host(cx, move || {
+                gpui::div()
+                    .debug_selector(|| "pair".to_owned())
+                    .child(
+                        Accordion::new(vec![
+                            AccordionItem::new("one", "First"),
+                            AccordionItem::new("two", "Second"),
+                        ])
+                        .id("separator-test")
+                        .variant(variant)
+                        .hide_separator(hidden),
+                    )
+                    .into_any_element()
+            });
+            cx.run_until_parked();
+            assert_eq!(cx.debug_bounds("pair").unwrap().size.height, px(104.));
+        }
+    }
+}
+
+#[gpui::test]
+fn accordion_long_title_wraps_before_the_indicator(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(360.))
+            .debug_selector(|| "narrow-accordion".to_owned())
+            .child(
+                Accordion::new(vec![AccordionItem::new(
+                    "license",
+                    "What is the difference between a standard and a pro license?",
+                )
+                .indicator(|_, _, _| {
+                    gpui::div()
+                        .size_full()
+                        .debug_selector(|| "license-indicator".to_owned())
+                        .into_any_element()
+                })])
+                .id("license-accordion"),
+            )
+            .into_any_element()
+    });
+    cx.run_until_parked();
+    let panel = cx.debug_bounds("narrow-accordion").unwrap();
+    let indicator = cx.debug_bounds("license-indicator").unwrap();
+    assert_eq!(indicator.right(), panel.right() - px(16.));
+    assert_eq!(panel.size.height, px(72.));
+    assert_eq!(indicator.center().y, panel.center().y);
+}
 
 #[gpui::test]
 fn accordion_subtitle_and_body_keep_their_line_boxes(cx: &mut TestAppContext) {
@@ -322,10 +377,9 @@ fn accordion_default_expanded_seed_opens_and_toggles(cx: &mut TestAppContext) {
         "the seed must leave the item open, so the first press closes it"
     );
 
-    // Item 0 now closed, item 1's header sits at 52 + 1 (separator) + half a
-    // header = 79. Pressing it opens beta and only beta — the accordion's
-    // own state, not a caller's set, answered.
-    click(cx, 60., 79.);
+    // With item 0 closed, the second trigger is centered at y 78.
+    // Pressing it should open beta alone.
+    click(cx, 60., 78.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["", "beta"],
@@ -389,7 +443,7 @@ fn accordion_item_owns_default_disabled_change_and_indicator_state(cx: &mut Test
         .iter()
         .any(|state| state == "alpha:false:false"));
 
-    click(cx, 60., 79.);
+    click(cx, 60., 78.);
     assert_eq!(
         reported.borrow().as_slice(),
         ["false"],
@@ -421,10 +475,9 @@ fn accordion_body_control_tab_reachable_open_skipped_closed(cx: &mut TestAppCont
         .into_any_element()
     });
 
-    // Both closed: header 1 spans y 53..105 (52px + 1px separator). If item
-    // beta were open, its body's button would sit at y 107..143 (52 + 1 +
-    // pt-2 + 36) — a click there must record nothing while closed.
-    click(cx, 60., 125.);
+    // The second button would occupy y 104..140 when open. Clicking
+    // there must record nothing while both items are closed.
+    click(cx, 60., 122.);
     assert!(
         recorded.borrow().is_empty(),
         "a closed item's body must not exist: where its button would be, a \
@@ -450,7 +503,7 @@ fn accordion_body_control_tab_reachable_open_skipped_closed(cx: &mut TestAppCont
     );
 
     // And the same seat answers the pointer.
-    click(cx, 60., 125.);
+    click(cx, 60., 122.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["body", "body"],
@@ -509,12 +562,12 @@ fn accordion_default_single_expand_and_opt_in_multiple(cx: &mut TestAppContext) 
     });
 
     // Row 0 starts at the origin: header 0 centre y 26; with item one open
-    // its 58px body (pt-2 + 40 + pb-4) pushes header 1 down to centre 137.
+    // its 56px body (40 + pb-4) pushes header 1 down to centre 134.
     // The second press must report exactly "two" — the first panel collapsed.
     click(cx, 60., 26.);
     flush_frame(cx);
     settle_collapsible(cx);
-    click(cx, 60., 137.);
+    click(cx, 60., 134.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["one", "two"],
@@ -522,14 +575,14 @@ fn accordion_default_single_expand_and_opt_in_multiple(cx: &mut TestAppContext) 
          must collapse the first"
     );
 
-    // Row 1 starts at y 263 (row 0 ends at 163 + the 100px gap): header 0
-    // centre 289, and with item three open header 1 centre 400. The same two
+    // Row 1 starts at y 260 (row 0 ends at 160 + the 100px gap): header 0
+    // centre 286, and with item three open header 1 centre 394. The same two
     // presses report both keys this time — the opt-in multiple mode
     // (sorted_join puts "four" before "three").
-    click(cx, 60., 289.);
+    click(cx, 60., 286.);
     flush_frame(cx);
     settle_collapsible(cx);
-    click(cx, 60., 400.);
+    click(cx, 60., 394.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["one", "two", "three", "four,three"],

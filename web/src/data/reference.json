@@ -22396,7 +22396,7 @@
         "prop": "variant",
         "type": "\"default\" | \"surface\"",
         "default": "\"default\"",
-        "description": "Selects the flush or rounded surface treatment.",
+        "description": "Selects the flush or rounded surface treatment. FAQ Layout uses a separate surface accordion for each category.",
         "rustOwner": "Accordion",
         "rust": "variant(AccordionVariant)",
         "status": "implemented"
@@ -22770,14 +22770,14 @@
       },
       {
         "token": ".accordion__item::after",
-        "description": "The same one-pixel rule is a flow child rather than an absolute pseudo-element.",
-        "rust": "h(1.) w_full hairline_radius separator",
-        "status": "partial"
+        "description": "The one-pixel rule overlays the bottom of each item except the last. Hiding it leaves trigger positions unchanged.",
+        "rust": "absolute bottom_0 h(1.) w_full hairline_radius separator",
+        "status": "implemented"
       },
       {
         "token": ".accordion__trigger",
-        "description": "Trigger geometry and typography match.",
-        "rust": "flex items_center justify_between px(16.) py(16.) text 14 medium",
+        "description": "Long titles wrap beside the fixed 16px indicator.",
+        "rust": "flex items_center justify_between px(16.) py(16.) text 14 medium + flex_1 min_w(0) title",
         "status": "implemented"
       },
       {
@@ -22794,7 +22794,7 @@
       },
       {
         "token": ".accordion__panel",
-        "description": "measured natural body height drives the 0↔natural height and opacity transitions; closing content stays mounted until the 200ms exit completes, and reduced motion snaps the endpoint.",
+        "description": "A toggled panel starts clipped while measuring its body. Height and opacity animate for 200ms, including exit. Initially expanded panels and reduced motion show the endpoint immediately.",
         "rust": "anim::collapsible_panel + panel_phase + keyed Tween<Pixels/f32>",
         "status": "implemented"
       },
@@ -22806,8 +22806,8 @@
       },
       {
         "token": ".accordion--surface item separators",
-        "description": "Inset geometry matches; the semantic separator token supplies the line color.",
-        "rust": "mx(relative(.03)) w(relative(.94)) separator",
+        "description": "The inset line uses 6% of the surface foreground.",
+        "rust": "left(relative(.03)) w(relative(.94)) soft_mix(surface.foreground, .06)",
         "status": "implemented"
       }
     ]
@@ -23181,7 +23181,7 @@
       },
       {
         "token": ".disclosure__content",
-        "description": "measured natural body height drives both height and opacity for 200ms; closing content stays mounted until the transition ends, while reduced motion removes it immediately.",
+        "description": "A toggled panel measures inside a zero-height clip. Height and opacity animate for 200ms with the closing body mounted until exit. Reduced motion snaps to the endpoint.",
         "rust": "anim::collapsible_panel + panel_phase + keyed Tween<Pixels/f32>",
         "status": "implemented"
       },
@@ -24637,7 +24637,7 @@
         "prop": "variant",
         "type": "\"transparent\" | \"default\" | \"secondary\" | \"tertiary\"",
         "default": "\"default\"",
-        "description": "The visual variant of the surface. The strict root is only `relative text-foreground` plus each variant's fill and foreground pair — no padding, gap, radius or border of its own.",
+        "description": "The variant sets the fill and foreground. The examples add padding, gaps and rounding, plus a border on the transparent example.",
         "rustOwner": "Surface",
         "rust": "variant(SurfaceVariant)",
         "status": "implemented"

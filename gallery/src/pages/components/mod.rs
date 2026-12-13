@@ -1247,6 +1247,43 @@ mod example_quality {
     }
 
     #[test]
+    fn faq_layout_keeps_each_category_independent() {
+        let faq = section_body(page_fn(SRC, "accordion"), "FAQ Layout");
+        assert_eq!(faq.matches("h::AccordionItem::new(").count(), 5);
+        assert_eq!(
+            faq.matches(".variant(h::AccordionVariant::Surface)")
+                .count(),
+            3
+        );
+        for id in ["acc-faq-general", "acc-faq-licensing", "acc-faq-support"] {
+            assert_eq!(faq.matches(&format!(r#".id("{id}")"#)).count(), 1);
+        }
+    }
+
+    #[test]
+    fn surface_examples_own_their_spacing_and_transparent_border() {
+        let page = page_fn(SRC, "surface");
+        for heading in ["Usage", "Variants"] {
+            let body = section_body(page, heading);
+            for token in [
+                ".padding(px(24.))",
+                ".gap(px(12.))",
+                ".rounded(px(24.))",
+                ".line_height(px(20.))",
+                ".line_height(px(24.))",
+            ] {
+                assert!(body.contains(token), "{heading} needs {token}");
+            }
+        }
+        let variants = section_body(page, "Variants");
+        for name in ["Default", "Secondary", "Tertiary", "Transparent"] {
+            assert!(variants.contains(&format!(r#"("{name}", h::SurfaceVariant::{name}"#)));
+        }
+        assert!(variants.contains("variant == h::SurfaceVariant::Transparent"));
+        assert_eq!(variants.matches(".border_1()").count(), 1);
+    }
+
+    #[test]
     fn tag_group_demos_use_keys_from_their_own_collections() {
         let page = page_fn(SRC, "tag_group");
         let disabled = section_body(page, "Disabled");

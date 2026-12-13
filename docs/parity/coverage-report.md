@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `900d79f580066111aff7d578ea46275ffdf33a0be424e565cba66645ad8ed869`
+Inventory verification: `55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -12,9 +12,9 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Metric | Count |
 | --- | --- |
-| Specimens | 950 |
+| Specimens | 968 |
 | Verified | 0 |
-| Outstanding | 950 |
+| Outstanding | 968 |
 | Unobserved/unreviewed | 822 |
 | Components | 69 |
 | Gallery sections | 815 |
@@ -25,7 +25,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | --- | --- |
 | implemented-unverified | 7 |
 | intentional-deviation | 0 |
-| measured-gap | 128 |
+| measured-gap | 146 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
@@ -36,11 +36,11 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Surface | With evidence | Missing evidence |
 | --- | --- | --- |
-| upstream | 133 | 817 |
-| native | 129 | 821 |
-| wasm | 129 | 821 |
-| tests | 133 | 817 |
-| all_surfaces | 129 | 821 |
+| upstream | 151 | 817 |
+| native | 147 | 821 |
+| wasm | 147 | 821 |
+| tests | 151 | 817 |
+| all_surfaces | 147 | 821 |
 
 ## Scripted runs
 
@@ -49,19 +49,22 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-13 | stale | 815 | 0 | 815 |
 | `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-13 | stale | 815 | 0 | 815 |
 | `docs/parity/runs/native-ce7bd3af.json` | native-route-smoke | - | unknown | 0 | 0 | 0 |
+| `docs/parity/runs/native-faq-surface-routes.json` | native-route-smoke | 2026-12-13 | yes | 0 | 0 | 0 |
 | `docs/parity/runs/native-route-smoke.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
-| `docs/parity/runs/native-tag-group-routes.json` | native-route-smoke | 2026-12-13 | yes | 0 | 0 | 0 |
+| `docs/parity/runs/native-tag-group-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
+| `docs/parity/runs/wasm-faq-surface-narrow.json` | wasm-smoke | 2026-12-13 | yes | 14 | 0 | 14 |
+| `docs/parity/runs/wasm-faq-surface-wide.json` | wasm-smoke | 2026-12-13 | yes | 14 | 0 | 14 |
 | `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-13 | stale | 815 | 0 | 815 |
-| `docs/parity/runs/wasm-tag-group-narrow.json` | wasm-smoke | 2026-12-13 | yes | 40 | 0 | 40 |
-| `docs/parity/runs/wasm-tag-group-wide.json` | wasm-smoke | 2026-12-13 | yes | 40 | 0 | 40 |
+| `docs/parity/runs/wasm-tag-group-narrow.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
+| `docs/parity/runs/wasm-tag-group-wide.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 
-Gallery sections with a current passing run: **40** of 815. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
+Gallery sections with a current passing run: **14** of 815. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 
 ## Component queue
 
 | Component | Specimens | Verified | Outstanding |
 | --- | --- | --- | --- |
-| Accordion | 12 | 0 | 12 |
+| Accordion | 22 | 0 | 22 |
 | Alert | 6 | 0 | 6 |
 | Alert Dialog | 14 | 0 | 14 |
 | Autocomplete | 24 | 0 | 24 |
@@ -117,7 +120,7 @@ Gallery sections with a current passing run: **40** of 815. A run is current whi
 | Skeleton | 15 | 0 | 15 |
 | Slider | 23 | 0 | 23 |
 | Spinner | 13 | 0 | 13 |
-| Surface | 4 | 0 | 4 |
+| Surface | 12 | 0 | 12 |
 | Switch | 19 | 0 | 19 |
 | Table | 22 | 0 | 22 |
 | Tabs | 21 | 0 | 21 |
@@ -133,9 +136,9 @@ Gallery sections with a current passing run: **40** of 815. A run is current whi
 
 ## Explicit gap queues
 
-- Measured gaps: **128**
+- Measured gaps: **146**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **950**
+- Unresolved specimen records: **968**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

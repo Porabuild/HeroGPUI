@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "e6c93d959f2b3ada0f66a5e880cb94627607756db1ff3502ffae421da0d712da"
+    "sha256": "023e90e1aea36f64af22d313b2bdac4c4ced6d7425455e3c66d67c99cc86f09a"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -2323,8 +2323,8 @@
       },
       {
         "heading": "FAQ Layout",
-        "code_sha256": "0fcdd416db9597b1ef0fce58c36918047d4b7e10e9d987700a9556c6342525e1",
-        "content_sha256": "6318e3d7fc7e030311df6507a839a4896df7b5b5fb7a290f395b0d60824fb132",
+        "code_sha256": "fefc56388364511547a32fc91c789ded57749b57e40b6cf3a903bda81f6be932",
+        "content_sha256": "9ee94ef7f1a5db083b1f2ad1edf3adf3b456251e9463de0849721f4bedbec4ac",
         "status": "unreviewed",
         "history": [
           {
@@ -2342,6 +2342,12 @@
             "heading": "FAQ Layout",
             "code_sha256": "b88624a4978d5c66da4bb233a29d9757d6f12366b4782d8b259bce591e83c877",
             "content_sha256": "7e09224fa855b45544964ad193a6c95379dc8db8c7df0baa6098dfbf27a69f0e",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "FAQ Layout",
+            "code_sha256": "0fcdd416db9597b1ef0fce58c36918047d4b7e10e9d987700a9556c6342525e1",
+            "content_sha256": "6318e3d7fc7e030311df6507a839a4896df7b5b5fb7a290f395b0d60824fb132",
             "status": "unreviewed"
           }
         ]
@@ -18904,8 +18910,8 @@
     "surface": [
       {
         "heading": "Usage",
-        "code_sha256": "24257e191c656d9f098dc1579cc8adfc8b785a19c3e6fdbd996bd485d0091ae0",
-        "content_sha256": "efbc1d7607cbd0817297152015e4f1705beba1f75bc9f0dc7aa8fd5d511367aa",
+        "code_sha256": "5f3f522d08a60c29fbf4072ecdbb9550801668083cc57e6dbda294da61d98216",
+        "content_sha256": "779516c1b72b0e31855b4467274d12e33d4695f9480a3735a051171ce1a0d2d1",
         "status": "unreviewed",
         "history": [
           {
@@ -18924,13 +18930,19 @@
             "code_sha256": "6a4045444ff0dcee5a84ae35d297a7247241978e11e9f9c246083acc48c7d97c",
             "content_sha256": "a5c6b92a8e61b484caf3fdde72f11092653c1f3eeff7f78ca01887af80d41bc3",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Usage",
+            "code_sha256": "24257e191c656d9f098dc1579cc8adfc8b785a19c3e6fdbd996bd485d0091ae0",
+            "content_sha256": "efbc1d7607cbd0817297152015e4f1705beba1f75bc9f0dc7aa8fd5d511367aa",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Variants",
-        "code_sha256": "ff50db1313a9b7f38b7e732adb4ff7d53122b9ee60bc7479ec700ce60fe13140",
-        "content_sha256": "101b715e9da7b9e692891286953f754c0eb615987d5bf70f187f2cffb480280e",
+        "code_sha256": "f3ff185059e638c5b9c81c7ec6ddef73e9f8ae56cc6b1c44bfc2a788d5741664",
+        "content_sha256": "711d019940f458628a2125826f57df3792b7ef6335e490efe33d3ed34ee5c5f7",
         "status": "unreviewed",
         "history": [
           {
@@ -18942,6 +18954,12 @@
             "heading": "Variants",
             "code_sha256": "72e08c92999d2ec930508015eb48f7a07b19f96cc9fbf42fd7c4dca56dbb051e",
             "content_sha256": "ccec56d332d029f09d6069513af52c255b4880b6e78bdb40ead6af21ceaf3c99",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Variants",
+            "code_sha256": "ff50db1313a9b7f38b7e732adb4ff7d53122b9ee60bc7479ec700ce60fe13140",
+            "content_sha256": "101b715e9da7b9e692891286953f754c0eb615987d5bf70f187f2cffb480280e",
             "status": "unreviewed"
           }
         ]
@@ -27030,14 +27048,14 @@
   ],
   "reference_source": {
     "path": "web/src/data/reference.json",
-    "sha256": "82c15b1caf53197797c89097a425576fc0ec06df18b080c4191bcdcd118df1bd"
+    "sha256": "daa7b6ef509d66e7e23f2325fec5b5000552dc2df47472746508ff585c280d7e"
   },
   "catalog_source": {
     "path": "web/src/data/catalog.json",
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "851cf07e552a1dda77f5f7a09713bd35dc2aeaa04c197234fb6f4530cfa7cd7d",
+    "sha256": "8b20189a1430f3f0693ec7d057ff1ec0c60e021719cb960dfa986249c4485812",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -27345,7 +27363,7 @@
       ".shots/test_parity_report.py": "28f4d44532bbecdf32438815fcbd3622bc918511fbe2cfcaf70707509664e511",
       ".shots/theme_serde_audit.py": "392a1968af4a65218e63ba8f06405684182bfcb1497d772489a0e14dd581b08f",
       ".shots/token_audit.py": "31756481a9ebd5bff76e143681b23f091ab5db5a8ca5c1732d8112e9d19e2309",
-      ".shots/visual_regression.py": "d878488af016c5f832accb5f6eebab51201c0ff0f34977cc3ed10eb1f25ed83f",
+      ".shots/visual_regression.py": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5",
       ".shots/write_only.py": "ebfacd961c597d8fd625fb9a29f24efaff245dfad9b1032649537fca25f8954a",
       "Cargo.lock": "550fb73c088b4984576af88c0be84a96c22f9e6a96640ff72ce897cf063d409c",
       "Cargo.toml": "57f232407cb2ca811384e3825f0e9863a4771bce31ab9c51fc58dd552ff227cb",
@@ -27355,10 +27373,10 @@
       "crates/herogpui-components/Cargo.toml": "cb486280d80e3567f0902b93fa7759ed0cb0b12645846bca763b35e9d079cc54",
       "crates/herogpui-components/src/a11y/observer.rs": "d400b0f9f645b86428f2619e9d4f187de980c518101dd4ce91be32a3589f06b5",
       "crates/herogpui-components/src/a11y.rs": "931345a2feb47db8a327b12f109f3d0ee15e3902ce4b917465638fbd65a7a886",
-      "crates/herogpui-components/src/accordion.rs": "c9713568f8f57a83799f737874c5d37d2bfe7781954eab4ff997889455402758",
+      "crates/herogpui-components/src/accordion.rs": "7d833921a9c07b69119b85c841709dfc5c046d413f193363be7de5cfc564e09a",
       "crates/herogpui-components/src/alert.rs": "7aa4779e4c3b436ac9089f4d7893879bf6ef27273bf204d8c3f7c44822b7e126",
       "crates/herogpui-components/src/alert_dialog.rs": "e22f9c83a0977c87e189de9527f4449f65aba7f5316b0f0ee2ff919f6d705179",
-      "crates/herogpui-components/src/anim.rs": "5e5a1f5f645e6a1d49df78a3cad09b63b46209ac61bc48181bace7ea20fb5065",
+      "crates/herogpui-components/src/anim.rs": "5b5ab7bc35f208ffbb5388d5863bee0f731843c1ec3b876939649657878a1cff",
       "crates/herogpui-components/src/assets.rs": "7f1dd4eae2b3e0575fb970e9ee7d630e3137944e059ff4ca0a25327fd62477a8",
       "crates/herogpui-components/src/autocomplete.rs": "269f6de566179fc57ad181fd58ba59783c49f7b7b32744a3c778658bd1f22ae4",
       "crates/herogpui-components/src/avatar.rs": "4c37667b017ca7864d540a1290b2907de5f70ed87405bdcb38de62e683b3255e",
@@ -27519,7 +27537,7 @@
       "crates/herogpui-components/tests/link_deep.rs": "ae11459007d3eb164451a22435a8eb761b4e92f5b0a0d60af45c32de5ec6f804",
       "crates/herogpui-components/tests/menu_bar.rs": "c6aa9ae295ad513104ec21bb9149ad6bb3084be46053a18f90343bf4432f6d7e",
       "crates/herogpui-components/tests/migration_extensions.rs": "7c82358a1b4a448530c2c656530cf722fd992a988d2f27b8c875a140c2f9c593",
-      "crates/herogpui-components/tests/nav_deep.rs": "50f83f7568526b1912226880db790bc69b47713ef6bf033c7ea439dec4a47d89",
+      "crates/herogpui-components/tests/nav_deep.rs": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0",
       "crates/herogpui-components/tests/overlay_padding.rs": "b845780b2958e30a491033c11d2ad847a3d6f938f1f9b6d7f419abfe05095a56",
       "crates/herogpui-components/tests/overlay_stack_color_deep.rs": "2ca32785fe9ab2f7b53fdb4b651beafbe0f8d365bba4a05b07c879ad8a811921",
       "crates/herogpui-components/tests/overlay_stack_date_deep.rs": "3efa2f7ba47808df710f37cd98d2658f2339e4db2fcd5e70784d610d2a81463b",
@@ -27566,7 +27584,7 @@
       "crates/herogpui-components/tests/table_and_drag.rs": "7e9f8b32be49fb7494871d345ceb424b3105c647742b4f9ae6efae73403ff160",
       "crates/herogpui-components/tests/table_deep.rs": "bb7e69abbda236991828c92e945816a20da96ddb76b190216fd5ac10caf4f184",
       "crates/herogpui-components/tests/table_extras.rs": "1093a9c08c28a921c7906a3a54dcd624f1d819dd58cc9966fb0cecad31a066b0",
-      "crates/herogpui-components/tests/table_tabs_accordion.rs": "636e27f1b46554e673932918619e8ba44ad8a9418c3a2c0e01aa390b68c2eda9",
+      "crates/herogpui-components/tests/table_tabs_accordion.rs": "5dc099d9b492305bb727b23e7315cbed760fe7ea48d4423edf3f5f19e9022b53",
       "crates/herogpui-components/tests/tabs_deep.rs": "6db4e65efafbd89ebd32b2ffd292b071bf7fce58ab95004c337f464abad7d165",
       "crates/herogpui-components/tests/tag_geometry_deep.rs": "d5e1d20d69061f57a648abf8e8184e2bc3e67e64f8fb3d8436f5e2c887f2406f",
       "crates/herogpui-components/tests/text_fields.rs": "620ab547d8978e976cbce41df95d31d7dcffd9798e0ef505e31dfc785982c5e9",
@@ -27682,10 +27700,10 @@
       "gallery/src/pages/components/date_and_time.rs": "4021cfeefb81eb0c57fcb7ed23097e4e6b0fc1dd2a76b4d7bfdc4d99f8a8245b",
       "gallery/src/pages/components/feedback.rs": "cffae5fef4777ab927767bbca825bb126b79ec7fc64b3eb53aab5a293615e1fb",
       "gallery/src/pages/components/forms.rs": "e434aaf1705eebc80d9dfbce7698f69b122f773dc4e3d1a564e0db0c20b4bcc7",
-      "gallery/src/pages/components/layout.rs": "170c0c31cc0952c9d8db93d19baf88e103b3be5291cd2ea8e06d53173f6b05a6",
+      "gallery/src/pages/components/layout.rs": "8c1da0d237acdd4c7f2dd0a57491941b8f51723f8083a800313b156abfa54acc",
       "gallery/src/pages/components/media.rs": "4890d054aa376134457ea37692558235c246946a1a7472609a0dd12f5d68c2c4",
-      "gallery/src/pages/components/mod.rs": "27b4da3e98cfa867a1ff0a32ac78cf9d2bc6d2118e07a81d9397d696608da053",
-      "gallery/src/pages/components/navigation.rs": "8fc87b2e10e952a9208ae998084ee1d435832dda29a33343a4ae0f697a115459",
+      "gallery/src/pages/components/mod.rs": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144",
+      "gallery/src/pages/components/navigation.rs": "06468c291a5997cd4806a5bcc9be879b458d96895922d781233f46463e620824",
       "gallery/src/pages/components/overlays.rs": "cf42a751885804202f22b662baf56430fd7f6224522f1e4b57786e1dd63e4b22",
       "gallery/src/pages/components/pickers.rs": "f71ca97e3dfd3e1461ee8bc52206e9688a5e9e456689062ed0b8c81f7a1da7cd",
       "gallery/src/pages/components/sheet.rs": "013da20e7df0c1eb571cd4e836a4aa78f419869bf31eb0bb88f32839a08d6ebd",
@@ -27704,10 +27722,10 @@
       "gallery/src/pages/reference_metadata/date_and_time.rs": "a4bed55cb6081c1110d3faec336de8d19e560697cb2d6a9c47ca1d2257ad3eea",
       "gallery/src/pages/reference_metadata/feedback.rs": "0a66a3fce172abaac2a5c0f4a58a6c70dfa68762ef1400a3cf41652268cfda70",
       "gallery/src/pages/reference_metadata/forms.rs": "9e8f3e9074ea5dddfc3760ec953adc79861eb54a0e18f613db1e2d9b4c1d7ec1",
-      "gallery/src/pages/reference_metadata/layout.rs": "c6f3642c834d815121bb90f8cd4018fa3041136cfa4ed40d732cdced8d886001",
+      "gallery/src/pages/reference_metadata/layout.rs": "d6974636506610ecd6c5e47fc84d54074f66765168a8735d9a913f666a8293dd",
       "gallery/src/pages/reference_metadata/media.rs": "5a92a27ba03a939e2b5be83c567f7b8e5317b2d24e68892db2e88f3629857bd9",
       "gallery/src/pages/reference_metadata/mod.rs": "ea48126d4d02bbad6f1e2abf530cb56b689c9527bd45b491ea744c7dbdcc70b1",
-      "gallery/src/pages/reference_metadata/navigation.rs": "e026681b6f1afeb3d54668561403732f7c47162c7040948591c0b06efce21291",
+      "gallery/src/pages/reference_metadata/navigation.rs": "4a5ca47806c0554ded56fb512e9df3ef00c89fca1cee92efe9f222cedf075661",
       "gallery/src/pages/reference_metadata/overlays.rs": "91f49c25bb2becd202cf3d50cb0ea60d4e2610e273f74311911238ef9f6492a8",
       "gallery/src/pages/reference_metadata/pickers.rs": "ff7970f0569ee1587e5e169b03c8ed371cb75466ba60e373563bebe55460b77f",
       "gallery/src/pages/reference_metadata/sheet.rs": "1f9eaa873991ebc666e44c4377d0a84a1258f5e73d8cfbf121f16c2862371296",
@@ -27824,10 +27842,10 @@
       "web/src/data/catalog.json": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96",
       "web/src/data/extensions.json": "375d5fd6d08d1415ce837de7ca33895199d80945c1a63470589b276a99fc82b9",
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
-      "web/src/data/reference.json": "82c15b1caf53197797c89097a425576fc0ec06df18b080c4191bcdcd118df1bd",
+      "web/src/data/reference.json": "daa7b6ef509d66e7e23f2325fec5b5000552dc2df47472746508ff585c280d7e",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "e6c93d959f2b3ada0f66a5e880cb94627607756db1ff3502ffae421da0d712da",
-      "web/src/data/wasm-parity.json": "6b0ea227cb0e1ae551ad2f63370c4d8828564b6c75a93501a5518cdb0d828ad8",
+      "web/src/data/rust-examples.json": "023e90e1aea36f64af22d313b2bdac4c4ced6d7425455e3c66d67c99cc86f09a",
+      "web/src/data/wasm-parity.json": "dd46649b2bc6dedb7e3fb3c144cb38602ec43d9d578c9b242d03c44470a43f4f",
       "web/src/data/wasm-sections.json": "970d9515eaff8a9c8f2cb344938ec47fad13a0c4d5278a2e7c60cf891faa2917",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -40079,6 +40097,1642 @@
       }
     },
     {
+      "id": "accordion/faq-layout/rest-light-1024x681",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/accordion/faq.tsx",
+        "selector": "#stage",
+        "demoSection": "FAQ Layout"
+      },
+      "port": {
+        "module": "accordion",
+        "galleryPage": "Accordion",
+        "gallerySection": "FAQ Layout",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 1024,
+          "height": 681,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/accordion/faq-layout-light.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/accordion/faq-layout-light.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/accordion/faq-layout-light.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          },
+          {
+            "path": "crates/herogpui-components/tests/nav_deep.rs",
+            "sha256": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "accordion/faq-layout/rest-dark-1024x681",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/accordion/faq.tsx",
+        "selector": "#stage",
+        "demoSection": "FAQ Layout"
+      },
+      "port": {
+        "module": "accordion",
+        "galleryPage": "Accordion",
+        "gallerySection": "FAQ Layout",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 1024,
+          "height": 681,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/accordion/faq-layout-dark.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/accordion/faq-layout-dark.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/accordion/faq-layout-dark.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          },
+          {
+            "path": "crates/herogpui-components/tests/nav_deep.rs",
+            "sha256": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "surface/usage/rest-light-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/surface/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "surface",
+        "galleryPage": "Surface",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 1024,
+          "height": 681,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/usage-light.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/usage-light.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/usage-light.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "surface/usage/rest-dark-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/surface/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "surface",
+        "galleryPage": "Surface",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 1024,
+          "height": 681,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/usage-dark.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/usage-dark.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/usage-dark.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "surface/variants/rest-light-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/surface/variants.tsx",
+        "selector": "#stage",
+        "demoSection": "Variants"
+      },
+      "port": {
+        "module": "surface",
+        "galleryPage": "Surface",
+        "gallerySection": "Variants",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 1024,
+          "height": 681,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/variants-light.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/variants-light.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/variants-light.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "surface/variants/rest-dark-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/surface/variants.tsx",
+        "selector": "#stage",
+        "demoSection": "Variants"
+      },
+      "port": {
+        "module": "surface",
+        "galleryPage": "Surface",
+        "gallerySection": "Variants",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 1024,
+          "height": 681,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/variants-dark.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/variants-dark.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/1024x681/surface/variants-dark.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "accordion/faq-layout/rest-light-360x640",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/accordion/faq.tsx",
+        "selector": "#stage",
+        "demoSection": "FAQ Layout"
+      },
+      "port": {
+        "module": "accordion",
+        "galleryPage": "Accordion",
+        "gallerySection": "FAQ Layout",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/accordion/faq-layout-light.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/accordion/faq-layout-light.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/accordion/faq-layout-light.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          },
+          {
+            "path": "crates/herogpui-components/tests/nav_deep.rs",
+            "sha256": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "accordion/faq-layout/rest-dark-360x640",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/accordion/faq.tsx",
+        "selector": "#stage",
+        "demoSection": "FAQ Layout"
+      },
+      "port": {
+        "module": "accordion",
+        "galleryPage": "Accordion",
+        "gallerySection": "FAQ Layout",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/accordion/faq-layout-dark.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/accordion/faq-layout-dark.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/accordion/faq-layout-dark.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          },
+          {
+            "path": "crates/herogpui-components/tests/nav_deep.rs",
+            "sha256": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "surface/usage/rest-light-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/surface/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "surface",
+        "galleryPage": "Surface",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/usage-light.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/usage-light.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/usage-light.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "surface/usage/rest-dark-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/surface/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "surface",
+        "galleryPage": "Surface",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/usage-dark.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/usage-dark.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/usage-dark.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "surface/variants/rest-light-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/surface/variants.tsx",
+        "selector": "#stage",
+        "demoSection": "Variants"
+      },
+      "port": {
+        "module": "surface",
+        "galleryPage": "Surface",
+        "gallerySection": "Variants",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/variants-light.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/variants-light.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/variants-light.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "surface/variants/rest-dark-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/surface/variants.tsx",
+        "selector": "#stage",
+        "demoSection": "Variants"
+      },
+      "port": {
+        "module": "surface",
+        "galleryPage": "Surface",
+        "gallerySection": "Variants",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360,
+          "height": 640,
+          "deviceScaleFactor": 2,
+          "mobile": false
+        },
+        "motion": "reduce"
+      },
+      "state": "rest",
+      "setup": [
+        "Render the gallery section and tagged demo at rest."
+      ],
+      "assertions": [
+        "Compare all three raw RGB images at the same viewport and scale.",
+        "Inspect line breaks, separator positions and clipping."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/variants-dark.png/after"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/variants-dark.png/after"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "resting/360x640/surface/variants-dark.png/after"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-full-120",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/accordion/faq.tsx",
+        "selector": "#stage",
+        "demoSection": "FAQ Layout"
+      },
+      "port": {
+        "module": "accordion",
+        "galleryPage": "Accordion",
+        "gallerySection": "FAQ Layout",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Open and close the longer Licensing answer.",
+        "Inspect the answer line ends and compare all three frames at each timestamp.",
+        "Confirm the resting frames return to their initial pixels."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-dark-full-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-dark-full-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-dark-full-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          },
+          {
+            "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+            "sha256": "5dc099d9b492305bb727b23e7315cbed760fe7ea48d4423edf3f5f19e9022b53"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "7ea20751f7542ffda5b69818b5213808a8a96cc20fbab96a38f1a4fbb24e2a2f"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "3952b6644da078f600883dff54843e06451be4a2d1307503f9618ccb8a77d0a9"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": "crates/herogpui-components/tests/nav_deep.rs",
+            "sha256": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/accordion/faq.tsx",
+        "selector": "#stage",
+        "demoSection": "FAQ Layout"
+      },
+      "port": {
+        "module": "accordion",
+        "galleryPage": "Accordion",
+        "gallerySection": "FAQ Layout",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Open and close the longer Licensing answer.",
+        "Inspect the answer line ends and compare all three frames at each timestamp.",
+        "Confirm the resting frames return to their initial pixels."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-dark-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-dark-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-dark-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          },
+          {
+            "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+            "sha256": "5dc099d9b492305bb727b23e7315cbed760fe7ea48d4423edf3f5f19e9022b53"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "7ea20751f7542ffda5b69818b5213808a8a96cc20fbab96a38f1a4fbb24e2a2f"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "3952b6644da078f600883dff54843e06451be4a2d1307503f9618ccb8a77d0a9"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": "crates/herogpui-components/tests/nav_deep.rs",
+            "sha256": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-reduce-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/accordion/faq.tsx",
+        "selector": "#stage",
+        "demoSection": "FAQ Layout"
+      },
+      "port": {
+        "module": "accordion",
+        "galleryPage": "Accordion",
+        "gallerySection": "FAQ Layout",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "reduce",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Open and close the longer Licensing answer.",
+        "Inspect the answer line ends and compare all three frames at each timestamp.",
+        "Confirm the resting frames return to their initial pixels."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-dark-reduce-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-dark-reduce-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-dark-reduce-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          },
+          {
+            "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+            "sha256": "5dc099d9b492305bb727b23e7315cbed760fe7ea48d4423edf3f5f19e9022b53"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "7ea20751f7542ffda5b69818b5213808a8a96cc20fbab96a38f1a4fbb24e2a2f"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "3952b6644da078f600883dff54843e06451be4a2d1307503f9618ccb8a77d0a9"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": "crates/herogpui-components/tests/nav_deep.rs",
+            "sha256": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-full-120",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/accordion/faq.tsx",
+        "selector": "#stage",
+        "demoSection": "FAQ Layout"
+      },
+      "port": {
+        "module": "accordion",
+        "galleryPage": "Accordion",
+        "gallerySection": "FAQ Layout",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Open and close the longer Licensing answer.",
+        "Inspect the answer line ends and compare all three frames at each timestamp.",
+        "Confirm the resting frames return to their initial pixels."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-light-full-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-light-full-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-light-full-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          },
+          {
+            "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+            "sha256": "5dc099d9b492305bb727b23e7315cbed760fe7ea48d4423edf3f5f19e9022b53"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "7ea20751f7542ffda5b69818b5213808a8a96cc20fbab96a38f1a4fbb24e2a2f"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "3952b6644da078f600883dff54843e06451be4a2d1307503f9618ccb8a77d0a9"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": "crates/herogpui-components/tests/nav_deep.rs",
+            "sha256": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/accordion/faq.tsx",
+        "selector": "#stage",
+        "demoSection": "FAQ Layout"
+      },
+      "port": {
+        "module": "accordion",
+        "galleryPage": "Accordion",
+        "gallerySection": "FAQ Layout",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Open and close the longer Licensing answer.",
+        "Inspect the answer line ends and compare all three frames at each timestamp.",
+        "Confirm the resting frames return to their initial pixels."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-light-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-light-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-light-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          },
+          {
+            "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+            "sha256": "5dc099d9b492305bb727b23e7315cbed760fe7ea48d4423edf3f5f19e9022b53"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "7ea20751f7542ffda5b69818b5213808a8a96cc20fbab96a38f1a4fbb24e2a2f"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "3952b6644da078f600883dff54843e06451be4a2d1307503f9618ccb8a77d0a9"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": "crates/herogpui-components/tests/nav_deep.rs",
+            "sha256": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-reduce-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/accordion/faq.tsx",
+        "selector": "#stage",
+        "demoSection": "FAQ Layout"
+      },
+      "port": {
+        "module": "accordion",
+        "galleryPage": "Accordion",
+        "gallerySection": "FAQ Layout",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "reduce",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:175,440",
+        "wait:160",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "down:175,440",
+        "wait:50",
+        "up:175,440",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Open and close the longer Licensing answer.",
+        "Inspect the answer line ends and compare all three frames at each timestamp.",
+        "Confirm the resting frames return to their initial pixels."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-light-reduce-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-light-reduce-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/faq-surface-layout.json",
+            "sha256": "30baff963e986226ad8068f68985de8e0871e771316992075d1d049151df4df4",
+            "run": "faqMotion/faq-light-reduce-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/visual_regression.py",
+            "sha256": "a6b5ff9be39f7904c3a7e85ff1deb87b84800e7688877bf383bf5edbfa4ad2d5"
+          },
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/compare.py",
+            "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          },
+          {
+            "path": "gallery/src/pages/components/mod.rs",
+            "sha256": "90bbaeda55e21ee9be07bb5d07faa77de0b002fccd1bbb23ee4dc419f7c46144"
+          },
+          {
+            "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+            "sha256": "5dc099d9b492305bb727b23e7315cbed760fe7ea48d4423edf3f5f19e9022b53"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "7ea20751f7542ffda5b69818b5213808a8a96cc20fbab96a38f1a4fbb24e2a2f"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "3952b6644da078f600883dff54843e06451be4a2d1307503f9618ccb8a77d0a9"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": "crates/herogpui-components/tests/nav_deep.rs",
+            "sha256": "5be837d403227621bb79b83e782f887a6e233f2c019f8e02486f795ce92613f0"
+          }
+        ]
+      },
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+    },
+    {
       "id": "gallery/accordion/usage",
       "component": "Accordion",
       "scope": "gallery-section",
@@ -41197,8 +42851,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "0fcdd416db9597b1ef0fce58c36918047d4b7e10e9d987700a9556c6342525e1",
-        "contentSha256": "6318e3d7fc7e030311df6507a839a4896df7b5b5fb7a290f395b0d60824fb132",
+        "codeSha256": "fefc56388364511547a32fc91c789ded57749b57e40b6cf3a903bda81f6be932",
+        "contentSha256": "9ee94ef7f1a5db083b1f2ad1edf3adf3b456251e9463de0849721f4bedbec4ac",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(navigation)/accordion.mdx"
       },
       "history": [
@@ -41311,6 +42965,43 @@
             "codeSha256": "0fcdd416db9597b1ef0fce58c36918047d4b7e10e9d987700a9556c6342525e1",
             "contentSha256": "6318e3d7fc7e030311df6507a839a4896df7b5b5fb7a290f395b0d60824fb132",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(navigation)/accordion.mdx"
+          }
+        },
+        {
+          "id": "gallery/accordion/faq-layout",
+          "component": "Accordion",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "FAQ Layout"
+          },
+          "port": {
+            "module": "accordion",
+            "galleryPage": "Accordion",
+            "gallerySection": "FAQ Layout",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "0fcdd416db9597b1ef0fce58c36918047d4b7e10e9d987700a9556c6342525e1",
+            "contentSha256": "6318e3d7fc7e030311df6507a839a4896df7b5b5fb7a290f395b0d60824fb132",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(navigation)/accordion.mdx"
           }
         }
       ]
@@ -145519,8 +147210,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "24257e191c656d9f098dc1579cc8adfc8b785a19c3e6fdbd996bd485d0091ae0",
-        "contentSha256": "efbc1d7607cbd0817297152015e4f1705beba1f75bc9f0dc7aa8fd5d511367aa",
+        "codeSha256": "5f3f522d08a60c29fbf4072ecdbb9550801668083cc57e6dbda294da61d98216",
+        "contentSha256": "779516c1b72b0e31855b4467274d12e33d4695f9480a3735a051171ce1a0d2d1",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(layout)/surface.mdx"
       },
       "history": [
@@ -145671,6 +147362,43 @@
             "contentSha256": "a5c6b92a8e61b484caf3fdde72f11092653c1f3eeff7f78ca01887af80d41bc3",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(layout)/surface.mdx"
           }
+        },
+        {
+          "id": "gallery/surface/usage",
+          "component": "Surface",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Usage"
+          },
+          "port": {
+            "module": "surface",
+            "galleryPage": "Surface",
+            "gallerySection": "Usage",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "24257e191c656d9f098dc1579cc8adfc8b785a19c3e6fdbd996bd485d0091ae0",
+            "contentSha256": "efbc1d7607cbd0817297152015e4f1705beba1f75bc9f0dc7aa8fd5d511367aa",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(layout)/surface.mdx"
+          }
         }
       ]
     },
@@ -145706,8 +147434,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "ff50db1313a9b7f38b7e732adb4ff7d53122b9ee60bc7479ec700ce60fe13140",
-        "contentSha256": "101b715e9da7b9e692891286953f754c0eb615987d5bf70f187f2cffb480280e",
+        "codeSha256": "f3ff185059e638c5b9c81c7ec6ddef73e9f8ae56cc6b1c44bfc2a788d5741664",
+        "contentSha256": "711d019940f458628a2125826f57df3792b7ef6335e490efe33d3ed34ee5c5f7",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(layout)/surface.mdx"
       },
       "history": [
@@ -145820,6 +147548,43 @@
             "codeSha256": "ff50db1313a9b7f38b7e732adb4ff7d53122b9ee60bc7479ec700ce60fe13140",
             "contentSha256": "101b715e9da7b9e692891286953f754c0eb615987d5bf70f187f2cffb480280e",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(layout)/surface.mdx"
+          }
+        },
+        {
+          "id": "gallery/surface/variants",
+          "component": "Surface",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Variants"
+          },
+          "port": {
+            "module": "surface",
+            "galleryPage": "Surface",
+            "gallerySection": "Variants",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "ff50db1313a9b7f38b7e732adb4ff7d53122b9ee60bc7479ec700ce60fe13140",
+            "contentSha256": "101b715e9da7b9e692891286953f754c0eb615987d5bf70f187f2cffb480280e",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(layout)/surface.mdx"
           }
         }
       ]
@@ -173443,7 +175208,7 @@
       ]
     }
   ],
-  "verification_sha256": "900d79f580066111aff7d578ea46275ffdf33a0be424e565cba66645ad8ed869",
+  "verification_sha256": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -176911,6 +178676,23 @@
       "failing_ids": []
     },
     {
+      "path": "docs/parity/runs/native-faq-surface-routes.json",
+      "sha256": "d7ff70cfcd4cdbac82ccb07b7b91c014e5a52f85b56a169499c435bcf2195366",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "identity": {
+        "source_sha256": "8b20189a1430f3f0693ec7d057ff1ec0c60e021719cb960dfa986249c4485812"
+      },
+      "current": true,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "passing_ids": [],
+      "failing_ids": []
+    },
+    {
       "path": "docs/parity/runs/native-route-smoke.json",
       "sha256": "34f67b0ce46be1738555c1e5345b557e0a27e823d7f8b625b7822c62ff71abc2",
       "kind": "native-route-smoke",
@@ -176935,13 +178717,77 @@
       "identity": {
         "source_sha256": "851cf07e552a1dda77f5f7a09713bd35dc2aeaa04c197234fb6f4530cfa7cd7d"
       },
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 0,
         "fail": 0,
         "skip": 0
       },
       "passing_ids": [],
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-faq-surface-narrow.json",
+      "sha256": "5a59d7897306393e7705c8de74e452fb9d5544ac5499bacae1806ee2bf0d9edf",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "identity": {
+        "inputs_sha256": "c450b0f76af5003bc73d3df080bfbc25affbfce55f41c185adc8b2dd44f4274a"
+      },
+      "current": true,
+      "counts": {
+        "pass": 14,
+        "fail": 0,
+        "skip": 0
+      },
+      "passing_ids": [
+        "gallery/accordion/controlled",
+        "gallery/accordion/custom-indicator",
+        "gallery/accordion/default",
+        "gallery/accordion/disabled-state",
+        "gallery/accordion/faq-layout",
+        "gallery/accordion/hidden-separator",
+        "gallery/accordion/hover-colour",
+        "gallery/accordion/multiple-expanded",
+        "gallery/accordion/surface",
+        "gallery/accordion/usage",
+        "gallery/accordion/without-separator",
+        "gallery/surface/usage",
+        "gallery/surface/variants",
+        "gallery/surface/with-form-components"
+      ],
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-faq-surface-wide.json",
+      "sha256": "17bb5afd8f099953e0f01ea52666854f562dfdcf6a01332f98f974a591653d74",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "identity": {
+        "inputs_sha256": "c450b0f76af5003bc73d3df080bfbc25affbfce55f41c185adc8b2dd44f4274a"
+      },
+      "current": true,
+      "counts": {
+        "pass": 14,
+        "fail": 0,
+        "skip": 0
+      },
+      "passing_ids": [
+        "gallery/accordion/controlled",
+        "gallery/accordion/custom-indicator",
+        "gallery/accordion/default",
+        "gallery/accordion/disabled-state",
+        "gallery/accordion/faq-layout",
+        "gallery/accordion/hidden-separator",
+        "gallery/accordion/hover-colour",
+        "gallery/accordion/multiple-expanded",
+        "gallery/accordion/surface",
+        "gallery/accordion/usage",
+        "gallery/accordion/without-separator",
+        "gallery/surface/usage",
+        "gallery/surface/variants",
+        "gallery/surface/with-form-components"
+      ],
       "failing_ids": []
     },
     {
@@ -177785,7 +179631,7 @@
       "identity": {
         "inputs_sha256": "c41c021381dcc1cea24a6eb1f43ae94d381dc96b439f772ff283a683f0a7bdc1"
       },
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 40,
         "fail": 0,
@@ -177843,7 +179689,7 @@
       "identity": {
         "inputs_sha256": "c41c021381dcc1cea24a6eb1f43ae94d381dc96b439f772ff283a683f0a7bdc1"
       },
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 40,
         "fail": 0,
