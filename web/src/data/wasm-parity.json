@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "8bc00eb37a2246ba1a2e34c09879740cbbf0f746ae8d1733e9a7aa58576137fc",
+  "inputsSha256": "495cb7ce6878301103bdca98b5db30c6900e995ebe06cf922d5dbc1ab2d52b1e",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -1180,7 +1180,7 @@
     },
     "date-range-picker/Custom Indicator": {
       "codeSha256": "3f40da6ffc0261c97ea5348a51819f2346cea701511e5f19020c6fdbbafc2bb3",
-      "descriptionSha256": "5b270a101b87079801f119b3fa2844207c7b53f1fe1a296f415bfae9e4e62fe6"
+      "descriptionSha256": "346b7296863d947b02edb3079b4ef4b16de35cd875247f0566da97d2fb56849b"
     },
     "date-range-picker/Disabled": {
       "codeSha256": "44d233461fee4301f595e3f1f007435484f9ca8a0af02d26f8e2b2568fb7b9ee",

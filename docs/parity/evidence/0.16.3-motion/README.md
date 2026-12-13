@@ -3,9 +3,10 @@
 [Replays](replays.json) records measured differences. Each record is an
 individual pointer sequence in the Usage section of the indicated component.
 The names describe the intended action. For example, a dismissal attempt
-does not establish that the popup actually closed. These pointer traces predate the Tag Group focus fix. The separate
-foreground check below uses the rebuilt native binary. The input coordinates
-are logical points. Image bounds are physical pixels.
+does not establish that the popup actually closed. These pointer traces include
+the Tag Group focus and Date Range Picker layout fixes. The foreground check
+below predates the layout change. The input coordinates are logical points.
+Image bounds are physical pixels.
 
 Use the [pointer replay instructions](../../fixtures.md#replay-pointer-transitions)
 with the recorded viewport, input, motion, theme, frame rate and 260 ms
@@ -22,9 +23,23 @@ directory per sequence.
 - Each peak is the first frame with the largest sum of absolute RGB
   differences for that pair. Raw comparisons include all pixels, including
   the port's dotted stage. No antialiasing tolerance or text mask is applied.
-- The CI capture list changed during this run. The workflow participates in
-  the web input hash. The two local builds have identical WASM and JS bytes.
-  Each replay retains its actual input hash. Neither artifact used wasm-opt.
+- All replays use the same local WASM and JS bytes. Each replay retains its
+  input hash. The local build skipped wasm-opt.
+
+## Still images
+
+[Full-frame comparisons](stills.json) cover reduced motion in both themes
+at 1024 × 681 and 360 × 640 points at 2×. Follow the [capture instructions](../../fixtures.md)
+at each size. The comparison digest identifies the local output of
+`compare.py`. Each reference pair is a candidate. Some show different data,
+labels, icons or controls. The numbers include all background pixels and
+cannot establish equivalent layout by themselves.
+
+The dark disabled Color Area differs between web and macOS at 360 × 640.
+In physical pixels the affected column is x = 136, y = 440 through 839.
+The maximum channel error is 12. Three additional Chrome sessions with
+`--only color-area --viewport 360x640@2 --all-dark --metal` produced the
+same web PNG as the full run. The discrepancy remains open.
 
 ## Findings
 
@@ -44,6 +59,21 @@ now have that gap. The virtualizer owns the positions of its rows.
 `control_slots.rs` covers explicit zero, the gap hit target and virtual
 scrolling through the final option.
 
+[Date Range Picker measurements](date-range-picker.json) compare the same
+tagged references before and after changing the start field to its intrinsic
+width. The separator previously moved by 20 points when the field grew
+from 280 to 320 points. The new regression in `date_field_picker_deep.rs`
+also checks that Tab and Shift+Tab reveal each date in a narrow field while
+the trigger stays fixed.
+
+The Usage example improved in both themes at both sizes. Differences increased
+in some other comparisons. Custom Indicator has a different separator and
+icon. Disabled has empty dates in the gallery and filled dates in HeroUI.
+Form Example differs in field width, help text, validation and submit button.
+Keep these cases open. The local field names `mac` and `web` identify the
+standard viewport. `narrow` and `narrowweb` identify the 360 point viewport
+on macOS and Chrome respectively.
+
 The comparison still detects glyph and shadow differences. The Button press
 and release do not follow the same pixel path as the CSS transform. The
 reduced-motion Checkbox changes immediately in GPUI while the reference
@@ -54,7 +84,7 @@ latency or complete motion coverage.
 ## Browser accessibility
 
 [Chrome observations](chrome-ax.json) record the first gallery example on
-each page of the rebuilt WASM gallery after the Tag Group fix. To reproduce, enable Chrome's Accessibility
+each page of the rebuilt WASM gallery. To reproduce, enable Chrome's Accessibility
 domain, open the standalone gallery in component preview at 1024 × 681,
 2×, with reduced motion, then send the same `herogpui:preview-section`
 messages as the browser smoke test. After rendering, call
@@ -98,14 +128,12 @@ therefore remains open. No speech or rotor test is inferred from these results.
 ## Repeat captures
 
 [Repeat measurements](repeats.json) use the rebuilt gallery, light and dark
-themes, reduced motion and a 1024 × 681 viewport at 2×. The web rerun covers
-the full gallery. The native repeat is a targeted subset selected because
-those screenshots varied between development builds. Both measurements
+themes, reduced motion and a 1024 × 681 viewport at 2×. Both reruns cover
+the full gallery. Both measurements
 compare the original PNGs on the same platform and build. Only changed
 files have individual entries. The full list of image pairs stays local.
 
 Disabled Time Field uses `jiff::Zoned::now()` in the gallery. Its displayed
-value changed between captures on both platforms. The other native differences
-were small per-channel changes in dark previews. Keep these distinct from
-the persistent native versus web differences, and do not infer a general
-tolerance from a single repeat.
+value changed between captures on both platforms. Every other example
+repeated exactly in this run. This does not establish a general tolerance
+for native versus web differences.

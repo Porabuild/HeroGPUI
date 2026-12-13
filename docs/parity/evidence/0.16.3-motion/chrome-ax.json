@@ -1,6 +1,6 @@
 {
-  "webInputsSha256": "8bc00eb37a2246ba1a2e34c09879740cbbf0f746ae8d1733e9a7aa58576137fc",
-  "webBinarySha256": "4bb1fc9c4e2fd2a2b713dbdd2a569505bcb12955b90e132ab0c2c842ef61de03",
+  "webInputsSha256": "495cb7ce6878301103bdca98b5db30c6900e995ebe06cf922d5dbc1ab2d52b1e",
+  "webBinarySha256": "3a48cb81d667de0e5e08a5db40de5d3d2d7e19337e1350104e8fba4ebe107a48",
   "status": "measured-gap",
   "unignoredRolesAndNames": [
     [
@@ -133,7 +133,7 @@
     {
       "story": "date-range-picker",
       "section": "Usage",
-      "sha256": "084ff383748431892fcf42f07c0f86caba1b5a204e7fdcc5d1eee616acbb42e9"
+      "sha256": "5d2fcc590121c67a69a0c139e34ef2518d3863bef82bd04db9e21465918f5d6c"
     },
     {
       "story": "range-calendar",

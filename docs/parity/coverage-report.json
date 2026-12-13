@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "e769e5d33c9fdfbc282dd0c3c88513c981f6629d1f3bf322caf73c5359116c6c",
-  "source_snapshot_sha256": "69b72e6e6b5f37fd291035ef55c45684a0b8355bc648741ea650f1cd16166bc4",
+  "inventory_verification_sha256": "31265afcf8c3d71fee2f8092a0d0cd956bcc697014885f9392f4295ce9f74601",
+  "source_snapshot_sha256": "2bd22db379a32e7567d68b73885eb8e418655da848dab02f744edfb601eb14d2",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 856,
+    "specimens": 862,
     "verified": 0,
-    "outstanding": 856,
+    "outstanding": 862,
     "unobserved": 822,
     "components": 69,
     "gallery_sections": 815
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 34,
+    "measured-gap": 40,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 38,
+    "component-state": 44,
     "cross-component": 1,
     "gallery-section": 815,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 39,
+      "specimens_with_evidence": 45,
       "specimens_missing_evidence": 817
     },
     "native": {
-      "specimens_with_evidence": 35,
+      "specimens_with_evidence": 41,
       "specimens_missing_evidence": 821
     },
     "wasm": {
-      "specimens_with_evidence": 35,
+      "specimens_with_evidence": 41,
       "specimens_missing_evidence": 821
     },
     "tests": {
-      "specimens_with_evidence": 39,
+      "specimens_with_evidence": 45,
       "specimens_missing_evidence": 817
     },
     "all_surfaces": {
-      "specimens_with_evidence": 35,
+      "specimens_with_evidence": 41,
       "specimens_missing_evidence": 821
     }
   },
@@ -137,6 +137,20 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "date-range-picker/usage/pointer-dark-full-60",
+      "component": "Date Range Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-range-picker/usage/pointer-full-60",
+      "component": "Date Range Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "disclosure/usage/pointer-full-60",
       "component": "Disclosure",
       "scope": "component-state",
@@ -174,6 +188,20 @@
     {
       "id": "link/usage/pointer-full-60",
       "component": "Link",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "list-box/usage/pointer-dark-full-60",
+      "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "list-box/usage/pointer-full-60",
+      "component": "List Box",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -265,6 +293,20 @@
     {
       "id": "switch/usage/pointer-reduce-60",
       "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tag-group/usage/pointer-dark-full-60",
+      "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tag-group/usage/pointer-full-60",
+      "component": "Tag Group",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -388,6 +430,20 @@
     {
       "id": "color-slider/usage/pointer-full-60",
       "component": "Color Slider",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-range-picker/usage/pointer-dark-full-60",
+      "component": "Date Range Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-range-picker/usage/pointer-full-60",
+      "component": "Date Range Picker",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -6140,6 +6196,20 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "list-box/usage/pointer-dark-full-60",
+      "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "list-box/usage/pointer-full-60",
+      "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "modal/usage/pointer-dismiss-full-60",
       "component": "Modal",
       "scope": "component-state",
@@ -6257,6 +6327,20 @@
       "scope": "component-state",
       "status": "implemented-unverified",
       "state": "constrained-label-wrapping"
+    },
+    {
+      "id": "tag-group/usage/pointer-dark-full-60",
+      "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tag-group/usage/pointer-full-60",
+      "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
     },
     {
       "id": "toggle-button/usage/pointer-full-60",
@@ -7053,11 +7137,11 @@
     },
     {
       "component": "Date Range Picker",
-      "specimens": 10,
+      "specimens": 12,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7065,8 +7149,10 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 10,
+      "outstanding": 12,
       "unresolved_ids": [
+        "date-range-picker/usage/pointer-dark-full-60",
+        "date-range-picker/usage/pointer-full-60",
         "gallery/date-range-picker/controlled",
         "gallery/date-range-picker/custom-indicator",
         "gallery/date-range-picker/disabled",
@@ -7402,11 +7488,11 @@
     },
     {
       "component": "List Box",
-      "specimens": 18,
+      "specimens": 20,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7414,7 +7500,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 18,
+      "outstanding": 20,
       "unresolved_ids": [
         "gallery/list-box/basic-usage",
         "gallery/list-box/controlled",
@@ -7433,7 +7519,9 @@
         "gallery/list-box/virtual-list",
         "gallery/list-box/virtualization",
         "gallery/list-box/with-disabled-items",
-        "gallery/list-box/with-sections"
+        "gallery/list-box/with-sections",
+        "list-box/usage/pointer-dark-full-60",
+        "list-box/usage/pointer-full-60"
       ]
     },
     {
@@ -8121,11 +8209,11 @@
     },
     {
       "component": "Tag Group",
-      "specimens": 18,
+      "specimens": 20,
       "statuses": {
         "implemented-unverified": 1,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8133,7 +8221,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 18,
+      "outstanding": 20,
       "unresolved_ids": [
         "gallery/tag-group/controlled",
         "gallery/tag-group/disabled",
@@ -8152,7 +8240,9 @@
         "gallery/tag-group/with-list-data",
         "gallery/tag-group/with-prefix",
         "gallery/tag-group/with-remove-button",
-        "native/tag-remove/input-dispatch"
+        "native/tag-remove/input-dispatch",
+        "tag-group/usage/pointer-dark-full-60",
+        "tag-group/usage/pointer-full-60"
       ]
     },
     {

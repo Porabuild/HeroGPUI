@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "8bc00eb37a2246ba1a2e34c09879740cbbf0f746ae8d1733e9a7aa58576137fc",
-    "artifactSha256": "4bb1fc9c4e2fd2a2b713dbdd2a569505bcb12955b90e132ab0c2c842ef61de03",
-    "glueSha256": "cd4e088a85f606a47e51604dc765eac0b59525e1e0601ad2833b5279acfff4b8",
+    "inputsSha256": "495cb7ce6878301103bdca98b5db30c6900e995ebe06cf922d5dbc1ab2d52b1e",
+    "artifactSha256": "3a48cb81d667de0e5e08a5db40de5d3d2d7e19337e1350104e8fba4ebe107a48",
+    "glueSha256": "4b7cc2138f69a609f29f54e6e02425edb18e55a47591ffd290607cd694e36340",
     "commit": null,
     "source": "local"
   },
@@ -14,12 +14,12 @@
   "platform": "darwin-arm64",
   "stillMotion": "reduce",
   "viewport": "1024x681@2",
-  "boot_ms": 530,
+  "boot_ms": 367,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "530 ms"
+      "detail": "367 ms"
     },
     {
       "name": "blank-baseline",
@@ -2740,7 +2740,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "084ff383748431892fcf42f07c0f86caba1b5a204e7fdcc5d1eee616acbb42e9",
+      "screenshot_sha256": "5d2fcc590121c67a69a0c139e34ef2518d3863bef82bd04db9e21465918f5d6c",
       "detail": null
     },
     {
@@ -2749,7 +2749,7 @@
       "section": "Disabled",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "c9286b3fb017021b14f95059422412960f0c759079165e8f1e27c751f36dab71",
+      "screenshot_sha256": "62d4a71227d5419d646c8ecdc23795323d69d7ffcc9ee43ce699b0c53f7b3cb8",
       "detail": null
     },
     {
@@ -2758,7 +2758,7 @@
       "section": "Controlled",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "ad1d150dd82e8890587a2852d2dd51af3f2016a02e870203b04028051f7bb2c7",
+      "screenshot_sha256": "516f10c156658498262bc703126215ce25df46a7b7d652586039b3b6a205540b",
       "detail": null
     },
     {
@@ -2767,7 +2767,7 @@
       "section": "Validation",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "19dbeb689a001c22f372999ce3f286b5ec341f2a4e33afdedbc0226344605e92",
+      "screenshot_sha256": "a06bcdae8c38bdda8f2bdfd4ac930f42784644db25ec8fb42905bd702b2bb34e",
       "detail": null
     },
     {
@@ -2776,7 +2776,7 @@
       "section": "Format Options",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "70b1d6653b628135f1a8ee7c70a10fd432e909b1dd3ada2b9f47803a4ea9f00f",
+      "screenshot_sha256": "20b66e5bacdcfabee1d528ee9573ff04bf3ef8bcd40d0f2e7cd526b2abb65350",
       "detail": null
     },
     {
@@ -2785,7 +2785,7 @@
       "section": "Form Example",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "cb91eefbd39388d2c5f4f2953e452cb6d429a7c667149851a72436c384258785",
+      "screenshot_sha256": "c44df647f3223f2728501130fb215b036940106f51c459a945e98df12a590c7d",
       "detail": null
     },
     {
@@ -2794,7 +2794,7 @@
       "section": "Custom Indicator",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "060d436b8cede2bf556be3e91b1fc7b09b293cbbcf169159c31a460ca1651506",
+      "screenshot_sha256": "c392108890ebffc3ae83fe4efa25e824ea2da93bc93c7e5a1286c30f32d669b4",
       "detail": null
     },
     {
@@ -2812,7 +2812,7 @@
       "section": "International Calendar",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "2c25dc078975aaab4cf8cdab943e750fe6c8f2d0e3474726a1ea01040f63d2fa",
+      "screenshot_sha256": "94b51e1ce62e3a25bc932c4bcf1e702de48a60c39ef34e5359f5af8278a6e205",
       "detail": null
     },
     {
@@ -2821,7 +2821,7 @@
       "section": "Placement",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "d6c5429d15f22276380d5854a1ef3d4b25bf3d8265c3ee4d542cff0441eed4c9",
+      "screenshot_sha256": "80f7b81bea1e9782db1d0d50c3c956b811d87813fdcf9490e2a426f716d57d45",
       "detail": null
     },
     {
@@ -3064,7 +3064,7 @@
       "section": "Disabled State",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "db2153a3b63079784e43105eda7fcc9d92398a6db3030ff8ad8f6cd507107328",
+      "screenshot_sha256": "bf47eff0e44b5d484ec0de6eba3de4c6647b5b9cb9cf769bc7f11201e428d847",
       "detail": null
     },
     {

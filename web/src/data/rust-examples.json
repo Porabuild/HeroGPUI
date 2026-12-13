@@ -2037,7 +2037,7 @@
     },
     {
       "heading": "Custom Indicator",
-      "description": "Custom indicators replace the default calendar glyph and range separator without changing field or trigger behavior.",
+      "description": "The separator follows the start date. In narrow fields, tab between dates to bring each one into view while the calendar trigger stays in place.",
       "imports": "use herogpui::prelude::{ActiveTheme, DateRangePicker, DateRangeState, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
       "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        DateRangePicker::new(self.demo_range(\"drp-indicator\", cx))\n            .label(\"Stay\")\n            .trigger_indicator(gpui::svg()\n                                   .size(px(16.))\n                                   .path(icons::CHECK)\n                                   .text_color(cx.colors().foreground)\n                                   .into_any_element())\n            .range_separator(gpui::div().child(\"to\"))\n            .into_any_element(),\n    ])"

@@ -13485,7 +13485,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "\" - \"",
-        "description": "Replaces the text between the two editable date fields.",
+        "description": "Replaces the separator after the start date. Both dates scroll together in narrow fields while the calendar trigger stays visible.",
         "rustOwner": "DateRangePicker",
         "rust": "range_separator(element)",
         "status": "implemented"

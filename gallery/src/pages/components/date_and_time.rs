@@ -934,7 +934,7 @@ impl Gallery {
                         .into_any_element()]), cx),
                 ),
                 (
-                    "Custom Indicator", "Custom indicators replace the default calendar glyph and range separator without changing field or trigger behavior.",
+                    "Custom Indicator", "The separator follows the start date. In narrow fields, tab between dates to bring each one into view while the calendar trigger stays in place.",
                     specimen_body("drp-indicator", col(vec![
                         h::DateRangePicker::new(self.demo_range("drp-indicator", cx))
                             .label("Stay")

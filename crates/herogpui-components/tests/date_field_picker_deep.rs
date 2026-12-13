@@ -611,6 +611,55 @@ fn date_picker_field_is_editable_like_the_composed_v3_date_field(cx: &mut TestAp
 }
 
 #[gpui::test]
+fn range_separator_tracks_the_start_date_when_the_field_grows(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| DateRangeState::new(cx));
+    let width = Rc::new(Cell::new(280.));
+    let field_width = width.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(field_width.get()))
+            .child(
+                DateRangePicker::new(state.clone())
+                    .locale("en-US")
+                    .range_separator(
+                        gpui::div()
+                            .debug_selector(|| "range-divider".to_owned())
+                            .child("to"),
+                    )
+                    .trigger_indicator(
+                        gpui::div()
+                            .debug_selector(|| "range-icon".to_owned())
+                            .size(px(16.)),
+                    ),
+            )
+            .into_any_element()
+    });
+
+    let divider = cx.debug_bounds("range-divider").unwrap();
+    let icon = cx.debug_bounds("range-icon").unwrap();
+    width.set(320.);
+    refresh(cx);
+    assert_eq!(
+        cx.debug_bounds("range-icon").unwrap().origin.x,
+        icon.origin.x + px(40.)
+    );
+    assert_eq!(cx.debug_bounds("range-divider").unwrap(), divider);
+
+    // Below the width of both dates, the focused endpoint must scroll
+    // into view without moving the calendar trigger.
+    width.set(210.);
+    refresh(cx);
+    press(cx, "tab");
+    let narrow_icon = cx.debug_bounds("range-icon").unwrap();
+    let before = cx.debug_bounds("range-divider").unwrap();
+    press(cx, "tab");
+    assert!(cx.debug_bounds("range-divider").unwrap().left() < before.left());
+    assert_eq!(cx.debug_bounds("range-icon").unwrap(), narrow_icon);
+    press(cx, "shift-tab");
+    assert_eq!(cx.debug_bounds("range-divider").unwrap(), before);
+}
+
+#[gpui::test]
 fn date_range_picker_start_field_is_editable(cx: &mut TestAppContext) {
     let state = cx.new(|cx| {
         DateRangeState::with_range(

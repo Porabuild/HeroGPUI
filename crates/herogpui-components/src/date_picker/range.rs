@@ -975,6 +975,9 @@ impl RenderOnce for DateRangePicker {
         let start_validation_errors = self.validation_errors.clone();
         let start_field = DateField::new(start_field_state.clone())
             .embedded(true)
+            // HeroUI's [slot=start] takes its intrinsic width. Only the end
+            // date should receive spare space after the separator.
+            .sx(|field| field.flex_none())
             .is_disabled(self.is_disabled)
             .is_required(self.is_required)
             .validation_behavior(self.validation_behavior)
@@ -1039,6 +1042,7 @@ impl RenderOnce for DateRangePicker {
         let end_validation_errors = self.validation_errors.clone();
         let end_field = DateField::new(end_field_state.clone())
             .embedded(true)
+            .sx(|field| field.flex_auto().flex_shrink_0())
             .is_disabled(self.is_disabled)
             .is_required(self.is_required)
             .validation_behavior(self.validation_behavior)
@@ -1094,7 +1098,6 @@ impl RenderOnce for DateRangePicker {
             .id(base_id.clone())
             .flex()
             .items_center()
-            .gap(px(4.))
             .w_full()
             .h(crate::util::FIELD_HEIGHT)
             .px(px(12.))
@@ -1133,6 +1136,7 @@ impl RenderOnce for DateRangePicker {
         let mut trigger = gpui::div()
             .id(element_id::scoped(&base_id, "trigger"))
             .flex()
+            .flex_none()
             .items_center()
             .justify_center()
             .size(px(24.))
@@ -1188,18 +1192,56 @@ impl RenderOnce for DateRangePicker {
             trigger = crate::util::record_focus_bounds(trigger, &trigger_focus, window, cx);
         }
 
-        field = field
-            .a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+        // Keep the trigger outside the horizontally scrolling input container.
+        // The separator supplies its own padding, with no additional flex gap.
+        let (scroll, previous_focus) = window
+            .use_keyed_state(element_id::scoped(&base_id, "range-scroll"), cx, |_, _| {
+                (gpui::ScrollHandle::new(), Rc::new(Cell::new(None)))
+            })
+            .read(cx)
+            .clone();
+        // Reveal the newly focused endpoint once. Repeating on every render
+        // would undo manual scrolling while editing a date.
+        let focused_item = if start_focus.is_focused(window) {
+            Some(0)
+        } else if end_focus.is_focused(window) {
+            Some(2)
+        } else {
+            None
+        };
+        if previous_focus.replace(focused_item) != focused_item {
+            if let Some(item) = focused_item {
+                scroll.scroll_to_item(item);
+            }
+        }
+        let inputs = gpui::div()
+            .id(element_id::scoped(&base_id, "range-inputs"))
+            .flex()
+            .flex_1()
+            .min_w_0()
+            .items_center()
+            .overflow_x_scroll()
+            .track_scroll(&scroll)
+            .on_scroll(move |event, window, _| {
+                crate::util::shift_wheel_scroll_x(&scroll, event, window);
+            })
             .child(start_field)
             .child(
                 // `.date-range-picker__range-separator` is `px-1` in
                 // `--field-placeholder`.
-                gpui::div().px(px(4.)).text_color(separator_color).child(
-                    self.range_separator
-                        .unwrap_or_else(|| gpui::div().child(" - ").into_any_element()),
-                ),
+                gpui::div()
+                    .flex_none()
+                    .px(px(4.))
+                    .text_color(separator_color)
+                    .child(
+                        self.range_separator
+                            .unwrap_or_else(|| gpui::div().child("-").into_any_element()),
+                    ),
             )
-            .child(end_field)
+            .child(end_field);
+        field = field
+            .a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+            .child(inputs)
             .child(trigger);
         let anchor_bounds = window
             .use_keyed_state(element_id::scoped(&base_id, "anchor-bounds"), cx, |_, _| {

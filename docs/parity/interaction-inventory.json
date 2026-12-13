@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "b6ab82e2d93f97a226aab5a090c0ca33a1bacd33d47b44fdf05aa3baf98e73a9"
+    "sha256": "bea98c3139ca1bbe0da6db50325f04364c513de394f892b88d2b6e3bd5569713"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -9967,7 +9967,7 @@
       {
         "heading": "Custom Indicator",
         "code_sha256": "a2b7461f81c2899931617a0c663d11e4c94e956c1552626c3b492ad6c824ddf4",
-        "content_sha256": "6efc321cf200bd4a707eec7f8b170c5de30a08f69828f8bc82094895f1a42843",
+        "content_sha256": "b96c62874f91e42c6b7406ba8f43baea5fb8bacca8263cfaab34e3ca785e6023",
         "status": "unreviewed",
         "history": [
           {
@@ -9985,6 +9985,12 @@
             "heading": "Custom Indicator",
             "code_sha256": "a84fdddfdc911499481531f5b9eeb51c523f0fcfa3c4d234152527d55a91960c",
             "content_sha256": "6d10265c7072a08b8367d9aedb61041184f1fae701c8a76b262a153168e4fb43",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Custom Indicator",
+            "code_sha256": "a2b7461f81c2899931617a0c663d11e4c94e956c1552626c3b492ad6c824ddf4",
+            "content_sha256": "6efc321cf200bd4a707eec7f8b170c5de30a08f69828f8bc82094895f1a42843",
             "status": "unreviewed"
           }
         ]
@@ -26032,14 +26038,14 @@
   ],
   "reference_source": {
     "path": "web/src/data/reference.json",
-    "sha256": "1dc38b74ceff7d743a4a32c52125240a085e58acda711d7c2ca01af835425151"
+    "sha256": "eead31b61f99db750c69deb39dc445842eccb025cbaeda163fb393ed0826fc0c"
   },
   "catalog_source": {
     "path": "web/src/data/catalog.json",
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "69b72e6e6b5f37fd291035ef55c45684a0b8355bc648741ea650f1cd16166bc4",
+    "sha256": "2bd22db379a32e7567d68b73885eb8e418655da848dab02f744edfb601eb14d2",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "9749d621fdc24de27872f94036e399a5f679240c43ce06799a0f87f95b31b518",
@@ -26160,7 +26166,7 @@
       "crates/herogpui-components/src/date_picker/field.rs": "7386904d4c432b673683a39c922b82d7e1bb5057d5e38e3e9e51fd7eda0d7624",
       "crates/herogpui-components/src/date_picker/mod.rs": "2b0a8324e2a77f09ea7330cab2a3cca0941b484d9a559f843291aaad05452eba",
       "crates/herogpui-components/src/date_picker/picker.rs": "67dd67d2dee729dccd915898a07cff2f8ceb2ee7d253240a6d59e8ef39a1f44f",
-      "crates/herogpui-components/src/date_picker/range.rs": "19ae76810ef7c91df7d1ac2da9aec704412a68fd6bd2f97fd3efe3e970e5cd92",
+      "crates/herogpui-components/src/date_picker/range.rs": "7951cbe2106343791ab220fc2f0b72891383e6341027dc91e0402881792243d1",
       "crates/herogpui-components/src/disclosure.rs": "f9dda66fa6a8748d499baaba33aa94480bbf30cc40f423c06f8d1d17e784f339",
       "crates/herogpui-components/src/drawer.rs": "543a744f1d86ab56a632fc7e590196fb2cddadc6f6d47d9bf562c00d6fef65f3",
       "crates/herogpui-components/src/dropdown.rs": "61b8c3860e229a6c5cfcf76d2307220a34665f810b4d60fec84b4962b14a4169",
@@ -26257,7 +26263,7 @@
       "crates/herogpui-components/tests/control_slots.rs": "0d80943c4cdeaf6657532634926cd72a1a299b3ce5381483d34c7cfedc58921c",
       "crates/herogpui-components/tests/cursor_token.rs": "73699d71f1e81a27a1ee9cda0ead80a312337d7c6b4cdc762df1c0b304a19786",
       "crates/herogpui-components/tests/date_field_form_deep.rs": "662e00e2f371bd71e4c05b9bc10f776cf6ac29a36f46fab885a4e2a967dae811",
-      "crates/herogpui-components/tests/date_field_picker_deep.rs": "25a857fd61cd9770edd911a7e0f6b368bf1c2c08bd2ad097e4709fff7601396b",
+      "crates/herogpui-components/tests/date_field_picker_deep.rs": "2595bc18fd56966cfba3f064d8e67b6606b38d9f39e2e148fc96fdea1e6ad937",
       "crates/herogpui-components/tests/date_picker_close.rs": "7ed10bebe5572bf821cabb43a9820bb027568b7737f1c89c005a63cb68afba10",
       "crates/herogpui-components/tests/date_picker_placement.rs": "94b61a8be695c641865f346686ffe61877f6452c1f6fe583dae2f645aeed32b5",
       "crates/herogpui-components/tests/drawer_deep.rs": "1888ec6be3572316947b427b0b71b3c8a615a69dbc4768fd4324714105efb2fa",
@@ -26449,7 +26455,7 @@
       "gallery/src/pages/components/colors.rs": "f8a17ee5324d9807833a32df8cb503a25e5ed3b0df5b96f3cf839ed317d752e3",
       "gallery/src/pages/components/controls.rs": "71aedd38f1954b083d8d348fd445baae23c3ee7a8d76eedbe6818e4b55e2e205",
       "gallery/src/pages/components/data_display.rs": "abe604afae109568e06af79c68bda64d513d464ad7a4cab95c6298c4c5b323ad",
-      "gallery/src/pages/components/date_and_time.rs": "20ae4b2ee9b084f6e5a81b5e7e8b69d8493622d5dd01994d60bb639c69dd64e0",
+      "gallery/src/pages/components/date_and_time.rs": "9c66dd93109ed5486937e3049b81e133bf7b4d63f237605e467fca55df57c8b7",
       "gallery/src/pages/components/feedback.rs": "5c31ae77d307706bf88393785fb31eb6ceb9b9f9e928e41713ff6102fabd0402",
       "gallery/src/pages/components/forms.rs": "2b4d4091661fa748a4dbf26019f7aa5aab88d447a408d95e4f5a85227f8a77f2",
       "gallery/src/pages/components/layout.rs": "f0982bc6bcae3b1be0f99a407820949e176a23565e5e5e4e8fed9cbcf78aa25b",
@@ -26471,7 +26477,7 @@
       "gallery/src/pages/reference_metadata/colors.rs": "39fd372bd5d2b04fd27e73970835b805268e8afc44c3b82bb57a3bdcaced201e",
       "gallery/src/pages/reference_metadata/controls.rs": "03419edae46a952ca3efd9e9c733a18c0216280f96d1c21f043602f7ea3e66de",
       "gallery/src/pages/reference_metadata/data_display.rs": "f0c5e976c2a2be511d623b2cdcc01073eceefb0923e03465afc6eb92bdf88a92",
-      "gallery/src/pages/reference_metadata/date_and_time.rs": "47ba6b6c007de72de64b77ebd26c38248911fb98de43516c18d7d03ab830f43d",
+      "gallery/src/pages/reference_metadata/date_and_time.rs": "a4bed55cb6081c1110d3faec336de8d19e560697cb2d6a9c47ca1d2257ad3eea",
       "gallery/src/pages/reference_metadata/feedback.rs": "1e92d8a599c400649091a997c0741daf43e76ee27f58ac50f692cf06a2ca1493",
       "gallery/src/pages/reference_metadata/forms.rs": "70cf0b2fad0a8a889ccda3350ae305b15945b44b094a3c80f748ebc75d80a9f5",
       "gallery/src/pages/reference_metadata/layout.rs": "126fa9f8b2f0dfb395aa57e6398c9f135eb52b36bcf395160521c43681f9b61c",
@@ -26594,10 +26600,10 @@
       "web/src/data/catalog.json": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96",
       "web/src/data/extensions.json": "375d5fd6d08d1415ce837de7ca33895199d80945c1a63470589b276a99fc82b9",
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
-      "web/src/data/reference.json": "1dc38b74ceff7d743a4a32c52125240a085e58acda711d7c2ca01af835425151",
+      "web/src/data/reference.json": "eead31b61f99db750c69deb39dc445842eccb025cbaeda163fb393ed0826fc0c",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "b6ab82e2d93f97a226aab5a090c0ca33a1bacd33d47b44fdf05aa3baf98e73a9",
-      "web/src/data/wasm-parity.json": "21933b4b4539c9fe7189a892d07ce3a1d48ebd3d8272c739f67bc005c6f2dfe5",
+      "web/src/data/rust-examples.json": "bea98c3139ca1bbe0da6db50325f04364c513de394f892b88d2b6e3bd5569713",
+      "web/src/data/wasm-parity.json": "14b90b0791c8f34400e12776e165d8e335d20d37e358faa603b58a650854880b",
       "web/src/data/wasm-sections.json": "970d9515eaff8a9c8f2cb344938ec47fad13a0c4d5278a2e7c60cf891faa2917",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -27419,21 +27425,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "alert-dialog/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "alert-dialog/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "alert-dialog/usage/pointer-full-60"
           }
         ],
@@ -27502,21 +27508,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-cancel-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-cancel-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-cancel-full-60"
           }
         ],
@@ -27583,21 +27589,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-full-120"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-full-120"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-full-120"
           }
         ],
@@ -27664,21 +27670,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-full-60"
           }
         ],
@@ -27745,21 +27751,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "button/usage/pointer-reduce-60"
           }
         ],
@@ -27826,21 +27832,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-full-120"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-full-120"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-full-120"
           }
         ],
@@ -27907,21 +27913,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-full-60"
           }
         ],
@@ -27992,21 +27998,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-rapid-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-rapid-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-rapid-full-60"
           }
         ],
@@ -28073,21 +28079,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "checkbox/usage/pointer-reduce-60"
           }
         ],
@@ -28154,21 +28160,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "close-button/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "close-button/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "close-button/usage/pointer-full-60"
           }
         ],
@@ -28237,21 +28243,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "color-slider/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "color-slider/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "color-slider/usage/pointer-full-60"
           }
         ],
@@ -28318,21 +28324,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "disclosure/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "disclosure/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "disclosure/usage/pointer-full-60"
           }
         ],
@@ -28399,21 +28405,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "drawer/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "drawer/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "drawer/usage/pointer-full-60"
           }
         ],
@@ -28480,21 +28486,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "drawer/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "drawer/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "drawer/usage/pointer-reduce-60"
           }
         ],
@@ -28561,21 +28567,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "dropdown/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "dropdown/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "dropdown/usage/pointer-full-60"
           }
         ],
@@ -28642,21 +28648,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "input/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "input/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "input/usage/pointer-full-60"
           }
         ],
@@ -28723,21 +28729,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "link/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "link/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "link/usage/pointer-full-60"
           }
         ],
@@ -28809,21 +28815,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "modal/usage/pointer-dismiss-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "modal/usage/pointer-dismiss-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "modal/usage/pointer-dismiss-full-60"
           }
         ],
@@ -28890,21 +28896,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "modal/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "modal/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "modal/usage/pointer-full-60"
           }
         ],
@@ -28971,21 +28977,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "modal/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "modal/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "modal/usage/pointer-reduce-60"
           }
         ],
@@ -29057,21 +29063,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "popover/usage/pointer-dismiss-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "popover/usage/pointer-dismiss-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "popover/usage/pointer-dismiss-full-60"
           }
         ],
@@ -29138,21 +29144,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "popover/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "popover/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "popover/usage/pointer-full-60"
           }
         ],
@@ -29219,21 +29225,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "select/usage/pointer-dark-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "select/usage/pointer-dark-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "select/usage/pointer-dark-full-60"
           }
         ],
@@ -29300,21 +29306,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "select/usage/pointer-light-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "select/usage/pointer-light-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "select/usage/pointer-light-full-60"
           }
         ],
@@ -29381,21 +29387,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "sheet/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "sheet/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "sheet/usage/pointer-full-60"
           }
         ],
@@ -29464,21 +29470,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "slider/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "slider/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "slider/usage/pointer-full-60"
           }
         ],
@@ -29545,21 +29551,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-full-120"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-full-120"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-full-120"
           }
         ],
@@ -29626,21 +29632,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-full-60"
           }
         ],
@@ -29711,21 +29717,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-rapid-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-rapid-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-rapid-full-60"
           }
         ],
@@ -29792,21 +29798,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "switch/usage/pointer-reduce-60"
           }
         ],
@@ -29873,21 +29879,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "toggle-button/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "toggle-button/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "toggle-button/usage/pointer-full-60"
           }
         ],
@@ -29958,21 +29964,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "toggle-button/usage/pointer-rapid-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "toggle-button/usage/pointer-rapid-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "toggle-button/usage/pointer-rapid-full-60"
           }
         ],
@@ -30039,21 +30045,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "toggle-button/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "toggle-button/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "toggle-button/usage/pointer-reduce-60"
           }
         ],
@@ -30120,22 +30126,508 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "tooltip/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "tooltip/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "58787933b3d3341f38e005fc366efdb036e11edde156ad8a50d1071e310d2bb6",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
             "run": "tooltip/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "21210f6c6c36e9592613b24da7729813327e6be5520fefa519aded9ca71dce9e"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "d21609f723dd4c780b9915e7009cb238ad5374fd92c61725cc462030827ba46b"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "75c9b0b7110a08c7b03a1ae41b86da570550e130466024434dac0f718c1f3496"
+          }
+        ]
+      }
+    },
+    {
+      "id": "date-range-picker/usage/pointer-dark-full-60",
+      "component": "Date Range Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/date-range-picker/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "date-range-picker",
+        "galleryPage": "Date Range Picker",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "theme": "dark",
+        "viewport": {
+          "width": 800.0,
+          "height": 620.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:536,322",
+        "wait:130",
+        "down:536,322",
+        "wait:260",
+        "up:536,322",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time. Native and web pixels differ."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "date-range-picker/usage/pointer-dark-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "date-range-picker/usage/pointer-dark-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "date-range-picker/usage/pointer-dark-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "21210f6c6c36e9592613b24da7729813327e6be5520fefa519aded9ca71dce9e"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "d21609f723dd4c780b9915e7009cb238ad5374fd92c61725cc462030827ba46b"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "75c9b0b7110a08c7b03a1ae41b86da570550e130466024434dac0f718c1f3496"
+          }
+        ]
+      }
+    },
+    {
+      "id": "date-range-picker/usage/pointer-full-60",
+      "component": "Date Range Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/date-range-picker/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "date-range-picker",
+        "galleryPage": "Date Range Picker",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 620.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:536,322",
+        "wait:130",
+        "down:536,322",
+        "wait:260",
+        "up:536,322",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time. Native and web pixels differ."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "date-range-picker/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "date-range-picker/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "date-range-picker/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "21210f6c6c36e9592613b24da7729813327e6be5520fefa519aded9ca71dce9e"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "d21609f723dd4c780b9915e7009cb238ad5374fd92c61725cc462030827ba46b"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "75c9b0b7110a08c7b03a1ae41b86da570550e130466024434dac0f718c1f3496"
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-box/usage/pointer-dark-full-60",
+      "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/list-box/default.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "list-box",
+        "galleryPage": "List Box",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "theme": "dark",
+        "viewport": {
+          "width": 800.0,
+          "height": 280.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,88",
+        "wait:130",
+        "down:400,88",
+        "wait:260",
+        "up:400,88",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time. Native and web pixels differ."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "list-box/usage/pointer-dark-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "list-box/usage/pointer-dark-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "list-box/usage/pointer-dark-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "21210f6c6c36e9592613b24da7729813327e6be5520fefa519aded9ca71dce9e"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "d21609f723dd4c780b9915e7009cb238ad5374fd92c61725cc462030827ba46b"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "75c9b0b7110a08c7b03a1ae41b86da570550e130466024434dac0f718c1f3496"
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-box/usage/pointer-full-60",
+      "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/list-box/default.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "list-box",
+        "galleryPage": "List Box",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 280.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,88",
+        "wait:130",
+        "down:400,88",
+        "wait:260",
+        "up:400,88",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time. Native and web pixels differ."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "list-box/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "list-box/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "list-box/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "21210f6c6c36e9592613b24da7729813327e6be5520fefa519aded9ca71dce9e"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "d21609f723dd4c780b9915e7009cb238ad5374fd92c61725cc462030827ba46b"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "75c9b0b7110a08c7b03a1ae41b86da570550e130466024434dac0f718c1f3496"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tag-group/usage/pointer-dark-full-60",
+      "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/tag-group/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "tag-group",
+        "galleryPage": "Tag Group",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "theme": "dark",
+        "viewport": {
+          "width": 800.0,
+          "height": 280.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:360,140",
+        "wait:130",
+        "down:360,140",
+        "wait:260",
+        "up:360,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time. Native and web pixels differ."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "tag-group/usage/pointer-dark-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "tag-group/usage/pointer-dark-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "tag-group/usage/pointer-dark-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "21210f6c6c36e9592613b24da7729813327e6be5520fefa519aded9ca71dce9e"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "d21609f723dd4c780b9915e7009cb238ad5374fd92c61725cc462030827ba46b"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "75c9b0b7110a08c7b03a1ae41b86da570550e130466024434dac0f718c1f3496"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tag-group/usage/pointer-full-60",
+      "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/tag-group/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "tag-group",
+        "galleryPage": "Tag Group",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 280.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:360,140",
+        "wait:130",
+        "down:360,140",
+        "wait:260",
+        "up:360,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time. Native and web pixels differ."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "tag-group/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "tag-group/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "39851412c75e019a06197a07e3064c370fee175ef4b336c9551fa0af0bd7ac3d",
+            "run": "tag-group/usage/pointer-full-60"
           }
         ],
         "tests": [
@@ -78156,7 +78648,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "a2b7461f81c2899931617a0c663d11e4c94e956c1552626c3b492ad6c824ddf4",
-        "contentSha256": "6efc321cf200bd4a707eec7f8b170c5de30a08f69828f8bc82094895f1a42843",
+        "contentSha256": "b96c62874f91e42c6b7406ba8f43baea5fb8bacca8263cfaab34e3ca785e6023",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/date-range-picker.mdx"
       },
       "history": [
@@ -78269,6 +78761,43 @@
             "codeSha256": "a2b7461f81c2899931617a0c663d11e4c94e956c1552626c3b492ad6c824ddf4",
             "contentSha256": "6efc321cf200bd4a707eec7f8b170c5de30a08f69828f8bc82094895f1a42843",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(date-and-time)/date-range-picker.mdx"
+          }
+        },
+        {
+          "id": "gallery/date-range-picker/custom-indicator",
+          "component": "Date Range Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Custom Indicator"
+          },
+          "port": {
+            "module": "date-range-picker",
+            "galleryPage": "Date Range Picker",
+            "gallerySection": "Custom Indicator",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "a2b7461f81c2899931617a0c663d11e4c94e956c1552626c3b492ad6c824ddf4",
+            "contentSha256": "6efc321cf200bd4a707eec7f8b170c5de30a08f69828f8bc82094895f1a42843",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/date-range-picker.mdx"
           }
         }
       ]
@@ -157447,7 +157976,7 @@
       ]
     }
   ],
-  "verification_sha256": "e769e5d33c9fdfbc282dd0c3c88513c981f6629d1f3bf322caf73c5359116c6c",
+  "verification_sha256": "31265afcf8c3d71fee2f8092a0d0cd956bcc697014885f9392f4295ce9f74601",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -159235,11 +159764,11 @@
   "scripted_runs": [
     {
       "path": "docs/parity/runs/interaction-sweep.json",
-      "sha256": "3c2ee90886a2fc5f34debddad17950bd75879d79acf512c5b597c73a2c50475d",
+      "sha256": "33520950042ffcd8d793c02d2a0f2511299a36289c77e7ee4491af1c7968a5f9",
       "kind": "interaction-sweep",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "69b72e6e6b5f37fd291035ef55c45684a0b8355bc648741ea650f1cd16166bc4"
+        "source_sha256": "2bd22db379a32e7567d68b73885eb8e418655da848dab02f744edfb601eb14d2"
       },
       "current": true,
       "counts": {
@@ -160068,11 +160597,11 @@
     },
     {
       "path": "docs/parity/runs/native-a11y.json",
-      "sha256": "db3f13a258c3f4682546db3365f136496dad6b2b8ab51783e58728ab3a54082f",
+      "sha256": "41e995dcb80849dde60de6a5aed0b4bfbe8234d09a710a9821ad33f4ba3cb222",
       "kind": "native-a11y",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "69b72e6e6b5f37fd291035ef55c45684a0b8355bc648741ea650f1cd16166bc4"
+        "source_sha256": "2bd22db379a32e7567d68b73885eb8e418655da848dab02f744edfb601eb14d2"
       },
       "current": true,
       "counts": {
@@ -160916,11 +161445,11 @@
     },
     {
       "path": "docs/parity/runs/native-route-smoke.json",
-      "sha256": "a61a335e1bb2e04f2ba88e289266ea14243d1b7e5df14efda7fb66c971a081e2",
+      "sha256": "8bddae70b4718d67e8645fb07a1675795b2ba6ad834dd2c2780ae6a73bf956fb",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "69b72e6e6b5f37fd291035ef55c45684a0b8355bc648741ea650f1cd16166bc4"
+        "source_sha256": "2bd22db379a32e7567d68b73885eb8e418655da848dab02f744edfb601eb14d2"
       },
       "current": true,
       "counts": {
@@ -160933,11 +161462,11 @@
     },
     {
       "path": "docs/parity/runs/wasm-smoke.json",
-      "sha256": "c2804f7b4c554394d863aa3bacdaac07610a1e96ffa15c6bef8d750fef9f859a",
+      "sha256": "5e38120da8f520ba1f967df05a6e4bf1ff4a067fa2f3560e121bc9583180a5bb",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "inputs_sha256": "8bc00eb37a2246ba1a2e34c09879740cbbf0f746ae8d1733e9a7aa58576137fc"
+        "inputs_sha256": "495cb7ce6878301103bdca98b5db30c6900e995ebe06cf922d5dbc1ab2d52b1e"
       },
       "current": true,
       "counts": {

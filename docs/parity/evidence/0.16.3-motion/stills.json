@@ -1,0 +1,84 @@
+{
+  "status": "unreviewed",
+  "nativeBinarySha256": "20bc77f82e82d1574e94f8e979dd722b48ca674115c47b0d768bf801b6961efa",
+  "artifact": {
+    "inputsSha256": "495cb7ce6878301103bdca98b5db30c6900e995ebe06cf922d5dbc1ab2d52b1e",
+    "artifactSha256": "3a48cb81d667de0e5e08a5db40de5d3d2d7e19337e1350104e8fba4ebe107a48",
+    "glueSha256": "4b7cc2138f69a609f29f54e6e02425edb18e55a47591ffd290607cd694e36340",
+    "commit": null,
+    "source": "local"
+  },
+  "reference": "HeroUI 3.2.7",
+  "browser": "Chrome/159.0.8154.59",
+  "motion": "reduce",
+  "screens": [
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 681,
+        "deviceScaleFactor": 2,
+        "mobile": false
+      },
+      "referenceUTC": "2026-12-13T12:00:00.000Z",
+      "referenceFrames": 1414,
+      "comparisonSha256": "15be5b11528fcbf810833608d58805c71b0421dce84c79096169ddd40aadce9a",
+      "sectionsWithoutDirectCandidate": 231,
+      "unmappedSources": 125,
+      "nativeWeb": {
+        "frames": 1630,
+        "exact": 68,
+        "medianChangedPixels": 2523.0,
+        "sumAbsoluteError": 734798860,
+        "maxChannelError": 248
+      },
+      "nativeReference": {
+        "frames": 1168,
+        "exact": 0,
+        "medianChangedPixels": 99079.5,
+        "sumAbsoluteError": 16607720488,
+        "maxChannelError": 255
+      },
+      "webReference": {
+        "frames": 1168,
+        "exact": 0,
+        "medianChangedPixels": 98779.0,
+        "sumAbsoluteError": 16463193974,
+        "maxChannelError": 255
+      }
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 640,
+        "deviceScaleFactor": 2,
+        "mobile": false
+      },
+      "referenceUTC": "2026-12-13T12:00:00.000Z",
+      "referenceFrames": 1414,
+      "comparisonSha256": "d6fe316c9c310cf34a9e867becc6958dab11a2df8c363107cb2e61582c0f94e2",
+      "sectionsWithoutDirectCandidate": 231,
+      "unmappedSources": 125,
+      "nativeWeb": {
+        "frames": 1630,
+        "exact": 64,
+        "medianChangedPixels": 2505.5,
+        "sumAbsoluteError": 800754238,
+        "maxChannelError": 248
+      },
+      "nativeReference": {
+        "frames": 1168,
+        "exact": 0,
+        "medianChangedPixels": 55334.5,
+        "sumAbsoluteError": 12262415785,
+        "maxChannelError": 255
+      },
+      "webReference": {
+        "frames": 1168,
+        "exact": 0,
+        "medianChangedPixels": 54843.5,
+        "sumAbsoluteError": 12082510434,
+        "maxChannelError": 255
+      }
+    }
+  ]
+}

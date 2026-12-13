@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `e769e5d33c9fdfbc282dd0c3c88513c981f6629d1f3bf322caf73c5359116c6c`
+Inventory verification: `31265afcf8c3d71fee2f8092a0d0cd956bcc697014885f9392f4295ce9f74601`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -12,9 +12,9 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Metric | Count |
 | --- | --- |
-| Specimens | 856 |
+| Specimens | 862 |
 | Verified | 0 |
-| Outstanding | 856 |
+| Outstanding | 862 |
 | Unobserved/unreviewed | 822 |
 | Components | 69 |
 | Gallery sections | 815 |
@@ -25,7 +25,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | --- | --- |
 | implemented-unverified | 7 |
 | intentional-deviation | 0 |
-| measured-gap | 34 |
+| measured-gap | 40 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
@@ -36,11 +36,11 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Surface | With evidence | Missing evidence |
 | --- | --- | --- |
-| upstream | 39 | 817 |
-| native | 35 | 821 |
-| wasm | 35 | 821 |
-| tests | 39 | 817 |
-| all_surfaces | 35 | 821 |
+| upstream | 45 | 817 |
+| native | 41 | 821 |
+| wasm | 41 | 821 |
+| tests | 45 | 817 |
+| all_surfaces | 41 | 821 |
 
 ## Scripted runs
 
@@ -83,7 +83,7 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | Combo Box | 31 | 0 | 31 |
 | Date Field | 16 | 0 | 16 |
 | Date Picker | 10 | 0 | 10 |
-| Date Range Picker | 10 | 0 | 10 |
+| Date Range Picker | 12 | 0 | 12 |
 | Disclosure | 7 | 0 | 7 |
 | Drawer | 10 | 0 | 10 |
 | Dropdown | 27 | 0 | 27 |
@@ -95,7 +95,7 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | Kbd | 7 | 0 | 7 |
 | Label & Messages | 13 | 0 | 13 |
 | Link | 7 | 0 | 7 |
-| List Box | 18 | 0 | 18 |
+| List Box | 20 | 0 | 20 |
 | Meter | 6 | 0 | 6 |
 | Modal | 17 | 0 | 17 |
 | Number Field | 18 | 0 | 18 |
@@ -118,7 +118,7 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | Switch | 19 | 0 | 19 |
 | Table | 21 | 0 | 21 |
 | Tabs | 18 | 0 | 18 |
-| Tag Group | 18 | 0 | 18 |
+| Tag Group | 20 | 0 | 20 |
 | Text Area | 6 | 0 | 6 |
 | Text Field | 12 | 0 | 12 |
 | Time Field | 16 | 0 | 16 |
@@ -130,9 +130,9 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 
 ## Explicit gap queues
 
-- Measured gaps: **34**
+- Measured gaps: **40**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **856**
+- Unresolved specimen records: **862**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.
