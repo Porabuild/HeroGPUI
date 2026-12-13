@@ -126,7 +126,8 @@ has a grip position and color difference. At the narrow size, Text Field
 TextArea also has a larger native versus browser difference. These cases
 remain open.
 
-[Active window checks](active-window.json) repeat Tab, arrows, Space and
+[Active window checks](active-window.json) from the first Tabs and field
+build repeat Tab, arrows, Space and
 Enter on Tag Group and List Box and record the focused native element.
 For Rows and Resizing, click the Short feedback label, type `Notes`,
 then Tab and type `Details`. The tree exposes each value on the intended
@@ -172,8 +173,8 @@ for Username and (542, 460) for Bio. The intermediate build in
 `ringBaseline` jumped to the final ring color on frames 23 and 60. With
 the 150 ms transition, all three surfaces change on frames 24 through 32
 and 61 through 69. Reduced motion changes immediately on frames 23 and 60.
-The settled focus pixel is RGB (4, 133, 247) in HeroUI, (18, 139, 246) in
-macOS and (15, 138, 246) in WASM. The port animates the tint and opacity
+In the first transition build the settled focus pixel was RGB (4, 133, 247) in HeroUI, (18, 139, 246) in
+macOS and (15, 138, 246) in WASM. That build animated the tint and opacity
 of a fixed-width band with a soft edge. Matching change frames does not
 establish matching spread or color.
 
@@ -182,6 +183,57 @@ build across these two editing sequences. Repeating the tagged capture changed
 15 of 93 Validation frames and 12 of 57 Controlled frames. The reference
 caret blinks and a dotted underline is visible in only one of the two
 captures at Validation frame 71. The comparisons include these differences.
+
+## Focus ring geometry and panel typography
+
+[Ring and type measurements](ring-and-type.json) start at the transition
+build above. The updated overlay draws a crisp rounded stroke and grows
+it outward on focus. Its spread is quantized in eighths of a point to
+limit the number of cached masks per size. Shadow-based fallbacks for
+asymmetric corners still blur. The updated Tabs Usage panel sets the
+gallery body family for regular 16px copy, including the static optical
+size 16 instance on web.
+
+Repeat both 93-frame Validation traces above. Compare frames 22–35 for
+Username and 59–72 for Bio. All 56 RGB readings on each platform now
+equal the corresponding HeroUI samples. For each trace the table gives
+the percent decrease in summed absolute RGB error over all pixels and
+frames. Each run uses its own tagged capture, including the blinking
+caret and any spelling marks. The macOS to web comparison is independent
+of both reference captures.
+
+| Motion | macOS vs HeroUI | Web vs HeroUI | macOS vs web |
+| --- | ---: | ---: | ---: |
+| Full | 33.6% | 27.6% | 19.3% |
+| Reduced | 32.2% | 26.7% | 21.3% |
+
+The field and left-edge rectangles in the file are separate diagnostics,
+in physical pixels with exclusive right and bottom edges. They overlap.
+The two four-pixel-wide strips match across the port for all reduced
+frames. Differences remain during the full transition and against HeroUI.
+Passing the single-pixel probes does not clear the full ring or field.
+
+Across all plain 2× stills, the only changed sections at either width were
+Tabs Usage and Input OTP Filled & Active, in both themes. The latter has no
+direct tagged counterpart. For Tabs, group consecutive rows of non-stage
+pixels at least nine physical pixels high. Take the bounding rectangle of
+each group. At 1024 points the web panel line narrowed from 706 to 699
+physical pixels, matching macOS and HeroUI. At 360 the web first line
+narrowed from 582 to 576, matching HeroUI. Native dark text spans 577.
+Both port baselines still place the first ink row one physical pixel below
+HeroUI. The narrow final line also differs in width by a pixel.
+
+## Input OTP edit path
+
+The two 800 × 360 Input OTP Usage replays click (286, 190), enter `123`,
+wait 300 ms, then enter `456`. Both browsers report all six input events.
+In the ring and type build the web preview stays empty, while macOS and
+the tagged demo show 123 and then 123456. Compare frames 23 and 42.
+A separate Chrome check starting with direct insertion of 123 followed
+by physical key events for 456 exposes only 456 in the Verify account
+control. The hidden browser text area still contains 123. The direct
+insertion path is a measured gap even though the browser dispatched
+input events.
 
 ## Still images
 

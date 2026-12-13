@@ -1,6 +1,6 @@
 {
-  "webInputsSha256": "33ab63c54a0dc56f9a690ac0b7e5ac7f92a008c837504c66ba76943404744307",
-  "webBinarySha256": "eb6e662dea0a869f4f4ba0dbfca1672ba89677155e98d55562160fb90e80404a",
+  "webInputsSha256": "62bf85e3ae13da5be6c2451f2393554f5605b6679fa5ee480ceda44320f1d04b",
+  "webBinarySha256": "4b97f45a0d98a3571491f2f43ee419808ae601cd30952ca4d35e53fe6c3431a3",
   "status": "measured-gap",
   "observations": [
     {
@@ -2840,7 +2840,7 @@
     {
       "story": "tabs",
       "section": "Usage",
-      "sha256": "1a5d28bc2d956d3d7b3923d2d3437b354c303e34bd5b44707cf0bdd364b91c7c",
+      "sha256": "611d2fc3a7fb00e6a1cf76ff32bb05102033b13ff28a90252a7dc02a3873182e",
       "tree": [
         [
           "RootWebArea",

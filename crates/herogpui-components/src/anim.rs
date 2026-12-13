@@ -1877,7 +1877,7 @@ pub(crate) const FIELD_CHROME_SHADOW_CURVE: Curve = Curve::Out;
 
 /// Interpolate the text editor's flush ring without replacing the editor
 /// or its focus handle. An interrupted change starts at the last painted
-/// tint. A transparent endpoint fades the same hollow band on focus/blur.
+/// tint and spread. Track spread separately from custom theme opacity.
 pub(crate) fn input_ring_transition(
     id: &ElementId,
     color: Option<gpui::Hsla>,
@@ -1885,7 +1885,10 @@ pub(crate) fn input_ring_transition(
     window: &mut Window,
     cx: &mut App,
 ) -> Option<AnyElement> {
-    let target = color.unwrap_or_else(|| gpui::hsla(0., 0., 0., 0.));
+    let target = match color {
+        Some(color) => (color, 1.0_f32),
+        None => (gpui::hsla(0., 0., 0., 0.), 0.),
+    };
     let mut tween = Tween::keyed(id, "input-ring", target, window, cx);
     let reduce = ActiveTheme::reduce_motion(cx);
     tween.snap_if_reduced(reduce);
@@ -1904,10 +1907,13 @@ pub(crate) fn input_ring_transition(
                     let next = if delta >= 1. {
                         target
                     } else {
-                        herogpui_core::mix_oklab(from, target, delta)
+                        (
+                            herogpui_core::mix_oklab(from.0, target.0, delta),
+                            from.1 + (target.1 - from.1) * delta,
+                        )
                     };
                     value.set(next);
-                    crate::util::ring_overlay_band(radius, px(0.), next)
+                    crate::util::ring_overlay_at(radius, px(0.), next.0, next.1)
                 },
             )
             .into_any_element(),

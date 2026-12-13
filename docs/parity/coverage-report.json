@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "4ffde8e022470ccf83831f2ebb46bbf6d1f55e14d275ad987a20fbfd300c4701",
-  "source_snapshot_sha256": "8f78d12f178f5bdb58d29cca73fff5de726bfdbad7ce2c0bbca40c086782486f",
+  "inventory_verification_sha256": "1dd2926f6377b3ce9654e0c3136d7393d80e63292949b23650e8ccc794acfc4c",
+  "source_snapshot_sha256": "8d0b6c7c807afcac560f33b5964e05128ee2d504723054675145a7d43fb0da75",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 886,
+    "specimens": 888,
     "verified": 0,
-    "outstanding": 886,
+    "outstanding": 888,
     "unobserved": 822,
     "components": 69,
     "gallery_sections": 815
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 64,
+    "measured-gap": 66,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 68,
+    "component-state": 70,
     "cross-component": 1,
     "gallery-section": 815,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 69,
+      "specimens_with_evidence": 71,
       "specimens_missing_evidence": 817
     },
     "native": {
-      "specimens_with_evidence": 65,
+      "specimens_with_evidence": 67,
       "specimens_missing_evidence": 821
     },
     "wasm": {
-      "specimens_with_evidence": 65,
+      "specimens_with_evidence": 67,
       "specimens_missing_evidence": 821
     },
     "tests": {
-      "specimens_with_evidence": 69,
+      "specimens_with_evidence": 71,
       "specimens_missing_evidence": 817
     },
     "all_surfaces": {
-      "specimens_with_evidence": 65,
+      "specimens_with_evidence": 67,
       "specimens_missing_evidence": 821
     }
   },
@@ -233,6 +233,20 @@
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
+    },
+    {
+      "id": "input-otp/usage/edit-usage-full-60",
+      "component": "Input OTP",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "input-otp/usage/edit-usage-reduce-60",
+      "component": "Input OTP",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
     },
     {
       "id": "input/usage/pointer-full-60",
@@ -6406,6 +6420,20 @@
       "state": "section-seed"
     },
     {
+      "id": "input-otp/usage/edit-usage-full-60",
+      "component": "Input OTP",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "input-otp/usage/edit-usage-reduce-60",
+      "component": "Input OTP",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
       "id": "input/usage/pointer-full-60",
       "component": "Input",
       "scope": "component-state",
@@ -7721,11 +7749,11 @@
     },
     {
       "component": "Input OTP",
-      "specimens": 12,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7733,7 +7761,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 12,
+      "outstanding": 14,
       "unresolved_ids": [
         "gallery/input-otp/controlled",
         "gallery/input-otp/custom-slots",
@@ -7746,7 +7774,9 @@
         "gallery/input-otp/usage",
         "gallery/input-otp/variants",
         "gallery/input-otp/with-pattern",
-        "gallery/input-otp/with-validation"
+        "gallery/input-otp/with-validation",
+        "input-otp/usage/edit-usage-full-60",
+        "input-otp/usage/edit-usage-reduce-60"
       ]
     },
     {

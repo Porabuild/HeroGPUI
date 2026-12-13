@@ -2511,15 +2511,17 @@ impl RenderOnce for Input {
                 cx,
             );
             let transition = crate::anim::input_ring_transition(&base_id, ring, radius, window, cx);
-            let outlined = is_invalid && ring.is_none();
+            // The tagged outline remains visible over the shadow while
+            // the focused field changes from valid to invalid.
+            let outlined = is_invalid && (ring.is_none() || transition.is_some());
             // During a transition the animated layer owns the entire ring.
             let ring = ring.filter(|_| transition.is_none());
             if multiline {
                 carrier_ring = Some((ring, outlined, transition));
             } else {
                 field = crate::util::with_field_ring_overlay(field, ring, radius, cx)
-                    .when(outlined, |el| el.child(invalid_outline()))
-                    .children(transition);
+                    .children(transition)
+                    .when(outlined, |el| el.child(invalid_outline()));
             }
 
             if !self.is_disabled && !is_invalid && !focused && theme_background.is_none() {
@@ -3215,8 +3217,8 @@ impl RenderOnce for Input {
         let field_element: gpui::AnyElement = match carrier_ring {
             Some((ring, outlined, transition)) => {
                 crate::util::field_ring_carrier(field_element, ring, radius, cx)
-                    .when(outlined, |el| el.child(invalid_outline()))
                     .children(transition)
+                    .when(outlined, |el| el.child(invalid_outline()))
                     .into_any_element()
             }
             None => field_element,

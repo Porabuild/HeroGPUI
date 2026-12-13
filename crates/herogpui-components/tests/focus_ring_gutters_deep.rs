@@ -16,7 +16,7 @@ use herogpui_components::{Menu, MenuItem, PickerItem, Select, SelectionMode};
 use herogpui_theme::ActiveTheme;
 
 /// Full radial reach outside a row's border-box required for the painted overlay
-/// ring: `ring_offset_width (2px) + RING_WIDTH (2px) + RING_BLUR_REACH (3px)`.
+/// ring: `ring_offset_width (2px) + RING_WIDTH (2px) + RING_CANVAS_PADDING (3px)`.
 const EXPECTED_RING_REACH: f32 = 7.0;
 
 type MaskMap = Rc<RefCell<HashMap<SharedString, Bounds<Pixels>>>>;

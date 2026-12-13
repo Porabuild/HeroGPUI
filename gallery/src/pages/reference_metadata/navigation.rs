@@ -663,7 +663,7 @@ const TABS_API: &[ApiDoc] = &[
         prop: "className",
         ty: "string",
         default: "—",
-        description: "Styles the active panel. The Rust refinement applies across selections.",
+        description: "Styles the active panel across selections. Usage sets the panel font, line height and padding independently of the tab labels.",
         rust_owner: "Tabs",
         rust: "panel_sx(style)",
         status: ImplementationStatus::Partial,

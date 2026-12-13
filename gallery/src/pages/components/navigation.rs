@@ -871,7 +871,8 @@ impl Gallery {
                         .full_width(true)
                         // The tagged panel has no data-orientation attribute,
                         // so the conditional mt-4 rule does not apply.
-                        .panel_sx(|panel| panel.mt(px(0.)).pt(px(16.)).text_size(px(16.)).line_height(px(24.)))
+                        .panel_sx(|panel| panel.mt(px(0.)).pt(px(16.))
+                            .font_family(crate::app::BODY_FONT).text_size(px(16.)).line_height(px(24.)))
                         .into_any_element())
                         .into_any_element(), cx),
                 ),

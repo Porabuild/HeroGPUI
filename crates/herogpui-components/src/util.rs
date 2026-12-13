@@ -1897,15 +1897,9 @@ pub fn focus_ring_shadows(offset: bool, cx: &App) -> Vec<gpui::BoxShadow> {
 ///    blur of zero paints nothing at all and the ring has to carry a one-pixel
 ///    blur. Tailwind's `ring-2` is a crisp `0 0 0 2px`.
 ///
-/// Borders have neither problem: gpui paints them through the same signed
-/// distance field as a background, crisply antialiased, and with the radius the
-/// element asks for. So the ring is painted as an absolutely positioned,
-/// *bordered* child instead. Taffy lays an absolute child out against its
-/// parent's box without the parent needing `.relative()`, and a negative
-/// `inset` pushes the child outside that box, which is what puts the ring in the
-/// margin where a shadow would have been. Concentric by construction: the outer
-/// div's border sits between radius `radius + gap + ring` and `radius + gap`,
-/// and the gap div's between `radius + gap` and `radius`.
+/// A hollow SVG stroke follows the outer radius and leaves the control's
+/// fill untouched. A separate border covers the optional gap. Both sit in
+/// an absolutely positioned child outside the control's layout box.
 ///
 /// The overlay takes neither pointer events nor focus: it has no id, no
 /// listeners, no `occlude()`, and no mouse cursor, which is exactly the set
@@ -1951,13 +1945,13 @@ pub(crate) fn ring_overlay_in(radius: Pixels, offset: bool, color: Hsla, cx: &Ap
     }
 }
 
-/// How far the ring's blur reaches past its outer edge, in logical pixels.
-const RING_BLUR_REACH: Pixels = gpui::px(3.);
+/// Keep the same canvas padding and scroll gutters as the shadow fallback.
+const RING_CANVAS_PADDING: Pixels = gpui::px(3.);
 
 /// Full outward reach of [`focus_ring_overlay`] past the control's edge:
-/// offset gap plus stroke width plus Gaussian blur reach.
+/// offset gap plus stroke width plus canvas padding.
 pub(crate) fn focus_ring_reach(cx: &App) -> Pixels {
-    cx.layout().ring_offset_width + RING_WIDTH + RING_BLUR_REACH
+    cx.layout().ring_offset_width + RING_WIDTH + RING_CANVAS_PADDING
 }
 
 /// Scroll-viewport gutter required to keep every edge of a row's focus ring
@@ -2046,16 +2040,8 @@ pub(crate) fn shape_multiline_max_width(
     }
     max_w
 }
-/// The Gaussian's standard deviation, in logical pixels, tuned against the
-/// fork build's ring profile read one device pixel at a time at 2x.
-const RING_BLUR_SIGMA: f32 = 0.7;
-/// How far the stroke extends *under* the mask, so the blur of its inner
-/// edge happens where the mask hides it and the ring meets the gap at full
-/// strength, as the fork's did.
-const RING_UNDERLAP: f32 = 1.5;
-
 fn ring_overlay_radius(width: f32, height: f32, radius: f32) -> f32 {
-    let inset = f32::from(RING_WIDTH + RING_BLUR_REACH);
+    let inset = f32::from(RING_WIDTH + RING_CANVAS_PADDING);
     // SVG clamps rx and ry independently. Resolve the shared circular radius
     // first, like CSS/GPUI, so a pill never acquires elliptical ring corners.
     radius
@@ -2063,63 +2049,42 @@ fn ring_overlay_radius(width: f32, height: f32, radius: f32) -> f32 {
         .min((height - 2. * inset).max(0.) / 2.)
 }
 
-/// The accent band: v3's `ring-2`, `gap` outside the control.
-///
-/// v3's ring is a crisp `0 0 0 2px` box shadow; the retired fork drew it with
-/// a one-pixel blur (the shader's minimum, see [`focus_ring_shadows`]) and
-/// that soft profile is the look this port keeps. Vanilla gpui cannot draw
-/// it as a shadow with the right corners (a spread shadow keeps the element's
-/// radius), and bordered bands stipple along the arc, so the band is an SVG:
-/// a `stroke-width: 2` rounded rectangle under `feGaussianBlur`, masked to
-/// the outside of the gap so the inner edge stays crisp against the control,
-/// rasterised by resvg at device resolution and tinted through gpui's
-/// monochrome sprite path (`Window::paint_svg`, the same alpha-mask route
-/// the checkerboard cells take). The document is built at paint time from
-/// the canvas bounds, so the ring fits any control size; the cache key
-/// carries size and radius, so distinct geometries never share a raster.
-pub(crate) fn ring_overlay_band(radius: Pixels, gap: Pixels, color: Hsla) -> Div {
-    let reach = RING_WIDTH + RING_BLUR_REACH;
+fn ring_overlay_band(radius: Pixels, gap: Pixels, color: Hsla) -> Div {
+    ring_overlay_at(radius, gap, color, 1.)
+}
+
+/// Grow the stroke outwards, keeping its inner edge flush against the
+/// gap. Quantize only the SVG spread to bound sprite atlas entries during
+/// interrupted transitions. Color and opacity stay continuous.
+fn ring_stroke(progress: f32) -> (f32, f32) {
+    let width = f32::from(RING_WIDTH) * (progress.clamp(0., 1.) * 16.).round() / 16.;
+    let center = f32::from(RING_WIDTH + RING_CANVAS_PADDING) - width / 2.;
+    (width, center)
+}
+
+/// HeroUI's ring-2 is a zero-blur box shadow. A rounded SVG stroke has
+/// smooth corners without a shadow shader's minimum blur. GPUI caches
+/// the monochrome mask by geometry and tints it at draw time.
+pub(crate) fn ring_overlay_at(radius: Pixels, gap: Pixels, color: Hsla, progress: f32) -> Div {
+    let reach = RING_WIDTH + RING_CANVAS_PADDING;
     let corner = radius + gap;
     let canvas = gpui::canvas(
         |_, _, _| (),
         move |bounds, _, window, cx| {
             let w = f32::from(bounds.size.width);
             let h = f32::from(bounds.size.height);
-            if w <= 0. || h <= 0. {
+            let (width, center) = ring_stroke(progress);
+            let sw = w - 2. * center;
+            let sh = h - 2. * center;
+            if width <= 0. || sw <= 0. || sh <= 0. {
                 return;
             }
-            let ring = f32::from(RING_WIDTH);
-            let inner = f32::from(reach);
-            let rg = ring_overlay_radius(w, h, f32::from(corner));
-            let stroke_w = ring + RING_UNDERLAP;
-            let stroke_at = f32::from(RING_BLUR_REACH) + stroke_w / 2.;
+            let radius = ring_overlay_radius(w, h, f32::from(corner)) + width / 2.;
             let svg = format!(
-                concat!(
-                    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.2}\" height=\"{h:.2}\" ",
-                    "viewBox=\"0 0 {w:.2} {h:.2}\"><defs>",
-                    "<filter id=\"b\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">",
-                    "<feGaussianBlur stdDeviation=\"{sigma:.3}\"/></filter>",
-                    "<mask id=\"m\"><rect width=\"{w:.2}\" height=\"{h:.2}\" fill=\"#fff\"/>",
-                    "<rect x=\"{inner:.2}\" y=\"{inner:.2}\" width=\"{iw:.2}\" height=\"{ih:.2}\" rx=\"{rg:.2}\" fill=\"#000\"/>",
-                    "</mask></defs><g mask=\"url(#m)\">",
-                    "<rect x=\"{sx:.2}\" y=\"{sx:.2}\" width=\"{sw:.2}\" height=\"{sh:.2}\" rx=\"{srx:.2}\" ",
-                    "fill=\"none\" stroke=\"#000\" stroke-width=\"{ring:.2}\" filter=\"url(#b)\"/></g></svg>"
-                ),
-                w = w,
-                h = h,
-                sigma = RING_BLUR_SIGMA,
-                inner = inner,
-                iw = (w - 2. * inner).max(0.),
-                ih = (h - 2. * inner).max(0.),
-                rg = rg,
-                sx = stroke_at,
-                sw = (w - 2. * stroke_at).max(0.),
-                sh = (h - 2. * stroke_at).max(0.),
-                srx = (rg + ring - stroke_w / 2.).max(0.),
-                ring = stroke_w,
+                r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect x="{center}" y="{center}" width="{sw}" height="{sh}" rx="{radius}" fill="none" stroke="black" stroke-width="{width}"/></svg>"#
             );
             let key: gpui::SharedString =
-                format!("herogpui://focus-ring/{w:.1}x{h:.1}/r{rg:.1}").into();
+                format!("herogpui://focus-ring/{w}x{h}/r{radius}/w{width}").into();
             let _ = window.paint_svg(
                 bounds,
                 key,
@@ -2917,8 +2882,23 @@ mod focus_ring_overlay_tests {
         assert!((ring_overlay_radius(214., 50., 10.) - 10.).abs() < f32::EPSILON);
     }
 
-    /// Without the offset the carrier is the control's own box: the blurred
-    /// band canvas inside it reaches `2 + blur` outward from that edge.
+    #[test]
+    fn ring_spread_keeps_the_inner_edge_fixed_and_caps_at_two_pixels() {
+        for (progress, expected) in [
+            (-1., 0.),
+            (0., 0.),
+            (0.25, 0.5),
+            (0.5, 1.),
+            (1., 2.),
+            (2., 2.),
+        ] {
+            let (width, center) = ring_stroke(progress);
+            assert_eq!(px(width), px(expected));
+            assert_eq!(px(center + width / 2.), RING_WIDTH + RING_CANVAS_PADDING);
+        }
+    }
+
+    /// Without the offset the carrier is the control's own box.
     #[test]
     fn unoffset_ring_carrier_is_the_control_box() {
         let mut carrier = ring_overlay_band(px(8.), px(0.), gpui::red());
