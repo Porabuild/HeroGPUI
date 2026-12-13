@@ -1958,6 +1958,68 @@ mod tests {
     }
 
     #[gpui::test]
+    fn controlled_calendar_presets_keep_selection_and_navigation_separate(cx: &mut TestAppContext) {
+        use herogpui_components::Date;
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        for (page, panel) in [
+            (Page::Calendar, "cal-controlled-panel"),
+            (Page::RangeCalendar, "rc-controlled-panel"),
+        ] {
+            window
+                .update(&mut vcx, |gallery, _, cx| {
+                    switch_preview(gallery, Some(page), "Controlled", cx);
+                    cx.notify();
+                })
+                .unwrap();
+            vcx.run_until_parked();
+            let click = |vcx: &mut gpui::VisualTestContext, top: bool, fraction: f32| {
+                let bounds = vcx.debug_bounds(panel).unwrap();
+                let y = if top {
+                    bounds.top() + gpui::px(16.)
+                } else {
+                    bounds.bottom() - gpui::px(16.)
+                };
+                vcx.simulate_click(
+                    gpui::point(bounds.left() + bounds.size.width * fraction, y),
+                    gpui::Modifiers::none(),
+                );
+                vcx.run_until_parked();
+            };
+            let check = |vcx: &mut gpui::VisualTestContext, selected: bool| {
+                window
+                    .update(vcx, |gallery, _, cx| {
+                        if page == Page::Calendar {
+                            assert_eq!(
+                                gallery.demo_calendar["cal-controlled"].read(cx).selected,
+                                selected.then(|| Date::new(2025, 12, 25))
+                            );
+                        } else {
+                            let state = gallery.demo_range["rc-controlled"].read(cx);
+                            assert_eq!(state.start, selected.then(|| Date::new(2025, 12, 20)));
+                            assert_eq!(state.end, selected.then(|| Date::new(2025, 12, 31)));
+                        }
+                    })
+                    .unwrap();
+            };
+            check(&mut vcx, false);
+            click(&mut vcx, false, 0.5);
+            check(&mut vcx, true);
+            if page == Page::RangeCalendar {
+                click(&mut vcx, true, 0.15);
+                check(&mut vcx, true);
+                window
+                    .update(&mut vcx, |gallery, _, _| {
+                        assert_eq!(gallery.controlled_range_focus, Date::today());
+                    })
+                    .unwrap();
+            }
+            click(&mut vcx, false, 0.88);
+            check(&mut vcx, false);
+        }
+    }
+
+    #[gpui::test]
     fn appointment_form_submits_today_and_resets_the_calendar(cx: &mut TestAppContext) {
         use herogpui_components::{add_days, Date};
         let window = open_gallery(cx);

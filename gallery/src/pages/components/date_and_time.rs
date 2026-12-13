@@ -97,7 +97,6 @@ impl Gallery {
     // -----------------------------------------------------------------------
 
     pub fn page_calendar(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let picked = self.cal_picked;
         let today = h::Date::today();
         let focused = self.calendar_focus;
         component_doc_page!(
@@ -182,27 +181,47 @@ impl Gallery {
                 ),
                 (
                     "Controlled",
-                    specimen_body("cal-controlled", col(vec![
-                        h::Calendar::new(self.demo_calendar("cal-controlled", cx))
-                            .on_focus_change(cx.listener(|this, d: &h::Date, _, cx| {
-                                this.set_demo_text_value("cal-focus", d.format_iso());
+                    specimen_body("cal-controlled", {
+                        let state = self.demo_calendar("cal-controlled", cx);
+                        let selected = state.read(cx).selected;
+                        let week = h::week_start(today, h::Weekday::default());
+                        let month = h::Date::new(today.year, today.month, 1);
+                        let christmas = h::Date::new(2025, 12, 25);
+                        let preset = |id: &'static str, label: &'static str, date: Option<h::Date>| {
+                            let state = state.clone();
+                            h::Button::new(id).label(label).on_press(cx.listener(move |this, _, _, cx| {
+                                set_appointment(&state, date, cx);
+                                if let Some(date) = date {
+                                    this.controlled_calendar_focus = date;
+                                }
                                 cx.notify();
                             }))
-                            .on_change(cx.listener(
-                                |this, d: &Option<h::Date>, _, cx| {
-                                    this.cal_picked = *d;
+                        };
+                        let shortcuts = h::ButtonGroup::new().id("cal-presets")
+                            .variant(Variant::Tertiary).full_width(true).size(Size::Sm)
+                            .button(preset("cal-today", "Today", Some(today)))
+                            .button(preset("cal-week", "Week", Some(week)))
+                            .button(preset("cal-month", "Month", Some(month)));
+                        let actions = gpui::div().flex().gap(px(8.))
+                            .child(preset("cal-set-today", "Set Today", Some(today)).size(Size::Sm).variant(Variant::Secondary))
+                            .child(preset("cal-christmas", "Set Christmas", Some(christmas)).size(Size::Sm).variant(Variant::Secondary))
+                            .child(preset("cal-clear", "Clear", None).size(Size::Sm).variant(Variant::Tertiary));
+                        let value = selected.map_or_else(|| "(none)".to_owned(), |d| d.format_iso());
+                        gpui::div().flex().flex_col().items_center().gap(px(16.)).w(px(284.)).max_w_full()
+                            .debug_selector(|| "cal-controlled-panel".into())
+                            .child(shortcuts)
+                            .child(h::Calendar::new(state)
+                                .value(selected)
+                                .focused_value(self.controlled_calendar_focus)
+                                .on_focus_change(cx.listener(|this, d: &h::Date, _, cx| {
+                                    this.controlled_calendar_focus = *d;
                                     cx.notify();
-                                },
-                            ))
-                            .into_any_element(),
-                        para(
-                            &match picked {
-                                Some(d) => format!("Value: {}", d.format_iso()),
-                                None => "No value".to_owned(),
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                                }))
+                                .on_change(cx.listener(|_, _: &Option<h::Date>, _, cx| cx.notify())))
+                            .child(h::a11y::static_text("cal-selection", format!("Selected date: {value}"), cx)
+                                .text_size(px(12.)).line_height(px(16.)).text_color(cx.colors().muted).text_center())
+                            .child(actions).into_any_element()
+                    }, cx),
                 ),
                 (
                     "Min and Max Dates",
@@ -1311,16 +1330,66 @@ impl Gallery {
                         .into_any_element(), cx),
                 ),
                 (
-                    "Controlled", "The range lives in the state entity the caller owns.",
-                    specimen_body("rc-controlled", col(vec![
-                        h::RangeCalendar::new(self.demo_range("rc-controlled", cx))
-                            .default_value((h::Date::new(2025, 12, 8), h::Date::new(2025, 12, 14)))
-                            .on_focus_change(cx.listener(|this, d: &h::Date, _, cx| {
-                                this.set_demo_text_value("rc-focus", d.format_iso());
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                    ]), cx),
+                    "Controlled",
+                    specimen_body("rc-controlled", {
+                        let state = self.demo_range("rc-controlled", cx);
+                        let (start, end) = (state.read(cx).start, state.read(cx).end);
+                        let selected = start.zip(end).map_or_else(|| "(none)".to_owned(),
+                            |(a, b)| format!("{} -> {}", a.format_iso(), b.format_iso()));
+                        let next_week = h::week_start(h::add_days(&today, 7), h::Weekday::default());
+                        let (year, month) = h::calendar::add_months(today.year, today.month, 1);
+                        let mut shortcuts = h::ButtonGroup::new().id("rc-presets").variant(Variant::Tertiary);
+                        for (id, label, date) in [
+                            ("rc-this-week", "This week", today),
+                            ("rc-next-week", "Next week", next_week),
+                            ("rc-next-month", "Next month", h::Date::new(year, month, 1)),
+                        ] {
+                            shortcuts = shortcuts.button(h::Button::new(id).label(label)
+                                .on_press(cx.listener(move |this, _, _, cx| {
+                                    this.controlled_range_focus = date;
+                                    cx.notify();
+                                })));
+                        }
+                        let owner = cx.entity().downgrade();
+                        let actions = gpui::div().flex().gap(px(8.)).children([
+                            ("rc-week", "Set 1 week", Some((today, h::add_days(&today, 6)))),
+                            ("rc-holidays", "Set Holidays", Some((h::Date::new(2025, 12, 20), h::Date::new(2025, 12, 31)))),
+                            ("rc-clear", "Clear", None),
+                        ].into_iter().map(|(id, label, dates)| {
+                            let state = state.clone();
+                            h::Button::new(id).label(label).size(Size::Sm)
+                                .variant(if dates.is_some() { Variant::Secondary } else { Variant::Tertiary })
+                                .on_press(cx.listener(move |this, _, _, cx| {
+                                    state.update(cx, |range, cx| {
+                                        (range.start, range.end) = dates.unzip();
+                                        range.hovered = None;
+                                        if let Some((start, _)) = dates {
+                                            range.set_anchor(start);
+                                            this.controlled_range_focus = start;
+                                        }
+                                        cx.notify();
+                                    });
+                                    cx.notify();
+                                }))
+                        }));
+                        gpui::div().flex().flex_col().items_center().gap(px(16.)).max_w_full()
+                            .debug_selector(|| "rc-controlled-panel".into())
+                            .child(shortcuts)
+                            .child(h::RangeCalendar::new(state)
+                                .first_day_of_week(h::Weekday::Mon)
+                                .value(start, end)
+                                .focused_value(self.controlled_range_focus)
+                                .on_focus_change(cx.listener(|this, d: &h::Date, _, cx| {
+                                    this.controlled_range_focus = *d;
+                                    cx.notify();
+                                }))
+                                .on_change(move |_, _, _, cx| {
+                                    let _ = owner.update(cx, |_, cx| cx.notify());
+                                }))
+                            .child(h::a11y::static_text("rc-selection", format!("Selected range: {selected}"), cx)
+                                .text_size(px(12.)).line_height(px(16.)).text_color(cx.colors().muted).text_center())
+                            .child(actions).into_any_element()
+                    }, cx),
                 ),
                 (
                     "Min and Max Dates",
