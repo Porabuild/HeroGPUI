@@ -51,6 +51,15 @@ def check(name, image):
         count = sum(text.histogram()[160:])
         if not 500 <= count <= 1800:
             raise ValueError(f"unexpected button label area {count}")
+    elif name.startswith("color-swatch-picker/"):
+        # Sample the selected rose away from its checkmark and the final XL
+        # lime swatch on its expected row. A shadow painted over the swatch
+        # changes the former. An artificial width cap wraps the latter.
+        at, expected = ((772, 640), (244, 63, 94)) if name.endswith("/controlled") else (
+            (1360, 888), (132, 204, 22))
+        actual = image.getpixel(at)
+        if any(abs(a - b) > 1 for a, b in zip(actual, expected)):
+            raise ValueError(f"expected swatch {expected} at {at}, got {actual}")
     elif name == "color-area/disabled":
         # Hue must vary at the top and converge to gray at zero saturation.
         for y, vivid in [(480, True), (898, False)]:
@@ -66,7 +75,8 @@ def main():
     parser.add_argument("shots", type=Path)
     args = parser.parse_args()
     failures = []
-    for name in [*BOUNDS, "color-area/disabled"]:
+    for name in [*BOUNDS, "color-area/disabled", "color-swatch-picker/controlled",
+                 "color-swatch-picker/sizes"]:
         for theme in ("light", "dark"):
             path = args.shots / f"{name}-{theme}.png"
             try:

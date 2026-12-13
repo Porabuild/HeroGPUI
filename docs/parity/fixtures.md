@@ -133,3 +133,59 @@ captures, they were not rendered from the same dependency tree.
    `web/src/app/fixtures/page.tsx` (the registry is a client module, so the
    server-side strip cannot read it; the two lists must stay in step).
 4. Extend this page's fixture table.
+
+## Offline comparison of the tagged gallery
+
+The separate [capture tool](../../.shots/reference/capture.mjs) mounts TSX demos
+from the checked-in HeroUI archive. Run it from the repository root with
+Node 24, Chrome, Python 3.11 or later and Pillow. Install the locked dependencies
+first. Create a new directory for each run and use the same display scale
+for all three surfaces.
+
+```sh
+pnpm --dir web install --frozen-lockfile
+npm ci --prefix .shots/reference --ignore-scripts
+python3 -B -m unittest discover -s .shots/reference
+mkdir -p target/comparison
+node .shots/reference/capture.mjs target/comparison/upstream 1024x681@2
+bash .shots/build-wasm.sh --no-opt
+node web/scripts/gallery-smoke.mjs --viewport 1024x681@2 --metal --all-dark \
+  --shots target/comparison/web --record target/comparison/smoke.json
+python3 .shots/native_capture.py --all-examples target/comparison/native \
+  --window-size 1024x681 --theme light --theme dark --motion reduce \
+  --overlays 0 --settle-ms 0 --ack-timeout-ms 90000
+python3 .shots/reference/compare.py target/comparison/upstream \
+  target/comparison/native target/comparison/web target/comparison/pixels.json
+```
+
+These commands use macOS Metal. See the [native driver](../../.shots/native_capture.md)
+for alternative capture modes. For focused development, append a demo directory
+name such as `typography` to the reference capture command. The comparator
+requires a full reference manifest. Pass `--group typography` to limit which
+gallery screenshots it reads.
+
+The renderer verifies the source hashes in the interaction inventory and the
+installed HeroUI, React Aria and Stately pins. The date picker and date range
+picker no-SSR wrappers both load their own sibling format-options demo. The
+manifest records these client aliases separately. The renderer uses the gallery
+Inter faces, en-US locale, UTC and reduced motion. The browser date defaults
+to noon UTC on 2026-12-13. Set `REFERENCE_UTC` to an ISO timestamp with a
+timezone to choose another date. Check date-dependent gallery values against
+the reference clock before reviewing them. Timed effects settle at
+their end time, looping effects pause at zero and scroll timelines follow the
+actual scroll offset. Two consecutive PNGs must agree. This checks stillness
+within a mount. A separate run is needed to detect varying dates, data and
+initial states. Network images and remote data are blocked. Inspect affected
+demos for fallbacks before comparing content.
+
+[Candidate pairs](../../.shots/reference/candidates.json) link section IDs to
+tagged sources for review. Check labels, controls, content, geometry and state
+before relying on a pair. The report keeps unmatched entries on both sides,
+and measures native against WASM even without an upstream candidate. It counts
+any changed RGB pixel in the entire viewport, including stage dots and glyph
+edges. Bounds use physical pixels with exclusive right and bottom edges.
+The absolute error sums the unsigned channel differences. The comparator
+rejects missing, blank, mis-sized or unstable inputs and checks paired upstream
+PNG hashes. It records the port hashes for subsequent review. Success means
+the measurements were collected. It leaves every review open and supplies
+no evidence about transition paths or frames outside the viewport.

@@ -2,8 +2,8 @@
 # HeroGPUI parity coverage report
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
-Inventory date: `2026-12-12`
-Inventory verification: `491334c1cefa2bb0204beba2990edaf7ff5b8a8725bcddb1b5ac2b3ed33c7ff8`
+Inventory date: `2026-12-13`
+Inventory verification: `2b3c24f27ad3019173bfe53037c8f66f744a153333ad27b820d3c3975a121c2a`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -46,10 +46,10 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Run | Kind | Recorded | Current | Pass | Fail | Sections passing |
 | --- | --- | --- | --- | --- | --- | --- |
-| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-12 | yes | 815 | 0 | 815 |
+| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-13 | yes | 815 | 0 | 815 |
 | `docs/parity/runs/native-a11y.json` | native-a11y | 2026-11-09 | stale | 815 | 0 | 815 |
 | `docs/parity/runs/native-ce7bd3af.json` | native-route-smoke | - | unknown | 0 | 0 | 0 |
-| `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-12 | yes | 815 | 0 | 815 |
+| `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-13 | yes | 815 | 0 | 815 |
 
 Gallery sections with a current passing run: **815** of 815. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 

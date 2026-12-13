@@ -50,26 +50,83 @@ impl Gallery {
                     "Color Space & Channels",
                     specimen_body(
                         "ca-color-channels",
-                        row(vec![
-                            spec(
-                                "Saturation / Brightness (HSB)",
-                                h::ColorArea::new("ca-hsb", value)
-                                    .color_space(h::ColorSpace::Hsb)
-                                    .x_channel(h::ColorChannel::Saturation)
-                                    .y_channel(h::ColorChannel::Brightness)
-                                    .size(px(160.), px(120.)),
-                                cx,
-                            ),
-                            spec(
-                                "Red / Green (RGB)",
-                                h::ColorArea::new("ca-rgb", value)
-                                    .color_space(h::ColorSpace::Rgb)
-                                    .x_channel(h::ColorChannel::Red)
-                                    .y_channel(h::ColorChannel::Green)
-                                    .size(px(160.), px(120.)),
-                                cx,
-                            ),
-                        ]),
+                        {
+                            let (space, x, y) = self.area_axes;
+                            let color = self.area_color;
+                            let spaces =
+                                [h::ColorSpace::Rgb, h::ColorSpace::Hsl, h::ColorSpace::Hsb];
+                            let channels = match space {
+                                h::ColorSpace::Rgb => [
+                                    h::ColorChannel::Red,
+                                    h::ColorChannel::Green,
+                                    h::ColorChannel::Blue,
+                                ],
+                                h::ColorSpace::Hsl => [
+                                    h::ColorChannel::Hue,
+                                    h::ColorChannel::Saturation,
+                                    h::ColorChannel::Lightness,
+                                ],
+                                h::ColorSpace::Hsb => [
+                                    h::ColorChannel::Hue,
+                                    h::ColorChannel::Saturation,
+                                    h::ColorChannel::Brightness,
+                                ],
+                            };
+                            let [a, b, c] = channels.map(|ch| color.channel_in(ch, space));
+                            let readout = match space {
+                                h::ColorSpace::Rgb => format!("rgb({a:.0}, {b:.0}, {c:.0})"),
+                                h::ColorSpace::Hsl => {
+                                    format!("hsl({a:.0}, {:.0}%, {:.0}%)", b * 100., c * 100.)
+                                }
+                                h::ColorSpace::Hsb => {
+                                    format!("hsb({a:.0}, {:.0}%, {:.0}%)", b * 100., c * 100.)
+                                }
+                            };
+                            gpui::div().flex().flex_col().items_center().max_w_full().gap(px(24.))
+                            .child(gpui::div().flex().flex_wrap().justify_center().gap(px(16.)).max_w_full()
+                                .child(gpui::div().w(px(128.)).child(h::Select::new("ca-space",
+                                    spaces.iter().map(|s| h::PickerItem::new(s.label(), s.label())).collect())
+                                    .full_width(true).label("Color Space").value(Some(space.label().into()))
+                                    .on_change(cx.listener(move |this, key: &Option<SharedString>, _, cx| {
+                                        if let Some(next) = spaces.into_iter().find(|s| Some(s.label()) == key.as_deref()) {
+                                            let (horizontal, vertical) = next.area_channels();
+                                            // The RGB demo explicitly starts with blue on X.
+                                            this.area_axes = (next, if next == h::ColorSpace::Rgb { h::ColorChannel::Blue } else { horizontal }, vertical);
+                                            cx.notify();
+                                        }
+                                    }))))
+                                .children([("ca-x", "X Axis", x, y), ("ca-y", "Y Axis", y, x)].map(|(id, label, current, other)| {
+                                    let options = channels.iter().filter(|ch| **ch != other)
+                                        .map(|ch| h::PickerItem::new(ch.label(), ch.label())).collect();
+                                    gpui::div().w(px(144.)).child(h::Select::new(id, options)
+                                        .full_width(true).label(label).value(Some(current.label().into()))
+                                        .on_change(cx.listener(move |this, key: &Option<SharedString>, _, cx| {
+                                            if let Some(next) = channels.into_iter().find(|ch| Some(ch.label()) == key.as_deref()) {
+                                                let (active, horizontal, vertical) = &mut this.area_axes;
+                                                if *active != space { return; }
+                                                if id == "ca-x" && next != *vertical {
+                                                    *horizontal = next;
+                                                } else if id == "ca-y" && next != *horizontal {
+                                                    *vertical = next;
+                                                }
+                                                cx.notify();
+                                            }
+                                        })))
+                                })))
+                            .child(h::ColorArea::new("ca-plane", color)
+                                .color_space(space).x_channel(x).y_channel(y)
+                                .on_change(cx.listener(|this, next: &h::PickerColor, _, cx| {
+                                    this.area_color = *next;
+                                    cx.notify();
+                                })))
+                            .child(gpui::div().flex().items_center().gap(px(12.))
+                                .child(gpui::div().size(px(32.)).rounded(px(6.)).border_1()
+                                    .border_color(cx.colors().default.color).bg(color.to_hsla()))
+                                .child(gpui::div().font_family(crate::app::MONO_FONT).text_size(px(14.)).line_height(px(20.))
+                                    .px(px(8.)).py(px(4.)).rounded(px(4.)).bg(cx.colors().default.color.opacity(0.5))
+                                    .child(readout)))
+                            .into_any_element()
+                        },
                         cx
                     ),
                 ),
@@ -941,132 +998,88 @@ impl Gallery {
 
     pub fn page_color_swatch_picker(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let selected = self.swatch_selected;
+        let controlled = h::PickerColor::from_hex(&self.demo_text_value("csp-controlled"))
+            .unwrap_or_else(|| h::PickerColor::from_hex("#F43F5E").unwrap_or_default());
+        let swatches = || {
+            [
+                "#F43F5E", "#D946EF", "#8B5CF6", "#3B82F6", "#06B6D4", "#10B981", "#84CC16",
+            ]
+            .into_iter()
+            .filter_map(h::PickerColor::from_hex)
+            .collect::<Vec<_>>()
+        };
+        let muted = cx.colors().muted;
         component_doc_page!(
             "Color Swatch Picker",
             crate::pages::Page::ColorSwatchPicker.description(),
             crate::pages::Page::ColorSwatchPicker.import_line(),
             vec![
-                // v3's Usage is the uncontrolled seven-swatch palette.
                 (
                     "Usage",
-                    // v3's Usage palette: the seven Tailwind hues in its own
-                    // order, not the shared gallery `palette()`.
                     specimen_body("csp-main", col(vec![
-                        h::ColorSwatchPicker::new(
-                            "csp-main",
-                            [
-                                "#F43F5E", "#D946EF", "#8B5CF6", "#3B82F6", "#06B6D4", "#10B981",
-                                "#84CC16",
-                            ]
-                            .into_iter()
-                            .filter_map(h::PickerColor::from_hex)
-                            .collect(),
-                        )
-                        .into_any_element(),
+                        h::ColorSwatchPicker::new("csp-main", swatches()).into_any_element(),
                     ]), cx),
                 ),
                 (
                     "Variants",
-                    specimen_body("csp-variants", col(vec![
-                        spec(
-                            "Circle (default)",
-                            h::ColorSwatchPicker::new("csp-circle", palette())
-                                .value(selected)
-                                .on_change(cx.listener(
-                                    |this, c: &h::PickerColor, _, cx| {
-                                        this.swatch_selected = *c;
-                                        cx.notify();
-                                    },
-                                )),
-                            cx,
-                        ),
-                        spec(
-                            "Square",
-                            h::ColorSwatchPicker::new("csp-sq", palette())
-                                .value(selected)
-                                .on_change(cx.listener(
-                                    |this, c: &h::PickerColor, _, cx| {
-                                        this.swatch_selected = *c;
-                                        cx.notify();
-                                    },
-                                ))
-                                .shape(h::SwatchShape::Square),
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("csp-variants", gpui::div().flex().flex_col().max_w_full().gap(px(24.))
+                        .children([
+                            ("csp-circle", "Circle (default)", h::SwatchShape::Circle),
+                            ("csp-sq", "Square", h::SwatchShape::Square),
+                        ].map(|(id, title, shape)| gpui::div().flex().flex_col().gap(px(8.))
+                            .child(gpui::div().text_size(px(14.)).line_height(px(20.)).text_color(muted).child(title))
+                            .child(h::ColorSwatchPicker::new(id, swatches()).shape(shape))))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Sizes",
-                    specimen_body("csp-sizes", col(SizeXl::ALL
-                        .iter()
-                        .map(|sz| {
-                            h::ColorSwatchPicker::new(el_id(format!("csp-{sz:?}")), palette())
-                                .value(selected)
-                                .on_change(cx.listener(
-                                    |this, c: &h::PickerColor, _, cx| {
-                                        this.swatch_selected = *c;
-                                        cx.notify();
-                                    },
-                                ))
-                                .size(*sz)
-                        })
-                        .els()), cx),
+                    specimen_body("csp-sizes", gpui::div().flex().flex_col().max_w_full().gap(px(24.))
+                        .children(SizeXl::ALL.map(|sz| {
+                            let name = sz.label().to_ascii_lowercase();
+                            gpui::div().flex().items_center().gap(px(16.))
+                                .child(gpui::div().w(px(32.)).flex_none().text_size(px(14.)).line_height(px(20.))
+                                    .text_color(muted).child(name))
+                                .child(h::ColorSwatchPicker::new(el_id(format!("csp-{sz:?}")), swatches()).size(sz))
+                        })).into_any_element(), cx),
                 ),
                 (
                     "Disabled",
-                    specimen_body("csp-disabled", col(vec![h::ColorSwatchPicker::new("csp-disabled", palette())
-                        .value(selected)
+                    specimen_body("csp-disabled", col(vec![h::ColorSwatchPicker::new("csp-disabled", swatches())
                         .is_disabled(true)
                         .into_any_element()]), cx),
                 ),
                 (
                     "Stack Layout",
-                    specimen_body("csp-stack", col(vec![h::ColorSwatchPicker::new("csp-stack", palette())
-                        .value(selected)
-                        .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
-                            this.swatch_selected = *c;
-                            cx.notify();
-                        }))
+                    specimen_body("csp-stack", col(vec![h::ColorSwatchPicker::new("csp-stack", swatches())
                         .layout(h::SwatchLayout::Stack)
                         .into_any_element()]), cx),
                 ),
                 (
                     "Default Value",
-                    specimen_body("csp-default", col(vec![h::ColorSwatchPicker::new("csp-default", palette())
-                        .default_value(palette()[2])
+                    specimen_body("csp-default", col(vec![h::ColorSwatchPicker::new("csp-default", swatches())
+                        .default_value(swatches()[2])
                         .into_any_element()]), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("csp-controlled", col(vec![
-                        h::ColorSwatchPicker::new("csp-controlled", palette())
-                            .value(selected)
+                    specimen_body("csp-controlled", gpui::div().flex().flex_col().gap(px(16.)).max_w_full()
+                        .child(h::ColorSwatchPicker::new("csp-controlled", swatches())
+                            .value(controlled)
                             .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
-                                this.swatch_selected = *c;
+                                this.set_demo_text_value("csp-controlled", c.to_hex());
                                 cx.notify();
-                            }))
-                            .into_any_element(),
-                        para(&format!("Selected: {}", selected.to_hex()), cx),
-                    ]), cx),
+                            })))
+                        .child(gpui::div().flex().text_size(px(14.)).line_height(px(20.)).text_color(muted)
+                            .child("Selected: ")
+                            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM).child(controlled.to_hex())))
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Custom Indicator", "`indicator` replaces the built-in selected checkmark. The square picker below uses a heart.",
+                    "Custom Indicator", "Select a swatch to reveal a heart in place of the default checkmark.",
                     specimen_body("csp-indicator", col(vec![
-                        h::ColorSwatchPicker::new("csp-indicator", palette())
-                            .value(selected)
-                            .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
-                                this.swatch_selected = *c;
-                                cx.notify();
-                            }))
-                            .shape(h::SwatchShape::Square)
-                            .size(SizeXl::Lg)
-                            .indicator(|_, _| {
-                                gpui::svg()
-                                    .size(px(12.))
-                                    .path(h::icons::HEART_FILL)
-                                    .text_color(gpui::white())
-                                    .into_any_element()
-                            })
+                        h::ColorSwatchPicker::new("csp-indicator", swatches())
+                            .indicator(|_, _| gpui::svg().size(px(16.)).path(h::icons::HEART_FILL)
+                                .text_color(gpui::white()).into_any_element())
                             .into_any_element(),
                     ]), cx),
                 ),

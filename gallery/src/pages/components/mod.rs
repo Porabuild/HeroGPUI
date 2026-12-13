@@ -1080,6 +1080,39 @@ mod example_quality {
     }
 
     #[test]
+    fn color_controls_use_distinct_axes_and_independent_palettes() {
+        let area = section_body(page_fn(SRC, "color_area"), "Color Space & Channels");
+        for control in ["ca-space", "ca-x", "ca-y", "ca-plane"] {
+            assert!(area.contains(control));
+        }
+        assert!(area.contains("**ch != other"));
+        assert!(area.contains("this.area_color = *next"));
+        let picker = page_fn(SRC, "color_swatch_picker");
+        let sizes = section_body(picker, "Sizes");
+        assert!(sizes.contains("SizeXl::ALL"));
+        assert!(sizes.contains("csp-{sz:?}"));
+        assert!(!sizes.contains(".value("));
+        assert!(section_body(picker, "Controlled").contains(".value(controlled)"));
+    }
+
+    #[test]
+    fn chip_matrix_includes_every_size_and_keeps_narrow_cells_reachable() {
+        let chip = page_fn(SRC, "chip");
+        let matrix = section_body(chip, "Variants");
+        for size in ["Size::Lg", "Size::Md", "Size::Sm"] {
+            assert!(matrix.contains(size));
+        }
+        for color in ["Accent", "Default", "Success", "Warning", "Danger"] {
+            assert!(matrix.contains(&format!("Color::{color}")));
+        }
+        assert!(matrix.contains("ChipVariant::ALL"));
+        assert!(matrix.contains(".overflow_scroll()"));
+        assert!(matrix.contains(".max_w_full()"));
+        assert!(section_body(chip, "Statuses").contains("Deprecated"));
+        assert!(section_body(chip, "With Icons").contains("ChevronDown"));
+    }
+
+    #[test]
     fn full_width_button_examples_fill_a_bounded_column() {
         for (name, width, groups) in [
             ("button", 400, 2),

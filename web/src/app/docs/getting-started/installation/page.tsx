@@ -90,8 +90,8 @@ export default function InstallationPage() {
         second copy of GPUI is how versions drift apart. This release carries official GPUI{" "}
         <code>{SITE.gpuiVersion}</code> (crates invoking GPUI proc-macros such as{" "}
         <code>#[gpui::test]</code> or <code>#[derive(IntoElement)]</code> directly add{" "}
-        <code>gpui = &quot;={SITE.gpuiVersion}&quot;</code>). The older crates.io{" "}
-        <code>gpui</code> 0.2.2 crate is incompatible and will not compile against this library.
+        <code>gpui = &quot;={SITE.gpuiVersion}&quot;</code>). The older crates.io <code>gpui</code>{" "}
+        0.2.2 crate is incompatible and will not compile against this library.
       </p>
       <p className="mt-4">
         Each layer is a Cargo feature and a named path: <code>herogpui::components</code> (the{" "}

@@ -920,7 +920,7 @@ mod tests {
         );
 
         let swatch = include_str!("swatch_picker.rs");
-        assert!(swatch.contains("focus_motion.render(cell, Vec::new(), item_radius, true, cx)"));
+        assert!(swatch.contains("focus_motion.render(cell, shadows, item_radius, true, cx)"));
         let slider = include_str!("slider.rs");
         let slider_render = slider
             .split("focus_motion.render(")

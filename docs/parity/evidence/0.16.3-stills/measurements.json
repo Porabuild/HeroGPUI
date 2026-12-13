@@ -1,0 +1,712 @@
+{
+  "release": "0.16.3 development",
+  "baseline": "v0.16.2",
+  "status": "unreviewed",
+  "theme": "light",
+  "utc": "2026-12-13T12:00:00.000Z",
+  "viewport": {
+    "width": 1024,
+    "height": 681,
+    "deviceScaleFactor": 2,
+    "mobile": false
+  },
+  "pins": {
+    "@heroui/react": "3.2.7",
+    "@heroui/styles": "3.2.7",
+    "react-aria": "3.53.1",
+    "react-aria-components": "1.22.1",
+    "react-stately": "3.51.0"
+  },
+  "wasm": "051cb30f6052734e5a0f6290f9bd6dfc2925b4864422f3d5e7b2be806a88924e",
+  "results": [
+    {
+      "id": "typography/usage",
+      "candidate": "typography/default",
+      "upstreamSha256": "fedd8d5a48eeae1425f518151f6bbe3416a2e90aa5ef631491cea6c95d8f9d32",
+      "baselineNative": {
+        "changedPixels": 100713,
+        "maxChannelError": 221,
+        "absoluteError": 9409021,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "4b8ce8b7e1bfc9ed23a80c1711a1b3a71c699bf830d5239ef7baa8129bed869b"
+      },
+      "baselineWeb": {
+        "changedPixels": 111272,
+        "maxChannelError": 221,
+        "absoluteError": 12589587,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "9d943f8c7235e8d9b2947f84b6348630ca1bba9dbc8d65ff82e62f77ec3bb1c7"
+      },
+      "native": {
+        "changedPixels": 100713,
+        "maxChannelError": 221,
+        "absoluteError": 9409021,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "4b8ce8b7e1bfc9ed23a80c1711a1b3a71c699bf830d5239ef7baa8129bed869b"
+      },
+      "web": {
+        "changedPixels": 111272,
+        "maxChannelError": 221,
+        "absoluteError": 12589587,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "9d943f8c7235e8d9b2947f84b6348630ca1bba9dbc8d65ff82e62f77ec3bb1c7"
+      }
+    },
+    {
+      "id": "typography/scale",
+      "candidate": "typography/typography-scale",
+      "upstreamSha256": "7ac1127ffaaf05cd1eb7a52fc0d6bba5b1220968b6a518d2f1b7d791c33b7a47",
+      "baselineNative": {
+        "changedPixels": 149695,
+        "maxChannelError": 221,
+        "absoluteError": 10927898,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1362
+        ],
+        "sha256": "98557e26bbbddd6ff1c1f9e4f90f125e03bb050eb66d5137161ba7473b990d9f"
+      },
+      "baselineWeb": {
+        "changedPixels": 165335,
+        "maxChannelError": 221,
+        "absoluteError": 15907180,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1362
+        ],
+        "sha256": "0c913bafaec2de49f08b02d9189795e01462f66b30859e21f4ff08c2b9e00766"
+      },
+      "native": {
+        "changedPixels": 149695,
+        "maxChannelError": 221,
+        "absoluteError": 10927898,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1362
+        ],
+        "sha256": "98557e26bbbddd6ff1c1f9e4f90f125e03bb050eb66d5137161ba7473b990d9f"
+      },
+      "web": {
+        "changedPixels": 165335,
+        "maxChannelError": 221,
+        "absoluteError": 15907180,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1362
+        ],
+        "sha256": "0c913bafaec2de49f08b02d9189795e01462f66b30859e21f4ff08c2b9e00766"
+      }
+    },
+    {
+      "id": "typography/prose",
+      "candidate": "typography/prose",
+      "upstreamSha256": "97f3e758b14cea514ac24012f891bf0ccc8d4976740a7514aceb2f0ec01d07b6",
+      "baselineNative": {
+        "changedPixels": 94895,
+        "maxChannelError": 221,
+        "absoluteError": 10075832,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "894a6909de4a88e4a58e105853deed114d69d1bad6e9ccac93ab5262b21bc9e2"
+      },
+      "baselineWeb": {
+        "changedPixels": 98939,
+        "maxChannelError": 221,
+        "absoluteError": 10837660,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "f8bebaeb7f512d94ea714f2569fa6be7889190968ffb9d38c3d40cd0c3624c69"
+      },
+      "native": {
+        "changedPixels": 94895,
+        "maxChannelError": 221,
+        "absoluteError": 10075832,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "894a6909de4a88e4a58e105853deed114d69d1bad6e9ccac93ab5262b21bc9e2"
+      },
+      "web": {
+        "changedPixels": 98939,
+        "maxChannelError": 221,
+        "absoluteError": 10837660,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "f8bebaeb7f512d94ea714f2569fa6be7889190968ffb9d38c3d40cd0c3624c69"
+      }
+    },
+    {
+      "id": "typography/primitives",
+      "candidate": "typography/primitives",
+      "upstreamSha256": "e92d702e1008ca4cb2f92685c36d6b92ae71e9a24d999f9afbaeecc0bfc44f62",
+      "baselineNative": {
+        "changedPixels": 88227,
+        "maxChannelError": 221,
+        "absoluteError": 8411066,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "033732090414761dc29d9413419c46b6bc374fcf5370ef0ef8307195700c67db"
+      },
+      "baselineWeb": {
+        "changedPixels": 92549,
+        "maxChannelError": 221,
+        "absoluteError": 9385753,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "cf68e375d97975670b5fe30481859d7dadd2a5283c26b2c6a3675284ff6d851e"
+      },
+      "native": {
+        "changedPixels": 88227,
+        "maxChannelError": 221,
+        "absoluteError": 8411066,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "033732090414761dc29d9413419c46b6bc374fcf5370ef0ef8307195700c67db"
+      },
+      "web": {
+        "changedPixels": 92549,
+        "maxChannelError": 221,
+        "absoluteError": 9385753,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "cf68e375d97975670b5fe30481859d7dadd2a5283c26b2c6a3675284ff6d851e"
+      }
+    },
+    {
+      "id": "typography/render-props",
+      "candidate": "typography/render-props",
+      "upstreamSha256": "0ea62af68141f6aa0f06eaff0d3d89ec8289d69878566b6c9ff674dcdca0a892",
+      "baselineNative": {
+        "changedPixels": 83408,
+        "maxChannelError": 221,
+        "absoluteError": 7004252,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "42b0aefd9c5854eb535265ba101a04e73e9bb331d2a0c422768ce904cb213d47"
+      },
+      "baselineWeb": {
+        "changedPixels": 88543,
+        "maxChannelError": 221,
+        "absoluteError": 9011570,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "993b29da0de31f2e159ba5c1226fa76e28c61c854dc9041847e2e55c34b2ef3d"
+      },
+      "native": {
+        "changedPixels": 83408,
+        "maxChannelError": 221,
+        "absoluteError": 7004252,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "42b0aefd9c5854eb535265ba101a04e73e9bb331d2a0c422768ce904cb213d47"
+      },
+      "web": {
+        "changedPixels": 88543,
+        "maxChannelError": 221,
+        "absoluteError": 9011570,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "993b29da0de31f2e159ba5c1226fa76e28c61c854dc9041847e2e55c34b2ef3d"
+      }
+    },
+    {
+      "id": "chip/variants",
+      "candidate": "chip/variants",
+      "upstreamSha256": "4f9c6e8884972b393c1b44495f60058f97309ee84e850e5375b44a689165ce95",
+      "baselineNative": {
+        "changedPixels": 454107,
+        "maxChannelError": 241,
+        "absoluteError": 71564206,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "d045c1b67c2e8067b4cf764631c06cf9ce992686fbd5ece6ca6f480ab76370f0"
+      },
+      "baselineWeb": {
+        "changedPixels": 454068,
+        "maxChannelError": 241,
+        "absoluteError": 71505463,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "cee46eba68dfbee576765d7c8ebd013964fa2b576bd83e0de76d5b6903328078"
+      },
+      "native": {
+        "changedPixels": 199784,
+        "maxChannelError": 248,
+        "absoluteError": 16099804,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "19594ea116eda4708e99240181062c0bfa02c72d542fb248948e89960edd3189"
+      },
+      "web": {
+        "changedPixels": 207489,
+        "maxChannelError": 248,
+        "absoluteError": 18245084,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "6bd6e0c3ff0ee901b26ea498c534605f2d7009807eb28741764dbe504e9676f8"
+      }
+    },
+    {
+      "id": "chip/statuses",
+      "candidate": "chip/statuses",
+      "upstreamSha256": "e82a98c8c7ff2e94e460ee761a1fe2567248a98bb98d0f97f0580ecf58268819",
+      "baselineNative": {
+        "changedPixels": 136681,
+        "maxChannelError": 222,
+        "absoluteError": 16059001,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "5c3c02e4fb0798f2f0225e593fa5c91a30548c107f6d5c062459af1d3e675d95"
+      },
+      "baselineWeb": {
+        "changedPixels": 136681,
+        "maxChannelError": 222,
+        "absoluteError": 15934709,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "d05de420e3ca412e0a789e59978832017486cafe7bd797ee45f87063f32df15e"
+      },
+      "native": {
+        "changedPixels": 76866,
+        "maxChannelError": 222,
+        "absoluteError": 6677136,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "3c9dc7b4eeb6c4e8a4e227d84592ffbcb0c75aeb410d962865315493c07143e0"
+      },
+      "web": {
+        "changedPixels": 77469,
+        "maxChannelError": 222,
+        "absoluteError": 6850333,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "76c22b31a78671a407ec3398a0dc9a7c423c45278efbdc0e7647483bfff5f50d"
+      }
+    },
+    {
+      "id": "chip/with-icons",
+      "candidate": "chip/with-icon",
+      "upstreamSha256": "3d294b7ef295a6cae2e7e02ffa91c1828801984f152b4baa33b1452987f1a7b1",
+      "baselineNative": {
+        "changedPixels": 94909,
+        "maxChannelError": 221,
+        "absoluteError": 7733218,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "4de3a6e527df70eeb53779d50d001db7825a73434285dcb088791f195c1e5746"
+      },
+      "baselineWeb": {
+        "changedPixels": 94897,
+        "maxChannelError": 221,
+        "absoluteError": 7683627,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "058e49b9e2e2f6cfbd898edc9caf8bb64a31bb9359ecac95e35f624c1d25dac4"
+      },
+      "native": {
+        "changedPixels": 74849,
+        "maxChannelError": 211,
+        "absoluteError": 6420294,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "23d45498342f3cf55cf7284f15851cb69f8575dc3fb98153621d8f7e3751eb43"
+      },
+      "web": {
+        "changedPixels": 75235,
+        "maxChannelError": 211,
+        "absoluteError": 6554928,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "750bf3ad5236a540f52aa848120b7ba15b43e6f1bbf616389ce1fd529cd9ea1c"
+      }
+    },
+    {
+      "id": "color-area/color-space-channels",
+      "candidate": "color-area/space-and-channels",
+      "upstreamSha256": "2ac0b417da3a6e13a504aa40ecdb5a4a9340a49a96e31ce7ba8fb350e55050d0",
+      "baselineNative": {
+        "changedPixels": 408352,
+        "maxChannelError": 245,
+        "absoluteError": 95650411,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "ece4f3052069e8974c4073adfb686214892a97b6cf1bd1aef92c89df9bd28c6b"
+      },
+      "baselineWeb": {
+        "changedPixels": 408220,
+        "maxChannelError": 245,
+        "absoluteError": 95713437,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "df5c36e1a64bcdbcca47c85655396723c524b56194bc08919c3c62f2fabe7649"
+      },
+      "native": {
+        "changedPixels": 252025,
+        "maxChannelError": 224,
+        "absoluteError": 7001193,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "0f7b311cf98418769af680525d7085b331c4b95f4449454f0a21f774cb4aa44b"
+      },
+      "web": {
+        "changedPixels": 253985,
+        "maxChannelError": 224,
+        "absoluteError": 7673137,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "70c36daaa434a70739a690aaeadc7c060c7ab91a3616c54ab7051dd4d31f9b45"
+      }
+    },
+    {
+      "id": "color-swatch-picker/sizes",
+      "candidate": "color-swatch-picker/sizes",
+      "upstreamSha256": "e983a5d3180e7e7084563cfc705804a0e60d085acaf20d060ec0cec7b0dfbce8",
+      "baselineNative": {
+        "changedPixels": 216315,
+        "maxChannelError": 245,
+        "absoluteError": 55541101,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "7ba81e2c2ccdd0680cb2372a98aa840e53e89ca9005838a7a97315f673382d4d"
+      },
+      "baselineWeb": {
+        "changedPixels": 216315,
+        "maxChannelError": 245,
+        "absoluteError": 55531571,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "efc2d748fcf6d0ad4ddf3ea98ab8d86bd65bf405640607ec92d674a2f5ac20da"
+      },
+      "native": {
+        "changedPixels": 71703,
+        "maxChannelError": 34,
+        "absoluteError": 4465895,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "153113f055e700267f073513a0083d29e19f09806cf1c0754d47310cfeb67467"
+      },
+      "web": {
+        "changedPixels": 72061,
+        "maxChannelError": 118,
+        "absoluteError": 4537980,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "20c9bd2394dd4e9705224113eda072bae916b64c41bf283caf92ecb97ab0eacd"
+      }
+    },
+    {
+      "id": "color-swatch-picker/controlled",
+      "candidate": "color-swatch-picker/controlled",
+      "upstreamSha256": "f5a4eb5f452db20ffeb3279002f9008a2d215a910f7cba3113b5052fc9580cb7",
+      "baselineNative": {
+        "changedPixels": 109202,
+        "maxChannelError": 245,
+        "absoluteError": 18738916,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "4e22e2b12b53005fa3afd82607637bc8a7fb77a9fbe013e60c1ea7b47d9d8d75"
+      },
+      "baselineWeb": {
+        "changedPixels": 108998,
+        "maxChannelError": 245,
+        "absoluteError": 18501808,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "31d633e9ac146a0e808f0d3f327654a8b0cbb1ddf420f8855367e42cbbacaead"
+      },
+      "native": {
+        "changedPixels": 74307,
+        "maxChannelError": 192,
+        "absoluteError": 4769851,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "c7ef958983d28f09b843e96f86c7d97124b19e938c86257612c12a285eb30fc4"
+      },
+      "web": {
+        "changedPixels": 74772,
+        "maxChannelError": 192,
+        "absoluteError": 4851530,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "50aa4e7cec26df6c85c3272f4a3ace6b51677c4f1556c6c599e641e539be36dc"
+      }
+    },
+    {
+      "id": "color-swatch-picker/variants",
+      "candidate": "color-swatch-picker/variants",
+      "upstreamSha256": "6cdc3f335eef36b78b4d0258ca5b0b530098080b199f499f02e18a30cb1407cc",
+      "baselineNative": {
+        "changedPixels": 153763,
+        "maxChannelError": 245,
+        "absoluteError": 33122314,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "ad105433aa68fac1de44ee44e40344cb59cc11a6f7edf34df9a5401576f9fc41"
+      },
+      "baselineWeb": {
+        "changedPixels": 153612,
+        "maxChannelError": 245,
+        "absoluteError": 33054392,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "5185eb095d420483193cbb954b43f7307d8cfabe17f012d8a5bdee6f059eb1f9"
+      },
+      "native": {
+        "changedPixels": 70133,
+        "maxChannelError": 39,
+        "absoluteError": 4533033,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "bf450284884bd4fe90137834c2e15aede8d39e9080d37fcfd74076b75801c87a"
+      },
+      "web": {
+        "changedPixels": 70818,
+        "maxChannelError": 116,
+        "absoluteError": 4659369,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "b987265c1e39661b1a5098a95e1a49fad2bc9385dd6c2c115bd33fece707ddca"
+      }
+    },
+    {
+      "id": "color-swatch-picker/disabled",
+      "candidate": "color-swatch-picker/disabled",
+      "upstreamSha256": "fb913d9c6c3ba46708f8fdf79219cbcca630a781c1f7a5dd6ca9896109389327",
+      "baselineNative": {
+        "changedPixels": 102712,
+        "maxChannelError": 144,
+        "absoluteError": 10733834,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "bd077ec161f2731b52f90a006a973247a641bfd38845f76114934ffedb3a5bb0"
+      },
+      "baselineWeb": {
+        "changedPixels": 102712,
+        "maxChannelError": 144,
+        "absoluteError": 10733020,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "1c27cff6f43ac0e246cbf735efbb25479a3a7d309f59170fa2ac37d714e1dd70"
+      },
+      "native": {
+        "changedPixels": 85130,
+        "maxChannelError": 29,
+        "absoluteError": 4625066,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "dffb6fd77fa192cae3d89fef711dca6bda723944eba97f3d5ca96832e0f55786"
+      },
+      "web": {
+        "changedPixels": 85130,
+        "maxChannelError": 29,
+        "absoluteError": 4625066,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ],
+        "sha256": "b5d2743dc592b85e155e122ef6a931a914e38c232f82acf455b897b7249ed061"
+      }
+    }
+  ]
+}

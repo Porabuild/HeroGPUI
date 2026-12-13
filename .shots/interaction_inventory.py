@@ -80,6 +80,9 @@ def source_snapshot(root):
     files = set()
     for suffix in ('.py', '.ps1', '.sh'):
         files.update(p for p in (root / '.shots').glob('*' + suffix) if p.is_file())
+    # Only capture sources and locks, never their installed dependency trees.
+    files.update(p for p in (root / '.shots/reference').glob('*')
+                 if p.is_file() and p.suffix in ('.mjs', '.json', '.py'))
     for directory in ('crates', 'gallery/src'):
         files.update(p for p in (root / directory).rglob('*.rs') if p.is_file())
         files.update(p for p in (root / directory).rglob('Cargo.toml') if p.is_file())

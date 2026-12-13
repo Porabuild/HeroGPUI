@@ -620,7 +620,7 @@ ColorSlider labels/output, ColorPicker triggers, and ColorField display text use
   - Gradient, endpoint colors, and alpha checkerboard stay inside the rounded track in both orientations. The thumb and focus ring remain outside that clip.
   - The gradient spans the thumb's travel between the 10px end caps. Caps match its endpoint colors; hue uses the saturated spectrum, and only the alpha track displays transparency.
   - Track edges use one-pixel unblurred inset shadows, including the rounded caps, without a separate solid outline.
-- `ColorSwatchPicker::sx(|el| ..)` styles the group layout, including gap, width and wrapping. Built-in swatches follow their allocated cell size; grid keyboard navigation uses the rendered width, and a non-wrapping group has one row.
+- `ColorSwatchPicker::sx(|el| ..)` styles the group layout, including gap, width and wrapping. The grid wraps at the available width and keyboard navigation follows the rendered rows. Selection starts empty unless seeded with `default_value`. A controlled `value` takes precedence over the seed.
 - **ColorSwatch** — `ColorSwatch::new(color)`, `id()`, `color_name(text)`, `size(SizeXl)`, `shape(SwatchShape::{Circle,Square})`. A named swatch reports `role="img"`; it uses the canonical hex as its accessible name unless `color_name` supplies a human-readable override.
 - **ColorSwatchPicker** — `value`, `size`, `shape`, `layout(SwatchLayout::{Grid,Stack})`, `on_change`
 

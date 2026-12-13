@@ -163,6 +163,8 @@ pub struct Gallery {
     pub checkbox_group: HashSet<SharedString>,
     pub alert_dialog_open: bool,
     pub picker_color: h::PickerColor,
+    pub area_axes: (h::ColorSpace, h::ColorChannel, h::ColorChannel),
+    pub area_color: h::PickerColor,
     pub swatch_selected: h::PickerColor,
     pub search_state: Entity<h::InputState>,
     /// The Icons page's name filter.
@@ -533,6 +535,12 @@ Enter inserts a newline here, and a long paragraph wraps inside the field instea
             checkbox_group: HashSet::from([SharedString::from("email")]),
             alert_dialog_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             picker_color: h::PickerColor::from_hex("#0085F5").unwrap_or_default(),
+            area_axes: (
+                h::ColorSpace::Hsb,
+                h::ColorChannel::Saturation,
+                h::ColorChannel::Brightness,
+            ),
+            area_color: h::PickerColor::hsb(219., 0.58, 0.93),
             swatch_selected: h::PickerColor::from_hex("#0085F5").unwrap_or_default(),
             search_state,
             icons_search,

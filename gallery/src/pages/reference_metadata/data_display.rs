@@ -501,7 +501,7 @@ const CHIP_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Chip",
         slot: "chip",
-        description: "Root on the `.chip` BEM classes: a padded flex row around one text line — no height, no border at any variant or color — with a 2px gap and the soft radius. gpui-pre 0.3.3 has no inline-flex or `w-fit`, so the port is a block-level flex that hugs content only inside a flex parent.",
+        description: "Root on the `.chip` BEM classes: a padded flex row around one text line — no height, no border at any variant or color — with a 2px gap and the soft radius. The port hugs its content inside a flex parent. The Variants example uses centered flex cells for each color and size. Composed icons take an explicit foreground color.",
         rust_owner: "Chip",
         status: ImplementationStatus::Partial,
     },

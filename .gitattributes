@@ -27,6 +27,7 @@
 web/**/*.ts text eol=lf
 web/**/*.tsx text eol=lf
 web/**/*.mjs text eol=lf
+.shots/reference/*.mjs text eol=lf
 web/**/*.json text eol=lf
 web/**/*.css text eol=lf
 # The pinned HeroUI demo-source archive is a build input for the parity job.

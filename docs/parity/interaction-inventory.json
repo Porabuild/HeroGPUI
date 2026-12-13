@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "recorded_on": "2026-12-12",
+  "recorded_on": "2026-12-13",
   "upstream": {
     "repository": "https://github.com/heroui-inc/heroui",
     "baseline_tag": "v3.2.6",
@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "6c0a69ff0010e1b14d176810c0493ee346985a15eacc4cab7ec11c15f2d37a86"
+    "sha256": "0061631776e6edcbf644a2e96f302c8efad5442b45d80ac824a11cba6347301b"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -6245,8 +6245,8 @@
       },
       {
         "heading": "Variants",
-        "code_sha256": "6f36f4847ed9f5bb2bca5cbba671c9107932cd5bc842ab57d3a8ae6910699275",
-        "content_sha256": "4f1cdbc688faf33433619f7f2aa725c7b5ba5e98442519637bec870bb89f97a5",
+        "code_sha256": "d1ce6c0d65c28ceca173223a6034f1ff2ba408aef448aa0a0c1860f81688299b",
+        "content_sha256": "7b7191d3b93999e52b41b67c1826aec440fd3948e8784e03c4802498cd6f92eb",
         "status": "unreviewed",
         "history": [
           {
@@ -6265,13 +6265,19 @@
             "code_sha256": "5937b61275e88a11411d4a54f567898755ee08dd8ef5a5a831e61a177b54a5a1",
             "content_sha256": "2442d98c434c9309ffc0e1a71b3aabbeff054166ba18c384e06d2150db43368c",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Variants",
+            "code_sha256": "6f36f4847ed9f5bb2bca5cbba671c9107932cd5bc842ab57d3a8ae6910699275",
+            "content_sha256": "4f1cdbc688faf33433619f7f2aa725c7b5ba5e98442519637bec870bb89f97a5",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Statuses",
-        "code_sha256": "6897d4b53f9d2401144ccab403d17b51e83aed921a60e121f041872babac0f3f",
-        "content_sha256": "47e0d3702fd801f01bed2c29f20dbba38f2c2e8394f2f52563af4c7c67f1f034",
+        "code_sha256": "25f6e0d2a3b840a5cc72e6d2523a6bace11d8f50b022e3c33781b46f6a603a20",
+        "content_sha256": "c564e5cdc9fdbbf64e1b9dafbf55581e514294771c57f1baa29ffc2b4f296afd",
         "status": "unreviewed",
         "history": [
           {
@@ -6290,13 +6296,19 @@
             "code_sha256": "ae53fad1f52d934e0dd8c43822d4108f6787b0619c767c62c9be868a29974b37",
             "content_sha256": "7f4fb8f21cebf11342ed6c4d429de8070abfebd442df86423c30f79d8970c3e7",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Statuses",
+            "code_sha256": "6897d4b53f9d2401144ccab403d17b51e83aed921a60e121f041872babac0f3f",
+            "content_sha256": "47e0d3702fd801f01bed2c29f20dbba38f2c2e8394f2f52563af4c7c67f1f034",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "With Icons",
-        "code_sha256": "04b0c86096635abaa23af2cdb2b4fea0f46ee0928381c8703c4b9ecd96e8dd37",
-        "content_sha256": "c3fa6ded9199e874a261bcce00c353bdc9347f13966306193b0dfe9e10749d05",
+        "code_sha256": "0d5109056a972258a5fabe171b4af6d48e7679ad43209d41c7117e4b2e8f3e0b",
+        "content_sha256": "61efe98024625fb35faac72e0613c2d87714f6456e21a5b2e899bfcafb7665b3",
         "status": "unreviewed",
         "history": [
           {
@@ -6314,6 +6326,12 @@
             "heading": "With Icons",
             "code_sha256": "cf21119c2495d7639d68f113395828649155d3b3540c8f3084ca1766b71926c9",
             "content_sha256": "ab3bc7c60bb82426c23b720f04a84892e3a4dbadc00c9061929d3c736a6ab1aa",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "With Icons",
+            "code_sha256": "04b0c86096635abaa23af2cdb2b4fea0f46ee0928381c8703c4b9ecd96e8dd37",
+            "content_sha256": "c3fa6ded9199e874a261bcce00c353bdc9347f13966306193b0dfe9e10749d05",
             "status": "unreviewed"
           }
         ]
@@ -6610,8 +6628,8 @@
       },
       {
         "heading": "Color Space & Channels",
-        "code_sha256": "7656dc2f3c40a07d944dd7ca81bb9d8d67b838ac1c07095a0876df46cb543bdf",
-        "content_sha256": "7ac5f16917d0e1cfb925a95e68fd713b1282c6152e8d6c80559c255bb518deb2",
+        "code_sha256": "23e366b2a1e26a3cda085ec234e5a6837877e80c3960712ded04d9b36c31fce9",
+        "content_sha256": "c93f5c0515d73ad1e22e11ecf2cf580e0690b50a4a1b23c433d2bb91239a0ab0",
         "status": "unreviewed",
         "history": [
           {
@@ -6629,6 +6647,12 @@
             "heading": "Color Space & Channels",
             "code_sha256": "1d9fd6090b9b4e35e7d22f9778ecb62b6f78d4ddc05bb7c1f674c1af5eff5f73",
             "content_sha256": "6905d4fca1835dd0cbc1fdf761aa655294de65eac56661eeb92ba2a63b532bc7",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Color Space & Channels",
+            "code_sha256": "7656dc2f3c40a07d944dd7ca81bb9d8d67b838ac1c07095a0876df46cb543bdf",
+            "content_sha256": "7ac5f16917d0e1cfb925a95e68fd713b1282c6152e8d6c80559c255bb518deb2",
             "status": "unreviewed"
           }
         ]
@@ -7808,8 +7832,8 @@
     "color-swatch-picker": [
       {
         "heading": "Usage",
-        "code_sha256": "515f796ec8708e764f14eb63ee2577d589ec4847170ec7bdc54088f0901ce3f3",
-        "content_sha256": "ae5ad08cba52e08b26c1222a8bba5fbfc1d747e4940672a9146298a776fc0bab",
+        "code_sha256": "a9922a9d931faa1af08f30a809c157067f99d21e7773885e12c376c2703aeeed",
+        "content_sha256": "c1a2413afa652592b6725a16f7daedd439aa60cc98b0e8bb9a3deec3840f39ac",
         "status": "unreviewed",
         "history": [
           {
@@ -7834,13 +7858,19 @@
             "code_sha256": "95bf6aa2bbd9406c84ca16606bba07ec94f60540a476d1ad973643d57a4cb81e",
             "content_sha256": "5627da6d4c8f33568dc35fd8b62fe6607abe32d81619ab4d63b5fdc1dfdc384c",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Usage",
+            "code_sha256": "515f796ec8708e764f14eb63ee2577d589ec4847170ec7bdc54088f0901ce3f3",
+            "content_sha256": "ae5ad08cba52e08b26c1222a8bba5fbfc1d747e4940672a9146298a776fc0bab",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Variants",
-        "code_sha256": "a941a04f6c630e2deb33bfc38d10a2805c91311a61821d9baa3088f3b09b3fc4",
-        "content_sha256": "8ebb8187cc6598863af3723ab944357ffa61b2ba381b22afc360606361555d84",
+        "code_sha256": "24cd8edbf9e5b82b4d717c72a0ce3c135ef5e5b77bf78d74765f02066e6849e7",
+        "content_sha256": "d294243cd538b3d0888200e65cf5ec2ad72e83281e7d6a76ff86d834fbb3b28c",
         "status": "unreviewed",
         "history": [
           {
@@ -7859,13 +7889,19 @@
             "code_sha256": "9cb70d092645bb09eba61c2c830a79fdb5dd205155c0388a984eaafa425ce72a",
             "content_sha256": "87a4b86b9e0b5a701676911731f5e3518497d16b40326544e6bcd46debc22b3a",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Variants",
+            "code_sha256": "a941a04f6c630e2deb33bfc38d10a2805c91311a61821d9baa3088f3b09b3fc4",
+            "content_sha256": "8ebb8187cc6598863af3723ab944357ffa61b2ba381b22afc360606361555d84",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Sizes",
-        "code_sha256": "53573818c32bf597dfa0164868fc4db31be4aef791613b4a174f4cfd9934f39a",
-        "content_sha256": "b797cf6129531f16edb1124c0520f0247b298eede215fc127e72724f6a1d60df",
+        "code_sha256": "ed5f04854b4096e609f3690db897adbd3c5c11fe91a151047018cce739c5d535",
+        "content_sha256": "0f8c08dec39fa3e7b76b049a8cb9652967173cd1eef8c3c5819c17888f839f7c",
         "status": "unreviewed",
         "history": [
           {
@@ -7884,13 +7920,19 @@
             "code_sha256": "1bde29f1e948002ae9a4019ffbb2d1e0c89deae4ddbcf155603d358b0076e042",
             "content_sha256": "ca94fa4486386b0f34b5a2696cf05c7bb2a28fea456b02ca6e996d0d96e6c10e",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Sizes",
+            "code_sha256": "53573818c32bf597dfa0164868fc4db31be4aef791613b4a174f4cfd9934f39a",
+            "content_sha256": "b797cf6129531f16edb1124c0520f0247b298eede215fc127e72724f6a1d60df",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Disabled",
-        "code_sha256": "f756e8703008a04a7e7edefe9cc8581edb24a76c788c57f0d6119862babdbc3d",
-        "content_sha256": "d43a847cfb0846072e9c0905a98609e0c2c9e61f98215a229c166cb57a1d2542",
+        "code_sha256": "2f704d119147090fb77c6b6b9bcc9a89cd6d61639882ae06104d360021d33a3e",
+        "content_sha256": "ef1f2f1c37d7fb769379ab16eb03da4977f77831d8f8deaaee556080dc3c2d1b",
         "status": "unreviewed",
         "history": [
           {
@@ -7909,13 +7951,19 @@
             "code_sha256": "0a35a192f86c608254e7bc4b1a4f629077b885208894136abd405f0674881ae1",
             "content_sha256": "05b069f93830c03a1a6f7e33c04e84a86c6e9cad4213c0be6bc3b6acab060467",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Disabled",
+            "code_sha256": "f756e8703008a04a7e7edefe9cc8581edb24a76c788c57f0d6119862babdbc3d",
+            "content_sha256": "d43a847cfb0846072e9c0905a98609e0c2c9e61f98215a229c166cb57a1d2542",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Stack Layout",
-        "code_sha256": "c56d1fa177419bfdb0a6c2fc82a43bf0127281febcf867224bdc2affb2bbffc6",
-        "content_sha256": "ba4cb80d18071434afa9352002059574b9ccc65a12a2ca2f7a83a8e12038a134",
+        "code_sha256": "ef45da269b5ef6288484245c946b310403a8e6081b98c359b682b396c26ef5d0",
+        "content_sha256": "a61563d994631f4c0540e6624601062be810eb647e2cba3f825e6c26c0a6f863",
         "status": "unreviewed",
         "history": [
           {
@@ -7934,13 +7982,19 @@
             "code_sha256": "1ef13d643eec0e866505d58455af5e7550d0e3076fb48022ed86eb74d2daf368",
             "content_sha256": "62bd9d5c0f2f6cb49fee431a663334784b1aceb1047c9a4c8772e162dfeeb420",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Stack Layout",
+            "code_sha256": "c56d1fa177419bfdb0a6c2fc82a43bf0127281febcf867224bdc2affb2bbffc6",
+            "content_sha256": "ba4cb80d18071434afa9352002059574b9ccc65a12a2ca2f7a83a8e12038a134",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Default Value",
-        "code_sha256": "c2d10f49c8da59b57ccefc216a7e6377cebacc0b60053848379099c907f2c354",
-        "content_sha256": "e02012d0a4459e31d5356e6251672299620aa3d4449ad079b71476147aa721df",
+        "code_sha256": "d115cc88e295769c98df117e870b34ef4c82b472bbf88a2c77c27cfe90bb9b8c",
+        "content_sha256": "08cb4c3f35572e50e59cad07f309d9b820305fbf8e6ef85baf4978c1f9104d6c",
         "status": "unreviewed",
         "history": [
           {
@@ -7959,13 +8013,19 @@
             "code_sha256": "4360ffcfc3e451cf232ea8ce20b0057e3908a942d340d05c94c043cc9b5f7688",
             "content_sha256": "ce90a6640567a6951c75a1142b88aadceada8d4e5d5647365564a9f6a4e1cd52",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Default Value",
+            "code_sha256": "c2d10f49c8da59b57ccefc216a7e6377cebacc0b60053848379099c907f2c354",
+            "content_sha256": "e02012d0a4459e31d5356e6251672299620aa3d4449ad079b71476147aa721df",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Controlled",
-        "code_sha256": "8351bee3067126c6e0394b8d0355deaf559002d3d58c6b371ef8471ea9226afb",
-        "content_sha256": "3909e48deb422cb9ab269db81a4b9ee25dd52b867e2e868f41a152d2d121f7b8",
+        "code_sha256": "a1de8eb42c95ac63bb97757b5cd47e39b5d5adb05e0e237923f182ed0762f46b",
+        "content_sha256": "f101b28d91c2e97e95f2a8e35d3c3fbffc49adf6022b54c5af7d2484c44d227f",
         "status": "unreviewed",
         "history": [
           {
@@ -7984,13 +8044,19 @@
             "code_sha256": "a43b637073ac3a18f65c28fa181475fd250c2ac928e2103f2f554ade832286f4",
             "content_sha256": "48b2825e25dec82de13fdb8bcf0ed814f10d24b405da883d17e3867ebd2ecfb7",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Controlled",
+            "code_sha256": "8351bee3067126c6e0394b8d0355deaf559002d3d58c6b371ef8471ea9226afb",
+            "content_sha256": "3909e48deb422cb9ab269db81a4b9ee25dd52b867e2e868f41a152d2d121f7b8",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Custom Indicator",
-        "code_sha256": "b7ea75a0e82139d29f38eaa468e09bd8d7db57ea5265555ce8db040ee2a29bb6",
-        "content_sha256": "3790e294c7d177b1ab73ca24a65fed5e9dfac53aa0ace7e52e2a9795b8daa36a",
+        "code_sha256": "6c5acdb453f3ea6c68597200505619a7034e255a2c0153b3a42eff991fff904f",
+        "content_sha256": "ae7d4b29eadb52c54154d2941e9b48c1c9693703e95f0b0b34c613a2ec3e63f5",
         "status": "unreviewed",
         "history": [
           {
@@ -8008,6 +8074,12 @@
             "heading": "Custom Indicator",
             "code_sha256": "babea359ea0306416428653bc85608f8c26c868733224c9842392e9884b3fb6e",
             "content_sha256": "4e9e24f6c6c4381aa30d5100181806da0a7232d88132a0465e1549a9cd97477a",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Custom Indicator",
+            "code_sha256": "b7ea75a0e82139d29f38eaa468e09bd8d7db57ea5265555ce8db040ee2a29bb6",
+            "content_sha256": "3790e294c7d177b1ab73ca24a65fed5e9dfac53aa0ace7e52e2a9795b8daa36a",
             "status": "unreviewed"
           }
         ]
@@ -25736,17 +25808,17 @@
   ],
   "reference_source": {
     "path": "web/src/data/reference.json",
-    "sha256": "1437bc55116855196d5f6a12ef706ff6ad5f3cc5bdd0778221e0e0868663c784"
+    "sha256": "3723a44a6454c28065e0ba5a2b1e161530382d538abfedbaef2b4cae716dd6e8"
   },
   "catalog_source": {
     "path": "web/src/data/catalog.json",
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "30e82932899f23a5d110f0677ec78a1688fa80da31ae198af5e860b0d09b3507",
+    "sha256": "f8ba3a73044888807b944c5e0d43b30f0c07083415b2e55aea78e2c08ece51bb",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
-      ".gitattributes": "0a560d39f04292518fe72516d91e2418d61d5eaa12a15af564dc07e60d391034",
+      ".gitattributes": "9749d621fdc24de27872f94036e399a5f679240c43ce06799a0f87f95b31b518",
       ".shots/a11y_audit.py": "685d111fa44fcfe341a76816df7f66a5ad342551deedfdf3908edb5724e230ad",
       ".shots/anatomy_audit.py": "8f6798f5118908dfb95a418104ed89f60bb89565e54f59778f5a9c07823f62c7",
       ".shots/anim_audit.py": "090152877b56672703147ce72f6e833e3c0615058ca6aaa02146bd32424c6d8c",
@@ -25776,7 +25848,7 @@
       ".shots/heroui-css-v3.2.7.tar.gz": "24754a0754c9256ca3503d686191a98c5f88de2a3d1663472751e38037cd443d",
       ".shots/heroui-demos-v3.2.7.tar.gz": "8a61490d2aee40f1433216003a2f5cedba1e975f2534675a4cd6f5973826931c",
       ".shots/inert_audit.py": "8badbd42ae85146e4be0174901d6d38960053f410a5e24426deef715a3b46b83",
-      ".shots/interaction_inventory.py": "bd8245f362f4f9dfa7b2c1d77d7864f22808a561b0020ad1ccf647206537716f",
+      ".shots/interaction_inventory.py": "90546bd2b68e8933029c88846bd4ebe97494628e8bc543de5719207c289c0cd1",
       ".shots/lint.ps1": "ad66ad63e65e871a52c10e1ca0d12d6fda7d9eff436ed82f14cad6cd1c14930a",
       ".shots/lint.sh": "f848af4e9648669efb9052ef6e99f9925c79d9907743b550893ff81e366e5fae",
       ".shots/native_capture.py": "fbe7f8044a15a5f284475653f0da691c75a2f4c6122b9fefd4f668754c166135",
@@ -25787,6 +25859,15 @@
       ".shots/reason_audit.py": "b2768bbf6be11bcb94f34fbb5a59026910e0338d01573626990e87f1b883d1d2",
       ".shots/rebuild.ps1": "68e081ce2fc49678a14758621aadf0025edc17b06b22b44f88a9764bfc126100",
       ".shots/record_sweep.py": "f7509f7ea7d1d84aad7c49c7a56ac81a3b5c1cf4abf90d92ec1496e9bbc34e3b",
+      ".shots/reference/build.mjs": "7b27f619bf2e032c9fdcbad8abc91fe7e5f76f05317499a3f9b3bfc0083ca600",
+      ".shots/reference/candidates.json": "2efee619a1a4ce262dfed1ac592b28b60b8c0e72ce830fa5358ff97ac6443351",
+      ".shots/reference/capture.mjs": "8f5132db8ffbb54bc92ada9452937902f9c20a7f7b7ccdd4ba62ed7384954f66",
+      ".shots/reference/compare.py": "9c1ae2be2add7846cd275e24666bc1c0b010805f5c242682d9b3b4f708bb3714",
+      ".shots/reference/package-lock.json": "9e7c9883218a0d6f929cc829fabe92297dbb62c92fe5937254a43cc2e448415d",
+      ".shots/reference/package.json": "80699348078b45f3699ebdc5a7fb49e5da3394fa3c0e2cc492d7a3a0d7220fe0",
+      ".shots/reference/sources.py": "1dbec77d9ed73c1616fc4f7f73bbb6baf123a27ece633f24ddf47bf01a7763cd",
+      ".shots/reference/test_compare.py": "f81746975fd42cf1f56473216d2c16ba514a95af781805d6527aba5fcf677ebf",
+      ".shots/reference/test_sources.py": "8176bd3e47ee98a07cfe21bb029cc0fb061d3a60584081e0de1adba790bda124",
       ".shots/reference_audit.py": "4e755420f450b824fe75dd6a81b6124402e84345465df2431558f9cf748d616a",
       ".shots/refresh.ps1": "2f7731310653d9f42942235517d1968e0913ca13d0d907b9509e940b8e0e31e2",
       ".shots/rm_builder.py": "e0661f4b02d2341b4d5dd61e9f62a20fc955d0416a97ad826f21c80fe371eb05",
@@ -25803,14 +25884,14 @@
       ".shots/test_bundle.py": "4ca12fc27d363ed6510267d39cd0a7a216fe603dffb9c131a8b1b40ccc764fea",
       ".shots/test_coverage_report.py": "6810bcd0056dce38cc565dbfd4cd232542d9c05c311db7c28c47a19112e42883",
       ".shots/test_inert.py": "931174dd8a73944fe6d70fc4856c59b90dfd408bb1624f5956e56e92b96e97f9",
-      ".shots/test_interaction_inventory.py": "9495819f93b2a138754725d0fe9f3d7517457c280d7bb81c33707809bbcab22f",
+      ".shots/test_interaction_inventory.py": "5d177421df2b60736f672ed1c32f0ab61938e21d3f3817c2601bb66e8c15c0c2",
       ".shots/test_native_capture.py": "de4470cf00018865695cb8e05bdf5109950cc1c606905b30f812b5cd3f3f3502",
       ".shots/test_parity_report.py": "28f4d44532bbecdf32438815fcbd3622bc918511fbe2cfcaf70707509664e511",
       ".shots/theme_serde_audit.py": "392a1968af4a65218e63ba8f06405684182bfcb1497d772489a0e14dd581b08f",
       ".shots/token_audit.py": "31756481a9ebd5bff76e143681b23f091ab5db5a8ca5c1732d8112e9d19e2309",
-      ".shots/visual_regression.py": "7b96a7fe80df9f2f19723ce804be1576709dd8525b780947cd1bc894a94809e8",
+      ".shots/visual_regression.py": "0f5b31a86801144e198cdc4abb9e462666bc99eedcd7015e4934e7c53476017a",
       ".shots/write_only.py": "ebfacd961c597d8fd625fb9a29f24efaff245dfad9b1032649537fca25f8954a",
-      "Cargo.lock": "48a4e464ef89e382255168a5cea752d00e1d7e4e5aadbc00c4189011566ddf81",
+      "Cargo.lock": "adeb75bbf24d3622fe8625b91aa9d0ffe9e84ec7b60bef64529cf5ac00695876",
       "Cargo.toml": "57f232407cb2ca811384e3825f0e9863a4771bce31ab9c51fc58dd552ff227cb",
       "crates/herogpui/Cargo.toml": "3949fcbddf324f41ac286c111335ac60bd610fc2cc4022ce72a2a837db59a707",
       "crates/herogpui/src/lib.rs": "7cd7a9959466b5a0a32c0046f571ec0ec658e57975ce41a3f8040ed51beb7af7",
@@ -25839,11 +25920,11 @@
       "crates/herogpui-components/src/close_button.rs": "d60157e4031f23fd7e324da36444affc8ffa62efdcb07006539560522c16d906",
       "crates/herogpui-components/src/color_picker/area.rs": "8ab25010aeb93c2e865f837d9fe80805c0869c6e4a0c57f1b11e2471b74ea697",
       "crates/herogpui-components/src/color_picker/field.rs": "58d2592c727d7b44520907e32ea2ee88fdcb21ec4c751be8e9de7b7715d64355",
-      "crates/herogpui-components/src/color_picker/mod.rs": "fcc55fef53bd82ead7feb067ca6ca5151a393e0da28479fe79662e3411d10b21",
+      "crates/herogpui-components/src/color_picker/mod.rs": "a824d7250d38aa128dae926d4dd944d92fce3755513dc3dda3b919b5ba6c1ab6",
       "crates/herogpui-components/src/color_picker/picker.rs": "4a43482079ff243b9779a977b32037d09f438efb4066120478508ee310f6728c",
       "crates/herogpui-components/src/color_picker/slider.rs": "d6c6f1b1d2c02d055be695f30737e6a2437042fa66f585f8799b53467359679f",
       "crates/herogpui-components/src/color_picker/swatch.rs": "92dfbe49974d4d14d2079378b3e03bdb7e94eb166f6966d53f9c2528bb2832a0",
-      "crates/herogpui-components/src/color_picker/swatch_picker.rs": "1f5e25641cc415cb0fa6059854ecb5187a89999f16b0c9800b4b279d8a36c5d3",
+      "crates/herogpui-components/src/color_picker/swatch_picker.rs": "2ce8873b2d33221cbcc120480f85d9dcc1d0800a91abcc1208d8c6b0eb46281d",
       "crates/herogpui-components/src/combo_box.rs": "95b07b1a7db600bdc103793e62ec5ac158fddb04e7a6dfb9e3e339f664ca239a",
       "crates/herogpui-components/src/command_palette.rs": "bd392ba11352be3aba6b1a10ea56e4c14937abd291772706bc371dab9b00a7b1",
       "crates/herogpui-components/src/context_menu.rs": "3bb7709352e7fc954f290c3bc88eeed8266f6dee262fe95870697a5e429e7836",
@@ -25991,7 +26072,7 @@
       "crates/herogpui-components/tests/overlays.rs": "b252aa3e09c07146e16cf1867bb6d8604f5f122b3ca31de604281f16e688304e",
       "crates/herogpui-components/tests/panel_padding.rs": "bd36bc0e245ab2a6b8064e402a11f38ca17d95ebaee7e5a9833a37e1ee3b6032",
       "crates/herogpui-components/tests/parts_pagination.rs": "28b23b077ca92c06d338345757b5ba78323fd58b7e3788953b4f5a093ce8bcf5",
-      "crates/herogpui-components/tests/parts_thumbs.rs": "5a0ae67f170811b52cb559b386f7b88c6c6ece578805e3f2f199e4df2387c20f",
+      "crates/herogpui-components/tests/parts_thumbs.rs": "d6a9f1b4378409381bb92476f85a75f6670b25cca73e25fbe33ac1e7ff8ded7c",
       "crates/herogpui-components/tests/pickers.rs": "87e1baca4d1c79a0c20bf2836dc8626fb6d365b94b331ba8fc5a788132d7fc1b",
       "crates/herogpui-components/tests/pickers_deep.rs": "1b1cf0e389bda4406b837118596f459a63242db0a6962b9e0621b9cd38ae48aa",
       "crates/herogpui-components/tests/placement.rs": "f743a1107caff79d14291b5093c13c28ebd643b2c1180eabc1a16f101afb5e08",
@@ -26126,7 +26207,7 @@
       "gallery/assets/herogpui/icons/trash.svg": "00b5ba0ab53210b684fae0ebd63f1aeaed7e0f66d35cb197ac242f889f0a5ce6",
       "gallery/assets/herogpui/icons/warning_triangle.svg": "51423a127427513571cfabf2fb3428ecb1ecb10f7a4061b150b3c3642b0f5c82",
       "gallery/assets/herogpui/sample.png": "da6e1a7c304f5dcfb62ddf211e1a1b56df50399aa6c9b47c940e2d3b92788a32",
-      "gallery/src/app.rs": "1b728c4cbf329e3ade3b4f45ee4a97ee3ec8184f24382a29c6764c6ad365b33d",
+      "gallery/src/app.rs": "a9c61211bdb5bbd50b7648bb46256da62a52fec0e720c8ee649ee39a2c2db484",
       "gallery/src/assets.rs": "162796f0a083d45c8488639d7d86c145bdebd3a7320074c69e6afd1bc07c9d3d",
       "gallery/src/control.rs": "80e13da05ebeae47db85c39b38f8b686da034d2aae28ca4d00607b494f2cf44e",
       "gallery/src/highlight.rs": "5a82b332c8dc67b0278f38b4fa7330a28be7fd21c64088edc2afbee7cfc5102b",
@@ -26136,15 +26217,15 @@
       "gallery/src/main.rs": "916301a803fe6e0dd9196833651c5bb0876adfd2604442c3b970b427d5af1166",
       "gallery/src/pages/components/buttons.rs": "f8e4a15ae15fe631640626f13caaad5f84078e3bdb6692b44f0e8f84498c2d76",
       "gallery/src/pages/components/collections.rs": "2f73cd2efb4abecd0ae59b40b097bb00c42d42a9eea1442194007d00d5126f26",
-      "gallery/src/pages/components/colors.rs": "83b4476258874480ba4f3760a13e840bf4d6582b535e2d6e87b5fc9319ea4483",
+      "gallery/src/pages/components/colors.rs": "8a1b56f6ff88ad8fbc792e8d362756d46001be80f1cd1c50033641afb27a9da5",
       "gallery/src/pages/components/controls.rs": "71aedd38f1954b083d8d348fd445baae23c3ee7a8d76eedbe6818e4b55e2e205",
-      "gallery/src/pages/components/data_display.rs": "fd0f8582d4d26d46fafb49facdd483e1e3dbedc7660fec7bdcd86ce785c3a964",
+      "gallery/src/pages/components/data_display.rs": "abe604afae109568e06af79c68bda64d513d464ad7a4cab95c6298c4c5b323ad",
       "gallery/src/pages/components/date_and_time.rs": "836f5d8ab7bad0bb74541edb96a4a0051827fb7abb6887ce8c01bd5a05fdfb1a",
       "gallery/src/pages/components/feedback.rs": "5c31ae77d307706bf88393785fb31eb6ceb9b9f9e928e41713ff6102fabd0402",
       "gallery/src/pages/components/forms.rs": "2b4d4091661fa748a4dbf26019f7aa5aab88d447a408d95e4f5a85227f8a77f2",
       "gallery/src/pages/components/layout.rs": "f0982bc6bcae3b1be0f99a407820949e176a23565e5e5e4e8fed9cbcf78aa25b",
       "gallery/src/pages/components/media.rs": "4890d054aa376134457ea37692558235c246946a1a7472609a0dd12f5d68c2c4",
-      "gallery/src/pages/components/mod.rs": "7cfa97e92720f7a7c20eaa4eb219821feacfe54582e6de34f3abb268dbca4b61",
+      "gallery/src/pages/components/mod.rs": "bbd2e3443476a40934234223b30117bed0338482e4e4d6ceb2072b36b2bbfae3",
       "gallery/src/pages/components/navigation.rs": "9bdf01753c749a296decf0d72b79393960c3d37ac68e77864de4ab822ca92d67",
       "gallery/src/pages/components/overlays.rs": "5bd76396ae6da998e1a4280793cea86c7e1222f8a3ec1b053723c3b57518dc7a",
       "gallery/src/pages/components/pickers.rs": "f71ca97e3dfd3e1461ee8bc52206e9688a5e9e456689062ed0b8c81f7a1da7cd",
@@ -26158,9 +26239,9 @@
       "gallery/src/pages/reference.rs": "5771b2cc3e9ddd26fed918bd889291f19df80126312bc2fd7277f55de4672877",
       "gallery/src/pages/reference_metadata/buttons.rs": "b67f2e912e2476a2b3a7ec2729ed6fd43293a94c6d08349a98c7c619cca23ce1",
       "gallery/src/pages/reference_metadata/collections.rs": "99656c0a74a2095b57828ce7c6a3a6e70dfdf7d38d913305fb73bb155db6dbea",
-      "gallery/src/pages/reference_metadata/colors.rs": "0d316548158fa5166580c0266ef9fce7c4f93f3fb3b601d16efc5ff2d271c8dc",
+      "gallery/src/pages/reference_metadata/colors.rs": "882f31a12683e3ab3eb06d5e5e5693687f7d7a8c85a565e3955a4b8927caa5f1",
       "gallery/src/pages/reference_metadata/controls.rs": "03419edae46a952ca3efd9e9c733a18c0216280f96d1c21f043602f7ea3e66de",
-      "gallery/src/pages/reference_metadata/data_display.rs": "a98e73c4d6821d9aacf6191dfccc06e87027c92daf9abb5d0cc38231b8994bd3",
+      "gallery/src/pages/reference_metadata/data_display.rs": "f0c5e976c2a2be511d623b2cdcc01073eceefb0923e03465afc6eb92bdf88a92",
       "gallery/src/pages/reference_metadata/date_and_time.rs": "7d93966652361d04bae53eed220327f48f6b0a82075a04da8467fdfea399dadc",
       "gallery/src/pages/reference_metadata/feedback.rs": "1e92d8a599c400649091a997c0741daf43e76ee27f58ac50f692cf06a2ca1493",
       "gallery/src/pages/reference_metadata/forms.rs": "70cf0b2fad0a8a889ccda3350ae305b15945b44b094a3c80f748ebc75d80a9f5",
@@ -26194,8 +26275,8 @@
       "web/scripts/extract-wasm-sections.mjs": "4f4dbd98aa2227ad5162ddaf2808bced1ed560a26fbd33464005e3aaab8d5182",
       "web/scripts/gallery-artifact.mjs": "480a9da62b3e324e584878efe154cc1d7f1beea09cdc5176d8fae1f4cbdb1241",
       "web/scripts/gallery-artifact.test.mjs": "46b156b09112e593d8087c7a85ce33bc0d744c5dec2622d5bb47ca91ca21af4b",
-      "web/scripts/gallery-smoke.mjs": "6333ff0f58a91e9b42b82b13227f9e2c7072a049865ef5919377e1689e5cb509",
-      "web/scripts/gallery-smoke.test.mjs": "6eb5a84163e039a2b9eb2a7e233297cf27b4bee3a161a77c6e2666f58dfb02f3",
+      "web/scripts/gallery-smoke.mjs": "c09c34e62a0abcc2d90767edf83bdddf860ef4656c57f1ef67ddcec1c3014a1b",
+      "web/scripts/gallery-smoke.test.mjs": "0bedff007a0df45d25fb7604a1bda8473a43eed776d11a4abc1c0d7fc0facbf1",
       "web/scripts/gallery-wheel.test.mjs": "525f1b977f1a22fb49555c41655b7b5a99c6eb2fa88dbda9e5bd5dd8a86961a2",
       "web/scripts/lib/check-duplicate-imports.mjs": "50cf416f51fb5f141b53bc8c46f9236ea83c0a8676188640ba8e51c2683a6003",
       "web/scripts/lib/crop-tile.mjs": "eea9b19bd7f0114663f61ee493c7b1a4acfa4989771dd932272efd0eb61636d6",
@@ -26208,8 +26289,8 @@
       "web/scripts/source-links.test.mjs": "5c013d3c8c7e5e26f760146df0391f27a7dc782bec7a1c876e7e3132de11d724",
       "web/scripts/sync-porabuild-brand.mjs": "55b7b12751bf357ee7dd4376cf63bf07dce00450d2992e58af21dee0c999a2e6",
       "web/src/app/docs/ai/_components/docs.tsx": "029870e863056487c02e698917ba6a97c99a9123edd569c19be727bb4e2061b0",
-      "web/src/app/docs/ai/agents-md/page.tsx": "b3c214316edb7dd13e956754b25fe41ea57b84c9f91b933c4505497072ebd7cd",
-      "web/src/app/docs/ai/llms-txt/page.tsx": "f778febcd2b467cb18e030609ba51bc84fe690bcd52095782cbba259215d894b",
+      "web/src/app/docs/ai/agents-md/page.tsx": "d120fcb43a443961fed6e4a3d5afc894b38a250dc0f19e59fdb397647d7f9268",
+      "web/src/app/docs/ai/llms-txt/page.tsx": "ea9a5f1ad3811bdcde8306df1c3a0bccda808277154eec59053072040ffefd91",
       "web/src/app/docs/ai/task-guides/page.tsx": "38d827caab29f177bfdc1eae981444ef9ed629da126045a104e120e5f9ad97a5",
       "web/src/app/docs/components/[slug]/data.ts": "1e4444b17e1dab62c9a556692ca077d74561c843d74107bea88ca56e64035891",
       "web/src/app/docs/components/[slug]/examples.ts": "b3e9d387b7781be35952b2a9c5440d8bfbb9a152f66fccab0abd370bfaa11620",
@@ -26224,10 +26305,10 @@
       "web/src/app/docs/getting-started/design-principles/page.tsx": "32adad523adf060ced2a051db8f0ca7ffebd2932d25cf28b95e0d75ec32c3bc6",
       "web/src/app/docs/getting-started/gallery/page.tsx": "2c69040cedf3c9090cdbf1953d00a478dd9780897f64ff336dc205fe61a6a6a1",
       "web/src/app/docs/getting-started/icons/page.tsx": "674e3694f4ed4c1fa7ef9f4bfed4b775ae025b24cb89ff31117458eac4959fc1",
-      "web/src/app/docs/getting-started/installation/page.tsx": "973ec3bc13beb0ea1339c8467b5ffc4cf8e2f4b08f31a45016e85e20012c0ea0",
+      "web/src/app/docs/getting-started/installation/page.tsx": "11c833e558519a7ace520bad52c4a72effa5a41db75389a107d7b085c9db0634",
       "web/src/app/docs/getting-started/keyboard/page.tsx": "57d538c9dd250caab1e17240e9e5a09f3eb31e3db4b114e9c7b7970ef6375376",
       "web/src/app/docs/getting-started/page.tsx": "59bd916fb5dd93a3e3ca4f5786b723314ffd4c674f8711ea7aaebe718327c93d",
-      "web/src/app/docs/getting-started/quick-start/page.tsx": "2e50362cb221d5ceaa5176aa48d28b05f1cc4b8be4ba09dbc8a5c385b939ff95",
+      "web/src/app/docs/getting-started/quick-start/page.tsx": "9c1a7b77001d0ff39fee70db52c9b9179b7e21a966045624f74eb46b402a2736",
       "web/src/app/docs/getting-started/state/page.tsx": "9b90ecc88baba2d2a700f7575d699f468d1253998d6604af2ccefa9d79a86121",
       "web/src/app/docs/getting-started/styling/page.tsx": "c10c289eca8e6a4f4e15eb12885892caad2b20a929a9c0f86818e78d43a922b9",
       "web/src/app/docs/getting-started/theming/page.tsx": "c7424e32d7b68fc3646e4892f9e9e911430bc531e7f33fe0a9509ddc0f0911d8",
@@ -26284,10 +26365,10 @@
       "web/src/data/catalog.json": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96",
       "web/src/data/extensions.json": "375d5fd6d08d1415ce837de7ca33895199d80945c1a63470589b276a99fc82b9",
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
-      "web/src/data/reference.json": "1437bc55116855196d5f6a12ef706ff6ad5f3cc5bdd0778221e0e0868663c784",
+      "web/src/data/reference.json": "3723a44a6454c28065e0ba5a2b1e161530382d538abfedbaef2b4cae716dd6e8",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "6c0a69ff0010e1b14d176810c0493ee346985a15eacc4cab7ec11c15f2d37a86",
-      "web/src/data/wasm-parity.json": "de6a3a473e5eacf0d3eec44088a592f87b35293d155161e36538696a3586227b",
+      "web/src/data/rust-examples.json": "0061631776e6edcbf644a2e96f302c8efad5442b45d80ac824a11cba6347301b",
+      "web/src/data/wasm-parity.json": "8f3176a82e5f82965c668f4351cbdd4220ef5e96b08303a52ac6c250a8877026",
       "web/src/data/wasm-sections.json": "970d9515eaff8a9c8f2cb344938ec47fad13a0c4d5278a2e7c60cf891faa2917",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -52527,8 +52608,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "6f36f4847ed9f5bb2bca5cbba671c9107932cd5bc842ab57d3a8ae6910699275",
-        "contentSha256": "4f1cdbc688faf33433619f7f2aa725c7b5ba5e98442519637bec870bb89f97a5",
+        "codeSha256": "d1ce6c0d65c28ceca173223a6034f1ff2ba408aef448aa0a0c1860f81688299b",
+        "contentSha256": "7b7191d3b93999e52b41b67c1826aec440fd3948e8784e03c4802498cd6f92eb",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx"
       },
       "history": [
@@ -52642,6 +52723,43 @@
             "contentSha256": "4f1cdbc688faf33433619f7f2aa725c7b5ba5e98442519637bec870bb89f97a5",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx"
           }
+        },
+        {
+          "id": "gallery/chip/variants",
+          "component": "Chip",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Variants"
+          },
+          "port": {
+            "module": "chip",
+            "galleryPage": "Chip",
+            "gallerySection": "Variants",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "6f36f4847ed9f5bb2bca5cbba671c9107932cd5bc842ab57d3a8ae6910699275",
+            "contentSha256": "4f1cdbc688faf33433619f7f2aa725c7b5ba5e98442519637bec870bb89f97a5",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx"
+          }
         }
       ]
     },
@@ -52677,8 +52795,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "6897d4b53f9d2401144ccab403d17b51e83aed921a60e121f041872babac0f3f",
-        "contentSha256": "47e0d3702fd801f01bed2c29f20dbba38f2c2e8394f2f52563af4c7c67f1f034",
+        "codeSha256": "25f6e0d2a3b840a5cc72e6d2523a6bace11d8f50b022e3c33781b46f6a603a20",
+        "contentSha256": "c564e5cdc9fdbbf64e1b9dafbf55581e514294771c57f1baa29ffc2b4f296afd",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx"
       },
       "history": [
@@ -52792,6 +52910,43 @@
             "contentSha256": "47e0d3702fd801f01bed2c29f20dbba38f2c2e8394f2f52563af4c7c67f1f034",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx"
           }
+        },
+        {
+          "id": "gallery/chip/statuses",
+          "component": "Chip",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Statuses"
+          },
+          "port": {
+            "module": "chip",
+            "galleryPage": "Chip",
+            "gallerySection": "Statuses",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "6897d4b53f9d2401144ccab403d17b51e83aed921a60e121f041872babac0f3f",
+            "contentSha256": "47e0d3702fd801f01bed2c29f20dbba38f2c2e8394f2f52563af4c7c67f1f034",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx"
+          }
         }
       ]
     },
@@ -52827,8 +52982,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "04b0c86096635abaa23af2cdb2b4fea0f46ee0928381c8703c4b9ecd96e8dd37",
-        "contentSha256": "c3fa6ded9199e874a261bcce00c353bdc9347f13966306193b0dfe9e10749d05",
+        "codeSha256": "0d5109056a972258a5fabe171b4af6d48e7679ad43209d41c7117e4b2e8f3e0b",
+        "contentSha256": "61efe98024625fb35faac72e0613c2d87714f6456e21a5b2e899bfcafb7665b3",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx"
       },
       "history": [
@@ -52941,6 +53096,43 @@
             "codeSha256": "04b0c86096635abaa23af2cdb2b4fea0f46ee0928381c8703c4b9ecd96e8dd37",
             "contentSha256": "c3fa6ded9199e874a261bcce00c353bdc9347f13966306193b0dfe9e10749d05",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx"
+          }
+        },
+        {
+          "id": "gallery/chip/with-icons",
+          "component": "Chip",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "With Icons"
+          },
+          "port": {
+            "module": "chip",
+            "galleryPage": "Chip",
+            "gallerySection": "With Icons",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "04b0c86096635abaa23af2cdb2b4fea0f46ee0928381c8703c4b9ecd96e8dd37",
+            "contentSha256": "c3fa6ded9199e874a261bcce00c353bdc9347f13966306193b0dfe9e10749d05",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx"
           }
         }
       ]
@@ -54699,8 +54891,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "7656dc2f3c40a07d944dd7ca81bb9d8d67b838ac1c07095a0876df46cb543bdf",
-        "contentSha256": "7ac5f16917d0e1cfb925a95e68fd713b1282c6152e8d6c80559c255bb518deb2",
+        "codeSha256": "23e366b2a1e26a3cda085ec234e5a6837877e80c3960712ded04d9b36c31fce9",
+        "contentSha256": "c93f5c0515d73ad1e22e11ecf2cf580e0690b50a4a1b23c433d2bb91239a0ab0",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-area.mdx"
       },
       "history": [
@@ -54813,6 +55005,43 @@
             "codeSha256": "7656dc2f3c40a07d944dd7ca81bb9d8d67b838ac1c07095a0876df46cb543bdf",
             "contentSha256": "7ac5f16917d0e1cfb925a95e68fd713b1282c6152e8d6c80559c255bb518deb2",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(colors)/color-area.mdx"
+          }
+        },
+        {
+          "id": "gallery/color-area/color-space-channels",
+          "component": "Color Area",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Color Space & Channels"
+          },
+          "port": {
+            "module": "color-area",
+            "galleryPage": "Color Area",
+            "gallerySection": "Color Space & Channels",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "7656dc2f3c40a07d944dd7ca81bb9d8d67b838ac1c07095a0876df46cb543bdf",
+            "contentSha256": "7ac5f16917d0e1cfb925a95e68fd713b1282c6152e8d6c80559c255bb518deb2",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-area.mdx"
           }
         }
       ]
@@ -62043,8 +62272,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "515f796ec8708e764f14eb63ee2577d589ec4847170ec7bdc54088f0901ce3f3",
-        "contentSha256": "ae5ad08cba52e08b26c1222a8bba5fbfc1d747e4940672a9146298a776fc0bab",
+        "codeSha256": "a9922a9d931faa1af08f30a809c157067f99d21e7773885e12c376c2703aeeed",
+        "contentSha256": "c1a2413afa652592b6725a16f7daedd439aa60cc98b0e8bb9a3deec3840f39ac",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
       },
       "history": [
@@ -62195,6 +62424,43 @@
             "contentSha256": "5627da6d4c8f33568dc35fd8b62fe6607abe32d81619ab4d63b5fdc1dfdc384c",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-swatch-picker/usage",
+          "component": "Color Swatch Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Usage"
+          },
+          "port": {
+            "module": "color-swatch-picker",
+            "galleryPage": "Color Swatch Picker",
+            "gallerySection": "Usage",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "515f796ec8708e764f14eb63ee2577d589ec4847170ec7bdc54088f0901ce3f3",
+            "contentSha256": "ae5ad08cba52e08b26c1222a8bba5fbfc1d747e4940672a9146298a776fc0bab",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
+          }
         }
       ]
     },
@@ -62230,8 +62496,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "a941a04f6c630e2deb33bfc38d10a2805c91311a61821d9baa3088f3b09b3fc4",
-        "contentSha256": "8ebb8187cc6598863af3723ab944357ffa61b2ba381b22afc360606361555d84",
+        "codeSha256": "24cd8edbf9e5b82b4d717c72a0ce3c135ef5e5b77bf78d74765f02066e6849e7",
+        "contentSha256": "d294243cd538b3d0888200e65cf5ec2ad72e83281e7d6a76ff86d834fbb3b28c",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
       },
       "history": [
@@ -62345,6 +62611,43 @@
             "contentSha256": "8ebb8187cc6598863af3723ab944357ffa61b2ba381b22afc360606361555d84",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-swatch-picker/variants",
+          "component": "Color Swatch Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Variants"
+          },
+          "port": {
+            "module": "color-swatch-picker",
+            "galleryPage": "Color Swatch Picker",
+            "gallerySection": "Variants",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "a941a04f6c630e2deb33bfc38d10a2805c91311a61821d9baa3088f3b09b3fc4",
+            "contentSha256": "8ebb8187cc6598863af3723ab944357ffa61b2ba381b22afc360606361555d84",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
+          }
         }
       ]
     },
@@ -62380,8 +62683,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "53573818c32bf597dfa0164868fc4db31be4aef791613b4a174f4cfd9934f39a",
-        "contentSha256": "b797cf6129531f16edb1124c0520f0247b298eede215fc127e72724f6a1d60df",
+        "codeSha256": "ed5f04854b4096e609f3690db897adbd3c5c11fe91a151047018cce739c5d535",
+        "contentSha256": "0f8c08dec39fa3e7b76b049a8cb9652967173cd1eef8c3c5819c17888f839f7c",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
       },
       "history": [
@@ -62495,6 +62798,43 @@
             "contentSha256": "b797cf6129531f16edb1124c0520f0247b298eede215fc127e72724f6a1d60df",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-swatch-picker/sizes",
+          "component": "Color Swatch Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Sizes"
+          },
+          "port": {
+            "module": "color-swatch-picker",
+            "galleryPage": "Color Swatch Picker",
+            "gallerySection": "Sizes",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "53573818c32bf597dfa0164868fc4db31be4aef791613b4a174f4cfd9934f39a",
+            "contentSha256": "b797cf6129531f16edb1124c0520f0247b298eede215fc127e72724f6a1d60df",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
+          }
         }
       ]
     },
@@ -62530,8 +62870,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "f756e8703008a04a7e7edefe9cc8581edb24a76c788c57f0d6119862babdbc3d",
-        "contentSha256": "d43a847cfb0846072e9c0905a98609e0c2c9e61f98215a229c166cb57a1d2542",
+        "codeSha256": "2f704d119147090fb77c6b6b9bcc9a89cd6d61639882ae06104d360021d33a3e",
+        "contentSha256": "ef1f2f1c37d7fb769379ab16eb03da4977f77831d8f8deaaee556080dc3c2d1b",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
       },
       "history": [
@@ -62645,6 +62985,43 @@
             "contentSha256": "d43a847cfb0846072e9c0905a98609e0c2c9e61f98215a229c166cb57a1d2542",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-swatch-picker/disabled",
+          "component": "Color Swatch Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Disabled"
+          },
+          "port": {
+            "module": "color-swatch-picker",
+            "galleryPage": "Color Swatch Picker",
+            "gallerySection": "Disabled",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "f756e8703008a04a7e7edefe9cc8581edb24a76c788c57f0d6119862babdbc3d",
+            "contentSha256": "d43a847cfb0846072e9c0905a98609e0c2c9e61f98215a229c166cb57a1d2542",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
+          }
         }
       ]
     },
@@ -62680,8 +63057,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "c56d1fa177419bfdb0a6c2fc82a43bf0127281febcf867224bdc2affb2bbffc6",
-        "contentSha256": "ba4cb80d18071434afa9352002059574b9ccc65a12a2ca2f7a83a8e12038a134",
+        "codeSha256": "ef45da269b5ef6288484245c946b310403a8e6081b98c359b682b396c26ef5d0",
+        "contentSha256": "a61563d994631f4c0540e6624601062be810eb647e2cba3f825e6c26c0a6f863",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
       },
       "history": [
@@ -62795,6 +63172,43 @@
             "contentSha256": "ba4cb80d18071434afa9352002059574b9ccc65a12a2ca2f7a83a8e12038a134",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-swatch-picker/stack-layout",
+          "component": "Color Swatch Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Stack Layout"
+          },
+          "port": {
+            "module": "color-swatch-picker",
+            "galleryPage": "Color Swatch Picker",
+            "gallerySection": "Stack Layout",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "c56d1fa177419bfdb0a6c2fc82a43bf0127281febcf867224bdc2affb2bbffc6",
+            "contentSha256": "ba4cb80d18071434afa9352002059574b9ccc65a12a2ca2f7a83a8e12038a134",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
+          }
         }
       ]
     },
@@ -62830,8 +63244,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "c2d10f49c8da59b57ccefc216a7e6377cebacc0b60053848379099c907f2c354",
-        "contentSha256": "e02012d0a4459e31d5356e6251672299620aa3d4449ad079b71476147aa721df",
+        "codeSha256": "d115cc88e295769c98df117e870b34ef4c82b472bbf88a2c77c27cfe90bb9b8c",
+        "contentSha256": "08cb4c3f35572e50e59cad07f309d9b820305fbf8e6ef85baf4978c1f9104d6c",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
       },
       "history": [
@@ -62945,6 +63359,43 @@
             "contentSha256": "e02012d0a4459e31d5356e6251672299620aa3d4449ad079b71476147aa721df",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-swatch-picker/default-value",
+          "component": "Color Swatch Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Default Value"
+          },
+          "port": {
+            "module": "color-swatch-picker",
+            "galleryPage": "Color Swatch Picker",
+            "gallerySection": "Default Value",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "c2d10f49c8da59b57ccefc216a7e6377cebacc0b60053848379099c907f2c354",
+            "contentSha256": "e02012d0a4459e31d5356e6251672299620aa3d4449ad079b71476147aa721df",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
+          }
         }
       ]
     },
@@ -62980,8 +63431,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "8351bee3067126c6e0394b8d0355deaf559002d3d58c6b371ef8471ea9226afb",
-        "contentSha256": "3909e48deb422cb9ab269db81a4b9ee25dd52b867e2e868f41a152d2d121f7b8",
+        "codeSha256": "a1de8eb42c95ac63bb97757b5cd47e39b5d5adb05e0e237923f182ed0762f46b",
+        "contentSha256": "f101b28d91c2e97e95f2a8e35d3c3fbffc49adf6022b54c5af7d2484c44d227f",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
       },
       "history": [
@@ -63095,6 +63546,43 @@
             "contentSha256": "3909e48deb422cb9ab269db81a4b9ee25dd52b867e2e868f41a152d2d121f7b8",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-swatch-picker/controlled",
+          "component": "Color Swatch Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Controlled"
+          },
+          "port": {
+            "module": "color-swatch-picker",
+            "galleryPage": "Color Swatch Picker",
+            "gallerySection": "Controlled",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "8351bee3067126c6e0394b8d0355deaf559002d3d58c6b371ef8471ea9226afb",
+            "contentSha256": "3909e48deb422cb9ab269db81a4b9ee25dd52b867e2e868f41a152d2d121f7b8",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
+          }
         }
       ]
     },
@@ -63130,8 +63618,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "b7ea75a0e82139d29f38eaa468e09bd8d7db57ea5265555ce8db040ee2a29bb6",
-        "contentSha256": "3790e294c7d177b1ab73ca24a65fed5e9dfac53aa0ace7e52e2a9795b8daa36a",
+        "codeSha256": "6c5acdb453f3ea6c68597200505619a7034e255a2c0153b3a42eff991fff904f",
+        "contentSha256": "ae7d4b29eadb52c54154d2941e9b48c1c9693703e95f0b0b34c613a2ec3e63f5",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
       },
       "history": [
@@ -63244,6 +63732,43 @@
             "codeSha256": "b7ea75a0e82139d29f38eaa468e09bd8d7db57ea5265555ce8db040ee2a29bb6",
             "contentSha256": "3790e294c7d177b1ab73ca24a65fed5e9dfac53aa0ace7e52e2a9795b8daa36a",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
+          }
+        },
+        {
+          "id": "gallery/color-swatch-picker/custom-indicator",
+          "component": "Color Swatch Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Custom Indicator"
+          },
+          "port": {
+            "module": "color-swatch-picker",
+            "galleryPage": "Color Swatch Picker",
+            "gallerySection": "Custom Indicator",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "b7ea75a0e82139d29f38eaa468e09bd8d7db57ea5265555ce8db040ee2a29bb6",
+            "contentSha256": "3790e294c7d177b1ab73ca24a65fed5e9dfac53aa0ace7e52e2a9795b8daa36a",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-swatch-picker.mdx"
           }
         }
       ]
@@ -152540,7 +153065,7 @@
       ]
     }
   ],
-  "verification_sha256": "491334c1cefa2bb0204beba2990edaf7ff5b8a8725bcddb1b5ac2b3ed33c7ff8",
+  "verification_sha256": "2b3c24f27ad3019173bfe53037c8f66f744a153333ad27b820d3c3975a121c2a",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -154328,11 +154853,11 @@
   "scripted_runs": [
     {
       "path": "docs/parity/runs/interaction-sweep.json",
-      "sha256": "5ced93b097c1ac4c6616f0e223b762a7d19bb488d5627b9d702c43909d4bfc81",
+      "sha256": "38a7cbd9ed27efd7b2c07a891efb3ba371b512fe33957676acae0a4406c17ee6",
       "kind": "interaction-sweep",
-      "recorded_on": "2026-12-12",
+      "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "30e82932899f23a5d110f0677ec78a1688fa80da31ae198af5e860b0d09b3507"
+        "source_sha256": "f8ba3a73044888807b944c5e0d43b30f0c07083415b2e55aea78e2c08ece51bb"
       },
       "current": true,
       "counts": {
@@ -156009,11 +156534,11 @@
     },
     {
       "path": "docs/parity/runs/wasm-smoke.json",
-      "sha256": "c195bcba76d8847958af75af5153b5eefb6b101696b2bf550d3bc3a59290803a",
+      "sha256": "aff96c9da06c0e8d222698c9b80ae3e29828685585b367cc650269d0ea01f1fd",
       "kind": "wasm-smoke",
-      "recorded_on": "2026-12-12",
+      "recorded_on": "2026-12-13",
       "identity": {
-        "inputs_sha256": "fa4c9e347ae74ec78ca8152975b1ad806147ceb615a9f2185551d0a4e985e70a"
+        "inputs_sha256": "c53db74f708d260c34e0fba70a28d2760beb58ddda385fd1e62cd8f85293ff0c"
       },
       "current": true,
       "counts": {

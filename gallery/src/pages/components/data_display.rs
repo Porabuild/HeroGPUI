@@ -256,6 +256,18 @@ impl Gallery {
     }
 
     pub fn page_chip(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
+        let muted = cx.colors().muted;
+        let chip_ink = |color: Color| {
+            if color == Color::Default {
+                cx.colors().default.foreground
+            } else {
+                cx.colors()
+                    .role(color)
+                    .soft_foreground(cx.colors().foreground)
+            }
+        };
+        let dot = |ink: gpui::Hsla| gpui::div().size(px(6.)).rounded_full().bg(ink);
+        let symbol = |name, color| h::Icon::new(name).size(px(12.)).color(chip_ink(color));
         component_doc_page!(
             "Chip",
             crate::pages::Page::Chip.description(),
@@ -288,54 +300,74 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    specimen_body("chip-variants", row(h::ChipVariant::ALL
-                        .iter()
-                        .map(|v| {
-                            h::Chip::new()
-                                .variant(*v)
-                                .color(Color::Accent)
-                                .child(h::ChipLabel::new().child(v.label()))
-                        })
-                        .els()), cx),
+                    specimen_body("chip-variants", {
+                        let roles = [Color::Accent, Color::Default, Color::Success, Color::Warning, Color::Danger];
+                        let cell = || gpui::div().w(px(130.)).flex_none().flex().items_center().justify_center();
+                        let label = || gpui::div().w(px(96.)).flex_none().text_color(muted).text_size(px(14.)).line_height(px(20.));
+                        let ring = |ink| gpui::svg()
+                            .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6.25' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-dasharray='1.75 3.159' transform='rotate(-8 8 8)'/></svg>")
+                            .size(px(16.)).text_color(ink);
+                        gpui::div().id("chip-variant-matrix")
+                            .flex().flex_col().min_h_0().max_w_full().w(px(806.)).overflow_scroll()
+                            .children([(Size::Lg, "Lg"), (Size::Md, "Md"), (Size::Sm, "Sm")]
+                                .into_iter().enumerate().map(|(index, (size, title))| {
+                                    gpui::div().flex().flex_col().flex_none().w(px(806.)).gap(px(16.))
+                                        .when(index > 0, |group| group.mt(px(32.)).border_t_1()
+                                            .border_color(cx.colors().separator).pt(px(32.)))
+                                        .child(label().font_weight(gpui::FontWeight::SEMIBOLD).child(title))
+                                        .child(gpui::div().flex().gap(px(12.)).child(label())
+                                            .children(roles.map(|role| cell().text_size(px(12.)).line_height(px(16.))
+                                                .text_color(muted).child(role.label()))))
+                                        .child(gpui::div().flex().flex_col().gap(px(12.))
+                                            .children(h::ChipVariant::ALL.map(|variant| {
+                                                gpui::div().flex().items_center().gap(px(12.))
+                                                    .child(label().child(variant.label()))
+                                                    .children(roles.map(|role| {
+                                                        let ink = if variant == h::ChipVariant::Primary {
+                                                            cx.colors().role(role).foreground
+                                                        } else {
+                                                            chip_ink(role)
+                                                        };
+                                                        cell().child(h::Chip::new().size(size).variant(variant).color(role)
+                                                            .child(ring(ink))
+                                                            .child(h::ChipLabel::new().child("Label"))
+                                                            .child(ring(ink)))
+                                                    }))
+                                            })))
+                                })).into_any_element()
+                    }, cx),
                 ),
                 (
                     "Statuses",
-                    specimen_body("chip-statuses", row(vec![
-                        h::Chip::new()
-                            .color(Color::Success)
-                            .variant(h::ChipVariant::Soft)
-                            .child(h::ChipLabel::new().child("Active"))
-                            .into_any_element(),
-                        h::Chip::new()
-                            .color(Color::Warning)
-                            .variant(h::ChipVariant::Soft)
-                            .child(h::ChipLabel::new().child("Paused"))
-                            .into_any_element(),
-                        h::Chip::new()
-                            .color(Color::Danger)
-                            .variant(h::ChipVariant::Soft)
-                            .child(h::ChipLabel::new().child("Vacation"))
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("chip-statuses", gpui::div().flex().flex_col().gap(px(16.)).max_w_full()
+                        .child(gpui::div().flex().flex_wrap().gap(px(12.)).children([
+                            (Color::Default, "Default"), (Color::Success, "Active"),
+                            (Color::Warning, "Pending"), (Color::Danger, "Inactive"),
+                        ].map(|(color, text)| h::Chip::new().color(color).variant(h::ChipVariant::Primary)
+                            .child(dot(cx.colors().role(color).foreground))
+                            .child(h::ChipLabel::new().child(text)))))
+                        .child(gpui::div().flex().flex_wrap().gap(px(12.)).children([
+                            (Color::Default, h::IconName::Info, "New Feature"),
+                            (Color::Success, h::IconName::Check, "Available"),
+                            (Color::Warning, h::IconName::TriangleAlert, "Beta"),
+                            (Color::Danger, h::IconName::Ban, "Deprecated"),
+                        ].map(|(color, glyph, text)| h::Chip::new().color(color)
+                            .child(symbol(glyph, color)).child(h::ChipLabel::new().child(text))))).into_any_element(), cx),
                 ),
                 (
                     "With Icons",
-                    specimen_body("chip-icons", row(vec![
-                        h::Chip::new()
-                            .color(Color::Success)
-                            .child(icon(h::icons::CHECK, cx))
-                            .child(h::ChipLabel::new().child("Verified"))
-                            .into_any_element(),
-                        h::Chip::new()
-                            .child(icon(h::icons::EXTERNAL_LINK, cx))
-                            .child(h::ChipLabel::new().child("Link"))
-                            .into_any_element(),
-                        h::Chip::new()
-                            .color(Color::Accent)
-                            .child(icon(h::icons::SEARCH, cx))
-                            .child(h::ChipLabel::new().child("Search"))
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("chip-icons", gpui::div().flex().flex_wrap().max_w_full().gap(px(12.))
+                        .child(h::Chip::new().child(dot(chip_ink(Color::Default)))
+                            .child(h::ChipLabel::new().child("Information")))
+                        .children([
+                            (Color::Success, h::IconName::CircleCheck, "Completed"),
+                            (Color::Warning, h::IconName::Clock, "Pending"),
+                            (Color::Danger, h::IconName::X, "Failed"),
+                        ].map(|(color, glyph, text)| h::Chip::new().color(color)
+                            .child(symbol(glyph, color)).child(h::ChipLabel::new().child(text))))
+                        .child(h::Chip::new().color(Color::Accent)
+                            .child(h::ChipLabel::new().child("Label"))
+                            .child(symbol(h::IconName::ChevronDown, Color::Accent))).into_any_element(), cx),
                 ),
                 (
                     "Colors",

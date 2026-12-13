@@ -39,6 +39,7 @@ const defaultDir = resolve(webRoot, "public/gallery");
 const REQUIRED_FILES = ["index.html", "herogpui_web.js", "herogpui_web_bg.wasm"];
 const MIME = {
   ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
   ".wasm": "application/wasm",
@@ -286,6 +287,9 @@ async function artifactInfo(dir) {
     };
   }
 }
+
+// Shared by the offline HeroUI reference capture.
+export { serveGallery, launchChrome, evaluate, nextFrames, screenshot };
 
 /** Serve `dir` at `/` on an ephemeral loopback port. */
 async function serveGallery(dir) {
@@ -1110,10 +1114,7 @@ async function runTextInput(cdp, checks, ctx, blank) {
 // the content pane even when the viewport is narrower than the old probe.
 export function pageWheelPoint(width, height) {
   const contentLeft = Math.min(232, width - 1);
-  return [
-    Math.floor((width + contentLeft) / 2),
-    Math.floor(height * 0.65),
-  ];
+  return [Math.floor((width + contentLeft) / 2), Math.floor(height * 0.65)];
 }
 
 /**
@@ -1206,7 +1207,7 @@ async function runWheelScroll(cdp, checks, ctx, blank) {
     const origin = await evaluate(cdp, "location.origin");
     await cdp.send("Page.navigate", { url: `${origin}/index.html?story=button` });
     await waitReady(cdp);
-    const [x, y] = pageWheelPoint(...await evaluate(cdp, "[innerWidth, innerHeight]"));
+    const [x, y] = pageWheelPoint(...(await evaluate(cdp, "[innerWidth, innerHeight]")));
     await mouseMove(cdp, x, y);
     const before = await settleShot(cdp);
     for (let i = 0; i < 3; i++) {
