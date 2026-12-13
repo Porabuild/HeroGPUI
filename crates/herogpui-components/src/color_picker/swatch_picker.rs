@@ -88,6 +88,7 @@ pub struct ColorSwatchPicker {
     /// `defaultValue` — set it to hand this component its own state.
     default_value: Option<PickerColor>,
     id: ElementId,
+    aria_label: Option<SharedString>,
     swatches: Vec<PickerColor>,
     value: Option<PickerColor>,
     size: SizeXl,
@@ -105,11 +106,18 @@ pub struct ColorSwatchPicker {
 }
 
 impl ColorSwatchPicker {
+    /// Names the palette independently of its swatches.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// Creates a picker over `swatches`, with the first-party default size, shape and layout.
     pub fn new(id: impl Into<ElementId>, swatches: Vec<PickerColor>) -> Self {
         Self {
             default_value: None,
             id: id.into(),
+            aria_label: None,
             swatches,
             value: None,
             // `.color-swatch` is `size-8` (32px), which is `SizeXl::Md` on v3's
@@ -741,8 +749,14 @@ impl RenderOnce for ColorSwatchPicker {
             row = row.child(focus_motion.render(cell, shadows, item_radius, true, cx));
         }
 
-        util::apply_sx(row, &self.sx)
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::RadioGroup)))
+        util::apply_sx(row, &self.sx).map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::RadioGroup,
+                    &a11y::Name::maybe(self.aria_label.clone()),
+                )
+            })
+        })
     }
 }
 

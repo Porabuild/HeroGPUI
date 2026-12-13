@@ -1866,3 +1866,25 @@ fn toast_action_moves_below_text_on_narrow_windows_and_still_activates(cx: &mut 
     assert_eq!(&*actions.borrow(), &["undo"]);
     cx.update(|_, cx| assert!(toast_store(cx).read(cx).toasts().is_empty()));
 }
+
+#[gpui::test]
+fn unlabeled_tracks_keep_the_empty_grid_row_gap(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(256.))
+            .child(
+                gpui::div()
+                    .debug_selector(|| "bare-meter".into())
+                    .child(Meter::new("storage", 45.).aria_label("Storage usage")),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "bare-progress".into())
+                    .child(ProgressBar::new("progress").value(45.)),
+            )
+            .into_any_element()
+    });
+    for selector in ["bare-meter", "bare-progress"] {
+        assert_eq!(cx.debug_bounds(selector).unwrap().size.height, px(12.));
+    }
+}

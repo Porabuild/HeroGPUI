@@ -399,10 +399,22 @@ def swatch_picker_default(field):
     pair, so the `__item` readers below resolve the mapping instead of
     restating 32/2/16 here; a default that moves takes the readers with it.
     """
-    src = read_path(SRC + 'color_picker.rs')
-    m = re.search(r'impl ColorSwatchPicker \{[\s\S]{0,600}?'
-                  + re.escape(field) + r': \w+::(\w+),', src)
-    return m.group(1) if m else None
+    return swatch_picker_default_from(read_path(SRC + 'color_picker.rs'), field)
+
+
+def swatch_picker_default_from(source, field):
+    constructors = [body for impl in rust_blocks_after(source, 'impl ColorSwatchPicker ')
+                    for body in rust_blocks_after(impl, 'pub fn new(')]
+    if len(constructors) != 1:
+        return None
+    literal = re.fullmatch(r'\s*Self\s*\{(.*)\}\s*', constructors[0], re.S)
+    if not literal:
+        return None
+    enum = {'size': 'SizeXl', 'shape': 'SwatchShape'}[field]
+    pattern = r'(?m)^\s*' + field + r':\s*' + enum + r'::(\w+),'
+    matches = [match[1] for match in re.finditer(pattern, literal[1])
+               if _brace_depth_at(literal[1], 0, match.start()) == 0]
+    return matches[0] if len(matches) == 1 else None
 
 
 def swatch_picker_size(_group):
@@ -3971,6 +3983,17 @@ def self_test():
     def expect(condition, message):
         if not condition:
             failures.append(message)
+
+    picker = ('impl ColorSwatchPicker {\n' + ' ' * 700 +
+              'pub fn other() -> Self { Self {\nsize: SizeXl::Sm,\n} }\n'
+              'pub fn new() -> Self { Self {\nsize: SizeXl::Md,\nshape: SwatchShape::Circle,\n} }\n}')
+    expect(swatch_picker_default_from(picker, 'size') == 'Md', 'read the constructor after long sibling methods')
+    expect(swatch_picker_default_from(picker.replace('size: SizeXl::Md,', ''), 'size') is None,
+           'a sibling cannot supply a missing picker default')
+    expect(swatch_picker_default_from(picker.replace('SwatchShape::Circle', 'other'), 'shape') is None,
+           'a computed picker default must remain unreadable')
+    nested = picker.replace('size: SizeXl::Md,', 'child: Item {\nsize: SizeXl::Md,\n},')
+    expect(swatch_picker_default_from(nested, 'size') is None, 'a child cannot supply the picker size')
 
     # Named radius expressions and viewport floors introduced by v3.2.7.
     expect(measure('--avatar-radius: calc(var(--radius) * 2);').get('radius') == 16., 'avatar custom radius')

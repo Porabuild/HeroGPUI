@@ -535,10 +535,12 @@ impl Gallery {
                 // Names the instance: the toolbar's keyed focus state is per
                 // id, and three toolbars share this page.
                 .id(el_id(format!("toolbar-{key}")))
+                .label("Text formatting")
                 .is_attached(attached)
                 .orientation(orientation)
                 .child(
                     h::ToggleButtonGroup::new(el_id(format!("toolbar-toggle-{key}")))
+                        .aria_label("Text style")
                         .selection_mode(SelectionMode::Multiple)
                         .separators(true)
                         .child_toggle(
@@ -575,6 +577,7 @@ impl Gallery {
                         .label("Text formatting")
                         .child(
                             h::ToggleButtonGroup::new("tb-usage-styles")
+                                .aria_label("Text style")
                                 .selection_mode(SelectionMode::Multiple)
                                 .separators(true)
                                 .child_toggle(
@@ -643,6 +646,7 @@ impl Gallery {
                     "With ButtonGroup",
                     col(vec![h::Toolbar::new()
                         .id("tb-button-group")
+                        .label("Text alignment")
                         .child(
                             h::ButtonGroup::new()
                                 .variant(Variant::Secondary)

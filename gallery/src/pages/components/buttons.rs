@@ -1030,18 +1030,18 @@ impl Gallery {
                     specimen_body("toggle-icon-only", row(vec![
                         h::ToggleButton::new("tb-io-1")
                             .is_icon_only(true)
-                                    .aria_label("Show")
+                            .aria_label("Show")
                             .default_selected(true)
                             .child(icon(h::icons::EYE, cx))
                             .into_any_element(),
                         h::ToggleButton::new("tb-io-2")
                             .is_icon_only(true)
-                                    .aria_label("Copy")
+                            .aria_label("Copy")
                             .child(icon(h::icons::COPY, cx))
                             .into_any_element(),
                         h::ToggleButton::new("tb-io-3")
                             .is_icon_only(true)
-                                    .aria_label("Search")
+                            .aria_label("Search")
                             .child(icon(h::icons::SEARCH, cx))
                             .into_any_element(),
                     ]), cx),
@@ -1064,12 +1064,14 @@ impl Gallery {
                 (
                     "Orientation",
                     row(vec![specimen_body("toggle-orientation-horizontal", h::ToggleButtonGroup::new("toggle-orientation-horizontal")
+                            .aria_label("Horizontal time scale")
                             .separators(true)
                             .child_toggle(h::ToggleButton::new("tbo-h-1").label("Day"))
                             .child_toggle(h::ToggleButton::new("tbo-h-2").label("Week"))
                             .child_toggle(h::ToggleButton::new("tbo-h-3").label("Month"))
                             .into_any_element(), cx),
                         specimen_body("toggle-orientation-vertical", h::ToggleButtonGroup::new("toggle-orientation-vertical")
+                            .aria_label("Vertical time scale")
                             .orientation(Orientation::Vertical)
                             .separators(true)
                             .child_toggle(h::ToggleButton::new("tbo-v-1").label("Day"))
@@ -1084,6 +1086,7 @@ impl Gallery {
                         .w_full().max_w(px(448.)).flex().flex_col().gap(px(12.))
                         .child(
                             h::ToggleButtonGroup::new("toggle-format-full-width")
+                                .aria_label("Text formatting")
                                 .full_width(true)
                                 .selection_mode(SelectionMode::Multiple)
                                 .separators(true)
@@ -1094,6 +1097,7 @@ impl Gallery {
                         )
                         .child(
                             h::ToggleButtonGroup::new("toggle-full-width")
+                                .aria_label("Switch state")
                                 .full_width(true)
                                 .separators(true)
                                 .child_toggle(h::ToggleButton::new("tbf-1").aria_label("Left").child(h::Icon::new(h::IconName::TextAlignStart)).child("Left"))
@@ -1119,6 +1123,7 @@ impl Gallery {
                 (
                     "Without Separator",
                     specimen_body("toggle-without-separator", row(vec![h::ToggleButtonGroup::new("toggle-without-separator")
+                        .aria_label("Options")
                         // v3: omit the `<ToggleButtonGroup.Separator />` child
                         // composition — the port's default draws no dividers.
                         .child_toggle(h::ToggleButton::new("tbn-1").label("One"))
@@ -1130,6 +1135,7 @@ impl Gallery {
                     "Detached", "`is_detached` separates the buttons with gaps instead of connecting them; the attached icon group above the detached one shows the default for contrast.",
                     specimen_body("toggle-detached", col(vec![
                         h::ToggleButtonGroup::new("toggle-attached")
+                            .aria_label("Attached actions")
                             .separators(true)
                             .child_toggle(
                                 h::ToggleButton::new("tbatt-1")
@@ -1151,6 +1157,7 @@ impl Gallery {
                             )
                             .into_any_element(),
                         h::ToggleButtonGroup::new("toggle-detached")
+                            .aria_label("Detached actions")
                             .is_detached(true)
                             .child_toggle(
                                 h::ToggleButton::new("tbd-1")
@@ -1177,6 +1184,7 @@ impl Gallery {
                     "Selection Mode", "Single: exactly one member stays selected.",
                     specimen_body("toggle-selection-mode", col(vec![
                         h::ToggleButtonGroup::new("toggle-selection-single")
+                            .aria_label("Single choice")
                             .selection_mode(SelectionMode::Single)
                             .separators(true)
                             .child_toggle(h::ToggleButton::new("tbsm-s-1").key("a").label("A"))
@@ -1185,6 +1193,7 @@ impl Gallery {
                             .into_any_element(),
                         para("Multiple: any number of members can be selected.", cx),
                         h::ToggleButtonGroup::new("toggle-selection-multiple")
+                            .aria_label("Multiple choices")
                             .selection_mode(SelectionMode::Multiple)
                             .separators(true)
                             .child_toggle(h::ToggleButton::new("tbsm-m-1").key("a").label("A"))
@@ -1233,6 +1242,7 @@ impl Gallery {
                 (
                     "Single selection",
                     specimen_body("toggle-single-selection", row(vec![h::ToggleButtonGroup::new("toggle-single")
+                        .aria_label("Text alignment")
                         .selection_mode(SelectionMode::Single)
                         .separators(true)
                         .selected_keys(single.into_iter().collect::<Vec<_>>())
@@ -1252,6 +1262,7 @@ impl Gallery {
                 (
                     "Multiple selection",
                     specimen_body("toggle-multiple-selection", row(vec![h::ToggleButtonGroup::new("toggle-multiple")
+                        .aria_label("Text formatting")
                         .selection_mode(SelectionMode::Multiple)
                         .separators(true)
                         .selected_keys(multiple.iter().cloned().collect::<Vec<_>>())
@@ -1276,6 +1287,7 @@ impl Gallery {
                     "Default Selected Keys", "Uncontrolled: `defaultSelectedKeys` seeds the group's own selection, and the group keeps ownership from there — clicking a member still toggles it.",
                     specimen_body("toggle-default-selected-keys", col(vec![
                         h::ToggleButtonGroup::new("toggle-default-single")
+                            .aria_label("Text alignment")
                             .selection_mode(SelectionMode::Single)
                             .separators(true)
                             .default_selected_keys(["center"])
@@ -1295,6 +1307,7 @@ impl Gallery {
                             .into_any_element(),
                         para("Multiple: any number of members can be selected.", cx),
                         h::ToggleButtonGroup::new("toggle-default-multiple")
+                            .aria_label("Text formatting")
                             .selection_mode(SelectionMode::Multiple)
                             .separators(true)
                             .default_selected_keys(["bold", "underline"])
@@ -1318,6 +1331,7 @@ impl Gallery {
                     "Vertical",
                     specimen_body("toggle-vertical", row(vec![
                         h::ToggleButtonGroup::new("toggle-vertical")
+                            .aria_label("Vertical position")
                             .orientation(Orientation::Vertical)
                             .separators(true)
                             .child_toggle(h::ToggleButton::new("tbv-1").label("Top"))

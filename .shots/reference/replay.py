@@ -59,6 +59,15 @@ def plan(native, index):
                 motion=fields['motion'], viewport=viewport, actions=actions, frames=rows)
 
 
+def enable_loop_sync(job):
+    """Only mount a fresh preview for known, passive loop captures."""
+    if (job['demo'] not in {'spinner/basic', 'skeleton/basic', 'progress-bar/indeterminate',
+                            'progress-circle/indeterminate'} or job['motion'] != 'full'
+            or not re.fullmatch(r'move:-1,-1 exit wait:[1-9]\d*', ' '.join(job['actions']))):
+        raise ValueError('expected a full-motion loop with move:-1,-1 exit wait:<ms>')
+    job['syncLoop'] = True
+
+
 def measure(path, native_dir, job):
     v = job['viewport']
     size = tuple(v[k] * v['deviceScaleFactor'] for k in ('width', 'height'))
@@ -89,6 +98,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('native', type=Path, help='native capture PNG')
     parser.add_argument('output', type=Path, help='fresh output directory under target/')
+    parser.add_argument('--sync-loop', action='store_true',
+                        help='start supported passive loops at zero after browser warm-up')
     args = parser.parse_args()
     path = args.output.resolve()
     if not path.is_relative_to(ROOT/'target'):
@@ -96,6 +107,8 @@ def main():
     native = read(args.native.with_suffix('.json'))
     folder = args.native.with_suffix('.frames')
     job = plan(native, (folder/'frames.csv').read_text())
+    if args.sync_loop:
+        enable_loop_sync(job)
     job['nativeDigests'] = [digest((folder/row[0]).read_bytes()) for row in job['frames']]
     if job['nativeDigests'][-1] != digest(args.native.read_bytes()):
         raise ValueError('final native screenshot differs from the trace')

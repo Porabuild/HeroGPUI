@@ -890,6 +890,7 @@ impl Gallery {
                         ],
                         "account",
                     )
+                    .aria_label("Vertical tabs")
                     .orientation(Orientation::Vertical)
                     .into_any_element()]), cx),
                 ),
@@ -914,7 +915,7 @@ impl Gallery {
                                     })
                                     .collect(),
                                 "t1",
-                            ))
+                            ).aria_label("Overflow options"))
                             .into_any_element(),
                         para("Vertical", cx),
                         gpui::div()
@@ -933,6 +934,7 @@ impl Gallery {
                                         .collect(),
                                     "v1",
                                 )
+                                .aria_label("Vertical overflow options")
                                 .orientation(Orientation::Vertical),
                             )
                             .into_any_element(),
@@ -953,6 +955,7 @@ impl Gallery {
                         ],
                         "open",
                     )
+                    .aria_label("Status")
                     .into_any_element()]), cx),
                 ),
                 (
@@ -972,6 +975,7 @@ impl Gallery {
                         ],
                         "one",
                     )
+                    .aria_label("Options")
                     .into_any_element(),]), cx),
                 ),
                 (
@@ -981,6 +985,7 @@ impl Gallery {
                         items(),
                         secondary.clone(),
                     )
+                    .aria_label("Media")
                     .selected_key(secondary)
                     .variant(h::TabsVariant::Secondary)
                     .on_selection_change(cx.listener(|this, key: &SharedString, _, cx| {
@@ -996,6 +1001,7 @@ impl Gallery {
                         items(),
                         "home",
                     )
+                    .aria_label("Vertical tabs")
                     .variant(h::TabsVariant::Secondary)
                     .orientation(Orientation::Vertical)
                     .into_any_element()]), cx),
@@ -1016,6 +1022,7 @@ impl Gallery {
                                     ],
                                     "general",
                                 )
+                                .aria_label("Settings")
                                 .variant(variant)
                                 .orientation(Orientation::Vertical)
                                 .align(align)
@@ -1038,6 +1045,7 @@ impl Gallery {
                         ],
                         "a",
                     )
+                    .aria_label("Account settings")
                     .text_size(px(12.))
                     .into_any_element()]), cx),
                 ),
@@ -1055,6 +1063,7 @@ impl Gallery {
                             ],
                             "a",
                         )
+                        .aria_label("Small account tabs")
                         .size(h::TabsSize::Sm)
                         .into_any_element(),
                         h::Tabs::new(
@@ -1067,6 +1076,7 @@ impl Gallery {
                             ],
                             "a",
                         )
+                        .aria_label("Medium account tabs")
                         .size(h::TabsSize::Md)
                         .into_any_element(),
                     ]), cx),
@@ -1083,6 +1093,7 @@ impl Gallery {
                         ],
                         "a",
                     )
+                    .aria_label("Pages")
                     .orientation(Orientation::Vertical)
                     .vertical_tab_min_width(px(48.))
                     .into_any_element()]), cx),
@@ -1115,6 +1126,7 @@ impl Gallery {
                             ],
                             "profile",
                         )
+                        .aria_label("Account settings")
                         .full_width(true)
                         .sx(|el| el.w(px(320.)))
                         .into_any_element(),
@@ -1139,6 +1151,7 @@ impl Gallery {
                                     ],
                                     "profile",
                                 )
+                                .aria_label("Vertical account settings")
                                 .orientation(Orientation::Vertical)
                                 .into_any_element(),
                             )
@@ -1163,6 +1176,7 @@ impl Gallery {
                                 ],
                                 "all",
                             )
+                            .aria_label("Messages")
                             .full_width(true),
                         )
                         .into_any_element()]), cx),
@@ -1194,6 +1208,7 @@ impl Gallery {
                         ],
                         "light",
                     )
+                    .aria_label("Appearance")
                     .radius(px(24.))
                     .list_bg(cx.colors().muted.alpha(0.10))
                     .indicator_bg(cx.colors().muted.alpha(0.25))
@@ -1239,6 +1254,7 @@ impl Gallery {
                         ],
                         "preview",
                     )
+                    .aria_label("Document actions")
                     .list_padding(px(0.))
                     .hover_fill(false)
                     .into_any_element()]), cx),
@@ -1246,6 +1262,7 @@ impl Gallery {
                 (
                     "Primary",
                     specimen_body("tabs-primary", col(vec![h::Tabs::new("tabs-primary", items(), primary.clone())
+                        .aria_label("Media")
                         .selected_key(primary)
                         .on_selection_change(cx.listener(|this, key: &SharedString, _, cx| {
                             this.tab_solid = key.clone();

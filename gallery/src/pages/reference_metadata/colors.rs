@@ -456,6 +456,16 @@ const COLOR_SWATCH_PICKER_REQUIRED_PARTS: &[&str] = &[
 ];
 
 const COLOR_SWATCH_PICKER_API: &[ApiDoc] = &[
+    ApiDoc {
+        owner: "ColorSwatchPicker",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Names the palette independently of its swatches.",
+        rust_owner: "ColorSwatchPicker",
+        rust: "aria_label(text)",
+        status: ImplementationStatus::Implemented,
+    },
     ApiDoc { owner: "ColorSwatchPicker", prop: "value", ty: "string | Color", default: "—", description: "Controlled selection changes only when the owner supplies the reported color.", rust_owner: "ColorSwatchPicker", rust: "value(PickerColor)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSwatchPicker", prop: "defaultValue", ty: "string | Color", default: "—", description: "Seeds picker-owned selection once. Without a seed the initial selection is empty. A controlled value takes precedence.", rust_owner: "ColorSwatchPicker", rust: "default_value(PickerColor)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSwatchPicker", prop: "onChange", ty: "(value: Color) => void", default: "—", description: "Reports pointer and keyboard selection changes.", rust_owner: "ColorSwatchPicker", rust: "on_change(callback)", status: ImplementationStatus::Implemented },

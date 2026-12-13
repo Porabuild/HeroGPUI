@@ -479,12 +479,19 @@ EXTRA_OK_SCOPED = {
     'Checkbox.aria_label': 'accessible-name-override',
     'ColorField.aria_label': 'accessible-name-override',
     'ColorSlider.aria_label': 'accessible-name-override',
+    'ColorSwatchPicker.aria_label': 'accessible-name-override',
     'Input.aria_label': 'accessible-name-override',
     'InputOTP.aria_label': 'accessible-name-override',
+    'ListBox.aria_label': 'accessible-name-override',
+    # The v3.2.7 meter and progress-bar without-label.tsx demos name
+    # the track with aria-label while omitting the visible Label.
+    'Meter.aria_label': 'accessible-name-override',
+    'ProgressBar.aria_label': 'accessible-name-override',
     # v3.2.7 progress-circle/basic.tsx supplies aria-label on the ring.
     'ProgressCircle.aria_label': 'accessible-name-override',
     # v3.2.7 progress-circle/custom-svg.tsx sets strokeWidth on both circles.
     'ProgressCircle.stroke_width': 'documented-by-example',
+    'RadioGroup.aria_label': 'accessible-name-override',
     'Select.aria_label': 'accessible-name-override',
     'Slider.aria_label': 'accessible-name-override',
     'Switch.aria_label': 'accessible-name-override',
@@ -496,6 +503,7 @@ EXTRA_OK_SCOPED = {
     'TextArea.aria_label': 'accessible-name-override',
     'TextField.aria_label': 'accessible-name-override',
     'ToggleButton.aria_label': 'accessible-name-override',
+    'ToggleButtonGroup.aria_label': 'accessible-name-override',
     'Sheet.trigger': 'composition',
     'Sheet.close_child': 'composition',
     'Sheet.close_trigger': 'composition',

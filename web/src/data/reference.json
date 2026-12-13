@@ -886,10 +886,10 @@
         "prop": "aria-label / aria-labelledby",
         "type": "string",
         "default": "—",
-        "description": "GPUI has no accessibility tree attributes.",
+        "description": "Names the list directly. DOM ID references are unavailable.",
         "rustOwner": "ListBox",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(text)",
+        "status": "partial"
       },
       {
         "owner": "ListBox",
@@ -2768,6 +2768,16 @@
       "ColorSwatchPicker.Indicator"
     ],
     "api": [
+      {
+        "owner": "ColorSwatchPicker",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names the palette independently of its swatches.",
+        "rustOwner": "ColorSwatchPicker",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
       {
         "owner": "ColorSwatchPicker",
         "prop": "value",
@@ -6524,6 +6534,16 @@
     "api": [
       {
         "owner": "RadioGroup",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names the radio group when it has no visible label.",
+        "rustOwner": "RadioGroup",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
+      {
+        "owner": "RadioGroup",
         "prop": "value",
         "type": "string",
         "default": "—",
@@ -7224,6 +7244,16 @@
       "ToggleButtonGroup.Separator"
     ],
     "api": [
+      {
+        "owner": "ToggleButtonGroup",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names the group independently of the individual buttons.",
+        "rustOwner": "ToggleButtonGroup",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
       {
         "owner": "ToggleButton",
         "prop": "variant",
@@ -18780,6 +18810,16 @@
     "api": [
       {
         "owner": "ProgressBar",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names a track without a visible label. A visible label takes precedence.",
+        "rustOwner": "ProgressBar",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
+      {
+        "owner": "ProgressBar",
         "prop": "value",
         "type": "number",
         "default": "0",
@@ -19266,6 +19306,16 @@
       "Meter.Fill"
     ],
     "api": [
+      {
+        "owner": "Meter",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names a track without a visible label. A visible label takes precedence.",
+        "rustOwner": "Meter",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
       {
         "owner": "Meter",
         "prop": "value",

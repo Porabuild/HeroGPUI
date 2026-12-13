@@ -583,6 +583,7 @@ impl Gallery {
                     "With Swatches", "A preset row beside the picker — the default layout.",
                     specimen_body("cp-swatches", col(vec![
                         h::ColorSwatchPicker::new("cp-presets", palette())
+                            .aria_label("Preset colors")
                             .value(value)
                             .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
                                 this.picker_color = *c;
@@ -1156,7 +1157,7 @@ impl Gallery {
                 (
                     "Usage",
                     specimen_body("csp-main", col(vec![
-                        h::ColorSwatchPicker::new("csp-main", swatches()).into_any_element(),
+                        h::ColorSwatchPicker::new("csp-main", swatches()).aria_label("Colors").into_any_element(),
                     ]), cx),
                 ),
                 (
@@ -1167,7 +1168,7 @@ impl Gallery {
                             ("csp-sq", "Square", h::SwatchShape::Square),
                         ].map(|(id, title, shape)| gpui::div().flex().flex_col().gap(px(8.))
                             .child(gpui::div().text_size(px(14.)).line_height(px(20.)).text_color(muted).child(title))
-                            .child(h::ColorSwatchPicker::new(id, swatches()).shape(shape))))
+                            .child(h::ColorSwatchPicker::new(id, swatches()).aria_label(title).shape(shape))))
                         .into_any_element(), cx),
                 ),
                 (
@@ -1178,24 +1179,27 @@ impl Gallery {
                             gpui::div().flex().items_center().gap(px(16.))
                                 .child(gpui::div().w(px(32.)).flex_none().text_size(px(14.)).line_height(px(20.))
                                     .text_color(muted).child(name))
-                                .child(h::ColorSwatchPicker::new(el_id(format!("csp-{sz:?}")), swatches()).size(sz))
+                                .child(h::ColorSwatchPicker::new(el_id(format!("csp-{sz:?}")), swatches()).aria_label(format!("{} colors", sz.label())).size(sz))
                         })).into_any_element(), cx),
                 ),
                 (
                     "Disabled",
                     specimen_body("csp-disabled", col(vec![h::ColorSwatchPicker::new("csp-disabled", swatches())
+                        .aria_label("Colors")
                         .is_disabled(true)
                         .into_any_element()]), cx),
                 ),
                 (
                     "Stack Layout",
                     specimen_body("csp-stack", col(vec![h::ColorSwatchPicker::new("csp-stack", swatches())
+                        .aria_label("Colors")
                         .layout(h::SwatchLayout::Stack)
                         .into_any_element()]), cx),
                 ),
                 (
                     "Default Value",
                     specimen_body("csp-default", col(vec![h::ColorSwatchPicker::new("csp-default", swatches())
+                        .aria_label("Colors")
                         .default_value(swatches()[2])
                         .into_any_element()]), cx),
                 ),
@@ -1203,6 +1207,7 @@ impl Gallery {
                     "Controlled",
                     specimen_body("csp-controlled", gpui::div().flex().flex_col().gap(px(16.)).max_w_full()
                         .child(h::ColorSwatchPicker::new("csp-controlled", swatches())
+                            .aria_label("Colors")
                             .value(controlled)
                             .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
                                 this.set_demo_text_value("csp-controlled", c.to_hex());
@@ -1217,6 +1222,7 @@ impl Gallery {
                     "Custom Indicator", "Select a swatch to reveal a heart in place of the default checkmark.",
                     specimen_body("csp-indicator", col(vec![
                         h::ColorSwatchPicker::new("csp-indicator", swatches())
+                            .aria_label("Colors")
                             .indicator(|_, _| gpui::svg().size(px(16.)).path(h::icons::HEART_FILL)
                                 .text_color(gpui::white()).into_any_element())
                             .into_any_element(),
@@ -1226,6 +1232,7 @@ impl Gallery {
                     "Disabled Item", "`ColorSwatchPicker.Item.isDisabled` dims one swatch — unclickable and out of the tab order — while the rest stay pickable: the difference from the whole-picker `isDisabled` above.",
                     specimen_body("csp-disabled-item", col(vec![
                         h::ColorSwatchPicker::new("csp-disabled-item", palette())
+                            .aria_label("Colors")
                             .value(selected)
                             .disabled_keys([2])
                             .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
@@ -1239,6 +1246,7 @@ impl Gallery {
                     "Item Render State", "`item_content` receives each item's color plus selected, hovered, pressed, focused, focus-visible, and disabled state. These custom tiles use that state while the picker keeps navigation and selection.",
                     specimen_body("csp-item-render", col(vec![
                         h::ColorSwatchPicker::new("csp-item-content", palette())
+                            .aria_label("Colors")
                             .value(selected)
                             .size(SizeXl::Xl)
                             .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
@@ -1269,6 +1277,7 @@ impl Gallery {
                     "Group styling adjusts spacing and wrapping while the picker retains selection and keyboard navigation.",
                     specimen_body("csp-single-row", col(vec![
                         h::ColorSwatchPicker::new("csp-single-row", palette())
+                            .aria_label("Colors")
                             .size(SizeXl::Xs)
                             .shape(h::SwatchShape::Square)
                             .value(selected)
@@ -1283,6 +1292,7 @@ impl Gallery {
                 (
                     "Square, stacked",
                     col(vec![h::ColorSwatchPicker::new("csp-square", palette())
+                        .aria_label("Colors")
                         .value(selected)
                         .shape(h::SwatchShape::Square)
                         .layout(h::SwatchLayout::Stack)

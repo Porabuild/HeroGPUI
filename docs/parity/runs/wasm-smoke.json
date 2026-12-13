@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "e8adb2f444ee98e861e98cb42b4831864c2ff8be58412f0f133b8adb4c96bcde",
-    "artifactSha256": "38ae356d0e6a6ee65c8c82c925d888e4cf025f7dff7e4c6ddfb7b7513921f975",
-    "glueSha256": "713bbd76f53a5f6268ba16480a8b8fd7325b1e8929fba36d2d012f903d108512",
+    "inputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+    "artifactSha256": "96ba7d9be94b6a228338dcea21c913c086e12bdd0272e314f13affe66282f244",
+    "glueSha256": "93a2f947e2f41c1e2d6c5b7a8f8860ef6ee7dda3cff59602bc51c5434e380d3e",
     "commit": null,
     "source": "local"
   },
@@ -16,12 +16,12 @@
   "stage": "plain",
   "timeFieldLocalTime": "12:00:00",
   "viewport": "1024x681@2",
-  "boot_ms": 511,
+  "boot_ms": 283,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "511 ms"
+      "detail": "283 ms"
     },
     {
       "name": "blank-baseline",
@@ -3224,7 +3224,7 @@
       "section": "Sizes",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "174cff468bf30b3fb7431e394d22584ea072992a86180b102e1bfe318789e992",
+      "screenshot_sha256": "eae39dd625138f7d934434af23e604b94895a4c48f25f62ef2c6dbf0a392791e",
       "detail": null
     },
     {
@@ -3233,7 +3233,7 @@
       "section": "Colors",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "dfcacc7fb00d996c0dad7c7f8b457969de2bfa5251b45b784a59d996db1623ad",
+      "screenshot_sha256": "d8c5eb45dd8d6b09a828198ad7034a7001689d18a4137a993ecd9dd6a4d1ca15",
       "detail": null
     },
     {
@@ -3242,7 +3242,7 @@
       "section": "Without Label",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "110901eee44f954c0f2d55780f784871cad8df223a0f8865e7fa4c8f6e933172",
+      "screenshot_sha256": "4f4b191ed657f511636a2b9d2ae7f60d6ad296a665f8600d3f43f177f294cf93",
       "detail": null
     },
     {
@@ -3251,7 +3251,7 @@
       "section": "Custom Value Scale",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "79ddd7f37193c2894c73d40bb5db22d58954ed1a52f267480fe1d71538319d5d",
+      "screenshot_sha256": "1dae858900f43b96dad8f41d81a297bc89cf2777402f65f97e0fa82be903fbb7",
       "detail": null
     },
     {
@@ -3278,7 +3278,7 @@
       "section": "Sizes",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "792eee0c37a6227956a4190a22a37889f10e5485e0c311c283bd5994f398d3ae",
+      "screenshot_sha256": "98d4a8663236e28d17b356f72fa026a2c962f0bd6102afe421a8955ed60037c9",
       "detail": null
     },
     {
@@ -3287,7 +3287,7 @@
       "section": "Colors",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "b0f9f48d265cd36ced05a89162077c214bd9c2c837438bf7e9bde04d08fb82aa",
+      "screenshot_sha256": "d8c5eb45dd8d6b09a828198ad7034a7001689d18a4137a993ecd9dd6a4d1ca15",
       "detail": null
     },
     {
@@ -3296,7 +3296,7 @@
       "section": "Without Label",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "630f054a66bd4c69c0d8614eaa75c40b40cc4fe0f6f48a4dafe91b978bd05401",
+      "screenshot_sha256": "4f4b191ed657f511636a2b9d2ae7f60d6ad296a665f8600d3f43f177f294cf93",
       "detail": null
     },
     {
@@ -3305,7 +3305,7 @@
       "section": "Indeterminate",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "89f7fef2fdb4a84e4e8b9a44ed057f9b8e0a34343c1527c49d6b2f354628ef84",
+      "screenshot_sha256": "a3c4d6a48987c5067c388bc03e24c479149ce0ddf7fc9b64039f32328c813282",
       "detail": null
     },
     {

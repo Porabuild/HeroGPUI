@@ -773,6 +773,16 @@ const RADIO_GROUP_REQUIRED_PARTS: &[&str] = &[
 const RADIO_GROUP_API: &[ApiDoc] = &[
     ApiDoc {
         owner: "RadioGroup",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Names the radio group when it has no visible label.",
+        rust_owner: "RadioGroup",
+        rust: "aria_label(text)",
+        status: ImplementationStatus::Implemented,
+    },
+    ApiDoc {
+        owner: "RadioGroup",
         prop: "value",
         ty: "string",
         default: "—",

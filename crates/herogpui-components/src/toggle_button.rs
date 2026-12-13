@@ -649,6 +649,7 @@ impl RenderOnce for ToggleButton {
 #[derive(IntoElement)]
 pub struct ToggleButtonGroup {
     id: ElementId,
+    aria_label: Option<SharedString>,
     selected: Vec<SharedString>,
     default_selected: Vec<SharedString>,
     /// `Vec` alone cannot distinguish controlled empty from uncontrolled.
@@ -670,6 +671,12 @@ pub struct ToggleButtonGroup {
 }
 
 impl ToggleButtonGroup {
+    /// Names the group independently of the individual buttons.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// `orientation` — lays the group out along the given axis.
     pub fn orientation(mut self, orientation: SelectionOrientation) -> Self {
         self.is_vertical = orientation == SelectionOrientation::Vertical;
@@ -694,6 +701,7 @@ impl ToggleButtonGroup {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
+            aria_label: None,
             selected: Vec::new(),
             default_selected: Vec::new(),
             is_controlled: false,
@@ -822,7 +830,8 @@ impl RenderOnce for ToggleButtonGroup {
             .id(self.id.clone())
             .map(|el| {
                 a11y::observe(el, cx, None, |el| {
-                    el.a11y(group_role).a11y_orientation(orientation)
+                    el.a11y_named(group_role, &a11y::Name::maybe(self.aria_label.clone()))
+                        .a11y_orientation(orientation)
                 })
             })
             .flex()

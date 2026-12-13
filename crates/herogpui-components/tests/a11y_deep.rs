@@ -109,6 +109,51 @@ fn screen_reader_activation_reports_independent_checkbox_nodes(cx: &mut TestAppC
 // ---------------------------------------------------------------------------
 
 #[gpui::test]
+fn linear_tracks_expose_names_without_visible_labels(cx: &mut TestAppContext) {
+    use herogpui_components::{Meter, ProgressBar};
+    let cx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                ProgressBar::new("bar")
+                    .aria_label("Loading progress")
+                    .is_indeterminate(true),
+            )
+            .child(Meter::new("meter", 45.).aria_label("Storage usage"))
+            .child(
+                Meter::new("visible", 60.)
+                    .label("Storage")
+                    .aria_label("Fallback"),
+            )
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        let tree: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let nodes = tree["nodes"].as_object().unwrap();
+        for (role, name) in [
+            ("ProgressIndicator", "Loading progress"),
+            ("Meter", "Storage usage"),
+            ("Meter", "Storage"),
+        ] {
+            assert_eq!(
+                nodes
+                    .values()
+                    .filter(|n| n["aria"]["role"] == role && n["aria"]["label"] == name)
+                    .count(),
+                1,
+                "{json}"
+            );
+        }
+    });
+}
+
+#[gpui::test]
 fn rings_with_the_same_label_keep_separate_progress_nodes(cx: &mut TestAppContext) {
     use herogpui_components::ProgressCircle;
     let cx = open_host(cx, || {
@@ -448,5 +493,67 @@ fn password_accessibility_value_excludes_plaintext(cx: &mut TestAppContext) {
             .expect("active AccessKit tree");
         assert!(tree.contains("PasswordInput"));
         assert!(!tree.contains("secret"));
+    });
+}
+
+#[gpui::test]
+fn group_names_are_distinct_from_option_names(cx: &mut TestAppContext) {
+    use herogpui_components::{ColorSwatchPicker, ListBox, ListBoxItem, PickerColor};
+    use herogpui_core::SelectionMode;
+    let cx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .w(px(300.))
+            .child(ListBox::new("users", vec![ListBoxItem::new("bob", "Bob")]).aria_label("Users"))
+            .child(
+                ColorSwatchPicker::new("colors", vec![PickerColor::hsb(210., 1., 1.)])
+                    .aria_label("Colors"),
+            )
+            .child(RadioGroup::new("plans", vec![RadioOption::new("Pro")]).aria_label("Plan"))
+            .child(
+                RadioGroup::new("plans-visible", vec![RadioOption::new("Pro")])
+                    .aria_label("Fallback")
+                    .label("Visible plan"),
+            )
+            .child(
+                ToggleButtonGroup::new("period")
+                    .aria_label("Time scale")
+                    .child_toggle(ToggleButton::new("day").label("Day")),
+            )
+            .child(
+                ToggleButtonGroup::new("style")
+                    .aria_label("Text style")
+                    .selection_mode(SelectionMode::Multiple)
+                    .child_toggle(ToggleButton::new("bold").label("Bold")),
+            )
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        let tree: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let nodes = tree["nodes"].as_object().unwrap();
+        for (role, name) in [
+            ("ListBox", "Users"),
+            ("ListBoxOption", "Bob"),
+            ("RadioGroup", "Colors"),
+            ("RadioGroup", "Plan"),
+            ("RadioGroup", "Visible plan"),
+            ("RadioGroup", "Time scale"),
+            ("Toolbar", "Text style"),
+        ] {
+            assert_eq!(
+                nodes
+                    .values()
+                    .filter(|n| n["aria"]["role"] == role && n["aria"]["label"] == name)
+                    .count(),
+                1,
+                "{role} {name}: {json}"
+            );
+        }
     });
 }

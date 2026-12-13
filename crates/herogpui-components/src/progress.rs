@@ -115,6 +115,7 @@ pub struct ProgressBar {
     is_indeterminate: bool,
     label: Option<String>,
     show_value: bool,
+    aria_label: Option<SharedString>,
     value_label: Option<SharedString>,
     /// `ProgressBar.ValueLabel`'s render props: the closure is handed
     /// `percentage`, `valueText`, and `isIndeterminate`.
@@ -156,6 +157,7 @@ impl ProgressBar {
             is_indeterminate: false,
             label: None,
             show_value: false,
+            aria_label: None,
             value_label: None,
             value_content: None,
             format: None,
@@ -250,6 +252,13 @@ impl ProgressBar {
         self
     }
 
+    /// Names a track without a visible label. A visible [`label`](Self::label)
+    /// takes precedence and the accessible name never adds a layout row.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// Label rendered above the track (`label` + `showValueLabel`).
     pub fn label(mut self, l: impl Into<String>) -> Self {
         self.label = Some(l.into());
@@ -341,7 +350,12 @@ impl RenderOnce for ProgressBar {
                 crate::a11y::observe(el, cx, None, |el| {
                     el.a11y_named(
                         self.a11y_role,
-                        &crate::a11y::Name::maybe(self.label.clone().map(SharedString::from)),
+                        &crate::a11y::Name::maybe(
+                            self.label
+                                .clone()
+                                .map(SharedString::from)
+                                .or(self.aria_label),
+                        ),
                     )
                     .a11y_range(&range)
                 })
@@ -383,6 +397,10 @@ impl RenderOnce for ProgressBar {
                         )
                     }),
             );
+        } else {
+            // The CSS grid still has an empty label row. Its 4px gap
+            // precedes the track even when only aria-label names it.
+            el = el.child(gpui::div().h(px(0.)));
         }
 
         // `.progress-bar__track` / `.meter__track`, with

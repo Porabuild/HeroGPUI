@@ -226,6 +226,7 @@ fn shift_home_end_extends(key_name: &str, control: bool, macos: bool) -> bool {
 #[derive(IntoElement)]
 pub struct ListBox {
     id: ElementId,
+    aria_label: Option<SharedString>,
     items: Vec<ListBoxItem>,
     selection_mode: SelectionMode,
     selected_keys: HashSet<SharedString>,
@@ -271,10 +272,17 @@ pub struct ListBox {
 }
 
 impl ListBox {
+    /// Names the list independently of its options.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// Creates a non-selecting list with the given id and items.
     pub fn new(id: impl Into<ElementId>, items: Vec<ListBoxItem>) -> Self {
         Self {
             id: id.into(),
+            aria_label: None,
             items,
             // Pinned `useListState` (`useMultipleSelectionState`) defaults
             // `selectionMode` to `none`; HeroUI's v3 ListBox wrapper forwards
@@ -608,7 +616,7 @@ impl RenderOnce for ListBox {
             // defaults to vertical and is the only axis this port's list
             // lays out on. `aria-multiselectable` is the recorded omission in
             // `crate::a11y`: gpui has no builder for it.
-            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y(a11y::Role::ListBox)
+            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y::Role::ListBox, &a11y::Name::maybe(self.aria_label.clone()))
             .a11y_orientation(herogpui_core::Orientation::Vertical)))
             .relative()
             .w_full()

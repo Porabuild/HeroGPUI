@@ -28,6 +28,28 @@ settle time. Use the gallery title from the catalog for `--page`. The CLI
 expects `--motion reduce` for a reduced-motion replay. Use one fresh output
 directory per sequence.
 
+For the four full-motion loops, also use `--sync-loop` during replay.
+[Loop timing](loop-clock.json) compares the same native frames with
+browser captures taken before and after synchronizing the start. The
+original web preview was already moving during the 460 ms warm-up.
+Chrome could also present a frame from before the CSS animation reset.
+Starting both at zero raised exact native/web matches from 8 to 115 of
+145 Skeleton frames and from 0 to 46 of 85 Progress Circle frames.
+Skeleton still differs substantially from the tagged composition.
+Replaying the same native sequences in fresh browser sessions produced
+identical comparison files for all four loops. The 418 browser frames on
+each surface repeated exactly. This checks the replay clock and browser
+output only. The repeat reused the original native frames.
+
+Progress Bar `centerLine` records elapsed microseconds, then the native,
+original web, synchronized web and synchronized HeroUI fill spans in
+that order. Inspect physical y = 344 from x = 304 through 815 on the
+560 × 320 light stage at 2×. Each span is relative to 304, excludes
+its right endpoint and covers pixels with blue minus red over 128.
+A null span has no such pixels. Native and web agreed on the span in
+4 of 121 frames before synchronization and 121 after. Native and HeroUI
+agreed in 105. All full-frame comparisons retain text and edge pixels.
+
 - Each change index is the zero-based first frame whose PNG hash differs
   from the preceding frame. A hash change can include a cursor or background
   effect. It gives no information about missed real-time frames.
@@ -273,6 +295,29 @@ separator and Verify Code button. In Surface and With Validation also
 use different compositions. For the two Usage themes the total difference
 between renderers increased by 570,146 at each width, even though both
 renderers moved closer to the tagged example. Keep these cases open.
+
+## Accessible names and linear tracks
+
+[Name and pixel comparisons](accessible-names.json) use the same isolated
+preview procedure as the accessibility review below. Compare the earlier
+WASM input key `e8adb2f444ee98e8` with `b9920e6d12fb95a7`. In 78 changed
+section and role pairs, macOS and Chrome now expose the same sets of
+names, including 111 previously unnamed nodes per platform. These
+include 42 radio groups, 23 tab lists, 16 list boxes, 12 toolbars,
+nine meters and nine progress bars. Compare the labels of the groups
+separately from those of their children. Tests in `a11y_deep.rs` cover
+both visible and accessible-only names. Grid, tree and dialog naming,
+among other roles, still needs review.
+
+At each tested width, all 16 changed stills have lower absolute RGB
+error against the tagged demo on both surfaces. Restoring the labels
+and values in Sizes and Colors exposes text differences between macOS
+and web in eight formerly identical pairs. The unlabeled examples now
+preserve the empty first row's 4px grid gap. Without the gap the centered
+tracks were two points too high. The test
+`unlabeled_tracks_keep_the_empty_grid_row_gap` checks a total height
+of 12 points. The two port renderers match for both unlabeled tracks,
+but in light mode 26 edge pixels per capture still differ from HeroUI.
 
 ## Still images
 

@@ -1,6 +1,6 @@
 {
-  "webInputsSha256": "e8adb2f444ee98e861e98cb42b4831864c2ff8be58412f0f133b8adb4c96bcde",
-  "webBinarySha256": "38ae356d0e6a6ee65c8c82c925d888e4cf025f7dff7e4c6ddfb7b7513921f975",
+  "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+  "webBinarySha256": "96ba7d9be94b6a228338dcea21c913c086e12bdd0272e314f13affe66282f244",
   "status": "measured-gap",
   "observations": [
     {
@@ -297,7 +297,7 @@
         ],
         [
           "listbox",
-          ""
+          "Users"
         ],
         [
           "generic",
@@ -582,7 +582,7 @@
         ],
         [
           "radiogroup",
-          ""
+          "Colors"
         ],
         [
           "generic",
@@ -2496,7 +2496,7 @@
         ],
         [
           "toolbar",
-          ""
+          "Text style"
         ],
         [
           "button",

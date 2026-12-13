@@ -22,6 +22,7 @@ const {
   theme,
   motion,
   actions,
+  syncLoop = false,
   frames: rows,
   viewport,
 } = JSON.parse(await readFile(join(output, "plan.json")));
@@ -195,9 +196,9 @@ async function record(kind) {
         (hero
           ? "/"
           : "/index.html?preview=component&story=" +
-            slug +
+            (syncLoop ? "button" : slug) +
             "&section=" +
-            encodeURIComponent(section) +
+            encodeURIComponent(syncLoop ? "Usage" : section) +
             (stage === "plain" ? "&stage=plain" : "") +
             (dark ? "&theme=dark" : "")),
     });
@@ -223,6 +224,28 @@ async function record(kind) {
     await cdp.send("Animation.enable");
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
     await ev("lock()");
+    if (syncLoop) {
+      if (hero) {
+        // The compositor can still present a boot frame at playback rate zero.
+        await ev("document.getAnimations().forEach(a => { a.pause(); a.currentTime = 0; })");
+      } else {
+        // Mount the requested preview only after freezing the WASM clock.
+        const message = JSON.stringify({ type: "herogpui:preview-section", story: slug, section });
+        await ev(`new Promise(resolve => {
+          window.addEventListener("message", function receive(event) {
+            if (event.source !== window || event.data?.type !== "herogpui:preview-section") return;
+            window.removeEventListener("message", receive);
+            resolve(true);
+          });
+          window.postMessage(${message}, location.origin);
+        })`);
+      }
+      // Flush the preview change, layout and paint without advancing time.
+      for (let i = 0; i < 3; i++) {
+        await ev("beforeFrame(0)");
+        await ev("draw()");
+      }
+    }
     let prev = 0;
     const report = [];
     for (const [file, step, us] of rows) {

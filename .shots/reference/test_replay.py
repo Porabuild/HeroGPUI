@@ -1,7 +1,7 @@
 """Reject a different clock, changed inputs or mismatched interaction steps."""
 import unittest
 
-from replay import plan
+from replay import enable_loop_sync, plan
 from native_capture import CaptureError
 
 
@@ -20,6 +20,18 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(job['demo'], 'button/basic')
         self.assertEqual(job['actions'], ['move:20,10', 'wait:32'])
         self.assertEqual(job['frames'][-1], ['0003.png', '2', '50000'])
+
+    def test_only_passive_full_motion_loops_can_be_remounted(self):
+        job = dict(demo='progress-bar/indeterminate', motion='full',
+                   actions=['move:-1,-1', 'exit', 'wait:1700'])
+        for change in (dict(motion='reduce'), dict(demo='button/basic'),
+                       dict(actions=['click:10,10', 'wait:1700'])):
+            invalid = {**job, **change}
+            with self.assertRaisesRegex(ValueError, 'full-motion loop'):
+                enable_loop_sync(invalid)
+            self.assertNotIn('syncLoop', invalid)
+        enable_loop_sync(job)
+        self.assertTrue(job['syncLoop'])
 
     def test_replay_preserves_the_native_stage(self):
         self.assertEqual(plan(self.native, self.csv)['stage'], 'dotted')

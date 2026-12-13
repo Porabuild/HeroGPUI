@@ -182,43 +182,45 @@ impl Gallery {
                 ),
                 (
                     "Sizes",
-                    col(Size::ALL
-                        .iter()
-                        .enumerate()
-                        .map(|(index, s)| {
-                            let key = format!("meter-size-{s:?}");
-                            specimen_body(&key, fixed_demo(256., h::Meter::new(("meter-size", index), value).size(*s)), cx)
+                    gpui::div().flex().flex_col().gap(px(24.)).children(
+                        [
+                            (Size::Sm, "Small", 40., Color::Success),
+                            (Size::Md, "Medium", 60., Color::Accent),
+                            (Size::Lg, "Large", 80., Color::Warning),
+                        ].into_iter().enumerate().map(|(index, (size, label, amount, color))| {
+                            let key = format!("meter-size-{size:?}");
+                            specimen_body(&key, fixed_demo(256., h::Meter::new(("meter-size", index), amount)
+                                .size(size).label(label).show_value(true).color(color)), cx)
                         })
-                        .els()),
+                    ).into_any_element(),
                 ),
                 (
                     "Colors",
-                    col(Color::ALL
-                        .iter()
-                        .enumerate()
-                        .map(|(index, c)| {
+                    gpui::div().flex().flex_col().gap(px(24.)).children(
+                        Color::ALL.iter().enumerate().map(|(index, c)| {
                             let key = format!("meter-color-{c:?}");
-                            specimen_body(&key, fixed_demo(256., h::Meter::new(("meter-color", index), value).color(*c)), cx)
+                            specimen_body(&key, fixed_demo(256., h::Meter::new(("meter-color", index), 50.)
+                                .color(*c).label(c.label()).show_value(true)), cx)
                         })
-                        .els()),
+                    ).into_any_element(),
                 ),
                 (
                     "Without Label",
                     specimen_body("meter-no-label", col(vec![fixed_demo(
                         256.,
-                        h::Meter::new("meter-no-label", value)
+                        h::Meter::new("meter-no-label", 45.).aria_label("Storage usage")
                     )]), cx),
                 ),
                 (
                     "Custom Value Scale",
                     specimen_body("meter-custom-scale", col(vec![fixed_demo(
                         256.,
-                        h::Meter::new("meter-custom-scale", 320.)
+                        h::Meter::new("meter-custom-scale", 750.)
                             .min_value(0.)
-                            .max_value(500.)
-                            .label("Storage")
+                            .max_value(1000.)
+                            .label("Revenue")
                             .show_value(true)
-                            .format_options(herogpui_core::NumberFormat::unit("GB")),
+                            .format_options(herogpui_core::NumberFormat::currency("USD")),
                     )]), cx),
                 ),
                 (
@@ -259,48 +261,45 @@ impl Gallery {
                 ),
                 (
                     "Sizes",
-                    col(vec![
+                    gpui::div().flex().flex_col().gap(px(24.)).children([
                         specimen_body("progress-size-Sm", fixed_demo(
                             256.,
                             h::ProgressBar::new("progress-size-sm")
                                 .value(40.0)
-                                .size(Size::Sm),
+                                .size(Size::Sm).label("Small").show_value_label(true),
                         ), cx),
                         specimen_body("progress-size-Md", fixed_demo(
                             256.,
                             h::ProgressBar::new("progress-size-md")
                                 .value(60.0)
-                                .size(Size::Md),
+                                .size(Size::Md).label("Medium").show_value_label(true),
                         ), cx),
                         specimen_body("progress-size-Lg", fixed_demo(
                             256.,
                             h::ProgressBar::new("progress-size-lg")
                                 .value(80.0)
-                                .size(Size::Lg),
+                                .size(Size::Lg).label("Large").show_value_label(true),
                         ), cx),
-                    ]),
+                    ]).into_any_element(),
                 ),
                 (
                     "Colors",
-                    col(Color::ALL
-                        .iter()
-                        .enumerate()
-                        .map(|(index, c)| {
+                    gpui::div().flex().flex_col().gap(px(24.)).children(
+                        Color::ALL.iter().enumerate().map(|(index, c)| {
                             let key = format!("progress-color-{c:?}");
                             specimen_body(&key, fixed_demo(
                                 256.,
                                 h::ProgressBar::new(("progress-color", index))
-                                    .value(65.0)
-                                    .color(*c),
+                                    .value(50.).color(*c).label(c.label()).show_value_label(true),
                             ), cx)
                         })
-                        .els()),
+                    ).into_any_element(),
                 ),
                 (
                     "Without Label",
                     specimen_body("progress-no-label", col(vec![fixed_demo(
                         256.,
-                        h::ProgressBar::new("progress-no-label").value(65.0),
+                        h::ProgressBar::new("progress-no-label").value(45.).aria_label("Loading progress"),
                     )]), cx),
                 ),
                 (
@@ -309,7 +308,7 @@ impl Gallery {
                         256.,
                         h::ProgressBar::new("progress-indeterminate")
                             .is_indeterminate(true)
-                            .label("Uploading"),
+                            .label("Loading..."),
                     )]), cx),
                 ),
                 (

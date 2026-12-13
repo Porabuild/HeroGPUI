@@ -710,6 +710,7 @@ impl Gallery {
                                             .description("martha@heroui.com"),
                                     ],
                                 )
+                                .aria_label("Users")
                                 .selection_mode(SelectionMode::Single)
                                 .item_content(move |key, _| {
                                     let (name, email, fallback) = match &**key {
@@ -770,6 +771,7 @@ impl Gallery {
                                     h::ListBoxItem::new("drafts", "Drafts"),
                                 ],
                             )
+                            .aria_label("Mail folders")
                             .selection_mode(SelectionMode::None)
                             .disabled_keys([SharedString::from("drafts")]),
                         )
@@ -796,7 +798,7 @@ impl Gallery {
                                     .shortcut("⌘ ⇧ D")
                                     .danger(),
                             ],
-                        ).on_action(cx.listener(|this, key: &SharedString, _, cx| {
+                        ).aria_label("File actions").on_action(cx.listener(|this, key: &SharedString, _, cx| {
                             this.set_demo_text_value("lb-section-action", key.to_string());
                             cx.notify();
                         })))
@@ -815,6 +817,7 @@ impl Gallery {
                                     h::ListBoxItem::new("spam", "Spam"),
                                 ],
                             )
+                            .aria_label("Mail folders")
                             .selection_mode(SelectionMode::Multiple)
                             .selected_keys(selection.iter().cloned())
                             .on_selection_change(cx.listener(
@@ -840,6 +843,7 @@ impl Gallery {
                                         h::ListBoxItem::new("spam", "Spam"),
                                     ],
                                 )
+                                .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Multiple)
                                 .selected_keys(selection.iter().cloned())
                                 // `onAction` fires on a press, selection or not.
@@ -865,6 +869,7 @@ impl Gallery {
                             .w(px(300.))
                             .child(
                                 h::ListBox::new("lb-virtual", virtual_users())
+                                    .aria_label("Users")
                                     .selection_mode(SelectionMode::None)
                                     .row_height(px(50.))
                                     .max_h(px(400.)),
@@ -874,6 +879,7 @@ impl Gallery {
                             .w(px(300.))
                             .child(
                                 h::ListBox::new("lb-virtual-var", virtual_users_described())
+                                    .aria_label("Users with descriptions")
                                     .selection_mode(SelectionMode::None)
                                     .estimated_row_height(px(44.))
                                     .heading_height(px(28.))
@@ -901,6 +907,7 @@ impl Gallery {
                                         h::ListBoxItem::new("delete", "Delete").danger(),
                                     ],
                                 )
+                                .aria_label("Actions")
                                 .selection_mode(SelectionMode::Multiple)
                                 .default_selected_keys([SharedString::from("keep")]),
                             )
@@ -920,6 +927,7 @@ impl Gallery {
                                     h::ListBoxItem::new("b", "Beta"),
                                 ],
                             )
+                            .aria_label("Letters")
                             .row_padding_x(px(16.))
                             .row_padding_y(px(2.))
                             .row_hover_bg(cx.colors().accent.soft()),
@@ -939,6 +947,7 @@ impl Gallery {
                                         h::ListBoxItem::new("sent", "Sent"),
                                     ],
                                 )
+                                .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Single)
                                 .default_selected_keys([SharedString::from("inbox")])
                                 .disallow_empty_selection(true),
@@ -959,6 +968,7 @@ impl Gallery {
                                         h::ListBoxItem::new("sent", "Sent"),
                                     ],
                                 )
+                                .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Single)
                                 .default_selected_keys([SharedString::from("inbox")])
                                 .escape_key_behavior(h::EscapeKeyBehavior::None),
@@ -1095,6 +1105,7 @@ impl Gallery {
                         .w(px(280.))
                         .child(
                             h::ListBox::new("lb-single", items.clone())
+                                .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Single)
                                 .selected_keys(selection.iter().cloned())
                                 .on_selection_change(cx.listener(
@@ -1112,6 +1123,7 @@ impl Gallery {
                         .w(px(280.))
                         .child(
                             h::ListBox::new("lb-multi", items)
+                                .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Multiple)
                                 .selected_keys(selection.iter().cloned())
                                 .on_selection_change(cx.listener(
@@ -1137,6 +1149,7 @@ impl Gallery {
                                         .description("alice@example.com"),
                                 ],
                             )
+                            .aria_label("Users")
                             .selection_mode(SelectionMode::Single),
                         )
                         .into_any_element()]), cx),
@@ -1155,6 +1168,7 @@ impl Gallery {
                                         h::ListBoxItem::new("opt-3", "Option 3"),
                                     ],
                                 )
+                                .aria_label("Options")
                                 .selection_mode(SelectionMode::Multiple)
                                 .selected_keys(self.lb_pair_selection.iter().cloned())
                                 .on_selection_change(cx.listener(
@@ -1180,6 +1194,7 @@ impl Gallery {
                                     h::ListBoxItem::new("discard", "Discard").danger(),
                                 ],
                             )
+                            .aria_label("Message actions")
                             .selection_mode(SelectionMode::Multiple)
                             .default_selected_keys([SharedString::from("archive")]),
                         )

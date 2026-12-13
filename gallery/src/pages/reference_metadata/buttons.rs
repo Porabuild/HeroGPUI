@@ -660,6 +660,16 @@ const TOGGLE_BUTTON_REQUIRED_PARTS: &[&str] = &[
 
 const TOGGLE_BUTTON_API: &[ApiDoc] = &[
     ApiDoc {
+        owner: "ToggleButtonGroup",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Names the group independently of the individual buttons.",
+        rust_owner: "ToggleButtonGroup",
+        rust: "aria_label(text)",
+        status: ImplementationStatus::Implemented,
+    },
+    ApiDoc {
         owner: "ToggleButton",
         prop: "variant",
         ty: "'default' | 'ghost'",

@@ -13,6 +13,16 @@ const PROGRESS_BAR_REQUIRED_PARTS: &[&str] = &[
 const PROGRESS_BAR_API: &[ApiDoc] = &[
     ApiDoc {
         owner: "ProgressBar",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Names a track without a visible label. A visible label takes precedence.",
+        rust_owner: "ProgressBar",
+        rust: "aria_label(text)",
+        status: ImplementationStatus::Implemented,
+    },
+    ApiDoc {
+        owner: "ProgressBar",
         prop: "value",
         ty: "number",
         default: "0",
@@ -761,6 +771,16 @@ pub(super) const ALERT: ReferenceMetadata = ReferenceMetadata {
 const METER_REQUIRED_PARTS: &[&str] = &["Meter", "Meter.Output", "Meter.Track", "Meter.Fill"];
 
 const METER_API: &[ApiDoc] = &[
+    ApiDoc {
+        owner: "Meter",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Names a track without a visible label. A visible label takes precedence.",
+        rust_owner: "Meter",
+        rust: "aria_label(text)",
+        status: ImplementationStatus::Implemented,
+    },
     ApiDoc { owner: "Meter", prop: "value", ty: "number", default: "0", description: "Current value within the configured range.", rust_owner: "Meter", rust: "new(id, value) / value(f32)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Meter", prop: "minValue", ty: "number", default: "0", description: "Minimum value used to normalize the fill.", rust_owner: "Meter", rust: "min_value(f32)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Meter", prop: "maxValue", ty: "number", default: "100", description: "Maximum value used to normalize the fill.", rust_owner: "Meter", rust: "max_value(f32)", status: ImplementationStatus::Implemented },

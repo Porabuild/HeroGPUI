@@ -2079,6 +2079,7 @@ impl Gallery {
                 (
                     "Horizontal Orientation",
                     specimen_body("rg-horizontal", col(vec![h::RadioGroup::new("rg-h", options.clone())
+                        .aria_label("Subscription plan")
                         .value(selected_value.clone())
                         .orientation(Orientation::Horizontal)
                         .on_change(cx.listener(|this, value: &SharedString, _, cx| {
@@ -2096,10 +2097,12 @@ impl Gallery {
                     "Variants", "`radius(px)` rounds the control circle in place of `key_radius`; the pressed box scales the same value and the selected dot keeps its own.",
                     col(vec![
                         specimen_body("rg-variant-Primary", h::RadioGroup::new("rg-v-primary", plans())
+                            .aria_label("Primary plan")
                             .default_value("Free")
                             .radius(px(4.))
                             .into_any_element(), cx),
                         specimen_body("rg-variant-Secondary", h::RadioGroup::new("rg-v-secondary", plans())
+                            .aria_label("Secondary plan")
                             .default_value("Pro")
                             .variant(FieldVariant::Secondary)
                             .into_any_element(), cx),
@@ -2111,6 +2114,7 @@ impl Gallery {
                         .padding(px(24.))
                         .child(
                             h::RadioGroup::new("rg-surface", plans())
+                                .aria_label("Plan selection")
                                 .default_value("Free")
                                 .variant(FieldVariant::Secondary),
                         )
@@ -2124,6 +2128,7 @@ impl Gallery {
                         // instead disables one option — dimmed, unclickable,
                         // skipped by the arrows.
                         h::RadioGroup::new("rg-d", options.clone())
+                            .aria_label("Subscription plan")
                             .value(selected_value.clone())
                             .is_disabled(true)
                             .into_any_element(),
@@ -2135,6 +2140,7 @@ impl Gallery {
                                 "Enterprise".into(),
                             ],
                         )
+                        .aria_label("Available plans")
                         .default_value("Enterprise")
                         .into_any_element(),
                     ]), cx),
@@ -2166,6 +2172,7 @@ impl Gallery {
                 (
                     "Uncontrolled",
                     specimen_body("rg-uncontrolled", col(vec![h::RadioGroup::new("rg-unc", options.clone())
+                        .aria_label("Subscription plan")
                         .default_value("Pro")
                         .into_any_element()]), cx),
                 ),
@@ -2203,6 +2210,7 @@ impl Gallery {
                                 "Overnight".into(),
                             ],
                         )
+                        .aria_label("Delivery method")
                         .default_value("Standard — 5 to 7 days")
                         .into_any_element(),
                         h::Separator::new().into_any_element(),
@@ -2210,6 +2218,7 @@ impl Gallery {
                             "rg-payment",
                             vec!["Card".into(), "Bank transfer".into(), "Invoice".into()],
                         )
+                        .aria_label("Payment method")
                         .default_value("Card")
                         .orientation(Orientation::Horizontal)
                         .into_any_element(),
@@ -2219,6 +2228,7 @@ impl Gallery {
                     "Custom Indicator", "The checkmark replaces `Radio.Indicator` while the control, selection and focus behavior stay owned by the radio.",
                     specimen_body("rg-custom-indicator", col(vec![
                         h::RadioGroup::new("rg-indicator", plans())
+                            .aria_label("Plan selection")
                             .default_value("Enterprise")
                             .indicator(move |_, state| {
                                 if state.is_selected {
@@ -2238,6 +2248,7 @@ impl Gallery {
                     "Label Size",
                     "`text_size` replaces the option labels' `text-sm`; a 12/14/16px size takes v3's 16/20/24 leading. The circles, gap and descriptions keep their size step.",
                     specimen_body("rg-label-size", h::RadioGroup::new("rg-label-size", plans())
+                        .aria_label("Plan selection")
                         .text_size(px(16.))
                         .default_value("Free")
                         .into_any_element(), cx),
@@ -2247,11 +2258,13 @@ impl Gallery {
                     "`size` is additive, not a v3 prop: `Md` is the pinned 16px control; `Sm` is a 14px control with a 5px dot, 12px label text and a 10px row gap.",
                     col(vec![
                         specimen_body("rg-size-Sm", h::RadioGroup::new("rg-sz-sm", plans())
+                            .aria_label("Small plan options")
                             .size(h::RadioSize::Sm)
                             .descriptions([Some("100 messages"), Some("200 messages"), None])
                             .default_value("Free")
                             .into_any_element(), cx),
                         specimen_body("rg-size-Md", h::RadioGroup::new("rg-sz-md", plans())
+                            .aria_label("Medium plan options")
                             .size(h::RadioSize::Md)
                             .descriptions([Some("100 messages"), Some("200 messages"), None])
                             .default_value("Free")
@@ -2261,6 +2274,7 @@ impl Gallery {
                 (
                     "Vertical",
                     specimen_body("rg-vertical", col(vec![h::RadioGroup::new("rg-v", options.clone())
+                        .aria_label("Subscription plan")
                         .value(selected_value.clone())
                         .on_change(cx.listener(|this, value: &SharedString, _, cx| {
                             this.radio_sel = match value.as_ref() {

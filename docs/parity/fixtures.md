@@ -273,6 +273,17 @@ in `browser.json`, and raw pixel
 differences for every pair in `comparison.json`. The latter includes the
 full stage. No resampling, alignment or pixel masks are applied.
 
+For a passive loop use `--motion full` and an input such as
+`move:-1,-1 exit wait:1700` during native capture. Pass `--sync-loop` to
+`replay.py` for Spinner or Skeleton Usage and indeterminate Progress Bar
+or Progress Circle. The web gallery warms up on Button Usage, then switches
+to the requested preview at time zero. The driver pauses the tagged CSS
+animations, resets their time and steps both browsers three times at zero
+before saving frame zero. Inspect the first frame and verify a complete
+cycle using the recorded duration and elapsed times. A run can end before
+one cycle if the wait is too short. The driver rejects pointer interactions
+and reduced motion in this mode.
+
 Repeat using `--motion reduce` and different frame rates or interruption
 points. This driver covers interactions following mount. It does not
 synchronize mount animations, timers scheduled before lock, unrelated

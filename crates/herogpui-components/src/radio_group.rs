@@ -148,6 +148,7 @@ pub struct RadioGroup {
     /// [`Self::form_field`].
     name: Option<SharedString>,
     id: gpui::ElementId,
+    aria_label: Option<SharedString>,
     options: Vec<RadioOption>,
     /// Mirrors the current value, validity, successful state, focus and reset
     /// behavior for a live [`crate::form::FormField`].
@@ -195,6 +196,12 @@ pub struct RadioGroup {
 }
 
 impl RadioGroup {
+    /// Names the radio group when it has no visible label.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// Sets the field variant (v3 `variant`).
     pub fn variant(mut self, variant: FieldVariant) -> Self {
         self.variant = variant;
@@ -254,6 +261,7 @@ impl RadioGroup {
         Self {
             name: None,
             id: id.into(),
+            aria_label: None,
             options,
             form_state: Rc::new(RefCell::new(crate::form::LiveFormFieldState {
                 commit_validation: None,
@@ -923,7 +931,7 @@ impl RenderOnce for RadioGroup {
         // always present (it defaults to `vertical`), named and described
         // through `useField`.
         let group_name = a11y::Name::field(
-            self.label.as_ref(),
+            self.label.as_ref().or(self.aria_label.as_ref()),
             self.description.as_ref(),
             &crate::validation::resolve(is_invalid, &[], None, self.error_message.clone()),
         );

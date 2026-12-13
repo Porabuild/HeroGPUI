@@ -22,6 +22,7 @@ pub struct Meter {
     size: Size,
     color: Color,
     label: Option<SharedString>,
+    aria_label: Option<SharedString>,
     value_label: Option<SharedString>,
     /// `Meter.ValueLabel`'s render props (`percentage`, `valueText`), forwarded
     /// to the bar that draws them.
@@ -64,6 +65,7 @@ impl Meter {
             size: Size::Md,
             color: Color::Accent,
             label: None,
+            aria_label: None,
             value_label: None,
             show_value: false,
             format: None,
@@ -129,6 +131,13 @@ impl Meter {
         self
     }
 
+    /// Names a track without a visible label. A visible [`label`](Self::label)
+    /// takes precedence and the accessible name never adds a layout row.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// Sets the label text.
     pub fn label(mut self, l: impl Into<SharedString>) -> Self {
         self.label = Some(l.into());
@@ -162,6 +171,9 @@ impl RenderOnce for Meter {
         }
         if let Some(vl) = self.value_label {
             p = p.value_label(vl);
+        }
+        if let Some(name) = self.aria_label {
+            p = p.aria_label(name);
         }
         if let Some(l) = self.label {
             p = p.label(l.to_string());
