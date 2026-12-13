@@ -298,8 +298,12 @@ impl RenderOnce for ColorArea {
             cx,
             |_, _| false,
         );
-        let colors = cx.colors();
-        let border_color = util::sx_border_color(&self.sx).unwrap_or(colors.border);
+        // The CSS edge is an unblurred inset shadow, with no theme border.
+        // A single inside stroke avoids stacking two translucent edges.
+        let (edge_width, edge_color) = match util::sx_border_color(&self.sx) {
+            Some(color) => (cx.layout().border_width, color),
+            None => (px(1.), gpui::black().alpha(0.1)),
+        };
         // `.color-area` is `rounded-2xl`, which is `soft_radius`.
         let radius = util::soft_radius(cx);
 
@@ -527,9 +531,8 @@ impl RenderOnce for ColorArea {
                 .absolute()
                 .inset_0()
                 .rounded(radius)
-                .border(cx.layout().border_width)
-                .border_color(border_color)
-                .shadow(vec![color_inner_shadow()]),
+                .border(edge_width)
+                .border_color(edge_color),
         );
 
         let is_dragging =

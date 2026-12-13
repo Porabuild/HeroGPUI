@@ -127,6 +127,13 @@ def check(name, image):
         if any(abs(a - b) > 1 for a, b in zip(actual, expected)):
             raise ValueError(f"expected swatch {expected} at {at}, got {actual}")
     elif name == "color-area/disabled":
+        # The 1px inset shade darkens the neutral floor. A theme border
+        # brightens this edge in light mode and over-darkens it in dark mode.
+        floor = image.getpixel((1024, 901))
+        for y in (903, 904):
+            edge = image.getpixel((1024, y))
+            if not all(1 <= a - b <= 12 for a, b in zip(floor, edge)):
+                raise ValueError(f"unexpected disabled area inset at {y}: {floor} -> {edge}")
         # Hue must vary at the top and converge to gray at zero saturation.
         for y, vivid in [(480, True), (898, False)]:
             for x in range(856, 1200, 64):

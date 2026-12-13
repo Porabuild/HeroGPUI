@@ -2260,8 +2260,8 @@
       },
       {
         "token": ".color-area inner shadow",
-        "description": "The pinned translucent inner edge is layered with the native border so sx border-color customization remains available.",
-        "rust": "color_inner_shadow() + border(theme/sx)",
+        "description": "One translucent inside stroke reproduces the unblurred shadow. An explicit sx border color replaces it.",
+        "rust": "border(px(1.)) with black at 10% or the sx border color",
         "status": "implemented"
       },
       {
