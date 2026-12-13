@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `b5241f2a371190e9cb9c02121318706cba27158b3121b2252baf64f244933268`
+Inventory verification: `f0c0d0c4cbc3346a5a7aa622c1d4a44a5231b09afeb898d34b3ca5a8f3973c0c`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -12,9 +12,9 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Metric | Count |
 | --- | --- |
-| Specimens | 980 |
-| Verified | 0 |
-| Outstanding | 980 |
+| Specimens | 1017 |
+| Verified | 2 |
+| Outstanding | 1015 |
 | Unobserved/unreviewed | 823 |
 | Components | 69 |
 | Gallery sections | 816 |
@@ -25,22 +25,22 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | --- | --- |
 | implemented-unverified | 7 |
 | intentional-deviation | 0 |
-| measured-gap | 157 |
+| measured-gap | 192 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
 | unreviewed | 816 |
-| verified | 0 |
+| verified | 2 |
 
 ## Evidence surfaces
 
 | Surface | With evidence | Missing evidence |
 | --- | --- | --- |
-| upstream | 162 | 818 |
-| native | 158 | 822 |
-| wasm | 158 | 822 |
-| tests | 162 | 818 |
-| all_surfaces | 158 | 822 |
+| upstream | 199 | 818 |
+| native | 195 | 822 |
+| wasm | 195 | 822 |
+| tests | 199 | 818 |
+| all_surfaces | 195 | 822 |
 
 ## Scripted runs
 
@@ -64,12 +64,12 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | `docs/parity/runs/wasm-faq-surface-narrow.json` | wasm-smoke | 2026-12-13 | stale | 14 | 0 | 14 |
 | `docs/parity/runs/wasm-faq-surface-wide.json` | wasm-smoke | 2026-12-13 | stale | 14 | 0 | 14 |
 | `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-13 | stale | 815 | 0 | 815 |
-| `docs/parity/runs/wasm-table-narrow.json` | wasm-smoke | 2026-12-13 | yes | 21 | 0 | 21 |
-| `docs/parity/runs/wasm-table-wide.json` | wasm-smoke | 2026-12-13 | yes | 21 | 0 | 21 |
+| `docs/parity/runs/wasm-table-narrow.json` | wasm-smoke | 2026-12-13 | stale | 21 | 0 | 21 |
+| `docs/parity/runs/wasm-table-wide.json` | wasm-smoke | 2026-12-13 | stale | 21 | 0 | 21 |
 | `docs/parity/runs/wasm-tag-group-narrow.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 | `docs/parity/runs/wasm-tag-group-wide.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 
-Gallery sections with a current passing run: **21** of 816. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
+Gallery sections with a current passing run: **0** of 816. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 
 ## Component queue
 
@@ -128,7 +128,7 @@ Gallery sections with a current passing run: **21** of 816. A run is current whi
 | Separator | 9 | 0 | 9 |
 | Shared focus modality | 1 | 0 | 1 |
 | Sheet | 15 | 0 | 15 |
-| Skeleton | 15 | 0 | 15 |
+| Skeleton | 52 | 2 | 50 |
 | Slider | 23 | 0 | 23 |
 | Spinner | 13 | 0 | 13 |
 | Surface | 12 | 0 | 12 |
@@ -147,9 +147,9 @@ Gallery sections with a current passing run: **21** of 816. A run is current whi
 
 ## Explicit gap queues
 
-- Measured gaps: **157**
+- Measured gaps: **192**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **980**
+- Unresolved specimen records: **1015**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

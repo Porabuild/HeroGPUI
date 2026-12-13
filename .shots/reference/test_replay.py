@@ -41,6 +41,18 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stage'):
             plan(self.native, self.csv)
 
+    def test_skeleton_loops_are_limited_to_tagged_passive_examples(self):
+        for demo in ('basic', 'animation-types', 'grid', 'single-shimmer',
+                     'list', 'text-content', 'user-profile'):
+            job = dict(demo='skeleton/' + demo, motion='full',
+                       actions=['move:-1,-1', 'exit', 'wait:2100'])
+            enable_loop_sync(job)
+            self.assertTrue(job['syncLoop'])
+        for change in (dict(demo='skeleton/loading'), dict(motion='reduce'),
+                       dict(actions=['move:1,1', 'exit', 'wait:2100'])):
+            with self.assertRaises(ValueError):
+                enable_loop_sync({**job, **change})
+
     def test_text_insertion_keeps_the_native_step_and_rejects_unknown_syntax(self):
         self.fields[0:2] = ['page=Text Field', 'section=Validation']
         self.fields[-1] = 'input=type:a_2 wait:32'

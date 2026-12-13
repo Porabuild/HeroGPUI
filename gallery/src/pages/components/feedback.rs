@@ -685,7 +685,7 @@ impl Gallery {
                 ),
                 (
                     "Single Shimmer",
-                    "One shimmer runs across the group. The individual placeholders stay still.",
+                    "One shimmer sweeps from edge to edge across the group. The individual placeholders stay still.",
                     specimen_body(
                         "skeleton-single-shimmer",
                         h::Skeleton::new()
@@ -736,11 +736,10 @@ impl Gallery {
                                     .flex_col()
                                     .gap(px(8.))
                                     .child(
-                                        gpui::div()
+                                        h::a11y::static_text(key, title, cx)
                                             .text_size(px(12.))
                                             .line_height(px(16.))
-                                            .text_color(cx.colors().muted)
-                                            .child(title),
+                                            .text_color(cx.colors().muted),
                                     )
                                     .child(
                                         gpui::div()

@@ -99,11 +99,10 @@ pixel counts retain every difference.
 
 Replay Usage at 512 × 360, light theme, 2× and 60 Hz with
 `move:-1,-1 exit wait:2100` and `--sync-loop`. Both builds used identical
-HeroUI frames. Native and web now agree on 143 of 145 frames. Only two
-frames per renderer match HeroUI exactly. GPUI clips the moving band
-inside the corner radius to avoid painting square corners. The reference
-clips the full-width band to the rounded shape. Compare a rounded clip in
-the renderer against the same sequence before removing that inset.
+HeroUI frames. In that earlier build, native and web agreed on 143 of 145
+frames. Only two frames per renderer matched HeroUI exactly. GPUI inset
+the moving band by the corner radius. The follow-up below replaces the
+inset and checks the travel distance.
 
 The separate `loopChecks` use 420 × 240 at 2×, 260 ms settle and the
 recorded input for each story. Run each theme at 60 and 120 Hz with
@@ -115,6 +114,77 @@ does not measure display refresh, dropped frames or agreement between
 renderers. Both ports stayed still under reduced motion. The tagged
 Skeleton produced 121 distinct frames per theme even in this mode.
 Keep the accessible static behavior pending review of that difference.
+
+### Skeleton shimmer and static captions
+
+[Shimmer comparisons](skeleton-shimmer.json) retain each frame sequence
+as a SHA-256 of the ordered binary PNG digests. Each comparison includes
+all RGB channels. The PNG hashes check repeatability within each renderer.
+The cross-renderer counts compare decoded pixels without tolerances.
+Reproduce Usage with the current gallery and local WASM build, the
+reference dependencies in [fixtures](../../fixtures.md) and Pillow.
+
+```sh
+python3 .shots/native_capture.py --skip-build --plain-stage --page Skeleton \
+  --section Usage --preview component --window-size 360x240 --theme dark \
+  --motion full --input 'move:-1,-1 exit wait:2100' --settle-ms 260 \
+  --frames --fps 120 --ack-timeout-ms 90000 --out-template target/check.png
+python3 .shots/reference/replay.py target/check.png target/check-trace --sync-loop
+python3 .shots/reference/check_skeleton_motion.py target/check.png target/check-trace
+```
+
+Use fresh output paths for each row of `recordings`. Repeat at 60 Hz and
+in light mode. Use 180 × 640 for Animation Types to fit the frame buffer
+limit. The additional wide Usage recordings use 512 × 360 at 60 Hz.
+For reduced motion omit `--sync-loop`. The tagged CSS continues to animate
+while both ports stay still. Leave this difference open. A fixed-clock
+replay does not measure display performance.
+
+The pinned `skeleton.css` applies a static −100% translation alongside
+the 200% keyframe in the shared theme. The highlight travels two widths
+in two seconds. `earlier.before-*` shows the inset gap. Removing just
+the inset (`after-*`) exposed the three-width sweep. Compare the temporal
+centroids of red intensity in five eight-pixel strips across the cover
+with the expected times in milliseconds, 500 + 1000 × x / 436, where x
+is the physical strip center. Each current crossing falls within one
+frame of the target. The largest timing error was 1.30 ms rounded up.
+The raw RGB totals still include the edge differences. For Animation
+Types, compare the Pulse and None blocks at physical (180, 616) and
+(180, 1032) every 250 ms from zero through two seconds. Both ports
+matched each other at these samples. Pulse returned to its starting
+color after a symmetric fade. None stayed still. For example, in dark
+mode the tagged Pulse reached RGB (17, 17, 19) at one second and both
+ports reached (17, 18, 19).
+
+For Single Shimmer the children share the parent's clock and position.
+Compare `grouptrial-*` (ordinary band), `group-*` (bright gutters) and
+`color-*` (varying RGB stops) with the current alpha gradient. The
+intermediate bright-gutter version had lower total light-mode error but
+lacked the correct dark backdrop and produced a seam at fractional
+boundaries. GPUI 0.3.0's Metal shader mixes the default stops directly.
+The WGPU shader applies conversion functions around the mix. Both dither
+gradients. See `prepare_background` and the following gradient code in
+`gpui_platform_apple/src/shaders.metal` and `gpui_renderer_wgpu/src/shaders.wgsl`.
+Holding RGB constant reduces drift between the two ports. The overlay
+approximation assumes the theme background and solid child fills. A
+custom backdrop, antialiased corners and the browser's blend and dither
+can still differ. Inspect the left rounded edge at 500 ms in dark mode.
+
+For Text Content use `--text-content-initial` on the checker. The
+`textContentInitial` entries compare all pixels at time zero at both
+rates, plus the frozen 360 × 640 and 1024 × 681 stills. The five lines
+occupy 6, 5, 4, 6 and 3 sixths of a centered column capped at 448 points.
+Only these initial layouts are verified. Later frames retain their own
+measurements. The stills also include the local Loading example, which
+has no tagged comparison.
+
+For `accessibility`, inspect AXStaticText values on macOS and StaticText
+names in Chrome at 1024 × 681 in each motion preference. The intermediate
+build omitted the captions. Both ports now expose Shimmer, Pulse and
+None in order without focusing them. Decorative previews add no caption.
+The browser's IME textbox now has a name even on an empty first tree.
+This checks the exposed trees. Spoken output and caption rasterization
+remain separate review items.
 
 ### Number Field repeat
 

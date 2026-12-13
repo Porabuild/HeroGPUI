@@ -3,7 +3,11 @@
 //! `animationType` selects between the sweeping shimmer, a pulse, and no
 //! motion; it defaults to the theme's `--skeleton-animation` token.
 
-use std::time::Duration;
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+    time::Duration,
+};
 
 use gpui::{
     div, prelude::*, px, Animation, AnimationExt, AnyElement, App, ElementId, IntoElement,
@@ -101,7 +105,7 @@ impl ParentElement for Skeleton {
 }
 
 impl RenderOnce for Skeleton {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.colors();
         let has_children = !self.children.is_empty();
         // `.skeleton` is `bg-surface-tertiary/70`, not the solid token: the
@@ -117,9 +121,7 @@ impl RenderOnce for Skeleton {
                 .unwrap_or(cx.layout().skeleton_animation)
         };
 
-        // Hoisted so the shimmer band below can share the resolved value:
-        // vanilla GPUI clips `overflow_hidden()` to the rectangle, so the
-        // band carries this same radius (see `util::inner_fill_radius`).
+        // Both the tinted base and its shimmer use the resolved radius.
         let base_radius = match self.radius {
             Some(radius) => radius,
             None => crate::util::hairline_radius(cx),
@@ -132,14 +134,64 @@ impl RenderOnce for Skeleton {
             .when_some(
                 self.h.or_else(|| (!has_children).then(|| px(24.))),
                 |el, h| el.h(h),
-            )
-            // HeroUI keeps composed child skeletons visible and suppresses
-            // their individual shimmer in the gallery with
-            // `animationType="none"`; the parent owns the synchronized band.
-            .when(has_children, |el| el.children(self.children));
+            );
+        let mut base = crate::util::apply_sx(base, &self.sx);
+        let corners: gpui::Corners<gpui::AbsoluteLength> = base.style().corner_radii.clone().into();
 
+        // Each nested solid fill gets the same phase in the parent's
+        // coordinates, including a child with animationType="none".
+        let inherited = GROUP
+            .with_borrow(|active| active.clone())
+            .filter(|group| group.window == window.window_handle().window_id());
+        let fill = base
+            .style()
+            .background
+            .as_ref()
+            .and_then(|f| f.color())
+            .and_then(|bg| bg.as_solid());
+        if let Some(group) = inherited {
+            if let Some(fill) = fill.filter(|color| color.a > 0.) {
+                let highlight = child_highlight(group.backdrop, fill);
+                base = base.child(band(corners, highlight.alpha(0.), highlight, move || {
+                    group.clock.get()
+                }));
+            }
+            // Only the child's ::after shimmer is suppressed. A pulse
+            // still animates the opacity of the whole child.
+            if animation != SkeletonAnimation::Pulse {
+                return base.children(self.children).into_any_element();
+            }
+        }
+        if has_children && animation == SkeletonAnimation::Shimmer {
+            let backdrop = colors.background.blend(fill.unwrap_or(base_color));
+            let highlight = group_highlight(backdrop);
+            let group = Group {
+                window: window.window_handle().window_id(),
+                clock: Rc::default(),
+                backdrop,
+            };
+            let clock = group.clock.clone();
+            let inner = base
+                .child(band(corners, highlight.alpha(0.), highlight, move || {
+                    clock.get()
+                }))
+                .children(self.children)
+                .into_any_element();
+            return ShimmerGroup {
+                inner,
+                group,
+                delta: 0.,
+            }
+            .with_animation(self.id, cycle(), |mut el, delta| {
+                el.delta = delta;
+                el
+            })
+            .into_any_element();
+        }
+
+        let base = base.children(self.children);
         match animation {
-            SkeletonAnimation::None => crate::util::apply_sx(base, &self.sx).into_any_element(),
+            SkeletonAnimation::None => base.into_any_element(),
             // `with_animation` hands back an `AnimationElement`, which has no
             // style of its own to refine, so the slot lands on the box the
             // animation wraps: the pulse keeps driving opacity, everything
@@ -147,76 +199,237 @@ impl RenderOnce for Skeleton {
             // Tailwind's `animate-pulse`: opacity 1 → .5 at 50% → 1 over
             // 2s, `cubic-bezier(0.4, 0, 0.6, 1)` easing each half of the
             // cycle — not the old 1.6s sine between .3 and .8.
-            SkeletonAnimation::Pulse => crate::util::apply_sx(base, &self.sx)
-                .with_animation(
-                    self.id,
-                    Animation::new(Duration::from_millis(2000)).repeat(),
-                    |el, delta| {
-                        let (from, to, t) = if delta < 0.5 {
-                            (1.0, 0.5, delta * 2.0)
-                        } else {
-                            (0.5, 1.0, (delta - 0.5) * 2.0)
-                        };
-                        let eased = crate::anim::cubic_bezier(0.4, 0.0, 0.6, 1.0, t);
-                        el.opacity(from + (to - from) * eased)
-                    },
-                )
+            SkeletonAnimation::Pulse => base
+                .with_animation(self.id, cycle(), |el, delta| {
+                    let (from, to, t) = if delta < 0.5 {
+                        (1.0, 0.5, delta * 2.0)
+                    } else {
+                        (0.5, 1.0, (delta - 0.5) * 2.0)
+                    };
+                    let eased = crate::anim::cubic_bezier(0.4, 0.0, 0.6, 1.0, t);
+                    el.opacity(from + (to - from) * eased)
+                })
                 .into_any_element(),
-            // v3's `::after` is `inset-0` with
-            // `bg-linear-to-r from-transparent via-surface-tertiary
-            // to-transparent`, travelling `-translate-x-full` →
-            // `translateX(200%)` over 2s linear, infinite — three box widths
-            // of travel. GPUI gradients take two stops, so the symmetric band
-            // is two half-width children: transparent→surface-tertiary, then
-            // surface-tertiary→transparent. The band is full-width and its
-            // middle is the opaque token, so it reads as a sheen over the
-            // tinted base rather than a hard-edged band of the page colour.
             SkeletonAnimation::Shimmer => {
                 let surface = colors.surface_tertiary;
-                let half = |from: gpui::Hsla, to: gpui::Hsla| {
-                    div()
-                        .h_full()
-                        .w(gpui::relative(0.5))
-                        .bg(gpui::linear_gradient(
-                            90.0,
-                            gpui::linear_color_stop(from, 0.0),
-                            gpui::linear_color_stop(to, 1.0),
-                        ))
-                };
-                let clear = surface.alpha(0.0);
-                // The band sweeps edge to edge inside a clip container inset
-                // horizontally by the base radius: vanilla GPUI clips
-                // `overflow_hidden()` to the rectangle, so without the inset
-                // the band's square ends would paint through the base's
-                // rounded corners at each end of its travel. The radius-wide
-                // strips the sheen never reaches are visually negligible —
-                // the CSS clip v3 gets from `overflow: hidden` +
-                // `border-radius`.
-                let band = div()
-                    .absolute()
-                    .top_0()
-                    .bottom_0()
-                    .left(gpui::relative(-1.0))
-                    .w_full()
-                    .flex()
-                    .child(half(clear, surface))
-                    .child(half(surface, clear))
-                    .with_animation(
-                        self.id,
-                        Animation::new(Duration::from_millis(2000)).repeat(),
-                        |el, delta| el.left(gpui::relative(-1.0 + 3.0 * delta)),
-                    );
-                let clip = div()
-                    .absolute()
-                    .top_0()
-                    .bottom_0()
-                    .left(base_radius)
-                    .right(base_radius)
-                    .overflow_hidden()
-                    .child(band);
-                crate::util::apply_sx(base.child(clip), &self.sx).into_any_element()
+                let sheen = div().absolute().inset_0().with_animation(
+                    self.id,
+                    cycle(),
+                    move |el, delta| {
+                        el.child(band(corners, surface.alpha(0.), surface, move || {
+                            (None, delta)
+                        }))
+                    },
+                );
+                base.child(sheen).into_any_element()
             }
         }
+    }
+}
+
+fn cycle() -> Animation {
+    Animation::new(Duration::from_millis(2000)).repeat()
+}
+
+type Clock = Rc<Cell<(Option<gpui::Bounds<Pixels>>, f32)>>;
+
+#[derive(Clone)]
+struct Group {
+    window: gpui::WindowId,
+    clock: Clock,
+    backdrop: gpui::Hsla,
+}
+
+// Div requests child layouts synchronously. Scope the shared geometry to
+// just this subtree, even through intervening grid/flex containers. No
+// animated state survives in the slot between layouts or across windows.
+thread_local! {
+    static GROUP: RefCell<Option<Group>> = const { RefCell::new(None) };
+}
+
+struct ShimmerGroup {
+    inner: AnyElement,
+    group: Group,
+    delta: f32,
+}
+
+impl Element for ShimmerGroup {
+    type RequestLayoutState = ();
+    type PrepaintState = ();
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+    fn source_location(&self) -> Option<&'static core::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _: Option<&gpui::GlobalElementId>,
+        _: Option<&gpui::InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (gpui::LayoutId, ()) {
+        struct Restore(Option<Group>);
+        impl Drop for Restore {
+            fn drop(&mut self) {
+                GROUP.set(self.0.take());
+            }
+        }
+        let _restore = Restore(GROUP.replace(Some(self.group.clone())));
+        (self.inner.request_layout(window, cx), ())
+    }
+
+    fn prepaint(
+        &mut self,
+        _: Option<&gpui::GlobalElementId>,
+        _: Option<&gpui::InspectorElementId>,
+        bounds: gpui::Bounds<Pixels>,
+        _: &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.group.clock.set((Some(bounds), self.delta));
+        self.inner.prepaint(window, cx);
+    }
+
+    fn paint(
+        &mut self,
+        _: Option<&gpui::GlobalElementId>,
+        _: Option<&gpui::InspectorElementId>,
+        _: gpui::Bounds<Pixels>,
+        _: &mut (),
+        _: &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.inner.paint(window, cx);
+    }
+}
+
+fn band(
+    corners: gpui::Corners<gpui::AbsoluteLength>,
+    base: gpui::Hsla,
+    peak: gpui::Hsla,
+    clock: impl Fn() -> (Option<gpui::Bounds<Pixels>>, f32) + 'static,
+) -> impl IntoElement {
+    gpui::canvas(
+        |_, _, _| (),
+        move |bounds, _, window, _| {
+            let radii = corners
+                .to_pixels(window.rem_size())
+                .clamp_radii_for_quad_size(bounds.size);
+            paint_shimmer(bounds, radii, base, peak, clock(), window);
+        },
+    )
+    .absolute()
+    .inset_0()
+}
+
+/// The grouped `::before` uses half-transparent white in overlay mode.
+/// Overlay against white doubles dark channels and saturates light ones.
+/// GPUI has no backdrop blend mode. Apply the transfer function to the
+/// group backdrop and each child fill separately. This keeps transparent
+/// gutters distinct and preserves the alpha of the child at its corners.
+fn group_highlight(backdrop: gpui::Hsla) -> gpui::Hsla {
+    let rgb = backdrop.to_rgb();
+    gpui::Rgba {
+        r: (2. * rgb.r).min(1.),
+        g: (2. * rgb.g).min(1.),
+        b: (2. * rgb.b).min(1.),
+        a: 0.5,
+    }
+    .into()
+}
+
+/// At the peak the parent has already brightened the backdrop behind the
+/// translucent child. Solve for the remaining overlay on the child's
+/// ordinary solid fill. Fade only alpha: Metal and WGPU interpolate
+/// different RGB stops in different color spaces.
+fn child_highlight(backdrop: gpui::Hsla, fill: gpui::Hsla) -> gpui::Hsla {
+    let composed = backdrop.blend(fill);
+    let target = composed.blend(group_highlight(composed)).to_rgb();
+    let under = backdrop
+        .blend(group_highlight(backdrop))
+        .blend(fill)
+        .to_rgb();
+    // The CSS peak is 50% opaque, so target = (under + highlight) / 2.
+    let channel = |from: f32, to: f32| (2. * to - from).clamp(0., 1.);
+    gpui::Rgba {
+        r: channel(under.r, target.r),
+        g: channel(under.g, target.g),
+        b: channel(under.b, target.b),
+        a: 0.5,
+    }
+    .into()
+}
+
+/// Tailwind's static `translate: -100%` remains active while the keyframe
+/// animates `transform: translateX(200%)`. Their sum moves the band from
+/// −100% to +100%. GPUI accepts two stops per gradient and only rectangular
+/// masks. Move the stops on two stationary rounded fills and split the
+/// masks at their common peak. This preserves the full travel distance
+/// without letting either half paint through a corner.
+fn paint_shimmer(
+    bounds: gpui::Bounds<Pixels>,
+    radii: gpui::Corners<Pixels>,
+    base: gpui::Hsla,
+    surface: gpui::Hsla,
+    (group, delta): (Option<gpui::Bounds<Pixels>>, f32),
+    window: &mut Window,
+) {
+    let parent = group.unwrap_or(bounds);
+    if bounds.is_empty() || parent.is_empty() {
+        return;
+    }
+    let peak = -0.5 + 2.0 * delta;
+    let center = parent.left() + parent.size.width * peak;
+    let position = (center - bounds.left()) / bounds.size.width;
+    let half = parent.size.width / bounds.size.width * 0.5;
+    // GPUI rounds masks outward. Snap the shared edge once so a
+    // fractional peak cannot paint a column twice.
+    let split = window
+        .pixel_snap(center)
+        .clamp(bounds.left(), bounds.right());
+    for (left, right, start, end, from, to) in [
+        (
+            bounds.left(),
+            split,
+            position - half,
+            position,
+            base,
+            surface,
+        ),
+        (
+            split,
+            bounds.right(),
+            position,
+            position + half,
+            surface,
+            base,
+        ),
+    ] {
+        if base.a == 0. && (end <= 0. || start >= 1.) {
+            continue;
+        }
+        if left >= right {
+            continue;
+        }
+        let gradient = gpui::linear_gradient(
+            90.,
+            gpui::linear_color_stop(from, start),
+            gpui::linear_color_stop(to, end),
+        );
+        let mask = gpui::ContentMask {
+            bounds: gpui::Bounds::from_corners(
+                gpui::point(left, bounds.top()),
+                gpui::point(right, bounds.bottom()),
+            ),
+        };
+        window.with_content_mask(Some(mask), |window| {
+            window.paint_quad(gpui::fill(bounds, gradient).corner_radii(radii));
+        });
     }
 }
 
@@ -237,7 +450,7 @@ mod tests {
             .next()
             .expect("the implementation section is always present");
         assert!(source.contains("self.h.or_else(|| (!has_children).then(|| px(24.)))"));
-        assert!(source.contains(".when(has_children, |el| el.children(self.children))"));
+        assert!(source.contains(".children(self.children)"));
         assert!(
             !source.contains("div().opacity(0.).children(self.children)"),
             "composed Skeleton children must remain visible beneath the parent shimmer"
@@ -245,9 +458,7 @@ mod tests {
     }
 
     /// v3's shimmer `::after` is a full-box band, `transparent →
-    /// surface-tertiary → transparent`, travelling -100% → +200% over 2s
-    /// linear — three box widths, symmetric, in the tertiary token (which
-    /// stays light in dark theme), never the page `background`.
+    /// surface-tertiary → transparent`, travelling two box widths over 2s.
     #[test]
     fn the_shimmer_band_matches_v3s_sheen() {
         let compact = implementation();
@@ -255,39 +466,50 @@ mod tests {
             compact.contains("letsurface=colors.surface_tertiary;"),
             "the sheen must be surface-tertiary, not the page background"
         );
-        assert!(
-            !compact.contains("colors.background"),
-            "a background-coloured band is a dark smear in dark theme"
-        );
-        assert!(
-            compact.contains(".w_full()")
-                && compact.contains(".child(half(clear,surface))")
-                && compact.contains(".child(half(surface,clear))"),
-            "the symmetric gradient is two half-width children"
-        );
+
         assert!(
             compact.contains("Animation::new(Duration::from_millis(2000)).repeat()")
-                && compact.contains("el.left(gpui::relative(-1.0+3.0*delta))"),
-            "the band must travel -100% to +200% of the box over 2s"
+                && compact.contains("letpeak=-0.5+2.0*delta;"),
+            "the center of the full-width band must travel -50% to +150% over 2s"
         );
     }
 
-    /// Vanilla GPUI clips `overflow_hidden()` to the rectangle, so a band
-    /// sweeping the full box paints square pixels through the base's rounded
-    /// corners. The band therefore rides inside a clip container inset
-    /// horizontally by the base radius — the sheen never reaches the corner
-    /// columns, and the band's own rounding is no longer needed.
     #[test]
-    fn the_shimmer_band_clears_the_rounded_corners() {
-        let compact = implementation();
-        assert!(
-            compact.contains(".left(base_radius).right(base_radius).overflow_hidden()"),
-            "the band must sweep inside a clip inset by the base radius"
-        );
-        assert!(
-            !compact.contains(".flex().rounded(base_radius)"),
-            "the band's own rounding is redundant inside the inset clip"
-        );
+    fn grouped_shimmer_uses_half_white_overlay_in_both_themes() {
+        for (backdrop, expected) in [(0xededee, 0xffffff), (0x1c1c1e, 0x38383c)] {
+            let actual = super::group_highlight(gpui::rgb(backdrop).into()).to_rgb();
+            let expected = gpui::rgb(expected).alpha(0.5);
+            for (got, want) in [
+                (actual.r, expected.r),
+                (actual.g, expected.g),
+                (actual.b, expected.b),
+                (actual.a, expected.a),
+            ] {
+                assert!((got - want).abs() < 0.00001);
+            }
+        }
+    }
+
+    #[test]
+    fn grouped_peak_matches_overlay_after_compositing_the_child() {
+        for (background, foreground) in [(0xf5f5f5, 0xeaebea), (0x060607, 0x262628)] {
+            let backdrop = gpui::Hsla::from(gpui::rgb(background));
+            let fill = gpui::Hsla::from(gpui::rgb(foreground)).alpha(0.7);
+            let composed = backdrop.blend(fill);
+            let expected = composed.blend(super::group_highlight(composed)).to_rgb();
+            let actual = backdrop
+                .blend(super::group_highlight(backdrop))
+                .blend(fill)
+                .blend(super::child_highlight(backdrop, fill))
+                .to_rgb();
+            for (got, want) in [
+                (actual.r, expected.r),
+                (actual.g, expected.g),
+                (actual.b, expected.b),
+            ] {
+                assert!((got - want).abs() < 0.00001);
+            }
+        }
     }
 
     /// Tailwind `animate-pulse`: 2s `cubic-bezier(0.4,0,0.6,1)`, opacity

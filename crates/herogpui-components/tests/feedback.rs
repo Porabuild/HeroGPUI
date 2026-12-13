@@ -1454,6 +1454,194 @@ fn spinner_glyph_stops_scheduling_when_motion_is_disabled(cx: &mut TestAppContex
     );
 }
 
+/// A moving CSS gradient is clipped to the stationary rounded box. The
+/// peak reaches each edge at 500 and 1500ms on a two-second loop.
+#[gpui::test]
+fn skeleton_shimmer_uses_the_full_rounded_box_at_each_phase(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        Skeleton::new()
+            .id("moving-sheen")
+            .w(px(100.))
+            .h(px(40.))
+            .radius(px(8.))
+            .animation_type(SkeletonAnimation::Shimmer)
+            .into_any_element()
+    });
+    for scale in [1., 2.] {
+        cx.simulate_scale_factor_change(scale);
+        for (ms, edges) in [
+            (500, vec![(0., 100.)]),
+            (250, vec![(0., 25.), (25., 100.)]),
+            (250, vec![(0., 50.), (50., 100.)]),
+            (250, vec![(0., 75.), (75., 100.)]),
+            (250, vec![(0., 100.)]),
+            (500, vec![]),
+        ] {
+            harness::wait_ms(cx, ms);
+            let scene = harness::painted(cx);
+            let mut spans = Vec::new();
+            for q in scene
+                .quads
+                .iter()
+                .filter(|q| q.background.as_solid().is_none())
+            {
+                assert_eq!(scene.bounds(q).size, gpui::size(px(100.), px(40.)));
+                assert_eq!(px(q.corner_radii.top_left.0 / scale), px(8.));
+                let mask = q.content_mask.bounds;
+                spans.push((px(mask.left().0 / scale), px(mask.right().0 / scale)));
+            }
+            spans.sort_by_key(|span| span.0);
+            assert_eq!(
+                spans,
+                edges
+                    .into_iter()
+                    .map(|(a, b)| (px(a), px(b)))
+                    .collect::<Vec<_>>()
+            );
+        }
+    }
+}
+
+#[gpui::test]
+fn skeleton_fractional_peak_never_paints_a_column_twice(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        Skeleton::new()
+            .w(px(100.))
+            .h(px(40.))
+            .animation_type(SkeletonAnimation::Shimmer)
+            .into_any_element()
+    });
+    for scale in [1., 2.] {
+        cx.simulate_scale_factor_change(scale);
+        harness::wait_ms(cx, 756);
+        let scene = harness::painted(cx);
+        let mut masks: Vec<_> = scene
+            .quads
+            .iter()
+            .filter(|q| q.background.as_solid().is_none())
+            .map(|q| q.content_mask.bounds)
+            .collect();
+        masks.sort_by_key(|m| m.left());
+        assert_eq!(masks.len(), 2);
+        assert_eq!(masks[0].right(), masks[1].left());
+        harness::wait_ms(cx, 1244);
+    }
+}
+
+#[gpui::test]
+fn skeleton_group_shares_one_clock_across_children_and_stops_at_siblings(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        gpui::div()
+            .child(
+                Skeleton::new()
+                    .id("group")
+                    .w(px(120.))
+                    .h(px(32.))
+                    .animation_type(SkeletonAnimation::Shimmer)
+                    .sx(|el| el.bg(gpui::transparent_black()))
+                    .child(
+                        gpui::div()
+                            .flex()
+                            .gap(px(20.))
+                            .child(
+                                Skeleton::new()
+                                    .id("first")
+                                    .w(px(50.))
+                                    .h(px(32.))
+                                    .animation_type(SkeletonAnimation::None),
+                            )
+                            .child(
+                                Skeleton::new()
+                                    .id("last")
+                                    .w(px(50.))
+                                    .h(px(32.))
+                                    .animation_type(SkeletonAnimation::Shimmer),
+                            ),
+                    ),
+            )
+            .child(
+                Skeleton::new()
+                    .id("sibling")
+                    .w(px(85.))
+                    .animation_type(SkeletonAnimation::None),
+            )
+            .into_any_element()
+    });
+    harness::wait_ms(cx, 1000);
+    let scene = harness::painted(cx);
+    let mut layers: Vec<_> = scene
+        .quads
+        .iter()
+        .filter(|q| q.background.as_solid().is_none())
+        .map(|q| (scene.bounds(q).size.width, scene.bounds(q).left()))
+        .collect();
+    layers.sort();
+    // The peak falls in the gap so each child paints one side. The parent
+    // backdrop paints two halves and the unrelated sibling remains still.
+    assert_eq!(
+        layers,
+        [
+            (px(50.), px(0.)),
+            (px(50.), px(70.)),
+            (px(120.), px(0.)),
+            (px(120.), px(0.))
+        ]
+    );
+}
+
+#[gpui::test]
+fn skeleton_shimmer_respects_individual_corners_and_small_bounds(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        Skeleton::new()
+            .w(px(16.))
+            .h(px(12.))
+            .radius(px(99.))
+            .sx(|el| el.rounded_tl(px(0.)).rounded_br(px(3.)))
+            .animation_type(SkeletonAnimation::Shimmer)
+            .into_any_element()
+    });
+    harness::wait_ms(cx, 1000);
+    let scene = harness::painted(cx);
+    let gradients: Vec<_> = scene
+        .quads
+        .iter()
+        .filter(|q| q.background.as_solid().is_none())
+        .collect();
+    assert_eq!(gradients.len(), 2);
+    for q in gradients {
+        let corners = q.corner_radii.map(|r| px(r.0 / scene.scale));
+        assert_eq!(corners.top_left, px(0.));
+        assert_eq!(corners.top_right, px(6.));
+        assert_eq!(corners.bottom_right, px(3.));
+        assert_eq!(corners.bottom_left, px(6.));
+    }
+}
+
+#[gpui::test]
+fn skeleton_reduced_motion_schedules_no_shimmer_or_pulse(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .child(
+                Skeleton::new()
+                    .id("sheen")
+                    .animation_type(SkeletonAnimation::Shimmer),
+            )
+            .child(
+                Skeleton::new()
+                    .id("pulse")
+                    .animation_type(SkeletonAnimation::Pulse),
+            )
+            .into_any_element()
+    });
+    harness::wait_ms(cx, 500);
+    assert!(harness::painted(cx)
+        .quads
+        .iter()
+        .all(|q| q.background.as_solid().is_some()));
+    assert_eq!(cx.update(|window, cx| window.simulate_next_frame(cx)), 0);
+}
+
 /// Skeleton's v3 table is `animationType` plus `className` — no callback and
 /// no state, so the only behavioural claim is renderability: the default
 /// (deferred to the `--skeleton-animation` token), `none`, `pulse` and

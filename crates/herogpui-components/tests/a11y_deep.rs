@@ -476,6 +476,61 @@ fn gallery_semantics_track_identity_geometry_and_live_state(cx: &mut TestAppCont
 }
 
 #[gpui::test]
+fn static_text_captions_expose_distinct_values_without_focus(cx: &mut TestAppContext) {
+    use herogpui_components::a11y;
+    struct Captions;
+    impl Render for Captions {
+        fn render(&mut self, _: &mut gpui::Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+            gpui::div()
+                .flex()
+                .flex_col()
+                .child(a11y::static_text("shimmer-caption", "Shimmer", cx))
+                .child(a11y::static_text("pulse-caption", "Pulse", cx))
+        }
+    }
+    let (_, cx) = cx.add_window_view(|_, _| Captions);
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        let tree: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let mut values: Vec<_> = tree["nodes"]
+            .as_object()
+            .unwrap()
+            .values()
+            .map(|node| &node["aria"])
+            .filter(|aria| aria["role"] == "Label")
+            .map(|aria| aria["value"].as_str().expect("static text value"))
+            .collect();
+        values.sort_unstable();
+        assert_eq!(values, ["Pulse", "Shimmer"]);
+        assert!(window.focused(cx).is_none());
+    });
+    #[cfg(feature = "gallery-source")]
+    {
+        use a11y::observer::{self, Observer, PaintedControl};
+        thread_local! {
+            static FRAME: std::cell::RefCell<Vec<PaintedControl>> = const { std::cell::RefCell::new(Vec::new()) };
+        }
+        cx.update(|window, cx| {
+            cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+            observer::begin_frame(window, cx);
+            window.draw(cx).clear(cx);
+        });
+        let labels = FRAME.take();
+        assert_eq!(labels.len(), 2);
+        assert_ne!(labels[0].path, labels[1].path);
+        for (row, value) in labels.iter().zip(["Shimmer", "Pulse"]) {
+            assert_eq!(row.node.role(), a11y::Role::Label);
+            assert_eq!(row.node.value(), Some(value));
+            assert!(row.focus.is_none());
+        }
+    }
+}
+
+#[gpui::test]
 fn password_accessibility_value_excludes_plaintext(cx: &mut TestAppContext) {
     use herogpui_components::{Input, InputState, InputType};
     let state = cx.new(|cx| InputState::with_value(cx, "😀secret"));

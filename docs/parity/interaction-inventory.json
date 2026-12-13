@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "af51808117f1496535446d6507d5f8e8edaed2b61c251648a6f2d8cf1f7c38b6"
+    "sha256": "898c43dd18ed4bc6490fb0cb6af90ca4d0f53dc07647f59423b32148c615f08b"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -18324,7 +18324,7 @@
       {
         "heading": "Single Shimmer",
         "code_sha256": "ed30a97a50dc480881ca5b212c5e25212d3119f0a08042cde8a0549b12d3f01d",
-        "content_sha256": "9a057255429f21b204a6e8824b1569c788501b5b9c8f358c924c9cacf73cc933",
+        "content_sha256": "54cf5e7df8c4cafe96b87d467b789455b82bec3c516278a5b369293f0f2f66ab",
         "status": "unreviewed",
         "history": [
           {
@@ -18355,13 +18355,19 @@
             "code_sha256": "bbea930ac65f8dafb394b39dea9f773d502d0bdecf77e562d48ae78bea73196b",
             "content_sha256": "71b8df815685bd6138b7547e3e16dd12ec1e2ec03c15ec092002eec4472bc3e7",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Single Shimmer",
+            "code_sha256": "ed30a97a50dc480881ca5b212c5e25212d3119f0a08042cde8a0549b12d3f01d",
+            "content_sha256": "9a057255429f21b204a6e8824b1569c788501b5b9c8f358c924c9cacf73cc933",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Animation Types",
-        "code_sha256": "9af713529a79d51f415c997c47ea4ba0861e135d97f8b079e4aefd5a8b2a1c82",
-        "content_sha256": "c35f2c6f4e45027275ff883b285fbe6f1ff43e7a6c36a6807c0884e1d32077c1",
+        "code_sha256": "f10dc2b701925c4d9fc3ea03de4a7aae3274c2582ca75e9f04f985401959c5bd",
+        "content_sha256": "51ded6a77b6f6d5b7d2baa44cfc8915c4b5610bb4b1d12690facbaf0aa48c9bd",
         "status": "unreviewed",
         "history": [
           {
@@ -18385,6 +18391,12 @@
             "heading": "Animation Types",
             "code_sha256": "036084fd7f03cb3e17dd65fe922db25c25d9cf0b5555987bc5cf0f031eded43a",
             "content_sha256": "afa3e108ec47ceb48fd9fa7fed710c1c749765e1adeb3b30a3963802eff4467d",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Animation Types",
+            "code_sha256": "9af713529a79d51f415c997c47ea4ba0861e135d97f8b079e4aefd5a8b2a1c82",
+            "content_sha256": "c35f2c6f4e45027275ff883b285fbe6f1ff43e7a6c36a6807c0884e1d32077c1",
             "status": "unreviewed"
           }
         ]
@@ -27422,14 +27434,14 @@
   ],
   "reference_source": {
     "path": "web/src/data/reference.json",
-    "sha256": "35b40f6cb78e4b490ca42d1ac9f858a2ded1b79e917eb1a017cfacbd94bcf3f1"
+    "sha256": "8d255b152f2b723ab4dbd9abc96a5cbf0c80a58b294797f52e6a66c3a136d87c"
   },
   "catalog_source": {
     "path": "web/src/data/catalog.json",
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "ca6db7c2c69aaaf5904ad9a0be36bcbdd7786db0a7ca31e412b650edbc77ed55",
+    "sha256": "c4abfed1c0f86c60aac7e244c1c6d865cd10130ea5660a9e9de7ba6cbd6a1cf5",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -27477,14 +27489,15 @@
       ".shots/reference/build.mjs": "78eabd5eb530de3ba5282abae8aa63c0d4540417d7f6d3af46ceffaf88769317",
       ".shots/reference/candidates.json": "80281d8999a682f0f24a123f83429032f9d9a8d7d27dab7598a2a04c6e002198",
       ".shots/reference/capture.mjs": "a89d51b81d1fc8439641a0b548203705b4d1c805d6c7cc938db0da20f6ff8a55",
+      ".shots/reference/check_skeleton_motion.py": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309",
       ".shots/reference/check_tree_motion.py": "9839fcb7f09a6d67a2cbe367988027693800e4191e7da4177dfc9fc1a1950845",
       ".shots/reference/compare.py": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7",
       ".shots/reference/package-lock.json": "9e7c9883218a0d6f929cc829fabe92297dbb62c92fe5937254a43cc2e448415d",
       ".shots/reference/package.json": "80699348078b45f3699ebdc5a7fb49e5da3394fa3c0e2cc492d7a3a0d7220fe0",
       ".shots/reference/replay-timers.mjs": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888",
       ".shots/reference/replay-timers.test.mjs": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e",
-      ".shots/reference/replay.mjs": "3952b6644da078f600883dff54843e06451be4a2d1307503f9618ccb8a77d0a9",
-      ".shots/reference/replay.py": "7ea20751f7542ffda5b69818b5213808a8a96cc20fbab96a38f1a4fbb24e2a2f",
+      ".shots/reference/replay.mjs": "3f0c5ea22ecb89c460de0c30a33436217d975a37cb6576e32f766cd37535b205",
+      ".shots/reference/replay.py": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b",
       ".shots/reference/sources.py": "f529a79d6d7e546411687cbb1112c77b0393d6ef28fa9c9c3735e9ffd21f75d4",
       ".shots/reference/supplemental/accordion/default.tsx": "560f675675dbd8b1acb01a7777987017c7fc67f17d134ccba3cc50a421c6509c",
       ".shots/reference/supplemental/accordion/hidden-separator.tsx": "36d3bae1e45df4871d84578e2b5772aecc11375ce5f87f00cf89da9507a5e42a",
@@ -27716,7 +27729,8 @@
       ".shots/reference/supplemental/typography/alignment-truncation.tsx": "3cbe11489013bae57ffba79cb03a2239d9a5bb0546f1ab615f356109ce91ccfb",
       ".shots/reference/supplemental/typography/colors-weights.tsx": "e49e48e285557fa9a01271accaea1fd5d6864543d667576d886890bbc9ef169e",
       ".shots/reference/test_compare.py": "3d8482bde4296773c46a7df402a4ceea98497b587e0f68d399928ecb9d04b438",
-      ".shots/reference/test_replay.py": "ff95c26dfbefe77da71ce230b4044a251b632cdcb369bbeaefa04d66869da63d",
+      ".shots/reference/test_replay.py": "fbe53bf8fb73ed0b528fb3da1ee3b507ebe84815e62dedc5c2c5d18170540fb0",
+      ".shots/reference/test_skeleton_motion.py": "1957ae22f04ce11dd93779ca028f2a4ef453d8a1ac0e1e57c5b801472f3f7021",
       ".shots/reference/test_sources.py": "af91390c5164850b8713424601b3ec75f346ad88b1d36e1306faff560c64b00f",
       ".shots/reference_audit.py": "4e755420f450b824fe75dd6a81b6124402e84345465df2431558f9cf748d616a",
       ".shots/refresh.ps1": "2f7731310653d9f42942235517d1968e0913ca13d0d907b9509e940b8e0e31e2",
@@ -27748,7 +27762,7 @@
       "crates/herogpui/src/test.rs": "7c209ca61d7647cbc7fec40a16b344c85b41e38b050af5b8d1561674b795eb7e",
       "crates/herogpui-components/Cargo.toml": "cb486280d80e3567f0902b93fa7759ed0cb0b12645846bca763b35e9d079cc54",
       "crates/herogpui-components/src/a11y/observer.rs": "312eb3366a19d19eba22f958f31717509cd53b884e39869e5ac17a92c6668889",
-      "crates/herogpui-components/src/a11y.rs": "20b270676cdc188687177e1dbac46f848d3d6d68c835c740cb2742286339fa7c",
+      "crates/herogpui-components/src/a11y.rs": "265254c28cb6e163cf4d20effcae81c9826f64619406899a1b63d8631c4db919",
       "crates/herogpui-components/src/accordion.rs": "c326a0942a7ae5d3069443949fca5bc97437718338b45272fa401f12fcdf6bbc",
       "crates/herogpui-components/src/alert.rs": "7aa4779e4c3b436ac9089f4d7893879bf6ef27273bf204d8c3f7c44822b7e126",
       "crates/herogpui-components/src/alert_dialog.rs": "e22f9c83a0977c87e189de9527f4449f65aba7f5316b0f0ee2ff919f6d705179",
@@ -27823,7 +27837,7 @@
       "crates/herogpui-components/src/separator.rs": "96d6ba945ce9ee3859987ed9ee3a7e073e045508e106e14ab3290612155b145d",
       "crates/herogpui-components/src/sheet.rs": "47428657a3cead2519ec9d6287c9bcdcdf88f2fbdd3a41f577f1803a6c910e13",
       "crates/herogpui-components/src/sidebar.rs": "46417b30be82aa26209cf0cd3bc2ba2a9a8c8e5e12d06502744647c079d63e4c",
-      "crates/herogpui-components/src/skeleton.rs": "c484b28bfdeb116b1a78e17284a1f55622a49204fd42d3ff66c511dc1979e69a",
+      "crates/herogpui-components/src/skeleton.rs": "69a359e6a984081ad738c10814b1ba724c7037b9356d7de81805f6d5bcc0d88a",
       "crates/herogpui-components/src/slider.rs": "1603d8f507d0b75c53888baa9c87974866c40c6a7690f85cacf5ee9f5ddb572f",
       "crates/herogpui-components/src/spinner.rs": "62a488cd37f9a49c0b4adb68807de9d77243006d6494b469edde323e4dcd620e",
       "crates/herogpui-components/src/surface.rs": "8c1834486c06712ac18bfcfb32e40626df9e4026f1bd3aa554057e7995cc55a2",
@@ -27847,7 +27861,7 @@
       "crates/herogpui-components/src/virtual_list.rs": "3a2e520fdc1a0cd4b1b00c20037764c963c5deef6439190a6d1ce721305ff7e5",
       "crates/herogpui-components/tests/a11y_actions_deep.rs": "7e7f88342a1777d1d10a85bfcc64726b286b01a8b0182200b67677a84f7479ed",
       "crates/herogpui-components/tests/a11y_collections_deep.rs": "a636811826e17557c0bc34f8b3568830c24646ee47653675cb495e6bd5a8e393",
-      "crates/herogpui-components/tests/a11y_deep.rs": "7d3084a491073e6bed23194738dc4ac741139977b91ad119c47ac99aaf119dc0",
+      "crates/herogpui-components/tests/a11y_deep.rs": "cdb6bfeff907cdf05dc3054a7bbf6bc28e1ffbf9f62962754cde5380b199d49f",
       "crates/herogpui-components/tests/a11y_overlays_deep.rs": "953cd2b99f5e2f9225b61f0a1c911a03a2e1698dc0a9ab12886d590b9c3cbe54",
       "crates/herogpui-components/tests/a11y_pickers_deep.rs": "4b8dd1a209240501c57acf4063ba14917a86da0562ddf7797e4750a7a644e689",
       "crates/herogpui-components/tests/alert_deep.rs": "f171d3a994a8ffbf8564fee3fcd955c8e0d6e42dce810c997fb894188509ff48",
@@ -27889,7 +27903,7 @@
       "crates/herogpui-components/tests/dropdown_motion.rs": "64d2d204dcd29ffc658b1c955c8094acaf146220067902ac8415b04fb405b156",
       "crates/herogpui-components/tests/dropdown_seed_deep.rs": "0d45fca17d387f7c2f0a5618f6192c31faf8e498db1ae1c255d261cd062e187b",
       "crates/herogpui-components/tests/dropdown_viewport_deep.rs": "8116c9850dbbe7d736132ee2c49e18ba129af53c014596b2aa2d70a006d655a2",
-      "crates/herogpui-components/tests/feedback.rs": "5193c8432c4b1729bb39fc443ff83461c30d76d20e434b835b28d7e39973b3f8",
+      "crates/herogpui-components/tests/feedback.rs": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d",
       "crates/herogpui-components/tests/feedback_compose.rs": "9d9771940508d4dcb81b698d7f34e026dc4b2c161d3fae4c7c9568b515b803c6",
       "crates/herogpui-components/tests/field_keyboard_contracts.rs": "b09d643c17ed940efa8514ae2af6167487207632f95ca18e70cd888e7a887b9c",
       "crates/herogpui-components/tests/field_slots_deep.rs": "cbceefe9e17fe7ab67dddd691d985b53351aa4112161bff3bd06c874fb090166",
@@ -28007,8 +28021,8 @@
       "crates/herogpui-web/fonts/NotoEmoji-Regular.source.ttf": "1ada997ccb67bf2404828e25528e5257d6db10c80287e77684abf6737a5d198f",
       "crates/herogpui-web/fonts/NotoSansKR-Regular.source.ttf": "33b6ae1a87965c630c0bffe3073dbd7e82828b4d690210b6e0c7813d1227ff9a",
       "crates/herogpui-web/fonts/NotoSansSC-Regular.source.ttf": "f5c2c15a32ff58697f6f9328b20774c8fd55fa499130af4fe956672b13906a4e",
-      "crates/herogpui-web/index.html": "7f1f827eb6cf0b3254b57f0e0eb43622d0a56a1711c7c8df7d63b83d6f2b2107",
-      "crates/herogpui-web/src/accessibility.rs": "7b2684090126a23f8a6259c44ded031df2dabdba0705dd0cc18a46fd8e00214d",
+      "crates/herogpui-web/index.html": "7f6c896d64b27ed053e2d77534e10551d370844994377e59163028fc5c25f520",
+      "crates/herogpui-web/src/accessibility.rs": "5fef7c5f6bf41159e55407c41d8f2c3f98c1cd9bdcfc05cd95217e57c187b102",
       "crates/herogpui-web/src/lib.rs": "5ac189549d89490b63a4f374db292d1d5349d6a9ac6e9c685af6d294125b1075",
       "gallery/Cargo.toml": "3321648732f1e78680db882641c9d93482cf473bb24b006eb72abd0e4f5aff25",
       "gallery/assets/fonts/Inter-Body.ttf": "7054adc4ab218daded1ee88eafe3f2732416be092e393219ca3bfcc3a8767510",
@@ -28078,7 +28092,7 @@
       "gallery/src/pages/components/controls.rs": "71aedd38f1954b083d8d348fd445baae23c3ee7a8d76eedbe6818e4b55e2e205",
       "gallery/src/pages/components/data_display.rs": "dd08922ea3b457df8a4b77ed7c5306196228fffdc37a41b4e0705310b27beeb4",
       "gallery/src/pages/components/date_and_time.rs": "4021cfeefb81eb0c57fcb7ed23097e4e6b0fc1dd2a76b4d7bfdc4d99f8a8245b",
-      "gallery/src/pages/components/feedback.rs": "9231bffd691b5223645d68ca5aae1bc1c7eb1ddc1ab93f741a5898bef6bd33f5",
+      "gallery/src/pages/components/feedback.rs": "50d2a7a5c7bb22a8ddd933043b88469bceed3c492b54d50268b2a30bebf581ee",
       "gallery/src/pages/components/forms.rs": "e434aaf1705eebc80d9dfbce7698f69b122f773dc4e3d1a564e0db0c20b4bcc7",
       "gallery/src/pages/components/layout.rs": "fe300f78aed7331d75f3d9d76765d5efd22d83a220756e564eb143c59b7e9dfb",
       "gallery/src/pages/components/media.rs": "4890d054aa376134457ea37692558235c246946a1a7472609a0dd12f5d68c2c4",
@@ -28100,7 +28114,7 @@
       "gallery/src/pages/reference_metadata/controls.rs": "03419edae46a952ca3efd9e9c733a18c0216280f96d1c21f043602f7ea3e66de",
       "gallery/src/pages/reference_metadata/data_display.rs": "cd36652a1efb3d51185739f0321a59ad0d4810d03638697a441b823f628e144a",
       "gallery/src/pages/reference_metadata/date_and_time.rs": "a4bed55cb6081c1110d3faec336de8d19e560697cb2d6a9c47ca1d2257ad3eea",
-      "gallery/src/pages/reference_metadata/feedback.rs": "0da5a8a2c5d8c24de629c879811f494b08383c27fa6d980d7bd2e7415a18b253",
+      "gallery/src/pages/reference_metadata/feedback.rs": "685ed30acfafac02325b678bd6a3e2390dc7ecf068e5b91e85d921de7c93f603",
       "gallery/src/pages/reference_metadata/forms.rs": "9e8f3e9074ea5dddfc3760ec953adc79861eb54a0e18f613db1e2d9b4c1d7ec1",
       "gallery/src/pages/reference_metadata/layout.rs": "c24ce989facdfb7b8ab438768b84f570cab7f82c94544a82f0955d1c923041f5",
       "gallery/src/pages/reference_metadata/media.rs": "5a92a27ba03a939e2b5be83c567f7b8e5317b2d24e68892db2e88f3629857bd9",
@@ -28117,7 +28131,7 @@
       "web/next.config.ts": "555b1d6729cb0d37a18f56150e4e4dac03f6a38f71921711c643269df6336d49",
       "web/package.json": "4f0d5948871f7d071eac8ad870a2139f145c1d19b4061e0c385748f94d8f8708",
       "web/pnpm-lock.yaml": "c8e9653d91d1eb39eb7abaf9bee8bfb2cbf09b2a1ecd8d96010973e0a64093c8",
-      "web/public/gallery/index.html": "7f1f827eb6cf0b3254b57f0e0eb43622d0a56a1711c7c8df7d63b83d6f2b2107",
+      "web/public/gallery/index.html": "7f6c896d64b27ed053e2d77534e10551d370844994377e59163028fc5c25f520",
       "web/scripts/build-data.mjs": "4d46b3156f9fd0043b46878b3350acf4555e0d225aea7b2da3fffea55f6acc8e",
       "web/scripts/copy-shots.mjs": "778a6b08354266dbce17863502b678a4b6f6f98b2613e83f0f24bb910c39a6e5",
       "web/scripts/extract-catalog.mjs": "08af3c0b9867e41a13a0a3a5a478de49a406d9362cee4b3ea23a035668404c22",
@@ -28132,7 +28146,7 @@
       "web/scripts/extract-wasm-sections.mjs": "4f4dbd98aa2227ad5162ddaf2808bced1ed560a26fbd33464005e3aaab8d5182",
       "web/scripts/gallery-artifact.mjs": "480a9da62b3e324e584878efe154cc1d7f1beea09cdc5176d8fae1f4cbdb1241",
       "web/scripts/gallery-artifact.test.mjs": "46b156b09112e593d8087c7a85ce33bc0d744c5dec2622d5bb47ca91ca21af4b",
-      "web/scripts/gallery-smoke.mjs": "59b0295fc1f93b78caf14d89f1febee1bfbe47f1ac0e29460a91ae204588b6ff",
+      "web/scripts/gallery-smoke.mjs": "082d6ff9bc1289e5408e5ca8c9dd6ade00c1c246e7ec38912909d55e6d7ca34a",
       "web/scripts/gallery-smoke.test.mjs": "429e54efc2263b0c8d6af327e415d84128dc0c2b2b26994532bfb4df4712f446",
       "web/scripts/gallery-wheel.test.mjs": "1dadc4b31cbb1212fd8ec1fe7a36d339181c7b6ab13c0d0b58e927ce7d103479",
       "web/scripts/lib/check-duplicate-imports.mjs": "50cf416f51fb5f141b53bc8c46f9236ea83c0a8676188640ba8e51c2683a6003",
@@ -28222,10 +28236,10 @@
       "web/src/data/catalog.json": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96",
       "web/src/data/extensions.json": "375d5fd6d08d1415ce837de7ca33895199d80945c1a63470589b276a99fc82b9",
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
-      "web/src/data/reference.json": "35b40f6cb78e4b490ca42d1ac9f858a2ded1b79e917eb1a017cfacbd94bcf3f1",
+      "web/src/data/reference.json": "8d255b152f2b723ab4dbd9abc96a5cbf0c80a58b294797f52e6a66c3a136d87c",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "af51808117f1496535446d6507d5f8e8edaed2b61c251648a6f2d8cf1f7c38b6",
-      "web/src/data/wasm-parity.json": "8b0020273694ac70cf2aed59f429dbf7bbf5c57e9d5710265d923b4ad1a7f430",
+      "web/src/data/rust-examples.json": "898c43dd18ed4bc6490fb0cb6af90ca4d0f53dc07647f59423b32148c615f08b",
+      "web/src/data/wasm-parity.json": "d217deb82f23dbedb319b92a2d20ada7d7fabb0552372c8b4943710e664160b3",
       "web/src/data/wasm-sections.json": "440151f01d11921f31dd4ea0a8d114c47534a6a967347f2d24f46cf6846aaca5",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -33742,10 +33756,16 @@
       ],
       "assertions": [
         "Check cycle timing and phase on each surface.",
-        "Compare the three raw frames at each recorded time."
+        "Compare the three raw frames at each recorded time.",
+        "Check when the highlight crosses each of five strips, including both edges."
       ],
       "evidence": {
         "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.wide-light-60"
+          },
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
             "sha256": "487740982b0e343dce33e228d02026e2e88d941bf6ebf7809fa05bcf1cfc25c1",
@@ -33754,6 +33774,11 @@
         ],
         "wasm": [
           {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.wide-light-60"
+          },
+          {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
             "sha256": "487740982b0e343dce33e228d02026e2e88d941bf6ebf7809fa05bcf1cfc25c1",
             "run": "skeleton/usage/loop-full-60"
@@ -33761,12 +33786,29 @@
         ],
         "upstream": [
           {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.wide-light-60"
+          },
+          {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
             "sha256": "487740982b0e343dce33e228d02026e2e88d941bf6ebf7809fa05bcf1cfc25c1",
             "run": "skeleton/usage/loop-full-60"
           }
         ],
         "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          },
+          {
+            "path": ".shots/reference/check_skeleton_motion.py",
+            "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
+          },
           {
             "path": ".shots/native_capture.py",
             "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
@@ -43045,6 +43087,2820 @@
           {
             "path": ".shots/reference/compare.py",
             "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "selector": "#stage",
+        "demoSection": "Animation Types"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Animation Types",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 180.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-dark-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-dark-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-dark-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "selector": "#stage",
+        "demoSection": "Animation Types"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Animation Types",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 180.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "selector": "#stage",
+        "demoSection": "Animation Types"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Animation Types",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 180.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-light-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-light-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-light-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "selector": "#stage",
+        "demoSection": "Animation Types"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Animation Types",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 180.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-light-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-light-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-light-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "selector": "#stage",
+        "demoSection": "Animation Types"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Animation Types",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 180.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "reduce",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check both ports remain still for the full recording.",
+        "Compare all frames and count distinct images in the tagged reduced-motion run."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-reduce-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-reduce-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-reduce-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "selector": "#stage",
+        "demoSection": "Animation Types"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Animation Types",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 180.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "reduce",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check both ports remain still for the full recording.",
+        "Compare all frames and count distinct images in the tagged reduced-motion run."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-reduce-light-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-reduce-light-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.animation-types-reduce-light-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
+        "selector": "#stage",
+        "demoSection": "Grid"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Grid",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-dark-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-dark-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-dark-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
+        "selector": "#stage",
+        "demoSection": "Grid"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Grid",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
+        "selector": "#stage",
+        "demoSection": "Grid"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Grid",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-light-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-light-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-light-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
+        "selector": "#stage",
+        "demoSection": "Grid"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Grid",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-light-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-light-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.grid-light-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/list/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/list.tsx",
+        "selector": "#stage",
+        "demoSection": "List Items"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "List Items",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-dark-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-dark-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-dark-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/list/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/list.tsx",
+        "selector": "#stage",
+        "demoSection": "List Items"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "List Items",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/list/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/list.tsx",
+        "selector": "#stage",
+        "demoSection": "List Items"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "List Items",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-light-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-light-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-light-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/list/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/list.tsx",
+        "selector": "#stage",
+        "demoSection": "List Items"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "List Items",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-light-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-light-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.list-items-light-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "selector": "#stage",
+        "demoSection": "Single Shimmer"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Single Shimmer",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-dark-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-dark-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-dark-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "selector": "#stage",
+        "demoSection": "Single Shimmer"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Single Shimmer",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "selector": "#stage",
+        "demoSection": "Single Shimmer"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Single Shimmer",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-light-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-light-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-light-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "selector": "#stage",
+        "demoSection": "Single Shimmer"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Single Shimmer",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-light-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-light-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-light-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "selector": "#stage",
+        "demoSection": "Single Shimmer"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Single Shimmer",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "reduce",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check both ports remain still for the full recording.",
+        "Compare all frames and count distinct images in the tagged reduced-motion run."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-reduce-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-reduce-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-reduce-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "selector": "#stage",
+        "demoSection": "Single Shimmer"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Single Shimmer",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "reduce",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check both ports remain still for the full recording.",
+        "Compare all frames and count distinct images in the tagged reduced-motion run."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-reduce-light-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-reduce-light-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.single-shimmer-reduce-light-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+        "selector": "#stage",
+        "demoSection": "Text Content"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Text Content",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-dark-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-dark-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-dark-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+        "selector": "#stage",
+        "demoSection": "Text Content"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Text Content",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/text-content/initial-layout-dark",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "verified",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+        "selector": "#stage",
+        "demoSection": "Text Content"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Text Content",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "initialFrames": [
+          "1024x681-dark-still",
+          "360x640-dark-still",
+          "360x240-dark-60",
+          "360x240-dark-120"
+        ],
+        "deviceScaleFactor": 2
+      },
+      "state": "initial-layout",
+      "setup": [
+        "Mount the plain preview at 2x.",
+        "Freeze the synchronized loop at zero and compare the two reduced-motion stills independently."
+      ],
+      "assertions": [
+        "Compare every RGB channel with the pinned Text Content demo at the initial frame only.",
+        "Check the centered column, five line widths in sixths (6, 5, 4, 6, 3), 16-point heights, 12-point gaps and theme colors."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.1024x681-dark-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x640-dark-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-dark-60"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-dark-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.1024x681-dark-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x640-dark-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-dark-60"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-dark-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.1024x681-dark-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x640-dark-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-dark-60"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-dark-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/check_skeleton_motion.py",
+            "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
+          },
+          {
+            "path": ".shots/reference/test_skeleton_motion.py",
+            "sha256": "1957ae22f04ce11dd93779ca028f2a4ef453d8a1ac0e1e57c5b801472f3f7021"
+          }
+        ]
+      },
+      "verified_snapshot": "f0c0d0c4cbc3346a5a7aa622c1d4a44a5231b09afeb898d34b3ca5a8f3973c0c"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+        "selector": "#stage",
+        "demoSection": "Text Content"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Text Content",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-light-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-light-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-light-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+        "selector": "#stage",
+        "demoSection": "Text Content"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Text Content",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-light-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-light-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.text-content-light-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/text-content/initial-layout-light",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "verified",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+        "selector": "#stage",
+        "demoSection": "Text Content"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Text Content",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "initialFrames": [
+          "1024x681-light-still",
+          "360x640-light-still",
+          "360x240-light-60",
+          "360x240-light-120"
+        ],
+        "deviceScaleFactor": 2
+      },
+      "state": "initial-layout",
+      "setup": [
+        "Mount the plain preview at 2x.",
+        "Freeze the synchronized loop at zero and compare the two reduced-motion stills independently."
+      ],
+      "assertions": [
+        "Compare every RGB channel with the pinned Text Content demo at the initial frame only.",
+        "Check the centered column, five line widths in sixths (6, 5, 4, 6, 3), 16-point heights, 12-point gaps and theme colors."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.1024x681-light-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x640-light-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-light-60"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-light-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.1024x681-light-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x640-light-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-light-60"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-light-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.1024x681-light-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x640-light-still"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-light-60"
+          },
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "textContentInitial.360x240-light-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/check_skeleton_motion.py",
+            "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
+          },
+          {
+            "path": ".shots/reference/test_skeleton_motion.py",
+            "sha256": "1957ae22f04ce11dd93779ca028f2a4ef453d8a1ac0e1e57c5b801472f3f7021"
+          }
+        ]
+      },
+      "verified_snapshot": "f0c0d0c4cbc3346a5a7aa622c1d4a44a5231b09afeb898d34b3ca5a8f3973c0c"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time.",
+        "Check when the highlight crosses each of five strips, including both edges."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-dark-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-dark-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-dark-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          },
+          {
+            "path": ".shots/reference/check_skeleton_motion.py",
+            "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time.",
+        "Check when the highlight crosses each of five strips, including both edges."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          },
+          {
+            "path": ".shots/reference/check_skeleton_motion.py",
+            "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time.",
+        "Check when the highlight crosses each of five strips, including both edges."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-light-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-light-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-light-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          },
+          {
+            "path": ".shots/reference/check_skeleton_motion.py",
+            "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time.",
+        "Check when the highlight crosses each of five strips, including both edges."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-light-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-light-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-light-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          },
+          {
+            "path": ".shots/reference/check_skeleton_motion.py",
+            "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "reduce",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check both ports remain still for the full recording.",
+        "Compare all frames and count distinct images in the tagged reduced-motion run."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-reduce-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-reduce-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-reduce-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "reduce",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check both ports remain still for the full recording.",
+        "Compare all frames and count distinct images in the tagged reduced-motion run."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-reduce-light-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-reduce-light-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.usage-reduce-light-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
+        "selector": "#stage",
+        "demoSection": "User Profile"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "User Profile",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-dark-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-dark-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-dark-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
+        "selector": "#stage",
+        "demoSection": "User Profile"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "User Profile",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
+        "selector": "#stage",
+        "demoSection": "User Profile"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "User Profile",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 120
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-light-120"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-light-120"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-light-120"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
+        "selector": "#stage",
+        "demoSection": "User Profile"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "User Profile",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 360.0,
+          "height": 240.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-light-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-light-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.user-profile-light-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton/usage/loop-512x360-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "skeleton",
+        "galleryPage": "Skeleton",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "dark",
+        "viewport": {
+          "width": 512.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:2100"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time.",
+        "Check when the highlight crosses each of five strips, including both edges."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.wide-dark-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.wide-dark-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+            "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+            "run": "recordings.wide-dark-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "c505c22c49fa844387e69f254111e24b4ea3d0ff55b3c6c4f7eb413f6b6b4c4b"
+          },
+          {
+            "path": "crates/herogpui-components/tests/feedback.rs",
+            "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
+          },
+          {
+            "path": ".shots/reference/check_skeleton_motion.py",
+            "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
           }
         ]
       }
@@ -144480,7 +147336,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "ed30a97a50dc480881ca5b212c5e25212d3119f0a08042cde8a0549b12d3f01d",
-        "contentSha256": "9a057255429f21b204a6e8824b1569c788501b5b9c8f358c924c9cacf73cc933",
+        "contentSha256": "54cf5e7df8c4cafe96b87d467b789455b82bec3c516278a5b369293f0f2f66ab",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/skeleton.mdx"
       },
       "history": [
@@ -144631,6 +147487,43 @@
             "contentSha256": "71b8df815685bd6138b7547e3e16dd12ec1e2ec03c15ec092002eec4472bc3e7",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/skeleton.mdx"
           }
+        },
+        {
+          "id": "gallery/skeleton/single-shimmer",
+          "component": "Skeleton",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Single Shimmer"
+          },
+          "port": {
+            "module": "skeleton",
+            "galleryPage": "Skeleton",
+            "gallerySection": "Single Shimmer",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "ed30a97a50dc480881ca5b212c5e25212d3119f0a08042cde8a0549b12d3f01d",
+            "contentSha256": "9a057255429f21b204a6e8824b1569c788501b5b9c8f358c924c9cacf73cc933",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/skeleton.mdx"
+          }
         }
       ]
     },
@@ -144666,8 +147559,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "9af713529a79d51f415c997c47ea4ba0861e135d97f8b079e4aefd5a8b2a1c82",
-        "contentSha256": "c35f2c6f4e45027275ff883b285fbe6f1ff43e7a6c36a6807c0884e1d32077c1",
+        "codeSha256": "f10dc2b701925c4d9fc3ea03de4a7aae3274c2582ca75e9f04f985401959c5bd",
+        "contentSha256": "51ded6a77b6f6d5b7d2baa44cfc8915c4b5610bb4b1d12690facbaf0aa48c9bd",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/skeleton.mdx"
       },
       "history": [
@@ -144816,6 +147709,43 @@
             "reference": "web/src/data/reference.json",
             "codeSha256": "036084fd7f03cb3e17dd65fe922db25c25d9cf0b5555987bc5cf0f031eded43a",
             "contentSha256": "afa3e108ec47ceb48fd9fa7fed710c1c749765e1adeb3b30a3963802eff4467d",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/skeleton.mdx"
+          }
+        },
+        {
+          "id": "gallery/skeleton/animation-types",
+          "component": "Skeleton",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Animation Types"
+          },
+          "port": {
+            "module": "skeleton",
+            "galleryPage": "Skeleton",
+            "gallerySection": "Animation Types",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "9af713529a79d51f415c997c47ea4ba0861e135d97f8b079e4aefd5a8b2a1c82",
+            "contentSha256": "c35f2c6f4e45027275ff883b285fbe6f1ff43e7a6c36a6807c0884e1d32077c1",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/skeleton.mdx"
           }
         }
@@ -178784,7 +181714,7 @@
       ]
     }
   ],
-  "verification_sha256": "b5241f2a371190e9cb9c02121318706cba27158b3121b2252baf64f244933268",
+  "verification_sha256": "f0c0d0c4cbc3346a5a7aa622c1d4a44a5231b09afeb898d34b3ca5a8f3973c0c",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -183419,7 +186349,7 @@
       "identity": {
         "inputs_sha256": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4"
       },
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 21,
         "fail": 0,
@@ -183458,7 +186388,7 @@
       "identity": {
         "inputs_sha256": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4"
       },
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 21,
         "fail": 0,

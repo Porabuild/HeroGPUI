@@ -1,0 +1,5046 @@
+{
+  "nativeBinarySha256": "aec69113ed8efbaf61fc5edb693722a35530b633ce67e1d5c0290963fa478b3e",
+  "stage": "plain",
+  "stills": {
+    "1024x681": {
+      "matched": {
+        "nativeReference": {
+          "exact": 6,
+          "total": 14,
+          "absoluteError": 604345,
+          "maxChannelError": 162,
+          "changedPixels": 114390
+        },
+        "webReference": {
+          "exact": 6,
+          "total": 14,
+          "absoluteError": 794399,
+          "maxChannelError": 162,
+          "changedPixels": 114619
+        },
+        "nativeWeb": {
+          "exact": 12,
+          "total": 14,
+          "absoluteError": 276490,
+          "maxChannelError": 162,
+          "changedPixels": 3187
+        }
+      },
+      "allPortPairs": {
+        "exact": 14,
+        "total": 16,
+        "absoluteError": 276490,
+        "maxChannelError": 162,
+        "changedPixels": 3187
+      },
+      "cases": [
+        {
+          "id": "skeleton/animation-types",
+          "theme": "light",
+          "nativeSHA256": "47c0a5bd63cc334057954cbb55e0804c4d78f8fa4803f345ee9a22f4bb829bf4",
+          "webSHA256": "6d17ca0016c84fe0daaccfda1b8630a33421f9a12e0a3b10d8652ed4de08e851",
+          "nativeWeb": {
+            "changedPixels": 1566,
+            "maxChannelError": 132,
+            "absoluteError": 114150,
+            "bounds": [
+              449,
+              503,
+              1308,
+              523
+            ]
+          },
+          "candidate": "skeleton/animation-types",
+          "referenceSHA256": "58edf42499f09f6929d365f1740496e3d3267d32fe671d598cad0635429692fa",
+          "nativeReference": {
+            "changedPixels": 56972,
+            "maxChannelError": 132,
+            "absoluteError": 313795,
+            "bounds": [
+              449,
+              502,
+              1308,
+              833
+            ]
+          },
+          "webReference": {
+            "changedPixels": 57115,
+            "maxChannelError": 132,
+            "absoluteError": 392073,
+            "bounds": [
+              449,
+              502,
+              1308,
+              833
+            ]
+          }
+        },
+        {
+          "id": "skeleton/animation-types",
+          "theme": "dark",
+          "nativeSHA256": "10ef1cc08ea0d13783f171b74ad04fa3548a9b0dd1df2c4f4bf99ffd2a93f464",
+          "webSHA256": "c6fe9e63329d95234b1ba6be7a8ddf223e6234ebf549dc3bfdc9eb4995e0e6aa",
+          "nativeWeb": {
+            "changedPixels": 1621,
+            "maxChannelError": 162,
+            "absoluteError": 162340,
+            "bounds": [
+              449,
+              503,
+              1308,
+              523
+            ]
+          },
+          "candidate": "skeleton/animation-types",
+          "referenceSHA256": "d263346c93b94a4c1c15f410e8ea200fd3e03152df35d42f9f5f8142803cea30",
+          "nativeReference": {
+            "changedPixels": 57034,
+            "maxChannelError": 162,
+            "absoluteError": 289886,
+            "bounds": [
+              449,
+              502,
+              1568,
+              833
+            ]
+          },
+          "webReference": {
+            "changedPixels": 57120,
+            "maxChannelError": 162,
+            "absoluteError": 401662,
+            "bounds": [
+              449,
+              502,
+              1568,
+              833
+            ]
+          }
+        },
+        {
+          "id": "skeleton/grid",
+          "theme": "light",
+          "nativeSHA256": "53cfe23ad01f5660f915f08e42d645e3e2f30b713bcfd9d409068e193ba3e31b",
+          "webSHA256": "0929c57372fbb2873cc9c54029343b1dd79face190763f8519f82030edcda3c3",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/grid",
+          "referenceSHA256": "76041f95af50f691b1a1d620e665942ed990c0a40fb64235fe4d283f1d588e13",
+          "nativeReference": {
+            "changedPixels": 48,
+            "maxChannelError": 1,
+            "absoluteError": 48,
+            "bounds": [
+              449,
+              586,
+              1599,
+              776
+            ]
+          },
+          "webReference": {
+            "changedPixels": 48,
+            "maxChannelError": 1,
+            "absoluteError": 48,
+            "bounds": [
+              449,
+              586,
+              1599,
+              776
+            ]
+          }
+        },
+        {
+          "id": "skeleton/grid",
+          "theme": "dark",
+          "nativeSHA256": "19ec2c63aadc42ded44e10dfe89b519552cd7d7e0514c947bb7db11fdf790cff",
+          "webSHA256": "7251be93572aca268ef3b4c99f35e0a30e9c7b39c20f8c7e48397e046cee342b",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/grid",
+          "referenceSHA256": "7251be93572aca268ef3b4c99f35e0a30e9c7b39c20f8c7e48397e046cee342b",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/list-items",
+          "theme": "light",
+          "nativeSHA256": "c235df82ffab33c7a67b4f06634b15d069d92d232659e2d7eef36ab5643b7df8",
+          "webSHA256": "15b6b898cf97bd4fb8f91c493212e67e903a469fc10c9ba12e6559ded610a4d1",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/list",
+          "referenceSHA256": "15b6b898cf97bd4fb8f91c493212e67e903a469fc10c9ba12e6559ded610a4d1",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/list-items",
+          "theme": "dark",
+          "nativeSHA256": "2de7bb959b29ca09a35a1e1d2bd5f6b8758dbcf9fc566e3e1632549402df442a",
+          "webSHA256": "d8174d296bfedb3a36a8e904dacc9e562a1077686a18023297db3cb18683379d",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/list",
+          "referenceSHA256": "5e540e1dbc5a2355fe40c91676328fd826495e8d64cf4bba424bdbbf58dbcf95",
+          "nativeReference": {
+            "changedPixels": 96,
+            "maxChannelError": 1,
+            "absoluteError": 192,
+            "bounds": [
+              640,
+              529,
+              720,
+              833
+            ]
+          },
+          "webReference": {
+            "changedPixels": 96,
+            "maxChannelError": 1,
+            "absoluteError": 192,
+            "bounds": [
+              640,
+              529,
+              720,
+              833
+            ]
+          }
+        },
+        {
+          "id": "skeleton/loading",
+          "theme": "light",
+          "nativeSHA256": "77cd3850fd850d2521df8eaf5d305d6568e79200409d2e627ed129a9781e2eec",
+          "webSHA256": "cd9205fa1add0fcc32a1ad988ab4ff9b89b852b673ae4aed0f6c8ea331675b19",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/loading",
+          "theme": "dark",
+          "nativeSHA256": "10996adbad90155cae0b742a8dcf77f35703b7d9f5e34fa1945a22b0ef4b2ce7",
+          "webSHA256": "0625ad62d95a3649d644adfcc3713947cfffb95006154191f3aa063911ca5e4f",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/single-shimmer",
+          "theme": "light",
+          "nativeSHA256": "53cfe23ad01f5660f915f08e42d645e3e2f30b713bcfd9d409068e193ba3e31b",
+          "webSHA256": "0929c57372fbb2873cc9c54029343b1dd79face190763f8519f82030edcda3c3",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/single-shimmer",
+          "referenceSHA256": "76041f95af50f691b1a1d620e665942ed990c0a40fb64235fe4d283f1d588e13",
+          "nativeReference": {
+            "changedPixels": 48,
+            "maxChannelError": 1,
+            "absoluteError": 48,
+            "bounds": [
+              449,
+              586,
+              1599,
+              776
+            ]
+          },
+          "webReference": {
+            "changedPixels": 48,
+            "maxChannelError": 1,
+            "absoluteError": 48,
+            "bounds": [
+              449,
+              586,
+              1599,
+              776
+            ]
+          }
+        },
+        {
+          "id": "skeleton/single-shimmer",
+          "theme": "dark",
+          "nativeSHA256": "19ec2c63aadc42ded44e10dfe89b519552cd7d7e0514c947bb7db11fdf790cff",
+          "webSHA256": "7251be93572aca268ef3b4c99f35e0a30e9c7b39c20f8c7e48397e046cee342b",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/single-shimmer",
+          "referenceSHA256": "7251be93572aca268ef3b4c99f35e0a30e9c7b39c20f8c7e48397e046cee342b",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/text-content",
+          "theme": "light",
+          "nativeSHA256": "d50fc5127d859fbd3d7773a42d1bed3b5953c1f095c11d1067aed5360acd01a2",
+          "webSHA256": "ae83718c776be448ceb97bf2003321aa2681af66f9ad0ea91d3fb8e5e79cbac4",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/text-content",
+          "referenceSHA256": "ae83718c776be448ceb97bf2003321aa2681af66f9ad0ea91d3fb8e5e79cbac4",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/text-content",
+          "theme": "dark",
+          "nativeSHA256": "222a7dd6971dd9995ba5faa179544d792e3ecd4fc1cfdf8918c7c64d414c831c",
+          "webSHA256": "e233176087b18e727c3b7f6dc7d187073c99516d20650cc6065e9b3ed3723a99",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/text-content",
+          "referenceSHA256": "e233176087b18e727c3b7f6dc7d187073c99516d20650cc6065e9b3ed3723a99",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/usage",
+          "theme": "light",
+          "nativeSHA256": "36b3f48ed1742d6413ae128bf29a1e7d238c4b8aa38564ab731c8524097ad1a9",
+          "webSHA256": "48367f761c3553d6b80378edac58cbf826256a4feb88912dacbf8f87ce0ae4a7",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/basic",
+          "referenceSHA256": "48367f761c3553d6b80378edac58cbf826256a4feb88912dacbf8f87ce0ae4a7",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/usage",
+          "theme": "dark",
+          "nativeSHA256": "9090fa59135c5e4bce39d06f4173bcafb365df0769719a1d66b6ad2f87d7898b",
+          "webSHA256": "bd461bb2ab606449c3043c6b1b58e58ba587c508de6aa64933f1033e330a86db",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/basic",
+          "referenceSHA256": "177f4ceafab1f466d107b618738b66fd63643dd9f1e6d4ed985b55c27a258012",
+          "nativeReference": {
+            "changedPixels": 80,
+            "maxChannelError": 1,
+            "absoluteError": 160,
+            "bounds": [
+              806,
+              473,
+              1242,
+              889
+            ]
+          },
+          "webReference": {
+            "changedPixels": 80,
+            "maxChannelError": 1,
+            "absoluteError": 160,
+            "bounds": [
+              806,
+              473,
+              1242,
+              889
+            ]
+          }
+        },
+        {
+          "id": "skeleton/user-profile",
+          "theme": "light",
+          "nativeSHA256": "a48890955dde8c51b3873b2e895e501e412fb7f77fb240592eb55f94296c580d",
+          "webSHA256": "f1e2ecb3c65d4bac95f09732b5f77dd60d7b3a9e30a294eae0bb1f244aea3dae",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/user-profile",
+          "referenceSHA256": "16fc274ca7b47b25b39d3d297ab9a578881d6685771299b5037ee30321c24cd8",
+          "nativeReference": {
+            "changedPixels": 24,
+            "maxChannelError": 1,
+            "absoluteError": 40,
+            "bounds": [
+              828,
+              641,
+              908,
+              721
+            ]
+          },
+          "webReference": {
+            "changedPixels": 24,
+            "maxChannelError": 1,
+            "absoluteError": 40,
+            "bounds": [
+              828,
+              641,
+              908,
+              721
+            ]
+          }
+        },
+        {
+          "id": "skeleton/user-profile",
+          "theme": "dark",
+          "nativeSHA256": "870b268c95a2e6715dc3589a1d86d9d5b5e136f7ef5fa1a9015ef1d43810336a",
+          "webSHA256": "ef524b17f2c58c01de695f3a291a702eadca0407fb3ae0863a2300d7d5eb8dec",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/user-profile",
+          "referenceSHA256": "740b043c0c1f11e02cdddfd3d8fdc7bb869572040359555b088e2cc2f6194219",
+          "nativeReference": {
+            "changedPixels": 88,
+            "maxChannelError": 1,
+            "absoluteError": 176,
+            "bounds": [
+              828,
+              641,
+              1220,
+              721
+            ]
+          },
+          "webReference": {
+            "changedPixels": 88,
+            "maxChannelError": 1,
+            "absoluteError": 176,
+            "bounds": [
+              828,
+              641,
+              1220,
+              721
+            ]
+          }
+        }
+      ]
+    },
+    "360x640": {
+      "matched": {
+        "nativeReference": {
+          "exact": 6,
+          "total": 14,
+          "absoluteError": 818137,
+          "maxChannelError": 162,
+          "changedPixels": 256918
+        },
+        "webReference": {
+          "exact": 6,
+          "total": 14,
+          "absoluteError": 1008191,
+          "maxChannelError": 162,
+          "changedPixels": 257147
+        },
+        "nativeWeb": {
+          "exact": 12,
+          "total": 14,
+          "absoluteError": 276490,
+          "maxChannelError": 162,
+          "changedPixels": 3187
+        }
+      },
+      "allPortPairs": {
+        "exact": 14,
+        "total": 16,
+        "absoluteError": 276490,
+        "maxChannelError": 162,
+        "changedPixels": 3187
+      },
+      "cases": [
+        {
+          "id": "skeleton/animation-types",
+          "theme": "light",
+          "nativeSHA256": "aff972aa3aa9dcb2018ce660c14a823784de272558ec16d0e5e2f1be343e0d61",
+          "webSHA256": "214ce8a000d1ff451058c27f6d5f36dbfebdf2eefc01f05bbf619df2e236b317",
+          "nativeWeb": {
+            "changedPixels": 1566,
+            "maxChannelError": 132,
+            "absoluteError": 114150,
+            "bounds": [
+              1,
+              46,
+              101,
+              898
+            ]
+          },
+          "candidate": "skeleton/animation-types",
+          "referenceSHA256": "46dbe34c134036773d05d518f0d665627fc54ccbf4f94206f1ce0ce9e56c90b3",
+          "nativeReference": {
+            "changedPixels": 128236,
+            "maxChannelError": 132,
+            "absoluteError": 456323,
+            "bounds": [
+              1,
+              45,
+              688,
+              898
+            ]
+          },
+          "webReference": {
+            "changedPixels": 128379,
+            "maxChannelError": 132,
+            "absoluteError": 534601,
+            "bounds": [
+              1,
+              45,
+              688,
+              897
+            ]
+          }
+        },
+        {
+          "id": "skeleton/animation-types",
+          "theme": "dark",
+          "nativeSHA256": "a04e0ca3934d31da1da06f6d4b36ae38ee17f9fec145f73b07196e417c9012a6",
+          "webSHA256": "ebebcdeeaa8b17a5ebc2f990249976b7511ca04e33a0ea2cec9e9564afcc6886",
+          "nativeWeb": {
+            "changedPixels": 1621,
+            "maxChannelError": 162,
+            "absoluteError": 162340,
+            "bounds": [
+              1,
+              46,
+              101,
+              898
+            ]
+          },
+          "candidate": "skeleton/animation-types",
+          "referenceSHA256": "16060740db5ed3fc36fea10bd5326e4c39aad531ef7d5b2d86098cf6f02513ab",
+          "nativeReference": {
+            "changedPixels": 128298,
+            "maxChannelError": 162,
+            "absoluteError": 361150,
+            "bounds": [
+              1,
+              45,
+              688,
+              1208
+            ]
+          },
+          "webReference": {
+            "changedPixels": 128384,
+            "maxChannelError": 162,
+            "absoluteError": 472926,
+            "bounds": [
+              1,
+              45,
+              688,
+              1208
+            ]
+          }
+        },
+        {
+          "id": "skeleton/grid",
+          "theme": "light",
+          "nativeSHA256": "bf7de3f562ba70b97cecbbbb2bab7cd98581bebf12ee569c46ede7d250c694cf",
+          "webSHA256": "1e84ba3988a3ea664a8c63a4b6beeb247dfdf8df62c00c341f22ea24c35ce2ab",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/grid",
+          "referenceSHA256": "e12a099fb5206c319bb3b88f7258ee1c5f78e1b218884184229f31decab47f25",
+          "nativeReference": {
+            "changedPixels": 48,
+            "maxChannelError": 1,
+            "absoluteError": 48,
+            "bounds": [
+              1,
+              545,
+              719,
+              735
+            ]
+          },
+          "webReference": {
+            "changedPixels": 48,
+            "maxChannelError": 1,
+            "absoluteError": 48,
+            "bounds": [
+              1,
+              545,
+              719,
+              735
+            ]
+          }
+        },
+        {
+          "id": "skeleton/grid",
+          "theme": "dark",
+          "nativeSHA256": "4f30f03141be33a52405b991aefde8d25c8714d76e58d79eeeb3b118dcb9a991",
+          "webSHA256": "d9f445b0f603aeb5b159401e03551c8703e86815f97cf090de18d221b451d3b1",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/grid",
+          "referenceSHA256": "d9f445b0f603aeb5b159401e03551c8703e86815f97cf090de18d221b451d3b1",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/list-items",
+          "theme": "light",
+          "nativeSHA256": "e3121d24a839d6d04a8436dc8e0af9c4b7ec934212368f637b551ddd0ff137f6",
+          "webSHA256": "4d29980c3192191182e8b1d9c6f6bd93891dad8f80e9282832383d686e7bb642",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/list",
+          "referenceSHA256": "4d29980c3192191182e8b1d9c6f6bd93891dad8f80e9282832383d686e7bb642",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/list-items",
+          "theme": "dark",
+          "nativeSHA256": "8a0a3f5614e424f850228593af432aa1ae64dc23b5819e690a341ff4240c72ac",
+          "webSHA256": "c43a3d23d661a47d3460be8f522726848c29c0127bcb84d70dab5989bdfba138",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/list",
+          "referenceSHA256": "54ce0be3ec510f8ba4720f676c69c2bc1341c4e49bd911e7af3c478e2a110ea4",
+          "nativeReference": {
+            "changedPixels": 96,
+            "maxChannelError": 1,
+            "absoluteError": 192,
+            "bounds": [
+              0,
+              488,
+              80,
+              792
+            ]
+          },
+          "webReference": {
+            "changedPixels": 96,
+            "maxChannelError": 1,
+            "absoluteError": 192,
+            "bounds": [
+              0,
+              488,
+              80,
+              792
+            ]
+          }
+        },
+        {
+          "id": "skeleton/loading",
+          "theme": "light",
+          "nativeSHA256": "e4402d92cf76bb01f3df9093e87835275c935e41e7ccff7dc9a0f01d6b1d870d",
+          "webSHA256": "d34835998209d26bfde6eb78a8ba7f91d127b5887ac5ef7bc0279b734ee50ec9",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/loading",
+          "theme": "dark",
+          "nativeSHA256": "7dc1b31b5ca2beb8dde6daf32f186d06d797c690961fcacd3c33e5839e973238",
+          "webSHA256": "7314470bfb4eadd3c05c371d10634b9843256519648d1d3f52a7d1632a1e6e0c",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/single-shimmer",
+          "theme": "light",
+          "nativeSHA256": "bf7de3f562ba70b97cecbbbb2bab7cd98581bebf12ee569c46ede7d250c694cf",
+          "webSHA256": "1e84ba3988a3ea664a8c63a4b6beeb247dfdf8df62c00c341f22ea24c35ce2ab",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/single-shimmer",
+          "referenceSHA256": "e12a099fb5206c319bb3b88f7258ee1c5f78e1b218884184229f31decab47f25",
+          "nativeReference": {
+            "changedPixels": 48,
+            "maxChannelError": 1,
+            "absoluteError": 48,
+            "bounds": [
+              1,
+              545,
+              719,
+              735
+            ]
+          },
+          "webReference": {
+            "changedPixels": 48,
+            "maxChannelError": 1,
+            "absoluteError": 48,
+            "bounds": [
+              1,
+              545,
+              719,
+              735
+            ]
+          }
+        },
+        {
+          "id": "skeleton/single-shimmer",
+          "theme": "dark",
+          "nativeSHA256": "4f30f03141be33a52405b991aefde8d25c8714d76e58d79eeeb3b118dcb9a991",
+          "webSHA256": "d9f445b0f603aeb5b159401e03551c8703e86815f97cf090de18d221b451d3b1",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/single-shimmer",
+          "referenceSHA256": "d9f445b0f603aeb5b159401e03551c8703e86815f97cf090de18d221b451d3b1",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/text-content",
+          "theme": "light",
+          "nativeSHA256": "6707932977f79c9de9e33d1f44890579eea2c709998dd812455b2fa0b7d2ea68",
+          "webSHA256": "3867fbdc10a712c732c50a11da0d325fff92356610156a6e387f4017ede9f37c",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/text-content",
+          "referenceSHA256": "3867fbdc10a712c732c50a11da0d325fff92356610156a6e387f4017ede9f37c",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/text-content",
+          "theme": "dark",
+          "nativeSHA256": "5b85cdbd370d823a9441342bf09eab73ba9e7ff059b8f3a4ccabd8bedd30cc73",
+          "webSHA256": "c6ed133ce8b3653e59927bcd4a7bc45f9e1beadceaa2824ca8dfc17924216d42",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/text-content",
+          "referenceSHA256": "c6ed133ce8b3653e59927bcd4a7bc45f9e1beadceaa2824ca8dfc17924216d42",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/usage",
+          "theme": "light",
+          "nativeSHA256": "1d1523618d358d0a9e1c756474d4812e2e84ee5d24e84374d969b1e9e016dcb1",
+          "webSHA256": "555f3462e1962f5bb00e4d355ce46c4c89d741f1834e7e83478d444f048527fb",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/basic",
+          "referenceSHA256": "555f3462e1962f5bb00e4d355ce46c4c89d741f1834e7e83478d444f048527fb",
+          "nativeReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "webReference": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          }
+        },
+        {
+          "id": "skeleton/usage",
+          "theme": "dark",
+          "nativeSHA256": "bcd6443ed25770d6b3393b280e5aa8fd1e7d0445a8cb911b132881c76420c2fc",
+          "webSHA256": "e353b6dbe57522e7a47785b8734d78bd13ef28bc8e067d8f73fc29312eb554b4",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/basic",
+          "referenceSHA256": "a6c78cf8b8597f774498b9fad18a6a98e5f8e4488a9f02cd8fde7817f0fe22ab",
+          "nativeReference": {
+            "changedPixels": 80,
+            "maxChannelError": 1,
+            "absoluteError": 160,
+            "bounds": [
+              142,
+              432,
+              578,
+              848
+            ]
+          },
+          "webReference": {
+            "changedPixels": 80,
+            "maxChannelError": 1,
+            "absoluteError": 160,
+            "bounds": [
+              142,
+              432,
+              578,
+              848
+            ]
+          }
+        },
+        {
+          "id": "skeleton/user-profile",
+          "theme": "light",
+          "nativeSHA256": "77b455b54dc509a5f24f3d66800c4f07e072ab9da29b0a39a300d3c934249182",
+          "webSHA256": "18d33afca9438e2959c5cdf3490dcbfda3d4ff3966330d90c6c2e4b04cd58a63",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/user-profile",
+          "referenceSHA256": "96a560da2ebc5943d92db96f6db73af2a3edc9c76ea508a18740fc53d64b2a25",
+          "nativeReference": {
+            "changedPixels": 24,
+            "maxChannelError": 1,
+            "absoluteError": 40,
+            "bounds": [
+              164,
+              600,
+              244,
+              680
+            ]
+          },
+          "webReference": {
+            "changedPixels": 24,
+            "maxChannelError": 1,
+            "absoluteError": 40,
+            "bounds": [
+              164,
+              600,
+              244,
+              680
+            ]
+          }
+        },
+        {
+          "id": "skeleton/user-profile",
+          "theme": "dark",
+          "nativeSHA256": "a873e093741d46792f2291fd19a8c8d9f1017e196e16e32a5bf3f5bb2e60d0a3",
+          "webSHA256": "88d9a1291b955b3379e6509813ef88b13b3cf784c0402dd3c19385eccf5e8300",
+          "nativeWeb": {
+            "changedPixels": 0,
+            "maxChannelError": 0,
+            "absoluteError": 0,
+            "bounds": null
+          },
+          "candidate": "skeleton/user-profile",
+          "referenceSHA256": "fc540d4d3d63f0ec6ece08f511bd6ac49e736152b1dc67086c72fe0b37a27469",
+          "nativeReference": {
+            "changedPixels": 88,
+            "maxChannelError": 1,
+            "absoluteError": 176,
+            "bounds": [
+              164,
+              600,
+              556,
+              680
+            ]
+          },
+          "webReference": {
+            "changedPixels": 88,
+            "maxChannelError": 1,
+            "absoluteError": 176,
+            "bounds": [
+              164,
+              600,
+              556,
+              680
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "artifact": {
+    "inputsSha256": "eb814ca7c80aa366d72aea5b6450a0858332265c9697eb043a8e9469d270a2f7",
+    "artifactSha256": "4583929d7fa28b419587e6609dd8864d9ed0eda5ccf9ca30590b75cd419d5b62",
+    "glueSha256": "27606fc0bb9024a998c76aca5ad0d23ac0d4c01bee402d7596ea75c7c89a7859",
+    "commit": null,
+    "source": "local"
+  },
+  "recordings": {
+    "animation-types-dark-120": {
+      "demo": "skeleton/animation-types",
+      "section": "Animation Types",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 180.0,
+        "height": 640.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "sha256": "0b744dde8632c03f3d29cbf619e08b639db1f9b439276ad06cba75515d8d19ec"
+      },
+      "comparisonSha256": "ee5b8a6ca8f4df26992c9293b68814fd7377e01ede11ec323c192ec0d3d57c25",
+      "sequenceSha256": {
+        "native": "fcba83821c5318361d9a0fd3109fe8b9cd985995831ae34477bdc32326331f73",
+        "web": "995931a384a00644550efc04ec70aec3af9cc22e480cc556113059b626cdb457",
+        "hero": "6c5572d70177974321df1353a61524105c76c447594f3c3fbea8621feb0478da"
+      },
+      "uniqueImages": {
+        "native": 237,
+        "web": 237,
+        "hero": 240
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 85698749,
+        "maxChannelError": 162,
+        "changedPixels": 15237625
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 117778456,
+        "maxChannelError": 162,
+        "changedPixels": 15262308
+      },
+      "nativeWeb": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 46591597,
+        "maxChannelError": 162,
+        "changedPixels": 465244
+      },
+      "centerSamplesEvery250Ms": {
+        "native": {
+          "pulse": [
+            [
+              28,
+              29,
+              30
+            ],
+            [
+              27,
+              28,
+              29
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              17,
+              18,
+              19
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              27,
+              28,
+              29
+            ],
+            [
+              28,
+              29,
+              30
+            ]
+          ],
+          "static": [
+            28,
+            29,
+            30
+          ]
+        },
+        "web": {
+          "pulse": [
+            [
+              28,
+              29,
+              30
+            ],
+            [
+              27,
+              28,
+              29
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              17,
+              18,
+              19
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              27,
+              28,
+              29
+            ],
+            [
+              28,
+              29,
+              30
+            ]
+          ],
+          "static": [
+            28,
+            29,
+            30
+          ]
+        },
+        "hero": {
+          "pulse": [
+            [
+              29,
+              29,
+              30
+            ],
+            [
+              27,
+              27,
+              29
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              17,
+              17,
+              19
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              27,
+              27,
+              29
+            ],
+            [
+              29,
+              29,
+              30
+            ]
+          ],
+          "static": [
+            28,
+            29,
+            30
+          ]
+        }
+      }
+    },
+    "animation-types-dark-60": {
+      "demo": "skeleton/animation-types",
+      "section": "Animation Types",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 180.0,
+        "height": 640.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "sha256": "0b744dde8632c03f3d29cbf619e08b639db1f9b439276ad06cba75515d8d19ec"
+      },
+      "comparisonSha256": "674d0d6bb8210d158093589701befe3e4319d69790420587823fab23e0b27f3c",
+      "sequenceSha256": {
+        "native": "5b7f414b1c966caf5d6307943f9dd9c92ab25d1d636070c2d04deec9da3f49c5",
+        "web": "452533e11d7a88018dac66a6bebfadd54eceefa4dd36afc7067a56b22f0d4e0e",
+        "hero": "e8ee976ee8ace76a3a6c025507bef09fe4ff81778a867c29399b7e18689100f2"
+      },
+      "uniqueImages": {
+        "native": 119,
+        "web": 119,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 43566737,
+        "maxChannelError": 162,
+        "changedPixels": 7976251
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 59774252,
+        "maxChannelError": 162,
+        "changedPixels": 7988716
+      },
+      "nativeWeb": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 23539305,
+        "maxChannelError": 162,
+        "changedPixels": 235050
+      },
+      "centerSamplesEvery250Ms": {
+        "native": {
+          "pulse": [
+            [
+              28,
+              29,
+              30
+            ],
+            [
+              27,
+              28,
+              29
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              17,
+              18,
+              19
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              27,
+              28,
+              29
+            ],
+            [
+              28,
+              29,
+              30
+            ]
+          ],
+          "static": [
+            28,
+            29,
+            30
+          ]
+        },
+        "web": {
+          "pulse": [
+            [
+              28,
+              29,
+              30
+            ],
+            [
+              27,
+              28,
+              29
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              17,
+              18,
+              19
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              27,
+              28,
+              29
+            ],
+            [
+              28,
+              29,
+              30
+            ]
+          ],
+          "static": [
+            28,
+            29,
+            30
+          ]
+        },
+        "hero": {
+          "pulse": [
+            [
+              29,
+              29,
+              30
+            ],
+            [
+              27,
+              27,
+              29
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              17,
+              17,
+              19
+            ],
+            [
+              19,
+              19,
+              20
+            ],
+            [
+              23,
+              23,
+              24
+            ],
+            [
+              27,
+              27,
+              29
+            ],
+            [
+              29,
+              29,
+              30
+            ]
+          ],
+          "static": [
+            28,
+            29,
+            30
+          ]
+        }
+      }
+    },
+    "animation-types-light-120": {
+      "demo": "skeleton/animation-types",
+      "section": "Animation Types",
+      "theme": "light",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 180.0,
+        "height": 640.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "sha256": "0b744dde8632c03f3d29cbf619e08b639db1f9b439276ad06cba75515d8d19ec"
+      },
+      "comparisonSha256": "7e90989d70b42b6aa9f8217183c7bd7a04ef33e9223c322a5a314d39ce208406",
+      "sequenceSha256": {
+        "native": "1679bc796b4ffcbe1a4489fdb262ab5f003805c99be789784416e988b230f33f",
+        "web": "1ab294b00ca8032f81ff542377893fbbda397da6e9010994540b0b69d9f7b71b",
+        "hero": "47d4991fc9d4fb5ede89bdf33ec288708e4b5b41e498c9e544198ad12c38ea45"
+      },
+      "uniqueImages": {
+        "native": 227,
+        "web": 227,
+        "hero": 240
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 82377567,
+        "maxChannelError": 132,
+        "changedPixels": 12156616
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 104843383,
+        "maxChannelError": 132,
+        "changedPixels": 12197696
+      },
+      "nativeWeb": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 32761104,
+        "maxChannelError": 132,
+        "changedPixels": 449496
+      },
+      "centerSamplesEvery250Ms": {
+        "native": {
+          "pulse": [
+            [
+              237,
+              237,
+              238
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              239,
+              239,
+              240
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              239,
+              239,
+              240
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              237,
+              237,
+              238
+            ]
+          ],
+          "static": [
+            237,
+            237,
+            238
+          ]
+        },
+        "web": {
+          "pulse": [
+            [
+              237,
+              237,
+              238
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              239,
+              239,
+              240
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              239,
+              239,
+              240
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              237,
+              237,
+              238
+            ]
+          ],
+          "static": [
+            237,
+            237,
+            238
+          ]
+        },
+        "hero": {
+          "pulse": [
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              240,
+              240,
+              240
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              240,
+              240,
+              240
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              238,
+              238,
+              238
+            ]
+          ],
+          "static": [
+            237,
+            237,
+            238
+          ]
+        }
+      }
+    },
+    "animation-types-light-60": {
+      "demo": "skeleton/animation-types",
+      "section": "Animation Types",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 180.0,
+        "height": 640.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "sha256": "0b744dde8632c03f3d29cbf619e08b639db1f9b439276ad06cba75515d8d19ec"
+      },
+      "comparisonSha256": "820e2d85d37a5e016f4ffe40fd22344d6c682338bb8388302c210f5f58aca821",
+      "sequenceSha256": {
+        "native": "8544b49dc6f7e6b6f85bb6e1c6e5525047c26f2f1bc2529f592d4fa212bf8e80",
+        "web": "2edb8ab222ff97753ce896acb4b4cec7e1c9730d91dea178bb330ed301ad91ad",
+        "hero": "007ba09eb7d310947f55624136a372a9020c54e79ce641b3d5d0350827f97244"
+      },
+      "uniqueImages": {
+        "native": 115,
+        "web": 115,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 41804374,
+        "maxChannelError": 132,
+        "changedPixels": 6235275
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 53154696,
+        "maxChannelError": 132,
+        "changedPixels": 6256031
+      },
+      "nativeWeb": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 16551786,
+        "maxChannelError": 132,
+        "changedPixels": 227106
+      },
+      "centerSamplesEvery250Ms": {
+        "native": {
+          "pulse": [
+            [
+              237,
+              237,
+              238
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              239,
+              239,
+              240
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              239,
+              239,
+              240
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              237,
+              237,
+              238
+            ]
+          ],
+          "static": [
+            237,
+            237,
+            238
+          ]
+        },
+        "web": {
+          "pulse": [
+            [
+              237,
+              237,
+              238
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              239,
+              239,
+              240
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              239,
+              239,
+              240
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              237,
+              237,
+              238
+            ]
+          ],
+          "static": [
+            237,
+            237,
+            238
+          ]
+        },
+        "hero": {
+          "pulse": [
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              240,
+              240,
+              240
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              240,
+              240,
+              240
+            ],
+            [
+              238,
+              238,
+              238
+            ],
+            [
+              238,
+              238,
+              238
+            ]
+          ],
+          "static": [
+            237,
+            237,
+            238
+          ]
+        }
+      }
+    },
+    "animation-types-reduce-dark-60": {
+      "demo": "skeleton/animation-types",
+      "section": "Animation Types",
+      "theme": "dark",
+      "motion": "reduce",
+      "fps": 60,
+      "viewport": {
+        "width": 180.0,
+        "height": 640.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "sha256": "0b744dde8632c03f3d29cbf619e08b639db1f9b439276ad06cba75515d8d19ec"
+      },
+      "comparisonSha256": "f0ca1dd9ab18c5384c7586b82ee9f1b0eca785dbfea66ba54442a45f1897332f",
+      "sequenceSha256": {
+        "native": "aa90480e2ad07b7b823585b301594ea951996a1bcb80a6a6497b76793fee5f4d",
+        "web": "9812956e4c21f441ff01c7cf96a60d3fd9c3eb01f30e78aa12552b3513ffb29a",
+        "hero": "224e8e943ea2ff9d14b9b6219b0e87481142b0149c048b277fae0f12974e70f8"
+      },
+      "uniqueImages": {
+        "native": 1,
+        "web": 1,
+        "hero": 121
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 207539956,
+        "maxChannelError": 162,
+        "changedPixels": 12076912
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 223747476,
+        "maxChannelError": 162,
+        "changedPixels": 12089382
+      },
+      "nativeWeb": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 23539300,
+        "maxChannelError": 162,
+        "changedPixels": 235045
+      }
+    },
+    "animation-types-reduce-light-60": {
+      "demo": "skeleton/animation-types",
+      "section": "Animation Types",
+      "theme": "light",
+      "motion": "reduce",
+      "fps": 60,
+      "viewport": {
+        "width": 180.0,
+        "height": 640.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
+        "sha256": "0b744dde8632c03f3d29cbf619e08b639db1f9b439276ad06cba75515d8d19ec"
+      },
+      "comparisonSha256": "c69fc24c039fb54dac5cff0a8f8c3b5b94f21c379b03c871343ec94d110a63a7",
+      "sequenceSha256": {
+        "native": "86b4786b5a0ccb7155b6d2257932fb5e68d8080b0f2d98fa542688bb12616f42",
+        "web": "6c088e05eceac55a1911acf5d9d3a6adaab8b03684c63051ead52869964c1149",
+        "hero": "58bd29a1d218d35f5062e3f4f28747ad112cc13190f53d06a655a071b05ca855"
+      },
+      "uniqueImages": {
+        "native": 1,
+        "web": 1,
+        "hero": 121
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 97914495,
+        "maxChannelError": 132,
+        "changedPixels": 11689648
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 109264805,
+        "maxChannelError": 132,
+        "changedPixels": 11710383
+      },
+      "nativeWeb": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 16551750,
+        "maxChannelError": 132,
+        "changedPixels": 227070
+      }
+    },
+    "grid-dark-120": {
+      "demo": "skeleton/grid",
+      "section": "Grid",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/grid.tsx",
+        "sha256": "3e5315dbf4239beb6376b1dddcc06c867ec434db29d3adb1e7d6415de4f2d154"
+      },
+      "comparisonSha256": "e0cb6dbc3b3d0339a6a726fd424705d7933f4741186eabc27bb40cd08090f38d",
+      "sequenceSha256": {
+        "native": "b0c9417f004e54777f457b289ecbb01d1a4a91cff9c9aa7563c1cc8e906793ba",
+        "web": "cdd7fae042da3056713faf36d014b7a514654c4792ece99fe773b82c9a503f1a",
+        "hero": "ae718ed06b613066957622d21f3788388f79b31c6cb0721cea0638f111c410cc"
+      },
+      "uniqueImages": {
+        "native": 236,
+        "web": 236,
+        "hero": 240
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 287,
+        "absoluteError": 17198862,
+        "maxChannelError": 4,
+        "changedPixels": 9192900
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 287,
+        "absoluteError": 17198670,
+        "maxChannelError": 4,
+        "changedPixels": 9192852
+      },
+      "nativeWeb": {
+        "exact": 281,
+        "total": 287,
+        "absoluteError": 288,
+        "maxChannelError": 1,
+        "changedPixels": 288
+      }
+    },
+    "grid-dark-60": {
+      "demo": "skeleton/grid",
+      "section": "Grid",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/grid.tsx",
+        "sha256": "3e5315dbf4239beb6376b1dddcc06c867ec434db29d3adb1e7d6415de4f2d154"
+      },
+      "comparisonSha256": "86bfd40a0265b10f559a2ed4884eba207f8d8b7a880f410dadc36feb06b93045",
+      "sequenceSha256": {
+        "native": "122393a1a6b1112e1e26ef28c8af0e1ef413ccd2c3b7632e1de6e04e6de2528e",
+        "web": "57c807bff0f75277853e3f06c82f042ec5a8d245cd0bb343c0914ac34969386a",
+        "hero": "6cd6b492f22f598190a8ea3ac313d1db4d6b97a1f31e8c62d20bf355f6b4d423"
+      },
+      "uniqueImages": {
+        "native": 118,
+        "web": 118,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 8658184,
+        "maxChannelError": 4,
+        "changedPixels": 4633522
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 8658232,
+        "maxChannelError": 4,
+        "changedPixels": 4633522
+      },
+      "nativeWeb": {
+        "exact": 144,
+        "total": 145,
+        "absoluteError": 48,
+        "maxChannelError": 1,
+        "changedPixels": 48
+      }
+    },
+    "grid-light-120": {
+      "demo": "skeleton/grid",
+      "section": "Grid",
+      "theme": "light",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/grid.tsx",
+        "sha256": "3e5315dbf4239beb6376b1dddcc06c867ec434db29d3adb1e7d6415de4f2d154"
+      },
+      "comparisonSha256": "2a987f50d8ca34d437ec223bf2b8364656a0a6ab1b358f6910af3ca65d6fc779",
+      "sequenceSha256": {
+        "native": "420a37910b0cea78b692a1557ee1f0844b14c46ac369d4c91c139cb9995304d2",
+        "web": "d76c8805080aa0fc378af290908f3bb82aa7e543169e2d634d72ffce512f6bff",
+        "hero": "f0c280ee887de22a504a54f01dd72bc73fa9e4fb656bc6a632a3bb0c062beb11"
+      },
+      "uniqueImages": {
+        "native": 226,
+        "web": 226,
+        "hero": 238
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 18086637,
+        "maxChannelError": 2,
+        "changedPixels": 8254329
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 18086814,
+        "maxChannelError": 2,
+        "changedPixels": 8254556
+      },
+      "nativeWeb": {
+        "exact": 268,
+        "total": 287,
+        "absoluteError": 707,
+        "maxChannelError": 1,
+        "changedPixels": 707
+      }
+    },
+    "grid-light-60": {
+      "demo": "skeleton/grid",
+      "section": "Grid",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/grid.tsx",
+        "sha256": "3e5315dbf4239beb6376b1dddcc06c867ec434db29d3adb1e7d6415de4f2d154"
+      },
+      "comparisonSha256": "9c10b5899167ff924fab0e711ba07862d846f214fc2caec8c456a8f9e9f66dc9",
+      "sequenceSha256": {
+        "native": "1de4af503bff853805b0a5b6cd470038efb447e5498e7105194844243b956abb",
+        "web": "b9f9c4a1f34e318c9ad8e85a26ea8324f462006b9892eb01cb40fec534d3d606",
+        "hero": "8af448be17b61f4d0f007b387902f8156f4d8423832bc9825039af15bd79a2ed"
+      },
+      "uniqueImages": {
+        "native": 114,
+        "web": 114,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 9105642,
+        "maxChannelError": 2,
+        "changedPixels": 4159214
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 9105725,
+        "maxChannelError": 2,
+        "changedPixels": 4159345
+      },
+      "nativeWeb": {
+        "exact": 136,
+        "total": 145,
+        "absoluteError": 373,
+        "maxChannelError": 1,
+        "changedPixels": 373
+      }
+    },
+    "list-items-dark-120": {
+      "demo": "skeleton/list",
+      "section": "List Items",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/list.tsx",
+        "sha256": "e53926037ddaf9bd73fa4d50a5355e9a40431ee81641a30d5990cd342492ef76"
+      },
+      "comparisonSha256": "b04a89f099ce45e05422ea76e1581abe3327632652a70f69992d4c648b3801d2",
+      "sequenceSha256": {
+        "native": "0bb74a38cb5da41f7d636f6c3a953fe27d32d2f71a3bdb2b01811eb7392909e4",
+        "web": "951d9e0428401f9f2108a667f52635777797fe8d96d68bba316800e8636fc813",
+        "hero": "d09a1c0701c4ddc6cbbdb3fecf4df2c96153c815999721a9759215c01a9b98f8"
+      },
+      "uniqueImages": {
+        "native": 237,
+        "web": 236,
+        "hero": 240
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 13666235,
+        "maxChannelError": 5,
+        "changedPixels": 7291938
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 13666289,
+        "maxChannelError": 5,
+        "changedPixels": 7291884
+      },
+      "nativeWeb": {
+        "exact": 274,
+        "total": 287,
+        "absoluteError": 234,
+        "maxChannelError": 1,
+        "changedPixels": 234
+      }
+    },
+    "list-items-dark-60": {
+      "demo": "skeleton/list",
+      "section": "List Items",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/list.tsx",
+        "sha256": "e53926037ddaf9bd73fa4d50a5355e9a40431ee81641a30d5990cd342492ef76"
+      },
+      "comparisonSha256": "a5baa556115e78b426da4aba9e55521e2d704fac6214a39400a4e2e2de1ba901",
+      "sequenceSha256": {
+        "native": "dcd95bd82d59355340a35a9c49c5ad4322e082756d4cca67a79866caf6bcd84f",
+        "web": "fadafe3b72223a4dd37087406b4e5fc9fbcde669e6cf21083af577a4767a06d5",
+        "hero": "4282e2e208adf6b87de4f6d8f96bd5b8026fe45d5feb7cf86461d03174563c4c"
+      },
+      "uniqueImages": {
+        "native": 119,
+        "web": 118,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 6877689,
+        "maxChannelError": 5,
+        "changedPixels": 3669291
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 6877725,
+        "maxChannelError": 5,
+        "changedPixels": 3669273
+      },
+      "nativeWeb": {
+        "exact": 139,
+        "total": 145,
+        "absoluteError": 108,
+        "maxChannelError": 1,
+        "changedPixels": 108
+      }
+    },
+    "list-items-light-120": {
+      "demo": "skeleton/list",
+      "section": "List Items",
+      "theme": "light",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/list.tsx",
+        "sha256": "e53926037ddaf9bd73fa4d50a5355e9a40431ee81641a30d5990cd342492ef76"
+      },
+      "comparisonSha256": "dc1b465a2edd2ec286348689091a71e6fefaf252f6ff0bf33934765b10c15ec8",
+      "sequenceSha256": {
+        "native": "3eaab8266df3b8d258cdeb19846a915920fd828f3e3c0ece278aa4f8218ec07b",
+        "web": "69b86ffc80cdae24a4ba3639eda3402877b2c34bd274f7d5fc7095df6c1a9223",
+        "hero": "6a613d1e32424d2966dafac05ea0dc055ae7dd6128769991713d8aaa92b1c0ea"
+      },
+      "uniqueImages": {
+        "native": 226,
+        "web": 227,
+        "hero": 240
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 287,
+        "absoluteError": 14757264,
+        "maxChannelError": 2,
+        "changedPixels": 6711375
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 287,
+        "absoluteError": 14758485,
+        "maxChannelError": 2,
+        "changedPixels": 6711528
+      },
+      "nativeWeb": {
+        "exact": 247,
+        "total": 287,
+        "absoluteError": 1623,
+        "maxChannelError": 1,
+        "changedPixels": 1623
+      }
+    },
+    "list-items-light-60": {
+      "demo": "skeleton/list",
+      "section": "List Items",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/list.tsx",
+        "sha256": "e53926037ddaf9bd73fa4d50a5355e9a40431ee81641a30d5990cd342492ef76"
+      },
+      "comparisonSha256": "78d16722e2336a4f39fc8d3cc26c9ce489eb75dcd59b0a94534436c6bd20f444",
+      "sequenceSha256": {
+        "native": "1e3545e46251e277d1d22dc124eec9677cec698a1ed9fc9368c7fc13f83ae7ab",
+        "web": "59b6582f6358d242b1c950e2aec7d0061c0789f539552946af4c535a49fc352b",
+        "hero": "5216950d04d4b7405c2640a3913267e66b99dde09ede79abff93ee95e1b1411c"
+      },
+      "uniqueImages": {
+        "native": 114,
+        "web": 114,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 7439004,
+        "maxChannelError": 2,
+        "changedPixels": 3384225
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 7439040,
+        "maxChannelError": 2,
+        "changedPixels": 3384306
+      },
+      "nativeWeb": {
+        "exact": 131,
+        "total": 145,
+        "absoluteError": 288,
+        "maxChannelError": 1,
+        "changedPixels": 288
+      }
+    },
+    "single-shimmer-dark-120": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "bc5409d4df0a20561e680c50378c39f5712c8d35f2f9e4a9e02bfb84bbd98fd2",
+      "sequenceSha256": {
+        "native": "fa93c5ca9a6432339f55a6a544a28d2776491cc27a151879384d2de49a0efb45",
+        "web": "9f14a7400dd591f988bf18331f0ff9ec1b7a8be990d7428f688b3245fa5934d3",
+        "hero": "8d0b1fb1aad967248b94f6f8c13e97ed978008c32b7e129351d57c2dcffc41dd"
+      },
+      "uniqueImages": {
+        "native": 238,
+        "web": 238,
+        "hero": 236
+      },
+      "nativeReference": {
+        "exact": 5,
+        "total": 287,
+        "absoluteError": 18859369,
+        "maxChannelError": 10,
+        "changedPixels": 11722902
+      },
+      "webReference": {
+        "exact": 5,
+        "total": 287,
+        "absoluteError": 18859369,
+        "maxChannelError": 10,
+        "changedPixels": 11722902
+      },
+      "nativeWeb": {
+        "exact": 287,
+        "total": 287,
+        "absoluteError": 0,
+        "maxChannelError": 0,
+        "changedPixels": 0
+      }
+    },
+    "single-shimmer-dark-60": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "199a6cdc655f77fd7fb176b6b0e23d6e34a9fbbad54139c68e1087b90740ef45",
+      "sequenceSha256": {
+        "native": "7d86aa6955404916ea022d81210e6831ea965f4c23fa484a4b1ea64185e05834",
+        "web": "09599e843bd6b7a1c3ad37798b688222a505c00149b8cd527ae909bb6e77c86c",
+        "hero": "ba7d99da1c1168a9ecf069829df449e0a477c9c93e01690509bcd147919fa9cc"
+      },
+      "uniqueImages": {
+        "native": 120,
+        "web": 120,
+        "hero": 118
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 9529072,
+        "maxChannelError": 10,
+        "changedPixels": 5911955
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 9529072,
+        "maxChannelError": 10,
+        "changedPixels": 5911955
+      },
+      "nativeWeb": {
+        "exact": 145,
+        "total": 145,
+        "absoluteError": 0,
+        "maxChannelError": 0,
+        "changedPixels": 0
+      }
+    },
+    "single-shimmer-light-120": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "light",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "bb8326a9c92d432063fb255f113ddb2c29792a390d36f2b0a7d4e440e3146aed",
+      "sequenceSha256": {
+        "native": "87f482b26a84b3c3d43b3dbe6383e7a02b8323f30601042f72f0b285d5ec5fc9",
+        "web": "b0e9b31f5aba175de3f1af0b5a17d7bfcbabc8529e5e6685d1cc37e8b6a87137",
+        "hero": "eec42ae64a1f702ac6fbff325e52e2aae80981cb9d867fd2c6685fcf4b954fb1"
+      },
+      "uniqueImages": {
+        "native": 235,
+        "web": 235,
+        "hero": 234
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 17962535,
+        "maxChannelError": 4,
+        "changedPixels": 9549555
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 17963627,
+        "maxChannelError": 4,
+        "changedPixels": 9550155
+      },
+      "nativeWeb": {
+        "exact": 270,
+        "total": 287,
+        "absoluteError": 1740,
+        "maxChannelError": 1,
+        "changedPixels": 816
+      }
+    },
+    "single-shimmer-light-60": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "6dc62b3f86254ff751e9336e8bc530b8529211b742c144603e928a6a7c582696",
+      "sequenceSha256": {
+        "native": "a85168b270ad4ec0a901e30c53daf7ac25a0a474f18636889c571493d46137bb",
+        "web": "eed01422375edae73daa86df994b6cbebac0ffbeb84bcf9bb2bd58167eceae87",
+        "hero": "b1d4d4d45abaa8b8415847310fb3e261eff2b0a5aa24edd2992b7cfe2963ba1d"
+      },
+      "uniqueImages": {
+        "native": 118,
+        "web": 118,
+        "hero": 118
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 9049688,
+        "maxChannelError": 3,
+        "changedPixels": 4819050
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 9049688,
+        "maxChannelError": 3,
+        "changedPixels": 4819050
+      },
+      "nativeWeb": {
+        "exact": 145,
+        "total": 145,
+        "absoluteError": 0,
+        "maxChannelError": 0,
+        "changedPixels": 0
+      }
+    },
+    "single-shimmer-reduce-dark-60": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "dark",
+      "motion": "reduce",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "cad0844de1aed5871253f1925a325b7bca231e692b3a4a184d0f8fbaf2e3490e",
+      "sequenceSha256": {
+        "native": "9a27923a805495d91147763292f7004c412d508a51fdd2525b87d2212ed3f2d3",
+        "web": "acf3e15df0ca288cb9fb9fbdd634de75b63dbc5b3f68056ad73218585f08bc91",
+        "hero": "c167a848216e1c3b1501cc8aecac56a61d28e8f107ec2133434b2f774f650b14"
+      },
+      "uniqueImages": {
+        "native": 1,
+        "web": 1,
+        "hero": 118
+      },
+      "nativeReference": {
+        "exact": 4,
+        "total": 145,
+        "absoluteError": 175536974,
+        "maxChannelError": 15,
+        "changedPixels": 8532557
+      },
+      "webReference": {
+        "exact": 4,
+        "total": 145,
+        "absoluteError": 175536974,
+        "maxChannelError": 15,
+        "changedPixels": 8532557
+      },
+      "nativeWeb": {
+        "exact": 145,
+        "total": 145,
+        "absoluteError": 0,
+        "maxChannelError": 0,
+        "changedPixels": 0
+      }
+    },
+    "single-shimmer-reduce-light-60": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "light",
+      "motion": "reduce",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "aea53b726dfd3ec6ce5c9ec37b4d5d4e50ace620e070a3a7403a089b373004ea",
+      "sequenceSha256": {
+        "native": "a1532a859853df524c6ae1cc21a34524d6a67bb38d481f04fd735ab856c0c179",
+        "web": "7c239b44f797d7b7014a4ea10a02f403d0c1c85adacdd60ee8f0c113fedbcc67",
+        "hero": "4abd836cc3a098597bf55737cbe46e88037f378e6d3a6a16afe7e4073924b339"
+      },
+      "uniqueImages": {
+        "native": 1,
+        "web": 1,
+        "hero": 118
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 110502286,
+        "maxChannelError": 9,
+        "changedPixels": 8390136
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 110502286,
+        "maxChannelError": 9,
+        "changedPixels": 8390136
+      },
+      "nativeWeb": {
+        "exact": 145,
+        "total": 145,
+        "absoluteError": 0,
+        "maxChannelError": 0,
+        "changedPixels": 0
+      }
+    },
+    "text-content-dark-120": {
+      "demo": "skeleton/text-content",
+      "section": "Text Content",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+        "sha256": "ed3737c3ed4d3a04ce75c1f766046881394d5526bd095dbb507c3b5c03682d54"
+      },
+      "comparisonSha256": "bf1683eca4248bb353aa978c108fc40f1781ebf0613d87ab02c258b23e0ed580",
+      "sequenceSha256": {
+        "native": "4fb74b25772545f3767f904de189b8b576c4528b29c624f2f70cb243e1fbf839",
+        "web": "159dd81c5506429833763045ee00b163cdf89cd4cd4d8a55f564102a2e71185e",
+        "hero": "5e12ec68b739b4ff5d007eb4f8ff4b7f966b5ff22ef859ea87dfe7be912ded60"
+      },
+      "uniqueImages": {
+        "native": 236,
+        "web": 236,
+        "hero": 240
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 287,
+        "absoluteError": 13663228,
+        "maxChannelError": 5,
+        "changedPixels": 7678222
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 287,
+        "absoluteError": 13663200,
+        "maxChannelError": 5,
+        "changedPixels": 7678194
+      },
+      "nativeWeb": {
+        "exact": 236,
+        "total": 287,
+        "absoluteError": 404,
+        "maxChannelError": 1,
+        "changedPixels": 404
+      }
+    },
+    "text-content-dark-60": {
+      "demo": "skeleton/text-content",
+      "section": "Text Content",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+        "sha256": "ed3737c3ed4d3a04ce75c1f766046881394d5526bd095dbb507c3b5c03682d54"
+      },
+      "comparisonSha256": "e416a4125322a20342535e8facf1e70b45ae1d0f35c53a3cae66ba86ec37a5f9",
+      "sequenceSha256": {
+        "native": "b7a73c463a1496b6269ba05d7936d0c115c6d82a88ac6688ee1222c5439e4115",
+        "web": "9674a8fc1252c32dcf4769a09ae69c83294e02160ec189cfc1f3b1244d544b72",
+        "hero": "fdd8b661a341e2fad807237d993dca22263be02725ff6341c259cfce1e15927f"
+      },
+      "uniqueImages": {
+        "native": 118,
+        "web": 118,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 6896396,
+        "maxChannelError": 5,
+        "changedPixels": 3872055
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 6896522,
+        "maxChannelError": 5,
+        "changedPixels": 3872181
+      },
+      "nativeWeb": {
+        "exact": 129,
+        "total": 145,
+        "absoluteError": 126,
+        "maxChannelError": 1,
+        "changedPixels": 126
+      }
+    },
+    "text-content-light-120": {
+      "demo": "skeleton/text-content",
+      "section": "Text Content",
+      "theme": "light",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+        "sha256": "ed3737c3ed4d3a04ce75c1f766046881394d5526bd095dbb507c3b5c03682d54"
+      },
+      "comparisonSha256": "46cc1be7ad39054588f97ffccc63f2625ab13b300ba55d5458cebc7214f87025",
+      "sequenceSha256": {
+        "native": "bec8fffe2d0073ede11f14f0e17b61e48f1414955afbcb0317fa20deea3afb6c",
+        "web": "c91a79477fdf6c5b6839ca1958e085a6e1f2a8f693594965823f3642072f70ab",
+        "hero": "54a7b93058a965a76e4d9efa3757652202f0db33e84da8861f91e5813373cc7b"
+      },
+      "uniqueImages": {
+        "native": 225,
+        "web": 225,
+        "hero": 240
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 287,
+        "absoluteError": 15239061,
+        "maxChannelError": 2,
+        "changedPixels": 6977807
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 287,
+        "absoluteError": 15239713,
+        "maxChannelError": 2,
+        "changedPixels": 6977807
+      },
+      "nativeWeb": {
+        "exact": 222,
+        "total": 287,
+        "absoluteError": 1132,
+        "maxChannelError": 1,
+        "changedPixels": 1132
+      }
+    },
+    "text-content-light-60": {
+      "demo": "skeleton/text-content",
+      "section": "Text Content",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+        "sha256": "ed3737c3ed4d3a04ce75c1f766046881394d5526bd095dbb507c3b5c03682d54"
+      },
+      "comparisonSha256": "dd588b0fc4081ee7cd2a831f0f21c385b9127c0b78b7ebb0f73d73ce40037d7d",
+      "sequenceSha256": {
+        "native": "f1917cf41724ebc2e0d320d2ed1f693993e2a1e2284ebe5b3d4088025a3a753b",
+        "web": "e73c69c990597f3fbce9e703c14d7158965d9d0688015ac8c309eb3d85b1903a",
+        "hero": "4dab3b8d1ca8d610e937055005d6128ed60b7361d38e41ed4b7f643fa9879be5"
+      },
+      "uniqueImages": {
+        "native": 113,
+        "web": 113,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 7663507,
+        "maxChannelError": 2,
+        "changedPixels": 3509701
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 7663507,
+        "maxChannelError": 2,
+        "changedPixels": 3509701
+      },
+      "nativeWeb": {
+        "exact": 145,
+        "total": 145,
+        "absoluteError": 0,
+        "maxChannelError": 0,
+        "changedPixels": 0
+      }
+    },
+    "usage-dark-120": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "1bd548338a108681c3726793099b48fde33602b3470c8a6027b8718e8a39ba4b",
+      "sequenceSha256": {
+        "native": "cd488c49dcb2bf5baef35352d83c687e5fce2d220b16cfb37925fde0b43c064f",
+        "web": "22502914d8e03c25643f8e2279ee06b3da58c7ec52f038c40bcf856dea8deffe",
+        "hero": "413a0dcc9479e28dfd6608816955600fe4a62bcc4e2e8d4cf82772067d6b66a0"
+      },
+      "uniqueImages": {
+        "native": 236,
+        "web": 236,
+        "hero": 240
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 17871803,
+        "maxChannelError": 5,
+        "changedPixels": 9582232
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 17871844,
+        "maxChannelError": 5,
+        "changedPixels": 9582234
+      },
+      "nativeWeb": {
+        "exact": 274,
+        "total": 287,
+        "absoluteError": 187,
+        "maxChannelError": 1,
+        "changedPixels": 187
+      },
+      "crossingMs": {
+        "hero": [
+          509.24,
+          749.95,
+          999.95,
+          1249.95,
+          1490.61
+        ],
+        "native": [
+          509.19,
+          749.9,
+          1000.19,
+          1250.07,
+          1490.6
+        ],
+        "web": [
+          509.19,
+          749.9,
+          1000.19,
+          1250.07,
+          1490.6
+        ]
+      }
+    },
+    "usage-dark-60": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "68eee9fd09de285130c2003b06493212679cc66c8f77e3757c12f8a5852c0008",
+      "sequenceSha256": {
+        "native": "0ccc84298722185830e26cf6e773cfdbbf95ed2ebb91098ae00b669f62b43ed6",
+        "web": "f382c2ad28b7f8fb09772ace5c40b1ecdac17f736815bd8749de792908c0b8d4",
+        "hero": "2136d8abff2c46ec24daf7e87d34f8164c603e48a33e00397d59ccff0f421675"
+      },
+      "uniqueImages": {
+        "native": 118,
+        "web": 118,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 9028705,
+        "maxChannelError": 5,
+        "changedPixels": 4856803
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 9028726,
+        "maxChannelError": 5,
+        "changedPixels": 4856803
+      },
+      "nativeWeb": {
+        "exact": 139,
+        "total": 145,
+        "absoluteError": 149,
+        "maxChannelError": 1,
+        "changedPixels": 149
+      },
+      "crossingMs": {
+        "hero": [
+          509.58,
+          749.91,
+          999.91,
+          1249.9,
+          1490.47
+        ],
+        "native": [
+          509.14,
+          749.83,
+          1000.2,
+          1249.98,
+          1490.59
+        ],
+        "web": [
+          509.14,
+          749.83,
+          1000.2,
+          1249.98,
+          1490.59
+        ]
+      }
+    },
+    "usage-light-120": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "light",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "fb31b9c3a01a6feb55de5a792bff7bea6a2ebb56d72d2c7bdff254111f69ee2b",
+      "sequenceSha256": {
+        "native": "f372e58c7edaa37f944649543719b7d24a1c3fe473ba8960d62f870cd6335d08",
+        "web": "edb1d120bda0ebd55e1ac78a7824b183d61fed5de667a827c5428f7446adfd59",
+        "hero": "4c83e5619347020c05ba15b29f912346b1c92d1cfe45f8995fd95b67b9bceea6"
+      },
+      "uniqueImages": {
+        "native": 228,
+        "web": 227,
+        "hero": 240
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 287,
+        "absoluteError": 18855047,
+        "maxChannelError": 2,
+        "changedPixels": 8551882
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 287,
+        "absoluteError": 18854896,
+        "maxChannelError": 2,
+        "changedPixels": 8552053
+      },
+      "nativeWeb": {
+        "exact": 256,
+        "total": 287,
+        "absoluteError": 1011,
+        "maxChannelError": 1,
+        "changedPixels": 1011
+      },
+      "crossingMs": {
+        "hero": [
+          508.36,
+          750.08,
+          999.88,
+          1250.13,
+          1492.12
+        ],
+        "native": [
+          508.75,
+          750.27,
+          1000.08,
+          1249.76,
+          1490.9
+        ],
+        "web": [
+          508.75,
+          750.27,
+          1000.08,
+          1249.76,
+          1490.9
+        ]
+      }
+    },
+    "usage-light-60": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "5568b387f24a5e5bce1707163628ddb7613f8cf7e38068719c4b0d5c502c2b7a",
+      "sequenceSha256": {
+        "native": "460152f96c6dd1f6e5d52b13421f065ef81ef209031b0525ea75195cb9c01e62",
+        "web": "239d562af592ed208d24ab6a00cf438ee0df15979417967fea37372fd3dcb0d8",
+        "hero": "fb780a2f61acf71f80fbf1cc2fb4f2a94a3401c416e36116c49dfdca19edc72e"
+      },
+      "uniqueImages": {
+        "native": 116,
+        "web": 114,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 9475707,
+        "maxChannelError": 2,
+        "changedPixels": 4303447
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 9475856,
+        "maxChannelError": 2,
+        "changedPixels": 4303587
+      },
+      "nativeWeb": {
+        "exact": 129,
+        "total": 145,
+        "absoluteError": 331,
+        "maxChannelError": 1,
+        "changedPixels": 331
+      },
+      "crossingMs": {
+        "hero": [
+          508.83,
+          750.13,
+          1000.23,
+          1250.23,
+          1491.56
+        ],
+        "native": [
+          508.78,
+          750.17,
+          1000.3,
+          1249.49,
+          1491.01
+        ],
+        "web": [
+          508.78,
+          750.17,
+          1000.3,
+          1249.49,
+          1491.01
+        ]
+      }
+    },
+    "usage-reduce-dark-60": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "dark",
+      "motion": "reduce",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "5b74cbce329d888b1f794650950b1f5fc60f4f004dc260aab677056bc4d3232f",
+      "sequenceSha256": {
+        "native": "c01c79b5b8b028021bb1eea3bc5b23c32a8656b157486cba99c38e7ce0e82fd1",
+        "web": "87c2d37984cb11e669d2fe7c6aabf902a5b3d98000d0725156b5236de0e7c380",
+        "hero": "af0c192552ee627a45b3dd23baa8f3c8fa998c9aec4b6e451e00a5a3aee985d3"
+      },
+      "uniqueImages": {
+        "native": 1,
+        "web": 1,
+        "hero": 121
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 123588359,
+        "maxChannelError": 12,
+        "changedPixels": 8133014
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 123588359,
+        "maxChannelError": 12,
+        "changedPixels": 8133014
+      },
+      "nativeWeb": {
+        "exact": 145,
+        "total": 145,
+        "absoluteError": 0,
+        "maxChannelError": 0,
+        "changedPixels": 0
+      }
+    },
+    "usage-reduce-light-60": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "light",
+      "motion": "reduce",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "66dbc8d19c445d3c80193b80c13304d7b76a5cfef588ddb284a01735299d3257",
+      "sequenceSha256": {
+        "native": "e3ad6450314d34d558194a67bb4aef6d5dbe8bcc46cd31837ab1e7cade7ad427",
+        "web": "c65cb250c99a4837ce0e44edccf7e141acb9ac3f1a184db9f9074e6a45f4f2c9",
+        "hero": "b152ce596ab0b0d9df25ff3acc59a887fe93e022da8fde4d0a32f17b2fbce8bb"
+      },
+      "uniqueImages": {
+        "native": 1,
+        "web": 1,
+        "hero": 121
+      },
+      "nativeReference": {
+        "exact": 1,
+        "total": 145,
+        "absoluteError": 37525076,
+        "maxChannelError": 5,
+        "changedPixels": 7286399
+      },
+      "webReference": {
+        "exact": 1,
+        "total": 145,
+        "absoluteError": 37525076,
+        "maxChannelError": 5,
+        "changedPixels": 7286399
+      },
+      "nativeWeb": {
+        "exact": 145,
+        "total": 145,
+        "absoluteError": 0,
+        "maxChannelError": 0,
+        "changedPixels": 0
+      }
+    },
+    "user-profile-dark-120": {
+      "demo": "skeleton/user-profile",
+      "section": "User Profile",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
+        "sha256": "b53f37bf677e435a14c680ae571a8bcd474e57224f99aa1c438c9a93c93beba3"
+      },
+      "comparisonSha256": "7209e3ab96c9f7cb617e892f762cf33de00e726eb6deff7ea9cbe0c6a77c2bf2",
+      "sequenceSha256": {
+        "native": "436417ec2224cc3bb3242bfaede64bb9efd88812b0a225f28230ce0afd106664",
+        "web": "8252eb5be9538531f89f6de192c3664dbb596f692caa93b5ec750c23999bab36",
+        "hero": "421205e038e388d0993923c97650692cffc3d9d73fa7ff5f0eeadaa117615824"
+      },
+      "uniqueImages": {
+        "native": 236,
+        "web": 237,
+        "hero": 240
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 2402505,
+        "maxChannelError": 5,
+        "changedPixels": 1251076
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 2402538,
+        "maxChannelError": 5,
+        "changedPixels": 1251108
+      },
+      "nativeWeb": {
+        "exact": 272,
+        "total": 287,
+        "absoluteError": 65,
+        "maxChannelError": 1,
+        "changedPixels": 65
+      }
+    },
+    "user-profile-dark-60": {
+      "demo": "skeleton/user-profile",
+      "section": "User Profile",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
+        "sha256": "b53f37bf677e435a14c680ae571a8bcd474e57224f99aa1c438c9a93c93beba3"
+      },
+      "comparisonSha256": "f0e771c744f47f15b36ad071e2d9ec8b169b28b26aefc2ffc9fd58af4a2cc128",
+      "sequenceSha256": {
+        "native": "9c840bb4bede19b6707bfb0184a22b15da05407f490656017fad677ec0d00a2b",
+        "web": "e2fb946bb0d5c41015981d11c0f169612f15ad3c0c732ac16ea365cf9076712d",
+        "hero": "6ec4802f36fd42dbed7419f28cb30ef78b9a05a37216393ee65b6a779f27d5c3"
+      },
+      "uniqueImages": {
+        "native": 118,
+        "web": 118,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 1208924,
+        "maxChannelError": 5,
+        "changedPixels": 629293
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 1208945,
+        "maxChannelError": 5,
+        "changedPixels": 629314
+      },
+      "nativeWeb": {
+        "exact": 140,
+        "total": 145,
+        "absoluteError": 23,
+        "maxChannelError": 1,
+        "changedPixels": 23
+      }
+    },
+    "user-profile-light-120": {
+      "demo": "skeleton/user-profile",
+      "section": "User Profile",
+      "theme": "light",
+      "motion": "full",
+      "fps": 120,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
+        "sha256": "b53f37bf677e435a14c680ae571a8bcd474e57224f99aa1c438c9a93c93beba3"
+      },
+      "comparisonSha256": "dc23d87cffb8b24427216014d5dc5caecba293e6aeee754ff93bcfab27b5c035",
+      "sequenceSha256": {
+        "native": "d0b17da5a5ac416bb4ee1140da80c45f19e8a44fda10a452874529046c089df8",
+        "web": "b15a1cbe8e52ee9e9411ba8a0303b44d92bee94ccf1566e81b20493c615b53b5",
+        "hero": "3cd6709451d64ab0c875b26d5d25f42c27e0b001fc503913bdf77610dc6ac3f3"
+      },
+      "uniqueImages": {
+        "native": 226,
+        "web": 226,
+        "hero": 239
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 2384980,
+        "maxChannelError": 2,
+        "changedPixels": 1087199
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 287,
+        "absoluteError": 2385284,
+        "maxChannelError": 2,
+        "changedPixels": 1087198
+      },
+      "nativeWeb": {
+        "exact": 265,
+        "total": 287,
+        "absoluteError": 308,
+        "maxChannelError": 1,
+        "changedPixels": 308
+      }
+    },
+    "user-profile-light-60": {
+      "demo": "skeleton/user-profile",
+      "section": "User Profile",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
+        "sha256": "b53f37bf677e435a14c680ae571a8bcd474e57224f99aa1c438c9a93c93beba3"
+      },
+      "comparisonSha256": "6c9efdef68530dcdd13ea21a954a2193712e125faec2a1221215ae415d6f4c98",
+      "sequenceSha256": {
+        "native": "e2b67c0acce2b41040fd4152ac45b5d69b701cc40fa5c6dac5a9618964e26dcb",
+        "web": "99e9c054a22a283ab0083ad002b891d41a6ab100c0b8d83dace1013d60c09f6b",
+        "hero": "eb43962f926efd593458d9aaa50b392fad7b4c7aac88a1b009d544d574b363d8"
+      },
+      "uniqueImages": {
+        "native": 114,
+        "web": 114,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 1203056,
+        "maxChannelError": 2,
+        "changedPixels": 548649
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 1203055,
+        "maxChannelError": 2,
+        "changedPixels": 548648
+      },
+      "nativeWeb": {
+        "exact": 144,
+        "total": 145,
+        "absoluteError": 1,
+        "maxChannelError": 1,
+        "changedPixels": 1
+      }
+    },
+    "wide-dark-60": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 512.0,
+        "height": 360.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "8e7e86c7d45b1b6c66e2731564c36c5006788d95767247a33b401e72aed19c22",
+      "sequenceSha256": {
+        "native": "aafb381043ae9cdaf3bff4e9dca5fd2dd4d546df26e8bb9e74523d1abdf3dbbb",
+        "web": "b401df784d2a358c283ebb2025e3a96bdd99163f50fbda6191931a7e4a867794",
+        "hero": "e04a611f6b50572c0de1155fa3b2854905c66316eb71f5b483820c4c95fd434c"
+      },
+      "uniqueImages": {
+        "native": 118,
+        "web": 118,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 9028665,
+        "maxChannelError": 5,
+        "changedPixels": 4856797
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 9028686,
+        "maxChannelError": 5,
+        "changedPixels": 4856797
+      },
+      "nativeWeb": {
+        "exact": 139,
+        "total": 145,
+        "absoluteError": 149,
+        "maxChannelError": 1,
+        "changedPixels": 149
+      },
+      "crossingMs": {
+        "hero": [
+          509.58,
+          749.91,
+          999.91,
+          1249.9,
+          1490.47
+        ],
+        "native": [
+          509.14,
+          749.83,
+          1000.2,
+          1249.98,
+          1490.59
+        ],
+        "web": [
+          509.14,
+          749.83,
+          1000.2,
+          1249.98,
+          1490.59
+        ]
+      }
+    },
+    "wide-light-60": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 512.0,
+        "height": 360.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "fc2a6c38a2cdf98ba371fd78e79fe1cb4904c41f6c8c7a9f848ec65950baf53d",
+      "sequenceSha256": {
+        "native": "9ba47002c174866704ecf11bb3641e06a79ecce53d3e67dc08dc227e9de3bf39",
+        "web": "88c51f7c8e14d0fa2edb9d44eaef963d70f657a6d2835fed1c1545c7612da828",
+        "hero": "bdef00df1da9455239a2b0013bbcfb06531c3f5c9fa01caad082f4775a9c2c55"
+      },
+      "uniqueImages": {
+        "native": 116,
+        "web": 114,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 9475726,
+        "maxChannelError": 2,
+        "changedPixels": 4303459
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 9475869,
+        "maxChannelError": 2,
+        "changedPixels": 4303593
+      },
+      "nativeWeb": {
+        "exact": 128,
+        "total": 145,
+        "absoluteError": 337,
+        "maxChannelError": 1,
+        "changedPixels": 337
+      },
+      "crossingMs": {
+        "hero": [
+          508.83,
+          750.13,
+          1000.23,
+          1250.23,
+          1491.56
+        ],
+        "native": [
+          508.78,
+          750.17,
+          1000.3,
+          1249.49,
+          1491.01
+        ],
+        "web": [
+          508.78,
+          750.17,
+          1000.3,
+          1249.49,
+          1491.01
+        ]
+      }
+    }
+  },
+  "shared": {
+    "animation-types-dark": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "animation-types-light": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "grid-dark": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "grid-light": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "list-items-dark": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "list-items-light": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "single-shimmer-dark": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "single-shimmer-light": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "text-content-dark": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "text-content-light": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "usage-dark": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "usage-light": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "user-profile-dark": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    },
+    "user-profile-light": {
+      "sharedTimestamps": 144,
+      "exactPngs": {
+        "native": 144,
+        "web": 144,
+        "hero": 144
+      }
+    }
+  },
+  "stillMotion": "reduce",
+  "browser": "Chrome/159.0.8154.59",
+  "nativeMethod": "GPUI Metal render_to_image",
+  "git": {
+    "commit": "4b44220dd31f60649e993c594c9f7cc222a20519",
+    "dirty": true
+  },
+  "toolchain": {
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "wasmBindgen": "0.2.130",
+    "wasmOpt": "none"
+  },
+  "tag": "v3.2.7",
+  "pins": {
+    "@heroui/react": "3.2.7",
+    "@heroui/styles": "3.2.7",
+    "react-aria": "3.53.1",
+    "react-aria-components": "1.22.1",
+    "react-stately": "3.51.0"
+  },
+  "status": "measured-gap",
+  "host": {
+    "system": "Darwin",
+    "release": "27.2.0",
+    "mac_ver": "27.2",
+    "machine": "arm64"
+  },
+  "actions": [
+    "move:-1,-1",
+    "exit",
+    "wait:2100"
+  ],
+  "settleMs": 260,
+  "accessibility": {
+    "before": {
+      "nativeBinarySha256": "8032e1e6616bc80743283c502857d8731bd5147e5b0e69ff4b26d3f0938e93d9",
+      "webArtifactSha256": "f25f946a0a6122fb5624b66f9f8fd7ced91686e2da3980c6f0d982ac3175c082",
+      "checks": {
+        "Usage / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "Text Content / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "User Profile / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "List Items / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "Grid / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "Single Shimmer / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "Animation Types / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [
+            "Shimmer",
+            "Pulse",
+            "None"
+          ],
+          "keyboard": [
+            ""
+          ]
+        },
+        "Loading / reduce": {
+          "native": [],
+          "web": [],
+          "hero": null,
+          "keyboard": [
+            ""
+          ]
+        },
+        "Usage / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "Text Content / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "User Profile / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "List Items / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "Grid / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "Single Shimmer / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            ""
+          ]
+        },
+        "Animation Types / full": {
+          "native": [],
+          "web": [],
+          "hero": [
+            "Shimmer",
+            "Pulse",
+            "None"
+          ],
+          "keyboard": [
+            ""
+          ]
+        },
+        "Loading / full": {
+          "native": [],
+          "web": [],
+          "hero": null,
+          "keyboard": [
+            ""
+          ]
+        }
+      }
+    },
+    "after": {
+      "nativeBinarySha256": "aec69113ed8efbaf61fc5edb693722a35530b633ce67e1d5c0290963fa478b3e",
+      "webArtifactSha256": "4583929d7fa28b419587e6609dd8864d9ed0eda5ccf9ca30590b75cd419d5b62",
+      "checks": {
+        "Usage / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Text Content / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "User Profile / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "List Items / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Grid / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Single Shimmer / reduce": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Animation Types / reduce": {
+          "native": [
+            "Shimmer",
+            "Pulse",
+            "None"
+          ],
+          "web": [
+            "Shimmer",
+            "Pulse",
+            "None"
+          ],
+          "hero": [
+            "Shimmer",
+            "Pulse",
+            "None"
+          ],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Loading / reduce": {
+          "native": [],
+          "web": [],
+          "hero": null,
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Usage / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Text Content / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "User Profile / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "List Items / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Grid / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Single Shimmer / full": {
+          "native": [],
+          "web": [],
+          "hero": [],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Animation Types / full": {
+          "native": [
+            "Shimmer",
+            "Pulse",
+            "None"
+          ],
+          "web": [
+            "Shimmer",
+            "Pulse",
+            "None"
+          ],
+          "hero": [
+            "Shimmer",
+            "Pulse",
+            "None"
+          ],
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        },
+        "Loading / full": {
+          "native": [],
+          "web": [],
+          "hero": null,
+          "keyboard": [
+            "Gallery keyboard input"
+          ]
+        }
+      }
+    }
+  },
+  "textContentInitial": {
+    "1024x681-light-still": {
+      "rgbSha256": "c4b8d869dfebbe6643f3a1d74a5fca3f07bfb0cd8fd73573e54415ab7ce10041",
+      "background": [
+        245,
+        245,
+        245
+      ],
+      "fill": [
+        237,
+        237,
+        238
+      ],
+      "physicalXYWH": [
+        [
+          576,
+          553,
+          896,
+          32
+        ],
+        [
+          576,
+          609,
+          747,
+          32
+        ],
+        [
+          576,
+          665,
+          597,
+          32
+        ],
+        [
+          576,
+          721,
+          896,
+          32
+        ],
+        [
+          576,
+          777,
+          448,
+          32
+        ]
+      ],
+      "files": {
+        "native": "d50fc5127d859fbd3d7773a42d1bed3b5953c1f095c11d1067aed5360acd01a2",
+        "web": "ae83718c776be448ceb97bf2003321aa2681af66f9ad0ea91d3fb8e5e79cbac4",
+        "hero": "ae83718c776be448ceb97bf2003321aa2681af66f9ad0ea91d3fb8e5e79cbac4"
+      }
+    },
+    "360x640-light-still": {
+      "rgbSha256": "4ddac1b4aaeaed6bad24a401e435ced41bc68d9bb41cb2b1e3fbe454c7571fbd",
+      "background": [
+        245,
+        245,
+        245
+      ],
+      "fill": [
+        237,
+        237,
+        238
+      ],
+      "physicalXYWH": [
+        [
+          0,
+          512,
+          720,
+          32
+        ],
+        [
+          0,
+          568,
+          600,
+          32
+        ],
+        [
+          0,
+          624,
+          480,
+          32
+        ],
+        [
+          0,
+          680,
+          720,
+          32
+        ],
+        [
+          0,
+          736,
+          360,
+          32
+        ]
+      ],
+      "files": {
+        "native": "6707932977f79c9de9e33d1f44890579eea2c709998dd812455b2fa0b7d2ea68",
+        "web": "3867fbdc10a712c732c50a11da0d325fff92356610156a6e387f4017ede9f37c",
+        "hero": "3867fbdc10a712c732c50a11da0d325fff92356610156a6e387f4017ede9f37c"
+      }
+    },
+    "360x240-light-60": {
+      "rgbSha256": "e6e4e8e27452a240412b06b2e0261596341e2a36d4df63e2c8d940ee967297cb",
+      "background": [
+        245,
+        245,
+        245
+      ],
+      "fill": [
+        237,
+        237,
+        238
+      ],
+      "physicalXYWH": [
+        [
+          0,
+          112,
+          720,
+          32
+        ],
+        [
+          0,
+          168,
+          600,
+          32
+        ],
+        [
+          0,
+          224,
+          480,
+          32
+        ],
+        [
+          0,
+          280,
+          720,
+          32
+        ],
+        [
+          0,
+          336,
+          360,
+          32
+        ]
+      ],
+      "files": {
+        "native": "b502315018e7216b51707be45a8736e44f2b724849170a1f4420a5205e0073a5",
+        "web": "c42d077550d20f5217e53ca02a4716578e7f8e23b706331c4f9ead52350884d2",
+        "hero": "c42d077550d20f5217e53ca02a4716578e7f8e23b706331c4f9ead52350884d2"
+      }
+    },
+    "360x240-light-120": {
+      "rgbSha256": "e6e4e8e27452a240412b06b2e0261596341e2a36d4df63e2c8d940ee967297cb",
+      "background": [
+        245,
+        245,
+        245
+      ],
+      "fill": [
+        237,
+        237,
+        238
+      ],
+      "physicalXYWH": [
+        [
+          0,
+          112,
+          720,
+          32
+        ],
+        [
+          0,
+          168,
+          600,
+          32
+        ],
+        [
+          0,
+          224,
+          480,
+          32
+        ],
+        [
+          0,
+          280,
+          720,
+          32
+        ],
+        [
+          0,
+          336,
+          360,
+          32
+        ]
+      ],
+      "files": {
+        "native": "b502315018e7216b51707be45a8736e44f2b724849170a1f4420a5205e0073a5",
+        "web": "c42d077550d20f5217e53ca02a4716578e7f8e23b706331c4f9ead52350884d2",
+        "hero": "c42d077550d20f5217e53ca02a4716578e7f8e23b706331c4f9ead52350884d2"
+      }
+    },
+    "1024x681-dark-still": {
+      "rgbSha256": "00679f4eadbe97f54daf5aacd9901f03d5e9bc4169316b46d6c7a2a30b88e977",
+      "background": [
+        6,
+        6,
+        7
+      ],
+      "fill": [
+        28,
+        29,
+        30
+      ],
+      "physicalXYWH": [
+        [
+          576,
+          553,
+          896,
+          32
+        ],
+        [
+          576,
+          609,
+          747,
+          32
+        ],
+        [
+          576,
+          665,
+          597,
+          32
+        ],
+        [
+          576,
+          721,
+          896,
+          32
+        ],
+        [
+          576,
+          777,
+          448,
+          32
+        ]
+      ],
+      "files": {
+        "native": "222a7dd6971dd9995ba5faa179544d792e3ecd4fc1cfdf8918c7c64d414c831c",
+        "web": "e233176087b18e727c3b7f6dc7d187073c99516d20650cc6065e9b3ed3723a99",
+        "hero": "e233176087b18e727c3b7f6dc7d187073c99516d20650cc6065e9b3ed3723a99"
+      }
+    },
+    "360x640-dark-still": {
+      "rgbSha256": "b3a4293b11f0c33d3c02cd08bdf7ceff65e69bb1fbd6646aa422a20d724a47cf",
+      "background": [
+        6,
+        6,
+        7
+      ],
+      "fill": [
+        28,
+        29,
+        30
+      ],
+      "physicalXYWH": [
+        [
+          0,
+          512,
+          720,
+          32
+        ],
+        [
+          0,
+          568,
+          600,
+          32
+        ],
+        [
+          0,
+          624,
+          480,
+          32
+        ],
+        [
+          0,
+          680,
+          720,
+          32
+        ],
+        [
+          0,
+          736,
+          360,
+          32
+        ]
+      ],
+      "files": {
+        "native": "5b85cdbd370d823a9441342bf09eab73ba9e7ff059b8f3a4ccabd8bedd30cc73",
+        "web": "c6ed133ce8b3653e59927bcd4a7bc45f9e1beadceaa2824ca8dfc17924216d42",
+        "hero": "c6ed133ce8b3653e59927bcd4a7bc45f9e1beadceaa2824ca8dfc17924216d42"
+      }
+    },
+    "360x240-dark-60": {
+      "rgbSha256": "f1017e47805925d5b288347c14121edb7f9ea41bf0f22f74818e404f97b06f84",
+      "background": [
+        6,
+        6,
+        7
+      ],
+      "fill": [
+        28,
+        29,
+        30
+      ],
+      "physicalXYWH": [
+        [
+          0,
+          112,
+          720,
+          32
+        ],
+        [
+          0,
+          168,
+          600,
+          32
+        ],
+        [
+          0,
+          224,
+          480,
+          32
+        ],
+        [
+          0,
+          280,
+          720,
+          32
+        ],
+        [
+          0,
+          336,
+          360,
+          32
+        ]
+      ],
+      "files": {
+        "native": "4f7fbe20b5771b8ac590a376718f2270e5fb804bfefc0acba922e22614842d15",
+        "web": "067e6111584f05a3afab18c8a35613096c715e46565af63238882f063b9f95f6",
+        "hero": "067e6111584f05a3afab18c8a35613096c715e46565af63238882f063b9f95f6"
+      }
+    },
+    "360x240-dark-120": {
+      "rgbSha256": "f1017e47805925d5b288347c14121edb7f9ea41bf0f22f74818e404f97b06f84",
+      "background": [
+        6,
+        6,
+        7
+      ],
+      "fill": [
+        28,
+        29,
+        30
+      ],
+      "physicalXYWH": [
+        [
+          0,
+          112,
+          720,
+          32
+        ],
+        [
+          0,
+          168,
+          600,
+          32
+        ],
+        [
+          0,
+          224,
+          480,
+          32
+        ],
+        [
+          0,
+          280,
+          720,
+          32
+        ],
+        [
+          0,
+          336,
+          360,
+          32
+        ]
+      ],
+      "files": {
+        "native": "4f7fbe20b5771b8ac590a376718f2270e5fb804bfefc0acba922e22614842d15",
+        "web": "067e6111584f05a3afab18c8a35613096c715e46565af63238882f063b9f95f6",
+        "hero": "067e6111584f05a3afab18c8a35613096c715e46565af63238882f063b9f95f6"
+      }
+    }
+  },
+  "earlier": {
+    "before-light-60": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 512.0,
+        "height": 360.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "8ef9fd073ccebab00eb45da6a59be0d81ca90021c63b551e7760560e36aa0112",
+      "sequenceSha256": {
+        "native": "2f2eb45202edc9ffd07610d8f767e04a7ac87cf004ccb792ea7c0371d8f605de",
+        "web": "7a939dbcf260f7bc6e083f2e28a5370297c4baae8dec0f47cd4f3dce2745fa58",
+        "hero": "bdef00df1da9455239a2b0013bbcfb06531c3f5c9fa01caad082f4775a9c2c55"
+      },
+      "uniqueImages": {
+        "native": 77,
+        "web": 76,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 40086928,
+        "maxChannelError": 5,
+        "changedPixels": 8374334
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 40086736,
+        "maxChannelError": 5,
+        "changedPixels": 8374304
+      },
+      "nativeWeb": {
+        "exact": 143,
+        "total": 145,
+        "absoluteError": 372,
+        "maxChannelError": 1,
+        "changedPixels": 192
+      },
+      "binary": "b88dc4b3bb0420f8ae35e2de4c930ed3889dcdd70a2af8e93cdff5d068b838cc",
+      "web": {
+        "inputsSha256": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
+        "artifactSha256": "e872b31fe7473d53f23b64c46d285f03a38a2a1b02ff8291d8dc6d0002356b8d",
+        "glueSha256": "2c96dda00a687d7670a9f42cf26c0f47a81e7b5f243d1a000ddf9e9e025514ae"
+      },
+      "git": {
+        "commit": "4b44220dd31f60649e993c594c9f7cc222a20519",
+        "dirty": false
+      },
+      "rejectedTiming": "missing highlight at x=0",
+      "compareWith": "wide-light-60"
+    },
+    "before-dark-60": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 512.0,
+        "height": 360.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "996059e00c3eb28e1acc0f2c3c480cba664d21da1f2484749f50a0fbb9e13c55",
+      "sequenceSha256": {
+        "native": "87ea3508c43e130e7a58ef1a86a7a45c501fa0dfcfe72fea431f1f29f3c380cd",
+        "web": "61cac46f4eb124d609fb67eb9e91fcc735522a392dba68a288dc375f8ede5c31",
+        "hero": "e04a611f6b50572c0de1155fa3b2854905c66316eb71f5b483820c4c95fd434c"
+      },
+      "uniqueImages": {
+        "native": 81,
+        "web": 80,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 131284488,
+        "maxChannelError": 12,
+        "changedPixels": 9579691
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 131283774,
+        "maxChannelError": 12,
+        "changedPixels": 9579649
+      },
+      "nativeWeb": {
+        "exact": 143,
+        "total": 145,
+        "absoluteError": 1278,
+        "maxChannelError": 1,
+        "changedPixels": 522
+      },
+      "binary": "b88dc4b3bb0420f8ae35e2de4c930ed3889dcdd70a2af8e93cdff5d068b838cc",
+      "web": {
+        "inputsSha256": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
+        "artifactSha256": "e872b31fe7473d53f23b64c46d285f03a38a2a1b02ff8291d8dc6d0002356b8d",
+        "glueSha256": "2c96dda00a687d7670a9f42cf26c0f47a81e7b5f243d1a000ddf9e9e025514ae"
+      },
+      "git": {
+        "commit": "4b44220dd31f60649e993c594c9f7cc222a20519",
+        "dirty": false
+      },
+      "rejectedTiming": "missing highlight at x=0",
+      "compareWith": "wide-dark-60"
+    },
+    "after-light-60": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 512.0,
+        "height": 360.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "ee215f5bcc1005fb2661f0e55e79f542dbb6846cbbecf59a9f08939386b428a9",
+      "sequenceSha256": {
+        "native": "2428c90b9b768170ce73f583e93761cbcdd5ef0e5c410e01c649f52a5785f1c4",
+        "web": "0f06f638ae11c0b26857c03a162839b01fdb1ba73401999979793bb90de3b141",
+        "hero": "bdef00df1da9455239a2b0013bbcfb06531c3f5c9fa01caad082f4775a9c2c55"
+      },
+      "uniqueImages": {
+        "native": 78,
+        "web": 76,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 39459298,
+        "maxChannelError": 6,
+        "changedPixels": 8333909
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 39459408,
+        "maxChannelError": 6,
+        "changedPixels": 8333921
+      },
+      "nativeWeb": {
+        "exact": 123,
+        "total": 145,
+        "absoluteError": 540,
+        "maxChannelError": 1,
+        "changedPixels": 540
+      },
+      "binary": "8222fe6d8745f76fceb87d65cc1183b46fdd84d1e1582452bb7024e749987555",
+      "web": {
+        "inputsSha256": "099fcd27d57ba34775c1fa713436d2c47fe3e30e2686b5da28c0e6a1ac2a1b87",
+        "artifactSha256": "c7f1818e86811f54fe729cacf4e64cb2c9dfff0e64fa94ea3afa63373f18a1e0",
+        "glueSha256": "270eb790c673f13fc18107605e9dc1b4def452a2f667fc7f2fc2aedf80465903"
+      },
+      "git": {
+        "commit": "4b44220dd31f60649e993c594c9f7cc222a20519",
+        "dirty": true
+      },
+      "rejectedTiming": "x=0: expected 509.2 ms, got 339.3 ms",
+      "compareWith": "wide-light-60"
+    },
+    "after-dark-60": {
+      "demo": "skeleton/basic",
+      "section": "Usage",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 512.0,
+        "height": 360.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
+        "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
+      },
+      "comparisonSha256": "8c8c5578641c4f9147d2c759637355f83e9a63ed49ead45b84a49642d8193282",
+      "sequenceSha256": {
+        "native": "8705e8870506fb462051660112f2bdf15c592b90229bfd23453a21df30ab2ff7",
+        "web": "2c4acc8b0dc4d9668f7f5a5d397010908f1a4d6292aaf556eaa48d969543139c",
+        "hero": "e04a611f6b50572c0de1155fa3b2854905c66316eb71f5b483820c4c95fd434c"
+      },
+      "uniqueImages": {
+        "native": 81,
+        "web": 81,
+        "hero": 120
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 128900161,
+        "maxChannelError": 17,
+        "changedPixels": 9615957
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 128900097,
+        "maxChannelError": 17,
+        "changedPixels": 9615957
+      },
+      "nativeWeb": {
+        "exact": 139,
+        "total": 145,
+        "absoluteError": 216,
+        "maxChannelError": 1,
+        "changedPixels": 216
+      },
+      "binary": "8222fe6d8745f76fceb87d65cc1183b46fdd84d1e1582452bb7024e749987555",
+      "web": {
+        "inputsSha256": "099fcd27d57ba34775c1fa713436d2c47fe3e30e2686b5da28c0e6a1ac2a1b87",
+        "artifactSha256": "c7f1818e86811f54fe729cacf4e64cb2c9dfff0e64fa94ea3afa63373f18a1e0",
+        "glueSha256": "270eb790c673f13fc18107605e9dc1b4def452a2f667fc7f2fc2aedf80465903"
+      },
+      "git": {
+        "commit": "4b44220dd31f60649e993c594c9f7cc222a20519",
+        "dirty": true
+      },
+      "rejectedTiming": "x=0: expected 509.2 ms, got 339.5 ms",
+      "compareWith": "wide-dark-60"
+    },
+    "grouptrial-light-60": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "c11269c4d07757ab6a391498ce601501313570cac596b534b73581d426d05e66",
+      "sequenceSha256": {
+        "native": "9542a241fca8714c06f8b1b61c7297286acc1fd34baf7923f14df5f24db02f93",
+        "web": "94df593859179ed83be514675505cc58ef1924b37ad04ca555e2ecac8f4fe367",
+        "hero": "b1d4d4d45abaa8b8415847310fb3e261eff2b0a5aa24edd2992b7cfe2963ba1d"
+      },
+      "uniqueImages": {
+        "native": 76,
+        "web": 78,
+        "hero": 118
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 144544701,
+        "maxChannelError": 14,
+        "changedPixels": 9748122
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 144545523,
+        "maxChannelError": 14,
+        "changedPixels": 9748122
+      },
+      "nativeWeb": {
+        "exact": 126,
+        "total": 145,
+        "absoluteError": 830,
+        "maxChannelError": 1,
+        "changedPixels": 830
+      },
+      "binary": "8222fe6d8745f76fceb87d65cc1183b46fdd84d1e1582452bb7024e749987555",
+      "web": {
+        "inputsSha256": "099fcd27d57ba34775c1fa713436d2c47fe3e30e2686b5da28c0e6a1ac2a1b87",
+        "artifactSha256": "c7f1818e86811f54fe729cacf4e64cb2c9dfff0e64fa94ea3afa63373f18a1e0",
+        "glueSha256": "270eb790c673f13fc18107605e9dc1b4def452a2f667fc7f2fc2aedf80465903"
+      },
+      "git": {
+        "commit": "4b44220dd31f60649e993c594c9f7cc222a20519",
+        "dirty": true
+      },
+      "compareWith": "single-shimmer-light-60"
+    },
+    "grouptrial-dark-60": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "baf7dbd0b56099a7fe6165430ee2e071c321259691478d330c4a20f81b6fc9cd",
+      "sequenceSha256": {
+        "native": "8c47e6d94e7c3978f165f024c544eed70b494fbc4e3cb508b24ee8338d4beba5",
+        "web": "4c669bf5de410287e4b2611fe014f17a29ea6c1c097fa0b0cba2c23dc5d42fb1",
+        "hero": "ba7d99da1c1168a9ecf069829df449e0a477c9c93e01690509bcd147919fa9cc"
+      },
+      "uniqueImages": {
+        "native": 80,
+        "web": 80,
+        "hero": 118
+      },
+      "nativeReference": {
+        "exact": 3,
+        "total": 145,
+        "absoluteError": 184065798,
+        "maxChannelError": 33,
+        "changedPixels": 10073101
+      },
+      "webReference": {
+        "exact": 3,
+        "total": 145,
+        "absoluteError": 184065797,
+        "maxChannelError": 33,
+        "changedPixels": 10073101
+      },
+      "nativeWeb": {
+        "exact": 144,
+        "total": 145,
+        "absoluteError": 1,
+        "maxChannelError": 1,
+        "changedPixels": 1
+      },
+      "binary": "8222fe6d8745f76fceb87d65cc1183b46fdd84d1e1582452bb7024e749987555",
+      "web": {
+        "inputsSha256": "099fcd27d57ba34775c1fa713436d2c47fe3e30e2686b5da28c0e6a1ac2a1b87",
+        "artifactSha256": "c7f1818e86811f54fe729cacf4e64cb2c9dfff0e64fa94ea3afa63373f18a1e0",
+        "glueSha256": "270eb790c673f13fc18107605e9dc1b4def452a2f667fc7f2fc2aedf80465903"
+      },
+      "git": {
+        "commit": "4b44220dd31f60649e993c594c9f7cc222a20519",
+        "dirty": true
+      },
+      "compareWith": "single-shimmer-dark-60"
+    },
+    "group-light-60": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "1a3d0a6299677a8bbca93cf08804fda748ef93bc695bb7b4fca68f179749b145",
+      "sequenceSha256": {
+        "native": "40c0b26bf912526fc96593d4c943b6f24fac89a0c0e916430bd42d0728e496ec",
+        "web": "f82b829e22b4b7fe6890803fc928dec35c8839835e20ab95608d6caff84094e3",
+        "hero": "b1d4d4d45abaa8b8415847310fb3e261eff2b0a5aa24edd2992b7cfe2963ba1d"
+      },
+      "uniqueImages": {
+        "native": 120,
+        "web": 119,
+        "hero": 118
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 2887603,
+        "maxChannelError": 5,
+        "changedPixels": 1696666
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 2928618,
+        "maxChannelError": 5,
+        "changedPixels": 1696450
+      },
+      "nativeWeb": {
+        "exact": 100,
+        "total": 145,
+        "absoluteError": 87907,
+        "maxChannelError": 5,
+        "changedPixels": 8471
+      },
+      "binary": "d853e0e4d98a89cc6339a6f560db6e04d58e177a9e3b2f3529aa76cf5972d783",
+      "web": {
+        "inputsSha256": "c0fe20ea28a5567d81593165fe231561971132cb9987bab7ee57e29330424d83",
+        "artifactSha256": "d373914dbe77c3a63d3863c8cfc62c64f344f58d5717e07a4b6c1b72a6afb0c5",
+        "glueSha256": "7f362348fc49a52447ccbf09351a39d1e8710695a7149e6971261cb40fb2ea67"
+      },
+      "git": {
+        "commit": "4b44220dd31f60649e993c594c9f7cc222a20519",
+        "dirty": true
+      },
+      "compareWith": "single-shimmer-light-60"
+    },
+    "group-dark-60": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "37c88e9a710d047f8f31e1abec68cec2f82f0809c71839d9cc964cd1fdeddd30",
+      "sequenceSha256": {
+        "native": "369f5030486c0ae0f16248cdc697cce05f18ca22b6e39ab73254c98fd8a51204",
+        "web": "0109136e4080cd63ea4f3047ddbde099c012294da95db656db8744e4dd39184e",
+        "hero": "ba7d99da1c1168a9ecf069829df449e0a477c9c93e01690509bcd147919fa9cc"
+      },
+      "uniqueImages": {
+        "native": 121,
+        "web": 120,
+        "hero": 118
+      },
+      "nativeReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 32598590,
+        "maxChannelError": 37,
+        "changedPixels": 4656269
+      },
+      "webReference": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 32678216,
+        "maxChannelError": 37,
+        "changedPixels": 4657986
+      },
+      "nativeWeb": {
+        "exact": 103,
+        "total": 145,
+        "absoluteError": 151818,
+        "maxChannelError": 14,
+        "changedPixels": 7635
+      },
+      "binary": "d853e0e4d98a89cc6339a6f560db6e04d58e177a9e3b2f3529aa76cf5972d783",
+      "web": {
+        "inputsSha256": "c0fe20ea28a5567d81593165fe231561971132cb9987bab7ee57e29330424d83",
+        "artifactSha256": "d373914dbe77c3a63d3863c8cfc62c64f344f58d5717e07a4b6c1b72a6afb0c5",
+        "glueSha256": "7f362348fc49a52447ccbf09351a39d1e8710695a7149e6971261cb40fb2ea67"
+      },
+      "git": {
+        "commit": "4b44220dd31f60649e993c594c9f7cc222a20519",
+        "dirty": true
+      },
+      "compareWith": "single-shimmer-dark-60"
+    },
+    "color-light-60": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "light",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "72213d42d34d1e1ac81d44a5876e66abe81e3cd343d447bc0a2921996af1f171",
+      "sequenceSha256": {
+        "native": "8a337fca5a8c17569af64587ef8432a8a2b214854196b3f06b16073500a89b85",
+        "web": "92229c2dd720b995c9a3a6a5a3e2f066aff20ff68b760a4719b27cf03237885c",
+        "hero": "b1d4d4d45abaa8b8415847310fb3e261eff2b0a5aa24edd2992b7cfe2963ba1d"
+      },
+      "uniqueImages": {
+        "native": 120,
+        "web": 120,
+        "hero": 118
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 17541261,
+        "maxChannelError": 4,
+        "changedPixels": 9471481
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 17455644,
+        "maxChannelError": 4,
+        "changedPixels": 9448562
+      },
+      "nativeWeb": {
+        "exact": 8,
+        "total": 145,
+        "absoluteError": 380835,
+        "maxChannelError": 1,
+        "changedPixels": 253506
+      },
+      "binary": "8032e1e6616bc80743283c502857d8731bd5147e5b0e69ff4b26d3f0938e93d9",
+      "web": {
+        "inputsSha256": "6a174efd94349e86081038941dff02ba5d695836c12c7f41e2b2b73ed5bf0e0d",
+        "artifactSha256": "f25f946a0a6122fb5624b66f9f8fd7ced91686e2da3980c6f0d982ac3175c082",
+        "glueSha256": "e58bbd5db057a8ff5a501d6c45db04353e68cf993e128ea3701176e3e7cd2d88"
+      },
+      "compareWith": "single-shimmer-light-60"
+    },
+    "color-dark-60": {
+      "demo": "skeleton/single-shimmer",
+      "section": "Single Shimmer",
+      "theme": "dark",
+      "motion": "full",
+      "fps": 60,
+      "viewport": {
+        "width": 360.0,
+        "height": 240.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "source": {
+        "path": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
+        "sha256": "3ab02e83d1dc47e205f6e0eb9bd1b6d70d886575863d93d7a653c3cee38cdf92"
+      },
+      "comparisonSha256": "5fd74b1bb0ecd44cd9e56091196b40b2db2f78c92a5d3170162ffe5437c2f480",
+      "sequenceSha256": {
+        "native": "ff9e5733acb673b72fe7d986a31c250bc06aad4b63fbd61233787683c21ace10",
+        "web": "a3334a572f77faa3636970445cc89e2377f8723dc9a781f52f5b69a08e95df2f",
+        "hero": "ba7d99da1c1168a9ecf069829df449e0a477c9c93e01690509bcd147919fa9cc"
+      },
+      "uniqueImages": {
+        "native": 120,
+        "web": 120,
+        "hero": 118
+      },
+      "nativeReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 26654380,
+        "maxChannelError": 7,
+        "changedPixels": 12784277
+      },
+      "webReference": {
+        "exact": 0,
+        "total": 145,
+        "absoluteError": 26347723,
+        "maxChannelError": 7,
+        "changedPixels": 12841723
+      },
+      "nativeWeb": {
+        "exact": 2,
+        "total": 145,
+        "absoluteError": 6726037,
+        "maxChannelError": 1,
+        "changedPixels": 4460858
+      },
+      "binary": "8032e1e6616bc80743283c502857d8731bd5147e5b0e69ff4b26d3f0938e93d9",
+      "web": {
+        "inputsSha256": "6a174efd94349e86081038941dff02ba5d695836c12c7f41e2b2b73ed5bf0e0d",
+        "artifactSha256": "f25f946a0a6122fb5624b66f9f8fd7ced91686e2da3980c6f0d982ac3175c082",
+        "glueSha256": "e58bbd5db057a8ff5a501d6c45db04353e68cf993e128ea3701176e3e7cd2d88"
+      },
+      "compareWith": "single-shimmer-dark-60"
+    }
+  }
+}

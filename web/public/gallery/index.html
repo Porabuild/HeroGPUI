@@ -232,7 +232,7 @@
         const roles = {
           CheckBox: 'checkbox', RadioButton: 'radio', ListBoxOption: 'option',
           ProgressIndicator: 'progressbar', Image: 'img', Splitter: 'separator',
-          TitleBar: 'group', SearchInput: 'searchbox', TextInput: 'textbox',
+          Label: 'paragraph', TitleBar: 'group', SearchInput: 'searchbox', TextInput: 'textbox',
           PasswordInput: 'textbox', MultilineTextInput: 'textbox', NumberInput: 'textbox',
           EmailInput: 'textbox', PhoneNumberInput: 'textbox', UrlInput: 'textbox',
         };
@@ -328,7 +328,11 @@
             }
             set(el, role === 'button' ? 'aria-pressed' : 'aria-checked', row.toggled);
             set(el, 'aria-valuetext', row.valuenow == null ? null : row.value);
-            if (editable.has(role)) {
+            if (row.role === 'Label') {
+              // AccessKit exposes static text as a value. A paragraph
+              // exposes its own text content and has no aria-valuetext.
+              if (el.textContent !== (row.value ?? '')) el.textContent = row.value ?? '';
+            } else if (editable.has(role)) {
               // While editing, expose the actual GPUI textarea instead of
               // announcing the same field twice. Never copy password text.
               const editing = row.focused && input;

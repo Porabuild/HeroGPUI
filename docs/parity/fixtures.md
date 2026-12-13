@@ -285,14 +285,28 @@ full stage. No resampling, alignment or pixel masks are applied.
 
 For a passive loop use `--motion full` and an input such as
 `move:-1,-1 exit wait:1700` during native capture. Pass `--sync-loop` to
-`replay.py` for Spinner or Skeleton Usage and indeterminate Progress Bar
-or Progress Circle. The web gallery warms up on Button Usage, then switches
+`replay.py` for Spinner Usage, indeterminate Progress Bar and Progress Circle,
+or the tagged Skeleton examples listed in `enable_loop_sync`. The web
+gallery warms up on Button Usage, then switches
 to the requested preview at time zero. The driver pauses the tagged CSS
 animations, resets their time and steps both browsers three times at zero
 before saving frame zero. Inspect the first frame and verify a complete
 cycle using the recorded duration and elapsed times. A run can end before
 one cycle if the wait is too short. The driver rejects pointer interactions
 and reduced motion in this mode.
+
+For Skeleton Usage, capture the plain component at 360 × 240 points, 2×,
+60 or 120 Hz with a 260 ms settle and `move:-1,-1 exit wait:2100`.
+After replaying with `--sync-loop`, run
+`python3 .shots/reference/check_skeleton_motion.py <native.png> <replay-directory>`.
+This measures when the highlight crosses five strips of the large placeholder.
+It rejects a missing highlight or a crossing more than one frame away from
+the CSS timing. Continue to compare the raw pixels in `comparison.json`
+independently. For the same capture of Text Content, add
+`--text-content-initial` to the checker. It compares all three RGB images
+at time zero and checks the centered column, individual line widths,
+heights, spacing and colors. This result covers only the initial frame.
+See the [motion measurements](evidence/0.16.3-motion/README.md#skeleton-shimmer-and-static-captions).
 
 Repeat using `--motion reduce` and different frame rates or interruption
 points. This driver covers interactions following mount. It does not

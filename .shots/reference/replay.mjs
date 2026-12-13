@@ -10,6 +10,7 @@ import {
 import { mkdir, writeFile, rm, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
+import { stop } from "esbuild";
 import { compile } from "./build.mjs";
 import { installReplayTimers } from "./replay-timers.mjs";
 
@@ -26,7 +27,9 @@ const {
   frames: rows,
   viewport,
 } = JSON.parse(await readFile(join(output, "plan.json")));
-const manifest = await compile(output, [demo.split("/")[0]]);
+// This process builds one demo group. Release the compiler before recording
+// so a lingering service cannot hold a completed replay open.
+const manifest = await compile(output, [demo.split("/")[0]]).finally(stop);
 const source = manifest.demos[demo];
 if (!source || source.clientAlias) throw Error("Expected an executable tagged demo");
 const dark = theme === "dark",
@@ -292,6 +295,7 @@ async function record(kind) {
     return report;
   } finally {
     server.close();
+    server.closeAllConnections();
     if (chrome) {
       chrome.cdp.close();
       chrome.proc.kill();

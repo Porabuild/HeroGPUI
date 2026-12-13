@@ -791,6 +791,14 @@ async function runWorker({
       });
     }
     const blankLight = await settleShot(cdp);
+    if (runBootCheck) {
+      const label = await evaluate(cdp, `document.querySelector('body > textarea')?.getAttribute('aria-label')`);
+      checks.push({
+        name: "accessibility:empty-preview-input",
+        result: label === "Gallery keyboard input" ? "pass" : "fail",
+        detail: label ?? "missing keyboard input label on first render",
+      });
+    }
     if (opts.viewport) {
       const { width, height, deviceScaleFactor } = opts.viewport;
       const size = await evaluate(
@@ -1322,6 +1330,10 @@ async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
     await pressKey(cdp, "Enter", "Enter", 13);
     await expectNode("button", disclosure, { expanded: true, focused: true });
     await expectTriggerFirst();
+    await show("skeleton", "Animation Types");
+    for (const caption of ["Shimmer", "Pulse", "None"]) {
+      await expectNode("StaticText", caption);
+    }
     await show("progress-circle");
     await expectNode("progressbar", "Loading");
     for (const [section, expected] of [

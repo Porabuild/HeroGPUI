@@ -11,6 +11,7 @@ use wasm_bindgen::prelude::*;
 
 #[derive(Default)]
 struct Tree {
+    published: bool,
     controls: Vec<PaintedControl>,
     focused: Option<usize>,
 }
@@ -46,7 +47,11 @@ fn publish(controls: Vec<PaintedControl>, window: &Window) {
             .and_then(|weak| weak.upgrade())
             .is_some_and(|f| f.is_focused(window))
     });
-    if TREE.with_borrow(|tree| tree.controls == controls && tree.focused == focused) {
+    // The first frame also names the platform's keyboard input. Publish
+    // it even for decorative previews that have no semantic controls.
+    if TREE
+        .with_borrow(|tree| tree.published && tree.controls == controls && tree.focused == focused)
+    {
         return;
     }
     let rows: Vec<_> = controls.iter().enumerate().map(|(index, control)| {
@@ -75,7 +80,11 @@ fn publish(controls: Vec<PaintedControl>, window: &Window) {
             "valuemin": n.min_numeric_value(), "valuemax": n.max_numeric_value()
         })
     }).collect();
-    TREE.set(Tree { controls, focused });
+    TREE.set(Tree {
+        published: true,
+        controls,
+        focused,
+    });
     let payload = serde_json::to_string(&rows).expect("semantic frame");
     UPDATE.with_borrow(|update| {
         if let Some(update) = update {

@@ -61,8 +61,12 @@ def plan(native, index):
 
 def enable_loop_sync(job):
     """Only mount a fresh preview for known, passive loop captures."""
-    if (job['demo'] not in {'spinner/basic', 'skeleton/basic', 'progress-bar/indeterminate',
-                            'progress-circle/indeterminate'} or job['motion'] != 'full'
+    passive = {
+        'spinner/basic', 'progress-bar/indeterminate', 'progress-circle/indeterminate',
+        'skeleton/basic', 'skeleton/animation-types', 'skeleton/grid', 'skeleton/list',
+        'skeleton/single-shimmer', 'skeleton/text-content', 'skeleton/user-profile',
+    }
+    if (job['demo'] not in passive or job['motion'] != 'full'
             or not re.fullmatch(r'move:-1,-1 exit wait:[1-9]\d*', ' '.join(job['actions']))):
         raise ValueError('expected a full-motion loop with move:-1,-1 exit wait:<ms>')
     job['syncLoop'] = True

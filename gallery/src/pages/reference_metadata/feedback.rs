@@ -910,7 +910,7 @@ const SKELETON_STATES: &[StateDoc] = &[
     StateDoc {
         state: "Shimmer",
         selector: ".skeleton--shimmer",
-        description: "A highlight band sweeps across the placeholder.",
+        description: "A highlight sweeps across the full width and follows the rounded corners.",
         rust: "SkeletonAnimation::Shimmer",
         status: ImplementationStatus::Implemented,
     },
@@ -942,7 +942,7 @@ const SKELETON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".skeleton--shimmer",
         value: "2s linear highlight sweep",
-        description: "A gradient sweeps from left to right with a tertiary surface color at its center.",
+        description: "A single placeholder uses the tertiary surface color. A group shares one highlight across the child fills and the gaps between them. The Animation Types example exposes each caption as static text.",
         rust: "SkeletonAnimation::Shimmer + 2000ms repeated animation",
         status: ImplementationStatus::Implemented,
     },

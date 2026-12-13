@@ -179,6 +179,21 @@ use crate::validation::Validity;
 #[doc(hidden)]
 pub mod observer;
 
+/// Render a visible, non-interactive caption with a stable AccessKit id.
+/// The caption supplies its own text value and never participates in tab
+/// order. Use a control's label builder for text that names that control.
+pub fn static_text(
+    id: impl Into<gpui::ElementId>,
+    text: impl Into<SharedString>,
+    cx: &gpui::App,
+) -> gpui::Stateful<gpui::Div> {
+    use gpui::{InteractiveElement, ParentElement};
+    let text = text.into();
+    observe(gpui::div().id(id).child(text.clone()), cx, None, |el| {
+        el.a11y(Role::Label).a11y_text(&text, None)
+    })
+}
+
 /// Attach geometry only in a gallery with an active semantic adapter.
 pub(crate) fn observe<E: gpui::ParentElement>(
     element: E,

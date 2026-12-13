@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "b5241f2a371190e9cb9c02121318706cba27158b3121b2252baf64f244933268",
-  "source_snapshot_sha256": "ca6db7c2c69aaaf5904ad9a0be36bcbdd7786db0a7ca31e412b650edbc77ed55",
+  "inventory_verification_sha256": "f0c0d0c4cbc3346a5a7aa622c1d4a44a5231b09afeb898d34b3ca5a8f3973c0c",
+  "source_snapshot_sha256": "c4abfed1c0f86c60aac7e244c1c6d865cd10130ea5660a9e9de7ba6cbd6a1cf5",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 980,
-    "verified": 0,
-    "outstanding": 980,
+    "specimens": 1017,
+    "verified": 2,
+    "outstanding": 1015,
     "unobserved": 823,
     "components": 69,
     "gallery_sections": 816
@@ -18,38 +18,38 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 157,
+    "measured-gap": 192,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
     "unreviewed": 816,
-    "verified": 0
+    "verified": 2
   },
   "scope_counts": {
-    "component-state": 161,
+    "component-state": 198,
     "cross-component": 1,
     "gallery-section": 816,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 162,
+      "specimens_with_evidence": 199,
       "specimens_missing_evidence": 818
     },
     "native": {
-      "specimens_with_evidence": 158,
+      "specimens_with_evidence": 195,
       "specimens_missing_evidence": 822
     },
     "wasm": {
-      "specimens_with_evidence": 158,
+      "specimens_with_evidence": 195,
       "specimens_missing_evidence": 822
     },
     "tests": {
-      "specimens_with_evidence": 162,
+      "specimens_with_evidence": 199,
       "specimens_missing_evidence": 818
     },
     "all_surfaces": {
-      "specimens_with_evidence": 158,
+      "specimens_with_evidence": 195,
       "specimens_missing_evidence": 822
     }
   },
@@ -746,6 +746,216 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "skeleton/animation-types/loop-180x640-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
       "id": "skeleton/usage/loop-420x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
@@ -788,7 +998,42 @@
       "state": "animation-loop"
     },
     {
+      "id": "skeleton/usage/loop-512x360-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
       "id": "skeleton/usage/loop-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
       "status": "measured-gap",
@@ -7596,6 +7841,216 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "skeleton/animation-types/loop-180x640-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
       "id": "skeleton/usage/loop-420x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
@@ -7638,7 +8093,42 @@
       "state": "animation-loop"
     },
     {
+      "id": "skeleton/usage/loop-512x360-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
       "id": "skeleton/usage/loop-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
       "status": "measured-gap",
@@ -9700,19 +10190,19 @@
     },
     {
       "component": "Skeleton",
-      "specimens": 15,
+      "specimens": 52,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 7,
+        "measured-gap": 42,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
         "unreviewed": 8,
-        "verified": 0
+        "verified": 2
       },
-      "verified": 0,
-      "outstanding": 15,
+      "verified": 2,
+      "outstanding": 50,
       "unresolved_ids": [
         "gallery/skeleton/animation-types",
         "gallery/skeleton/grid",
@@ -9722,13 +10212,48 @@
         "gallery/skeleton/text-content",
         "gallery/skeleton/usage",
         "gallery/skeleton/user-profile",
+        "skeleton/animation-types/loop-180x640-dark-full-120",
+        "skeleton/animation-types/loop-180x640-dark-full-60",
+        "skeleton/animation-types/loop-180x640-dark-reduce-60",
+        "skeleton/animation-types/loop-180x640-light-full-120",
+        "skeleton/animation-types/loop-180x640-light-full-60",
+        "skeleton/animation-types/loop-180x640-light-reduce-60",
+        "skeleton/grid/loop-360x240-dark-full-120",
+        "skeleton/grid/loop-360x240-dark-full-60",
+        "skeleton/grid/loop-360x240-light-full-120",
+        "skeleton/grid/loop-360x240-light-full-60",
+        "skeleton/list/loop-360x240-dark-full-120",
+        "skeleton/list/loop-360x240-dark-full-60",
+        "skeleton/list/loop-360x240-light-full-120",
+        "skeleton/list/loop-360x240-light-full-60",
+        "skeleton/single-shimmer/loop-360x240-dark-full-120",
+        "skeleton/single-shimmer/loop-360x240-dark-full-60",
+        "skeleton/single-shimmer/loop-360x240-dark-reduce-60",
+        "skeleton/single-shimmer/loop-360x240-light-full-120",
+        "skeleton/single-shimmer/loop-360x240-light-full-60",
+        "skeleton/single-shimmer/loop-360x240-light-reduce-60",
+        "skeleton/text-content/loop-360x240-dark-full-120",
+        "skeleton/text-content/loop-360x240-dark-full-60",
+        "skeleton/text-content/loop-360x240-light-full-120",
+        "skeleton/text-content/loop-360x240-light-full-60",
+        "skeleton/usage/loop-360x240-dark-full-120",
+        "skeleton/usage/loop-360x240-dark-full-60",
+        "skeleton/usage/loop-360x240-dark-reduce-60",
+        "skeleton/usage/loop-360x240-light-full-120",
+        "skeleton/usage/loop-360x240-light-full-60",
+        "skeleton/usage/loop-360x240-light-reduce-60",
         "skeleton/usage/loop-420x240-dark-full-120",
         "skeleton/usage/loop-420x240-dark-full-60",
         "skeleton/usage/loop-420x240-dark-reduce-60",
         "skeleton/usage/loop-420x240-light-full-120",
         "skeleton/usage/loop-420x240-light-full-60",
         "skeleton/usage/loop-420x240-light-reduce-60",
-        "skeleton/usage/loop-full-60"
+        "skeleton/usage/loop-512x360-dark-full-60",
+        "skeleton/usage/loop-full-60",
+        "skeleton/user-profile/loop-360x240-dark-full-120",
+        "skeleton/user-profile/loop-360x240-dark-full-60",
+        "skeleton/user-profile/loop-360x240-light-full-120",
+        "skeleton/user-profile/loop-360x240-light-full-60"
       ]
     },
     {
@@ -10486,7 +11011,7 @@
       "path": "docs/parity/runs/wasm-table-narrow.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 21,
         "fail": 0,
@@ -10499,7 +11024,7 @@
       "path": "docs/parity/runs/wasm-table-wide.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 21,
         "fail": 0,
@@ -10535,7 +11060,7 @@
       "failing_ids": []
     }
   ],
-  "sections_with_current_passing_run": 21,
+  "sections_with_current_passing_run": 0,
   "notes": [
     "This report summarizes the inventory; it does not establish visual or interaction parity.",
     "Gallery-section seeds must be expanded into concrete variant/state specimens before verification.",
