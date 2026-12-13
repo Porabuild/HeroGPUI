@@ -704,9 +704,10 @@ Calendar single-month, week and day rows use seven 36px columns without horizont
 with their weekday headings.
 Multiple-month views use 256px panels separated by 32px, with square cells one
 seventh of the panel width and horizontal scrolling when the host is narrower.
-Day views retain seven weekday columns, render dates before the requested start
-as disabled, and leave blank cells after its end. Navigation still uses the
-requested day count.
+Day views shorter than one week show only the requested days and matching
+weekday headers, starting at the left edge. Longer windows align to the week,
+disable leading dates and leave trailing slots blank. Unselected day and week
+views initially align around today. Navigation uses the requested duration.
 The year picker overlays the retained day area without changing the view dimensions.
 Its year list scrolls independently and reveals the active row on opening, keyboard
 navigation, or a date-bound change that moves that year to another row.

@@ -146,6 +146,18 @@ pub fn init_specimen_filter(cx: &mut App) {
 }
 
 pub fn set_specimen_filter(key: Option<&str>, cx: &mut App) {
+    // Links created before the Hindi examples still identify the original
+    // English specimens by key. Only remap their former exact section.
+    if cx
+        .try_global::<SectionFilter>()
+        .is_some_and(|filter| filter.sections.as_slice() == ["international calendars"])
+    {
+        match key {
+            Some("cal-indian" | "cal-hebrew") => set_section_filter("Calendar Systems", cx),
+            Some("rc-indian") => set_section_filter("Range Alignment in the Indian Calendar", cx),
+            _ => {}
+        }
+    }
     cx.set_global(SpecimenFilter {
         key: key.filter(|key| !key.is_empty()).map(str::to_owned),
         matched: Rc::new(Cell::new(false)),
@@ -1059,6 +1071,31 @@ mod tests {
             Some(" open "),
         ] {
             assert!(!overlays_requested(closed), "{closed:?} must read closed");
+        }
+    }
+
+    #[gpui::test]
+    fn calendar_preview_preserves_legacy_international_specimens(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        for (page, key) in [
+            ("Calendar", "cal-hindi"),
+            ("Calendar", "cal-indian"),
+            ("Calendar", "cal-hebrew"),
+            ("Range Calendar", "rc-indian"),
+            ("Range Calendar", "rc-hindi"),
+        ] {
+            let completion = FrameAck::default();
+            cx.update(|cx| {
+                let request = Request::parse(&format!(
+                    "seq=legacy\npage={page}\nsection=International Calendars\npreview=component\nspecimen={key}"
+                )).unwrap();
+                assert!(apply(request, window, completion.clone(), cx));
+                cx.update_window(window.into(), |_, window, cx| {
+                    window.draw(cx).clear(cx);
+                    window.simulate_next_frame(cx);
+                }).unwrap();
+            });
+            assert_eq!(completion.0.get(), Some(true), "{page}/{key}");
         }
     }
 

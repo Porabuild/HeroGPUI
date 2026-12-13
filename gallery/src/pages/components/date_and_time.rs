@@ -373,6 +373,60 @@ fn submit_trip(
     cx.notify();
 }
 
+/// The four duration controls keep independent values, including when
+/// both examples share a page. The calendar state survives a size change.
+fn duration_view(
+    gallery: &mut Gallery,
+    id: &'static str,
+    initial: h::VisibleDuration,
+    cx: &mut Context<'_, Gallery>,
+    render: impl FnOnce(h::VisibleDuration) -> AnyElement,
+) -> AnyElement {
+    let days = matches!(initial, h::VisibleDuration::Days(_));
+    let (unit, choices) = if days {
+        ("day", [1, 5, 7, 8, 10, 14, 21])
+    } else {
+        ("week", [1, 2, 3, 4, 5, 6, 8])
+    };
+    let count = gallery
+        .demo_text_value(id)
+        .parse()
+        .ok()
+        .filter(|n| choices.contains(n))
+        .unwrap_or_else(|| initial.count());
+    let items = choices
+        .into_iter()
+        .map(|n| {
+            let suffix = if n == 1 { "" } else { "s" };
+            h::PickerItem::new(n.to_string(), format!("{n} {unit}{suffix}"))
+        })
+        .collect();
+    let select = h::Select::new(id, items)
+        .label(format!("Visible {unit}s"))
+        .full_width(true)
+        .value(Some(count.to_string().into()))
+        .on_change(
+            cx.listener(move |this, value: &Option<SharedString>, _, cx| {
+                if let Some(value) = value {
+                    this.set_demo_text_value(id, value.to_string());
+                    cx.notify();
+                }
+            }),
+        );
+    gpui::div()
+        .flex()
+        .flex_col()
+        .items_center()
+        .gap(px(24.))
+        .child(gpui::div().w(px(160.)).child(select))
+        .child(render(if days {
+            h::VisibleDuration::Days(count)
+        } else {
+            h::VisibleDuration::Weeks(count)
+        }))
+        .into_any_element()
+}
+
 impl Gallery {
     // Date and time
     // -----------------------------------------------------------------------
@@ -554,17 +608,31 @@ impl Gallery {
                 ),
                 (
                     "Week View",
-                    specimen_body("cal-week-view", col(vec![h::Calendar::new(self.demo_calendar("cal-week-view", cx))
-                        .visible_duration(h::VisibleDuration::Weeks(1))
-                        .page_behavior(h::PageBehavior::Single)
-                        .into_any_element()]), cx),
+                    {
+                        let state = self.demo_calendar("cal-week-view", cx);
+                        let body = duration_view(self, "cal-week-view-count", h::VisibleDuration::Weeks(1), cx, |duration| {
+                            h::Calendar::new(state)
+                                .aria_label("Week view")
+                                .first_day_of_week(h::Weekday::Sun)
+                                .visible_duration(duration)
+                                .into_any_element()
+                        });
+                        specimen_body("cal-week-view", body, cx)
+                    },
                 ),
                 (
                     "Day View",
-                    "Seven weekday columns show the requested dates, disabled leading dates and blank trailing cells.",
-                    specimen_body("cal-day-view", col(vec![h::Calendar::new(self.demo_calendar("cal-day-view", cx))
-                        .visible_duration(h::VisibleDuration::Days(5))
-                        .into_any_element()]), cx),
+                    {
+                        let state = self.demo_calendar("cal-day-view", cx);
+                        let body = duration_view(self, "cal-day-view-count", h::VisibleDuration::Days(5), cx, |duration| {
+                            h::Calendar::new(state)
+                                .aria_label("Day view")
+                                .first_day_of_week(h::Weekday::Sun)
+                                .visible_duration(duration)
+                                .into_any_element()
+                        });
+                        specimen_body("cal-day-view", body, cx)
+                    },
                 ),
                 (
                     "Multiple Selection",
@@ -1664,20 +1732,31 @@ impl Gallery {
                 ),
                 (
                     "Week View",
-                    specimen_body("rc-week-view", col(vec![h::RangeCalendar::new(
-                        self.demo_range("rc-week-view", cx),
-                    )
-                    .visible_duration(h::VisibleDuration::Weeks(1))
-                    .into_any_element()]), cx),
+                    {
+                        let state = self.demo_range("rc-week-view", cx);
+                        let body = duration_view(self, "rc-week-view-count", h::VisibleDuration::Weeks(1), cx, |duration| {
+                            h::RangeCalendar::new(state)
+                                .aria_label("Trip dates")
+                                .first_day_of_week(h::Weekday::Sun)
+                                .visible_duration(duration)
+                                .into_any_element()
+                        });
+                        specimen_body("rc-week-view", body, cx)
+                    },
                 ),
                 (
                     "Day View",
-                    "Seven weekday columns show the requested dates, disabled leading dates and blank trailing cells.",
-                    specimen_body("rc-day-view", col(vec![h::RangeCalendar::new(
-                        self.demo_range("rc-day-view", cx),
-                    )
-                    .visible_duration(h::VisibleDuration::Days(5))
-                    .into_any_element()]), cx),
+                    {
+                        let state = self.demo_range("rc-day-view", cx);
+                        let body = duration_view(self, "rc-day-view-count", h::VisibleDuration::Days(5), cx, |duration| {
+                            h::RangeCalendar::new(state)
+                                .aria_label("Trip dates")
+                                .first_day_of_week(h::Weekday::Sun)
+                                .visible_duration(duration)
+                                .into_any_element()
+                        });
+                        specimen_body("rc-day-view", body, cx)
+                    },
                 ),
                 (
                     "Allows Non-Contiguous Ranges",

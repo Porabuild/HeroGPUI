@@ -934,6 +934,13 @@ mod example_quality {
         );
         for page in [single, range] {
             assert!(section_body(page, "Week View").contains("VisibleDuration::Weeks(1)"));
+            assert!(section_body(page, "Day View").contains("VisibleDuration::Days(5)"));
+            for heading in ["Week View", "Day View"] {
+                let view = section_body(page, heading);
+                assert!(view.contains("duration_view("));
+                assert!(view.contains(".visible_duration(duration)"));
+                assert!(!view.contains("PageBehavior::Single"));
+            }
             assert!(section_body(page, "Min and Max Dates")
                 .contains("add_months(today.year, today.month, 3)"));
         }

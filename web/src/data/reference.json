@@ -12166,7 +12166,7 @@
       },
       {
         "token": ".calendar--day-view",
-        "description": "Seven weekday columns, disabled leading dates and trailing blanks match, with 4px between the weekday block and date rows.",
+        "description": "One to six days start in the first slot with matching headers. Longer windows align to the week and disable leading dates.",
         "rust": "week_aligned_rows + visible_start disabled guard",
         "status": "implemented"
       },
@@ -15463,7 +15463,7 @@
       },
       {
         "token": ".range-calendar--week/day-view",
-        "description": "Day rows start at the week boundary, disable leading dates and pad the visible end with blank cells.",
+        "description": "One to six days start in the first slot with matching headers. Longer windows align to the week and disable leading dates.",
         "rust": "VisibleDuration week/day branches",
         "status": "implemented"
       },

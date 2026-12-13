@@ -709,7 +709,9 @@ fn multi_month_year_picker_reveals_its_active_column(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn day_views_keep_week_columns_and_disable_leading_dates(cx: &mut TestAppContext) {
+fn short_day_views_start_in_the_first_column_and_leave_trailing_slots_blank(
+    cx: &mut TestAppContext,
+) {
     for range in [false, true] {
         let calendar = cx.new(|cx| CalendarState::new(cx));
         let range_calendar = cx.new(|cx| DateRangeState::new(cx));
@@ -770,15 +772,11 @@ fn day_views_keep_week_columns_and_disable_leading_dates(cx: &mut TestAppContext
         });
         assert_eq!(
             states.borrow().len(),
-            5,
-            "range={range}: two leading dates and three visible dates"
+            3,
+            "range={range}: exactly three visible dates"
         );
         for date in ["2026-08-31", "2026-09-01"] {
-            assert_eq!(
-                states.borrow().get(date),
-                Some(&(true, false)),
-                "range={range}: {date}"
-            );
+            assert_eq!(states.borrow().get(date), None, "range={range}: {date}");
         }
         for date in ["2026-09-02", "2026-09-03", "2026-09-04"] {
             assert_eq!(
@@ -787,12 +785,12 @@ fn day_views_keep_week_columns_and_disable_leading_dates(cx: &mut TestAppContext
                 "range={range}: {date}"
             );
         }
-        click(cx, 18., 74.);
-        click(cx, 54., 74.);
-        assert!(changes.borrow().is_empty(), "leading dates cannot select");
         click(cx, 126., 74.);
+        click(cx, 162., 74.);
+        assert!(changes.borrow().is_empty(), "trailing blanks cannot select");
+        click(cx, 54., 74.);
         if range {
-            click(cx, 162., 74.);
+            click(cx, 90., 74.);
             assert_eq!(changes.borrow().as_slice(), ["2026-09-03..2026-09-04"]);
         } else {
             assert_eq!(changes.borrow().as_slice(), ["2026-09-03"]);

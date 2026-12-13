@@ -974,20 +974,21 @@ impl RangeCalendar {
             .into_any_element()
     }
 
-    /// The seven column headers -- `.range-calendar__grid-header`.
-    fn weekday_header(&self, window: &Window, cx: &App) -> gpui::Div {
+    /// The visible weekday headers -- `.range-calendar__grid-header`.
+    fn weekday_header(&self, start: Date, window: &Window, cx: &App) -> gpui::Div {
+        let (first, columns) =
+            calendar_view::day_columns(self.duration, self.constraints.first_day_of_week, start);
         let muted = cx.colors().muted;
         let mut row = div().flex().flex_row().w_full();
-        for (column, label) in self
-            .constraints
-            .first_day_of_week
+        for (column, label) in first
             .localized_header(self.calendar_system.as_ref().map(|system| system.locale()))
             .into_iter()
+            .take(columns)
             .enumerate()
         {
             row = row.child(
                 div()
-                    .flex_1()
+                    .when(columns == 7, |el| el.flex_1()).when(columns < 7, |el| el.w(px(36.)))
                     .debug_selector({
                         let key = format!("{:?}-weekday-{column}", self.id);
                         move || key
@@ -1439,6 +1440,13 @@ impl RenderOnce for RangeCalendar {
                 selection_alignment,
                 first_day,
                 sel,
+            ),
+            (false, None) if !self.duration.is_month_view() => calendar_view::aligned_anchor_in(
+                self.system(),
+                self.duration,
+                selection_alignment,
+                first_day,
+                stored_anchor,
             ),
             _ => stored_anchor,
         };
@@ -2129,7 +2137,7 @@ impl RenderOnce for RangeCalendar {
                         .w(column_width)
                         .child(calendar_view::panel_header(title, previous, next)),
                 );
-                col = col.child(self.weekday_header(window, cx));
+                col = col.child(self.weekday_header(visible_start, window, cx));
                 col = col.child(self.month_grid(y, m, &frame, cx));
                 row = row.child(col);
             }
@@ -2169,7 +2177,7 @@ impl RenderOnce for RangeCalendar {
             .into_any_element();
             root = root
                 .child(calendar_view::panel_header(title, Some(previous), Some(next)).pb(px(16.)));
-            body = body.child(self.weekday_header(window, cx));
+            body = body.child(self.weekday_header(visible_start, window, cx));
             // The linear `.range-calendar__grid-body` / `__grid-row` use the
             // same cell margins and seven columns as month_grid, including
             // empty slots at the boundaries of a rolling day view.
@@ -2196,8 +2204,15 @@ impl RenderOnce for RangeCalendar {
                 }
                 grid = grid.child(line);
             }
-            body = body
-                .child(grid.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Grid))));
+            body = body.child(grid.map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    let name = crate::calendar::calendar_name(
+                        self.aria_label.as_ref(),
+                        calendar_view::spoken_range(&linear),
+                    );
+                    el.a11y_named(a11y::Role::Grid, &a11y::Name::labelled(name))
+                })
+            }));
         }
 
         let mut viewport = div()
@@ -2225,7 +2240,7 @@ impl RenderOnce for RangeCalendar {
         let app_name = if let Some(&(year, month)) = months.first() {
             self.month_heading_text(year, month)
         } else {
-            calendar_view::range_heading(&linear)
+            calendar_view::spoken_range(&linear)
         };
         let app_name = crate::calendar::calendar_name(self.aria_label.as_ref(), app_name);
         root = root.map(|el| {

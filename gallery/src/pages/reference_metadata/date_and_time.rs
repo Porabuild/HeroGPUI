@@ -880,7 +880,7 @@ const CALENDAR_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".calendar--day-view",
         value: "isolated header/body grids with repeat(7, 1fr) and mt-1 body spacing",
-        description: "Seven weekday columns, disabled leading dates and trailing blanks match, with 4px between the weekday block and date rows.",
+        description: "One to six days start in the first slot with matching headers. Longer windows align to the week and disable leading dates.",
         rust: "week_aligned_rows + visible_start disabled guard",
         status: ImplementationStatus::Implemented,
     },
@@ -1328,7 +1328,7 @@ const RANGE_CALENDAR_STATES: &[StateDoc] = &[
 
 const RANGE_CALENDAR_STYLING: &[StyleDoc] = &[
     StyleDoc { class_or_token: ".range-calendar", value: "w-63 max-w-63; container-type inline-size", description: "Single-month, week and day roots use 252px; multiple months use the documented 256px panels, 32px gaps and horizontal scrolling. GPUI has no container-query context.", rust: "CALENDAR_WIDTH 252px / multiple-month column 256px", status: ImplementationStatus::Partial },
-    StyleDoc { class_or_token: ".range-calendar--week/day-view", value: "circular cells; isolated seven-column headers and bodies", description: "Day rows start at the week boundary, disable leading dates and pad the visible end with blank cells.", rust: "VisibleDuration week/day branches", status: ImplementationStatus::Implemented },
+    StyleDoc { class_or_token: ".range-calendar--week/day-view", value: "circular cells; isolated seven-column headers and bodies", description: "One to six days start in the first slot with matching headers. Longer windows align to the week and disable leading dates.", rust: "VisibleDuration week/day branches", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".range-calendar__header", value: "flex items-center justify-between px-0.5 pb-4", description: "The heading precedes the paired navigation buttons. Multiple months keep centered headings and navigation at the outer edges.", rust: "items_center + justify_between + px(2px) + pb(16px)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".range-calendar__heading", value: "flex-1 text-sm font-medium", description: "Month headings use 14px/20px medium text independent of the host line height.", rust: "text_size(14px) + line_height(20px) + MEDIUM", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".range-calendar__nav-button", value: "size-6 rounded-xl; transform 250ms; colors/shadow 100ms", description: "Geometry, disabled state and focus ring exist; hover fill now interpolates over 100ms ease-out while press scale remains the pinned deep scale.", rust: "24px + small_radius + hover_fade(100ms) + pressed + focus ring", status: ImplementationStatus::Partial },
