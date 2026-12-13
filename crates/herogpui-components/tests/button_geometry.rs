@@ -614,3 +614,56 @@ fn responsive_controls_follow_live_md_breakpoint(cx: &mut TestAppContext) {
         assert_eq!(origin_y(pages) - origin_y(fixed) - MARKER_H, 32. + extra);
     }
 }
+
+#[gpui::test]
+fn direct_button_icons_follow_sm_and_preserve_explicit_dimensions(cx: &mut TestAppContext) {
+    use herogpui_components::ToggleButton;
+    let cx = open_host_geometry(cx, || {
+        gpui::div()
+            .flex()
+            .gap(px(8.))
+            .child(Button::new("normal-icon").child(gpui::svg().debug_selector(|| "normal".into())))
+            .child(
+                Button::new("small-icon")
+                    .size(Size::Sm)
+                    .child(gpui::svg().debug_selector(|| "small".into())),
+            )
+            .child(
+                ToggleButton::new("toggle-icon")
+                    .child(gpui::svg().debug_selector(|| "toggle".into())),
+            )
+            .child(
+                Button::new("fixed-icon")
+                    .child(gpui::svg().size(px(10.)).debug_selector(|| "fixed".into())),
+            )
+            .child(Button::new("rendered-icon").content(|_| {
+                gpui::svg()
+                    .debug_selector(|| "rendered".into())
+                    .into_any_element()
+            }))
+            .child(ToggleButton::new("rendered-toggle").content(|_| {
+                gpui::svg()
+                    .debug_selector(|| "rendered-toggle".into())
+                    .into_any_element()
+            }))
+            .into_any_element()
+    });
+    for (width, side) in [(639., 20.), (640., 16.), (360., 20.)] {
+        cx.simulate_resize(gpui::size(px(width), px(480.)));
+        flush_frame(cx);
+        for (selector, size) in [
+            ("normal", side),
+            ("rendered", side),
+            ("rendered-toggle", side),
+            ("toggle", side),
+            ("small", 16.),
+            ("fixed", 10.),
+        ] {
+            assert_eq!(
+                cx.debug_bounds(selector).unwrap().size,
+                gpui::size(px(size), px(size)),
+                "{selector} at {width}"
+            );
+        }
+    }
+}

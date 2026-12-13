@@ -2083,8 +2083,11 @@ impl Select {
                         .text_color(colors.muted),
                 )
             } else {
-                if pressed {
-                    for child in &mut button.children {
+                for child in &mut button.children {
+                    if let Some(svg) = child.downcast_mut::<gpui::Svg>() {
+                        svg.text_style().color.get_or_insert(colors.muted);
+                    }
+                    if pressed {
                         util::fit_press_svg(child, |size| (size * scale).into());
                     }
                 }

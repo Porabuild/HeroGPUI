@@ -3,6 +3,18 @@
 
 use super::*;
 
+/// The tagged flex-wrap rows start each new line at the leading edge.
+fn button_row(children: Vec<AnyElement>) -> AnyElement {
+    gpui::div()
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap(px(12.))
+        .max_w_full()
+        .children(children)
+        .into_any_element()
+}
+
 impl Gallery {
     // ---------------------------------------------------------------------------
     // Buttons
@@ -25,7 +37,7 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    row(Variant::ALL
+                    button_row(Variant::ALL
                         .iter()
                         .filter_map(|v| {
                             let key = format!("btn-v-{v:?}");
@@ -106,24 +118,24 @@ impl Gallery {
                 ),
                 (
                     "With Icons",
-                    row(vec![
+                    button_row(vec![
                         h::Button::new("btn-i-1").aria_label("Search")
-                            .child(gpui::svg().size(px(16.)).path(h::icons::GLOBE).text_color(cx.colors().accent.foreground))
+                            .child(gpui::svg().path(h::icons::GLOBE))
                             .child("Search")
                             .into_any_element(),
                         h::Button::new("btn-i-2").aria_label("Add Member")
                             .variant(Variant::Secondary)
-                            .child(icon(h::icons::PLUS, cx))
+                            .child(gpui::svg().path(h::icons::PLUS))
                             .child("Add Member")
                             .into_any_element(),
                         h::Button::new("btn-i-3").aria_label("Email")
                             .variant(Variant::Tertiary)
-                            .child(icon(h::icons::MAIL, cx))
+                            .child(gpui::svg().path(h::icons::MAIL))
                             .child("Email")
                             .into_any_element(),
                         h::Button::new("btn-i-4").aria_label("Delete")
                             .variant(Variant::Danger)
-                            .child(gpui::svg().size(px(16.)).path(h::icons::TRASH).text_color(cx.colors().danger.foreground))
+                            .child(gpui::svg().path(h::icons::TRASH))
                             .child("Delete")
                             .into_any_element(),
                     ]),
@@ -134,17 +146,17 @@ impl Gallery {
                         h::Button::new("btn-io-1").aria_label("More options")
                             .is_icon_only(true)
                             .variant(Variant::Tertiary)
-                            .child(icon(h::icons::ELLIPSIS, cx))
+                            .child(gpui::svg().path(h::icons::ELLIPSIS))
                             .into_any_element(),
                         h::Button::new("btn-io-2").aria_label("Settings")
                             .is_icon_only(true)
                             .variant(Variant::Secondary)
-                            .child(icon(h::icons::GEAR, cx))
+                            .child(gpui::svg().path(h::icons::GEAR))
                             .into_any_element(),
                         h::Button::new("btn-io-3").aria_label("Delete")
                             .is_icon_only(true)
                             .variant(Variant::Danger)
-                            .child(gpui::svg().size(px(16.)).path(h::icons::TRASH).text_color(cx.colors().danger.foreground))
+                            .child(gpui::svg().path(h::icons::TRASH))
                             .into_any_element(),
                     ]),
                 ),
@@ -240,7 +252,7 @@ impl Gallery {
                         .child(
                             h::Button::new("btn-full-icon").aria_label("With Icon")
                                 .full_width(true)
-                                .child(icon(h::icons::PLUS, cx))
+                                .child(gpui::svg().path(h::icons::PLUS))
                                 .child("With Icon"),
                         )
                         .into_any_element(),
@@ -1158,71 +1170,52 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    // v3: a heart icon before the "Like" label. `content`
-                    // owns the row so the icon leads and `label` still names
-                    // the toggle for assistive technology.
                     specimen_body("toggle-usage", row(vec![h::ToggleButton::new("tb-usage")
-                        .label("Like")
-                        .content(|_| {
-                            gpui::div()
-                                .flex()
-                                .items_center()
-                                .gap(px(8.))
-                                .child(h::Icon::new(h::IconName::Heart))
-                                .child("Like")
-                                .into_any_element()
-                        })
-                        .into_any_element()]), cx),
+                        .aria_label("Like")
+                        .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                        .child("Like").into_any_element()]), cx),
                 ),
                 (
                     "Variants",
                     specimen_body("toggle-variants", row(vec![
-                        h::ToggleButton::new("tb-v-default")
-                            .label("Default")
-                            .default_selected(true)
-                            .into_any_element(),
-                        h::ToggleButton::new("tb-v-ghost")
-                            .label("Ghost")
-                            .variant(h::ToggleVariant::Ghost)
-                            .default_selected(true)
-                            .into_any_element(),
+                        h::ToggleButton::new("tb-v-default").aria_label("Default")
+                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                            .child("Default").into_any_element(),
+                        h::ToggleButton::new("tb-v-ghost").aria_label("Ghost").variant(h::ToggleVariant::Ghost)
+                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                            .child("Ghost").into_any_element(),
                     ]), cx),
                 ),
                 (
                     "Icon Only",
                     specimen_body("toggle-icon-only", row(vec![
-                        h::ToggleButton::new("tb-io-1")
-                            .is_icon_only(true)
-                            .aria_label("Show")
-                            .default_selected(true)
-                            .child(icon(h::icons::EYE, cx))
-                            .into_any_element(),
-                        h::ToggleButton::new("tb-io-2")
-                            .is_icon_only(true)
-                            .aria_label("Copy")
-                            .child(icon(h::icons::COPY, cx))
-                            .into_any_element(),
-                        h::ToggleButton::new("tb-io-3")
-                            .is_icon_only(true)
-                            .aria_label("Search")
-                            .child(icon(h::icons::SEARCH, cx))
-                            .into_any_element(),
+                        h::ToggleButton::new("tb-io-1").is_icon_only(true).aria_label("Like")
+                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg")).into_any_element(),
+                        h::ToggleButton::new("tb-io-2").is_icon_only(true).aria_label("Bookmark")
+                            .variant(h::ToggleVariant::Ghost)
+                            .child(gpui::svg().path("herogpui/icons/toggle-bookmark.svg")).into_any_element(),
                     ]), cx),
                 ),
                 (
                     "Sizes",
-                    row(Size::ALL
-                        .iter()
-                        .filter_map(|sz| {
+                    {
+                        let mut labels = Vec::new();
+                        let mut icons = Vec::new();
+                        for (sz, label) in Size::ALL.into_iter().filter_map(|sz| {
                             let key = format!("toggle-size-{sz:?}");
-                            crate::control::specimen_wanted(&key, cx).then(|| {
-                                h::ToggleButton::new(el_id(format!("tb-sz-{sz:?}")))
-                                    .label(sz.label())
-                                    .size(*sz)
-                                    .default_selected(true)
-                            })
-                        })
-                        .els()),
+                            crate::control::specimen_wanted(&key, cx).then(|| (sz, sz.label()))
+                        }) {
+                                labels.push(h::ToggleButton::new(el_id(format!("tb-sz-{sz:?}")))
+                                    .aria_label(label).size(sz)
+                                    .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                                    .child(label).into_any_element());
+                                icons.push(h::ToggleButton::new(el_id(format!("tb-icon-sz-{sz:?}")))
+                                    .aria_label("Like").is_icon_only(true).size(sz)
+                                    .child(gpui::svg().path("herogpui/icons/toggle-heart.svg")).into_any_element());
+                        }
+                        gpui::div().flex().flex_col().items_start().gap(px(24.))
+                            .child(row(labels)).child(row(icons)).into_any_element()
+                    },
                 ),
                 (
                     "Orientation",
@@ -1272,15 +1265,12 @@ impl Gallery {
                 (
                     "Disabled",
                     specimen_body("toggle-disabled", row(vec![
-                        h::ToggleButton::new("tb-dis-1")
-                            .label("Off")
-                            .is_disabled(true)
-                            .into_any_element(),
-                        h::ToggleButton::new("tb-dis-2")
-                            .label("On")
-                            .is_selected(true)
-                            .is_disabled(true)
-                            .into_any_element(),
+                        h::ToggleButton::new("tb-dis-1").aria_label("Like").is_disabled(true)
+                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                            .child("Like").into_any_element(),
+                        h::ToggleButton::new("tb-dis-2").aria_label("Like").default_selected(true).is_disabled(true)
+                            .child(gpui::svg().path("herogpui/icons/toggle-heart-fill.svg"))
+                            .child("Like").into_any_element(),
                     ]), cx),
                 ),
                 (
@@ -1367,32 +1357,23 @@ impl Gallery {
                 ),
                 (
                     "Controlled",
-                    specimen_body("toggle-controlled", col(vec![
-                        h::ToggleButton::new("tb-like")
-                            .label(if liked { "Liked" } else { "Like" })
-                            .is_selected(liked)
-                            .child(icon(
-                                if liked {
-                                    h::icons::HEART_FILL
-                                } else {
-                                    h::icons::HEART
-                                },
-                                cx,
-                            ))
-                            .on_change(cx.listener(|this, v: &bool, _, cx| {
-                                this.toggle_like = *v;
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        para(
-                            if liked {
-                                "Status: selected"
-                            } else {
-                                "Status: not selected"
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                    {
+                        let label = if liked { "Liked" } else { "Like" };
+                        specimen_body("toggle-controlled", gpui::div().flex().flex_col().items_start().gap(px(16.))
+                            .child(h::ToggleButton::new("tb-like").aria_label(label)
+                                .is_selected(liked)
+                                .child(gpui::svg().path(if liked { "herogpui/icons/toggle-heart-fill.svg" } else { "herogpui/icons/toggle-heart.svg" }))
+                                .child(label)
+                                .on_change(cx.listener(|this, v: &bool, _, cx| {
+                                    this.toggle_like = *v;
+                                    cx.notify();
+                                })))
+                            .child(gpui::div().flex().text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted)
+                                .child("Status: ")
+                                .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
+                                    .child(if liked { "Selected" } else { "Not selected" })))
+                            .into_any_element(), cx)
+                    },
                 ),
                 (
                     "Hover Colour",

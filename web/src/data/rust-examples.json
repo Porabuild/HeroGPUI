@@ -8,9 +8,10 @@
     },
     {
       "heading": "Variants",
-      "imports": "use herogpui::prelude::{Button, Size, Variant};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Button, Size, Variant};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{AnyElement, px};\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(Variant::ALL\n        .iter()\n        .filter_map(|v| {\n            let key = format!(\"btn-v-{v:?}\");\n            Some({\n                Button::new(key)\n                    .label(v.label())\n                    .variant(*v)\n            })\n        }))"
+      "code": "button_row(Variant::ALL\n    .iter()\n    .filter_map(|v| {\n        let key = format!(\"btn-v-{v:?}\");\n        Some({\n            Button::new(key)\n                .label(v.label())\n                .variant(*v)\n        })\n    })\n    .map(IntoElement::into_any_element).collect::<Vec<_>>())",
+      "helpers": "/// The tagged flex-wrap rows start each new line at the leading edge.\nfn button_row(children: Vec<AnyElement>) -> AnyElement {\n    gpui::div()\n        .flex()\n        .flex_wrap()\n        .items_center()\n        .gap(px(12.))\n        .max_w_full()\n        .children(children)\n        .into_any_element()\n}"
     },
     {
       "heading": "Outline Variant",
@@ -27,15 +28,16 @@
     },
     {
       "heading": "With Icons",
-      "imports": "use herogpui::prelude::{ActiveTheme, Button, Size, Variant, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Button, Size, Variant, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{AnyElement, px};\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Button::new(\"button-1\").aria_label(\"Search\")\n            .child(gpui::svg().size(px(16.)).path(icons::GLOBE).text_color(cx.colors().accent.foreground))\n            .child(\"Search\")\n            .into_any_element(),\n        Button::new(\"button-2\").aria_label(\"Add Member\")\n            .variant(Variant::Secondary)\n            .child(gpui::svg()\n                       .size(px(16.))\n                       .path(icons::PLUS)\n                       .text_color(cx.colors().foreground)\n                       .into_any_element())\n            .child(\"Add Member\")\n            .into_any_element(),\n        Button::new(\"button-3\").aria_label(\"Email\")\n            .variant(Variant::Tertiary)\n            .child(gpui::svg()\n                       .size(px(16.))\n                       .path(icons::MAIL)\n                       .text_color(cx.colors().foreground)\n                       .into_any_element())\n            .child(\"Email\")\n            .into_any_element(),\n        Button::new(\"button-4\").aria_label(\"Delete\")\n            .variant(Variant::Danger)\n            .child(gpui::svg().size(px(16.)).path(icons::TRASH).text_color(cx.colors().danger.foreground))\n            .child(\"Delete\")\n            .into_any_element(),\n    ])"
+      "code": "button_row(vec![\n    Button::new(\"button-1\").aria_label(\"Search\")\n        .child(gpui::svg().path(icons::GLOBE))\n        .child(\"Search\")\n        .into_any_element(),\n    Button::new(\"button-2\").aria_label(\"Add Member\")\n        .variant(Variant::Secondary)\n        .child(gpui::svg().path(icons::PLUS))\n        .child(\"Add Member\")\n        .into_any_element(),\n    Button::new(\"button-3\").aria_label(\"Email\")\n        .variant(Variant::Tertiary)\n        .child(gpui::svg().path(icons::MAIL))\n        .child(\"Email\")\n        .into_any_element(),\n    Button::new(\"button-4\").aria_label(\"Delete\")\n        .variant(Variant::Danger)\n        .child(gpui::svg().path(icons::TRASH))\n        .child(\"Delete\")\n        .into_any_element(),\n])",
+      "helpers": "/// The tagged flex-wrap rows start each new line at the leading edge.\nfn button_row(children: Vec<AnyElement>) -> AnyElement {\n    gpui::div()\n        .flex()\n        .flex_wrap()\n        .items_center()\n        .gap(px(12.))\n        .max_w_full()\n        .children(children)\n        .into_any_element()\n}"
     },
     {
       "heading": "Icon Only",
-      "imports": "use herogpui::prelude::{ActiveTheme, Button, Size, Variant, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Button, Size, Variant, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Button::new(\"button-1\").aria_label(\"More options\")\n            .is_icon_only(true)\n            .variant(Variant::Tertiary)\n            .child(gpui::svg()\n                       .size(px(16.))\n                       .path(icons::ELLIPSIS)\n                       .text_color(cx.colors().foreground)\n                       .into_any_element())\n            .into_any_element(),\n        Button::new(\"button-2\").aria_label(\"Settings\")\n            .is_icon_only(true)\n            .variant(Variant::Secondary)\n            .child(gpui::svg()\n                       .size(px(16.))\n                       .path(icons::GEAR)\n                       .text_color(cx.colors().foreground)\n                       .into_any_element())\n            .into_any_element(),\n        Button::new(\"button-3\").aria_label(\"Delete\")\n            .is_icon_only(true)\n            .variant(Variant::Danger)\n            .child(gpui::svg().size(px(16.)).path(icons::TRASH).text_color(cx.colors().danger.foreground))\n            .into_any_element(),\n    ])"
+      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Button::new(\"button-1\").aria_label(\"More options\")\n            .is_icon_only(true)\n            .variant(Variant::Tertiary)\n            .child(gpui::svg().path(icons::ELLIPSIS))\n            .into_any_element(),\n        Button::new(\"button-2\").aria_label(\"Settings\")\n            .is_icon_only(true)\n            .variant(Variant::Secondary)\n            .child(gpui::svg().path(icons::GEAR))\n            .into_any_element(),\n        Button::new(\"button-3\").aria_label(\"Delete\")\n            .is_icon_only(true)\n            .variant(Variant::Danger)\n            .child(gpui::svg().path(icons::TRASH))\n            .into_any_element(),\n    ])"
     },
     {
       "heading": "Loading",
@@ -53,9 +55,9 @@
     },
     {
       "heading": "Full Width",
-      "imports": "use herogpui::prelude::{ActiveTheme, Button, Size, Variant, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Button, Size, Variant, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w_full().max_w(px(400.))\n    .gap(px(12.))\n    .child(\n        Button::new(\"button-full\")\n            .label(\"Primary Button\")\n            .full_width(true),\n    )\n    .child(\n        Button::new(\"button-full-icon\").aria_label(\"With Icon\")\n            .full_width(true)\n            .child(gpui::svg()\n                       .size(px(16.))\n                       .path(icons::PLUS)\n                       .text_color(cx.colors().foreground)\n                       .into_any_element())\n            .child(\"With Icon\"),\n    )"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w_full().max_w(px(400.))\n    .gap(px(12.))\n    .child(\n        Button::new(\"button-full\")\n            .label(\"Primary Button\")\n            .full_width(true),\n    )\n    .child(\n        Button::new(\"button-full-icon\").aria_label(\"With Icon\")\n            .full_width(true)\n            .child(gpui::svg().path(icons::PLUS))\n            .child(\"With Icon\"),\n    )"
     },
     {
       "heading": "Disabled State",
@@ -242,27 +244,27 @@
   "toggle-button": [
     {
       "heading": "Usage",
-      "imports": "use herogpui::prelude::{Icon, IconName, ToggleButton, ToggleButtonGroup};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ToggleButton, ToggleButtonGroup};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![ToggleButton::new(\"toggle-button\")\n        .label(\"Like\")\n        .content(|_| {\n            gpui::div()\n                .flex()\n                .items_center()\n                .gap(px(8.))\n                .child(Icon::new(IconName::Heart))\n                .child(\"Like\")\n                .into_any_element()\n        })\n        .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![ToggleButton::new(\"toggle-button\")\n        .aria_label(\"Like\")\n        .child(gpui::svg().path(\"herogpui/icons/toggle-heart.svg\"))\n        .child(\"Like\").into_any_element()])"
     },
     {
       "heading": "Variants",
       "imports": "use herogpui::prelude::{ToggleButton, ToggleButtonGroup, ToggleVariant};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        ToggleButton::new(\"toggle-button-default\")\n            .label(\"Default\")\n            .default_selected(true)\n            .into_any_element(),\n        ToggleButton::new(\"toggle-button-ghost\")\n            .label(\"Ghost\")\n            .variant(ToggleVariant::Ghost)\n            .default_selected(true)\n            .into_any_element(),\n    ])"
+      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        ToggleButton::new(\"toggle-button-default\").aria_label(\"Default\")\n            .child(gpui::svg().path(\"herogpui/icons/toggle-heart.svg\"))\n            .child(\"Default\").into_any_element(),\n        ToggleButton::new(\"toggle-button-ghost\").aria_label(\"Ghost\").variant(ToggleVariant::Ghost)\n            .child(gpui::svg().path(\"herogpui/icons/toggle-heart.svg\"))\n            .child(\"Ghost\").into_any_element(),\n    ])"
     },
     {
       "heading": "Icon Only",
-      "imports": "use herogpui::prelude::{ActiveTheme, ToggleButton, ToggleButtonGroup, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ToggleButton, ToggleButtonGroup, ToggleVariant};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        ToggleButton::new(\"toggle-button-1\")\n            .is_icon_only(true)\n            .aria_label(\"Show\")\n            .default_selected(true)\n            .child(gpui::svg()\n                       .size(px(16.))\n                       .path(icons::EYE)\n                       .text_color(cx.colors().foreground)\n                       .into_any_element())\n            .into_any_element(),\n        ToggleButton::new(\"toggle-button-2\")\n            .is_icon_only(true)\n            .aria_label(\"Copy\")\n            .child(gpui::svg()\n                       .size(px(16.))\n                       .path(icons::COPY)\n                       .text_color(cx.colors().foreground)\n                       .into_any_element())\n            .into_any_element(),\n        ToggleButton::new(\"toggle-button-3\")\n            .is_icon_only(true)\n            .aria_label(\"Search\")\n            .child(gpui::svg()\n                       .size(px(16.))\n                       .path(icons::SEARCH)\n                       .text_color(cx.colors().foreground)\n                       .into_any_element())\n            .into_any_element(),\n    ])"
+      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        ToggleButton::new(\"toggle-button-1\").is_icon_only(true).aria_label(\"Like\")\n            .child(gpui::svg().path(\"herogpui/icons/toggle-heart.svg\")).into_any_element(),\n        ToggleButton::new(\"toggle-button-2\").is_icon_only(true).aria_label(\"Bookmark\")\n            .variant(ToggleVariant::Ghost)\n            .child(gpui::svg().path(\"herogpui/icons/toggle-bookmark.svg\")).into_any_element(),\n    ])"
     },
     {
       "heading": "Sizes",
       "imports": "use herogpui::prelude::{Size, ToggleButton, ToggleButtonGroup};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(Size::ALL\n        .iter()\n        .filter_map(|sz| {\n            let key = format!(\"toggle-size-{sz:?}\");\n            Some({\n                ToggleButton::new(format!(\"toggle-button-sz-{sz:?}\"))\n                    .label(sz.label())\n                    .size(*sz)\n                    .default_selected(true)\n            })\n        }))"
+      "code": "{\n    let mut labels = Vec::new();\n    let mut icons = Vec::new();\n    for (sz, label) in Size::ALL.into_iter().filter_map(|sz| {\n        let key = format!(\"toggle-size-{sz:?}\");\n        Some((sz, sz.label()))\n    }) {\n            labels.push(ToggleButton::new(format!(\"toggle-button-sz-{sz:?}\"))\n                .aria_label(label).size(sz)\n                .child(gpui::svg().path(\"herogpui/icons/toggle-heart.svg\"))\n                .child(label).into_any_element());\n            icons.push(ToggleButton::new(format!(\"toggle-button-icon-sz-{sz:?}\"))\n                .aria_label(\"Like\").is_icon_only(true).size(sz)\n                .child(gpui::svg().path(\"herogpui/icons/toggle-heart.svg\")).into_any_element());\n    }\n    gpui::div().flex().flex_col().items_start().gap(px(24.))\n        .child(gpui::div()\n                   .flex()\n                   .flex_wrap()\n                   .items_center()\n                   .justify_center()\n                   .gap(px(12.))\n                   .children(labels)\n                   .into_any_element()).child(gpui::div()\n                                      .flex()\n                                      .flex_wrap()\n                                      .items_center()\n                                      .justify_center()\n                                      .gap(px(12.))\n                                      .children(icons)\n                                      .into_any_element()).into_any_element()\n}"
     },
     {
       "heading": "Orientation",
@@ -280,7 +282,7 @@
       "heading": "Disabled",
       "imports": "use herogpui::prelude::{ToggleButton, ToggleButtonGroup};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        ToggleButton::new(\"toggle-button-dis-1\")\n            .label(\"Off\")\n            .is_disabled(true)\n            .into_any_element(),\n        ToggleButton::new(\"toggle-button-dis-2\")\n            .label(\"On\")\n            .is_selected(true)\n            .is_disabled(true)\n            .into_any_element(),\n    ])"
+      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        ToggleButton::new(\"toggle-button-dis-1\").aria_label(\"Like\").is_disabled(true)\n            .child(gpui::svg().path(\"herogpui/icons/toggle-heart.svg\"))\n            .child(\"Like\").into_any_element(),\n        ToggleButton::new(\"toggle-button-dis-2\").aria_label(\"Like\").default_selected(true).is_disabled(true)\n            .child(gpui::svg().path(\"herogpui/icons/toggle-heart-fill.svg\"))\n            .child(\"Like\").into_any_element(),\n    ])"
     },
     {
       "heading": "Without Separator",
@@ -305,10 +307,9 @@
     },
     {
       "heading": "Controlled",
-      "imports": "use herogpui::prelude::{ActiveTheme, ToggleButton, ToggleButtonGroup, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{App, px};\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ActiveTheme, ToggleButton, ToggleButtonGroup};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "let liked = self.toggle_like;\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        ToggleButton::new(\"toggle-button-like\")\n            .label(if liked { \"Liked\" } else { \"Like\" })\n            .is_selected(liked)\n            .child(gpui::svg()\n                       .size(px(16.))\n                       .path(if liked {\n                                   icons::HEART_FILL\n                               } else {\n                                   icons::HEART\n                               })\n                       .text_color(cx.colors().foreground)\n                       .into_any_element())\n            .on_change(cx.listener(|this, v: &bool, _, cx| {\n                this.toggle_like = *v;\n                cx.notify();\n            }))\n            .into_any_element(),\n        para(\n            if liked {\n                \"Status: selected\"\n            } else {\n                \"Status: not selected\"\n            },\n            cx,\n        ),\n    ])",
-      "helpers": "fn para(text: &str, cx: &App) -> gpui::AnyElement {\n    let colors = cx.colors();\n    gpui::div()\n        .text_size(px(14.5))\n        .line_height(px(24.))\n        .text_color(colors.foreground)\n        .max_w(px(720.))\n        .child(text.to_owned())\n        .into_any_element()\n}"
+      "code": "let liked = self.toggle_like;\n\n{\n    let label = if liked { \"Liked\" } else { \"Like\" };\n    gpui::div().flex().flex_col().items_start().gap(px(16.))\n        .child(ToggleButton::new(\"toggle-button-like\").aria_label(label)\n            .is_selected(liked)\n            .child(gpui::svg().path(if liked { \"herogpui/icons/toggle-heart-fill.svg\" } else { \"herogpui/icons/toggle-heart.svg\" }))\n            .child(label)\n            .on_change(cx.listener(|this, v: &bool, _, cx| {\n                this.toggle_like = *v;\n                cx.notify();\n            })))\n        .child(gpui::div().flex().text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted)\n            .child(\"Status: \")\n            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)\n                .child(if liked { \"Selected\" } else { \"Not selected\" })))\n        .into_any_element()\n}"
     },
     {
       "heading": "Hover Colour",

@@ -360,3 +360,21 @@ responses or scroll timelines. Real-time responsiveness, dropped presentation
 frames and accessibility focus require separate testing. The regular WASM
 smoke pass now uses reduced motion for stills and checks a loading spinner
 through live changes of the browser motion preference.
+
+## Labeled comparison sheets
+
+Use a sheet for visual review. Leave the five original captures unchanged
+and run pixel measurements on those originals. Supply the title, context,
+crop in physical pixels (x,y,width,height), a new output PNG, then the
+pinned HeroUI 3.2.7 reference, macOS before and after, and WASM before and
+after. Use the same theme, dimensions, scale and input frame for every panel.
+
+```sh
+node .shots/reference/comparison_sheet.mjs "Button · With icons" "360 × 640 · Light · 2×" \
+  0,466,720,348 target/icons-review.png target/reference.png \
+  target/mac-before.png target/mac-after.png target/web-before.png target/web-after.png
+```
+
+The tool uses the smoke driver's headless Chrome. It repeats the reference
+beside each pair, prints the renderer and phase on the sheet, and rejects
+mismatched dimensions or a crop outside the images.

@@ -182,6 +182,27 @@ def check_accordion_controls(image):
         check_box(mask.crop((left, 360, left + 72, 430)), (25, 26, 47, 39))
 
 
+def check_button_icons(image):
+    """Both wrapped rows start at the leading edge. Search has a white globe."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    image = image.convert("RGB")
+    mask = ink(image)
+    check_box(mask.crop((0, 530, 236, 641)), (0, 18, 206, 98))
+    check_box(mask.crop((180, 640, 720, 755)), (28, 12, 226, 92))
+    globe = image.crop((20, 560, 78, 616)).getchannel("R")
+    check_box(globe.point(lambda v: 255 if v > 162 else 0), (11, 11, 45, 45), tolerance=2)
+
+
+def check_toggle_controlled(image):
+    """Like starts above the status label, with its heart before the text."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    mask = ink(image.convert("RGB"))
+    check_box(mask.crop((0, 550, 720, 660)), (255, 38, 359, 70))
+    check_box(mask.crop((0, 672, 720, 720)), (227, 13, 492, 34))
+
+
 def check_range_segments(image):
     """Empty placeholders are stable across calendar dates in en-US."""
     if image.size != (720, 1280):
@@ -226,7 +247,9 @@ def main():
         for name, check_narrow in (("typography/scale", check_scale),
                                    ("accordion/faq-layout", check_faq),
                                    ("accordion/controlled", check_accordion_controls),
+                                   ("button/with-icons", check_button_icons),
                                    ("date-range-picker/form-example", check_range_segments),
+                                   ("toggle-button/controlled", check_toggle_controlled),
                                    ("tabs/vertical", check_vertical_notifications),
                                    ("tabs/secondary-variant-vertical", check_vertical_notifications),
                                    ("surface/variants", check_surface_variants)):

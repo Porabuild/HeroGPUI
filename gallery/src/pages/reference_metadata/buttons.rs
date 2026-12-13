@@ -280,7 +280,7 @@ const BUTTON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".button svg",
         value: "responsive 16px/20px icon size with pointer-events-none and alignment margins",
-        description: "Caller-owned GPUI children do not receive selector-driven icon sizing or margins.",
+        description: "Direct SVG children default to the control foreground. Unsized icons use responsive dimensions and margins. Nested content remains caller-styled.",
         rust: "child(element)",
         status: ImplementationStatus::Partial,
     },
@@ -1170,7 +1170,7 @@ const TOGGLE_BUTTON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".toggle-button svg",
         value: "size-5 with responsive size-4 and small vertical margins",
-        description: "Built-in SVG icon sizing and alignment; arbitrary child elements are accepted by the port without this selector-specific treatment.",
+        description: "Direct SVG children default to the control foreground. Unsized icons use responsive dimensions and margins. Nested content remains caller-styled.",
         rust: "child(element)",
         status: ImplementationStatus::Partial,
     },

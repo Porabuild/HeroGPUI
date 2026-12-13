@@ -629,6 +629,35 @@ struct ButtonMetrics {
     gap: Pixels,
 }
 
+/// GPUI 0.3.0 only paints a monochrome SVG with a color on the SVG
+/// itself. Apply the shared Button / ToggleButton defaults to direct
+/// children. Explicit dimensions opt out of the layout defaults.
+pub(crate) fn style_button_icons(
+    children: &mut [AnyElement],
+    size: Size,
+    foreground: gpui::Hsla,
+    window: &Window,
+) {
+    let narrow = window.viewport_size().width < gpui::px(640.);
+    let side = if narrow && size != Size::Sm { 20. } else { 16. };
+    for child in children {
+        let Some(svg) = child.downcast_mut::<gpui::Svg>() else {
+            continue;
+        };
+        let style = svg.style();
+        style.text.color.get_or_insert(foreground);
+        if style.size.width.is_none() && style.size.height.is_none() {
+            let mut defaults = gpui::svg()
+                .size(gpui::px(side))
+                .mx(gpui::px(-2.))
+                .my(gpui::px(if narrow { 2. } else { 4. }))
+                .flex_shrink_0();
+            defaults.style().refine(style);
+            *style = defaults.style().clone();
+        }
+    }
+}
+
 /// The text colour `variant` paints, for child svgs that cannot inherit
 /// `text_color` from their parent.
 pub fn button_foreground(variant: Variant, cx: &App) -> gpui::Hsla {
@@ -1049,19 +1078,28 @@ impl RenderOnce for Button {
                 (false, false)
             };
             let focused = focusable && focus_handle.is_focused(window);
-            el = el.child(render(util::InteractiveState {
-                is_hovered,
-                is_pressed,
-                is_focused: focused,
-                is_focus_visible: focused && util::focus_visible(cx),
-                is_selected: false,
-                is_disabled: self.is_disabled,
-                is_pending: self.is_pending,
-                is_indeterminate: false,
-            }));
+            self.children.insert(
+                0,
+                render(util::InteractiveState {
+                    is_hovered,
+                    is_pressed,
+                    is_focused: focused,
+                    is_focus_visible: focused && util::focus_visible(cx),
+                    is_selected: false,
+                    is_disabled: self.is_disabled,
+                    is_pending: self.is_pending,
+                    is_indeterminate: false,
+                }),
+            );
         } else if let Some(label) = self.label {
             el = el.child(label.to_string());
         }
+        let icon_color = el
+            .style()
+            .text
+            .color
+            .unwrap_or_else(|| button_foreground(self.variant, cx));
+        style_button_icons(&mut self.children, self.size, icon_color, window);
         el = el.children(self.children);
 
         // v3's `[data-pressed]` press ramp. Applied last so the press geometry

@@ -1341,3 +1341,51 @@ to 31,335,606. This uses the native gallery input driver, not OS-level
 pointer injection. The browser smoke check modal:open-url also opens
 Sizes / Md from the URL, dismisses with Escape, reopens from the keyboard
 and checks that Escape returns focus to Md.
+
+### Responsive Button icons
+
+Compare runs 115 and 117 of [the gallery observations](navigation-and-layout.json).
+Button Variants and With Icons wrap from the leading edge of the row.
+GPUI 0.3.0 checks the SVG's own text color before painting. The shared
+Button and ToggleButton path supplies the missing color and responsive
+dimensions for unstyled direct SVG children. Explicit sizes and tints
+remain available. The four examples also include Icon Only and Full
+Width. Across 16 views, absolute RGB error against HeroUI dropped 83.5%
+on Mac and 82.7% on WASM. Direct error rose 1.0%. All 32 port screenshots
+matched the intermediate gallery implementation byte for byte after
+moving those styles into the library. The narrow With Icons regression
+checks the first and last button positions and the Search glyph. It
+rejects the old layout on both platforms in both themes.
+
+The 400px Full Width reference runs outside the 360px viewport. The
+gallery caps the width to keep both ends visible. This remains an open
+difference, along with glyph coverage and fractional button widths.
+These measurements precede the render callback extension.
+
+### Toggle Button
+
+Runs 118 and 119 cover six examples at two widths in light and dark.
+Use 119 for Controlled and 118 for the other five. Across these 24 views,
+absolute RGB error against the tagged reference fell from 63,612,864 to
+11,317,259 on macOS and from 62,986,808 to 12,306,331 on WASM.
+Direct macOS–WASM error increased from 2,467,924 to 2,842,738.
+Sizes had the largest increase (+521,772).
+
+At 360px and 2× the first glyph of Controlled began at x=305 on both
+ports in 118. Aligning the children to the start moved it to the reference
+position of x=255. The focused check rejected all four narrow captures from
+118 and passed all four from 119. The browser check exercised Space to
+select Like, Enter to reverse it, retained focus, both disabled values and
+the ghost Bookmark variant.
+
+### Reading the development comparisons
+
+The 240 resting views cover 60 examples at two sizes and two themes.
+Compare the first baseline per view with the latest capture for that view.
+For views first measured in 113 or 115, use that run's output as the
+baseline for the subsequent icon changes. Keep the same HeroUI reference
+hash throughout. Summed absolute RGB error fell 84.8% on macOS and 77.5%
+on WASM against HeroUI, with 10 and 6 views respectively getting worse.
+Direct macOS–WASM error rose 43.2%, increasing in 166 views. These are
+selected development samples from multiple builds. Release verification
+requires fresh evidence from a single candidate.

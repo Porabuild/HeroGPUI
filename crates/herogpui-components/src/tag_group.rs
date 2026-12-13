@@ -774,6 +774,9 @@ impl RenderOnce for TagGroup {
                     cx,
                 );
                 let pressed = !disabled && removal.read(cx).1;
+                if let Some(svg) = remove_content.downcast_mut::<gpui::Svg>() {
+                    svg.text_style().color.get_or_insert(tag_foreground);
+                }
                 crate::util::fit_press_svg(&mut remove_content, |size| {
                     gpui::relative(f32::from(size) / 12.).into()
                 });

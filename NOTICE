@@ -18,7 +18,8 @@ crates/herogpui-components/assets/lucide/LICENSE.
 
 The gallery includes Globe, Plus, Envelope, TrashBin, Gear, Ellipsis,
 ShoppingBag, Receipt, CreditCard, Box, PlanetEarth, ArrowsRotateLeft,
-CircleChevronDown, ChevronsDown, ChevronDown, ChevronUp and Minus
+CircleChevronDown, ChevronsDown, ChevronDown, ChevronUp, Minus,
+Heart, HeartFill and Bookmark
 from @gravity-ui/icons 2.24.1 (https://github.com/gravity-ui/icons).
 The Tray, Copy, Eye and Pencil icons in the gallery use Gravity UI Icons
 2.24.0 via @iconify-json/gravity-ui.

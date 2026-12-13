@@ -309,7 +309,7 @@ impl ParentElement for ToggleButton {
 }
 
 impl RenderOnce for ToggleButton {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // `controlled` takes `cx` mutably, so it precedes the theme tokens.
         let (is_selected, own) = crate::util::controlled(
             window,
@@ -479,27 +479,31 @@ impl RenderOnce for ToggleButton {
             let (is_hovered, is_pressed) =
                 interaction.as_ref().map_or_default(|slot| *slot.read(cx));
             let focused = focus_handle.is_focused(window);
-            el = el.child(render(crate::util::InteractiveState {
-                is_hovered,
-                is_pressed,
-                is_focused: focused,
-                is_focus_visible: focused && crate::util::focus_visible(cx),
-                is_selected,
-                is_disabled: self.is_disabled,
-                is_pending: false,
-                is_indeterminate: false,
-            }));
+            self.children.insert(
+                0,
+                render(crate::util::InteractiveState {
+                    is_hovered,
+                    is_pressed,
+                    is_focused: focused,
+                    is_focus_visible: focused && crate::util::focus_visible(cx),
+                    is_selected,
+                    is_disabled: self.is_disabled,
+                    is_pending: false,
+                    is_indeterminate: false,
+                }),
+            );
         } else if let Some(label) = self.label {
             el = el.child(label.to_string());
         }
         // The interaction tracking belongs on the press slot, like Button:
         // key events dispatch along the focus path, which runs through the
         // slot the focus handle below tracks.
-        el = el.children(self.children);
-
         let (skin_style, slot_style) =
             crate::util::split_press_style(&self.sx.clone().unwrap_or_default());
         el.style().refine(&skin_style);
+        let icon_color = el.style().text.color.unwrap_or(colors.foreground);
+        crate::button::style_button_icons(&mut self.children, self.size, icon_color, window);
+        el = el.children(self.children);
         let sx_size = crate::util::sx_pixel_size(&self.sx);
         // The press wrap (or the disabled dimming, which must cover the label
         // above the skin too) comes after every visual child: children added

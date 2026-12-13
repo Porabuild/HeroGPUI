@@ -1287,6 +1287,28 @@ export async function checkModalLink(cdp, base) {
   await expectAccessibleNode(cdp, "button", "Md", { focused: true });
 }
 
+export async function checkToggleExamples(cdp, show) {
+  await show("toggle-button", "Icon Only");
+  for (const label of ["Like", "Bookmark"]) {
+    await expectAccessibleNode(cdp, "button", label, { pressed: "false" });
+  }
+  await show("toggle-button", "Controlled");
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await expectAccessibleNode(cdp, "button", "Like", { pressed: "false", focused: true });
+  await pressKey(cdp, " ", "Space", 32);
+  await expectAccessibleNode(cdp, "button", "Liked", { pressed: "true", focused: true });
+  await pressKey(cdp, "Enter", "Enter", 13);
+  await expectAccessibleNode(cdp, "button", "Like", { pressed: "false", focused: true });
+  await show("toggle-button", "Disabled");
+  await expectAccessibleNode(cdp, "button", "Like", { disabled: true });
+  const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+  const states = nodes.filter((node) => !node.ignored && node.role?.value === "button" &&
+    node.name?.value === "Like" && node.properties.some((p) => p.name === "disabled" && p.value.value))
+    .map((node) => node.properties.find((p) => p.name === "pressed")?.value.value);
+  if (states.join(",") !== "false,true")
+    throw Error(`Expected an unpressed and a pressed disabled Like, received ${states}`);
+}
+
 export async function checkDateExamples(cdp, show) {
   for (const [story, action, count] of [
     ["date-picker", "Set today", 1],
@@ -1343,6 +1365,7 @@ async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
     await expectNode("checkbox", "Premium Feature", disabled);
     await checkDismissalExamples(cdp, show);
     await checkDateExamples(cdp, show);
+    await checkToggleExamples(cdp, show);
     await checkNavigationExamples(cdp, show);
     await checkListBoxNavigation(cdp, show);
     await show("select");

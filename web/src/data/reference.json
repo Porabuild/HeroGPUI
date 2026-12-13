@@ -5578,7 +5578,7 @@
       },
       {
         "token": ".button svg",
-        "description": "Caller-owned GPUI children do not receive selector-driven icon sizing or margins.",
+        "description": "Direct SVG children default to the control foreground. Unsized icons use responsive dimensions and margins. Nested content remains caller-styled.",
         "rust": "child(element)",
         "status": "partial"
       },
@@ -7750,7 +7750,7 @@
       },
       {
         "token": ".toggle-button svg",
-        "description": "Built-in SVG icon sizing and alignment; arbitrary child elements are accepted by the port without this selector-specific treatment.",
+        "description": "Direct SVG children default to the control foreground. Unsized icons use responsive dimensions and margins. Nested content remains caller-styled.",
         "rust": "child(element)",
         "status": "partial"
       },
