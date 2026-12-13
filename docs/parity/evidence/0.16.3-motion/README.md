@@ -1295,3 +1295,24 @@ Full-motion absolute RGB error summed over every frame fell from
 Mac versus WASM fell from 1,831,416 to 1,791,586. Text and transformed
 edges still differ. These measurements cover one interrupted pointer
 action, without asserting exact parity or complete button coverage.
+
+### Segment advances and the calendar glyph
+
+Run 111 measures both widths and themes for the same examples as 109.
+For each view the comparison uses the most recent prior capture available
+(109 at 360, 106 and 107 for the wide pickers, the original wide captures
+for Date Field and Time Field). The aggregate is a comparison with those
+observations, not an isolated estimate of a single change. Absolute RGB
+error fell 47.2% against HeroUI on Mac, 37.9% against HeroUI on WASM and
+0.1% between the ports. GPUI rounds intrinsic text widths upward for
+each run. Keeping the fractional advances of built-in segments puts the
+last digit of the narrow light controlled range at x=481 on both ports,
+matching the tagged demo. The default 1em icon now uses 14px within the
+16px slot. Custom indicators keep their own size.
+
+The narrow visual check uses the empty Date Range Picker form in en-US
+to avoid a dependency on today's digits. It rejected the previous four
+port captures and passed on both themes of all three renderers. In Date
+Field Granularity at 360px, the reference clips the right side of the
+selector. The gallery wraps that selector to keep it reachable. The
+difference remains unapproved. Glyph edges also still differ.

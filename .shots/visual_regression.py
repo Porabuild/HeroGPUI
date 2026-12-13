@@ -182,6 +182,17 @@ def check_accordion_controls(image):
         check_box(mask.crop((left, 360, left + 72, 430)), (25, 26, 47, 39))
 
 
+def check_range_segments(image):
+    """Empty placeholders are stable across calendar dates in en-US."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    mask = ink(image.convert("RGB"))
+    # Rounding every segment independently adds 8 physical pixels to
+    # the right edge. The 1em calendar glyph sits inside a 16px slot.
+    check_box(mask.crop((0, 560, 580, 620)), (70, 18, 529, 50), tolerance=2)
+    check_box(mask.crop((590, 560, 700, 620)), (29, 18, 55, 45), tolerance=2)
+
+
 def check_vertical_notifications(image):
     """Keep Notifications on a single line between Security and Billing."""
     if image.size != (720, 1280):
@@ -215,6 +226,7 @@ def main():
         for name, check_narrow in (("typography/scale", check_scale),
                                    ("accordion/faq-layout", check_faq),
                                    ("accordion/controlled", check_accordion_controls),
+                                   ("date-range-picker/form-example", check_range_segments),
                                    ("tabs/vertical", check_vertical_notifications),
                                    ("tabs/secondary-variant-vertical", check_vertical_notifications),
                                    ("surface/variants", check_surface_variants)):

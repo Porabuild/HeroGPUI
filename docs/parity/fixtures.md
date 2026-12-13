@@ -249,6 +249,24 @@ python3 .shots/native_capture.py --page Button --section Usage \
 python3 .shots/reference/replay.py target/button-motion.png target/button-replay
 ```
 
+For the interrupted hover and press regression, use separate output paths
+for full and reduced motion. The checker compares one solid fill point
+above the text on each frame, including release and pointer exit. Keep
+the complete RGB differences for geometry and text review.
+
+```sh
+for mode in full reduce; do
+  prefix="target/button-interrupt-$mode"
+  python3 .shots/native_capture.py --skip-build --page Button --section Usage \
+    --preview component --window-size 320x160 --theme light --motion "$mode" \
+    --input 'move:-1,-1 exit wait:50 move:160,80 down:160,80 wait:33 up:160,80 move:-1,-1 exit' \
+    --plain-stage --frames --fps 60 --settle-ms 340 --ack-timeout-ms 90000 \
+    --out-template "$prefix.png" || exit 1
+  python3 .shots/reference/replay.py "$prefix.png" "$prefix" || exit 1
+  python3 .shots/reference/check_button_motion.py "$prefix.png" "$prefix" || exit 1
+done
+```
+
 Use an exact gallery heading with a candidate in `candidates.json`.
 The driver reads the input, recorded dimensions and clock from the PNG's
 sibling JSON and frame index. It accepts integer coordinates for `move`,

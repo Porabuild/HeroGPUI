@@ -1275,8 +1275,9 @@ impl RenderOnce for DateRangePicker {
         }
 
         let trigger_indicator = self.trigger_indicator.unwrap_or_else(|| {
+            // IconCalendar is 1em inside the size-4 slot of a text-sm trigger.
             gpui::svg()
-                .size(px(16.))
+                .size(px(14.))
                 .path(icons::CALENDAR)
                 .text_color(colors.field.placeholder)
                 .into_any_element()

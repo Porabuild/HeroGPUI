@@ -703,10 +703,11 @@ impl RenderOnce for DatePicker {
         let trigger_open_own = open_own.clone();
         let trigger_open_cb = self.on_open_change.clone();
         let trigger_indicator = self.trigger_indicator.unwrap_or_else(|| {
+            // IconCalendar is 1em inside the size-4 slot of a text-sm trigger.
             gpui::svg()
-                .size(px(16.))
+                .size(px(14.))
                 .path(icons::CALENDAR)
-                .text_color(cx.colors().muted)
+                .text_color(cx.colors().field.placeholder)
                 .into_any_element()
         });
         let mut trigger = gpui::div()

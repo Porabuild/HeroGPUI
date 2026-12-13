@@ -94,6 +94,25 @@ pub(crate) fn date_segment_style(
         })
 }
 
+/// GPUI rounds each intrinsic text width up to a whole logical pixel
+/// (gpui 0.3.0 elements/text.rs). Across a date range that adds up to
+/// visible drift. Retain the shaped advance for each built-in run. Custom
+/// segment renderers continue to measure their own content.
+pub(crate) fn date_segment_text(
+    window: &gpui::Window,
+    family: &Option<gpui::SharedString>,
+    text: impl Into<gpui::SharedString>,
+) -> Div {
+    let text = text.into();
+    let (_, size, _) = field_value_metrics(window);
+    let mut font = window.text_style().font();
+    if let Some(name) = field_value_family(window, size, family) {
+        font.family = name;
+    }
+    let width = shape_multiline_max_width(&text, &font, size, window);
+    gpui::div().w(width).whitespace_nowrap().child(text)
+}
+
 /// The desktop single-line height and the fixed height of `h-9` controls.
 pub const FIELD_HEIGHT: Pixels = gpui::px(36.);
 /// Type size inside a form field.

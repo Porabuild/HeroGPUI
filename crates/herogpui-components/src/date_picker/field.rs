@@ -1621,7 +1621,11 @@ impl RenderOnce for DateField {
                     crate::util::date_segment_style(window, &self.font_family)
                         .text_color(literal_color)
                         .opacity(literal_opacity)
-                        .child(separator),
+                        .child(crate::util::date_segment_text(
+                            window,
+                            &self.font_family,
+                            separator,
+                        )),
                 );
             }
 
@@ -1636,7 +1640,7 @@ impl RenderOnce for DateField {
                 // closure is handed which segment it is drawing.
                 .child(match &self.segment {
                     Some(render) => render(segment, segment_text(segment).into()),
-                    _ => segment_text(segment).into_any_element(),
+                    _ => crate::util::date_segment_text(window, &self.font_family, segment_text(segment)).into_any_element(),
                 });
 
             seg = crate::util::date_segment_chrome(
@@ -1690,7 +1694,11 @@ impl RenderOnce for DateField {
                     crate::util::date_segment_style(window, &self.font_family)
                         .text_color(literal_color)
                         .opacity(literal_opacity)
-                        .child(regional_date.literals[3].clone()),
+                        .child(crate::util::date_segment_text(
+                            window,
+                            &self.font_family,
+                            regional_date.literals[3].clone(),
+                        )),
                 );
             }
         }
@@ -1703,7 +1711,11 @@ impl RenderOnce for DateField {
                 crate::util::date_segment_style(window, &self.font_family)
                     .text_color(literal_color)
                     .opacity(literal_opacity)
-                    .child(literal.clone()),
+                    .child(crate::util::date_segment_text(
+                        window,
+                        &self.font_family,
+                        literal.clone(),
+                    )),
             );
         }
 

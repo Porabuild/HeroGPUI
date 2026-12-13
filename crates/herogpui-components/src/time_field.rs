@@ -1695,7 +1695,11 @@ impl RenderOnce for TimeField {
                     util::date_segment_style(window, &self.font_family)
                         .text_color(literal_color)
                         .opacity(literal_opacity)
-                        .child(literal.clone()),
+                        .child(util::date_segment_text(
+                            window,
+                            &self.font_family,
+                            literal.clone(),
+                        )),
                 );
             }
 
@@ -1714,12 +1718,12 @@ impl RenderOnce for TimeField {
                     // visual uses the two en dashes and localized day period from RAC.
                     None if display_value.is_none() || cleared.contains(&segment) => {
                         if segment == TimeSegment::Meridiem {
-                            am.clone().into_any_element()
+                            util::date_segment_text(window, &self.font_family, am.clone()).into_any_element()
                         } else {
-                            "––".into_any_element()
+                            util::date_segment_text(window, &self.font_family, "––").into_any_element()
                         }
                     }
-                    None => segment_text(segment).into_any_element(),
+                    None => util::date_segment_text(window, &self.font_family, segment_text(segment)).into_any_element(),
                 });
 
             seg = util::date_segment_chrome(
@@ -1772,7 +1776,11 @@ impl RenderOnce for TimeField {
                 util::date_segment_style(window, &self.font_family)
                     .text_color(literal_color)
                     .opacity(literal_opacity)
-                    .child(literal.clone()),
+                    .child(util::date_segment_text(
+                        window,
+                        &self.font_family,
+                        literal.clone(),
+                    )),
             );
         }
 
