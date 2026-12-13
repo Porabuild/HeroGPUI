@@ -1692,14 +1692,14 @@ impl RenderOnce for TimeField {
                 .filter(|literal| !literal.is_empty())
             {
                 group = group.child(
-                    div()
+                    util::date_segment_style(window, &self.font_family)
                         .text_color(literal_color)
                         .opacity(literal_opacity)
                         .child(literal.clone()),
                 );
             }
 
-            let mut seg = div()
+            let mut seg = util::date_segment_style(window, &self.font_family)
                 .id(element_id::indexed(&base_id, "seg", index))
                 // `.date-input-group__segment` is `rounded-md px-0.5`.
                 .px(px(2.))
@@ -1769,7 +1769,7 @@ impl RenderOnce for TimeField {
             .filter(|literal| !literal.is_empty())
         {
             group = group.child(
-                div()
+                util::date_segment_style(window, &self.font_family)
                     .text_color(literal_color)
                     .opacity(literal_opacity)
                     .child(literal.clone()),

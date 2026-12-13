@@ -76,6 +76,24 @@ pub(crate) fn field_value_metrics(window: &gpui::Window) -> (Pixels, Pixels, Pix
     }
 }
 
+/// Only the inner date-input-group__input switches typography at sm.
+/// Keep the h-9 shell, adornments and range separator at their own sizes.
+pub(crate) fn date_segment_style(
+    window: &gpui::Window,
+    family: &Option<gpui::SharedString>,
+) -> Div {
+    let (_, size, line) = field_value_metrics(window);
+    gpui::div()
+        .text_size(size)
+        .line_height(line)
+        .when(family.is_none(), |el| {
+            el.relative().top(field_text_offset(window, size))
+        })
+        .when_some(field_value_family(window, size, family), |el, font| {
+            el.font_family(font)
+        })
+}
+
 /// The desktop single-line height and the fixed height of `h-9` controls.
 pub const FIELD_HEIGHT: Pixels = gpui::px(36.);
 /// Type size inside a form field.

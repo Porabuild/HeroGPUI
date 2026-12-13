@@ -1265,3 +1265,33 @@ foreground opacity over a disabled button still differ in these captures.
 The two gallery submission tests exercise validation and delayed reset.
 Chrome's checkDateExamples checks the disabled Calendar and Submit states
 and changes the controlled month segments with Clear and Set today or Set week.
+
+### Narrow date and time typography
+
+Run 109 uses the same 360×640 conditions as 106 and 107, plus Date Field
+Usage and Granularity and Time Field Usage and Controlled. The inner
+segments follow `text-base sm:text-sm` while the shell remains 36px.
+The 28 views improved by 2.6% on Mac and 2.7% on WASM against HeroUI,
+while direct error rose 4.2%. The breakpoint regression resizes from
+639 to 640 and back to 360. Filled dates still drift horizontally with
+each successive segment. The final digit in the 360px light Controlled
+range ends at pixel 493 on both ports and 481 in HeroUI.
+
+### Button release during hover
+
+[Button frame data](button-interruption.json) covers Button Usage at 320×160,
+plain light stage, 2×. Use the fixed-clock replay at 60 fps with a 340ms
+settle and the recorded actions. The 33ms wait is between the down and up
+actions. The reference reports pressed on frames 7 through 9. All 34 full
+motion reference frames have matching hashes across the two runs.
+
+The transform used to restart the nested fill when released. The fill
+now follows its own clock across press and release. The sample at physical
+(320,139) agrees across all three renderers in all 34 frames of each
+motion setting. Full motion settles on frame 17 instead of frame 10 in
+the port. Reduced motion settles on frame 11 across all surfaces.
+Full-motion absolute RGB error summed over every frame fell from
+4,604,956 to 1,393,805 on Mac and 5,812,246 to 2,526,983 on WASM.
+Mac versus WASM fell from 1,831,416 to 1,791,586. Text and transformed
+edges still differ. These measurements cover one interrupted pointer
+action, without asserting exact parity or complete button coverage.

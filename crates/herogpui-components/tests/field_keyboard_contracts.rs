@@ -1082,3 +1082,45 @@ fn time_field_segment_only_keeps_keyboard_and_omits_pointer_buttons(cx: &mut Tes
     press(cx, "up");
     assert_eq!(hour(cx), 11, "the segment remains keyboard editable");
 }
+
+#[gpui::test]
+fn date_and_time_segment_rows_follow_sm_without_growing_the_shell(cx: &mut TestAppContext) {
+    let date = cx.new(|cx| InputState::with_value(cx, "2025-02-03"));
+    let time = cx.new(|cx| TimeState::with_value(cx, Time::new(9, 30)));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                gpui::div()
+                    .debug_selector(|| "date-shell".to_owned())
+                    .child(DateField::new(date.clone()).segment(|_, text| {
+                        gpui::div()
+                            .debug_selector(|| "date-text".to_owned())
+                            .child(text)
+                            .into_any_element()
+                    })),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "time-shell".to_owned())
+                    .child(TimeField::new(time.clone()).segment(|_, text| {
+                        gpui::div()
+                            .debug_selector(|| "time-text".to_owned())
+                            .child(text)
+                            .into_any_element()
+                    })),
+            )
+            .into_any_element()
+    });
+    for (width, line) in [(639., 24.), (640., 20.), (360., 24.)] {
+        cx.simulate_resize(gpui::size(px(width), px(480.)));
+        harness::settle(cx);
+        for selector in ["date-text", "time-text"] {
+            assert_eq!(cx.debug_bounds(selector).unwrap().size.height, px(line));
+        }
+        for selector in ["date-shell", "time-shell"] {
+            assert_eq!(cx.debug_bounds(selector).unwrap().size.height, px(36.));
+        }
+    }
+}

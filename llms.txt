@@ -371,6 +371,8 @@ caller to supply them — so the prop is real, just inverted:
 - `TimeField::segment(|TimeSegment, text| ..)` — `TimeField.Segment`
 - `DateField::segment(|FieldSegment, text| ..)` — `DateField.Segment`, covering date and optional time slots
 
+Date and time segment text is 16px with a 24px line below 640 logical pixels and 14px with a 20px line at larger viewport widths. The default group height remains 36px.
+
 ## Controlled and uncontrolled
 
 Every component takes the controlled prop as an `Option`, so leaving it unset

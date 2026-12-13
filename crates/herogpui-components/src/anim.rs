@@ -1780,6 +1780,27 @@ pub(crate) fn hover_fade_with_duration_and_easing_suppressed(
     // the painted colour — the way CSS reverses a transition — instead of
     // snapping to the far endpoint a from/to pair derived from the hovered
     // bit would pick.
+    // A press rekeys the parent transform even if hover and press have
+    // identical fills. An AnimationElement inside it would restart at t=0
+    // on release. Keep the independent CSS colour clock above that subtree.
+    if pressed.is_some() {
+        let now = cx.background_executor().now();
+        let fade = current
+            .press_fill
+            .get_or_insert_with(|| PressFill::new(target, now));
+        let duration = duration.filter(|_| !cx.reduce_motion());
+        let color = fade.sample(now, target, duration, easing);
+        let active = fade.from != fade.target;
+        state.update(cx, |stored, _| stored.press_fill = current.press_fill);
+        if !active {
+            return el.bg(target);
+        }
+        window.request_animation_frame();
+        return el
+            .bg(gpui::transparent_black())
+            .child(round_corners(gpui::div().absolute().inset_0()).bg(color));
+    }
+
     let mut tween = Tween::keyed(&id, "fade-color", target, window, cx);
 
     // First render: the resting colour on the element IS the state, and
@@ -1872,12 +1893,70 @@ fn hover_fade_duration_with_override(
     (ms > 0).then(|| Duration::from_millis(ms))
 }
 
-/// The hover flag [`hover_fade`] keeps per element. The fill's restart
-/// generation lives in the colour tween's own keyed state, so a press or a
-/// reversal bumps that instead.
 #[derive(Clone, Copy, Debug, Default)]
 struct HoverFade {
     hovered: bool,
+    press_fill: Option<PressFill>,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct PressFill {
+    from: gpui::Hsla,
+    target: gpui::Hsla,
+    reverse: gpui::Hsla,
+    factor: f32,
+    started: Instant,
+}
+
+impl PressFill {
+    fn new(color: gpui::Hsla, now: Instant) -> Self {
+        Self {
+            from: color,
+            target: color,
+            reverse: color,
+            factor: 1.,
+            started: now,
+        }
+    }
+
+    fn sample(
+        &mut self,
+        now: Instant,
+        target: gpui::Hsla,
+        duration: Option<Duration>,
+        easing: HoverFadeEasing,
+    ) -> gpui::Hsla {
+        let Some(full) = duration else {
+            *self = Self::new(target, now);
+            return target;
+        };
+        let mut color = self.target;
+        let mut progress = 1.;
+        if self.from != self.target {
+            let elapsed = (now - self.started).as_secs_f32();
+            let seconds = full.as_secs_f32() * self.factor;
+            if elapsed < seconds {
+                progress = easing.at(elapsed / seconds);
+                color = herogpui_core::mix_oklab(self.from, self.target, progress);
+            } else {
+                self.from = color;
+            }
+        }
+        if self.target != target {
+            // CSS Transitions §3.1. Reversing shortens the remaining
+            // distance. Switching to a third fill starts a full transition.
+            self.factor = if self.reverse == target {
+                (1. - self.factor * (1. - progress)).clamp(0., 1.)
+            } else {
+                1.
+            };
+            self.reverse = self.target;
+            self.target = target;
+            self.from = color;
+            self.started = now;
+        }
+        color
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -2744,6 +2823,27 @@ mod tests {
         assert_eq!(Motion::DISCLOSURE_OPACITY.ms, 200);
         assert_eq!(Motion::DISCLOSURE_OPACITY.curve, Curve::Out);
         assert_eq!(INDICATOR_ROTATION_MS, 250);
+    }
+
+    #[test]
+    fn press_fill_keeps_hover_time_across_release_and_shortens_exit() {
+        let idle = gpui::rgb(0x0485f7).into();
+        let hover = gpui::rgb(0x3492f9).into();
+        let now = Instant::now();
+        let mut fade = PressFill::new(idle, now);
+        let duration = Some(Duration::from_millis(100));
+        let ease = HoverFadeEasing::EaseOut;
+        let at = |ms| now + Duration::from_millis(ms);
+        assert_eq!(fade.sample(now, hover, duration, ease), idle);
+        let released = fade.sample(at(40), hover, duration, ease);
+        assert_eq!(
+            released,
+            herogpui_core::mix_oklab(idle, hover, ease.at(0.04_f32 / 0.1))
+        );
+        assert_eq!(fade.sample(at(40), idle, duration, ease), released);
+        assert_ne!(fade.sample(at(50), idle, duration, ease), idle);
+        assert_eq!(fade.sample(at(130), idle, duration, ease), idle);
+        assert_eq!(fade.sample(at(131), hover, None, ease), hover);
     }
 
     #[test]

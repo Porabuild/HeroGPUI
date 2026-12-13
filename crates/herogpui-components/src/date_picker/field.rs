@@ -1618,14 +1618,14 @@ impl RenderOnce for DateField {
             };
             if let Some(separator) = separator.filter(|separator| !separator.is_empty()) {
                 group = group.child(
-                    gpui::div()
+                    crate::util::date_segment_style(window, &self.font_family)
                         .text_color(literal_color)
                         .opacity(literal_opacity)
                         .child(separator),
                 );
             }
 
-            let mut seg = gpui::div()
+            let mut seg = crate::util::date_segment_style(window, &self.font_family)
                 .id(element_id::indexed(&segment_base_id, "seg", index))
                 // `.date-input-group__segment` is `rounded-md px-0.5`.
                 .px(px(2.))
@@ -1687,7 +1687,7 @@ impl RenderOnce for DateField {
             group = group.child(seg);
             if index == regional_date.order.len() - 1 && !regional_date.literals[3].is_empty() {
                 group = group.child(
-                    gpui::div()
+                    crate::util::date_segment_style(window, &self.font_family)
                         .text_color(literal_color)
                         .opacity(literal_opacity)
                         .child(regional_date.literals[3].clone()),
@@ -1700,7 +1700,7 @@ impl RenderOnce for DateField {
             .filter(|literal| !literal.is_empty())
         {
             group = group.child(
-                gpui::div()
+                crate::util::date_segment_style(window, &self.font_family)
                     .text_color(literal_color)
                     .opacity(literal_opacity)
                     .child(literal.clone()),
