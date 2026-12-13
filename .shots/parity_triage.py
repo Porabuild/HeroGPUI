@@ -253,7 +253,8 @@ def observations(baseline, extra):
                 # Attach only the baseline reference whose actual digest matches.
                 yield key, size, theme, dict(identity, **data, source=stem, corpus="by-digest")
     for path in [EVIDENCE / (stem + '.json') for stem in
-                 ('release-and-scroll', 'choices-overlays-and-lists', 'pickers-and-fields', 'local-compositions')] + extra:
+                 ('release-and-scroll', 'choices-overlays-and-lists', 'pickers-and-fields',
+                  'navigation-and-layout', 'local-compositions')] + extra:
         for key, size, theme, data in batches(path):
             data['source'] = f'{path.parent.name}/{data["source"]}'
             yield key, size, theme, data

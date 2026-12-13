@@ -291,24 +291,6 @@ pub(super) fn spec(label: &str, el: impl IntoElement, cx: &gpui::App) -> AnyElem
         .into_any_element()
 }
 
-/// A labelled specimen that fills its row, for a block-level component.
-pub(super) fn spec_block(label: &str, el: impl IntoElement, cx: &gpui::App) -> AnyElement {
-    let muted = cx.colors().muted;
-    gpui::div()
-        .flex()
-        .flex_col()
-        .w_full()
-        .gap(px(6.))
-        .child(
-            gpui::div()
-                .text_size(px(11.))
-                .text_color(muted)
-                .child(label.to_owned()),
-        )
-        .child(el)
-        .into_any_element()
-}
-
 /// Keeps one gallery example addressable without adding a driver-only prop to
 /// the public component. An unmatched key contributes an empty body, allowing
 /// the preview macro to continue looking in later sections.
@@ -689,12 +671,6 @@ pub(super) fn languages() -> Vec<SharedString> {
         "Swift".into(),
         "Kotlin".into(),
     ]
-}
-
-pub(super) fn toggle_key(set: &mut HashSet<SharedString>, key: &SharedString) {
-    if !set.remove(key) {
-        set.insert(key.clone());
-    }
 }
 
 pub(super) fn title_case(s: &str) -> String {

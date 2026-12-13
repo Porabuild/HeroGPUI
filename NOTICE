@@ -16,7 +16,9 @@ Copyright (c) 2013-present Cole Bemis and are licensed under the MIT License.
 The full license text, including the list of Feather-derived icons, is in
 crates/herogpui-components/assets/lucide/LICENSE.
 
-The gallery includes Globe, Plus, Envelope, TrashBin, Gear and Ellipsis
+The gallery includes Globe, Plus, Envelope, TrashBin, Gear, Ellipsis,
+ShoppingBag, Receipt, CreditCard, Box, PlanetEarth, ArrowsRotateLeft,
+CircleChevronDown, ChevronsDown, ChevronDown, ChevronUp and Minus
 from @gravity-ui/icons 2.24.1 (https://github.com/gravity-ui/icons).
 The Tray, Copy, Eye and Pencil icons in the gallery use Gravity UI Icons
 2.24.0 via @iconify-json/gravity-ui.

@@ -546,6 +546,8 @@ EXTRA_OK_SCOPED = {
     'DisclosureGroup.item': 'composition',
     # v3 composes the item's supporting text inside Accordion.Item.
     'Accordion.subtitle': 'composition',
+    'Accordion.trigger_content': 'composition',
+    'Accordion.indicator_icon': 'composition',
     # v3's ColorArea takes its dimensions from `className`.
     'ColorArea.size': 'no-classname',
     # v3 tints `Modal.Icon` with `className="bg-default text-foreground"`.

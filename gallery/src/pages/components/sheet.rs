@@ -54,42 +54,45 @@ impl Gallery {
                 ),
                 (
                     "Placements",
-                    col([
+                    gpui::div().flex().flex_wrap().max_w_full().gap(px(16.)).children([
                         (
                             "sheet-bottom",
-                            "sheet-bottom-open",
+                            "Bottom",
                             "sheet-bottom-close",
                             h::DrawerPlacement::Bottom
                         ),
                         (
                             "sheet-top",
-                            "sheet-top-open",
+                            "Top",
                             "sheet-top-close",
                             h::DrawerPlacement::Top
                         ),
                         (
                             "sheet-left",
-                            "sheet-left-open",
+                            "Left",
                             "sheet-left-close",
                             h::DrawerPlacement::Left
                         ),
                         (
                             "sheet-right",
-                            "sheet-right-open",
+                            "Right",
                             "sheet-right-close",
                             h::DrawerPlacement::Right
                         ),
                     ]
                     .into_iter()
-                    .map(|(key, trigger, close, placement)| h::Sheet::new(key)
-                        .title(format!("{placement:?} sheet"))
+                    .map(|(key, label, close, placement)| h::Sheet::new(key)
+                        .title(format!("{label} Sheet"))
                         .placement(placement)
+                        .backdrop(h::Backdrop::Blur)
                         .default_open(self.demo_overlay(key))
-                        .trigger(h::Button::new(trigger).label(format!("Open {placement:?}")))
+                        .trigger(h::Button::new(el_id(format!("{key}-open"))).label(label).variant(Variant::Secondary))
                         .close_trigger(h::CloseButton::new(close))
-                        .child("Drag the handle or use the close control.")
-                        .into_any_element())
-                    .collect())
+                        .child(gpui::div().text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted)
+                            .child(format!("This sheet slides in from the {} edge of the screen with a smooth spring-like animation.", label.to_lowercase())))
+                        .close_child(h::Button::new(el_id(format!("{key}-cancel"))).label("Cancel").variant(Variant::Secondary))
+                        .close_child(h::Button::new(el_id(format!("{key}-done"))).label("Done").variant(Variant::Secondary))
+                    )).into_any_element()
                 ),
                 (
                     "Snap Points",

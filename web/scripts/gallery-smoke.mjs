@@ -1176,6 +1176,78 @@ export async function checkListBoxNavigation(cdp, show) {
   }
 }
 
+/** Match the tagged initial states and exercise the live controls. */
+export async function checkNavigationExamples(cdp, show) {
+  await show("accordion", "Controlled");
+  await expectAccessibleNode(cdp, "button", "Previous item", { disabled: true });
+  await expectAccessibleNode(cdp, "button", "Getting Started", { expanded: true });
+  for (const [button, panel] of [
+    ["Next item", "Core Concepts"],
+    ["Next item", "Advanced Usage"],
+    ["Previous item", "Core Concepts"],
+  ]) {
+    await evaluate(cdp, `document.querySelector('[role=button][aria-label="${button}"]').click()`);
+    await expectAccessibleNode(cdp, "button", panel, { expanded: true });
+    await expectAccessibleNode(cdp, "button", "Getting Started", { expanded: false });
+    if (panel === "Advanced Usage")
+      await expectAccessibleNode(cdp, "button", "Next item", { disabled: true });
+  }
+
+  await show("tabs", "Disabled Tab");
+  await expectAccessibleNode(cdp, "tab", "Active", { selected: true });
+  await expectAccessibleNode(cdp, "tab", "Disabled", { disabled: true });
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await pressKey(cdp, "ArrowRight", "ArrowRight", 39);
+  await expectAccessibleNode(cdp, "tab", "Available", { selected: true });
+
+  await show("card", "With Form");
+  await expectAccessibleNode(cdp, "textbox", "Email");
+  await expectAccessibleNode(cdp, "textbox", "Password");
+  await expectAccessibleNode(cdp, "link", "Forgot password?");
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await expectAccessibleNode(cdp, "textbox", "Password", { focused: true });
+  await cdp.send("Input.insertText", { text: "sample123" });
+  await settleShot(cdp);
+  const masked = await evaluate(cdp, 'document.querySelector("textarea").value');
+  if (masked !== "•".repeat(9)) throw Error("Card password must expose only masked characters");
+  await pressKey(cdp, "Enter", "Enter", 13);
+  await expectAccessibleNode(cdp, "alertdialog", "Form submitted successfully!");
+}
+
+/** Exercise the two independent dismissal settings, including the opposite action. */
+export async function checkDismissalExamples(cdp, show) {
+  await show("modal", "Dismiss Behavior");
+  for (const [index, title] of ["isDismissable = false", "isKeyboardDismissDisabled = true"].entries()) {
+    await evaluate(
+      cdp,
+      `document.querySelectorAll('[role=button][aria-label="Open Modal"]')[${index}].click()`,
+    );
+    await expectAccessibleNode(cdp, "dialog", title);
+    const escape = () => pressKey(cdp, "Escape", "Escape", 27);
+    const backdrop = () => clickAt(cdp, 4, 4);
+    await (index === 0 ? backdrop() : escape());
+    await settleShot(cdp);
+    await expectAccessibleNode(cdp, "dialog", title);
+    await (index === 0 ? escape() : backdrop());
+    await settleShot(cdp);
+    if (await evaluate(cdp, '!!document.querySelector("[role=dialog]")'))
+      throw Error(`Modal stayed open after allowed dismissal for ${title}`);
+  }
+  await show("modal", "Close Methods");
+  for (const [index, label] of ["Cancel", "Confirm"].entries()) {
+    await evaluate(
+      cdp,
+      `document.querySelectorAll('[role=button][aria-label="Open Modal"]')[${index}].click()`,
+    );
+    await expectAccessibleNode(cdp, "dialog", index ? "Using Dialog render props" : 'Using slot="close"');
+    await evaluate(cdp, `document.querySelector('[role=button][aria-label="${label}"]').click()`);
+    await settleShot(cdp);
+    if (await evaluate(cdp, '!!document.querySelector("[role=dialog]")'))
+      throw Error(`Modal stayed open after ${label}`);
+  }
+}
+
 /** Read Chrome's accessibility tree, including focused and mixed states. */
 async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
   const name = "accessibility:live-controls";
@@ -1206,6 +1278,8 @@ async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
     await expectNode("checkbox", "Premium Feature", disabled);
     await evaluate(cdp, 'document.querySelector("[role=checkbox]").click()');
     await expectNode("checkbox", "Premium Feature", disabled);
+    await checkDismissalExamples(cdp, show);
+    await checkNavigationExamples(cdp, show);
     await checkListBoxNavigation(cdp, show);
     await show("select");
     await expectNode("button", "State", { expanded: false });
@@ -1218,6 +1292,7 @@ async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
     for (const [section, expected] of [
       ["Usage", ["horizontal", "vertical", "vertical"]],
       ["Vertical", ["vertical", "vertical"]],
+      ["With Surface", Array(4).fill("horizontal")],
       ["Decorative", []],
     ]) {
       await show("separator", section);

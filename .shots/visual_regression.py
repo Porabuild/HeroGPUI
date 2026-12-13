@@ -167,10 +167,31 @@ def check_surface_variants(image):
     check_box(mask.crop((0, 1010, 720, 1060)), (1, 7, 161, 34))
 
 
+def check_accordion_controls(image):
+    """An accessible icon button can still paint an empty circle."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    mask = ink(image.convert("RGB"))
+    for left in (560, 648):
+        check_box(mask.crop((left, 360, left + 72, 430)), (25, 26, 47, 39))
+
+
+def check_vertical_notifications(image):
+    """Keep Notifications on a single line between Security and Billing."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    mask = ink(image.convert("RGB"))
+    # The middle of the third, 32px tab lies at y=676 physical pixels.
+    # The extra height catches the second line when only the last s wraps.
+    box = mask.crop((8, 633, 240, 719)).getbbox()
+    if not box or box[2] - box[0] < 160 or box[1] < 26 or box[3] > 61:
+        raise ValueError(f"expected one complete Notifications label, got {box}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("shots", type=Path)
-    parser.add_argument("--narrow", type=Path, help="also check 360x640@2 Typography, FAQ and Surface captures")
+    parser.add_argument("--narrow", type=Path, help="also check 360x640@2 typography, navigation and surface captures")
     args = parser.parse_args()
     failures = []
     for name in [*BOUNDS, "color-slider/vertical", "color-slider/disabled",
@@ -187,6 +208,9 @@ def main():
     if args.narrow:
         for name, check_narrow in (("typography/scale", check_scale),
                                    ("accordion/faq-layout", check_faq),
+                                   ("accordion/controlled", check_accordion_controls),
+                                   ("tabs/vertical", check_vertical_notifications),
+                                   ("tabs/secondary-variant-vertical", check_vertical_notifications),
                                    ("surface/variants", check_surface_variants)):
             for theme in ("light", "dark"):
                 path = args.narrow / f"{name}-{theme}.png"

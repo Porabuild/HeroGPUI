@@ -3,6 +3,30 @@
 
 use super::*;
 
+fn separator_links(id: &'static str) -> gpui::Div {
+    gpui::div()
+        .flex()
+        .items_center()
+        .gap(px(16.))
+        .h(px(20.))
+        .font_family(crate::app::BODY_FONT)
+        .text_size(px(16.))
+        .line_height(px(24.))
+        .child("Blog")
+        .child(
+            h::Separator::new()
+                .id((id, 0usize))
+                .orientation(Orientation::Vertical),
+        )
+        .child("Docs")
+        .child(
+            h::Separator::new()
+                .id((id, 1usize))
+                .orientation(Orientation::Vertical),
+        )
+        .child("Source")
+}
+
 impl Gallery {
     // Layout
     // -----------------------------------------------------------------------
@@ -208,38 +232,74 @@ impl Gallery {
                     "With Form",
                     specimen_body(
                         "card-form",
-                        row(vec![h::Card::new()
-                            .w(px(320.))
-                            .child(h::CardHeader::new().child(h::CardTitle::new().child("Sign in")))
-                            .child(
-                                h::CardContent::new().child(
-                                    gpui::div()
-                                        .flex()
-                                        .flex_col()
-                                        .gap(px(12.))
-                                        .child(
-                                            h::TextField::new(self.demo_text("card-email", "", cx))
-                                                .label("Email")
-                                                .input_type(h::InputType::Email)
-                                                .full_width(),
-                                        )
-                                        .child(
-                                            h::TextField::new(self.demo_text(
-                                                "card-password",
-                                                "",
-                                                cx
-                                            ))
-                                            .label("Password")
-                                            .input_type(h::InputType::Password)
-                                            .full_width(),
+                        {
+                            let email = self.demo_text("card-email", "", cx);
+                            let password = self.demo_text("card-password", "", cx);
+                            let form = h::Form::new()
+                                .field(h::FormField::text(email.clone()).name("email"))
+                                .field(h::FormField::text(password.clone()).name("password"))
+                                .on_submit(|_, _, cx| {
+                                    h::Toast::new("Form submitted successfully!")
+                                        .push(Some(std::time::Duration::from_secs(4)), cx);
+                                });
+                            let submit = form.submit_handler();
+                            h::Card::new()
+                                .w(px(448.))
+                                .max_w_full()
+                                .child(
+                                    h::CardHeader::new()
+                                        .child(h::CardTitle::new().child("Login"))
+                                        .child(h::CardDescription::new().child(
+                                            "Enter your credentials to access your account",
+                                        )),
+                                )
+                                .child(
+                                    form.child(
+                                        h::CardContent::new().child(
+                                            gpui::div()
+                                                .flex()
+                                                .flex_col()
+                                                .gap(px(16.))
+                                                .child(
+                                                    h::TextField::new(email)
+                                                        .name("email")
+                                                        .label("Email")
+                                                        .placeholder("email@example.com")
+                                                        .variant(FieldVariant::Secondary)
+                                                        .input_type(h::InputType::Email)
+                                                        .full_width(),
+                                                )
+                                                .child(
+                                                    h::TextField::new(password)
+                                                        .name("password")
+                                                        .label("Password")
+                                                        .placeholder("••••••••")
+                                                        .variant(FieldVariant::Secondary)
+                                                        .input_type(h::InputType::Password)
+                                                        .full_width(),
+                                                ),
                                         ),
-                                ),
-                            )
-                            .child(
-                                h::CardFooter::new()
-                                    .child(h::Button::new("card-signin").label("Sign in")),
-                            )
-                            .into_any_element()]),
+                                    )
+                                    .child(
+                                        h::CardFooter::new()
+                                            .sx(|el| el.flex_col().gap(px(8.)))
+                                            .child(
+                                                h::Button::new("card-signin")
+                                                    .label("Sign In")
+                                                    .full_width(true)
+                                                    .on_press(move |_, w, cx| submit(w, cx)),
+                                            )
+                                            .child(
+                                                h::Link::new("card-forgot")
+                                                    .label("Forgot password?")
+                                                    .sx(|el| {
+                                                        el.text_size(px(14.)).line_height(px(20.))
+                                                    }),
+                                            ),
+                                    ),
+                                )
+                                .into_any_element()
+                        },
                         cx
                     ),
                 ),
@@ -259,82 +319,52 @@ impl Gallery {
                     // v3's basic separator sits in a `max-w-md` column between
                     // a heading block and a `Blog | Docs | Source` row.
                     gpui::div()
-                        .max_w(px(448.))
-                        .flex()
-                        .flex_col()
-                        .child(
-                            gpui::div()
-                                .flex()
-                                .flex_col()
-                                .gap(px(4.))
-                                .child(
-                                    gpui::div()
-                                        .text_size(px(16.))
-                                        .font_weight(gpui::FontWeight::MEDIUM)
-                                        .child("HeroUI v3 Components"),
-                                )
-                                .child(
-                                    gpui::div()
-                                        .text_size(px(14.))
-                                        .text_color(cx.colors().muted)
-                                        .child("Beautiful, fast and modern React UI library."),
-                                ),
-                        )
+                        .max_w(px(448.)).flex().flex_col()
+                        .font_family(crate::app::BODY_FONT).text_size(px(16.)).line_height(px(24.))
+                        .child(gpui::div().flex().flex_col().gap(px(4.))
+                            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
+                                .child("HeroUI v3 Components"))
+                            .child("Beautiful, fast and modern React UI library."))
                         .child(h::Separator::new().id("separator-intro").my(px(16.)))
-                        .child(
-                            gpui::div()
-                                .flex()
-                                .items_center()
-                                .gap(px(16.))
-                                .h(px(20.))
-                                .text_size(px(14.))
-                                .child("Blog")
-                                .child(h::Separator::new().id("separator-docs").orientation(Orientation::Vertical))
-                                .child("Docs")
-                                .child(h::Separator::new().id("separator-source").orientation(Orientation::Vertical))
-                                .child("Source"),
-                        )
+                        .child(separator_links("separator-links"))
                         .into_any_element(),
                 ),
                 (
                     "Variants",
-                    col(h::SeparatorVariant::ALL
-                        .iter()
-                        .flat_map(|v| {
-                            vec![
-                                gpui::div()
-                                    .text_size(px(12.))
-                                    .text_color(cx.colors().muted)
-                                    .child(v.label())
-                                    .into_any_element(),
-                                h::Separator::new().id(SharedString::from(format!("separator-{v:?}"))).variant(*v).into_any_element(),
-                            ]
-                        })
-                        .collect()),
+                    gpui::div().flex().flex_col().items_center().gap(px(12.))
+                        .max_w(px(448.)).font_family(crate::app::BODY_FONT).text_size(px(16.)).line_height(px(24.))
+                        .children(h::SeparatorVariant::ALL.iter().enumerate().flat_map(|(index, v)| [
+                            gpui::div().child(format!("{} Variant", v.label())).into_any_element(),
+                            h::Separator::new().id(("separator-variant", index)).variant(*v).into_any_element(),
+                        ])).into_any_element(),
                 ),
                 (
                     "With Surface",
-                    col(vec![h::Surface::new()
-                        .padding(px(20.))
-                        .gap(px(12.))
-                        .child(gpui::div().child("Notifications"))
-                        .child(h::Separator::new().id("separator-surface"))
-                        .child(gpui::div().child("Privacy"))
-                        .into_any_element()]),
+                    gpui::div().id("separator-surfaces").flex().flex_col().gap(px(32.))
+                        .w(px(320.)).max_w_full().max_h_full().overflow_y_scroll()
+                        .children([
+                            ("Default Surface", h::SurfaceVariant::Default, h::SeparatorVariant::Default),
+                            ("Secondary Surface", h::SurfaceVariant::Secondary, h::SeparatorVariant::Secondary),
+                            ("Tertiary Surface", h::SurfaceVariant::Tertiary, h::SeparatorVariant::Tertiary),
+                            ("Transparent Surface", h::SurfaceVariant::Transparent, h::SeparatorVariant::Default),
+                        ].into_iter().enumerate().map(|(index, (label, variant, rule))| {
+                            let border = cx.colors().border;
+                            h::Surface::new().variant(variant).padding(px(24.)).gap(px(12.))
+                                .sx(move |el| el.w_full().flex_shrink_0().rounded(px(24.))
+                                    .when(variant == h::SurfaceVariant::Transparent, |el| {
+                                        el.border_1().border_color(border)
+                                    }))
+                                .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                                    .text_color(cx.colors().foreground).child(label))
+                                .child(h::Separator::new().id(("separator-surface", index)).variant(rule))
+                                .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                    .text_color(cx.colors().muted).child("Surface Content"))
+                        })).into_any_element(),
                 ),
                 (
                     "Vertical",
-                    row(vec![gpui::div()
-                        .flex()
-                        .items_center()
-                        .gap(px(12.))
-                        .h(px(24.))
-                        .child("Docs")
-                        .child(h::Separator::new().id("separator-vertical-first").orientation(Orientation::Vertical))
-                        .child("Blog")
-                        .child(h::Separator::new().id("separator-vertical-second").orientation(Orientation::Vertical))
-                        .child("Support")
-                        .into_any_element()]),
+                    separator_links("separator-vertical").into_any_element(),
                 ),
                 (
                     "With Content",

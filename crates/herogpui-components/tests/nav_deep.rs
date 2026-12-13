@@ -131,6 +131,47 @@ fn accordion_separators_do_not_move_the_next_trigger(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn accordion_trigger_content_shares_button_state_and_keyboard(cx: &mut TestAppContext) {
+    let states = events();
+    let observed = states.clone();
+    let cx = open_host(cx, move || {
+        let icons = states.clone();
+        let states = states.clone();
+        Accordion::new(vec![
+            AccordionItem::new("a", "First").is_disabled(true),
+            AccordionItem::new("b", "Second"),
+        ])
+        .indicator_icon(move |item, state| {
+            icons
+                .borrow_mut()
+                .push(format!("icon:{}:{}", item.key, state.is_expanded));
+            herogpui_components::icons::CHEVRON_DOWN.into()
+        })
+        .trigger_content(move |item, state, _, _| {
+            states.borrow_mut().push(format!(
+                "{}:{}:{}",
+                item.key, state.is_disabled, state.is_expanded
+            ));
+            gpui::div()
+                .when(item.key.as_ref() == "b", |el| {
+                    el.debug_selector(|| "custom-heading".to_owned())
+                })
+                .child(item.title.clone())
+                .into_any_element()
+        })
+        .into_any_element()
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("custom-heading").is_some());
+    assert!(observed.borrow().iter().any(|s| s == "a:true:false"));
+    press(cx, "tab enter");
+    flush_frame(cx);
+    assert!(observed.borrow().iter().any(|s| s == "b:false:true"));
+    assert!(observed.borrow().iter().any(|s| s == "icon:b:true"));
+    assert!(!observed.borrow().iter().any(|s| s == "a:true:true"));
+}
+
+#[gpui::test]
 fn accordion_long_title_wraps_before_the_indicator(cx: &mut TestAppContext) {
     let cx = open_host(cx, || {
         gpui::div()

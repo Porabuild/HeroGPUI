@@ -1175,3 +1175,34 @@ selectors. Compare the entire selector row at a width where it fits and
 test keyboard reachability at the narrow width. Reproducing the clipped
 reference would hide part of the Y Axis control. This difference remains
 open for review.
+
+### Navigation, layout and dismissal
+
+[Navigation and layout measurements](navigation-and-layout.json) retain
+the build and image hashes for successive development runs. Compare the
+earliest `before` for each case with its last `after` to avoid counting
+a repeated capture twice. Reproduce the sections named in the case keys
+on a plain stage with reduced motion at 2×, in light and dark, at 1024×681
+and 360×640. Use the pinned demo named by `demo`. The comparisons include
+every pixel. No run qualifies the other sections on its build.
+
+* On Accordion → Controlled, an icon could have a button role and a name
+  while its SVG was invisible. Compare runs 98 and 99. Use Next twice,
+  then Previous. The boundary buttons disable and only one panel opens.
+* On Tabs → Vertical and Secondary Variant Vertical at 360px, the width
+  floor alone left the last letter of Notifications on a second line.
+  Compare runs 100 and 101. The narrow checks in
+  `.shots/visual_regression.py` cover both labels and both navigation icons.
+* Separator → With Surface shows all four surfaces. The web body font
+  improved Usage but increased the heading error in With Surface, so
+  the semibold titles retain the variable family. Text edges, baseline
+  positions and shadows still differ.
+* Card → With Form uses a local toast for submission. No credentials are
+  sent, and the password recovery link has no external destination.
+  Sheet → Placements uses the four secondary triggers. The sheet's side
+  width and grip still use the component defaults.
+* Modal → Dismiss Behavior blocks only the indicated action. Alert Dialog
+  defaults to blocking both. The Modal close callbacks use the owner's
+  state. The browser smoke checks exercise dismissal, footer actions,
+  navigation, password masking and keyboard submission. The resting
+  captures do not establish open-panel or motion parity.

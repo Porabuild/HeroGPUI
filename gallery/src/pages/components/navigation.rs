@@ -3,12 +3,390 @@
 
 use super::*;
 
+fn accordion_column() -> gpui::Div {
+    gpui::div().flex().flex_col().w(px(448.)).max_w_full()
+}
+
+fn order_questions(id: &'static str, hide_separator: bool) -> h::Accordion {
+    let mut items = vec![
+        h::AccordionItem::new("1", "How do I place an order?").content(gpui::div().child(
+            "Browse our products, add items to your cart, and proceed to \
+                                 checkout. You'll need to provide shipping and payment \
+                                 information to complete your purchase.",
+        )),
+        h::AccordionItem::new("2", "Can I modify or cancel my order?").content(gpui::div().child(
+            "Yes, you can modify or cancel your order before it's shipped. \
+                                 Once your order is processed, you can't make changes.",
+        )),
+        h::AccordionItem::new("3", "What payment methods do you accept?").content(
+            gpui::div().child(
+                "We accept all major credit cards, including Visa, Mastercard, \
+                                 and American Express.",
+            ),
+        ),
+        h::AccordionItem::new("4", "How much does shipping cost?").content(gpui::div().child(
+            "Shipping costs vary based on your location and the size of \
+                                     your order. We offer free shipping for orders over $50.",
+        )),
+        h::AccordionItem::new("5", "Do you ship internationally?").content(gpui::div().child(
+            "Yes, we ship to most countries. Please check our shipping rates \
+                                 and policies for more information.",
+        )),
+        h::AccordionItem::new("6", "How do I request a refund?").content(gpui::div().child(
+            "If you're not satisfied with your purchase, you can request a \
+                                     refund within 30 days of purchase. Please contact our \
+                                     customer support team for assistance.",
+        )),
+    ];
+    if hide_separator {
+        items.truncate(3);
+    }
+    h::Accordion::new(items)
+        .id(id)
+        .hide_separator(hide_separator)
+        .indicator_icon(|_, _| "herogpui/icons/accordion-chevron-down.svg".into())
+        .trigger_content(|item, _, _, cx| {
+            let path = match item.key.as_ref() {
+                "1" => "herogpui/icons/accordion-shopping-bag.svg",
+                "2" => "herogpui/icons/accordion-receipt.svg",
+                "3" => "herogpui/icons/accordion-credit-card.svg",
+                "4" => "herogpui/icons/accordion-box.svg",
+                "5" => "herogpui/icons/accordion-planet-earth.svg",
+                _ => "herogpui/icons/accordion-arrows-rotate-left.svg",
+            };
+            gpui::div()
+                .flex()
+                .items_center()
+                .gap(px(12.))
+                .child(
+                    gpui::svg()
+                        .path(path)
+                        .size(px(16.))
+                        .flex_shrink_0()
+                        .text_color(cx.colors().muted),
+                )
+                .child(gpui::div().min_w(px(0.)).child(item.title.clone()))
+                .into_any_element()
+        })
+}
+
+fn guide_items() -> Vec<h::AccordionItem> {
+    vec![
+        h::AccordionItem::new("getting-started", "Getting Started").content(gpui::div().child(
+            "Learn the basics of HeroUI and how to integrate it into your React project. This section covers installation, setup, and your first component.")),
+        h::AccordionItem::new("core-concepts", "Core Concepts").content(gpui::div().child(
+            "Understand the fundamental concepts behind HeroUI, including the compound component pattern, styling with Tailwind CSS, and accessibility features.")),
+        h::AccordionItem::new("advanced-usage", "Advanced Usage").content(gpui::div().child(
+            "Explore advanced features like custom variants, theme customization, and integration with other libraries in your React ecosystem.")),
+    ]
+}
+
+fn controlled_accordion(open: &HashSet<SharedString>, cx: &mut Context<'_, Gallery>) -> AnyElement {
+    let items = guide_items();
+    let current = items.iter().position(|item| open.contains(&item.key));
+    let caption = current.map_or_else(|| SharedString::from("none"), |i| items[i].key.clone());
+    let index = current.unwrap_or(0);
+    let mut buttons = gpui::div().flex().gap(px(8.));
+    for (label, icon, target) in [
+        (
+            "Previous item",
+            "herogpui/icons/accordion-chevron-up.svg",
+            index.checked_sub(1),
+        ),
+        (
+            "Next item",
+            "herogpui/icons/accordion-chevron-down.svg",
+            Some(index + 1),
+        ),
+    ] {
+        let key = target
+            .and_then(|i| items.get(i))
+            .map(|item| item.key.clone());
+        buttons = buttons.child(
+            h::Button::new(label)
+                .size(Size::Sm)
+                .variant(Variant::Secondary)
+                .aria_label(label)
+                .is_icon_only(true)
+                .is_disabled(key.is_none())
+                .child(
+                    gpui::svg()
+                        .path(icon)
+                        .size(px(16.))
+                        .text_color(cx.colors().accent.color),
+                )
+                .on_press(cx.listener(move |gallery, _, _, cx| {
+                    if let Some(key) = &key {
+                        gallery.accordion_open = HashSet::from([key.clone()]);
+                        cx.notify();
+                    }
+                })),
+        );
+    }
+    accordion_column()
+        .gap(px(16.))
+        .child(
+            gpui::div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .child(
+                    gpui::div()
+                        .flex()
+                        .gap(px(4.))
+                        .items_center()
+                        .text_color(cx.colors().muted)
+                        .text_size(px(14.))
+                        .line_height(px(20.))
+                        .child("Expanded:")
+                        .child(
+                            gpui::div()
+                                .font_weight(gpui::FontWeight::BOLD)
+                                .child(caption),
+                        ),
+                )
+                .child(buttons),
+        )
+        .child(
+            h::Accordion::new(items)
+                .id("acc-controlled")
+                .expanded_keys(open.clone())
+                .on_expanded_change(cx.listener(|gallery, keys: &HashSet<SharedString>, _, cx| {
+                    gallery.accordion_open = keys.clone();
+                    cx.notify();
+                })),
+        )
+        .into_any_element()
+}
+
+fn disabled_accordions(cx: &gpui::App) -> AnyElement {
+    let group = |title: &'static str, list: h::Accordion| {
+        accordion_column()
+            .gap(px(8.))
+            .child(
+                gpui::div()
+                    .text_size(px(14.))
+                    .line_height(px(20.))
+                    .text_color(cx.colors().muted)
+                    .font_weight(gpui::FontWeight::MEDIUM)
+                    .child(title),
+            )
+            .child(list)
+    };
+    accordion_column()
+        .gap(px(32.))
+        .child(group(
+            "Entire accordion disabled",
+            h::Accordion::new(
+                ["Disabled Item 1", "Disabled Item 2"]
+                    .into_iter()
+                    .map(|title| {
+                        h::AccordionItem::new(title, title).content(gpui::div().child(
+                            "This content cannot be accessed when the accordion is disabled.",
+                        ))
+                    })
+                    .collect(),
+            )
+            .id("acc-dis")
+            .is_disabled(true),
+        ))
+        .child(group(
+            "Individual items disabled",
+            h::Accordion::new(vec![
+                h::AccordionItem::new("1", "Active Item")
+                    .content(gpui::div().child("This item is active and can be toggled normally.")),
+                h::AccordionItem::new("2", "Disabled Item")
+                    .is_disabled(true)
+                    .content(
+                        gpui::div()
+                            .child("This content cannot be accessed when the item is disabled."),
+                    ),
+                h::AccordionItem::new("3", "Another Active Item")
+                    .content(gpui::div().child("This item is also active and can be toggled.")),
+            ])
+            .id("acc-dis-one"),
+        ))
+        .into_any_element()
+}
+
+// The tagged panels have no data-orientation, so the conditional
+// mt-4/ms-4 rules do not apply. The demo supplies pt-4 or px-4.
+fn horizontal_tabs(tabs: h::Tabs, width: f32) -> h::Tabs {
+    tabs.sx(move |el| el.w(px(width)).max_w_full())
+        .panel_sx(|panel| {
+            panel
+                .mt(px(0.))
+                .pt(px(16.))
+                .font_family(crate::app::BODY_FONT)
+                .text_size(px(16.))
+                .line_height(px(24.))
+        })
+}
+
+fn project_tabs(id: &'static str, separators: bool) -> h::Tabs {
+    let tabs = [
+        (
+            "overview",
+            "Overview",
+            "View your project overview and recent activity.",
+        ),
+        (
+            "analytics",
+            "Analytics",
+            "Track your metrics and analyze performance data.",
+        ),
+        (
+            "reports",
+            "Reports",
+            "Generate and download detailed reports.",
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(index, (key, label, description))| {
+        let item = h::TabItem::new(key, label).content(gpui::div().child(description));
+        if separators && index > 0 {
+            item.separator()
+        } else {
+            item
+        }
+    })
+    .collect();
+    horizontal_tabs(
+        h::Tabs::new(id, tabs, "overview")
+            .aria_label("Options")
+            .full_width(true),
+        448.,
+    )
+}
+
+fn settings_tabs(
+    id: &'static str,
+    variant: h::TabsVariant,
+    start: bool,
+    cx: &gpui::App,
+) -> AnyElement {
+    let entries: &[(&str, &str, &str, &str)] = if start {
+        &[
+            (
+                "general",
+                "General",
+                "General",
+                "Manage your account information and preferences.",
+            ),
+            (
+                "billing",
+                "Subscription & Billing",
+                "Subscription & Billing",
+                "View and manage your plan and payment methods.",
+            ),
+            (
+                "appearance",
+                "Appearance",
+                "Appearance",
+                "Choose a theme and adjust the interface density.",
+            ),
+            (
+                "notifications",
+                "Notifications",
+                "Notifications",
+                "Choose how and when you want to receive notifications.",
+            ),
+            (
+                "privacy",
+                "Privacy",
+                "Privacy",
+                "Control what you share and who can see your activity.",
+            ),
+        ]
+    } else {
+        &[
+            (
+                "account",
+                "Account",
+                "Account Settings",
+                "Manage your account information and preferences.",
+            ),
+            (
+                "security",
+                "Security",
+                "Security Settings",
+                "Configure two-factor authentication and password settings.",
+            ),
+            (
+                "notifications",
+                "Notifications",
+                "Notification Preferences",
+                "Choose how and when you want to receive notifications.",
+            ),
+            (
+                "billing",
+                "Billing",
+                "Billing Information",
+                "View and manage your subscription and payment methods.",
+            ),
+        ]
+    };
+    let items = entries
+        .iter()
+        .map(|&(key, label, title, description)| {
+            h::TabItem::new(key, label)
+                // GPUI wraps the last letter when a fractional advance
+                // exceeds the rounded slot. Preserve the tray width.
+                .padding_x(px(15.))
+                .content(
+                gpui::div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(8.))
+                    .child(
+                        gpui::div()
+                            .font_family(crate::app::BODY_FONT)
+                            .text_size(px(16.))
+                            .line_height(px(24.))
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .child(title),
+                    )
+                    .child(
+                        gpui::div()
+                            .text_size(px(14.))
+                            .line_height(px(20.))
+                            .text_color(cx.colors().muted)
+                            .child(description),
+                    ),
+            )
+        })
+        .collect();
+    // A vertical scroller needs a definite height. Include the 4px gaps
+    // and the primary tray's 4px inset on both ends.
+    let height = entries.len() as f32 * 36. - 4.
+        + if variant == h::TabsVariant::Primary {
+            8.
+        } else {
+            0.
+        };
+    h::Tabs::new(id, items, entries[0].0)
+        .aria_label(if start { "Settings" } else { "Vertical tabs" })
+        .variant(variant)
+        .orientation(Orientation::Vertical)
+        // Reserve the intrinsic width of "Notifications" and its insets.
+        // The scroll container otherwise collapses to 80px.
+        .vertical_tab_min_width(px(117.))
+        .align(if start {
+            h::TabsAlign::Start
+        } else {
+            h::TabsAlign::Center
+        })
+        .sx(move |el| el.w(px(512.)).max_w_full().h(px(height)))
+        .panel_sx(|panel| panel.ml(px(0.)).px(px(16.)))
+        .into_any_element()
+}
+
 impl Gallery {
     // Navigation
     // -----------------------------------------------------------------------
 
     pub fn page_accordion(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let open = self.accordion_open.clone();
         let items = || {
             vec![
                 h::AccordionItem::new("1", "What is HeroGPUI?")
@@ -27,168 +405,52 @@ impl Gallery {
             crate::pages::Page::Accordion.description(),
             crate::pages::Page::Accordion.import_line(),
             vec![
-                // v3's Usage is six FAQ items in a `max-w-md` column, all
-                // collapsed. v3 draws a muted leading icon inside each
-                // trigger; AccordionItem has no trigger-content slot, so
-                // the icons are the one piece that cannot be ported.
                 (
                     "Usage",
-                    "Titles, subtitles and body text keep their line heights when used inside larger text containers; opening and closing measures the body and animates height plus opacity over 200ms.",
-                    specimen_body("acc-main", col(vec![gpui::div()
-                        .w(px(448.))
-                        .child(h::Accordion::new(vec![
-                            h::AccordionItem::new(
-                                "1",
-                                "How do I place an order?",
-                            )
-                            .content(gpui::div().child(
-                                "Browse our products, add items to your cart, and proceed to \
-                                 checkout. You'll need to provide shipping and payment \
-                                 information to complete your purchase.",
-                            )),
-                            h::AccordionItem::new(
-                                "2",
-                                "Can I modify or cancel my order?",
-                            )
-                            .content(gpui::div().child(
-                                "Yes, you can modify or cancel your order before it's shipped. \
-                                 Once your order is processed, you can't make changes.",
-                            )),
-                            h::AccordionItem::new(
-                                "3",
-                                "What payment methods do you accept?",
-                            )
-                            .content(gpui::div().child(
-                                "We accept all major credit cards, including Visa, Mastercard, \
-                                 and American Express.",
-                            )),
-                            h::AccordionItem::new("4", "How much does shipping cost?")
-                                .content(gpui::div().child(
-                                    "Shipping costs vary based on your location and the size of \
-                                     your order. We offer free shipping for orders over $50.",
-                                )),
-                            h::AccordionItem::new(
-                                "5",
-                                "Do you ship internationally?",
-                            )
-                            .content(gpui::div().child(
-                                "Yes, we ship to most countries. Please check our shipping rates \
-                                 and policies for more information.",
-                            )),
-                            h::AccordionItem::new("6", "How do I request a refund?")
-                                .content(gpui::div().child(
-                                    "If you're not satisfied with your purchase, you can request a \
-                                     refund within 30 days of purchase. Please contact our \
-                                     customer support team for assistance.",
-                                )),
-                        ])
-                        .id("acc-usage")
-                        .into_any_element())
-                        .into_any_element()]), cx),
+                    "The leading icons share each trigger's focus and press target. Opening and closing a panel animates its height and opacity.",
+                    specimen_body("acc-main", accordion_column().child(order_questions("acc-usage", false)).into_any_element(), cx),
                 ),
                 (
-                    "Surface", "`radius(px)` rounds the `Surface` item card; the flush `Default` variant paints no card, so it is inert there.",
-                    specimen_body("acc-surface", col(vec![h::Accordion::new(items())
-                        .id("acc-surface")
-                        .variant(h::AccordionVariant::Surface)
-                        .radius(px(8.))
-                        .expanded_keys(open.clone())
-                        .on_toggle(cx.listener(|this, key: &SharedString, _, cx| {
-                            toggle_key(&mut this.accordion_open, key);
-                            cx.notify();
-                        }))
-                        .into_any_element()]), cx),
+                    "Surface",
+                    specimen_body("acc-surface", accordion_column().child(order_questions("acc-surface", false)
+                        .variant(h::AccordionVariant::Surface)).into_any_element(), cx),
                 ),
                 (
                     "Without Separator",
-                    specimen_body("acc-no-separator", col(vec![h::Accordion::new(items())
-                        .id("acc-nosep")
-                        .hide_separator(true)
-                        .default_expanded("1")
-                        .into_any_element()]), cx),
+                    specimen_body("acc-no-separator", accordion_column().child(order_questions("acc-nosep", true)).into_any_element(), cx),
                 ),
                 (
                     "Multiple Expanded",
-                    specimen_body("acc-multiple", col(vec![h::Accordion::new(items())
-                        .id("acc-multi")
-                        .allows_multiple_expanded(true)
-                        .default_expanded_keys(
-                            [SharedString::from("1"), SharedString::from("2")]
-                                .into_iter()
-                                .collect(),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("acc-multiple", accordion_column().child({
+                        let mut guides = guide_items();
+                        guides.push(h::AccordionItem::new("best-practices", "Best Practices").content(gpui::div().child(
+                            "Follow our recommended best practices for building performant, accessible, and maintainable applications with HeroUI components.")));
+                        h::Accordion::new(guides).id("acc-multi").allows_multiple_expanded(true)
+                    }).into_any_element(), cx),
                 ),
                 (
                     "Disabled State",
-                    specimen_body("acc-disabled", col(vec![
-                        spec_block(
-                            "The whole group",
-                            h::Accordion::new(items()).id("acc-dis").is_disabled(true),
-                            cx,
-                        ),
-                        spec_block(
-                            "One item",
-                            h::Accordion::new(items())
-                                .id("acc-dis-one")
-                                .disabled_keys([SharedString::from("2")]),
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("acc-disabled", disabled_accordions(cx), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("acc-controlled", col(vec![
-                        h::Accordion::new(items())
-                            .id("acc-controlled")
-                            .expanded_keys(open.clone())
-                            .on_expanded_change(cx.listener(
-                                |this, keys: &HashSet<SharedString>, _, cx| {
-                                    this.accordion_open = keys.clone();
-                                    cx.notify();
-                                },
-                            ))
-                            .on_toggle(cx.listener(|this, key: &SharedString, _, cx| {
-                                toggle_key(&mut this.accordion_open, key);
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        para(&format!("{} expanded", open.len()), cx),
-                    ]), cx),
+                    specimen_body("acc-controlled", controlled_accordion(&self.accordion_open, cx), cx),
                 ),
                 (
                     "Custom Indicator",
-                    specimen_body("acc-custom-indicator", col(vec![h::Accordion::new(vec![
-                        h::AccordionItem::new("shipping", "Shipping details")
-                            .content(gpui::div().child("Free shipping on orders over $50."))
-                            .indicator(|state, _, cx| {
-                                gpui::svg()
-                                    .size(px(16.))
-                                    .path(if state.is_expanded {
-                                        h::icons::MINUS
-                                    } else {
-                                        h::icons::PLUS
-                                    })
-                                    .text_color(cx.colors().muted)
-                                    .into_any_element()
-                            }),
-                        h::AccordionItem::new("returns", "Returns policy")
-                            .content(gpui::div().child("Returns are accepted within thirty days."))
-                            .indicator(|state, _, cx| {
-                                gpui::svg()
-                                    .size(px(16.))
-                                    .path(if state.is_expanded {
-                                        h::icons::MINUS
-                                    } else {
-                                        h::icons::PLUS
-                                    })
-                                    .text_color(cx.colors().muted)
-                                    .into_any_element()
-                            }),
-                    ])
-                    .id("acc-indicator")
-                    .default_expanded("shipping")
-                    .into_any_element()]), cx),
+                    specimen_body("acc-custom-indicator", accordion_column().child(h::Accordion::new(vec![
+                        h::AccordionItem::new("1", "Using Plus/Minus Icon")
+                            .content(gpui::div().child("This accordion uses a plus icon that transforms when expanded. The icon automatically rotates 45 degrees to form an X.")),
+                        h::AccordionItem::new("2", "Using Caret Icon")
+                            .content(gpui::div().child("This item uses a caret icon for the indicator. The rotation animation is applied automatically.")),
+                        h::AccordionItem::new("3", "Using Arrow Icon")
+                            .content(gpui::div().child("This item uses an arrow icon. Any icon you pass will receive the rotation animation when the item expands.")),
+                    ]).indicator_icon(|item, state| match item.key.as_ref() {
+                        "1" if state.is_expanded => "herogpui/icons/accordion-minus.svg",
+                        "1" => "herogpui/icons/accordion-plus.svg",
+                        "2" => "herogpui/icons/accordion-circle-chevron-down.svg",
+                        _ => "herogpui/icons/accordion-chevrons-down.svg",
+                    }.into()).id("acc-indicator").variant(h::AccordionVariant::Surface)).into_any_element(), cx),
                 ),
                 (
                     "FAQ Layout",
@@ -267,11 +529,7 @@ impl Gallery {
                     "Default",
                     specimen_body("acc-default", col(vec![h::Accordion::new(items())
                         .id("acc-default")
-                        .expanded_keys(open.clone())
-                        .on_toggle(cx.listener(|this, key: &SharedString, _, cx| {
-                            toggle_key(&mut this.accordion_open, key);
-                            cx.notify();
-                        }))
+                        .default_expanded("1")
                         .into_any_element()]), cx),
                 ),
                 (
@@ -279,11 +537,7 @@ impl Gallery {
                     specimen_body("acc-hidden-separator", col(vec![h::Accordion::new(items())
                         .id("acc-hidden-separator")
                         .hide_separator(true)
-                        .expanded_keys(open)
-                        .on_toggle(cx.listener(|this, key: &SharedString, _, cx| {
-                            toggle_key(&mut this.accordion_open, key);
-                            cx.notify();
-                        }))
+                        .default_expanded("1")
                         .into_any_element()]), cx),
                 ),
             ],
@@ -891,189 +1145,63 @@ impl Gallery {
                 (
                     "Usage",
                     "Tab labels use a 20px line height independently of surrounding text.",
-                    // v3's `w-full max-w-md` frame and `pt-4` panels.
-                    specimen_body("tabs-main", gpui::div()
-                        .w_full()
-                        .max_w(px(448.))
-                        .child(h::Tabs::new(
-                            "tabs-usage",
-                            vec![
-                                h::TabItem::new("overview", "Overview").content(
-                                    gpui::div().child("View your project overview and recent activity."),
-                                ),
-                                h::TabItem::new("analytics", "Analytics").content(
-                                    gpui::div().child("Track your metrics and analyze performance data."),
-                                ),
-                                h::TabItem::new("reports", "Reports").content(
-                                    gpui::div().child("Generate and download detailed reports."),
-                                ),
-                            ],
-                            "overview",
-                        )
-                        .aria_label("Options")
-                        .full_width(true)
-                        // The tagged panel has no data-orientation attribute,
-                        // so the conditional mt-4 rule does not apply.
-                        .panel_sx(|panel| panel.mt(px(0.)).pt(px(16.))
-                            .font_family(crate::app::BODY_FONT).text_size(px(16.)).line_height(px(24.)))
-                        .into_any_element())
-                        .into_any_element(), cx),
+                    specimen_body("tabs-main", project_tabs("tabs-usage", false).into_any_element(), cx),
                 ),
                 (
                     "Vertical",
-                    specimen_body("tabs-vertical", col(vec![h::Tabs::new(
-                        "tabs-vertical",
-                        vec![
-                            h::TabItem::new("account", "Account")
-                                .content(gpui::div().child("Name, email and password.")),
-                            h::TabItem::new("billing", "Billing")
-                                .content(gpui::div().child("Cards and invoices.")),
-                            h::TabItem::new("team", "Team")
-                                .content(gpui::div().child("Members and roles.")),
-                        ],
-                        "account",
-                    )
-                    .aria_label("Vertical tabs")
-                    .orientation(Orientation::Vertical)
-                    .into_any_element()]), cx),
+                    specimen_body("tabs-vertical", settings_tabs("tabs-vertical", h::TabsVariant::Primary, false, cx), cx),
                 ),
                 (
                     "Overflow",
                     "More tabs than fit scroll along their axis. Wheel input from the other axis continues to the page.",
-                    specimen_body("tabs-overflow", col(vec![
-                        para("Horizontal", cx),
-                        // The list only overflows inside a bounded box, which is
-                        // how v3's own example frames it.
-                        gpui::div()
-                            .w(px(420.))
-                            .child(h::Tabs::new(
-                                "tabs-overflow",
-                                (1..=12)
-                                    .map(|n| {
-                                        h::TabItem::new(
-                                            SharedString::from(format!("t{n}")),
-                                            SharedString::from(format!("Section {n}")),
-                                        )
-                                        .content(gpui::div().child(format!("Content {n}")))
-                                    })
-                                    .collect(),
-                                "t1",
-                            ).aria_label("Overflow options"))
-                            .into_any_element(),
-                        para("Vertical", cx),
-                        gpui::div()
-                            .h(px(200.))
-                            .child(
-                                h::Tabs::new(
-                                    "tabs-overflow-vertical",
-                                    (1..=8)
-                                        .map(|n| {
-                                            h::TabItem::new(
-                                                SharedString::from(format!("v{n}")),
-                                                SharedString::from(format!("Section {n}")),
-                                            )
-                                            .content(gpui::div().child(format!("Content {n}")))
-                                        })
-                                        .collect(),
-                                    "v1",
-                                )
-                                .aria_label("Vertical overflow options")
-                                .orientation(Orientation::Vertical),
-                            )
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("tabs-overflow", horizontal_tabs(h::Tabs::new(
+                        "tabs-overflow",
+                        [
+                            ("overview", "Overview"), ("analytics", "Analytics"), ("reports", "Reports"),
+                            ("performance", "Performance"), ("engagement", "Engagement"),
+                            ("audience", "Audience"), ("acquisition", "Acquisition"),
+                            ("retention", "Retention"), ("settings", "Settings"),
+                        ].into_iter().map(|(id, label)| h::TabItem::new(id, label)
+                            .content(gpui::div().child(format!("{label} panel content.")))).collect(),
+                        "overview",
+                    ).aria_label("Overflow options"), 400.).into_any_element(), cx),
                 ),
                 (
                     "Disabled Tab",
-                    specimen_body("tabs-disabled", col(vec![h::Tabs::new(
+                    specimen_body("tabs-disabled", horizontal_tabs(h::Tabs::new(
                         "tabs-disabled",
                         vec![
-                            h::TabItem::new("open", "Open")
-                                .content(gpui::div().child("Open items.")),
-                            // v3: `<Tabs.Tab isDisabled>` on a single tab; the
-                            // selected "open" tab stays live.
-                            h::TabItem::new("closed", "Closed")
-                                .is_disabled(true)
-                                .content(gpui::div().child("Closed items.")),
+                            h::TabItem::new("active", "Active").content(gpui::div().child("This tab is active and can be selected.")),
+                            h::TabItem::new("disabled", "Disabled").is_disabled(true)
+                                .content(gpui::div().child("This content cannot be accessed.")),
+                            h::TabItem::new("available", "Available").content(gpui::div().child("This tab is also available for selection.")),
                         ],
-                        "open",
-                    )
-                    .aria_label("Status")
-                    .into_any_element()]), cx),
+                        "active",
+                    ).aria_label("Tabs with disabled").full_width(true), 448.).into_any_element(), cx),
                 ),
                 (
                     "With Separator",
-                    specimen_body("tabs-separator", col(vec![h::Tabs::new(
-                        "tabs-separator",
-                        vec![
-                            h::TabItem::new("one", "One").content(gpui::div().child("First.")),
-                            // v3: `<Tabs.Separator />` inside every tab but
-                            // the first.
-                            h::TabItem::new("two", "Two")
-                                .separator()
-                                .content(gpui::div().child("Second.")),
-                            h::TabItem::new("three", "Three")
-                                .separator()
-                                .content(gpui::div().child("Third.")),
-                        ],
-                        "one",
-                    )
-                    .aria_label("Options")
-                    .into_any_element(),]), cx),
+                    specimen_body("tabs-separator", project_tabs("tabs-separator", true).into_any_element(), cx),
                 ),
                 (
                     "Secondary Variant",
-                    specimen_body("tabs-secondary", col(vec![h::Tabs::new(
-                        "tabs-secondary",
-                        items(),
-                        secondary.clone(),
-                    )
-                    .aria_label("Media")
-                    .selected_key(secondary)
-                    .variant(h::TabsVariant::Secondary)
-                    .on_selection_change(cx.listener(|this, key: &SharedString, _, cx| {
-                        this.tab_underline = key.clone();
-                        cx.notify();
-                    }))
-                    .into_any_element()]), cx),
+                    specimen_body("tabs-secondary", project_tabs("tabs-secondary", false)
+                        .selected_key(secondary)
+                        .variant(h::TabsVariant::Secondary)
+                        .on_selection_change(cx.listener(|this, key: &SharedString, _, cx| {
+                            this.tab_underline = key.clone();
+                            cx.notify();
+                        }))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Secondary Variant Vertical",
-                    specimen_body("tabs-secondary-vertical", col(vec![h::Tabs::new(
-                        "tabs-secondary-vertical",
-                        items(),
-                        "home",
-                    )
-                    .aria_label("Vertical tabs")
-                    .variant(h::TabsVariant::Secondary)
-                    .orientation(Orientation::Vertical)
-                    .into_any_element()]), cx),
+                    specimen_body("tabs-secondary-vertical", settings_tabs("tabs-secondary-vertical", h::TabsVariant::Secondary, false, cx), cx),
                 ),
                 (
                     "Alignment",
-                    "Align content inside each tab to Start, Center (the default), or End. Selection and the indicator keep the same geometry.",
-                    specimen_body("tabs-alignment", col(h::TabsVariant::ALL.into_iter().map(|variant| {
-                        row(h::TabsAlign::ALL.into_iter().map(|align| {
-                            spec(
-                                &format!("{} / {}", variant.label(), align.label()),
-                                h::Tabs::new(
-                                    format!("tabs-align-{variant:?}-{align:?}"),
-                                    vec![
-                                        h::TabItem::new("general", "General"),
-                                        h::TabItem::new("billing", "Subscription & Billing"),
-                                        h::TabItem::new("privacy", "Privacy"),
-                                    ],
-                                    "general",
-                                )
-                                .aria_label("Settings")
-                                .variant(variant)
-                                .orientation(Orientation::Vertical)
-                                .align(align)
-                                .sx(|el| el.h(px(116.))),
-                                cx,
-                            )
-                        }).collect())
-                    }).collect()), cx),
+                    "Start aligns each tab label to the leading edge. Center and End keep the same selection and indicator geometry.",
+                    specimen_body("tabs-alignment", settings_tabs("tabs-alignment", h::TabsVariant::Secondary, true, cx), cx),
                 ),
                 (
                     "Label Size",

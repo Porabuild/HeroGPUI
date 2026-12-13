@@ -279,6 +279,139 @@ fn controlled_examples(
     stack.into_any_element()
 }
 
+fn dialog_example(
+    key: &'static str,
+    heading: &'static str,
+    text: &'static str,
+    trigger: &'static str,
+    panel: AnyElement,
+    cx: &mut Context<'_, Gallery>,
+) -> gpui::Stateful<gpui::Div> {
+    // Keep the inline code in the same paragraph and the panel out of
+    // the layout flow, so opening a dialog cannot move its own trigger.
+    let mut spans = ["false", "true", "slot=\"close\"", "close"]
+        .into_iter()
+        .filter(|word| *word != "close" || text.starts_with("Access the"))
+        .filter_map(|word| {
+            text.find(word)
+                .map(|start| (start..start + word.len(), crate::app::MONO_FONT.into()))
+        })
+        .collect::<Vec<_>>();
+    spans.sort_by_key(|(range, _)| range.start);
+    gpui::div()
+        .id(el_id(format!("{key}-example")))
+        .flex()
+        .flex_col()
+        .w_full()
+        .gap(px(8.))
+        .child(
+            h::a11y::static_text("method", heading, cx)
+                .text_size(px(18.))
+                .line_height(px(28.))
+                .font_weight(gpui::FontWeight::SEMIBOLD),
+        )
+        .child(
+            h::a11y::styled_text("help", text, cx, |caption| {
+                caption.with_font_family_overrides(spans)
+            })
+            .text_size(px(14.))
+            .line_height(px(20.))
+            .text_color(cx.colors().muted),
+        )
+        .child(
+            gpui::div().flex().child(
+                h::Button::new(el_id(format!("{key}-open")))
+                    .label(trigger)
+                    .variant(Variant::Secondary)
+                    .on_press(cx.listener(move |this, _, _, cx| {
+                        this.set_demo_flag(key, true);
+                        cx.notify();
+                    })),
+            ),
+        )
+        .child(gpui::div().absolute().child(panel))
+}
+
+// Keep the backdrop and keyboard examples independent. AlertDialog
+// already disables both by default, whereas Modal enables both.
+fn dismissal_examples(gallery: &Gallery, alert: bool, cx: &mut Context<'_, Gallery>) -> AnyElement {
+    let examples = if alert {
+        [
+            ("ad-dismiss", "Controls whether the alert dialog can be dismissed by clicking the overlay backdrop. Alert dialogs typically require explicit action, so this defaults to false. Set to true for less critical confirmations."),
+            ("ad-keyboard", "Controls whether the ESC key can dismiss the alert dialog. Alert dialogs typically require explicit action, so this defaults to true. When set to false, the ESC key will be enabled."),
+        ]
+    } else {
+        [
+            ("md-no-dismiss", "Controls whether the modal can be dismissed by clicking the overlay backdrop. Defaults to true. Set to false to require explicit close action."),
+            ("md-keyboard", "Controls whether the ESC key can dismiss the modal. When set to true, the ESC key will be disabled and users must use explicit close actions."),
+        ]
+    };
+    let mut column = gpui::div()
+        .flex()
+        .flex_col()
+        .gap(px(24.))
+        .w(px(384.))
+        .max_w_full();
+    for (index, (key, text)) in examples.into_iter().enumerate() {
+        if !crate::control::specimen_wanted(key, cx) {
+            continue;
+        }
+        let keyboard = index == 1;
+        let (name, title) = if keyboard {
+            (
+                "isKeyboardDismissDisabled",
+                "isKeyboardDismissDisabled = true",
+            )
+        } else {
+            ("isDismissable", "isDismissable = false")
+        };
+        let open = gallery.demo_overlay(key);
+        let change = cx.listener(move |this, v: &bool, _, cx| {
+            this.set_demo_flag(key, *v);
+            cx.notify();
+        });
+        let panel = if alert {
+            h::AlertDialog::new(title).id(key)
+                .description(if keyboard {
+                    "Press ESC - nothing happens. You must use the action buttons to dismiss this alert dialog."
+                } else {
+                    "Try clicking outside this alert dialog on the overlay - it won't close. You must use the action buttons to dismiss it."
+                })
+                .is_open(open).is_dismissible(false).is_keyboard_dismiss_disabled(true)
+                .child(h::AlertDialogCloseTrigger::new())
+                .on_open_change(change).into_any_element()
+        } else {
+            h::Modal::new().id(key).title(title).panel_width(px(360.))
+                .is_open(open).is_dismissible(keyboard).is_keyboard_dismiss_disabled(keyboard)
+                .child(h::ModalCloseTrigger::new())
+                .child(gpui::div().child(if keyboard {
+                    "Press ESC - nothing happens. You must use the close button or click the overlay backdrop to dismiss this modal."
+                } else {
+                    "Try clicking outside this modal on the overlay - it won't close. You must use the close button or press ESC to dismiss it."
+                }))
+                .footer_child(h::Button::new(el_id(format!("{key}-close"))).label("Close").full_width(true)
+                    .on_press(cx.listener(move |this, _, _, cx| {
+                        this.set_demo_flag(key, false);
+                        cx.notify();
+                    })))
+                .on_open_change(change).into_any_element()
+        };
+        column = column.child(dialog_example(
+            key,
+            name,
+            text,
+            if alert {
+                "Open Alert Dialog"
+            } else {
+                "Open Modal"
+            },
+            panel,
+            cx,
+        ));
+    }
+    column.into_any_element()
+}
+
 impl Gallery {
     // Overlays
     // -----------------------------------------------------------------------
@@ -581,22 +714,7 @@ impl Gallery {
                 ),
                 (
                     "Dismiss Behavior",
-                    stretch_col(vec![overlay_demo(
-                        "ad-dismiss",
-                        "Open a non-dismissable dialog",
-                        h::AlertDialog::new("Confirm first").id("ad-dismiss")
-                            .description("The backdrop and Escape are both inert; the composed X and the actions still close.")
-                            .is_open(self.demo_overlay("ad-dismiss"))
-                            .is_dismissible(false)
-                            .is_keyboard_dismiss_disabled(true)
-                            .child(h::AlertDialogCloseTrigger::new())
-                            .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                this.set_demo_flag("ad-dismiss", *v);
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        cx,
-                    )]),
+                    dismissal_examples(self, true, cx),
                 ),
                 (
                     "Close Methods",
@@ -981,8 +1099,6 @@ impl Gallery {
         let md_form = self.demo_overlay("md-form");
         let md_custom = self.demo_overlay("md-custom");
         let md_bd_custom = self.demo_overlay("md-bd-custom");
-        let md_no_dismiss = self.demo_overlay("md-no-dismiss");
-        let md_close = self.demo_overlay("md-close");
         let md_anim = self.demo_overlay("md-anim");
         component_doc_page!(
             "Modal",
@@ -1299,70 +1415,44 @@ impl Gallery {
                     ]),
                 ),
                 (
-                    "Dismiss Behavior", "`isDismissible` decides whether the backdrop closes it; `isKeyboardDismissDisabled` decides whether Escape does.",
-                    stretch_col(vec![
-                        overlay_demo(
-                            "md-no-dismiss",
-                            "Open a non-dismissable modal",
-                            h::Modal::new()
-                                .id("md-no-dismiss")
-                                .is_open(md_no_dismiss)
-                                .title("Confirm first")
-                                .is_dismissible(false)
-                                .is_keyboard_dismiss_disabled(true)
-                                .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().child(
-                                    "The backdrop and Escape are both inert; the composed X and the button still close.",
-                                ))
-                                .footer_child(
-                                    h::Button::new("md-no-dismiss-ok").label("Got it").on_press(
-                                        cx.listener(|this, _, _, cx| {
-                                            this.set_demo_flag("md-no-dismiss", false);
-                                            cx.notify();
-                                        }),
-                                    ),
-                                )
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("md-no-dismiss", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    "Dismiss Behavior",
+                    dismissal_examples(self, false, cx),
                 ),
                 (
-                    "Close Methods", "The close affordance is spelled by composition: the `Close Methods` example closes through footer buttons and composes no close trigger, so the corner slot stays bare. Every other example composes the built-in close trigger for the corner X.",
-                    stretch_col(vec![
-                        overlay_demo(
-                            "md-close",
-                            "Open (no close trigger)",
-                            h::Modal::new()
-                                .id("md-close")
-                                .is_open(md_close)
-                                .title("Close me")
-                                .is_dismissible(true)
-                                .child(
-                                    gpui::div().child(
-                                        "The corner slot is bare; the footer button closes."
-                                    )
-                                )
-                                .footer_child(
-                                    h::Button::new("md-close-ok").label("Close").on_press(
-                                        cx.listener(|this, _, _, cx| {
-                                            this.set_demo_flag("md-close", false);
-                                            cx.notify();
-                                        }),
-                                    ),
-                                )
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("md-close", *v);
+                    "Close Methods",
+                    "HeroUI provides a close slot and a render callback. In GPUI each footer button updates the owning modal's open flag.",
+                    {
+                        let mut column = gpui::div().flex().flex_col().gap(px(32.)).w(px(672.)).max_w_full();
+                        for (key, heading, help, body) in [
+                            ("md-close", "Using slot=\"close\"",
+                             "The simplest way to close a modal. Add slot=\"close\" to any Button component within the modal. When clicked, it will automatically close the modal.",
+                             "Click either button below - both have slot=\"close\" and will close the modal automatically."),
+                            ("md-render-close", "Using Dialog render props",
+                             "Access the close method from the Dialog's render props. This gives you full control over when and how to close the modal, allowing you to add custom logic before closing.",
+                             "The buttons below use the close method from render props. You can add validation or other logic before calling renderProps.close()."),
+                        ] {
+                            if !crate::control::specimen_wanted(key, cx) {
+                                continue;
+                            }
+                            let mut panel = h::Modal::new().id(key).title(heading)
+                                .panel_width(px(360.)).is_open(self.demo_overlay(key))
+                                .child(gpui::div().child(body))
+                                .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
+                                    this.set_demo_flag(key, *v);
                                     cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                                }));
+                            for (label, variant) in [("Cancel", Variant::Secondary), ("Confirm", Variant::Primary)] {
+                                panel = panel.footer_child(h::Button::new(el_id(format!("{key}-{label}")))
+                                    .label(label).variant(variant)
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        this.set_demo_flag(key, false);
+                                        cx.notify();
+                                    })));
+                            }
+                            column = column.child(dialog_example(key, heading, help, "Open Modal", panel.into_any_element(), cx));
+                        }
+                        column.into_any_element()
+                    },
                 ),
                 (
                     "Custom Animations", "The motion is the one the theme declares: the panel shrinks in from 105% over 250ms on `ease-out-quad` and leaves at 95% over 100ms. `Motion on` in the navbar switches it off, which is the `prefers-reduced-motion` path.",

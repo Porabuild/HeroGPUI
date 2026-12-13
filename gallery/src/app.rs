@@ -487,7 +487,7 @@ impl Gallery {
         cx.observe(&toasts, |_, _, cx| cx.notify()).detach();
 
         let mut accordion_open = HashSet::new();
-        accordion_open.insert(SharedString::from("1"));
+        accordion_open.insert(SharedString::from("getting-started"));
         let mut disclosure_group_expanded = HashSet::new();
         disclosure_group_expanded.insert(SharedString::from("returns"));
         let mut toggle_multiple = HashSet::new();
@@ -506,7 +506,7 @@ impl Gallery {
             radio_plan: SharedString::from("pro"),
             slider_value: 40.0,
             slider_range: vec![20.0, 70.0],
-            tab_underline: "home".into(),
+            tab_underline: "overview".into(),
             tab_solid: "music".into(),
             accordion_open,
             modal_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),

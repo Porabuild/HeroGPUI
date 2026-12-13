@@ -22578,10 +22578,10 @@
         "prop": "children",
         "type": "ReactNode | RenderFunction",
         "default": "—",
-        "description": "The title and subtitle are typed text; the indicator is independently replaceable.",
-        "rustOwner": "AccordionItem",
-        "rust": "new(key, title) + subtitle(text)",
-        "status": "partial"
+        "description": "Custom contents receive the item and its expansion and disabled states. The trigger retains its accessible title and separate indicator.",
+        "rustOwner": "Accordion",
+        "rust": "trigger_content(render)",
+        "status": "implemented"
       },
       {
         "owner": "Accordion.Trigger",
@@ -22658,9 +22658,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "chevron",
-        "description": "Custom indicator content receives the live item state.",
-        "rustOwner": "AccordionItem",
-        "rust": "indicator(render)",
+        "description": "Custom SVG paths retain rotation. Item content can also replace the entire indicator.",
+        "rustOwner": "Accordion",
+        "rust": "indicator_icon(render) or AccordionItem::indicator(render)",
         "status": "implemented"
       },
       {

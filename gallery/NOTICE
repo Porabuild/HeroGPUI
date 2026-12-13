@@ -19,7 +19,9 @@ crates/herogpui-components/assets/lucide/LICENSE.
 The gallery bundles Inter, JetBrains Mono and Noto font subsets under the
 SIL Open Font License 1.1. See assets/fonts/OFL.txt for attribution and terms.
 
-The gallery includes Globe, Plus, Envelope, TrashBin, Gear and Ellipsis
+The gallery includes Globe, Plus, Envelope, TrashBin, Gear, Ellipsis,
+ShoppingBag, Receipt, CreditCard, Box, PlanetEarth, ArrowsRotateLeft,
+CircleChevronDown, ChevronsDown, ChevronDown, ChevronUp and Minus
 from @gravity-ui/icons 2.24.1 (https://github.com/gravity-ui/icons).
 The Tray, Copy, Eye and Pencil icons in the gallery use Gravity UI Icons
 2.24.0 via @iconify-json/gravity-ui.
