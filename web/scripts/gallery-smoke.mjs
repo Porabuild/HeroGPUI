@@ -939,6 +939,20 @@ async function runWorker({
       if (signal?.aborted) throw abortError(signal);
       await runWheelScroll(cdp, checks, ctx, blankLight);
     }
+    // This navigates away from the preview, so run it after the wheel checks.
+    if (runInputCheck) {
+      if (signal?.aborted) throw abortError(signal);
+      const name = "modal:open-url";
+      ctx.setStep(name);
+      const mark = ctx.errors.length;
+      try {
+        await checkModalLink(cdp, base);
+        const detail = ctx.failIfErrors(mark);
+        checks.push({ name, result: detail ? "fail" : "pass", detail: detail ?? null });
+      } catch (error) {
+        checks.push({ name, result: "fail", detail: error.message });
+      }
+    }
   } finally {
     signal?.removeEventListener("abort", onAbort);
     cdp.close();
@@ -1246,6 +1260,31 @@ export async function checkDismissalExamples(cdp, show) {
     if (await evaluate(cdp, '!!document.querySelector("[role=dialog]")'))
       throw Error(`Modal stayed open after ${label}`);
   }
+}
+
+export async function checkModalLink(cdp, base) {
+  const url = new URL("/index.html", base);
+  url.search = new URLSearchParams({
+    preview: "component", story: "modal", section: "Sizes", specimen: "md-size-md", overlays: "1",
+  });
+  await cdp.send("Page.navigate", { url: url.href });
+  if (!(await waitReady(cdp))) throw Error("Modal preview failed to load");
+  const dialog = () => expectAccessibleNode(cdp, "dialog", "Size: Md", { focused: true });
+  const dismiss = async () => {
+    await pressKey(cdp, "Escape", "Escape", 27);
+    await settleShot(cdp);
+    if (await evaluate(cdp, '!!document.querySelector("[role=dialog]")'))
+      throw Error("Modal stayed open after Escape");
+  };
+  await dialog();
+  await dismiss();
+  // The initial URL has no opener. Reopen from the keyboard to test restoration.
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await expectAccessibleNode(cdp, "button", "Md", { focused: true });
+  await pressKey(cdp, "Enter", "Enter", 13);
+  await dialog();
+  await dismiss();
+  await expectAccessibleNode(cdp, "button", "Md", { focused: true });
 }
 
 export async function checkDateExamples(cdp, show) {

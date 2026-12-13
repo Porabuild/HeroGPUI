@@ -1535,7 +1535,7 @@
       {
         "name": "Tag.RemoveButton",
         "slot": "tag-remove-button",
-        "description": "Automatic per-tag remove action with replaceable caller content.",
+        "description": "Automatic per-tag remove action with replaceable caller content. A direct SVG scales inside the 24px target when pressed.",
         "rustOwner": "Tag",
         "status": "implemented"
       }
@@ -19859,7 +19859,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "close icon",
-        "description": "Custom content replaces the default icon.",
+        "description": "Custom content replaces the default icon. Direct SVG children with pixel dimensions scale on press. Nested content retains its layout.",
         "rustOwner": "SelectClearButton",
         "rust": "child(content)",
         "status": "implemented"

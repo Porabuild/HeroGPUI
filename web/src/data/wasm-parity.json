@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "8c9d2520b1bef4563d7cbfe44655ded3470c7834f743eb2fa291f0255dbf43fe",
+  "inputsSha256": "263a970231dc4e69a82a2ef1d136fd78e34d798372a96e5d989b03e5aeea1aa3",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -2392,7 +2392,7 @@
     },
     "select/With Clear Button": {
       "codeSha256": "272e0fb2a646e89a38a3d966dec2c8b9163147c0c9c80958603d307b6560a6c7",
-      "descriptionSha256": "c2c18c392d419175e7bd2b163abda4911da7e831c4c2ed7dfc9801e7591e01f9"
+      "descriptionSha256": "0f2a165d2416e30f9ae16b1fa2547d2960f023effa1dc6573661f015138c2331"
     },
     "select/With Description": {
       "codeSha256": "cf0e25d9cfbc81740c92146744a5badedb885e95985f88e4eef4a9664290c2c9",
@@ -2932,7 +2932,7 @@
     },
     "tag-group/With Remove Button": {
       "codeSha256": "a2741144f8d2a9df5d20f14d9d05e5430ac740f4103aa9a77b5d47c9a7dded94",
-      "descriptionSha256": "80e2c133f1a5906f0f99cfa0ca05b4353fa2dacd97593f31a6835bb2d4fee116"
+      "descriptionSha256": "2d0485caced4960e7c825e577768a45b279ed96b66b32fcfb743fafb475fd309"
     },
     "text-area/Controlled": {
       "codeSha256": "756d228f6ed438e03d24d944663079808df93100d280daf66f1b3b93c19ef063",

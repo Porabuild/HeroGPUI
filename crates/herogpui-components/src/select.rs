@@ -181,6 +181,8 @@ impl SelectClearButton {
     }
 
     /// Replaces the default close icon with caller content.
+    /// A direct SVG with pixel dimensions scales with the press. Arbitrary
+    /// custom subtrees keep their own layout inside the scaled control.
     pub fn child(mut self, child: impl IntoElement) -> Self {
         self.children.push(child.into_any_element());
         self
@@ -2056,7 +2058,7 @@ impl Select {
             ref clear_selection,
             ..
         } = *frame;
-        for (index, (button, slot)) in std::mem::take(&mut self.clear_buttons)
+        for (index, (mut button, slot)) in std::mem::take(&mut self.clear_buttons)
             .into_iter()
             .zip(clear_slots)
             .enumerate()
@@ -2081,7 +2083,12 @@ impl Select {
                         .text_color(colors.muted),
                 )
             } else {
-                visual.children(button.children)
+                if pressed {
+                    for child in &mut button.children {
+                        util::fit_press_svg(child, |size| (size * scale).into());
+                    }
+                }
+                visual.text_color(colors.muted).children(button.children)
             };
             let mut opacity = crate::anim::Tween::keyed(
                 &id,
@@ -2157,6 +2164,8 @@ impl Select {
                 gpui::div()
                     .relative()
                     .size(px(20.))
+                    // Each adjacent 24px target overhangs its slot by 2px.
+                    .when(index > 0, |el| el.ml(px(4.)))
                     .flex_shrink_0()
                     .child(target),
             );

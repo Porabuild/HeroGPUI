@@ -1,4 +1,4 @@
-//! HeroUI v3.2.5 Select.ClearButton: real pointer and keyboard dispatch.
+//! HeroUI v3.2.7 Select.ClearButton: real pointer and keyboard dispatch.
 use crate::harness;
 use gpui::{prelude::*, px, SharedString, TestAppContext};
 use harness::{click, events, open_host, press, still};
@@ -161,6 +161,45 @@ fn clear_pressed_target_scales_about_the_slot_center(cx: &mut TestAppContext) {
     let released = cx.debug_bounds("select-clear-0").unwrap();
     assert_eq!(released.size.width, px(24.));
     assert_eq!(released.size.height, px(24.));
+}
+
+#[gpui::test]
+fn clear_custom_svg_scales_with_the_press_and_recovers_on_cancel(cx: &mut TestAppContext) {
+    use gpui::{Modifiers, MouseButton, MouseDownEvent, MouseUpEvent};
+    still();
+    let cx = open_host(cx, || {
+        Select::new("custom-clear", vec![PickerItem::new("a", "Alpha")])
+            .default_value(Some("a".into()))
+            .clear_button(
+                SelectClearButton::new().child(
+                    gpui::svg()
+                        .size(px(14.))
+                        .debug_selector(|| "custom-icon".to_owned()),
+                ),
+            )
+            .into_any_element()
+    });
+    let rest = cx.debug_bounds("custom-icon").unwrap();
+    assert_eq!(rest.size.width, px(14.));
+    cx.simulate_event(MouseDownEvent {
+        button: MouseButton::Left,
+        position: rest.center(),
+        modifiers: Modifiers::none(),
+        click_count: 1,
+        first_mouse: false,
+    });
+    cx.update(|w, _| w.refresh());
+    let pressed = cx.debug_bounds("custom-icon").unwrap();
+    assert_eq!(pressed.size, gpui::size(px(13.), px(13.)));
+    assert_eq!(pressed.center(), rest.center());
+    cx.simulate_event(MouseUpEvent {
+        button: MouseButton::Left,
+        position: gpui::point(px(1.), px(1.)),
+        modifiers: Modifiers::none(),
+        click_count: 1,
+    });
+    cx.update(|w, _| w.refresh());
+    assert_eq!(cx.debug_bounds("custom-icon").unwrap(), rest);
 }
 
 #[gpui::test]

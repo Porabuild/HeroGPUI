@@ -267,6 +267,21 @@ for mode in full reduce; do
 done
 ```
 
+For Tag Group, press nine logical pixels above the center of the first
+custom remove icon. This lies outside the glyph and inside its expanded
+target. The check expects the visual change at press to stay inside the
+icon region and the custom row to shorten only on release.
+
+```sh
+python3 .shots/native_capture.py --skip-build --page "Tag Group" --section "With Remove Button" \
+  --preview component --window-size 1024x681 --theme light --motion reduce \
+  --input 'move:-1,-1 exit wait:50 move:339,384 wait:50 down:339,384 wait:33 up:339,384 move:-1,-1 exit' \
+  --plain-stage --frames --fps 60 --settle-ms 130 --ack-timeout-ms 90000 \
+  --out-template target/tag-remove.png
+python3 .shots/reference/replay.py target/tag-remove.png target/tag-remove
+python3 .shots/reference/check_tag_removal.py target/tag-remove.png target/tag-remove
+```
+
 Use an exact gallery heading with a candidate in `candidates.json`.
 The driver reads the input, recorded dimensions and clock from the PNG's
 sibling JSON and frame index. It accepts integer coordinates for `move`,

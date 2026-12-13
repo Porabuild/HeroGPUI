@@ -113,6 +113,25 @@ pub(crate) fn date_segment_text(
     gpui::div().w(width).whitespace_nowrap().child(text)
 }
 
+/// Keep a direct SVG proportional to its shrinking visual slot without
+/// replacing an existing SVG transformation. Leave relative sizes alone.
+pub(crate) fn fit_press_svg(
+    child: &mut gpui::AnyElement,
+    resolve: impl Fn(Pixels) -> gpui::Length,
+) {
+    if let Some(svg) = child.downcast_mut::<gpui::Svg>() {
+        let size = &mut svg.style().size;
+        for edge in [&mut size.width, &mut size.height] {
+            if let Some(gpui::Length::Definite(gpui::DefiniteLength::Absolute(
+                gpui::AbsoluteLength::Pixels(value),
+            ))) = *edge
+            {
+                *edge = Some(resolve(value));
+            }
+        }
+    }
+}
+
 /// The desktop single-line height and the fixed height of `h-9` controls.
 pub const FIELD_HEIGHT: Pixels = gpui::px(36.);
 /// Type size inside a form field.

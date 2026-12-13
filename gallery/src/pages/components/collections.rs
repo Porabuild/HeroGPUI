@@ -1486,7 +1486,7 @@ impl Gallery {
                 ),
                 (
                     "With Remove Button",
-                    "The 24px remove target extends around the 12px icon without changing tag spacing.",
+                    "The 24px remove target extends around the 12px icon without changing tag spacing. Pressing scales the icon inside that target.",
                     specimen_body("tg-remove-button", gpui::div().w(px(448.)).max_w_full().flex().flex_col().gap(px(32.))
                         .child(h::TagGroup::new("tg-remove-button", all_categories().into_iter()
                             .filter(|tag| !removed_categories.contains(tag.key())).collect())

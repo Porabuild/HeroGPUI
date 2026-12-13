@@ -899,7 +899,7 @@ const TAG_GROUP_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Tag.RemoveButton",
         slot: "tag-remove-button",
-        description: "Automatic per-tag remove action with replaceable caller content.",
+        description: "Automatic per-tag remove action with replaceable caller content. A direct SVG scales inside the 24px target when pressed.",
         rust_owner: "Tag",
         status: ImplementationStatus::Implemented,
     },

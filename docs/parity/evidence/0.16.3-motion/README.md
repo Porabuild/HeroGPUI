@@ -1316,3 +1316,28 @@ port captures and passed on both themes of all three renderers. In Date
 Field Granularity at 360px, the reference clips the right side of the
 selector. The gallery wraps that selector to keep it reachable. The
 difference remains unapproved. Glyph edges also still differ.
+
+### Close controls and tag removal
+
+Runs 113 and 114 use the same pinned reference hashes at both widths and
+themes. The gallery and the shipped asset now use the path from the 3.2.7
+CloseIcon. Across 24 views total absolute error fell from 25,732,518 to
+25,621,716 on Mac and 30,904,965 to 30,766,851 on WASM. The direct error
+fell from 11,534,671 to 11,530,255. Search Field Controlled did not
+change. Select With Clear Button got slightly worse on Mac and better on
+WASM. The 14px custom SVG regression checks its pressed size at 2× and
+recovery on cancellation. It does not cover arbitrary nested children.
+Two adjacent clear targets previously overlapped by four points.
+
+The [off-glyph replay](tag-interruption.json) uses the
+[Tag Group pointer recipe](../../fixtures.md#replay-pointer-and-keyboard-transitions).
+The pointer at (339,384) removes React and leaves Vue, Angular and Svelte.
+The previous builds lacked the pressed state at frame 10. The updated
+builds show it on frames 10–12 and reflow the remaining tags at frame 13.
+The check rejected the prior trace and passed all three new sequences.
+Summed error across 24 frames fell from 79,446,039 to 79,136,172 on Mac
+and 95,656,633 to 95,332,552 on WASM. Direct error rose from 31,297,938
+to 31,335,606. This uses the native gallery input driver, not OS-level
+pointer injection. The browser smoke check modal:open-url also opens
+Sizes / Md from the URL, dismisses with Escape, reopens from the keyboard
+and checks that Escape returns focus to Md.

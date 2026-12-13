@@ -1947,7 +1947,7 @@ impl Gallery {
                     ),
                 ),
                 (
-                    "With Clear Button", "Clear the selection with the close control or Backspace/Delete on the closed trigger. An empty selection retains the control's layout space.",
+                    "With Clear Button", "Clear the selection with the close control or Backspace/Delete on the closed trigger. The close icon scales on press. An empty selection retains the control's layout space.",
                     specimen_body(
                         "sel-clear",
                         field_col(vec![h::Select::new("sel-clear", state_items())

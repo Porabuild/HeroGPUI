@@ -8,8 +8,8 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use gpui::{
-    div, prelude::*, px, AnyElement, App, ElementId, InteractiveElement, IntoElement, Pixels,
-    RenderOnce, SharedString, Styled, Window,
+    div, prelude::*, px, AnimationExt, AnyElement, App, ElementId, InteractiveElement, IntoElement,
+    Pixels, RenderOnce, SharedString, Styled, Window,
 };
 use herogpui_core::{element_id, SelectionMode, Size};
 use herogpui_theme::ActiveTheme;
@@ -755,7 +755,7 @@ impl RenderOnce for TagGroup {
 
             if let Some(on_remove) = self.on_remove.clone() {
                 let key = tag.key.clone();
-                let remove_content = tag.remove_content.as_ref().map_or_else(
+                let mut remove_content = tag.remove_content.as_ref().map_or_else(
                     || {
                         gpui::svg()
                             .size(px(12.))
@@ -766,6 +766,17 @@ impl RenderOnce for TagGroup {
                     |render| render(),
                 );
                 // `.tag__remove-button` is `size-3`.
+                let remove_id =
+                    element_id::scoped(&element_id::scoped(&self.id, "remove"), tag.key.clone());
+                let removal = crate::util::interaction(
+                    element_id::scoped(&remove_id, "interaction"),
+                    window,
+                    cx,
+                );
+                let pressed = !disabled && removal.read(cx).1;
+                crate::util::fit_press_svg(&mut remove_content, |size| {
+                    gpui::relative(f32::from(size) / 12.).into()
+                });
                 let mut remove_visual = div()
                     .size(px(12.))
                     .rounded_full()
@@ -775,10 +786,7 @@ impl RenderOnce for TagGroup {
                     .flex_shrink_0()
                     .child(remove_content);
                 let mut close = div()
-                    .id(element_id::scoped(
-                        &element_id::indexed(&self.id, "tag", index),
-                        "remove",
-                    ))
+                    .id(remove_id.clone())
                     // useTag names the button from its localized action
                     // followed by the row label via aria-labelledby.
                     .map(|el| a11y::observe(el, cx, None, |el| {
@@ -805,7 +813,9 @@ impl RenderOnce for TagGroup {
                     let cursor_for_remove = cursor.clone();
                     remove_visual =
                         remove_visual.group_hover("tag-remove", move |s| s.bg(hover_bg));
-                    close = close
+                    close = crate::util::track_interaction_on_mouse_down(
+                        close, &removal, |_, cx| cx.stop_propagation(),
+                    )
                         .track_focus(remove_focus)
                         .cursor(crate::util::interactive_cursor(cx))
                         // React Aria's grid-list stops row key handling while
@@ -814,12 +824,6 @@ impl RenderOnce for TagGroup {
                             if event.keystroke.key != "tab" {
                                 cx.stop_propagation();
                             }
-                        })
-                        // The press belongs to the button. Stopping it here
-                        // keeps the tag body's mouse-down -- which seats the
-                        // group's focus and cursor -- out of a remove press.
-                        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
-                            cx.stop_propagation();
                         })
                         .on_click(move |_, window, cx| {
                             // The remove button is an action inside a
@@ -858,12 +862,43 @@ impl RenderOnce for TagGroup {
                     );
                     close = crate::util::record_focus_bounds(close, remove_focus, window, cx);
                 }
+                // Tag.RemoveButton inherits CloseButton's transform. Animate
+                // the glyph inside the stable layout and event slots.
+                let timing = crate::anim::CLOSE_BUTTON_PRESS;
+                let target = if pressed { 0.93 } else { 1. };
+                let mut scale = crate::anim::Tween::keyed(&remove_id, "scale", target, window, cx);
+                let reduced = ActiveTheme::reduce_motion(cx);
+                scale.snap_if_reduced(reduced);
+                let visual = if scale.animates(reduced) {
+                    let from = scale.from();
+                    let current = scale.value();
+                    remove_visual
+                        .with_animation(
+                            element_id::indexed(&remove_id, "press", scale.generation()),
+                            gpui::Animation::new(
+                                scale.binary_duration(timing.transform_ms, 1. - 0.93),
+                            )
+                            .with_easing(move |t| timing.transform.at(t)),
+                            move |el, t| {
+                                let value = if t >= 1. {
+                                    target
+                                } else {
+                                    from + (target - from) * t
+                                };
+                                current.set(value);
+                                el.size(px(12. * value))
+                            },
+                        )
+                        .into_any_element()
+                } else {
+                    remove_visual.size(px(12. * target)).into_any_element()
+                };
                 chip = chip.child(
                     div()
                         .relative()
                         .size(px(12.))
                         .flex_shrink_0()
-                        .child(close.child(remove_visual)),
+                        .child(close.child(visual)),
                 );
             }
 

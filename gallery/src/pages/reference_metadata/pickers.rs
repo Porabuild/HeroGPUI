@@ -999,7 +999,7 @@ const SELECT_REQUIRED_PARTS: &[&str] = &[
 
 const SELECT_API: &[ApiDoc] = &[
     ApiDoc { owner: "Select", prop: "onClear", ty: "() => void", default: "—", description: "Reports a nonempty selection clear request after its selection callback, including controlled mode.", rust_owner: "Select", rust: "on_clear(callback)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "Select.ClearButton", prop: "children", ty: "ReactNode", default: "close icon", description: "Custom content replaces the default icon.", rust_owner: "SelectClearButton", rust: "child(content)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "Select.ClearButton", prop: "children", ty: "ReactNode", default: "close icon", description: "Custom content replaces the default icon. Direct SVG children with pixel dimensions scale on press. Nested content retains its layout.", rust_owner: "SelectClearButton", rust: "child(content)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Select.ClearButton", prop: "onClick", ty: "(event: MouseEvent) => void", default: "—", description: "Receives the GPUI click event after the root clear callback.", rust_owner: "SelectClearButton", rust: "on_click(callback)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Select.ClearButton", prop: "className", ty: "string", default: "—", description: "DOM classes have no GPUI analogue.", rust_owner: "SelectClearButton", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "Select", prop: "placeholder", ty: "string", default: "'Select an item'", description: "Temporary text shown while no option is selected.", rust_owner: "Select", rust: "placeholder(text)", status: ImplementationStatus::Implemented },
