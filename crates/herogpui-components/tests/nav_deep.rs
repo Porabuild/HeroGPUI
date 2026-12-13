@@ -2076,6 +2076,80 @@ fn pagination_middle_page_shows_the_derived_set(cx: &mut TestAppContext) {
 /// whatever holds the focus. The active cell remains a live Button;
 /// `aria-current` identifies it without disabling it.
 #[gpui::test]
+fn pagination_scrolls_the_focused_arrow_into_view(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(220.))
+            .child(
+                Pagination::new("overflow", 6, 12)
+                    .full_width(true)
+                    .navigation_labels("Previous", "Next")
+                    .previous_icon(
+                        gpui::div()
+                            .size(px(16.))
+                            .debug_selector(|| "back-icon".into()),
+                    )
+                    .next_icon(
+                        gpui::div()
+                            .size(px(16.))
+                            .debug_selector(|| "forward-icon".into()),
+                    ),
+            )
+            .into_any_element()
+    });
+    cx.simulate_resize(gpui::size(px(360.), px(640.)));
+    cx.run_until_parked();
+    let left = cx.debug_bounds("back-icon").unwrap().left();
+    // Previous, five numeric links, Next. Ellipses have no tab stops.
+    for _ in 0..7 {
+        press(cx, "tab");
+        cx.run_until_parked();
+    }
+    let right = cx.debug_bounds("forward-icon").unwrap().right();
+    assert!(right <= left + px(220.), "focused next icon at {right:?}");
+    assert!(cx.debug_bounds("back-icon").unwrap().left() < left);
+}
+
+#[gpui::test]
+fn pagination_composition_limits_the_tab_sequence(cx: &mut TestAppContext) {
+    for (arrows, expected) in [(true, vec!["1", "3"]), (false, vec!["1", "2"])] {
+        let recorded = events();
+        let for_view = recorded.clone();
+        let cx = open_host(cx, move || {
+            let recorded = for_view.clone();
+            Pagination::new("parts", 2, 3)
+                .show_links(!arrows)
+                .show_controls(arrows)
+                .navigation_labels("Prev", "Next")
+                .on_change(move |page, _, _| recorded.borrow_mut().push(page.to_string()))
+                .into_any_element()
+        });
+        for _ in 0..2 {
+            press(cx, "tab");
+            press(cx, "enter");
+        }
+        assert_eq!(*recorded.borrow(), expected);
+    }
+}
+
+#[gpui::test]
+fn pagination_clamps_out_of_range_pages_and_handles_maximum_total(cx: &mut TestAppContext) {
+    for (page, total, expected) in [(usize::MAX, 3, "2"), (1, usize::MAX, "1")] {
+        let recorded = events();
+        let for_view = recorded.clone();
+        let cx = open_host(cx, move || {
+            let recorded = for_view.clone();
+            Pagination::new("bounds", page, total)
+                .on_change(move |page, _, _| recorded.borrow_mut().push(page.to_string()))
+                .into_any_element()
+        });
+        press(cx, "tab");
+        press(cx, "enter");
+        assert_eq!(recorded.borrow().as_slice(), [expected]);
+    }
+}
+
+#[gpui::test]
 fn pagination_keyboard_reaches_arrows_and_cells(cx: &mut TestAppContext) {
     let recorded = events();
     let for_view = recorded.clone();

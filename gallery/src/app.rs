@@ -125,7 +125,9 @@ pub struct Gallery {
     pub dropdown_last_basic: SharedString,
     pub dropdown_doc_marks: Vec<SharedString>,
     pub lb_pair_selection: HashSet<SharedString>,
+    /// The active page of the Pagination usage example.
     pub pagination_page: usize,
+    pub(crate) pagination_pages: HashMap<&'static str, usize>,
     pub alert_visible: bool,
     pub input_submitted: String,
 
@@ -555,6 +557,7 @@ impl Gallery {
                 keys
             },
             pagination_page: 1,
+            pagination_pages: HashMap::new(),
             alert_visible: true,
             input_submitted: String::new(),
             input_name: name,

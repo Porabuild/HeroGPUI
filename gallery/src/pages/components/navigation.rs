@@ -375,6 +375,80 @@ fn settings_tabs(
         .into_any_element()
 }
 
+fn pager(
+    gallery: &Gallery,
+    id: &'static str,
+    total: usize,
+    cx: &mut Context<'_, Gallery>,
+) -> h::Pagination {
+    let page = if id == "pg-main" {
+        gallery.pagination_page
+    } else {
+        gallery.pagination_pages.get(id).copied().unwrap_or(1)
+    };
+    h::Pagination::new(id, page, total).on_change(cx.listener(move |this, page: &usize, _, cx| {
+        if id == "pg-main" {
+            this.pagination_page = *page;
+        } else {
+            this.pagination_pages.insert(id, *page);
+        }
+        cx.notify();
+    }))
+}
+
+fn labeled_pager(
+    gallery: &Gallery,
+    id: &'static str,
+    total: usize,
+    cx: &mut Context<'_, Gallery>,
+) -> h::Pagination {
+    let chevron = |path: &'static str| {
+        gpui::svg()
+            .path(path)
+            .size(px(16.))
+            .text_color(cx.colors().foreground)
+    };
+    let previous = chevron("herogpui/icons/group-chevron-left.svg");
+    let next = chevron("herogpui/icons/group-chevron-right.svg");
+    pager(gallery, id, total, cx)
+        .full_width(true)
+        .previous_icon(previous)
+        .next_icon(next)
+        .navigation_labels("Previous", "Next")
+        .sx(|root| root.justify_center())
+}
+
+fn results_pager(
+    gallery: &Gallery,
+    id: &'static str,
+    cx: &mut Context<'_, Gallery>,
+) -> h::Pagination {
+    let page = gallery.pagination_pages.get(id).copied().unwrap_or(1);
+    labeled_pager(gallery, id, 12, cx)
+        .summary(format!(
+            "Showing {}-{} of 120 results",
+            (page - 1) * 10 + 1,
+            page * 10
+        ))
+        .sx(|root| root.justify_between())
+}
+
+#[derive(gpui::IntoElement)]
+struct ScrollingPager {
+    pager: h::Pagination,
+}
+
+impl RenderOnce for ScrollingPager {
+    fn render(self, window: &mut gpui::Window, _: &mut gpui::App) -> impl IntoElement {
+        gpui::div()
+            .w_full()
+            .when(window.viewport_size().width < px(640.), |el| {
+                el.max_w(px(288.))
+            })
+            .child(self.pager)
+    }
+}
+
 impl Gallery {
     // Navigation
     // -----------------------------------------------------------------------
@@ -920,7 +994,6 @@ impl Gallery {
     }
 
     pub fn page_pagination(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let page = self.pagination_page;
         component_doc_page!(
             "Pagination",
             crate::pages::Page::Pagination.description(),
@@ -928,192 +1001,175 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    // v3's Usage labels the arrows: Previous is icon-then-text,
-                    // Next is text-then-icon.
-                    specimen_body("pagination-main", col(vec![{
-                        let fg = cx.colors().foreground;
-                        let nav_content = |icon_first: bool,
-                                           path: &'static str,
-                                           label: &'static str| {
-                            let icon = gpui::svg()
-                                .size(px(14.))
-                                .path(path)
-                                .text_color(fg)
-                                .into_any_element();
-                            let text = gpui::div().child(label).into_any_element();
-                            let pair = if icon_first {
-                                gpui::div()
-                                    .flex()
-                                    .items_center()
-                                    .gap(px(6.))
-                                    .child(icon)
-                                    .child(text)
-                            } else {
-                                gpui::div()
-                                    .flex()
-                                    .items_center()
-                                    .gap(px(6.))
-                                    .child(text)
-                                    .child(icon)
-                            };
-                            pair.into_any_element()
-                        };
-                        h::Pagination::new("pg-main", page, 3)
-                            .previous_icon(nav_content(
-                                true,
-                                h::icons::CHEVRON_LEFT,
-                                "Previous",
-                            ))
-                            .next_icon(nav_content(false, h::icons::CHEVRON_RIGHT, "Next"))
-                            .on_change(cx.listener(|this, p: &usize, _, cx| {
-                                this.pagination_page = *p;
-                                cx.notify();
-                            }))
-                            .into_any_element()
-                    }]), cx),
+                    specimen_body(
+                        "pagination-main",
+                        labeled_pager(self, "pg-main", 3, cx).into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "Sizes",
-                    "Summary and link typography scale together and keep their line height in larger text containers.",
-                    specimen_body("pagination-sizes", col(Size::ALL
-                        .iter()
-                        .map(|sz| {
-                            h::Pagination::new(el_id(format!("pg-{sz:?}")), page, 8).size(*sz)
-                                .summary(format!("Page {page} of 8"))
-                        })
-                        .els()), cx),
+                    specimen_body(
+                        "pagination-sizes",
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(24.))
+                            .max_w_full()
+                            .children(
+                                [
+                                    ("pg-sm", "Sm", Size::Sm),
+                                    ("pg-md", "Md", Size::Md),
+                                    ("pg-lg", "Lg", Size::Lg)
+                                ]
+                                .into_iter()
+                                .map(|(id, label, size)| {
+                                    gpui::div()
+                                        .flex()
+                                        .flex_col()
+                                        .gap(px(8.))
+                                        .child(
+                                            gpui::div()
+                                                .text_size(px(12.))
+                                                .line_height(px(16.))
+                                                .text_color(cx.colors().muted)
+                                                .font_weight(gpui::FontWeight::MEDIUM)
+                                                .child(label),
+                                        )
+                                        .child(labeled_pager(self, id, 3, cx).size(size))
+                                })
+                            )
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "Disabled",
-                    specimen_body("pagination-disabled", col(vec![h::Pagination::new("pg-disabled", page, 8)
-                        .is_disabled(true)
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "pagination-disabled",
+                        labeled_pager(self, "pg-disabled", 3, cx)
+                            .disabled_keys([0, 4])
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "Simple (Previous / Next)",
-                    specimen_body("pagination-simple", col(vec![row(vec![
-                        h::Button::new("pg-prev")
-                            .label("Previous")
-                            .variant(Variant::Tertiary)
-                            .is_disabled(page <= 1)
-                            .on_press(cx.listener(|this, _, _, cx| {
-                                this.pagination_page =
-                                    this.pagination_page.saturating_sub(1).max(1);
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        gpui::div()
-                            .text_size(px(13.5))
-                            .child(format!("Page {page} of 8"))
-                            .into_any_element(),
-                        h::Button::new("pg-next")
-                            .label("Next")
-                            .variant(Variant::Tertiary)
-                            .is_disabled(page >= 8)
-                            .on_press(cx.listener(|this, _, _, cx| {
-                                this.pagination_page = (this.pagination_page + 1).min(8);
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                    ])]), cx),
+                    specimen_body(
+                        "pagination-simple",
+                        {
+                            let page = self.pagination_pages.get("pg-simple").copied().unwrap_or(1);
+                            labeled_pager(self, "pg-simple", 10, cx)
+                                .navigation_labels("Prev", "Next")
+                                .show_links(false)
+                                .summary(format!(
+                                    "{} to {} of 50 invoices",
+                                    (page - 1) * 5 + 1,
+                                    page * 5
+                                ))
+                                .sx(|root| root.justify_between())
+                        }
+                        .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "Controlled",
-                    specimen_body("pagination-controlled", col(vec![
-                        h::Pagination::new("pg-controlled", page, 8)
-                            .on_change(cx.listener(|this, p: &usize, _, cx| {
-                                this.pagination_page = *p;
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        para(&format!("Page {page}"), cx),
-                    ]), cx),
+                    specimen_body(
+                        "pagination-controlled",
+                        results_pager(self, "pg-controlled", cx).into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "With Ellipsis",
-                    specimen_body("pagination-ellipsis", col(vec![h::Pagination::new("pg-ellipsis", page, 24)
-                        .on_change(cx.listener(|this, p: &usize, _, cx| {
-                            this.pagination_page = *p;
-                            cx.notify();
-                        }))
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "pagination-ellipsis",
+                        ScrollingPager {
+                            pager: labeled_pager(self, "pg-ellipsis", 12, cx)
+                        }
+                        .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "With Summary",
-                    specimen_body("pagination-summary", col(vec![h::Pagination::new("pg-summary", page, 12)
-                        .summary(format!(
-                            "Showing {}-{} of 120 items",
-                            (page.saturating_sub(1)) * 10 + 1,
-                            (page * 10).min(120)
-                        ))
-                        .on_change(cx.listener(|this, p: &usize, _, cx| {
-                            this.pagination_page = *p;
-                            cx.notify();
-                        }))
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "pagination-summary",
+                        results_pager(self, "pg-summary", cx).into_any_element(),
+                        cx
+                    ),
                 ),
                 (
-                    "Custom Icons", "`previous_icon` and `next_icon` replace the built-in chevrons on the composed previous and next parts.",
-                    specimen_body("pagination-custom-icons", col(vec![
-                        h::Pagination::new("pg-custom", page, 5)
-                            .previous_icon(icon(h::icons::ARROW_LEFT, cx))
-                            .next_icon(icon(h::icons::ARROW_RIGHT, cx))
-                            .on_change(cx.listener(|this, p: &usize, _, cx| {
-                                this.pagination_page = *p;
-                                cx.notify();
-                            }))
+                    "Custom Icons",
+                    specimen_body(
+                        "pagination-custom-icons",
+                        pager(self, "pg-custom", 3, cx)
+                            .full_width(true)
+                            .sx(|root| root.justify_center())
+                            .navigation_labels("Back", "Forward")
+                            .previous_icon(
+                                gpui::svg()
+                                    .size(px(14.))
+                                    .path("herogpui/icons/pagination-left.svg")
+                                    .text_color(cx.colors().foreground)
+                            )
+                            .next_icon(
+                                gpui::svg()
+                                    .size(px(14.))
+                                    .path("herogpui/icons/pagination-right.svg")
+                                    .text_color(cx.colors().foreground)
+                            )
                             .into_any_element(),
-                    ]), cx),
+                        cx
+                    ),
                 ),
                 (
                     "Hover Colour",
-                    "`hover_bg` names the fill enabled links and nav buttons take while hovered or pressed; the per-size press scale is unchanged.",
-                    specimen_body("pagination-hover", col(vec![h::Pagination::new("pg-hover-bg", page, 6)
-                        .hover_bg(cx.colors().accent.soft_hover())
-                        .on_change(cx.listener(|this, p: &usize, _, cx| {
-                            this.pagination_page = *p;
-                            cx.notify();
-                        }))
-                        .into_any_element()]), cx),
+                    "The hover fill applies to enabled links and navigation buttons.",
+                    specimen_body(
+                        "pagination-hover",
+                        pager(self, "pg-hover-bg", 6, cx)
+                            .hover_bg(cx.colors().accent.soft_hover())
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "Disabled Links",
-                    specimen_body("pagination-disabled-links", col(vec![h::Pagination::new("pg-disabled-links", page, 8)
-                        .disabled_keys([0, 5, 9])
-                        .on_change(cx.listener(|this, p: &usize, _, cx| {
-                            this.pagination_page = *p;
-                            cx.notify();
-                        }))
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "pagination-disabled-links",
+                        pager(self, "pg-disabled-links", 8, cx)
+                            .disabled_keys([0, 5, 9])
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
-                    "Render Props", "`link` receives each page number and `isActive`, so custom page content does not have to re-derive the current page.",
-                    specimen_body("pagination-render-props", col(vec![
-                        h::Pagination::new("pg-render-props", page, 5)
-                            .link(|page, is_active| {
-                                gpui::div()
-                                    .child(if is_active {
-                                        format!("[{page}]")
-                                    } else {
-                                        page.to_string()
-                                    })
-                                    .into_any_element()
-                            })
-                            .on_change(cx.listener(|this, p: &usize, _, cx| {
-                                this.pagination_page = *p;
-                                cx.notify();
-                            }))
+                    "Render Props",
+                    specimen_body(
+                        "pagination-render-props",
+                        pager(self, "pg-render-props", 5, cx)
+                            .link(|page, active| gpui::div()
+                                .child(if active {
+                                    format!("[{page}]")
+                                } else {
+                                    page.to_string()
+                                })
+                                .into_any_element())
                             .into_any_element(),
-                    ]), cx),
+                        cx
+                    ),
                 ),
                 (
                     "Without controls",
-                    specimen_body("pagination-without-controls", col(vec![h::Pagination::new("pg-plain", page, 10)
-                        .on_change(cx.listener(|this, p: &usize, _, cx| {
-                            this.pagination_page = *p;
-                            cx.notify();
-                        }))
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "pagination-without-controls",
+                        pager(self, "pg-plain", 10, cx)
+                            .show_controls(false)
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
             ],
             cx,

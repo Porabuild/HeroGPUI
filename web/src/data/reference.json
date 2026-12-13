@@ -8443,9 +8443,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Pagination items; generated from page and total in GPUI.",
+        "description": "Compose the generated page links and navigation controls independently.",
         "rustOwner": "Pagination",
-        "rust": "—",
+        "rust": "show_links(bool) + show_controls(bool)",
         "status": "partial"
       },
       {
@@ -8553,9 +8553,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Whole button content; GPUI exposes the icon children separately.",
+        "description": "Visible labels also name each button for assistive technology. Icons are independently replaceable.",
         "rustOwner": "Pagination",
-        "rust": "—",
+        "rust": "navigation_labels(previous, next)",
         "status": "partial"
       },
       {

@@ -31,6 +31,9 @@ fn pagination_stacks_for_width(width: gpui::Pixels) -> bool {
 pub struct Pagination {
     /// `link` — v3's render prop for a page link, handed `isActive`.
     link: Option<Link>,
+    show_links: bool,
+    show_controls: bool,
+    navigation_labels: Option<(gpui::SharedString, gpui::SharedString)>,
     previous_icon: Option<gpui::AnyElement>,
     next_icon: Option<gpui::AnyElement>,
     summary: Option<gpui::SharedString>,
@@ -87,15 +90,18 @@ impl Pagination {
         self
     }
 
-    /// Creates a pagination for `page` of `total` pages; both are clamped to at least 1.
+    /// Creates a pagination for `page` of `total` pages; the page stays within 1..=total, with at least one page.
     pub fn new(id: impl Into<gpui::ElementId>, page: usize, total: usize) -> Self {
         Self {
             link: None,
+            show_links: true,
+            show_controls: true,
+            navigation_labels: None,
             previous_icon: None,
             next_icon: None,
             summary: None,
             id: id.into(),
-            page: page.max(1),
+            page: page.clamp(1, total.max(1)),
             total: total.max(1),
             is_disabled: false,
             disabled_keys: std::collections::HashSet::new(),
@@ -120,6 +126,28 @@ impl Pagination {
     /// passes into the same render prop.
     pub fn link(mut self, render: impl Fn(usize, bool) -> gpui::AnyElement + 'static) -> Self {
         self.link = Some(std::sync::Arc::new(render));
+        self
+    }
+
+    /// Include numbered links and ellipses. Disable for a previous/next-only bar.
+    pub fn show_links(mut self, show: bool) -> Self {
+        self.show_links = show;
+        self
+    }
+
+    /// Include the previous and next controls alongside the page links.
+    pub fn show_controls(mut self, show: bool) -> Self {
+        self.show_controls = show;
+        self
+    }
+
+    /// Visible and accessible labels beside the previous and next icons.
+    pub fn navigation_labels(
+        mut self,
+        previous: impl Into<gpui::SharedString>,
+        next: impl Into<gpui::SharedString>,
+    ) -> Self {
+        self.navigation_labels = Some((previous.into(), next.into()));
         self
     }
 
@@ -167,7 +195,11 @@ impl RenderOnce for Pagination {
         // for the rest of the render.
         let base_id = self.id.clone();
         let root_id = self.id.clone();
-        let pages = visible_pages(self.page, self.total);
+        let pages = if self.show_links {
+            visible_pages(self.page, self.total)
+        } else {
+            Vec::new()
+        };
         // Only the page cells that are actually rendered need a tab stop.
         // Minting a keyed handle for every page in `0..=total` on every frame
         // grew with the collection even though `visible_pages` shows at most
@@ -239,7 +271,11 @@ impl RenderOnce for Pagination {
         });
 
         // `.pagination__content` is `gap-1`, not the 16px this used to leave.
-        let mut row = gpui::div().flex().items_center().gap(px(4.));
+        let mut row = gpui::div()
+            .flex()
+            .items_center()
+            .gap(px(4.))
+            .font_weight(gpui::FontWeight::MEDIUM);
         row = row.when(stacked, |row| row.self_start());
 
         // v3: "Disabled states properly communicated" — a disabled arrow is
@@ -248,41 +284,73 @@ impl RenderOnce for Pagination {
         // tab stop is gated the same way inside `nav_button`).
         // `Pagination.Previous.isDisabled` force-disables the button beyond
         // the page bounds: `0` names it, the page the arrow navigates to.
-        let prev_enabled = self.page > 1 && !self.is_disabled && !self.disabled_keys.contains(&0);
-        row = row.child(
-            nav_button(
-                element_id::scoped(&base, "prev"),
-                previous_icon,
-                crate::i18n::ui_string(crate::i18n::UiString::Previous, cx),
-                prev_enabled,
-                NavStyle {
-                    foreground: colors.foreground,
-                    hover_bg: control_hover_bg,
-                    disabled_opacity: layout.disabled_opacity,
-                    cell,
-                    text_size: cell_text,
-                    line_height: cell_leading,
-                    padding_x: nav_padding,
-                    press_scale,
-                    radius: crate::util::control_radius(cx),
-                },
-                &prev_focus,
-                ring_visible && prev_focus.is_focused(window),
-                window,
-                cx,
-            )
-            .when(prev_enabled, |b| {
-                b.on_click({
-                    let cb: Option<OnChange> = self.on_change.clone();
-                    move |_, w, cx| {
-                        if let Some(cb) = &cb {
-                            cb(&(self.page - 1), w, cx);
+        if self.show_controls {
+            let prev_enabled =
+                self.page > 1 && !self.is_disabled && !self.disabled_keys.contains(&0);
+            let (content, name) = if let Some(labels) = &self.navigation_labels {
+                let name = labels.0.clone();
+                let content = gpui::div()
+                    .flex()
+                    .items_center()
+                    .gap(px(6.))
+                    .whitespace_nowrap()
+                    .child(previous_icon)
+                    .child(crate::button::GroupLabel(name.clone()));
+                (content.into_any_element(), name)
+            } else {
+                (
+                    previous_icon,
+                    crate::i18n::ui_string(crate::i18n::UiString::Previous, cx),
+                )
+            };
+            row = row.child(
+                nav_button(
+                    element_id::scoped(&base, "prev"),
+                    content,
+                    name,
+                    prev_enabled,
+                    NavStyle {
+                        foreground: colors.foreground,
+                        hover_bg: control_hover_bg,
+                        disabled_opacity: layout.disabled_opacity,
+                        cell,
+                        text_size: cell_text,
+                        line_height: cell_leading,
+                        padding_x: nav_padding,
+                        press_scale,
+                        radius: crate::util::control_radius(cx),
+                    },
+                    &prev_focus,
+                    ring_visible && prev_focus.is_focused(window),
+                    window,
+                    cx,
+                )
+                .when(prev_enabled, |b| {
+                    b.on_click({
+                        let cb: Option<OnChange> = self.on_change.clone();
+                        move |_, w, cx| {
+                            if let Some(cb) = &cb {
+                                cb(&(self.page - 1), w, cx);
+                            }
                         }
-                    }
-                })
-            }),
-        );
+                    })
+                }),
+            );
+        }
 
+        let focused_index = if self.show_controls && prev_focus.is_focused(window) {
+            Some(0)
+        } else if self.show_controls && next_focus.is_focused(window) {
+            Some(pages.len() + 1)
+        } else {
+            pages
+                .iter()
+                .position(|item| {
+                    matches!(item, PageRef::Num(page)
+                if page_focus.iter().any(|(n, handle)| n == page && handle.is_focused(window)))
+                })
+                .map(|index| index + usize::from(self.show_controls))
+        };
         for p in pages {
             match p {
                 PageRef::Num(n) => {
@@ -416,7 +484,7 @@ impl RenderOnce for Pagination {
                             btn = crate::util::record_focus_bounds(btn, handle, window, cx);
                         }
                     }
-                    row = row.child(btn);
+                    row = row.child(btn.flex_shrink_0());
                 }
                 PageRef::Ellipsis => {
                     row = row.child(
@@ -426,6 +494,7 @@ impl RenderOnce for Pagination {
                             .justify_center()
                             // `.pagination__ellipsis` is the same `size-8
                             // text-sm` cell as a page link.
+                            .flex_shrink_0()
                             .size(cell)
                             .text_size(cell_text)
                             .line_height(cell_leading)
@@ -438,42 +507,92 @@ impl RenderOnce for Pagination {
 
         // `Pagination.Next.isDisabled` force-disables the button beyond the
         // page bounds: `total + 1` names it, the page the arrow navigates to.
-        let next_enabled = self.page < self.total
-            && !self.is_disabled
-            && !self.disabled_keys.contains(&(self.total + 1));
-        row = row.child(
-            nav_button(
-                element_id::scoped(&base, "next"),
-                next_icon,
-                crate::i18n::ui_string(crate::i18n::UiString::Next, cx),
-                next_enabled,
-                NavStyle {
-                    foreground: colors.foreground,
-                    hover_bg: control_hover_bg,
-                    disabled_opacity: layout.disabled_opacity,
-                    cell,
-                    text_size: cell_text,
-                    line_height: cell_leading,
-                    padding_x: nav_padding,
-                    press_scale,
-                    radius: crate::util::control_radius(cx),
-                },
-                &next_focus,
-                ring_visible && next_focus.is_focused(window),
-                window,
-                cx,
-            )
-            .when(next_enabled, |b| {
-                b.on_click({
-                    let cb: Option<OnChange> = self.on_change.clone();
-                    move |_, w, cx| {
-                        if let Some(cb) = &cb {
-                            cb(&(self.page + 1), w, cx);
+        if self.show_controls {
+            let next_enabled = self.page < self.total
+                && !self.is_disabled
+                && self
+                    .total
+                    .checked_add(1)
+                    .is_none_or(|key| !self.disabled_keys.contains(&key));
+            let (content, name) = if let Some(labels) = &self.navigation_labels {
+                let name = labels.1.clone();
+                let content = gpui::div()
+                    .flex()
+                    .items_center()
+                    .gap(px(6.))
+                    .whitespace_nowrap()
+                    .child(crate::button::GroupLabel(name.clone()))
+                    .child(next_icon);
+                (content.into_any_element(), name)
+            } else {
+                (
+                    next_icon,
+                    crate::i18n::ui_string(crate::i18n::UiString::Next, cx),
+                )
+            };
+            row = row.child(
+                nav_button(
+                    element_id::scoped(&base, "next"),
+                    content,
+                    name,
+                    next_enabled,
+                    NavStyle {
+                        foreground: colors.foreground,
+                        hover_bg: control_hover_bg,
+                        disabled_opacity: layout.disabled_opacity,
+                        cell,
+                        text_size: cell_text,
+                        line_height: cell_leading,
+                        padding_x: nav_padding,
+                        press_scale,
+                        radius: crate::util::control_radius(cx),
+                    },
+                    &next_focus,
+                    ring_visible && next_focus.is_focused(window),
+                    window,
+                    cx,
+                )
+                .when(next_enabled, |b| {
+                    b.on_click({
+                        let cb: Option<OnChange> = self.on_change.clone();
+                        move |_, w, cx| {
+                            if let Some(cb) = &cb {
+                                cb(&(self.page + 1), w, cx);
+                            }
                         }
-                    }
+                    })
+                }),
+            );
+        }
+
+        // A narrow list can outgrow its summary as siblings appear. Reveal
+        // the focused cell once, preserving manual scroll on later repaints.
+        let row = if stacked && self.full_width {
+            let (scroll, last_focus) = window
+                .use_keyed_state(element_id::scoped(&base, "page-scroll"), cx, |_, _| {
+                    (
+                        gpui::ScrollHandle::new(),
+                        std::rc::Rc::new(std::cell::Cell::new(None)),
+                    )
                 })
-            }),
-        );
+                .read(cx)
+                .clone();
+            if last_focus.replace(focused_index) != focused_index {
+                if let Some(index) = focused_index {
+                    scroll.scroll_to_item(index);
+                }
+            }
+            row.id(element_id::scoped(&base, "content"))
+                .max_w_full()
+                .overflow_x_scroll()
+                .track_scroll(&scroll)
+                .on_scroll(move |event, window, _| {
+                    crate::util::shift_wheel_scroll_x(&scroll, event, window)
+                })
+                .into_any_element()
+        } else {
+            row.into_any_element()
+        };
 
         // `.pagination` is the root: `flex w-full items-center justify-between
         // gap-4` around the summary and the content.
@@ -641,7 +760,7 @@ fn nav_button(
     if enabled {
         btn = crate::util::record_focus_bounds(btn, focus, window, cx);
     }
-    btn
+    btn.flex_shrink_0()
 }
 
 enum PageRef {
@@ -660,7 +779,7 @@ fn visible_pages(page: usize, total: usize) -> Vec<PageRef> {
     }
 
     let left = (page - siblings).max(2);
-    let right = (page + siblings).min(total - 1);
+    let right = page.saturating_add(siblings).min(total - 1);
 
     let mut out = vec![PageRef::Num(1)];
     if left > 2 {
@@ -709,7 +828,7 @@ mod tests {
     #[test]
     fn visible_page_window_is_bounded_for_a_large_total() {
         let cap = 7;
-        for total in [8, 50, 2000, 10_000] {
+        for total in [8, 50, 2000, 10_000, usize::MAX] {
             for page in [1, total / 2, total] {
                 let pages = visible_pages(page.max(1), total);
                 assert!(

@@ -647,7 +647,7 @@ struct ButtonMetrics {
 /// joined controls those fractions accumulate. Measure inside the button so
 /// the font includes the resolved theme, size and weight of this member.
 #[derive(IntoElement)]
-struct GroupLabel(SharedString);
+pub(crate) struct GroupLabel(pub(crate) SharedString);
 
 impl RenderOnce for GroupLabel {
     fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {

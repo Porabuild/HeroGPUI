@@ -78,6 +78,8 @@ assets! {
     "herogpui/icons/prompt-at.svg" => "herogpui/icons/prompt-at.svg",
     "herogpui/icons/prompt-microphone.svg" => "herogpui/icons/prompt-microphone.svg",
     "herogpui/icons/prompt-plug-connection.svg" => "herogpui/icons/prompt-plug-connection.svg",
+    "herogpui/icons/pagination-left.svg" => "herogpui/icons/pagination-left.svg",
+    "herogpui/icons/pagination-right.svg" => "herogpui/icons/pagination-right.svg",
     "herogpui/icons/plus.svg" => "herogpui/icons/plus.svg",
     "herogpui/icons/minus.svg" => "herogpui/icons/minus.svg",
     "herogpui/icons/eye.svg" => "herogpui/icons/eye.svg",

@@ -81,9 +81,9 @@ const PAGINATION_API: &[ApiDoc] = &[
         prop: "children",
         ty: "ReactNode",
         default: "—",
-        description: "Pagination items; generated from page and total in GPUI.",
+        description: "Compose the generated page links and navigation controls independently.",
         rust_owner: "Pagination",
-        rust: "—",
+        rust: "show_links(bool) + show_controls(bool)",
         status: ImplementationStatus::Partial,
     },
     ApiDoc {
@@ -191,9 +191,9 @@ const PAGINATION_API: &[ApiDoc] = &[
         prop: "children",
         ty: "ReactNode",
         default: "—",
-        description: "Whole button content; GPUI exposes the icon children separately.",
+        description: "Visible labels also name each button for assistive technology. Icons are independently replaceable.",
         rust_owner: "Pagination",
-        rust: "—",
+        rust: "navigation_labels(previous, next)",
         status: ImplementationStatus::Partial,
     },
     ApiDoc {

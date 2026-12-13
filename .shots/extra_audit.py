@@ -843,6 +843,9 @@ EXTRA_OK_SCOPED = {
     # queue clear/update semantics are unchanged. See toast_promise_deep.rs.
     'Toast.promise_task': 'gpui-task-lifecycle-extension',
     # v3 composes `<Pagination.Summary>Page 1 of 10</Pagination.Summary>`.
+    'Pagination.show_controls': 'composition',
+    'Pagination.show_links': 'composition',
+    'Pagination.navigation_labels': 'composition',
     'Pagination.summary': 'composition',
     'Pagination.previous_icon': 'composition',
     'Pagination.next_icon': 'composition',

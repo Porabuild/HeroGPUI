@@ -25,7 +25,7 @@ CircleChevronDown, ChevronsDown, ChevronDown, ChevronUp, Minus,
 Heart, HeartFill, Bookmark, Bell, Person, Bold, Italic, Underline, Strikethrough,
 TextAlignLeft, TextAlignCenter, TextAlignRight, TextAlignJustify,
 CodeFork, QrCode, Star, Pin, ThumbsUp, ThumbsDown, Picture, Video,
-ChevronLeft, ChevronRight, Paperclip, At, ArrowUp, Microphone and PlugConnection
+ChevronLeft, ChevronRight, ArrowLeft, ArrowRight, Paperclip, At, ArrowUp, Microphone and PlugConnection
 from @gravity-ui/icons 2.24.1 (https://github.com/gravity-ui/icons).
 The Tray, Copy, Eye and Pencil icons in the gallery use Gravity UI Icons
 2.24.0 via @iconify-json/gravity-ui.
