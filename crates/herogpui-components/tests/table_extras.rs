@@ -589,6 +589,139 @@ fn table_horizontal_wheel_preserves_the_virtual_row_window(cx: &mut TestAppConte
 }
 
 #[gpui::test]
+fn table_virtual_cell_padding_survives_short_rows(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Table::new(vec!["Name".into()])
+            .id("short-rows")
+            .row_height(px(42.))
+            .max_h(px(100.))
+            .virtual_rows(
+                2,
+                "workers",
+                |i| i.to_string().into(),
+                |i| {
+                    TableRow::new(vec![gpui::div()
+                        .debug_selector(move || format!("worker-{i}"))
+                        .child("Emma Smith")
+                        .into_any_element()])
+                },
+            )
+            .into_any_element()
+    });
+    cx.simulate_scale_factor_change(2.);
+    frame(cx);
+    for (row, text) in [
+        ("table-row-track-0-0", "worker-0"),
+        ("table-row-track-1-0", "worker-1"),
+    ] {
+        let label = cx.debug_bounds(text).unwrap();
+        assert_eq!(label.size.height, px(20.));
+        assert_eq!(label.top() - cx.debug_bounds(row).unwrap().top(), px(12.));
+    }
+}
+
+#[gpui::test]
+fn table_virtual_columns_round_shared_edges_after_resize(cx: &mut TestAppContext) {
+    still();
+    let width = Rc::new(std::cell::Cell::new(1024.));
+    let host_width = width.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(host_width.get()))
+            .child(
+                Table::new(vec![])
+                    .id("virtual-tracks")
+                    .column(TableColumn::new("Name").min_width(px(230.)))
+                    .column(TableColumn::new("Role").min_width(px(230.)))
+                    .column(TableColumn::new("Email").min_width(px(240.)))
+                    .row_height(px(42.))
+                    .max_h(px(100.))
+                    .virtual_rows(
+                        2,
+                        "workers",
+                        |i| i.to_string().into(),
+                        |_| TableRow::from_text(["Emma Smith", "Engineer", "emma@acme.com"]),
+                    ),
+            )
+            .into_any_element()
+    });
+    cx.simulate_scale_factor_change(2.);
+    for (size, widths) in [
+        (1024., [339., 338., 339.]),
+        (360., [230., 230., 240.]),
+        (719., [236., 235., 240.]),
+        (1023., [338., 339., 338.]),
+    ] {
+        width.set(size);
+        frame(cx);
+        let mut left = px(4.);
+        for ((heading, cell), expected) in [
+            ("table-header-track-0", "table-row-track-0-0"),
+            ("table-header-track-1", "table-row-track-0-1"),
+            ("table-header-track-2", "table-row-track-0-2"),
+        ]
+        .into_iter()
+        .zip(widths)
+        {
+            for selector in [heading, cell] {
+                let bounds = cx.debug_bounds(selector).unwrap();
+                assert_eq!(
+                    (bounds.left(), bounds.size.width),
+                    (left, px(expected)),
+                    "{selector} at {size}"
+                );
+            }
+            left += px(expected);
+        }
+    }
+}
+
+#[gpui::test]
+fn table_virtual_columns_redistribute_after_clamping(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(708.))
+            .child(
+                Table::new(vec![])
+                    .id("virtual-limits")
+                    .column(TableColumn::new("ID").width(px(40.)).min_width(px(60.)))
+                    .column(
+                        TableColumn::new("Worker")
+                            .min_width(px(100.))
+                            .max_width(px(300.))
+                            .default_width_fr(3.),
+                    )
+                    .column(TableColumn::new("Role").min_width(px(200.)))
+                    .column(TableColumn::new("Title").min_width(px(80.)))
+                    .row_height(px(42.))
+                    .max_h(px(100.))
+                    .virtual_rows(
+                        2,
+                        "workers",
+                        |i| i.to_string().into(),
+                        |_| TableRow::from_text(["1", "Emma", "Sales", "Lead"]),
+                    ),
+            )
+            .into_any_element()
+    });
+    frame(cx);
+    for (selector, width) in [
+        ("table-header-track-0", 60.),
+        ("table-header-track-1", 300.),
+        ("table-header-track-2", 200.),
+        ("table-header-track-3", 140.),
+    ] {
+        assert_eq!(
+            cx.debug_bounds(selector).unwrap().size.width,
+            px(width),
+            "{selector}"
+        );
+    }
+}
+
+#[gpui::test]
 fn table_layout_heading_height_reserves_space_outside_the_virtual_viewport(
     cx: &mut TestAppContext,
 ) {

@@ -950,12 +950,39 @@ header is row 1 and the rendered data rows expose indices 2 through
 step. On all three surfaces the horizontal wheel kept James Smith at the
 top, the last row was Benjamin Martinez and the final frame matched the
 initial pixels on the same surface. The narrow columns stayed at 230,
-230 and 240px. At desktop width the interior column boundaries differ
-from the tagged example by half a logical pixel. Body text sits high.
+230 and 240px. At desktop width the columns now take 339, 338 and
+339px. Stately rounds cumulative track edges in CSS pixels. A live
+browser resize previously kept the old widths until the next input.
+The accessibility smoke test checks the first track at 1024, 360 and
+1024px before sending any wheel events.
+
+In the first six names the 12px top inset replaces a 10.5px inset in
+rows with a bottom rule. In light mode, using red values below 170 in
+physical columns [20, 380), the ink spans offsets 33 through 53 from
+each row top on macOS and in the tagged demo, 32 through 53 on web.
+The first row starts at y=461 at desktop width and y=420 at narrow
+width. The regression test in `.shots/visual_regression.py` checks
+both themes using contrast against the stage. The previous captures
+fail it. The full RGB comparison retains the glyph differences.
+
+Variable Row Heights uses a supplemental HeroUI composition. Its
+320px grid reserves 36px for the header. Rows with a caption measure
+61px and ordinary rows measure 45px including the rule. The loading
+row follows the last record inside the measured list. The 44px height
+estimate also lets the first large wheel gesture travel past the
+initially measured rows. At (180, 310), scroll down 250px, then
+100,000px twice and back up 100,000px. The same names appear in order
+on all three surfaces, and each returns to its initial pixels. The
+supplemental reference paints text behind the sticky header during
+scrolling. The ports clip that text. The first jump to the end also
+leaves different offsets while row estimates settle, and the loading
+label and spinner differ. See `variableRows` for positions and errors.
+Against d53690cc, resting error for this local composition fell
+96.52% on macOS, 91.59% on web and 3.20% between the ports.
 
 Across the full Table set, summed web-to-native absolute RGB error fell
-37.30% from the archive. No full frame matched exactly. Against the tagged
-demos, error fell 90.04% on macOS and 87.27% on web. The resting error
+37.49% from the archive. No full frame matched exactly. Against the tagged
+demos, error fell 94.39% on macOS and 91.11% on web. The resting error
 reductions for individual examples are shown below.
 
 | Example | macOS vs HeroUI | Web vs HeroUI |
@@ -968,12 +995,12 @@ reductions for individual examples are shown below.
 | Pagination | 94.82% | 91.38% |
 | Expandable Rows | 95.89% | 94.34% |
 | Custom Cells | 88.39% | 84.71% |
-| Virtualization | 62.84% | 61.05% |
+| Virtualization | 97.71% | 92.56% |
 
 Sorting, Empty State, Pagination, Custom Cells and Column Resizing have
-larger web-to-native errors than the archive. Relative to cd0303c3, the
-total web-to-native error fell 2.22% and tagged-reference errors fell
-43.99% on macOS and 36.94% on web. Against the archived comparisons,
+larger web-to-native errors than the archive. Relative to d53690cc, the
+total web-to-native error fell 0.31% and tagged-reference errors fell
+43.72% on macOS and 30.18% on web. Against the archived comparisons,
 the supplemental Loading example worsened on both ports and Variants
 on macOS. Content, row counts, custom controls and text rendering
 still differ.

@@ -1259,15 +1259,16 @@ impl Gallery {
                     ]),
                 ),
                 (
-                    "Variable Row Heights", "`estimated_row_height` lets the list measure each visible row. `loader_height` sets the height of the load-more row below it.",
+                    "Variable Row Heights", "Rows start with a 44px estimate and are measured as they appear. Scroll to the end to see the loading row inside the same viewport.",
                     stretch_col(vec![
                         h::Table::new(vec![])
-                            .id("tbl-virtual-var").aria_label("Variable row heights")
-                            .column(h::TableColumn::new("Name").is_row_header(true))
-                            .column("Email")
+                            .id("tbl-virtual-var").aria_label("Users")
+                            .column(h::TableColumn::new("Name").is_row_header(true).min_width(px(32.)))
+                            .column(h::TableColumn::new("Email").min_width(px(32.)))
+                            .heading_height(px(36.))
                             .estimated_row_height(px(44.))
                             .loader_height(px(44.))
-                            .max_h(px(320.))
+                            .max_h(px(284.))
                             .is_pending(true)
                             .virtual_rows(
                                 1000,
@@ -1288,13 +1289,14 @@ impl Gallery {
                                             el.child(
                                                 gpui::div()
                                                     .text_size(px(12.))
+                                                    .line_height(px(16.))
                                                     .child("Signed up this week"),
                                             )
                                         })
                                         .into_any_element();
                                     h::TableRow::from_labeled_cells([
                                         (accessible_name, member),
-                                        (email.clone(), gpui::div().child(email).into_any_element()),
+                                        (email.clone(), gpui::div().whitespace_nowrap().child(email).into_any_element()),
                                     ])
                                 },
                             )

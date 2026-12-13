@@ -14,11 +14,11 @@
     }
   },
   "after": {
-    "nativeBinarySha256": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
+    "nativeBinarySha256": "b88dc4b3bb0420f8ae35e2de4c930ed3889dcdd70a2af8e93cdff5d068b838cc",
     "artifact": {
-      "inputsSha256": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
-      "artifactSha256": "af34af15bf3b73ece9adadccb6a8b1f66df32a9de5c7311f7df60cb55458dcd8",
-      "glueSha256": "5cabdd5d6ad2b6cbf96f8043bf19696dd377aa6fa76e04abbda4e2ec91eab35c",
+      "inputsSha256": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
+      "artifactSha256": "e872b31fe7473d53f23b64c46d285f03a38a2a1b02ff8291d8dc6d0002356b8d",
+      "glueSha256": "2c96dda00a687d7670a9f42cf26c0f47a81e7b5f243d1a000ddf9e9e025514ae",
       "commit": null,
       "source": "local"
     }
@@ -3101,40 +3101,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "3b572f61183f277197d7b4ceaaa36c3b0ecf51980dc60218be05b17ba80b0eb7",
-          "webSHA256": "afb0262ec816fdc34caedd10837f0b7c38ee6caf41d795113c1377729b3e7654",
+          "nativeSHA256": "852c64acb5036a9dce8fdba609cf239aabbffcf0c77213a7be50cf5e65752fb1",
+          "webSHA256": "cd291077749501f8518612ebf0846e74cd0927d22ce800cd634ef9b975d3b5c8",
           "referenceSHA256": "4dd3ebdffc8c5c3d4e6066f742ae0325ff4eb66d792ca8775f435e7d0fbaf407",
           "nativeReference": {
-            "changedPixels": 592512,
-            "maxChannelError": 240,
-            "absoluteError": 68483350,
+            "changedPixels": 49461,
+            "maxChannelError": 228,
+            "absoluteError": 2129501,
             "bounds": [
-              0,
-              276,
-              2048,
-              1086
+              8,
+              357,
+              2040,
+              997
             ]
           },
           "webReference": {
-            "changedPixels": 587105,
-            "maxChannelError": 240,
-            "absoluteError": 66142626,
+            "changedPixels": 51975,
+            "maxChannelError": 228,
+            "absoluteError": 4142704,
             "bounds": [
-              0,
-              276,
-              2048,
-              1086
+              8,
+              357,
+              2040,
+              997
             ]
           },
           "nativeWeb": {
-            "changedPixels": 26417,
+            "changedPixels": 25174,
             "maxChannelError": 228,
-            "absoluteError": 3189658,
+            "absoluteError": 3090291,
             "bounds": [
               40,
-              302,
+              383,
               1381,
-              1049
+              997
             ]
           }
         },
@@ -3181,40 +3181,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "41ee88bfe46948c44fdadea13401b209e9cd433cc417fecadec68c6082ecb031",
-          "webSHA256": "4a655e6a1160cb4a9defaa22f87ca896586d7ab13f07efb2238c37757487ce63",
+          "nativeSHA256": "fe11118fafadd28afeb4757cdd5b2dfdaefb0c1883b1178e5bcd49ffaf2d337d",
+          "webSHA256": "3aea5dbfb923c1c2d63187518b4a36c2511890409908fc76a1b488455d744355",
           "referenceSHA256": "f5020838e83fce393bf55c636e4121e4d3a1e3433df84d2bf749f839ac2161ae",
           "nativeReference": {
-            "changedPixels": 590212,
-            "maxChannelError": 240,
-            "absoluteError": 45815597,
+            "changedPixels": 47589,
+            "maxChannelError": 231,
+            "absoluteError": 1533983,
             "bounds": [
-              0,
-              276,
-              2048,
-              1086
+              8,
+              357,
+              2040,
+              997
             ]
           },
           "webReference": {
-            "changedPixels": 587069,
-            "maxChannelError": 240,
-            "absoluteError": 44058560,
+            "changedPixels": 51975,
+            "maxChannelError": 231,
+            "absoluteError": 3982012,
             "bounds": [
-              0,
-              276,
-              2048,
-              1086
+              8,
+              357,
+              2040,
+              997
             ]
           },
           "nativeWeb": {
-            "changedPixels": 24144,
+            "changedPixels": 22942,
             "maxChannelError": 217,
-            "absoluteError": 3017289,
+            "absoluteError": 2926507,
             "bounds": [
               40,
-              302,
+              383,
               1381,
-              1049
+              997
             ]
           }
         },
@@ -3421,13 +3421,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "fb4d01f57309a88a8888921c1f703069bd2cf915012b71983bbb4fd3c48b5b82",
-          "webSHA256": "2040b4172796bc76622069425aec05baf657483be8364bfdcd1ce18d07dda5be",
+          "nativeSHA256": "d8b02166264a04d65dbf44bda9cb82d7ecb2450803b7f12b05824c957168bcef",
+          "webSHA256": "7328f0c85fc3e75134b406b6d276fc2b3bebe9b0a06c344e4f3ab6e0655b1034",
           "referenceSHA256": "3aecb6beeff8340f7296c41acad9b6426dcb492aff5085d28266a45527cde7f6",
           "nativeReference": {
-            "changedPixels": 77636,
-            "maxChannelError": 228,
-            "absoluteError": 23426955,
+            "changedPixels": 49739,
+            "maxChannelError": 132,
+            "absoluteError": 1915953,
             "bounds": [
               8,
               377,
@@ -3436,9 +3436,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 76214,
-            "maxChannelError": 228,
-            "absoluteError": 23115125,
+            "changedPixels": 52787,
+            "maxChannelError": 227,
+            "absoluteError": 4329909,
             "bounds": [
               8,
               377,
@@ -3453,8 +3453,8 @@
             "bounds": [
               40,
               403,
-              1720,
-              938
+              1719,
+              941
             ]
           }
         },
@@ -3501,13 +3501,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "8e17688efccc71a940fe5b6419d6692864f1682789ad21a5395d5f9ce2c5b7d1",
-          "webSHA256": "bed91ac27e56c901bd7e885b70f5fea152a8ea7834ba1f343db6be3b1cfed614",
+          "nativeSHA256": "ef70f9158d29bb72795db360775b818e9033b41f4079f2a1ae52a2bb85ac7912",
+          "webSHA256": "cc8f69703f1725ea6a3170d50fb9581c0447969ceeeccf62aae4d71a9c68594b",
           "referenceSHA256": "566351d8068bb2700c324c74b880c963050684f4dc557e0008fa05fd77727393",
           "nativeReference": {
-            "changedPixels": 75814,
-            "maxChannelError": 231,
-            "absoluteError": 21857786,
+            "changedPixels": 46818,
+            "maxChannelError": 126,
+            "absoluteError": 820682,
             "bounds": [
               8,
               377,
@@ -3516,9 +3516,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 76154,
-            "maxChannelError": 231,
-            "absoluteError": 21761642,
+            "changedPixels": 52754,
+            "maxChannelError": 219,
+            "absoluteError": 4037970,
             "bounds": [
               8,
               377,
@@ -3533,8 +3533,8 @@
             "bounds": [
               40,
               403,
-              1720,
-              938
+              1719,
+              941
             ]
           }
         },
@@ -6599,40 +6599,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "7f9198393b77c6e220fd48e5f46b61235cbca6a1630db8496407aa4434ffde89",
-          "webSHA256": "fe6ee6208918c881134603575f30c85d6f25a5a75193eca8d5c694a1ad52032a",
+          "nativeSHA256": "664a7c4ed362191d884c2563db5e3b1c8b69a8e2830098d07a44a88e407d93f1",
+          "webSHA256": "5750803006a3a95683ab25983e1f1b791531ee4455dcafd60675ff0f4774a883",
           "referenceSHA256": "f554a5073682aa4cb812e3787a76d26679114fdc56b6f6cb2b0bb3f8ae3b1bea",
           "nativeReference": {
-            "changedPixels": 243192,
-            "maxChannelError": 240,
-            "absoluteError": 45263371,
+            "changedPixels": 30810,
+            "maxChannelError": 246,
+            "absoluteError": 1805898,
             "bounds": [
-              0,
-              235,
-              720,
-              1045
+              8,
+              316,
+              712,
+              956
             ]
           },
           "webReference": {
-            "changedPixels": 237786,
-            "maxChannelError": 240,
-            "absoluteError": 42920313,
+            "changedPixels": 33305,
+            "maxChannelError": 246,
+            "absoluteError": 3816227,
             "bounds": [
-              0,
-              235,
-              720,
-              1045
+              8,
+              316,
+              712,
+              956
             ]
           },
           "nativeWeb": {
-            "changedPixels": 26417,
+            "changedPixels": 25099,
             "maxChannelError": 228,
-            "absoluteError": 3189658,
+            "absoluteError": 3082239,
             "bounds": [
               40,
-              261,
-              671,
-              1008
+              342,
+              712,
+              956
             ]
           }
         },
@@ -6679,40 +6679,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "a012df852e9629403044f0e1de8df9e1a27608b5b86cfd65ec0f6daa30f5f704",
-          "webSHA256": "fb9a6a00934af3116e2fe0e7c688c0e993ead9ea97f55792a95068caff354322",
+          "nativeSHA256": "c29373e81fbfb820245b08cc2bf363b3c89900af13208a94b84ca8aed524e589",
+          "webSHA256": "d56973dab332d336a640aa6fee0941e559735de734e1aae74c884c67060bee10",
           "referenceSHA256": "68f9625ba4414db82470987ff250cb6b293028975f3b67e11bcfeb05c6d3f63f",
           "nativeReference": {
-            "changedPixels": 240900,
-            "maxChannelError": 240,
-            "absoluteError": 35037064,
+            "changedPixels": 28940,
+            "maxChannelError": 231,
+            "absoluteError": 1293705,
             "bounds": [
-              0,
-              235,
-              720,
-              1045
+              8,
+              316,
+              712,
+              956
             ]
           },
           "webReference": {
-            "changedPixels": 237750,
-            "maxChannelError": 240,
-            "absoluteError": 33277891,
+            "changedPixels": 33305,
+            "maxChannelError": 231,
+            "absoluteError": 3733919,
             "bounds": [
-              0,
-              235,
-              720,
-              1045
+              8,
+              316,
+              712,
+              956
             ]
           },
           "nativeWeb": {
-            "changedPixels": 24144,
+            "changedPixels": 22872,
             "maxChannelError": 217,
-            "absoluteError": 3017289,
+            "absoluteError": 2918188,
             "bounds": [
               40,
-              261,
-              671,
-              1008
+              342,
+              712,
+              956
             ]
           }
         },
@@ -6919,13 +6919,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "9d339eeee412d054983335c73b52e996abe68e13b7b19f171d2145dba3d5760d",
-          "webSHA256": "514886ae4187fe8b8ff17b414dd442e066b7ad68c03f47e74419eb8a9e9c899a",
+          "nativeSHA256": "39a6d00af56728ddd8552c85635b1895910d3288b96ac2d7e8f73f4b836d1180",
+          "webSHA256": "f967c23c10828634e07174cee9801e3cde4a855c8b665aff5a0ff0d137e9f39f",
           "referenceSHA256": "004eb63b2f5a1f1920316f1cd396159000429d63c3d7adb8f8bd4eec7df25365",
           "nativeReference": {
-            "changedPixels": 33711,
-            "maxChannelError": 228,
-            "absoluteError": 10455908,
+            "changedPixels": 21608,
+            "maxChannelError": 132,
+            "absoluteError": 897692,
             "bounds": [
               8,
               336,
@@ -6934,9 +6934,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 33547,
-            "maxChannelError": 228,
-            "absoluteError": 10614047,
+            "changedPixels": 23065,
+            "maxChannelError": 207,
+            "absoluteError": 2121751,
             "bounds": [
               8,
               336,
@@ -6952,7 +6952,7 @@
               40,
               363,
               712,
-              897
+              900
             ]
           }
         },
@@ -6999,13 +6999,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "fe10b331d78ee1d46f2b9c04afa54b1e4ae2c535ff1a5b9262be87f790d98811",
-          "webSHA256": "553e352768aeea08c25584c879060ff0ecf6b2348ef96f220c1171e5d79b868d",
+          "nativeSHA256": "2f9c38c0c78038caf71d6a095d3d6f7733b433034ac41f202dda8fe43ee73e12",
+          "webSHA256": "dc326d5b76dccbba17fad087a54ab4548ea0ba0afdd0381e6a6d1650d6876c9c",
           "referenceSHA256": "12a645ed78f5fe9fba5e96bd71a76e93ea171658fead16053f4c3dc7abf5c7c7",
           "nativeReference": {
-            "changedPixels": 32570,
-            "maxChannelError": 231,
-            "absoluteError": 9643803,
+            "changedPixels": 20254,
+            "maxChannelError": 126,
+            "absoluteError": 395033,
             "bounds": [
               8,
               336,
@@ -7014,9 +7014,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 33500,
-            "maxChannelError": 231,
-            "absoluteError": 9938342,
+            "changedPixels": 23031,
+            "maxChannelError": 201,
+            "absoluteError": 2004632,
             "bounds": [
               8,
               336,
@@ -7032,7 +7032,7 @@
               40,
               363,
               712,
-              897
+              900
             ]
           }
         },
@@ -7974,15 +7974,15 @@
       "orderedNamesIncludingChildCheckboxesMatch": true,
       "sameNamesIncludingChildCheckboxes": true,
       "nativeTables": [
-        "Variable row heights"
+        "Users"
       ],
       "webTables": [
-        "Variable row heights"
+        "Users"
       ],
       "nativeCheckboxes": [],
       "webCheckboxes": [],
-      "nativeCellCount": 16,
-      "webCellCount": 16,
+      "nativeCellCount": 14,
+      "webCellCount": 14,
       "nativeUnnamedCells": 0,
       "webUnnamedCells": 0,
       "orderedCellNamesMatch": true
@@ -14472,8 +14472,8 @@
         }
       },
       "cellFill": {
-        "nativeBinary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
-        "inputsSha256": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
+        "nativeBinary": "b88dc4b3bb0420f8ae35e2de4c930ed3889dcdd70a2af8e93cdff5d068b838cc",
+        "inputsSha256": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
         "nativeSHA256": "4438def7c195976aad32d26550c464ef8a5f0e612429ab1a226c494cbb689f7c",
         "webSHA256": "fd6f4faa41d591e2e85603143a7e055305f66d6eeb50dd199d321a556c97f7d2",
         "nativeReference": {
@@ -14671,8 +14671,8 @@
               36
             ]
           ],
-          "nativeSHA256": "fe10b331d78ee1d46f2b9c04afa54b1e4ae2c535ff1a5b9262be87f790d98811",
-          "webSHA256": "553e352768aeea08c25584c879060ff0ecf6b2348ef96f220c1171e5d79b868d",
+          "nativeSHA256": "2f9c38c0c78038caf71d6a095d3d6f7733b433034ac41f202dda8fe43ee73e12",
+          "webSHA256": "dc326d5b76dccbba17fad087a54ab4548ea0ba0afdd0381e6a6d1650d6876c9c",
           "heroSHA256": "12a645ed78f5fe9fba5e96bd71a76e93ea171658fead16053f4c3dc7abf5c7c7",
           "nativeWeb": {
             "changedPixels": 14392,
@@ -14682,13 +14682,13 @@
               40,
               363,
               712,
-              897
+              900
             ]
           },
           "nativeReference": {
-            "changedPixels": 32570,
-            "maxChannelError": 231,
-            "absoluteError": 9643803,
+            "changedPixels": 20254,
+            "maxChannelError": 126,
+            "absoluteError": 395033,
             "bounds": [
               8,
               336,
@@ -14697,9 +14697,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 33500,
-            "maxChannelError": 231,
-            "absoluteError": 9938342,
+            "changedPixels": 23031,
+            "maxChannelError": 201,
+            "absoluteError": 2004632,
             "bounds": [
               8,
               336,
@@ -14790,8 +14790,8 @@
               36
             ]
           ],
-          "nativeSHA256": "992f137b6e22a7eaf8c6da8aa10d7dc65b4b1ec88f10dbb6be3fda33b015d4f5",
-          "webSHA256": "9b25161857f8198b6be20aba150d5d72f405c974413833eba5b00a10afbd4f64",
+          "nativeSHA256": "e5f4770de4b9c91b02e7e28e62d1dba63170fd4cf13a79f41cce03e00bf8cb90",
+          "webSHA256": "46d8806bf94c7b5b7fa658b2cc7e71c3b11f3ee6c54f6bb0754ab2296e4c4182",
           "heroSHA256": "956bf71a5c60282fb3279bf178e3cc506b789c01cb40b3267edc83afa0fff01b",
           "nativeWeb": {
             "changedPixels": 15742,
@@ -14801,13 +14801,13 @@
               41,
               363,
               712,
-              902
+              905
             ]
           },
           "nativeReference": {
-            "changedPixels": 36307,
-            "maxChannelError": 231,
-            "absoluteError": 10672503,
+            "changedPixels": 22634,
+            "maxChannelError": 126,
+            "absoluteError": 429765,
             "bounds": [
               8,
               336,
@@ -14816,9 +14816,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 37349,
-            "maxChannelError": 231,
-            "absoluteError": 10985521,
+            "changedPixels": 25766,
+            "maxChannelError": 201,
+            "absoluteError": 2156287,
             "bounds": [
               8,
               336,
@@ -14909,8 +14909,8 @@
               36
             ]
           ],
-          "nativeSHA256": "d73ff79149ea1a58cd1206d97f4d9126efea167a722295f8c026c603f2f7b574",
-          "webSHA256": "ecad065b55f3ae638ef87071dda81ccfb1b6f67088d903b6fafdce6e688fa04d",
+          "nativeSHA256": "1a7deb67d4106f77500144a4a5552cbd8a5ab6db7b3e2b384e499f2a9de8e74a",
+          "webSHA256": "af4c6947fa7aeecb385b99d6eddfca2d416bdd13afaafb4603f1b90c279756a2",
           "heroSHA256": "3e247e4b864c2e6bf0a1975221341a2143ef0202408e9688b36dfc74239f5618",
           "nativeWeb": {
             "changedPixels": 15425,
@@ -14920,13 +14920,13 @@
               8,
               362,
               607,
-              901
+              904
             ]
           },
           "nativeReference": {
-            "changedPixels": 35416,
-            "maxChannelError": 231,
-            "absoluteError": 10478132,
+            "changedPixels": 21933,
+            "maxChannelError": 126,
+            "absoluteError": 370856,
             "bounds": [
               8,
               336,
@@ -14935,9 +14935,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 36361,
-            "maxChannelError": 231,
-            "absoluteError": 10665047,
+            "changedPixels": 25270,
+            "maxChannelError": 219,
+            "absoluteError": 2164861,
             "bounds": [
               8,
               336,
@@ -15026,8 +15026,8 @@
               36
             ]
           ],
-          "nativeSHA256": "d6de07c987f9b8b761b5371a1f6cc27cac695192ba1d28597666100aac00819c",
-          "webSHA256": "e91577112b0f0031ed328bec4448ecc8b4978a3d88dbed7462dff57592f49719",
+          "nativeSHA256": "36f6dcdc4a1e016761c3841c172c24ba1a0538c81420cd36877df2429ebd0501",
+          "webSHA256": "dd05727ed47ed6b9232f68591ada6d3c32f8a89ac0dfc147e86bd5a968ecaeb3",
           "heroSHA256": "60bc3cccbecd8b4bb217bb4970ab9e797dccf8845bc562ce4c9ab935650d00c2",
           "nativeWeb": {
             "changedPixels": 17421,
@@ -15037,13 +15037,13 @@
               8,
               362,
               679,
-              910
+              912
             ]
           },
           "nativeReference": {
-            "changedPixels": 38122,
-            "maxChannelError": 231,
-            "absoluteError": 11534189,
+            "changedPixels": 23269,
+            "maxChannelError": 126,
+            "absoluteError": 473371,
             "bounds": [
               8,
               336,
@@ -15052,9 +15052,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 39295,
-            "maxChannelError": 231,
-            "absoluteError": 11887159,
+            "changedPixels": 27148,
+            "maxChannelError": 219,
+            "absoluteError": 2568239,
             "bounds": [
               8,
               336,
@@ -15143,8 +15143,8 @@
               36
             ]
           ],
-          "nativeSHA256": "fe10b331d78ee1d46f2b9c04afa54b1e4ae2c535ff1a5b9262be87f790d98811",
-          "webSHA256": "553e352768aeea08c25584c879060ff0ecf6b2348ef96f220c1171e5d79b868d",
+          "nativeSHA256": "2f9c38c0c78038caf71d6a095d3d6f7733b433034ac41f202dda8fe43ee73e12",
+          "webSHA256": "dc326d5b76dccbba17fad087a54ab4548ea0ba0afdd0381e6a6d1650d6876c9c",
           "heroSHA256": "12a645ed78f5fe9fba5e96bd71a76e93ea171658fead16053f4c3dc7abf5c7c7",
           "nativeWeb": {
             "changedPixels": 14392,
@@ -15154,13 +15154,13 @@
               40,
               363,
               712,
-              897
+              900
             ]
           },
           "nativeReference": {
-            "changedPixels": 32570,
-            "maxChannelError": 231,
-            "absoluteError": 9643803,
+            "changedPixels": 20254,
+            "maxChannelError": 126,
+            "absoluteError": 395033,
             "bounds": [
               8,
               336,
@@ -15169,9 +15169,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 33500,
-            "maxChannelError": 231,
-            "absoluteError": 9938342,
+            "changedPixels": 23031,
+            "maxChannelError": 201,
+            "absoluteError": 2004632,
             "bounds": [
               8,
               336,
@@ -15184,9 +15184,9 @@
       "1024": [
         {
           "nativeWidthErrors": [
-            -0.5,
-            1,
-            -0.5
+            0,
+            0,
+            0
           ],
           "nativeRequest": [
             "seq=1",
@@ -15218,27 +15218,27 @@
             "8"
           ],
           "nativeWidths": [
-            338.5,
             339,
-            338.5
+            338,
+            339
           ],
           "webClippedHeaders": [
             [
               4,
               188.5,
-              338.5,
-              36
-            ],
-            [
-              342.5,
-              188.5,
               339,
               36
             ],
             [
-              681.5,
+              343,
               188.5,
-              338.5,
+              338,
+              36
+            ],
+            [
+              681,
+              188.5,
+              339,
               36
             ]
           ],
@@ -15262,8 +15262,8 @@
               36
             ]
           ],
-          "nativeSHA256": "8e17688efccc71a940fe5b6419d6692864f1682789ad21a5395d5f9ce2c5b7d1",
-          "webSHA256": "bed91ac27e56c901bd7e885b70f5fea152a8ea7834ba1f343db6be3b1cfed614",
+          "nativeSHA256": "ef70f9158d29bb72795db360775b818e9033b41f4079f2a1ae52a2bb85ac7912",
+          "webSHA256": "cc8f69703f1725ea6a3170d50fb9581c0447969ceeeccf62aae4d71a9c68594b",
           "heroSHA256": "566351d8068bb2700c324c74b880c963050684f4dc557e0008fa05fd77727393",
           "nativeWeb": {
             "changedPixels": 28292,
@@ -15272,14 +15272,14 @@
             "bounds": [
               40,
               403,
-              1720,
-              938
+              1719,
+              941
             ]
           },
           "nativeReference": {
-            "changedPixels": 75814,
-            "maxChannelError": 231,
-            "absoluteError": 21857786,
+            "changedPixels": 46818,
+            "maxChannelError": 126,
+            "absoluteError": 820682,
             "bounds": [
               8,
               377,
@@ -15288,9 +15288,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 76154,
-            "maxChannelError": 231,
-            "absoluteError": 21761642,
+            "changedPixels": 52754,
+            "maxChannelError": 219,
+            "absoluteError": 4037970,
             "bounds": [
               8,
               377,
@@ -15301,9 +15301,9 @@
         },
         {
           "nativeWidthErrors": [
-            -0.5,
-            1,
-            -0.5
+            0,
+            0,
+            0
           ],
           "nativeRequest": [
             "seq=2",
@@ -15337,27 +15337,27 @@
             "14"
           ],
           "nativeWidths": [
-            338.5,
             339,
-            338.5
+            338,
+            339
           ],
           "webClippedHeaders": [
             [
               4,
               188.5,
-              338.5,
-              36
-            ],
-            [
-              342.5,
-              188.5,
               339,
               36
             ],
             [
-              681.5,
+              343,
               188.5,
-              338.5,
+              338,
+              36
+            ],
+            [
+              681,
+              188.5,
+              339,
               36
             ]
           ],
@@ -15381,8 +15381,8 @@
               36
             ]
           ],
-          "nativeSHA256": "66d363a83329242a927483501176e7e652627a94db063702a3b6f05a56387f13",
-          "webSHA256": "0c35b45fc889dcf968ca59029ad5e62f67a5055c31b98ac1ce37c0b14300c14a",
+          "nativeSHA256": "115816a9f1737d56b2c010a792111292b353ebec3ed7e3bea9884e0729fdd267",
+          "webSHA256": "74d6783b6dd3fb474f69f383698e80c56e7681dd41072a8385f20d09228cba17",
           "heroSHA256": "734b66bb57f8dab401d3ecf99eae0c3caabbb07376915d21586a2c39c6f62a0b",
           "nativeWeb": {
             "changedPixels": 30868,
@@ -15391,14 +15391,14 @@
             "bounds": [
               41,
               403,
-              1738,
-              943
+              1737,
+              946
             ]
           },
           "nativeReference": {
-            "changedPixels": 84733,
-            "maxChannelError": 231,
-            "absoluteError": 24036370,
+            "changedPixels": 52910,
+            "maxChannelError": 126,
+            "absoluteError": 908344,
             "bounds": [
               8,
               377,
@@ -15407,9 +15407,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 85243,
-            "maxChannelError": 231,
-            "absoluteError": 23984266,
+            "changedPixels": 59330,
+            "maxChannelError": 219,
+            "absoluteError": 4391788,
             "bounds": [
               8,
               377,
@@ -15420,9 +15420,9 @@
         },
         {
           "nativeWidthErrors": [
-            -0.5,
-            1,
-            -0.5
+            0,
+            0,
+            0
           ],
           "nativeRequest": [
             "seq=3",
@@ -15456,27 +15456,27 @@
             "14"
           ],
           "nativeWidths": [
-            338.5,
             339,
-            338.5
+            338,
+            339
           ],
           "webClippedHeaders": [
             [
               4,
               188.5,
-              338.5,
-              36
-            ],
-            [
-              342.5,
-              188.5,
               339,
               36
             ],
             [
-              681.5,
+              343,
               188.5,
-              338.5,
+              338,
+              36
+            ],
+            [
+              681,
+              188.5,
+              339,
               36
             ]
           ],
@@ -15500,8 +15500,8 @@
               36
             ]
           ],
-          "nativeSHA256": "66d363a83329242a927483501176e7e652627a94db063702a3b6f05a56387f13",
-          "webSHA256": "0c35b45fc889dcf968ca59029ad5e62f67a5055c31b98ac1ce37c0b14300c14a",
+          "nativeSHA256": "115816a9f1737d56b2c010a792111292b353ebec3ed7e3bea9884e0729fdd267",
+          "webSHA256": "74d6783b6dd3fb474f69f383698e80c56e7681dd41072a8385f20d09228cba17",
           "heroSHA256": "734b66bb57f8dab401d3ecf99eae0c3caabbb07376915d21586a2c39c6f62a0b",
           "nativeWeb": {
             "changedPixels": 30868,
@@ -15510,14 +15510,14 @@
             "bounds": [
               41,
               403,
-              1738,
-              943
+              1737,
+              946
             ]
           },
           "nativeReference": {
-            "changedPixels": 84733,
-            "maxChannelError": 231,
-            "absoluteError": 24036370,
+            "changedPixels": 52910,
+            "maxChannelError": 126,
+            "absoluteError": 908344,
             "bounds": [
               8,
               377,
@@ -15526,9 +15526,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 85243,
-            "maxChannelError": 231,
-            "absoluteError": 23984266,
+            "changedPixels": 59330,
+            "maxChannelError": 219,
+            "absoluteError": 4391788,
             "bounds": [
               8,
               377,
@@ -15539,9 +15539,9 @@
         },
         {
           "nativeWidthErrors": [
-            -0.5,
-            1,
-            -0.5
+            0,
+            0,
+            0
           ],
           "nativeRequest": [
             "seq=4",
@@ -15573,27 +15573,27 @@
             "1001"
           ],
           "nativeWidths": [
-            338.5,
             339,
-            338.5
+            338,
+            339
           ],
           "webClippedHeaders": [
             [
               4,
               188.5,
-              338.5,
-              36
-            ],
-            [
-              342.5,
-              188.5,
               339,
               36
             ],
             [
-              681.5,
+              343,
               188.5,
-              338.5,
+              338,
+              36
+            ],
+            [
+              681,
+              188.5,
+              339,
               36
             ]
           ],
@@ -15617,8 +15617,8 @@
               36
             ]
           ],
-          "nativeSHA256": "60d3005882843407a11d5d14f092c9d2c97b1b11bb20c289f35067497144795c",
-          "webSHA256": "1bc0bc284887568a6b92e34b786832148e6554d634d7f0fbdb76fb9887b45219",
+          "nativeSHA256": "a626a6c18d483c91d2b4d9bb1cddad5e18cc094fd649d3451bda7b8e4815ebc2",
+          "webSHA256": "5f42b9b9608285e26816180bfd6ef3aec6d4ce4200e3c826994c0734016ce550",
           "heroSHA256": "f523fb2cede25b34e64a49de600106e6ad814ee8c51b57fbe2c3773bc81582cf",
           "nativeWeb": {
             "changedPixels": 34374,
@@ -15627,14 +15627,14 @@
             "bounds": [
               40,
               403,
-              1810,
-              951
+              1809,
+              953
             ]
           },
           "nativeReference": {
-            "changedPixels": 89483,
-            "maxChannelError": 231,
-            "absoluteError": 25859858,
+            "changedPixels": 55352,
+            "maxChannelError": 126,
+            "absoluteError": 1190052,
             "bounds": [
               8,
               377,
@@ -15643,9 +15643,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 90056,
-            "maxChannelError": 231,
-            "absoluteError": 25998086,
+            "changedPixels": 62621,
+            "maxChannelError": 219,
+            "absoluteError": 5181150,
             "bounds": [
               8,
               377,
@@ -15656,9 +15656,9 @@
         },
         {
           "nativeWidthErrors": [
-            -0.5,
-            1,
-            -0.5
+            0,
+            0,
+            0
           ],
           "nativeRequest": [
             "seq=5",
@@ -15690,27 +15690,27 @@
             "8"
           ],
           "nativeWidths": [
-            338.5,
             339,
-            338.5
+            338,
+            339
           ],
           "webClippedHeaders": [
             [
               4,
               188.5,
-              338.5,
-              36
-            ],
-            [
-              342.5,
-              188.5,
               339,
               36
             ],
             [
-              681.5,
+              343,
               188.5,
-              338.5,
+              338,
+              36
+            ],
+            [
+              681,
+              188.5,
+              339,
               36
             ]
           ],
@@ -15734,8 +15734,8 @@
               36
             ]
           ],
-          "nativeSHA256": "8e17688efccc71a940fe5b6419d6692864f1682789ad21a5395d5f9ce2c5b7d1",
-          "webSHA256": "bed91ac27e56c901bd7e885b70f5fea152a8ea7834ba1f343db6be3b1cfed614",
+          "nativeSHA256": "ef70f9158d29bb72795db360775b818e9033b41f4079f2a1ae52a2bb85ac7912",
+          "webSHA256": "cc8f69703f1725ea6a3170d50fb9581c0447969ceeeccf62aae4d71a9c68594b",
           "heroSHA256": "566351d8068bb2700c324c74b880c963050684f4dc557e0008fa05fd77727393",
           "nativeWeb": {
             "changedPixels": 28292,
@@ -15744,14 +15744,14 @@
             "bounds": [
               40,
               403,
-              1720,
-              938
+              1719,
+              941
             ]
           },
           "nativeReference": {
-            "changedPixels": 75814,
-            "maxChannelError": 231,
-            "absoluteError": 21857786,
+            "changedPixels": 46818,
+            "maxChannelError": 126,
+            "absoluteError": 820682,
             "bounds": [
               8,
               377,
@@ -15760,14 +15760,1907 @@
             ]
           },
           "webReference": {
-            "changedPixels": 76154,
-            "maxChannelError": 231,
-            "absoluteError": 21761642,
+            "changedPixels": 52754,
+            "maxChannelError": 219,
+            "absoluteError": 4037970,
             "bounds": [
               8,
               377,
               2040,
               977
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "variableRows": {
+    "reference": ".shots/reference/supplemental/table/variable-row-heights.tsx",
+    "scale": 2,
+    "theme": "light",
+    "motion": "reduce",
+    "point": [
+      180,
+      310
+    ],
+    "wheelY": [
+      0,
+      250,
+      100000,
+      100000,
+      -100000
+    ],
+    "viewports": {
+      "360": [
+        {
+          "names": [
+            "Emma Smith",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith",
+            "Ava Smith",
+            "James Smith"
+          ],
+          "labels": [
+            "Emma Smith, Signed up this week",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith, Signed up this week",
+            "Ava Smith",
+            "James Smith"
+          ],
+          "indices": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "nativeRequest": [
+            "seq=1",
+            "page=Table",
+            "section=Variable Row Heights",
+            "theme=light",
+            "overlays=0",
+            "reset=1",
+            "preview=component",
+            "motion=reduce",
+            "input=move:-1,-1 exit"
+          ],
+          "nativeWidths": [
+            176,
+            176
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              158,
+              176,
+              36
+            ],
+            [
+              180,
+              158,
+              176,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              158,
+              176,
+              36
+            ],
+            [
+              180,
+              158,
+              176,
+              36
+            ]
+          ],
+          "webClippedRows": [
+            [
+              4,
+              194,
+              352,
+              60
+            ],
+            [
+              4,
+              255,
+              352,
+              44
+            ],
+            [
+              4,
+              300,
+              352,
+              44
+            ],
+            [
+              4,
+              345,
+              352,
+              60
+            ],
+            [
+              4,
+              406,
+              352,
+              44
+            ],
+            [
+              4,
+              451,
+              352,
+              27
+            ]
+          ],
+          "referenceRows": [
+            [
+              4,
+              194,
+              352,
+              61
+            ],
+            [
+              4,
+              255,
+              352,
+              45
+            ],
+            [
+              4,
+              300,
+              352,
+              45
+            ],
+            [
+              4,
+              345,
+              352,
+              61
+            ],
+            [
+              4,
+              406,
+              352,
+              45
+            ],
+            [
+              4,
+              451,
+              352,
+              45
+            ]
+          ],
+          "referenceLoading": [
+            4,
+            44250,
+            352,
+            36
+          ],
+          "nativeSHA256": "c29373e81fbfb820245b08cc2bf363b3c89900af13208a94b84ca8aed524e589",
+          "webSHA256": "d56973dab332d336a640aa6fee0941e559735de734e1aae74c884c67060bee10",
+          "heroSHA256": "68f9625ba4414db82470987ff250cb6b293028975f3b67e11bcfeb05c6d3f63f",
+          "nativeWeb": {
+            "changedPixels": 22872,
+            "maxChannelError": 217,
+            "absoluteError": 2918188,
+            "bounds": [
+              40,
+              342,
+              712,
+              956
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 28940,
+            "maxChannelError": 231,
+            "absoluteError": 1293705,
+            "bounds": [
+              8,
+              316,
+              712,
+              956
+            ]
+          },
+          "webReference": {
+            "changedPixels": 33305,
+            "maxChannelError": 231,
+            "absoluteError": 3733919,
+            "bounds": [
+              8,
+              316,
+              712,
+              956
+            ]
+          }
+        },
+        {
+          "names": [
+            "Ava Smith",
+            "James Smith",
+            "Sophia Smith",
+            "Oliver Smith",
+            "Isabella Smith",
+            "Lucas Smith",
+            "Mia Smith"
+          ],
+          "labels": [
+            "Ava Smith",
+            "James Smith",
+            "Sophia Smith, Signed up this week",
+            "Oliver Smith",
+            "Isabella Smith",
+            "Lucas Smith, Signed up this week",
+            "Mia Smith"
+          ],
+          "indices": [
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "nativeRequest": [
+            "seq=2",
+            "page=Table",
+            "section=Variable Row Heights",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,-250 wait:300 move:-1,-1 exit"
+          ],
+          "nativeWidths": [
+            176,
+            176
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              158,
+              176,
+              36
+            ],
+            [
+              180,
+              158,
+              176,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              158,
+              176,
+              36
+            ],
+            [
+              180,
+              158,
+              176,
+              36
+            ]
+          ],
+          "webClippedRows": [
+            [
+              4,
+              194,
+              352,
+              6
+            ],
+            [
+              4,
+              201,
+              352,
+              44
+            ],
+            [
+              4,
+              246,
+              352,
+              60
+            ],
+            [
+              4,
+              307,
+              352,
+              44
+            ],
+            [
+              4,
+              352,
+              352,
+              44
+            ],
+            [
+              4,
+              397,
+              352,
+              60
+            ],
+            [
+              4,
+              458,
+              352,
+              20
+            ]
+          ],
+          "referenceRows": [
+            [
+              4,
+              156,
+              352,
+              45
+            ],
+            [
+              4,
+              201,
+              352,
+              45
+            ],
+            [
+              4,
+              246,
+              352,
+              61
+            ],
+            [
+              4,
+              307,
+              352,
+              45
+            ],
+            [
+              4,
+              352,
+              352,
+              45
+            ],
+            [
+              4,
+              397,
+              352,
+              61
+            ],
+            [
+              4,
+              458,
+              352,
+              45
+            ]
+          ],
+          "referenceLoading": [
+            4,
+            44037,
+            352,
+            36
+          ],
+          "nativeSHA256": "bcf1f143e9774fe920b870eff1d0cc0d5d657e42ae2ee2017665fe333b77aaa6",
+          "webSHA256": "9afcc2f9ceac3c8a2db60926c43d9f7e7aef0314bb54ed14e2793c8ff1209c35",
+          "heroSHA256": "1e1339f4b602ccc8dbd0693b16636d8ff8558cb098b9872dc3eb3264c920c2de",
+          "nativeWeb": {
+            "changedPixels": 21696,
+            "maxChannelError": 217,
+            "absoluteError": 2750665,
+            "bounds": [
+              41,
+              342,
+              712,
+              956
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 75633,
+            "maxChannelError": 231,
+            "absoluteError": 4943884,
+            "bounds": [
+              8,
+              316,
+              712,
+              956
+            ]
+          },
+          "webReference": {
+            "changedPixels": 79668,
+            "maxChannelError": 231,
+            "absoluteError": 7232735,
+            "bounds": [
+              8,
+              316,
+              712,
+              956
+            ]
+          }
+        },
+        {
+          "names": [
+            "Amelia Martinez",
+            "Logan Martinez",
+            "Harper Martinez",
+            "Alexander Martinez",
+            "Ella Martinez",
+            "Benjamin Martinez"
+          ],
+          "labels": [
+            "Amelia Martinez",
+            "Logan Martinez",
+            "Harper Martinez, Signed up this week",
+            "Alexander Martinez",
+            "Ella Martinez",
+            "Benjamin Martinez, Signed up this week"
+          ],
+          "indices": [
+            "996",
+            "997",
+            "998",
+            "999",
+            "1000",
+            "1001"
+          ],
+          "nativeRequest": [
+            "seq=3",
+            "page=Table",
+            "section=Variable Row Heights",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,-100000 wait:300 move:-1,-1 exit"
+          ],
+          "nativeWidths": [
+            176,
+            176
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              158,
+              176,
+              36
+            ],
+            [
+              180,
+              158,
+              176,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              158,
+              176,
+              36
+            ],
+            [
+              180,
+              158,
+              176,
+              36
+            ]
+          ],
+          "webClippedRows": [
+            [
+              4,
+              194,
+              352,
+              20
+            ],
+            [
+              4,
+              215,
+              352,
+              44
+            ],
+            [
+              4,
+              260,
+              352,
+              60
+            ],
+            [
+              4,
+              321,
+              352,
+              44
+            ],
+            [
+              4,
+              366,
+              352,
+              44
+            ],
+            [
+              4,
+              411,
+              352,
+              60
+            ]
+          ],
+          "referenceRows": [
+            [
+              4,
+              187,
+              352,
+              45
+            ],
+            [
+              4,
+              232,
+              352,
+              45
+            ],
+            [
+              4,
+              277,
+              352,
+              61
+            ],
+            [
+              4,
+              338,
+              352,
+              45
+            ],
+            [
+              4,
+              383,
+              352,
+              45
+            ],
+            [
+              4,
+              428,
+              352,
+              61
+            ]
+          ],
+          "referenceLoading": [
+            4,
+            489,
+            352,
+            36
+          ],
+          "nativeSHA256": "f2f68dea27e9bfe0b5d3976bb34bfbee0523f8091776359da452efc55ad4e508",
+          "webSHA256": "7a02dafca8ea337b0780f53ce98b346c046929fb57c2f87739d3456e09c9537f",
+          "heroSHA256": "4085effba37a7bd29b38ed649ff21fe4258123316b5a31026845edd4de9da1ed",
+          "nativeWeb": {
+            "changedPixels": 24011,
+            "maxChannelError": 217,
+            "absoluteError": 3178698,
+            "bounds": [
+              40,
+              342,
+              712,
+              917
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 137863,
+            "maxChannelError": 231,
+            "absoluteError": 35877968,
+            "bounds": [
+              8,
+              316,
+              712,
+              956
+            ]
+          },
+          "webReference": {
+            "changedPixels": 134498,
+            "maxChannelError": 231,
+            "absoluteError": 34256226,
+            "bounds": [
+              8,
+              316,
+              712,
+              956
+            ]
+          }
+        },
+        {
+          "names": [
+            "Logan Martinez",
+            "Harper Martinez",
+            "Alexander Martinez",
+            "Ella Martinez",
+            "Benjamin Martinez"
+          ],
+          "labels": [
+            "Logan Martinez",
+            "Harper Martinez, Signed up this week",
+            "Alexander Martinez",
+            "Ella Martinez",
+            "Benjamin Martinez, Signed up this week"
+          ],
+          "indices": [
+            "997",
+            "998",
+            "999",
+            "1000",
+            "1001"
+          ],
+          "nativeRequest": [
+            "seq=4",
+            "page=Table",
+            "section=Variable Row Heights",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,-100000 wait:300 move:-1,-1 exit"
+          ],
+          "nativeWidths": [
+            176,
+            176
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              158,
+              176,
+              36
+            ],
+            [
+              180,
+              158,
+              176,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              158,
+              176,
+              36
+            ],
+            [
+              180,
+              158,
+              176,
+              36
+            ]
+          ],
+          "webClippedRows": [
+            [
+              4,
+              194,
+              352,
+              28
+            ],
+            [
+              4,
+              223,
+              352,
+              60
+            ],
+            [
+              4,
+              284,
+              352,
+              44
+            ],
+            [
+              4,
+              329,
+              352,
+              44
+            ],
+            [
+              4,
+              374,
+              352,
+              60
+            ]
+          ],
+          "referenceRows": [
+            [
+              4,
+              177,
+              352,
+              45
+            ],
+            [
+              4,
+              222,
+              352,
+              61
+            ],
+            [
+              4,
+              283,
+              352,
+              45
+            ],
+            [
+              4,
+              328,
+              352,
+              45
+            ],
+            [
+              4,
+              373,
+              352,
+              61
+            ]
+          ],
+          "referenceLoading": [
+            4,
+            434,
+            352,
+            36
+          ],
+          "nativeSHA256": "cf8dcc609dd591751e67c2d35acbd7732f7b8379c460ef1b573ddb482bf55964",
+          "webSHA256": "976209e236bc1c634585643407d7cb3f7aad51f6e46549eb9b1cd1007757581c",
+          "heroSHA256": "9162be9ef432724ab857f2a1444b47491d355b674406e55e05139091e3a8164a",
+          "nativeWeb": {
+            "changedPixels": 23692,
+            "maxChannelError": 217,
+            "absoluteError": 3077395,
+            "bounds": [
+              40,
+              342,
+              712,
+              927
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 97401,
+            "maxChannelError": 235,
+            "absoluteError": 15539044,
+            "bounds": [
+              8,
+              316,
+              712,
+              955
+            ]
+          },
+          "webReference": {
+            "changedPixels": 97054,
+            "maxChannelError": 235,
+            "absoluteError": 15204283,
+            "bounds": [
+              8,
+              316,
+              712,
+              955
+            ]
+          }
+        },
+        {
+          "names": [
+            "Emma Smith",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith",
+            "Ava Smith",
+            "James Smith"
+          ],
+          "labels": [
+            "Emma Smith, Signed up this week",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith, Signed up this week",
+            "Ava Smith",
+            "James Smith"
+          ],
+          "indices": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "nativeRequest": [
+            "seq=5",
+            "page=Table",
+            "section=Variable Row Heights",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,100000 wait:300 move:-1,-1 exit"
+          ],
+          "nativeWidths": [
+            176,
+            176
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              158,
+              176,
+              36
+            ],
+            [
+              180,
+              158,
+              176,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              158,
+              176,
+              36
+            ],
+            [
+              180,
+              158,
+              176,
+              36
+            ]
+          ],
+          "webClippedRows": [
+            [
+              4,
+              194,
+              352,
+              60
+            ],
+            [
+              4,
+              255,
+              352,
+              44
+            ],
+            [
+              4,
+              300,
+              352,
+              44
+            ],
+            [
+              4,
+              345,
+              352,
+              60
+            ],
+            [
+              4,
+              406,
+              352,
+              44
+            ],
+            [
+              4,
+              451,
+              352,
+              27
+            ]
+          ],
+          "referenceRows": [
+            [
+              4,
+              194,
+              352,
+              61
+            ],
+            [
+              4,
+              255,
+              352,
+              45
+            ],
+            [
+              4,
+              300,
+              352,
+              45
+            ],
+            [
+              4,
+              345,
+              352,
+              61
+            ],
+            [
+              4,
+              406,
+              352,
+              45
+            ],
+            [
+              4,
+              451,
+              352,
+              45
+            ]
+          ],
+          "referenceLoading": [
+            4,
+            44342,
+            352,
+            36
+          ],
+          "nativeSHA256": "c29373e81fbfb820245b08cc2bf363b3c89900af13208a94b84ca8aed524e589",
+          "webSHA256": "d56973dab332d336a640aa6fee0941e559735de734e1aae74c884c67060bee10",
+          "heroSHA256": "68f9625ba4414db82470987ff250cb6b293028975f3b67e11bcfeb05c6d3f63f",
+          "nativeWeb": {
+            "changedPixels": 22872,
+            "maxChannelError": 217,
+            "absoluteError": 2918188,
+            "bounds": [
+              40,
+              342,
+              712,
+              956
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 28940,
+            "maxChannelError": 231,
+            "absoluteError": 1293705,
+            "bounds": [
+              8,
+              316,
+              712,
+              956
+            ]
+          },
+          "webReference": {
+            "changedPixels": 33305,
+            "maxChannelError": 231,
+            "absoluteError": 3733919,
+            "bounds": [
+              8,
+              316,
+              712,
+              956
+            ]
+          }
+        }
+      ],
+      "1024": [
+        {
+          "names": [
+            "Emma Smith",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith",
+            "Ava Smith",
+            "James Smith"
+          ],
+          "labels": [
+            "Emma Smith, Signed up this week",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith, Signed up this week",
+            "Ava Smith",
+            "James Smith"
+          ],
+          "indices": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "nativeRequest": [
+            "seq=1",
+            "page=Table",
+            "section=Variable Row Heights",
+            "theme=light",
+            "overlays=0",
+            "reset=1",
+            "preview=component",
+            "motion=reduce",
+            "input=move:-1,-1 exit"
+          ],
+          "nativeWidths": [
+            508,
+            508
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              178.5,
+              508,
+              36
+            ],
+            [
+              512,
+              178.5,
+              508,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              178.5,
+              508,
+              36
+            ],
+            [
+              512,
+              178.5,
+              508,
+              36
+            ]
+          ],
+          "webClippedRows": [
+            [
+              4,
+              214.5,
+              1016,
+              60
+            ],
+            [
+              4,
+              275.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              320.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              365.5,
+              1016,
+              60
+            ],
+            [
+              4,
+              426.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              471.5,
+              1016,
+              27
+            ]
+          ],
+          "referenceRows": [
+            [
+              4,
+              214.5,
+              1016,
+              61
+            ],
+            [
+              4,
+              275.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              320.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              365.5,
+              1016,
+              61
+            ],
+            [
+              4,
+              426.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              471.5,
+              1016,
+              45
+            ]
+          ],
+          "referenceLoading": [
+            4,
+            44270.5,
+            1016,
+            36
+          ],
+          "nativeSHA256": "fe11118fafadd28afeb4757cdd5b2dfdaefb0c1883b1178e5bcd49ffaf2d337d",
+          "webSHA256": "3aea5dbfb923c1c2d63187518b4a36c2511890409908fc76a1b488455d744355",
+          "heroSHA256": "f5020838e83fce393bf55c636e4121e4d3a1e3433df84d2bf749f839ac2161ae",
+          "nativeWeb": {
+            "changedPixels": 22942,
+            "maxChannelError": 217,
+            "absoluteError": 2926507,
+            "bounds": [
+              40,
+              383,
+              1381,
+              997
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 47589,
+            "maxChannelError": 231,
+            "absoluteError": 1533983,
+            "bounds": [
+              8,
+              357,
+              2040,
+              997
+            ]
+          },
+          "webReference": {
+            "changedPixels": 51975,
+            "maxChannelError": 231,
+            "absoluteError": 3982012,
+            "bounds": [
+              8,
+              357,
+              2040,
+              997
+            ]
+          }
+        },
+        {
+          "names": [
+            "Ava Smith",
+            "James Smith",
+            "Sophia Smith",
+            "Oliver Smith",
+            "Isabella Smith",
+            "Lucas Smith",
+            "Mia Smith"
+          ],
+          "labels": [
+            "Ava Smith",
+            "James Smith",
+            "Sophia Smith, Signed up this week",
+            "Oliver Smith",
+            "Isabella Smith",
+            "Lucas Smith, Signed up this week",
+            "Mia Smith"
+          ],
+          "indices": [
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "nativeRequest": [
+            "seq=2",
+            "page=Table",
+            "section=Variable Row Heights",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,-250 wait:300 move:-1,-1 exit"
+          ],
+          "nativeWidths": [
+            508,
+            508
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              178.5,
+              508,
+              36
+            ],
+            [
+              512,
+              178.5,
+              508,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              178.5,
+              508,
+              36
+            ],
+            [
+              512,
+              178.5,
+              508,
+              36
+            ]
+          ],
+          "webClippedRows": [
+            [
+              4,
+              214.5,
+              1016,
+              6
+            ],
+            [
+              4,
+              221.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              266.5,
+              1016,
+              60
+            ],
+            [
+              4,
+              327.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              372.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              417.5,
+              1016,
+              60
+            ],
+            [
+              4,
+              478.5,
+              1016,
+              20
+            ]
+          ],
+          "referenceRows": [
+            [
+              4,
+              176.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              221.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              266.5,
+              1016,
+              61
+            ],
+            [
+              4,
+              327.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              372.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              417.5,
+              1016,
+              61
+            ],
+            [
+              4,
+              478.5,
+              1016,
+              45
+            ]
+          ],
+          "referenceLoading": [
+            4,
+            44057.5,
+            1016,
+            36
+          ],
+          "nativeSHA256": "8b082b7dbb3855731f9451ebf6228fbe38f185d27bceacf4e530d2e35363bbdc",
+          "webSHA256": "9f309e0018fb902beae284109fc3e4e936f0a7c679a7a6cb5f702aabb1f01dcd",
+          "heroSHA256": "022ee585a3594d2d491f1c6b829232bf92f74e93c6a3806213445267c3fef4b5",
+          "nativeWeb": {
+            "changedPixels": 21938,
+            "maxChannelError": 217,
+            "absoluteError": 2775699,
+            "bounds": [
+              41,
+              383,
+              1399,
+              997
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 187373,
+            "maxChannelError": 231,
+            "absoluteError": 9597224,
+            "bounds": [
+              8,
+              357,
+              2040,
+              997
+            ]
+          },
+          "webReference": {
+            "changedPixels": 191460,
+            "maxChannelError": 231,
+            "absoluteError": 11907297,
+            "bounds": [
+              8,
+              357,
+              2040,
+              997
+            ]
+          }
+        },
+        {
+          "names": [
+            "Amelia Martinez",
+            "Logan Martinez",
+            "Harper Martinez",
+            "Alexander Martinez",
+            "Ella Martinez",
+            "Benjamin Martinez"
+          ],
+          "labels": [
+            "Amelia Martinez",
+            "Logan Martinez",
+            "Harper Martinez, Signed up this week",
+            "Alexander Martinez",
+            "Ella Martinez",
+            "Benjamin Martinez, Signed up this week"
+          ],
+          "indices": [
+            "996",
+            "997",
+            "998",
+            "999",
+            "1000",
+            "1001"
+          ],
+          "nativeRequest": [
+            "seq=3",
+            "page=Table",
+            "section=Variable Row Heights",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,-100000 wait:300 move:-1,-1 exit"
+          ],
+          "nativeWidths": [
+            508,
+            508
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              178.5,
+              508,
+              36
+            ],
+            [
+              512,
+              178.5,
+              508,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              178.5,
+              508,
+              36
+            ],
+            [
+              512,
+              178.5,
+              508,
+              36
+            ]
+          ],
+          "webClippedRows": [
+            [
+              4,
+              214.5,
+              1016,
+              20
+            ],
+            [
+              4,
+              235.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              280.5,
+              1016,
+              60
+            ],
+            [
+              4,
+              341.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              386.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              431.5,
+              1016,
+              60
+            ]
+          ],
+          "referenceRows": [
+            [
+              4,
+              207.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              252.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              297.5,
+              1016,
+              61
+            ],
+            [
+              4,
+              358.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              403.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              448.5,
+              1016,
+              61
+            ]
+          ],
+          "referenceLoading": [
+            4,
+            509.5,
+            1016,
+            36
+          ],
+          "nativeSHA256": "411032482f52238979a04394886cd13834499adb8d7df4a10728405e8eee19b9",
+          "webSHA256": "1e857aca98cfb2a786949777808490db6c150acfe708bcd81fdc6b70de3c7038",
+          "heroSHA256": "1c8fe37206eaef5355cab43f9742996c203163de983889cc7c97d60f95961dd7",
+          "nativeWeb": {
+            "changedPixels": 26020,
+            "maxChannelError": 217,
+            "absoluteError": 3438665,
+            "bounds": [
+              40,
+              383,
+              1471,
+              958
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 284458,
+            "maxChannelError": 231,
+            "absoluteError": 45771248,
+            "bounds": [
+              8,
+              357,
+              2040,
+              997
+            ]
+          },
+          "webReference": {
+            "changedPixels": 280736,
+            "maxChannelError": 231,
+            "absoluteError": 43986253,
+            "bounds": [
+              8,
+              357,
+              2040,
+              997
+            ]
+          }
+        },
+        {
+          "names": [
+            "Logan Martinez",
+            "Harper Martinez",
+            "Alexander Martinez",
+            "Ella Martinez",
+            "Benjamin Martinez"
+          ],
+          "labels": [
+            "Logan Martinez",
+            "Harper Martinez, Signed up this week",
+            "Alexander Martinez",
+            "Ella Martinez",
+            "Benjamin Martinez, Signed up this week"
+          ],
+          "indices": [
+            "997",
+            "998",
+            "999",
+            "1000",
+            "1001"
+          ],
+          "nativeRequest": [
+            "seq=4",
+            "page=Table",
+            "section=Variable Row Heights",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,-100000 wait:300 move:-1,-1 exit"
+          ],
+          "nativeWidths": [
+            508,
+            508
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              178.5,
+              508,
+              36
+            ],
+            [
+              512,
+              178.5,
+              508,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              178.5,
+              508,
+              36
+            ],
+            [
+              512,
+              178.5,
+              508,
+              36
+            ]
+          ],
+          "webClippedRows": [
+            [
+              4,
+              214.5,
+              1016,
+              28
+            ],
+            [
+              4,
+              243.5,
+              1016,
+              60
+            ],
+            [
+              4,
+              304.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              349.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              394.5,
+              1016,
+              60
+            ]
+          ],
+          "referenceRows": [
+            [
+              4,
+              197.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              242.5,
+              1016,
+              61
+            ],
+            [
+              4,
+              303.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              348.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              393.5,
+              1016,
+              61
+            ]
+          ],
+          "referenceLoading": [
+            4,
+            454.5,
+            1016,
+            36
+          ],
+          "nativeSHA256": "04aa261c3687fd38302fd699fd3658d27f761cd47ce069cd8ed482a80b1195d1",
+          "webSHA256": "32f40fb069b0986a4323d1c72c9a469a8aadcbaf5f21d381db293fa92951ea83",
+          "heroSHA256": "06589900b77d4c18be176150a745bd9ef8e13f521c577d2d4510db20ec6980c7",
+          "nativeWeb": {
+            "changedPixels": 25554,
+            "maxChannelError": 217,
+            "absoluteError": 3318790,
+            "bounds": [
+              40,
+              383,
+              1471,
+              968
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 219608,
+            "maxChannelError": 235,
+            "absoluteError": 22487510,
+            "bounds": [
+              8,
+              357,
+              2040,
+              996
+            ]
+          },
+          "webReference": {
+            "changedPixels": 219216,
+            "maxChannelError": 235,
+            "absoluteError": 22106300,
+            "bounds": [
+              8,
+              357,
+              2040,
+              996
+            ]
+          }
+        },
+        {
+          "names": [
+            "Emma Smith",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith",
+            "Ava Smith",
+            "James Smith"
+          ],
+          "labels": [
+            "Emma Smith, Signed up this week",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith, Signed up this week",
+            "Ava Smith",
+            "James Smith"
+          ],
+          "indices": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "nativeRequest": [
+            "seq=5",
+            "page=Table",
+            "section=Variable Row Heights",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,100000 wait:300 move:-1,-1 exit"
+          ],
+          "nativeWidths": [
+            508,
+            508
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              178.5,
+              508,
+              36
+            ],
+            [
+              512,
+              178.5,
+              508,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              178.5,
+              508,
+              36
+            ],
+            [
+              512,
+              178.5,
+              508,
+              36
+            ]
+          ],
+          "webClippedRows": [
+            [
+              4,
+              214.5,
+              1016,
+              60
+            ],
+            [
+              4,
+              275.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              320.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              365.5,
+              1016,
+              60
+            ],
+            [
+              4,
+              426.5,
+              1016,
+              44
+            ],
+            [
+              4,
+              471.5,
+              1016,
+              27
+            ]
+          ],
+          "referenceRows": [
+            [
+              4,
+              214.5,
+              1016,
+              61
+            ],
+            [
+              4,
+              275.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              320.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              365.5,
+              1016,
+              61
+            ],
+            [
+              4,
+              426.5,
+              1016,
+              45
+            ],
+            [
+              4,
+              471.5,
+              1016,
+              45
+            ]
+          ],
+          "referenceLoading": [
+            4,
+            44362.5,
+            1016,
+            36
+          ],
+          "nativeSHA256": "fe11118fafadd28afeb4757cdd5b2dfdaefb0c1883b1178e5bcd49ffaf2d337d",
+          "webSHA256": "3aea5dbfb923c1c2d63187518b4a36c2511890409908fc76a1b488455d744355",
+          "heroSHA256": "f5020838e83fce393bf55c636e4121e4d3a1e3433df84d2bf749f839ac2161ae",
+          "nativeWeb": {
+            "changedPixels": 22942,
+            "maxChannelError": 217,
+            "absoluteError": 2926507,
+            "bounds": [
+              40,
+              383,
+              1381,
+              997
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 47589,
+            "maxChannelError": 231,
+            "absoluteError": 1533983,
+            "bounds": [
+              8,
+              357,
+              2040,
+              997
+            ]
+          },
+          "webReference": {
+            "changedPixels": 51975,
+            "maxChannelError": 231,
+            "absoluteError": 3982012,
+            "bounds": [
+              8,
+              357,
+              2040,
+              997
             ]
           }
         }
@@ -16220,8 +18113,8 @@
         },
         "after": {
           "frames": 133,
-          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
-          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
+          "binary": "b88dc4b3bb0420f8ae35e2de4c930ed3889dcdd70a2af8e93cdff5d068b838cc",
+          "inputs": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
           "comparisonSha256": "c93ccce3b757a9425bc79666aea95fba44f07402289a83a4f2b380cd87f70abb",
           "absoluteError": {
             "nativeWeb": 102573737,
@@ -16862,8 +18755,8 @@
         },
         "after": {
           "frames": 72,
-          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
-          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
+          "binary": "b88dc4b3bb0420f8ae35e2de4c930ed3889dcdd70a2af8e93cdff5d068b838cc",
+          "inputs": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
           "comparisonSha256": "e393724cb53073f971811d6afa34530bc10f0b97871280fee0fa405f35f5e036",
           "absoluteError": {
             "nativeWeb": 55396314,
@@ -17312,8 +19205,8 @@
         },
         "after": {
           "frames": 72,
-          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
-          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
+          "binary": "b88dc4b3bb0420f8ae35e2de4c930ed3889dcdd70a2af8e93cdff5d068b838cc",
+          "inputs": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
           "comparisonSha256": "7fc7ff30d4cdde14368779437747d99badafab1a659959ca0af8f5ac38ab7026",
           "absoluteError": {
             "nativeWeb": 55744803,
@@ -17954,8 +19847,8 @@
         },
         "after": {
           "frames": 133,
-          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
-          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
+          "binary": "b88dc4b3bb0420f8ae35e2de4c930ed3889dcdd70a2af8e93cdff5d068b838cc",
+          "inputs": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
           "comparisonSha256": "20642e4bf15f77b8fecd8bf375db647e70c72c5a4e6588ce3bb39daa027966dd",
           "absoluteError": {
             "nativeWeb": 102946875,
@@ -18596,8 +20489,8 @@
         },
         "after": {
           "frames": 72,
-          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
-          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
+          "binary": "b88dc4b3bb0420f8ae35e2de4c930ed3889dcdd70a2af8e93cdff5d068b838cc",
+          "inputs": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
           "comparisonSha256": "7f96176e9ac80e767429bc82a88d46deb06c5f67a8d933359740a35908ea4e22",
           "absoluteError": {
             "nativeWeb": 55611813,
@@ -19046,8 +20939,8 @@
         },
         "after": {
           "frames": 72,
-          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
-          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
+          "binary": "b88dc4b3bb0420f8ae35e2de4c930ed3889dcdd70a2af8e93cdff5d068b838cc",
+          "inputs": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
           "comparisonSha256": "88dcf1239bb5f95125e075954bda8e22ee201dafe298cced115eaa364cf927c8",
           "absoluteError": {
             "nativeWeb": 56073555,

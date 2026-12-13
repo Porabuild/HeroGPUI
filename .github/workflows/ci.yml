@@ -597,7 +597,7 @@ jobs:
         run: >-
           node web/scripts/gallery-smoke.mjs
           --dir "$RUNNER_TEMP/gallery"
-          --only button,checkbox,color-area,color-slider,color-swatch-picker,popover,scroll-shadow,skeleton,tag-group,typography
+          --only button,checkbox,color-area,color-slider,color-swatch-picker,popover,scroll-shadow,skeleton,table,tag-group,typography
           --all-dark
           --viewport 1024x681@2
           --workers 4

@@ -909,7 +909,7 @@ async function runWorker({
       if (signal?.aborted) throw abortError(signal);
       await checkMotion(cdp, checks, ctx, blankLight);
       await checkPointerExit(cdp, checks, ctx, blankLight);
-      await checkAccessibility(cdp, checks, ctx, blankLight);
+      await checkAccessibility(cdp, checks, ctx, blankLight, opts.viewport);
       await runTextInput(cdp, checks, ctx, blankLight);
     }
     // Phase 6: wheel delivery — page vertical, table horizontal, the two
@@ -1103,7 +1103,7 @@ async function checkPointerExit(cdp, checks, ctx, blank) {
 }
 
 /** Read Chrome's accessibility tree, including focused and mixed states. */
-async function checkAccessibility(cdp, checks, ctx, blank) {
+async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
   const name = "accessibility:live-controls";
   ctx.setStep(name);
   const mark = ctx.errors.length;
@@ -1194,6 +1194,54 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
       })()`,
     );
     if (!hasPositions) throw Error("Virtual table lost its collection size or cell positions");
+    // Measure before sending any input. A wheel event also repaints the
+    // table and would conceal a missing frame after the viewport changes.
+    try {
+      for (const [width, expected] of [
+        [1024, 339],
+        [360, 230],
+        [1024, 339],
+      ]) {
+        await cdp.send("Emulation.setDeviceMetricsOverride", {
+          width,
+          height: 681,
+          // Match the backing store scale selected when Chrome launched.
+          deviceScaleFactor: viewport?.deviceScaleFactor ?? 1,
+          mobile: false,
+        });
+        await settleShot(cdp);
+        const actual = await evaluate(
+          cdp,
+          'document.querySelector("[role=columnheader]").getBoundingClientRect().width',
+        );
+        if (actual !== expected)
+          throw Error(
+            `Virtual table at ${width}px expected a ${expected}px first track, got ${actual}px`,
+          );
+      }
+    } finally {
+      if (viewport) {
+        await cdp.send("Emulation.setDeviceMetricsOverride", { ...viewport, mobile: false });
+      } else {
+        await cdp.send("Emulation.clearDeviceMetricsOverride");
+      }
+      await settleShot(cdp);
+    }
+    await show("table", "Variable Row Heights");
+    await expectNode("grid", "Users");
+    await expectNode("rowheader", "Emma Smith, Signed up this week");
+    const [measuredX, measuredY] = await evaluate(
+      cdp,
+      `(() => {
+        const grid = document.querySelector('[role="grid"][aria-rowcount="1001"][aria-colcount="2"]');
+        const rect = grid.getBoundingClientRect();
+        return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      })()`,
+    );
+    await wheel(cdp, measuredX, measuredY, 0, 100000);
+    await expectNode("rowheader", "Benjamin Martinez, Signed up this week");
+    await wheel(cdp, measuredX, measuredY, 0, -100000);
+    await expectNode("rowheader", "Emma Smith, Signed up this week");
     await show("table", "Async Loading");
     await expectNode("grid", "Async loading table");
     const loadedRows = () =>

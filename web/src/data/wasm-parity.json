@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
+  "inputsSha256": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -2759,8 +2759,8 @@
       "descriptionSha256": "ee5bbff3418df9b20d49dcb1844cecff0fefd6b0037b210e36d8c5460571a3da"
     },
     "table/Variable Row Heights": {
-      "codeSha256": "02083607173d7e42e4fdf0205cc732be00efdcd34825642b46ffddc25a78532e",
-      "descriptionSha256": "ae68b3669160756a6511166e3649a0807f9eb0a5a3f8fb42ccf00237087d5021"
+      "codeSha256": "cd546942db58023cf1a00c021772bbb9d3c13c35213bf9671daebcc044f82709",
+      "descriptionSha256": "a7a581ae9d31d949595300d95c7f48360d7da169a32b862bb45bbe2bd0ef76df"
     },
     "table/Variants": {
       "codeSha256": "224396298f2cf49140fbe3631a8d5ca262d134f44f65ff9253cc06142012e197",

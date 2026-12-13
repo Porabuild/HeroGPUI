@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "3019edb22560b122f9dbbd3668b2b8344734e81b7130fca8b9b47af26967b7b4",
-  "source_snapshot_sha256": "37e199ea7d84dc1a424be9a8eb25eb168c96a35f6031f8a482aebbb25a5c2a1d",
+  "inventory_verification_sha256": "b5241f2a371190e9cb9c02121318706cba27158b3121b2252baf64f244933268",
+  "source_snapshot_sha256": "ca6db7c2c69aaaf5904ad9a0be36bcbdd7786db0a7ca31e412b650edbc77ed55",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 978,
+    "specimens": 980,
     "verified": 0,
-    "outstanding": 978,
+    "outstanding": 980,
     "unobserved": 823,
     "components": 69,
     "gallery_sections": 816
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 155,
+    "measured-gap": 157,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 159,
+    "component-state": 161,
     "cross-component": 1,
     "gallery-section": 816,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 160,
+      "specimens_with_evidence": 162,
       "specimens_missing_evidence": 818
     },
     "native": {
-      "specimens_with_evidence": 156,
+      "specimens_with_evidence": 158,
       "specimens_missing_evidence": 822
     },
     "wasm": {
-      "specimens_with_evidence": 156,
+      "specimens_with_evidence": 158,
       "specimens_missing_evidence": 822
     },
     "tests": {
-      "specimens_with_evidence": 160,
+      "specimens_with_evidence": 162,
       "specimens_missing_evidence": 818
     },
     "all_surfaces": {
-      "specimens_with_evidence": 156,
+      "specimens_with_evidence": 158,
       "specimens_missing_evidence": 822
     }
   },
@@ -996,6 +996,20 @@
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
+    },
+    {
+      "id": "table/variable-row-heights/scroll-1024",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "measured-scroll"
+    },
+    {
+      "id": "table/variable-row-heights/scroll-360",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "measured-scroll"
     },
     {
       "id": "table/virtualization/scroll-1024",
@@ -7834,6 +7848,20 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "table/variable-row-heights/scroll-1024",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "measured-scroll"
+    },
+    {
+      "id": "table/variable-row-heights/scroll-360",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "measured-scroll"
+    },
+    {
       "id": "table/virtualization/scroll-1024",
       "component": "Table",
       "scope": "component-state",
@@ -9844,11 +9872,11 @@
     },
     {
       "component": "Table",
-      "specimens": 31,
+      "specimens": 33,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 10,
+        "measured-gap": 12,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -9856,7 +9884,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 31,
+      "outstanding": 33,
       "unresolved_ids": [
         "gallery/table/async-loading",
         "gallery/table/cell-selection",
@@ -9887,6 +9915,8 @@
         "table/expandable-rows/project-light-full-60",
         "table/expandable-rows/project-light-reduce-60",
         "table/usage/pointer-full-60",
+        "table/variable-row-heights/scroll-1024",
+        "table/variable-row-heights/scroll-360",
         "table/virtualization/scroll-1024",
         "table/virtualization/scroll-360"
       ]
@@ -10313,7 +10343,7 @@
       "path": "docs/parity/runs/native-table-routes.json",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 0,
         "fail": 0,

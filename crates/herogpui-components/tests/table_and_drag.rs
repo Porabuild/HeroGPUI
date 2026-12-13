@@ -1226,6 +1226,56 @@ fn table_capped_pending_content_scrolls_without_moving_the_header(cx: &mut TestA
 }
 
 #[gpui::test]
+fn table_measured_loader_scrolls_with_the_rows_and_preserves_the_viewport(cx: &mut TestAppContext) {
+    let pending = Rc::new(Cell::new(true));
+    let view = pending.clone();
+    let cx = open_host(cx, move || {
+        Table::new(vec!["Name".into()])
+            .id("measured-load")
+            .heading_height(px(36.))
+            .estimated_row_height(px(100.))
+            .max_h(px(160.))
+            .loader_height(px(44.))
+            .is_pending(view.get())
+            .load_more_content(
+                gpui::div()
+                    .size(px(20.))
+                    .debug_selector(|| "measured-loader".into()),
+            )
+            .virtual_rows(
+                8,
+                "workers",
+                |i| i.to_string().into(),
+                |i| TableRow::new(vec![tall_cell(format!("Worker {i}"))]),
+            )
+            .into_any_element()
+    });
+    flush_frame(cx);
+    let viewport = cx.debug_bounds("measured-load-scroll-x").unwrap();
+    assert_eq!(viewport.size.height, px(196.));
+    assert!(cx.debug_bounds("measured-loader").is_none());
+    wheel_v(cx, 60., 100., -2000.);
+    flush_frame(cx);
+    let loader = cx
+        .debug_bounds("measured-loader")
+        .expect("loader follows last row");
+    assert_eq!(loader.bottom(), viewport.bottom() - px(12.));
+    let last = "table-row-track-7-0";
+    assert_eq!(
+        cx.debug_bounds(last).unwrap().bottom(),
+        viewport.bottom() - px(44.)
+    );
+    pending.set(false);
+    flush_frame(cx);
+    assert!(cx.debug_bounds("measured-loader").is_none());
+    assert_eq!(cx.debug_bounds("measured-load-scroll-x").unwrap(), viewport);
+    assert_eq!(cx.debug_bounds(last).unwrap().bottom(), viewport.bottom());
+    wheel_v(cx, 60., 100., 2000.);
+    flush_frame(cx);
+    assert!(cx.debug_bounds("table-row-track-0-0").is_some());
+}
+
+#[gpui::test]
 fn table_load_more_fires_when_the_sentinel_enters_view(cx: &mut TestAppContext) {
     let recorded = events();
 

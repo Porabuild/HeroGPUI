@@ -53,6 +53,18 @@ def check(name, image):
             glyph = mask.crop((x - 12, 772, x + 12, 799))
             if glyph.histogram()[255] < 200:
                 raise ValueError(f"missing custom remove icon near ({x}, 785)")
+    elif name == "table/virtualization":
+        # HeroUI's centered 304px tray starts at y=377 in this 2x stage.
+        # The 42px heading and the next six complete rows are 84px each.
+        # Centering text inside short padded cells lifts it by 3px.
+        for top in range(461, 461 + 6 * 84, 84):
+            label = mask.crop((20, top, 340, top + 80)).getbbox()
+            if not label or label[1] not in (32, 33) or label[3] not in (54, 55):
+                raise ValueError(f"virtual row at y={top} has unexpected name bounds {label}")
+        # Separately check the first worker's name and role at the
+        # rounded column boundary. The Rust tests check the tracks exactly.
+        check_box(mask.crop((20, 461, 340, 541)), (22, 33, 183, 54), tolerance=1)
+        check_box(mask.crop((698, 461, 1008, 541)), (22, 32, 263, 60), tolerance=1)
     elif name == "typography/usage":
         # A mono or untracked heading can leave the overall bounds unchanged.
         check_box(mask.crop((0, 344, 2048, 439)), (453, 12, 1177, 68))
@@ -164,7 +176,7 @@ def main():
     for name in [*BOUNDS, "color-slider/vertical", "color-slider/disabled",
                  "color-area/disabled", "color-swatch-picker/controlled",
                  "color-swatch-picker/sizes", "skeleton/usage", "skeleton/grid",
-                 "skeleton/single-shimmer", "tag-group/with-remove-button"]:
+                 "skeleton/single-shimmer", "table/virtualization", "tag-group/with-remove-button"]:
         for theme in ("light", "dark"):
             path = args.shots / f"{name}-{theme}.png"
             try:

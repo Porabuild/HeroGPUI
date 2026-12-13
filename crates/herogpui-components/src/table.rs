@@ -1603,6 +1603,73 @@ struct ColumnTracks {
     resize_measurements: std::sync::Arc<Vec<Option<Pixels>>>,
 }
 
+impl ColumnTracks {
+    /// React Stately TableUtils.buildColumnWidths freezes tracks at their
+    /// bounds, then rounds cumulative edges in CSS pixels. Rounding each
+    /// width independently can gain or lose a pixel on every third column.
+    fn distribute_virtual_widths(&mut self, columns: &[TableColumn], available: Pixels) {
+        let available = f32::from(available).max(0.);
+        let mut remaining = f64::from(available.floor());
+        let mut flexible = Vec::new();
+        for (i, width) in self.effective_widths.iter_mut().enumerate() {
+            let (min, max) = self.layout_width_bounds[i];
+            let min = f32::from(min.unwrap_or_default()).max(32.).ceil();
+            let max = max.map_or(f32::MAX, f32::from).floor().max(min);
+            if let Some(width) = width {
+                *width = px(f32::from(*width).clamp(min, max));
+                remaining -= f64::from(f32::from(*width));
+            } else {
+                flexible.push((
+                    i,
+                    f64::from(columns[i].flex_weight),
+                    f64::from(min),
+                    f64::from(max),
+                ));
+            }
+        }
+        while !flexible.is_empty() {
+            let unit = remaining
+                / flexible
+                    .iter()
+                    .map(|&(_, weight, _, _)| weight)
+                    .sum::<f64>();
+            let violation = flexible
+                .iter()
+                .map(|&(_, weight, min, max)| {
+                    let share = unit * weight;
+                    share.clamp(min, max) - share
+                })
+                .sum::<f64>();
+            flexible.retain(|&(i, weight, min, max)| {
+                let share = unit * weight;
+                let width = share.clamp(min, max);
+                // A positive total locks the min constraints, a negative
+                // total locks the max constraints. Each pass removes at
+                // least one track before redistributing free space.
+                if violation == 0.
+                    || (violation > 0. && share < min)
+                    || (violation < 0. && share > max)
+                {
+                    self.effective_widths[i] = Some(px(width as f32));
+                    remaining -= width;
+                    false
+                } else {
+                    true
+                }
+            });
+        }
+        let mut edge = 0.;
+        for width in self.effective_widths.iter_mut().flatten() {
+            let next = edge + f32::from(*width);
+            *width = px(next.round() - edge.round());
+            edge = next;
+        }
+        if let Some(Some(last)) = self.effective_widths.last_mut() {
+            *last += px(available.fract());
+        }
+    }
+}
+
 /// The body rows after flattening, and what the keyboard reads off them.
 struct RowCollection {
     flat: Vec<FlatRow>,
@@ -1675,7 +1742,7 @@ impl RenderOnce for Table {
         let focus = self.header_focus_state(&base_id, &state, window, cx);
 
         let resizable = self.columns.iter().any(|c| c.allows_resizing);
-        let tracks = self.column_tracks(&state, frozen.as_ref());
+        let mut tracks = self.column_tracks(&state, frozen.as_ref());
         let colors = cx.colors().clone();
         // Copies of the tokens the tail needs: the row builder borrows `cx`
         // mutably, which ends the borrow `cx.colors()` holds.
@@ -1686,6 +1753,43 @@ impl RenderOnce for Table {
             self.selection_collections(&virtual_body);
 
         let mut wrapper = self.wrapper_tray(&colors, secondary, cx);
+        // A virtual grid with explicit track floors can compute the same
+        // widths before and after a row enters the window. Intrinsically
+        // sized, split and interactively resized grids still use flex layout.
+        if virtual_body.projection.is_some()
+            && frozen.is_none()
+            && !resizable
+            && (!selectable || self.selection_weight.is_none())
+            && self
+                .columns
+                .iter()
+                .all(|column| column.min_width.is_some() && column.flex_weight.is_finite())
+            && tracks.effective_widths.iter().any(Option::is_none)
+        {
+            let viewport = window.use_keyed_state(
+                element_id::scoped(&base_id, "virtual-viewport-width"),
+                cx,
+                |_, _| None::<Pixels>,
+            );
+            if let Some(width) = *viewport.read(cx) {
+                let selection = if selectable { px(40.) } else { px(0.) };
+                let available = width - selection - self.padding.unwrap_or_default() * 2.;
+                tracks.distribute_virtual_widths(&self.columns, available);
+            }
+            // Read the scroll viewport, never the overflowing grid. This
+            // lets a previously wide table shrink again without feedback.
+            wrapper = wrapper.on_children_prepainted(move |bounds, window, cx| {
+                if let Some(scroll) = bounds.first() {
+                    let width = Some(scroll.size.width);
+                    if *viewport.read(cx) != width {
+                        viewport.update(cx, |stored, _| *stored = width);
+                        // Prepaint runs during a draw. Explicitly schedule
+                        // the follow-up layout, including on an idle web tab.
+                        window.request_animation_frame();
+                    }
+                }
+            });
+        }
 
         // `useTable`'s `state.treeColumn != null` means the collection was
         // built as a tree, not merely that a column index was named:
@@ -1833,7 +1937,9 @@ impl RenderOnce for Table {
             virtual_body.visible_count,
             cx,
         );
-        if capped.is_some() && (self.on_load_more.is_some() || self.is_pending) {
+        if (capped.is_some() && (self.on_load_more.is_some() || self.is_pending))
+            || (virtual_body.list_state.is_some() && self.is_pending)
+        {
             round_bottom = None;
         }
         let RowCollection {
@@ -3774,7 +3880,7 @@ impl Table {
     }
 
     /// The intrusive `gpui::list` state of an `estimatedRowHeight` virtual
-    /// body, reset whenever the visible row count changes.
+    /// body, including its trailing loader when pending.
     fn virtual_list_state(
         &self,
         base_id: &gpui::ElementId,
@@ -3788,7 +3894,7 @@ impl Table {
             &self.virtual_rows,
         ) {
             (None, Some(estimate), Some((_, identity, _, _))) => {
-                let count = virtual_visible_count;
+                let count = virtual_visible_count + usize::from(self.is_pending);
                 let overdraw = self.max_h.unwrap_or(px(400.)).max(estimate * 3.);
                 let state = window
                     .use_keyed_state(
@@ -3802,8 +3908,15 @@ impl Table {
                     .read(cx)
                     .list_state()
                     .clone();
-                if state.item_count() != count {
-                    state.reset(count);
+                // The loader is the last list item, outside the collection
+                // projection. Preserve the scroll anchor when it appears,
+                // disappears or is replaced by the next page.
+                let old = state.item_count();
+                if old != count {
+                    state.splice(old.min(count)..old, count.saturating_sub(old));
+                    if count > old {
+                        return Some(state.with_uniform_item_height(estimate));
+                    }
                 }
                 Some(state)
             }
@@ -4696,7 +4809,7 @@ impl Table {
     /// measured [`VirtualList`](crate::VirtualList) for `estimatedRowHeight`, or every flattened
     /// plain row.
     fn body_rows(
-        &self,
+        &mut self,
         mut body: gpui::Stateful<gpui::Div>,
         rows_in: BodyRows<'_>,
         window: &Window,
@@ -4768,13 +4881,32 @@ impl Table {
             let height = self.max_h.unwrap_or(px(400.));
             let rows = ctx.clone();
             let projection = virtual_projection;
+            let estimate = self
+                .estimated_row_height
+                .expect("measured list needs an estimate");
+            let last_width = state.viewport_bounds().size.width;
+            let loader_height = self.loader_height.unwrap_or(estimate);
+            let mut loader = self.is_pending.then(|| {
+                self.pending_row(
+                    base_id,
+                    cx.colors().muted,
+                    crate::i18n::ui_string(crate::i18n::UiString::LoadingMore, cx),
+                )
+                .h(loader_height)
+                .into_any_element()
+            });
             let measured_heights =
                 virtual_row_heights.expect("estimated row height creates a measurement store");
             body = body.child(
                 crate::VirtualList::new(
                     element_id::scoped(base_id, "variable-rows"),
-                    &crate::VirtualListHandle::from_list_state(state),
+                    &crate::VirtualListHandle::from_list_state(state.clone()),
                     move |i, _window, cx| {
+                        if i == row_count {
+                            return loader.take().unwrap_or_else(|| {
+                                gpui::div().h(loader_height).into_any_element()
+                            });
+                        }
                         let (source_index, key, metadata) = &projection[i];
                         let row_data = factory(*source_index);
                         let row = rows.row(
@@ -4815,6 +4947,21 @@ impl Table {
                 )
                 .height(height),
             );
+            // GPUI 0.3.0 clears all item height hints at first prepaint
+            // and on width changes. Seed them afterwards, or the first
+            // large wheel gesture can only reach the end of the overdraw.
+            body = body.child(
+                gpui::canvas(
+                    move |_, window, _| {
+                        if state.viewport_bounds().size.width != last_width {
+                            state.clone().with_uniform_item_height(estimate);
+                            window.request_animation_frame();
+                        }
+                    },
+                    |_, _, _, _| {},
+                )
+                .absolute(),
+            );
         } else {
             for (i, (row_data, depth, has_children, tree_key, _)) in flat.into_iter().enumerate() {
                 body = body.child(ctx.row(
@@ -4850,6 +4997,7 @@ impl Table {
             muted,
             loading_text,
         } = load_more;
+        let measured = variable_scroll.is_some();
         if let Some(cb) = self.on_load_more.clone() {
             let scroll_offset = self.load_more_offset;
             table = table.child(
@@ -4918,12 +5066,24 @@ impl Table {
                     |_, _, _, _| {},
                 )
                 .size(px(1.))
+                .when(measured, |probe| probe.absolute())
                 .flex_shrink_0(),
             );
         }
 
-        if self.is_pending {
-            let mut sentinel = gpui::div()
+        if self.is_pending && !measured {
+            table = table.child(self.pending_row(base_id, muted, loading_text));
+        }
+        table
+    }
+
+    fn pending_row(
+        &mut self,
+        base_id: &gpui::ElementId,
+        muted: gpui::Hsla,
+        loading_text: SharedString,
+    ) -> gpui::Stateful<gpui::Div> {
+        let mut sentinel = gpui::div()
             .id(element_id::scoped(base_id, "load-more"))
             .flex()
             .flex_shrink_0()
@@ -4937,19 +5097,17 @@ impl Table {
             .when_some(self.loader_height, |el, h| el.h(h))
             .text_size(px(13.))
             .text_color(muted);
-            if let Some(content) = self.load_more_content.take() {
-                sentinel = sentinel.child(content);
-            } else {
-                sentinel = sentinel
-                    .child(
-                        crate::spinner::Spinner::new(element_id::scoped(base_id, "load-spinner"))
-                            .size(herogpui_core::Size::Sm),
-                    )
-                    .child(loading_text);
-            }
-            table = table.child(sentinel);
+        if let Some(content) = self.load_more_content.take() {
+            sentinel = sentinel.child(content);
+        } else {
+            sentinel = sentinel
+                .child(
+                    crate::spinner::Spinner::new(element_id::scoped(base_id, "load-spinner"))
+                        .size(herogpui_core::Size::Sm),
+                )
+                .child(loading_text);
         }
-        table
+        sentinel
     }
 
     /// Which of the row run's edges coincide with a curved edge of the box
@@ -5468,7 +5626,10 @@ impl RowCtx {
             .when_some(min_width, |e, w| e.min_w(w))
             .when_some(max_width, |e, w| e.max_w(w))
             .flex()
-            .items_center()
+            // Virtual cells are blocks. Centering content in the space
+            // left after padding shifts it up when a fixed row is short.
+            .when(self.virtualized, |cell| cell.items_start())
+            .when(!self.virtualized, |cell| cell.items_center())
             .gap(px(6.))
             .relative()
             // `.table__cell` is `px-4 py-3`.

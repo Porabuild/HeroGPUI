@@ -21985,7 +21985,7 @@
         "prop": "loaderHeight",
         "type": "number | undefined",
         "default": "48",
-        "description": "Fixed height of the load-more row.",
+        "description": "Height of the load-more row. In a measured virtual table it follows the final data row inside the viewport and defaults to the estimated row height.",
         "rustOwner": "Table",
         "rust": "loader_height(height)",
         "status": "implemented"

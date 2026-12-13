@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
-    "artifactSha256": "af34af15bf3b73ece9adadccb6a8b1f66df32a9de5c7311f7df60cb55458dcd8",
-    "glueSha256": "5cabdd5d6ad2b6cbf96f8043bf19696dd377aa6fa76e04abbda4e2ec91eab35c",
+    "inputsSha256": "66abca2ecf1d6271163fc89ea4bced9e5a9294e75f4141fba454d97589756fc4",
+    "artifactSha256": "e872b31fe7473d53f23b64c46d285f03a38a2a1b02ff8291d8dc6d0002356b8d",
+    "glueSha256": "2c96dda00a687d7670a9f42cf26c0f47a81e7b5f243d1a000ddf9e9e025514ae",
     "commit": null,
     "source": "local"
   },
@@ -16,12 +16,12 @@
   "stage": "plain",
   "timeFieldLocalTime": "12:00:00",
   "viewport": "1024x681@2",
-  "boot_ms": 272,
+  "boot_ms": 271,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "272 ms"
+      "detail": "271 ms"
     },
     {
       "name": "blank-baseline",
@@ -182,7 +182,7 @@
       "section": "Virtualization",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "bed91ac27e56c901bd7e885b70f5fea152a8ea7834ba1f343db6be3b1cfed614",
+      "screenshot_sha256": "cc8f69703f1725ea6a3170d50fb9581c0447969ceeeccf62aae4d71a9c68594b",
       "detail": null
     },
     {
@@ -191,7 +191,7 @@
       "section": "Variable Row Heights",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "4a655e6a1160cb4a9defaa22f87ca896586d7ab13f07efb2238c37757487ce63",
+      "screenshot_sha256": "3aea5dbfb923c1c2d63187518b4a36c2511890409908fc76a1b488455d744355",
       "detail": null
     },
     {
