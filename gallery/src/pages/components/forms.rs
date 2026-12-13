@@ -1781,9 +1781,60 @@ impl Gallery {
         )
     }
 
+    fn otp_account(
+        &mut self,
+        key: &'static str,
+        variant: FieldVariant,
+        cx: &mut Context<'_, Self>,
+    ) -> gpui::Div {
+        gpui::div()
+            .w_full()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .child(
+                gpui::div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(4.))
+                    .child(h::Label::new("Verify account").into_any_element())
+                    .child(muted_para("We've sent a code to a****@gmail.com", cx)),
+            )
+            .child(
+                h::InputOTP::new(self.demo_otp(key, 6, cx))
+                    .aria_label("Verify account")
+                    .variant(variant)
+                    .separator()
+                    .into_any_element(),
+            )
+            .child(
+                gpui::div()
+                    .flex()
+                    .items_center()
+                    .gap(px(5.))
+                    .px(px(4.))
+                    .pt(px(4.))
+                    .child(muted_para("Didn't receive a code?", cx))
+                    .child(
+                        h::Link::new(el_id(format!("{key}-resend")))
+                            .label("Resend")
+                            .href("#")
+                            .sx(|el| {
+                                el.text_color(cx.colors().foreground)
+                                    .underline()
+                                    .font_family(crate::app::FONT_FAMILY)
+                                    .text_size(px(16.))
+                                    .line_height(px(24.))
+                            }),
+                    )
+                    .into_any_element(),
+            )
+    }
+
     pub fn page_input_otp(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let done = self.otp_done.clone();
         let otp_typed = self.otp_typed.clone();
+        let stack = || gpui::div().flex().flex_col().gap(px(8.));
+        let column = || stack().w(px(280.)).max_w_full();
         component_doc_page!(
             "Input OTP",
             crate::pages::Page::InputOtp.description(),
@@ -1791,161 +1842,185 @@ impl Gallery {
             vec![
                 (
                     "Usage", "Type or insert the six digits as one code. The separator does not take a slot.",
-                    // v3 labels the field, explains where the code went, and
-                    // splits the six slots into two groups around a separator,
-                    // all inside a 280px column.
-                    specimen_body("otp-main", gpui::div()
-                        .w(px(280.))
-                        .flex()
-                        .flex_col()
-                        .gap(px(8.))
-                        .child(gpui::div().flex().flex_col().gap(px(4.))
-                            .child(h::Label::new("Verify account").into_any_element())
-                            .child(muted_para("We've sent a code to a****@gmail.com", cx)))
-                        .child(h::InputOTP::new(self.demo_otp("otp-usage", 6, cx)).aria_label("Verify account")
-                            .separator()
-                            .into_any_element())
-                        .child(gpui::div()
-                            .flex()
-                            .items_center()
-                            .gap(px(5.))
-                            .px(px(4.))
-                            .pt(px(4.))
-                            .child(muted_para("Didn't receive a code?", cx))
-                            .child(h::Link::new("otp-resend").label("Resend").href("#")
-                                .sx(|el| el.text_color(cx.colors().foreground).underline()
-                                    .font_family(crate::app::FONT_FAMILY).text_size(px(16.)).line_height(px(24.))))
-                            .into_any_element())
-                        .into_any_element(), cx),
+                    specimen_body("otp-main", self.otp_account("otp-usage", FieldVariant::Primary, cx)
+                        .w(px(280.)).max_w_full().into_any_element(), cx),
                 ),
                 (
                     "Variants",
-                    col(vec![
-                        specimen_body(
-                            "otp-variant-Primary",
-                            h::InputOTP::new(self.demo_otp("otp-primary", 6, cx)).aria_label("Verification code").into_any_element(),
-                            cx,
-                        ),
-                        specimen_body(
-                            "otp-variant-Secondary",
-                            h::InputOTP::new(self.demo_otp("otp-secondary", 6, cx)).aria_label("Verification code")
-                                .variant(FieldVariant::Secondary)
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    stack().gap(px(24.))
+                        .child(specimen_body("otp-variant-Primary", stack()
+                            .child(h::Label::new("Primary variant"))
+                            .child(h::InputOTP::new(self.demo_otp("otp-primary", 6, cx))
+                                .aria_label("Primary variant").separator()).into_any_element(), cx))
+                        .child(specimen_body("otp-variant-Secondary", stack()
+                            .child(h::Label::new("Secondary variant"))
+                            .child(h::InputOTP::new(self.demo_otp("otp-secondary", 6, cx))
+                                .aria_label("Secondary variant").variant(FieldVariant::Secondary).separator())
+                            .into_any_element(), cx))
+                        .into_any_element(),
                 ),
                 (
                     "In Surface",
-                    specimen_body("otp-in-surface", col(vec![h::Surface::new()
+                    specimen_body("otp-in-surface", h::Surface::new()
                         .padding(px(24.))
-                        .child(
-                            h::InputOTP::new(self.demo_otp("otp-surface", 6, cx)).aria_label("Verification code")
-                                .variant(FieldVariant::Secondary),
-                        )
-                        .into_any_element()]), cx),
+                        .sx(|el| el.w_full().rounded(px(24.)))
+                        .child(self.otp_account("otp-surface", FieldVariant::Secondary, cx))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Disabled State",
-                    specimen_body("otp-disabled", col(vec![h::InputOTP::new(self.demo_otp("otp-disabled", 6, cx)).aria_label("Verification code")
-                        .is_disabled(true)
-                        .into_any_element()]), cx),
+                    specimen_body("otp-disabled", column()
+                        .child(h::Label::new("Verify account").is_disabled(true))
+                        .child(h::Description::new("Code verification is currently disabled"))
+                        .child(h::InputOTP::new(self.demo_otp("otp-disabled", 6, cx))
+                            .aria_label("Verify account").separator().is_disabled(true))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Four Digits",
-                    specimen_body("otp-four-digits", col(vec![
-                        h::InputOTP::new(self.demo_otp("otp-four", 4, cx)).aria_label("Verification code").into_any_element()
-                    ]), cx),
+                    specimen_body("otp-four-digits", column()
+                        .child(h::Label::new("Enter PIN"))
+                        .child(h::InputOTP::new(self.demo_otp("otp-four", 4, cx)).aria_label("Enter PIN"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("otp-controlled", col(vec![
-                        h::InputOTP::new(self.demo_otp("otp-controlled", 6, cx)).aria_label("Verification code")
-                            // `value` seeds the caller's copy into the field
-                            // once, which is what "controlled" means here.
-                            .value(otp_typed.as_str())
+                    specimen_body("otp-controlled", column()
+                        .child(h::Label::new("Verify account"))
+                        .child(h::InputOTP::new(self.demo_otp("otp-controlled", 6, cx))
+                            .aria_label("Verify account").separator().value(otp_typed.as_str())
                             .on_change(cx.listener(|this, code: &str, _, cx| {
                                 this.otp_typed = code.to_owned();
                                 cx.notify();
-                            }))
-                            .into_any_element(),
-                        para(
-                            &if otp_typed.is_empty() {
-                                "Nothing typed yet".to_owned()
-                            } else {
-                                format!("Value: {otp_typed}")
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                            })))
+                        .child(if otp_typed.is_empty() {
+                            h::Description::new("Enter a 6-digit code").into_any_element()
+                        } else {
+                            gpui::div().flex().items_center().gap(px(4.))
+                                .child(h::Description::new(format!("Value: {otp_typed} ({}/6) •", otp_typed.len())))
+                                .child(h::Link::new("otp-clear").label("Clear")
+                                    .sx(|el| el.underline().text_size(px(14.)).text_color(cx.colors().foreground))
+                                    .on_press(cx.listener(|this, _, _, cx| {
+                                        this.otp_typed.clear();
+                                        this.demo_otp["otp-controlled"].update(cx, |s, cx| { s.clear(); cx.notify(); });
+                                        cx.notify();
+                                    })))
+                                .into_any_element()
+                        }).into_any_element(), cx),
                 ),
                 (
                     "On Complete",
-                    specimen_body("otp-on-complete", col(vec![
-                        h::InputOTP::new(self.demo_otp("otp-complete", 6, cx)).aria_label("Verification code")
-                            .on_complete(cx.listener(|this, code: &str, _, cx| {
-                                this.otp_done = code.to_owned();
+                    specimen_body("otp-on-complete", {
+                        let state = self.demo_otp("otp-complete", 6, cx);
+                        let form = h::Form::new().field(h::FormField::code("code", state.clone()))
+                            .on_submit(cx.listener(|this, _: &h::FormData, _, cx| {
+                                if !this.otp_complete || this.otp_completion_task.is_some() { return; }
+                                this.otp_completion_task = Some(cx.spawn(async move |this, cx| {
+                                    cx.background_executor().timer(std::time::Duration::from_secs(2)).await;
+                                    let _ = this.update(cx, |this, cx| {
+                                        this.otp_completion_task = None;
+                                        this.otp_complete = false;
+                                        this.demo_otp["otp-complete"].update(cx, |s, cx| { s.clear(); cx.notify(); });
+                                        cx.notify();
+                                    });
+                                }));
                                 cx.notify();
-                            }))
-                            .into_any_element(),
-                        para(
-                            &if done.is_empty() {
-                                "`onComplete` fires once every slot is filled".to_owned()
-                            } else {
-                                format!("Completed with {done}")
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                            }));
+                        let submit = form.submit_handler();
+                        column().child(form.child(stack()
+                            .child(h::Label::new("Verify account"))
+                            .child(h::InputOTP::new(state).name("code").aria_label("Verify account").separator()
+                                .on_change(cx.listener(|this, _: &str, _, cx| { this.otp_complete = false; cx.notify(); }))
+                                .on_complete(cx.listener(|this, _: &str, _, cx| { this.otp_complete = true; cx.notify(); }))))
+                            .child(pending_submit("otp-complete-submit", "Verify Code", "Verifying...", self.otp_completion_task.is_some(), cx)
+                                .is_disabled(!self.otp_complete).on_press(move |_, w, cx| submit(w, cx))))
+                            .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Form Example",
-                    specimen_body("otp-form-example", col(vec![{
+                    specimen_body("otp-form-example", {
                         let state = self.demo_otp("otp-form", 6, cx);
-                        h::Form::new()
-                            .field(h::FormField::code("code", state.clone()).is_required(true))
-                            .child(h::InputOTP::new(state).name("code"))
-                            .child(h::Button::new("otp-form-submit").label("Verify"))
+                        let complete = state.read(cx).is_complete();
+                        let form = h::Form::new().field(h::FormField::code("code", state.clone()))
+                            .on_submit(cx.listener(|this, data: &h::FormData, _, cx| {
+                                let code = data.text("code").unwrap_or_default();
+                                if code.len() != 6 || this.otp_form_task.is_some() { return; }
+                                this.otp_form_invalid = false;
+                                this.otp_form_task = Some(cx.spawn(async move |this, cx| {
+                                    cx.background_executor().timer(std::time::Duration::from_millis(1500)).await;
+                                    let _ = this.update(cx, |this, cx| {
+                                        this.otp_form_task = None;
+                                        let state = &this.demo_otp["otp-form"];
+                                        // A late reply belongs only to the submitted code.
+                                        if state.read(cx).code() == code.as_ref() {
+                                            this.otp_form_invalid = code.as_ref() != "123456";
+                                            if !this.otp_form_invalid {
+                                                state.update(cx, |s, cx| { s.clear(); cx.notify(); });
+                                            }
+                                        }
+                                        cx.notify();
+                                    });
+                                }));
+                                cx.notify();
+                            }));
+                        let submit = form.submit_handler();
+                        column().child(form.child(stack()
+                            .child(h::Label::new("Two-factor authentication"))
+                            .child(h::Description::new("Enter the 6-digit code from your authenticator app"))
+                            .child(h::InputOTP::new(state).name("code").aria_label("Two-factor authentication")
+                                .separator().is_invalid(self.otp_form_invalid)
+                                .on_change(cx.listener(|this, _: &str, _, cx| { this.otp_form_invalid = false; cx.notify(); })))
+                            .child(h::FieldError::new().id("otp-form-error").message("Invalid code. Please try again.")
+                                .is_invalid(self.otp_form_invalid)))
+                            .child(pending_submit("otp-form-submit", "Verify", "Verifying...", self.otp_form_task.is_some(), cx)
+                                .is_disabled(!complete).on_press(move |_, w, cx| submit(w, cx)))
+                            .child(gpui::div().flex().items_center().justify_center().gap(px(4.))
+                                .child(muted_para("Having trouble?", cx))
+                                .child(h::Link::new("otp-backup").label("Use backup code").href("#")
+                                    .sx(|el| el.text_color(cx.colors().foreground).underline()
+                                        .font_family(crate::app::FONT_FAMILY).text_size(px(14.)).line_height(px(20.))))))
                             .into_any_element()
-                    }]), cx),
+                    }, cx),
                 ),
                 (
                     "With Pattern",
-                    specimen_body("otp-pattern", col(vec![
-                        spec(
-                            "Digits (default)",
-                            h::InputOTP::new(self.demo_otp("otp-pat-digits", 4, cx)).aria_label("Verification code")
-                                .pattern(h::OtpPattern::Digits),
-                            cx,
-                        ),
-                        spec(
-                            "Alphanumeric",
-                            h::InputOTP::new(self.demo_otp("otp-pat-alnum", 4, cx)).aria_label("Verification code")
-                                .pattern(h::OtpPattern::Alphanumeric),
-                            cx,
-                        ),
-                        spec(
-                            "Any character",
-                            h::InputOTP::new(self.demo_otp("otp-pat-any", 4, cx)).aria_label("Verification code")
-                                .pattern(h::OtpPattern::Any),
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("otp-pattern", column()
+                        .child(h::Label::new("Enter code (letters only)"))
+                        .child(h::Description::new("Only alphabetic characters are allowed"))
+                        .child(h::InputOTP::new(self.demo_otp("otp-pat-letters", 6, cx))
+                            .aria_label("Enter code (letters only)").separator().pattern_filter(|ch| ch.is_ascii_alphabetic()))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Validation",
-                    specimen_body("otp-validation", col(vec![
-                        h::InputOTP::new(self.demo_otp("otp-validate", 6, cx)).aria_label("Verification code")
-                            .validate(|code| {
-                                (code.chars().count() < 6).then(|| "Enter all six digits".into())
-                            })
-                            .into_any_element(),
-                        h::InputOTP::new(self.demo_otp("otp-invalid", 6, cx)).aria_label("Verification code")
-                            // `isInvalid` from the outside: what a rejected code
-                            // looks like when the server says so.
-                            .is_invalid(true)
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("otp-validation", {
+                        let state = self.demo_otp("otp-validate", 6, cx);
+                        let complete = state.read(cx).is_complete();
+                        let form = h::Form::new().field(h::FormField::code("code", state.clone()))
+                            .on_submit(cx.listener(|this, data: &h::FormData, _, cx| {
+                                let code = data.text("code").unwrap_or_default();
+                                if code.len() != 6 { return; }
+                                this.otp_validation_invalid = code.as_ref() != "123456";
+                                if !this.otp_validation_invalid {
+                                    this.demo_otp["otp-validate"].update(cx, |s, cx| { s.clear(); cx.notify(); });
+                                    h::Toast::new("Code verified successfully!").push(Some(std::time::Duration::from_secs(4)), cx);
+                                }
+                                cx.notify();
+                            }));
+                        let submit = form.submit_handler();
+                        column().child(form.child(stack()
+                            .child(h::Label::new("Verify account"))
+                            .child(h::Description::new("Hint: The code is 123456"))
+                            .child(h::InputOTP::new(state).name("code").aria_label("Verify account")
+                                .separator().is_invalid(self.otp_validation_invalid)
+                                .on_change(cx.listener(|this, _: &str, _, cx| { this.otp_validation_invalid = false; cx.notify(); })))
+                            .child(h::FieldError::new().id("otp-validation-error").message("Invalid code. Please try again.")
+                                .is_invalid(self.otp_validation_invalid))
+                            .child(gpui::div().flex().child(h::Button::new("otp-validate-submit").label("Submit")
+                                .is_disabled(!complete).on_press(move |_, w, cx| submit(w, cx))))))
+                            .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Filled & Active",

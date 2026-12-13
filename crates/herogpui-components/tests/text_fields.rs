@@ -1120,6 +1120,55 @@ fn input_otp_value_builder_seeds_once_and_never_clobbers_edits(cx: &mut TestAppC
     );
 }
 
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn input_otp_exposes_disabled_and_invalid_independently(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::observer::{self, Observer, PaintedControl};
+    thread_local! {
+        static FRAME: std::cell::RefCell<Vec<PaintedControl>> = const { std::cell::RefCell::new(Vec::new()) };
+    }
+    let locked = cx.new(|cx| OtpState::with_length(cx, 4));
+    let rejected = cx.new(|cx| OtpState::with_length(cx, 4));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(InputOTP::new(locked.clone()).is_disabled(true))
+            .child(InputOTP::new(rejected.clone()).is_invalid(true))
+            .into_any_element()
+    });
+    cx.update(|window, cx| {
+        cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+        observer::begin_frame(window, cx);
+        window.draw(cx).clear(cx);
+    });
+    let controls = FRAME.take();
+    assert_eq!(controls.len(), 2);
+    assert!(controls[0].node.is_disabled());
+    assert!(controls[0].node.invalid().is_none());
+    assert!(!controls[1].node.is_disabled());
+    assert!(controls[1].node.invalid().is_some());
+}
+
+#[gpui::test]
+fn input_otp_letters_only_filters_keys_insertions_and_paste(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| OtpState::with_length(cx, 6));
+    let view = state.clone();
+    let cx = open_host(cx, move || {
+        InputOTP::new(view.clone())
+            .pattern(OtpPattern::Any)
+            .pattern_filter(|ch| ch.is_ascii_alphabetic())
+            .into_any_element()
+    });
+    click(cx, 19., 20.);
+    press(cx, "1");
+    press(cx, "a");
+    cx.simulate_input("B2c");
+    cx.write_to_clipboard(gpui::ClipboardItem::new_string("D-3eF".to_owned()));
+    press(cx, "ctrl-v");
+    assert_eq!(cx.update(|_, cx| state.read(cx).code()), "aBcDeF");
+}
+
 #[gpui::test]
 fn input_otp_rejects_wrong_length_and_non_digits(cx: &mut TestAppContext) {
     let changes = events();

@@ -9,10 +9,9 @@ use gpui::{
 use herogpui_core::{element_id, FieldVariant};
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::A11y as _;
+use crate::a11y::{A11y as _, ControlA11y as _, ControlState};
 use crate::input::{char_to_utf16, utf16_to_char};
 
-/// Editable state for an OTP field: one char per cell.
 /// Which characters an OTP cell accepts (`pattern`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum OtpPattern {
@@ -35,10 +34,14 @@ impl OtpPattern {
 
     /// Whether `ch` may be entered into a cell.
     pub fn accepts(self, ch: char) -> bool {
+        self.predicate()(ch)
+    }
+
+    fn predicate(self) -> fn(char) -> bool {
         match self {
-            OtpPattern::Digits => ch.is_ascii_digit(),
-            OtpPattern::Alphanumeric => ch.is_ascii_alphanumeric(),
-            OtpPattern::Any => !ch.is_control(),
+            OtpPattern::Digits => |ch| ch.is_ascii_digit(),
+            OtpPattern::Alphanumeric => |ch| ch.is_ascii_alphanumeric(),
+            OtpPattern::Any => |ch| !ch.is_control(),
         }
     }
 
@@ -234,7 +237,7 @@ fn refresh_stored_validity(
 struct OtpEditor {
     state: Entity<OtpState>,
     slots: Rc<Vec<Cell<gpui::Bounds<Pixels>>>>,
-    pattern: OtpPattern,
+    pattern: fn(char) -> bool,
     paste_transformer: Option<std::sync::Arc<dyn Fn(&str) -> String>>,
     on_change: Option<OnComplete>,
     on_complete: Option<OnComplete>,
@@ -275,10 +278,7 @@ impl OtpEditor {
         if !self.state.read(cx).is_successful() {
             return;
         }
-        let mut chars = text
-            .chars()
-            .filter(|ch| self.pattern.accepts(*ch))
-            .peekable();
+        let mut chars = text.chars().filter(|ch| (self.pattern)(*ch)).peekable();
         if !text.is_empty() && chars.peek().is_none() {
             return;
         }
@@ -298,7 +298,7 @@ impl OtpEditor {
                 }
             }
             for (slot, ch) in s.cells[start..].iter_mut().zip(chars) {
-                *slot = if pasted { ch.to_ascii_uppercase() } else { ch };
+                *slot = ch;
                 start += 1;
                 changed = true;
             }
@@ -593,7 +593,7 @@ pub struct InputOTP {
     paste_transformer: Option<std::sync::Arc<dyn Fn(&str) -> String + 'static>>,
     is_invalid: bool,
     placeholder: Option<SharedString>,
-    pattern: OtpPattern,
+    pattern: fn(char) -> bool,
     on_change: Option<std::sync::Arc<dyn Fn(&str, &mut Window, &mut App) + 'static>>,
     state: Entity<OtpState>,
     is_disabled: bool,
@@ -652,7 +652,7 @@ impl InputOTP {
             paste_transformer: None,
             is_invalid: false,
             placeholder: None,
-            pattern: OtpPattern::Digits,
+            pattern: OtpPattern::Digits.predicate(),
             on_change: None,
             state,
             is_disabled: false,
@@ -784,7 +784,15 @@ impl InputOTP {
 
     /// `pattern` — the characters a cell accepts. Defaults to digits.
     pub fn pattern(mut self, pattern: OtpPattern) -> Self {
-        self.pattern = pattern;
+        self.pattern = pattern.predicate();
+        self
+    }
+
+    /// Accept individual characters from typing, text insertion and paste.
+    /// The last call to this builder or [Self::pattern] wins. As with the
+    /// built-in patterns, programmatically assigned values are left alone.
+    pub fn pattern_filter(mut self, accepts: fn(char) -> bool) -> Self {
+        self.pattern = accepts;
         self
     }
 
@@ -935,7 +943,8 @@ impl RenderOnce for InputOTP {
         let mut row = gpui::div()
             .id(base_id.clone())
             .map(|el| crate::a11y::observe(el, cx, None, |el| el.a11y_named(crate::a11y::Role::TextInput, &name)
-            .a11y_text(&code_now, self.placeholder.as_ref())))
+            .a11y_text(&code_now, self.placeholder.as_ref())
+            .a11y_state(ControlState { disabled, invalid, ..ControlState::default() })))
             .flex()
             .items_center()
             .gap(slot_gap)

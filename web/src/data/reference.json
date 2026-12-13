@@ -10321,7 +10321,7 @@
         "prop": "isDisabled",
         "type": "boolean",
         "default": "false",
-        "description": "Whether the input is disabled.",
+        "description": "Disables editing and focus and marks the accessible text input disabled.",
         "rustOwner": "InputOTP",
         "rust": "is_disabled(bool)",
         "status": "implemented"
@@ -10331,7 +10331,7 @@
         "prop": "isInvalid",
         "type": "boolean",
         "default": "false",
-        "description": "Whether the input is invalid.",
+        "description": "Marks the slots and the accessible text input invalid.",
         "rustOwner": "InputOTP",
         "rust": "is_invalid(bool)",
         "status": "implemented"
@@ -10361,7 +10361,7 @@
         "prop": "pattern",
         "type": "string",
         "default": "—",
-        "description": "Regular expression for accepted characters.",
+        "description": "Choose a built-in pattern or use pattern_filter for a per-character predicate, including ASCII letters only.",
         "rustOwner": "InputOTP",
         "rust": "pattern(OtpPattern)",
         "status": "partial"
