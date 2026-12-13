@@ -2,56 +2,8 @@
 
 use super::*;
 use crate::a11y::ControlA11y as _;
-use crate::time_field::{HourCycle, Time, TimeField, TimeGranularity, TimeState};
-
-#[derive(Clone)]
-struct RangeClock {
-    times: [Entity<TimeState>; 2],
-    precision: TimeGranularity,
-    cycle: HourCycle,
-}
-
-struct ClockDefaults {
-    clock: RangeClock,
-    values: [Option<Time>; 2],
-}
-
-impl RangeClock {
-    fn granularity(&self) -> Granularity {
-        match self.precision {
-            TimeGranularity::Hour => Granularity::Hour,
-            TimeGranularity::Minute => Granularity::Minute,
-            TimeGranularity::Second => Granularity::Second,
-        }
-    }
-
-    // DateField writes the ISO value before invoking its change callback.
-    // Only the edited endpoint should replace its TimeField display.
-    fn accept_edit(&self, index: usize, input: &Entity<crate::input::InputState>, cx: &mut App) {
-        let (_, time) = parse_value(input.read(cx).value());
-        if time.is_some() && self.times[index].read(cx).value != time {
-            self.times[index].update(cx, |state, cx| {
-                state.set_uncontrolled_value(time);
-                cx.notify();
-            });
-        }
-    }
-}
-
-fn endpoint_text(date: Option<Date>, clock: Option<&RangeClock>, index: usize, cx: &App) -> String {
-    date.map_or_default(|date| match clock {
-        Some(clock) => {
-            let time = clock.times[index].read(cx).value;
-            // Leave a cleared time empty. format_value otherwise substitutes midnight.
-            if time.is_some() {
-                format_value(date, time, clock.granularity())
-            } else {
-                date.format_iso()
-            }
-        }
-        None => date.format_iso(),
-    })
-}
+use crate::time_field::TimeField;
+use crate::time_field::{HourCycle, TimeGranularity, TimeState};
 
 // DateRangePicker
 // ---------------------------------------------------------------------------
@@ -192,7 +144,8 @@ pub struct DateRangePicker {
     label: Option<SharedString>,
     trigger_indicator: Option<gpui::AnyElement>,
     range_separator: Option<gpui::AnyElement>,
-    clock: Option<RangeClock>,
+    popover_footer: Option<gpui::AnyElement>,
+    clock: Option<PickerClock<2>>,
     time_labels: Option<[SharedString; 2]>,
     zone_label: Option<SharedString>,
     force_zeros: bool,
@@ -212,7 +165,7 @@ pub struct DateRangePicker {
     start_form_state: Rc<RefCell<crate::form::LiveFormFieldState>>,
     end_form_state: Rc<RefCell<crate::form::LiveFormFieldState>>,
     form_is_disabled: Rc<Cell<bool>>,
-    form_clock: Rc<RefCell<Option<ClockDefaults>>>,
+    form_clock: Rc<RefCell<Option<ClockDefaults<2>>>>,
     form_default: Rc<RefCell<Option<(Date, Date)>>>,
     form_on_change: Rc<RefCell<Option<std::sync::Arc<dyn Fn(&mut Window, &mut App) + 'static>>>>,
     start_field_state: Rc<RefCell<Option<Entity<crate::input::InputState>>>>,
@@ -242,7 +195,7 @@ impl DateRangePicker {
         precision: TimeGranularity,
         cycle: HourCycle,
     ) -> Self {
-        self.clock = Some(RangeClock {
+        self.clock = Some(PickerClock {
             times: [start, end],
             precision,
             cycle,
@@ -288,7 +241,7 @@ impl DateRangePicker {
         let restore_start = Rc::downgrade(&start_form_state);
         let restore_end = Rc::downgrade(&end_form_state);
         let restore_is_disabled = form_is_disabled.clone();
-        let form_clock = Rc::new(RefCell::new(None::<ClockDefaults>));
+        let form_clock = Rc::new(RefCell::new(None::<ClockDefaults<2>>));
         let restore_clock = form_clock.clone();
         let restore_default = form_default.clone();
         let restore_callback = form_on_change.clone();
@@ -304,15 +257,10 @@ impl DateRangePicker {
                     .borrow()
                     .map(|range: (Date, Date)| (Some(range.0), Some(range.1)))
                     .unwrap_or((None, None));
-                let clock = restore_clock.borrow().as_ref().map(|defaults| {
-                    for (time, value) in defaults.clock.times.iter().zip(defaults.values) {
-                        time.update(cx, |state, cx| {
-                            state.set_uncontrolled_value(value);
-                            cx.notify();
-                        });
-                    }
-                    defaults.clock.clone()
-                });
+                let clock = restore_clock
+                    .borrow()
+                    .as_ref()
+                    .map(|defaults| defaults.restore(cx));
                 restore_state.update(&mut *cx, |state, cx| {
                     state.start = start;
                     state.end = end;
@@ -374,6 +322,7 @@ impl DateRangePicker {
             label: None,
             trigger_indicator: None,
             range_separator: None,
+            popover_footer: None,
             clock: None,
             time_labels: None,
             zone_label: None,
@@ -422,10 +371,7 @@ impl DateRangePicker {
         if let Some(clock) = self.clock.as_ref() {
             self.form_clock
                 .borrow_mut()
-                .get_or_insert_with(|| ClockDefaults {
-                    clock: clock.clone(),
-                    values: std::array::from_fn(|i| clock.times[i].read(cx).value),
-                });
+                .get_or_insert_with(|| ClockDefaults::capture(clock, cx));
         }
         self.start_form_state.borrow_mut().restore =
             self.start_name.as_ref().map(|_| self.form_restore.clone());
@@ -644,6 +590,12 @@ impl DateRangePicker {
     /// Replaces the default trigger indicator.
     pub fn trigger_indicator(mut self, indicator: impl IntoElement) -> Self {
         self.trigger_indicator = Some(indicator.into_any_element());
+        self
+    }
+
+    /// Adds content below the calendar and any time editors.
+    pub fn popover_footer(mut self, footer: impl IntoElement) -> Self {
+        self.popover_footer = Some(footer.into_any_element());
         self
     }
 
@@ -1103,10 +1055,7 @@ impl RenderOnce for DateRangePicker {
                     field
                         .granularity(clock.granularity())
                         .hour_cycle(clock.cycle)
-                        .when_some(self.zone_label.clone(), |field, zone| {
-                            field
-                                .suffix(gpui::div().text_color(colors.field.foreground).child(zone))
-                        })
+                        .inline_zone(self.zone_label.clone())
                 })
         };
         let start_clock = self.clock.clone();
@@ -1586,7 +1535,10 @@ impl RenderOnce for DateRangePicker {
                             }),
                         )
                     },
-                ),
+                )
+                .when_some(self.popover_footer, |panel, footer| {
+                    panel.flex().flex_col().gap(px(12.)).child(footer)
+                }),
                 dismissal_token,
                 move |window, cx| {
                     if !panel_open_for_dismissal {

@@ -951,6 +951,10 @@ EXTRA_OK_SCOPED = {
     'DateRangePicker.range_separator': 'composition',
     # release-input-container.tsx shares timeRange with two labelled
     # TimeFields. GPUI exposes wall times and an optional display suffix.
+    'DatePicker.time': 'state-entity',
+    'DatePicker.time_label': 'composition',
+    'DatePicker.time_zone_label': 'composition',
+    'DateRangePicker.popover_footer': 'composition',
     'DateRangePicker.time_range': 'state-entity',
     'DateRangePicker.time_labels': 'composition',
     'DateRangePicker.time_zone_label': 'composition',

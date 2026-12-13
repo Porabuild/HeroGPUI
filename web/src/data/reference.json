@@ -13072,6 +13072,46 @@
       },
       {
         "owner": "DatePicker",
+        "prop": "granularity",
+        "type": "'day' | 'hour' | 'minute' | 'second'",
+        "default": "'day'",
+        "description": "Bind a persistent TimeState for local clock precision. The inline field and popover share the time. Calendar changes retain it. Constraints and callbacks use dates.",
+        "rustOwner": "DatePicker",
+        "rust": "time(time_state, TimeGranularity, HourCycle)",
+        "status": "partial"
+      },
+      {
+        "owner": "DatePicker",
+        "prop": "hourCycle",
+        "type": "12 | 24",
+        "default": "locale",
+        "description": "Pass H12 or H24 with the time state. A time label adds a secondary editor to the popover.",
+        "rustOwner": "DatePicker",
+        "rust": "time(time_state, precision, cycle) + time_label(label)",
+        "status": "implemented"
+      },
+      {
+        "owner": "DatePicker",
+        "prop": "shouldForceLeadingZeros",
+        "type": "boolean",
+        "default": "false",
+        "description": "Pads the month, day and hour in both the field and popover editor.",
+        "rustOwner": "DatePicker",
+        "rust": "should_force_leading_zeros(bool)",
+        "status": "implemented"
+      },
+      {
+        "owner": "DatePicker",
+        "prop": "hideTimeZone",
+        "type": "boolean",
+        "default": "false",
+        "description": "A supplied time zone suffix is purely visual. Callers own the zone and offset conversion. The form serializes local ISO values.",
+        "rustOwner": "DatePicker",
+        "rust": "time_zone_label(label)",
+        "status": "partial"
+      },
+      {
+        "owner": "DatePicker",
         "prop": "name",
         "type": "string",
         "default": "—",
@@ -13615,7 +13655,7 @@
       {
         "name": "DateRangePicker.Popover",
         "slot": "date-range-picker-popover",
-        "description": "RangeCalendar overlay positioned by the shared Placement vocabulary.",
+        "description": "RangeCalendar overlay positioned by the shared Placement vocabulary. popover_footer(element) adds content below the optional time editors.",
         "rustOwner": "DateRangePicker",
         "status": "partial"
       }

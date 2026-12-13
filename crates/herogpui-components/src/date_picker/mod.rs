@@ -168,6 +168,79 @@ pub(super) fn install_date_field_restore(
     }));
 }
 
+#[derive(Clone)]
+struct PickerClock<const N: usize> {
+    times: [Entity<crate::time_field::TimeState>; N],
+    precision: crate::time_field::TimeGranularity,
+    cycle: crate::time_field::HourCycle,
+}
+
+struct ClockDefaults<const N: usize> {
+    clock: PickerClock<N>,
+    values: [Option<crate::time_field::Time>; N],
+}
+
+impl<const N: usize> PickerClock<N> {
+    fn granularity(&self) -> Granularity {
+        match self.precision {
+            crate::time_field::TimeGranularity::Hour => Granularity::Hour,
+            crate::time_field::TimeGranularity::Minute => Granularity::Minute,
+            crate::time_field::TimeGranularity::Second => Granularity::Second,
+        }
+    }
+
+    // DateField writes the ISO value before invoking its change callback.
+    // Only the edited endpoint should replace its TimeField display.
+    fn accept_edit(&self, index: usize, input: &Entity<crate::input::InputState>, cx: &mut App) {
+        let (_, time) = parse_value(input.read(cx).value());
+        if time.is_some() && self.times[index].read(cx).value != time {
+            self.times[index].update(cx, |state, cx| {
+                state.set_uncontrolled_value(time);
+                cx.notify();
+            });
+        }
+    }
+}
+
+fn endpoint_text<const N: usize>(
+    date: Option<Date>,
+    clock: Option<&PickerClock<N>>,
+    index: usize,
+    cx: &App,
+) -> String {
+    date.map_or_default(|date| match clock {
+        Some(clock) => {
+            let time = clock.times[index].read(cx).value;
+            // Leave a cleared time empty. format_value otherwise substitutes midnight.
+            if time.is_some() {
+                format_value(date, time, clock.granularity())
+            } else {
+                date.format_iso()
+            }
+        }
+        None => date.format_iso(),
+    })
+}
+
+impl<const N: usize> ClockDefaults<N> {
+    fn capture(clock: &PickerClock<N>, cx: &App) -> Self {
+        Self {
+            clock: clock.clone(),
+            values: std::array::from_fn(|i| clock.times[i].read(cx).value),
+        }
+    }
+
+    fn restore(&self, cx: &mut App) -> PickerClock<N> {
+        for (time, value) in self.clock.times.iter().zip(self.values) {
+            time.update(cx, |state, cx| {
+                state.set_uncontrolled_value(value);
+                cx.notify();
+            });
+        }
+        self.clock.clone()
+    }
+}
+
 mod field;
 mod picker;
 mod range;

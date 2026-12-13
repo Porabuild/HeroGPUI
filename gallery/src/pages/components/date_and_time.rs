@@ -72,6 +72,219 @@ fn booking_legend(
         })
 }
 
+fn format_range_caption(start: Option<h::Date>, end: Option<h::Date>) -> String {
+    let Some((start, end)) = start.zip(end) else {
+        return "Selected: No date selected".into();
+    };
+    let first = h::month_abbr(start.month);
+    let last = h::month_abbr(end.month);
+    let span = if start == end {
+        format!("{first} {}, {}", start.day, start.year)
+    } else if start.year != end.year {
+        format!(
+            "{first} {}, {} – {last} {}, {}",
+            start.day, start.year, end.day, end.year
+        )
+    } else if start.month != end.month {
+        format!("{first} {} – {last} {}, {}", start.day, end.day, end.year)
+    } else {
+        format!("{first} {} – {}, {}", start.day, end.day, end.year)
+    };
+    format!("Selected: {span}")
+}
+
+fn picker_options(gallery: &mut Gallery, range: bool, cx: &mut Context<'_, Gallery>) -> AnyElement {
+    let (id, unit_key, cycle_key, zone_key, zeros_key, start_key) = if range {
+        (
+            "drp-format",
+            "drp-unit",
+            "drp-cycle",
+            "drp-zone",
+            "drp-zeros",
+            "drp-clock-start",
+        )
+    } else {
+        (
+            "dp-format",
+            "dp-unit",
+            "dp-cycle",
+            "dp-zone",
+            "dp-zeros",
+            "dp-clock",
+        )
+    };
+    let (unit, precision) = match gallery.demo_text_value(unit_key).as_str() {
+        "Day" => ("Day", None),
+        "Hour" => ("Hour", Some(h::TimeGranularity::Hour)),
+        "Second" => ("Second", Some(h::TimeGranularity::Second)),
+        _ => ("Minute", Some(h::TimeGranularity::Minute)),
+    };
+    let (cycle_name, cycle) = if gallery.demo_text_value(cycle_key) == "24-hour" {
+        ("24-hour", h::HourCycle::H24)
+    } else {
+        ("12-hour", h::HourCycle::H12)
+    };
+    let hide_zone = gallery.demo_flag(zone_key, false);
+    let zeros = gallery.demo_flag(zeros_key, false);
+    let mut clock = |key: &'static str, hour| {
+        gallery
+            .demo_time
+            .entry(key)
+            .or_insert_with(|| cx.new(|cx| h::TimeState::with_value(cx, h::Time::new(hour, 45))))
+            .clone()
+    };
+    let times = precision.map(|_| {
+        (
+            clock(start_key, 8),
+            range.then(|| clock("drp-clock-end", 18)),
+        )
+    });
+    let mut root = gpui::div().flex().flex_col().gap(px(16.)).max_w_full();
+    if range {
+        let year = if precision.is_some() { 2026 } else { 2025 };
+        let dates = (h::Date::new(year, 2, 3), h::Date::new(year, 2, 10));
+        let state = gallery
+            .demo_range
+            .entry(id)
+            .or_insert_with(|| {
+                cx.new(|cx| h::DateRangeState::with_range(cx, Some(dates.0), Some(dates.1)))
+            })
+            .clone();
+        let caption = format_range_caption(state.read(cx).start, state.read(cx).end);
+        let owner = cx.entity().downgrade();
+        let mut picker = h::DateRangePicker::new(state)
+            .sx(|root| root.max_w_full())
+            .label("Date range")
+            .start_name("startDate")
+            .end_name("endDate")
+            .should_force_leading_zeros(zeros)
+            .popover_footer(gpui::div().mt(px(4.)).child(h::Description::new(caption)))
+            .on_change(move |_, cx| {
+                let _ = owner.update(cx, |_, cx| cx.notify());
+            });
+        if let (Some(precision), Some((start, Some(end)))) = (precision, times) {
+            picker = picker
+                .time_range(start, end, precision, cycle)
+                .time_labels("Start Time", "End Time");
+            if !hide_zone {
+                picker = picker.time_zone_label("UTC");
+            }
+        }
+        // Reserve space for both endpoints, keeping the trigger reachable on narrow stages.
+        let width = match unit {
+            "Day" => 320.,
+            "Hour" => 406.,
+            "Second" => 510.,
+            _ => 454.,
+        };
+        let width = if zeros && precision.is_some() {
+            width + 52.
+        } else {
+            width
+        };
+        root = root
+            .w_full()
+            .child(gpui::div().w(px(width)).max_w_full().child(picker))
+            .child(h::Separator::new().my(px(20.)))
+            .child(
+                gpui::div()
+                    .text_size(px(12.))
+                    .line_height(px(16.))
+                    .font_weight(gpui::FontWeight::MEDIUM)
+                    .text_color(cx.colors().muted)
+                    .child("Format Options"),
+            );
+    } else {
+        let mut picker = h::DatePicker::new(gallery.demo_calendar(id, cx))
+            .name("date")
+            .label("Date and time")
+            .default_value(h::Date::new(2026, 2, 3))
+            .should_force_leading_zeros(zeros);
+        if let (Some(precision), Some((start, _))) = (precision, times) {
+            picker = picker.time(start, precision, cycle).time_label("Time");
+            if !hide_zone {
+                picker = picker.time_zone_label("UTC");
+            }
+        }
+        root = root
+            .w(px(320.))
+            .child(gpui::div().w(px(288.)).max_w_full().child(picker));
+    }
+    let choices = gpui::div().flex().flex_wrap().gap(px(16.)).children(
+        [
+            (
+                unit_key,
+                "Granularity",
+                unit,
+                &["Day", "Hour", "Minute", "Second"][..],
+            ),
+            (
+                cycle_key,
+                "Hour cycle",
+                cycle_name,
+                &["12-hour", "24-hour"][..],
+            ),
+        ]
+        .into_iter()
+        .map(|(key, label, value, options)| {
+            gpui::div().w(px(120.)).child(
+                h::Select::new(
+                    key,
+                    options
+                        .iter()
+                        .map(|&option| h::PickerItem::new(option, option))
+                        .collect(),
+                )
+                .label(label)
+                .variant(FieldVariant::Secondary)
+                .full_width(true)
+                .value(Some(value.into()))
+                .on_change(cx.listener(
+                    move |gallery, choice: &Option<SharedString>, _, cx| {
+                        if let Some(choice) = choice {
+                            if key == unit_key && choice.as_ref() != value {
+                                gallery.demo_time.remove(start_key);
+                                if range {
+                                    gallery.demo_time.remove("drp-clock-end");
+                                    gallery.demo_range.remove(id);
+                                } else {
+                                    gallery.demo_calendar.remove(id);
+                                }
+                            }
+                            gallery.set_demo_text_value(key, choice.to_string());
+                            cx.notify();
+                        }
+                    },
+                )),
+            )
+        })
+        .collect::<Vec<_>>(),
+    );
+    let switches = gpui::div()
+        .flex()
+        .flex_col()
+        .items_start()
+        .gap(px(8.))
+        .children(
+            [
+                (zone_key, "Hide timezone", hide_zone),
+                (zeros_key, "Force leading zeros", zeros),
+            ]
+            .into_iter()
+            .map(|(key, label, selected)| {
+                h::Switch::new(key)
+                    .label(label)
+                    .is_selected(selected)
+                    .on_change(cx.listener(move |gallery, checked: &bool, _, cx| {
+                        gallery.set_demo_flag(key, *checked);
+                        cx.notify();
+                    }))
+            })
+            .collect::<Vec<_>>(),
+        );
+    root.child(choices).child(switches).into_any_element()
+}
+
 fn appointment_invalid(date: h::Date, today: h::Date) -> bool {
     h::days_from_civil(&date) < h::days_from_civil(&today)
 }
@@ -981,14 +1194,8 @@ impl Gallery {
                     }, cx),
                 ),
                 (
-                    "Format Options", "The trigger follows the operating system's regional date order, separators, and numeric padding. Its state and submitted value stay ISO-formatted.",
-                    specimen_body("dp-format", col(vec![
-                        h::DatePicker::new(self.demo_calendar("dp-format", cx))
-                            .label("Date")
-                            // v3's `defaultValue` for the day granularity.
-                            .default_value(h::Date::new(2026, 2, 3))
-                            .into_any_element(),
-                    ]), cx),
+                    "Format Options", "The trigger follows the operating system's regional date order, separators, and numeric padding. Its state and submitted value stay ISO-formatted. This example uses UTC wall times and a display-only zone label.",
+                    specimen_body("dp-format", picker_options(self, false, cx), cx),
                 ),
                 (
                     "Form Example",
@@ -1202,14 +1409,8 @@ impl Gallery {
                     }, cx),
                 ),
                 (
-                    "Format Options", "Both ends follow the operating system's regional date order, separators, and numeric padding. Their state and submitted values stay ISO-formatted.",
-                    specimen_body("drp-format", col(vec![
-                        h::DateRangePicker::new(self.demo_range("drp-format", cx))
-                            .label("Stay")
-                            // v3's day-granularity `defaultValue` range.
-                            .default_value((h::Date::new(2025, 2, 3), h::Date::new(2025, 2, 10)))
-                            .into_any_element(),
-                    ]), cx),
+                    "Format Options", "Both ends follow the operating system's regional date order, separators, and numeric padding. Their state and submitted values stay ISO-formatted. This example uses UTC wall times and a display-only zone label.",
+                    specimen_body("drp-format", picker_options(self, true, cx), cx),
                 ),
                 (
                     "Form Example",

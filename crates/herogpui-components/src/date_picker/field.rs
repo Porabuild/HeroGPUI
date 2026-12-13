@@ -450,6 +450,7 @@ pub struct DateField {
     prefix: Option<gpui::AnyElement>,
     /// `DateField.Suffix` — content after the segments.
     suffix: Option<gpui::AnyElement>,
+    zone_label: Option<SharedString>,
     state: Entity<crate::input::InputState>,
     label: Option<SharedString>,
     /// `Description` — composed inside the field in v3's own example.
@@ -585,6 +586,11 @@ impl DateField {
     /// `DateField.Prefix` — content before the segments.
     pub fn prefix(mut self, el: impl IntoElement) -> Self {
         self.prefix = Some(el.into_any_element());
+        self
+    }
+
+    pub(super) fn inline_zone(mut self, label: Option<SharedString>) -> Self {
+        self.zone_label = label;
         self
     }
 
@@ -738,6 +744,7 @@ impl DateField {
             placeholder_value: None,
             prefix: None,
             suffix: None,
+            zone_label: None,
             state,
             label: None,
             description: None,
@@ -1715,6 +1722,20 @@ impl RenderOnce for DateField {
                         window,
                         &self.font_family,
                         literal.clone(),
+                    )),
+            );
+        }
+
+        // The zone belongs to the time run. Only the trigger is pinned to the end.
+        if let Some(zone) = self.zone_label {
+            group = group.child(
+                crate::util::date_segment_style(window, &self.font_family)
+                    .ml(px(3.))
+                    .flex_shrink_0()
+                    .child(crate::util::date_segment_text(
+                        window,
+                        &self.font_family,
+                        zone,
                     )),
             );
         }
