@@ -2388,6 +2388,48 @@ fn input_group_probe(entity: u64, suffix: &str) -> &'static str {
     Box::leak(format!("input-group-{entity}-{suffix}").into_boxed_str())
 }
 
+#[gpui::test]
+fn responsive_input_height_tracks_the_viewport_and_preserves_overrides(cx: &mut TestAppContext) {
+    let plain = cx.new(|cx| InputState::new(cx));
+    let custom = cx.new(|cx| InputState::new(cx));
+    let search = cx.new(|cx| InputState::new(cx));
+    let number = cx.new(|cx| NumberState::new(cx, 1024.));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                gpui::div()
+                    .debug_selector(|| "plain".to_owned())
+                    .child(Input::new(plain.clone())),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "custom".to_owned())
+                    .child(Input::new(custom.clone()).height(px(28.))),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "search".to_owned())
+                    .child(SearchField::new(search.clone())),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "number".to_owned())
+                    .child(NumberField::new(number.clone())),
+            )
+            .into_any_element()
+    });
+    for (width, expected) in [(639., 40.), (640., 36.), (641., 36.), (360., 40.)] {
+        cx.simulate_resize(gpui::size(px(width), px(600.)));
+        flush_frame(cx);
+        assert_eq!(box_bounds(cx, "plain").size.height, px(expected));
+        assert_eq!(box_bounds(cx, "custom").size.height, px(28.));
+        assert_eq!(box_bounds(cx, "search").size.height, px(36.));
+        assert_eq!(box_bounds(cx, "number").size.height, px(36.));
+    }
+}
+
 /// The default box is v3's 36px `.input`, and `height` replaces that one
 /// value. Both boxes are measured; the assertion is that the default equals
 /// the component's own constant and that the override differs from it by the

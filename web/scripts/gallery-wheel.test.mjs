@@ -235,11 +235,14 @@ for (const html of ["../public/gallery/index.html", "../../crates/herogpui-web/i
       append(el) {
         this.insertBefore(el, null);
       }
+      remove() {
+        if (!this.parentNode) return;
+        const siblings = this.parentNode.children;
+        siblings.splice(siblings.indexOf(this), 1);
+        this.parentNode = null;
+      }
       insertBefore(el, before) {
-        if (el.parentNode) {
-          const siblings = el.parentNode.children;
-          siblings.splice(siblings.indexOf(el), 1);
-        }
+        el.remove();
         el.parentNode = this;
         this.children.splice(before ? this.children.indexOf(before) : this.children.length, 0, el);
       }
@@ -280,5 +283,16 @@ for (const html of ["../public/gallery/index.html", "../../crates/herogpui-web/i
       root.children.map((el) => el.id),
       ["panel", "trigger"],
     );
+    // The proxy for an edited field is hidden while GPUI's IME is active.
+    // A trailing button must remain a visible sibling inside the same group.
+    const field = { ...trigger, id: "query", role: "SearchInput", parents: ["panel"] };
+    const clear = { ...trigger, id: "clear", parents: ["query", "panel"] };
+    update([panel, field, clear]);
+    assert.deepEqual(
+      original.children.map((el) => el.id),
+      ["query", "clear"],
+    );
+    update([panel, field]);
+    assert.equal(original.children.length, 1);
   });
 }

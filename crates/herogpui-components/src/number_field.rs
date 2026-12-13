@@ -872,12 +872,9 @@ impl RenderOnce for NumberField {
         // InputGroup's addon-padding behavior. The group owns the row and its
         // chrome; a padding override travels through Input's crate-internal
         // grouped seam so the public `Input::padding_x` contract is untouched.
-        field = field.in_group(false, false);
+        field = field.in_group(false, false).tabular_numbers().height(h);
         if let Some(padding_x) = field_box.padding_x {
             field = field.group_padding_x(padding_x);
-        }
-        if let Some(height) = field_box.height {
-            field = field.height(height);
         }
 
         // `useNumberField` returns `groupProps` with `role: 'group'`; the

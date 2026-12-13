@@ -1,6 +1,6 @@
 {
-  "webInputsSha256": "7b7d317842a47e8d1ac0688d49afeccd5fd0beba7fdb81ddff0e6a26deef98d2",
-  "webBinarySha256": "cb1f7c27cde5c2faa769a070c5a7b7eccc80f7cd28751d004c5481063e2025a9",
+  "webInputsSha256": "299b9909299519162e64900f5d1e8eaa83ecc8a7af9a6beb1e1389a56dcd6114",
+  "webBinarySha256": "92191aa4652822ed2f951e4f65b7f3cf9b3640e7f23dd09f4edf6caa3be4c79f",
   "status": "measured-gap",
   "observations": [
     {
@@ -2148,7 +2148,7 @@
     {
       "story": "number-field",
       "section": "Usage",
-      "sha256": "78a52af98f004bc2e98b058899d561d19c614d2b1ca1c3a59456a603dad5be53",
+      "sha256": "a5a3319a0009cac620676d08394f0d4725c2ddba2348d48565f0e9a5eae44fa0",
       "tree": [
         [
           "RootWebArea",
@@ -2250,7 +2250,7 @@
     {
       "story": "search-field",
       "section": "Usage",
-      "sha256": "e37afa99eb035dba46d25676dbf44ad0c059e5c82446ea3c061252cd42b8452c",
+      "sha256": "831d66a374d9ab5e435fe456967239613c92eef3fd69110a73695ba9b1a120d2",
       "tree": [
         [
           "RootWebArea",

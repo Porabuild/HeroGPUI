@@ -55,6 +55,35 @@ The narrow image error decreased and the wide image error increased.
 The glyphs still have different widths and positions. The two builds
 differ in the listed Number Field images only for the plain 2× still runs.
 
+## Responsive fields and Clear search
+
+[Input layout measurements](input-layout.json) start at the grouped build
+above and compare it with the first responsive input build. Both are
+historical snapshots. Compare each named build by its own hashes. Match
+the same tagged demo and theme and sum absolute RGB differences over
+the entire plain 2× frame. The Usage records give the two values in
+chronological order. The totals include all changed examples with a
+candidate for that pairing, even when the demo content differs.
+
+At 360 points, Chrome moved closer to HeroUI on all eight Usage examples
+in both themes. Across all 222 changed frames with tagged counterparts,
+Chrome improved on 69 and regressed on 153. The largest increases include
+Surface with Form Components and Text Area Rows and Resizing. The gallery
+showed a prefilled biography where the tagged examples showed placeholders.
+Increasing the font size also increased differences between native and
+web text, including in examples where both moved closer to the reference.
+At 1024 points, total error against HeroUI fell on both platforms.
+These measurements do not clear the visual gate.
+
+To reproduce the Clear action, open Search Field Usage at the recorded
+widths, enter `AxTest`, activate the named Clear search button, then
+insert `New`. The field must be empty after the action, the button must
+disappear, and the next edit must contain only `New`. Check the active
+textarea in Chrome and invoke AXPress in the native tree. The foreground
+800-point macOS run also verified that Search retained focus through the
+action. The background runs check values and actions only. This exercise
+does not test screen-reader speech.
+
 ## Still images
 
 [Release example review](release-examples.json) records the two equivalent

@@ -873,6 +873,9 @@ struct PlatformTextInput {
     multiline: bool,
     bounds: gpui::Bounds<Pixels>,
     font: gpui::Font,
+    text_left: Option<Pixels>,
+    font_size: Pixels,
+    line_height: Pixels,
     paragraphs: Entity<Vec<gpui::Bounds<Pixels>>>,
 }
 
@@ -1074,10 +1077,14 @@ impl gpui::InputHandler for PlatformTextInput {
                 *self.paragraphs.read(cx).get(paragraph)?,
             )
         } else {
-            (shown.as_str(), start, self.bounds)
+            // The input element includes padding, icons and optional addons.
+            // Use the same measured text origin as pointer selection.
+            let mut bounds = self.bounds;
+            bounds.origin.x = self.text_left.unwrap_or(bounds.left());
+            (shown.as_str(), start, bounds)
         };
-        let size = crate::util::FIELD_TEXT;
-        let height = px(20.);
+        let size = self.font_size;
+        let height = self.line_height;
         let run = gpui::TextRun {
             len: line.len(),
             font: self.font.clone(),
@@ -1136,16 +1143,16 @@ impl gpui::InputHandler for PlatformTextInput {
                 point,
                 self.paragraphs.read(cx),
                 &self.font,
-                crate::util::FIELD_TEXT,
-                px(20.),
+                self.font_size,
+                self.line_height,
                 window,
             )?
         } else {
             char_at_x(
                 &shown,
-                point.x - self.bounds.left(),
+                point.x - self.text_left.unwrap_or(self.bounds.left()),
                 &self.font,
-                crate::util::FIELD_TEXT,
+                self.font_size,
                 window,
             )
         };
@@ -1333,6 +1340,7 @@ pub struct Input {
     /// `NumberField::padding_x`). Crate-internal: it is not the public
     /// `Input::padding_x`, whose grouped behavior stays as documented.
     group_padding_x: Option<Pixels>,
+    tabular_numbers: bool,
     /// [`Input::is_bare`] — render the standalone box with no chrome at all,
     /// the way `InputGroup.Input` already does.
     is_bare: bool,
@@ -1486,6 +1494,7 @@ impl Input {
             height: None,
             padding_x: None,
             group_padding_x: None,
+            tabular_numbers: false,
             is_bare: false,
             is_bare_is_set: false,
             focus_ring: None,
@@ -1557,8 +1566,8 @@ impl Input {
         self
     }
 
-    /// ComboBox popup anchor: records the 36px field row's bounds (not the
-    /// label-to-error wrapper) and tags that row with `selector` for headless
+    /// The ComboBox popup anchor records the field row's bounds
+    /// and tags that row with `selector` for headless
     /// probes — the way RAC's `triggerRef` reads `groupRef.current ||
     /// inputRef.current`.
     pub(crate) fn field_anchor(
@@ -1742,15 +1751,9 @@ impl Input {
         self
     }
 
-    /// The height of the single-line field box, replacing v3's 36px
-    /// (`util::FIELD_HEIGHT`).
-    ///
-    /// Only the row height changes: the text keeps its 14px size and 20px
-    /// line height and stays vertically centred, so a shorter box is a
-    /// tighter box rather than smaller type. The multi-line surface
-    /// (`TextArea`) ignores this — its height is content-driven with a
-    /// `rows`-derived floor, and a fixed height there would either clip the
-    /// text or fight `rows`; use `TextArea::rows` for that.
+    /// Overrides the single-line height without changing the text size.
+    /// The default is 40px below a 640px viewport and 36px at larger widths.
+    /// Multi-line fields use their own content and row count for sizing.
     pub fn height(mut self, h: impl Into<Pixels>) -> Self {
         self.height = Some(h.into());
         self
@@ -1764,6 +1767,12 @@ impl Input {
     /// there.
     pub fn padding_x(mut self, p: impl Into<Pixels>) -> Self {
         self.padding_x = Some(p.into());
+        self
+    }
+
+    /// NumberField uses tabular figures for both painting and hit testing.
+    pub(crate) fn tabular_numbers(mut self) -> Self {
+        self.tabular_numbers = true;
         self
     }
 
@@ -2109,6 +2118,9 @@ impl RenderOnce for Input {
         // `text_style_stack`, pushed in `with_text_style`). So the family is
         // threaded into the captured font explicitly.
         let mut text_font = window.text_style().font();
+        if self.tabular_numbers {
+            text_font.features = crate::util::tabular_font_features();
+        }
         if let Some(family) = &self.font_family {
             text_font.family = family.clone();
         }
@@ -2227,14 +2239,15 @@ impl RenderOnce for Input {
             return render(field_focus);
         }
 
-        // Every v3 field is one box: `.input` is `px-3 py-2 text-sm`, which is
-        // 36px tall, and its siblings say so outright (`.input-group` and
-        // `.search-field__group` are `min-h-9`, `.number-field__group` is `h-9`).
-        // This was 40, so every field in the port stood 4px taller than v3's.
-        // `Input::height` replaces the row height and nothing else: the text
-        // keeps `FIELD_TEXT` and its 20px line, centred in whatever box the
-        // caller asked for.
+        // HeroUI uses text-base below sm and text-sm from sm up. The
+        // single-line input adds 8px padding above and below the line.
+        // Fixed-height owners such as NumberField supply their own height.
         let (h, text) = (crate::util::FIELD_HEIGHT, crate::util::FIELD_TEXT);
+        let (h, text, line_height) = if window.viewport_size().width < px(640.) {
+            (px(40.), px(16.), px(24.))
+        } else {
+            (h, text, px(20.))
+        };
         let h = self.height.unwrap_or(h);
         let text = self.text_size.or(field_theme.text_size).unwrap_or(text);
 
@@ -2314,7 +2327,8 @@ impl RenderOnce for Input {
                 |f, padding_x| f.px(padding_x),
             )
             .text_size(text)
-            .line_height(px(20.))
+            .line_height(line_height)
+            .when(self.tabular_numbers, |f| f.font_features(crate::util::tabular_font_features()))
             .when_some(self.font_family.clone(), |f, family| f.font_family(family))
             // A grouped input is the transparent middle of the shared
             // `.input-group` shell. HeroUI's `.input-group__input` is
@@ -2340,7 +2354,7 @@ impl RenderOnce for Input {
                         let multiline = self.multiline;
                         let paras = paragraph_bounds.clone();
                         // Hit testing follows the text row advance, not the caret glyph height.
-                        let line_h = px(20.);
+                        let line_h = line_height;
                         let size = text;
                         move |ev: &gpui::MouseDownEvent, window, cx| {
                             window.focus(&fh, cx);
@@ -2391,9 +2405,8 @@ impl RenderOnce for Input {
                         let masks = self.input_type.masks();
                         let multiline = self.multiline;
                         let paras = paragraph_bounds.clone();
-                        // The caret is drawn at 1.3x the font size; the rows a wrapped
-                        // paragraph is measured in are the same height.
-                        let line_h = text * 1.3;
+                        // Hit test wrapped rows at the same leading as the painted text.
+                        let line_h = line_height;
                         let size = text;
                         move |ev: &gpui::MouseMoveEvent, window, cx| {
                             if ev.pressed_button != Some(gpui::MouseButton::Left) {
@@ -2525,7 +2538,7 @@ impl RenderOnce for Input {
                 .min_w_0()
                 .flex_1()
         } else {
-            let origin = text_origin;
+            let origin = text_origin.clone();
             gpui::div()
                 .flex()
                 .items_center()
@@ -2741,6 +2754,9 @@ impl RenderOnce for Input {
                                 multiline: platform_multiline,
                                 bounds,
                                 font: platform_font.clone(),
+                                text_left: *text_origin.read(cx),
+                                font_size: text,
+                                line_height,
                                 paragraphs: platform_paragraphs.clone(),
                             },
                             cx,
@@ -2781,8 +2797,19 @@ impl RenderOnce for Input {
             let clear_selector = format!("input-clear-{}", self.state.entity_id().as_u64());
             let input_focus_after_clear = focus_handle.clone();
             let input_focus_handle = focus_handle.clone();
+            let clear_key = if matches!(self.input_type, InputType::Search) {
+                crate::i18n::UiString::ClearSearch
+            } else {
+                crate::i18n::UiString::ClearInput
+            };
+            let clear_name = crate::a11y::Name::labelled(crate::i18n::ui_string(clear_key, cx));
             let mut clear = gpui::div()
                 .id(element_id::scoped(&base_id, "clear"))
+                .map(|el| {
+                    crate::a11y::observe(el, cx, Some(&clear_focus_handle), |el| {
+                        el.a11y_named(crate::a11y::Role::Button, &clear_name)
+                    })
+                })
                 .debug_selector(move || clear_selector)
                 .flex()
                 .items_center()
@@ -3121,8 +3148,7 @@ impl RenderOnce for Input {
             crate::util::record_focus_bounds(field, &focus_handle, window, cx)
         };
 
-        // The anchor is the 36px field row itself — not the
-        // label-to-error wrapper below — the way RAC's `triggerRef` reads
+        // The anchor follows the field row, as RAC's `triggerRef` reads
         // `groupRef.current || inputRef.current`. Wrapping here keeps the
         // label, description, error and value rows outside the measured
         // bounds while preserving their existing rendering order.
@@ -3662,7 +3688,7 @@ impl SearchField {
         self
     }
 
-    /// Replaces the 36px box height of the inner field.
+    /// Overrides the responsive height of the inner field.
     pub fn height(mut self, h: impl Into<Pixels>) -> Self {
         self.field.height = Some(h.into());
         self
@@ -3814,6 +3840,8 @@ impl RenderOnce for SearchField {
         // input is `<input type="search">` and its role is the search one.
         let mut input = Input::new(self.state)
             .input_type(InputType::Search)
+            // The search group is h-9 even when its input uses text-base.
+            .height(self.field.resolved_height())
             .when_some(self.content, |i, render| {
                 i.field_content(move |state| {
                     let is_empty = state.value.is_empty();
@@ -3968,6 +3996,9 @@ mod tests {
                 multiline: false,
                 bounds: gpui::Bounds::default(),
                 font: window.text_style().font(),
+                text_left: None,
+                font_size: crate::util::FIELD_TEXT,
+                line_height: px(20.),
                 paragraphs: cx.new(|_| Vec::new()),
             };
             handler.replace_text_in_range(None, "Go", window, cx);
@@ -3996,6 +4027,9 @@ mod tests {
                 multiline: false,
                 bounds: gpui::Bounds::default(),
                 font: window.text_style().font(),
+                text_left: None,
+                font_size: crate::util::FIELD_TEXT,
+                line_height: px(20.),
                 paragraphs: cx.new(|_| Vec::new()),
             };
             handler.set_selected_text_range(1..3, window, cx);
@@ -4053,6 +4087,9 @@ mod tests {
                 multiline: false,
                 bounds: gpui::Bounds::default(),
                 font: window.text_style().font(),
+                text_left: None,
+                font_size: crate::util::FIELD_TEXT,
+                line_height: px(20.),
                 paragraphs: cx.new(|_| Vec::new()),
             };
             handler.set_selected_text_range(0..2, window, cx);
@@ -4094,6 +4131,9 @@ mod tests {
                 multiline: false,
                 bounds,
                 font: window.text_style().font(),
+                text_left: Some(origin.x + px(12.)),
+                font_size: crate::util::FIELD_TEXT,
+                line_height: px(20.),
                 paragraphs: cx.new(|_| vec![bounds]),
             };
             let mut actual = None;
@@ -4106,7 +4146,7 @@ mod tests {
             assert_eq!(actual, Some(0..8));
             assert_eq!(state.read(cx).value(), "😀secret");
             let caret = handler.bounds_for_range(2..2, window, cx).unwrap();
-            assert!(caret.left() > origin.x);
+            assert!(caret.left() > origin.x + px(12.));
             assert_eq!(caret.top(), origin.y);
             assert_eq!(
                 handler.character_index_for_point(caret.origin, window, cx),
@@ -4115,13 +4155,15 @@ mod tests {
             state.update(cx, |state, _| state.set_value(""));
             assert_eq!(
                 handler.bounds_for_range(0..0, window, cx).unwrap().origin,
-                origin
+                gpui::point(origin.x + px(12.), origin.y)
             );
             state.update(cx, |state, _| {
                 state.set_value("one two three four five six seven eight nine ten");
             });
             handler.input_type = InputType::Text;
             handler.multiline = true;
+            handler.font_size = px(16.);
+            handler.line_height = px(24.);
             let text = state.read(cx).value.clone();
             let run = gpui::TextRun {
                 len: text.len(),
@@ -4135,7 +4177,7 @@ mod tests {
                 .text_system()
                 .shape_text(
                     text.clone().into(),
-                    crate::util::FIELD_TEXT,
+                    px(16.),
                     &[run],
                     Some(bounds.size.width),
                     None,
@@ -4144,15 +4186,15 @@ mod tests {
             let third_row = (0..text.len())
                 .find(|&index| {
                     shaped[0]
-                        .position_for_index(index, px(20.))
-                        .is_some_and(|point| point.y == px(40.))
+                        .position_for_index(index, px(24.))
+                        .is_some_and(|point| point.y == px(48.))
                 })
                 .expect("fixture must wrap into at least three rows");
             let caret = handler
                 .bounds_for_range(third_row..third_row, window, cx)
                 .unwrap();
-            assert_eq!(caret.top(), origin.y + px(40.));
-            assert_eq!(caret.size.height, px(20.));
+            assert_eq!(caret.top(), origin.y + px(48.));
+            assert_eq!(caret.size.height, px(24.));
         });
     }
 

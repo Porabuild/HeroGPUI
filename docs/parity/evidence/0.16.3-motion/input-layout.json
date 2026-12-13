@@ -1,0 +1,1012 @@
+{
+  "status": "measured-gap",
+  "stage": "plain",
+  "before": {
+    "nativeBinarySha256": "eb562265ea160bb260d9f40d16396fa7ec0cbcf77213735bdac5860c964c367c",
+    "artifact": {
+      "inputsSha256": "7b7d317842a47e8d1ac0688d49afeccd5fd0beba7fdb81ddff0e6a26deef98d2",
+      "artifactSha256": "cb1f7c27cde5c2faa769a070c5a7b7eccc80f7cd28751d004c5481063e2025a9",
+      "glueSha256": "527a3bc22ed6075e17f34abb5298169af4e07047a972da512a2dd91769aa1d5a",
+      "commit": null,
+      "source": "local"
+    }
+  },
+  "after": {
+    "nativeBinarySha256": "504b3c50407d4595a04a5273489616c8dbf11a40383e5205dda83cff087d1bd2",
+    "artifact": {
+      "inputsSha256": "299b9909299519162e64900f5d1e8eaa83ecc8a7af9a6beb1e1389a56dcd6114",
+      "artifactSha256": "92191aa4652822ed2f951e4f65b7f3cf9b3640e7f23dd09f4edf6caa3be4c79f",
+      "glueSha256": "da57eaeae98b6371761767f58d6a72e20914429aab40f9d25bab5d6db3588523",
+      "commit": null,
+      "source": "local"
+    }
+  },
+  "clearSearch": {
+    "backgroundWidths": [
+      360,
+      639,
+      640,
+      641,
+      1024
+    ],
+    "typedValue": "AxTest",
+    "afterPress": "",
+    "nextEdit": "New",
+    "macOSAction": "AXPress",
+    "macOSForeground": {
+      "width": 800,
+      "before": [
+        {
+          "role": "AXTextField",
+          "name": "Search",
+          "width": 336,
+          "height": 36,
+          "value": "",
+          "actions": [],
+          "path": [
+            0,
+            0
+          ],
+          "focused": false
+        }
+      ],
+      "typed": [
+        {
+          "role": "AXTextField",
+          "name": "Search",
+          "width": 336,
+          "height": 36,
+          "value": "AxTest",
+          "actions": [],
+          "path": [
+            0,
+            0
+          ],
+          "focused": true
+        },
+        {
+          "role": "AXButton",
+          "name": "Clear search",
+          "width": 20,
+          "height": 20,
+          "value": null,
+          "actions": [
+            "AXPress"
+          ],
+          "path": [
+            0,
+            0,
+            0
+          ],
+          "focused": false
+        }
+      ],
+      "actionResult": 0,
+      "cleared": [
+        {
+          "role": "AXTextField",
+          "name": "Search",
+          "width": 336,
+          "height": 36,
+          "value": "",
+          "actions": [],
+          "path": [
+            0,
+            0
+          ],
+          "focused": true
+        }
+      ],
+      "inserted": [
+        {
+          "role": "AXTextField",
+          "name": "Search",
+          "width": 336,
+          "height": 36,
+          "value": "New",
+          "actions": [],
+          "path": [
+            0,
+            0
+          ],
+          "focused": true
+        },
+        {
+          "role": "AXButton",
+          "name": "Clear search",
+          "width": 20,
+          "height": 20,
+          "value": null,
+          "actions": [
+            "AXPress"
+          ],
+          "path": [
+            0,
+            0,
+            0
+          ],
+          "focused": false
+        }
+      ]
+    },
+    "chromeActiveInputAfterPress": [
+      "TEXTAREA",
+      "",
+      ""
+    ],
+    "chromeMirrorRegression": {
+      "before": {
+        "name": "accessibility:live-controls",
+        "result": "fail",
+        "detail": "Clear search must empty and refocus the field"
+      },
+      "after": {
+        "name": "accessibility:live-controls",
+        "result": "pass",
+        "detail": null
+      }
+    }
+  },
+  "screens": [
+    {
+      "viewport": {
+        "width": 360,
+        "height": 640,
+        "deviceScaleFactor": 2,
+        "mobile": false
+      },
+      "changedFrames": 296,
+      "changesByComponent": {
+        "card": 2,
+        "color-field": 36,
+        "color-picker": 2,
+        "combo-box": 62,
+        "fieldset": 4,
+        "form": 4,
+        "input": 18,
+        "input-group": 52,
+        "label-messages": 12,
+        "number-field": 36,
+        "search-field": 30,
+        "surface": 2,
+        "text-area": 12,
+        "text-field": 24
+      },
+      "allChanges": {
+        "nativeReference": {
+          "compared": 222,
+          "lower": 66,
+          "higher": 156,
+          "equal": 0,
+          "absoluteErrorDelta": 8768904,
+          "largestIncreases": [
+            {
+              "section": "surface/with-form-components",
+              "theme": "dark",
+              "delta": 4332679
+            },
+            {
+              "section": "text-area/rows-and-resizing",
+              "theme": "dark",
+              "delta": 4264484
+            },
+            {
+              "section": "text-area/rows-and-resizing",
+              "theme": "light",
+              "delta": 3572342
+            },
+            {
+              "section": "surface/with-form-components",
+              "theme": "light",
+              "delta": 2113186
+            }
+          ]
+        },
+        "webReference": {
+          "compared": 222,
+          "lower": 69,
+          "higher": 153,
+          "equal": 0,
+          "absoluteErrorDelta": 7615160,
+          "largestIncreases": [
+            {
+              "section": "surface/with-form-components",
+              "theme": "dark",
+              "delta": 4255571
+            },
+            {
+              "section": "text-area/rows-and-resizing",
+              "theme": "dark",
+              "delta": 4081102
+            },
+            {
+              "section": "text-area/rows-and-resizing",
+              "theme": "light",
+              "delta": 3235225
+            },
+            {
+              "section": "surface/with-form-components",
+              "theme": "light",
+              "delta": 1865499
+            }
+          ]
+        },
+        "nativeWeb": {
+          "compared": 296,
+          "lower": 9,
+          "higher": 279,
+          "equal": 8,
+          "absoluteErrorDelta": 77421528,
+          "largestIncreases": [
+            {
+              "section": "text-area/rows-and-resizing",
+              "theme": "dark",
+              "delta": 7014836
+            },
+            {
+              "section": "text-area/rows-and-resizing",
+              "theme": "light",
+              "delta": 6977623
+            },
+            {
+              "section": "surface/with-form-components",
+              "theme": "light",
+              "delta": 4619717
+            },
+            {
+              "section": "surface/with-form-components",
+              "theme": "dark",
+              "delta": 4610544
+            }
+          ]
+        }
+      },
+      "usage": [
+        {
+          "section": "number-field/usage",
+          "theme": "light",
+          "candidate": "number-field/basic",
+          "referenceSHA256": "4dd1b393a895ff9960fc6f623d755243f3dfe9d2513a885ef8ea0e90b5cb702c",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              919737,
+              757597
+            ],
+            "webReference": [
+              963174,
+              799867
+            ],
+            "nativeWeb": [
+              125263,
+              139676
+            ]
+          }
+        },
+        {
+          "section": "number-field/usage",
+          "theme": "dark",
+          "candidate": "number-field/basic",
+          "referenceSHA256": "74ae8bcd471ee4244255887a552a4b50d5a7a494e0b4e5af01fb1456c5185d4c",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              877780,
+              690887
+            ],
+            "webReference": [
+              930337,
+              734975
+            ],
+            "nativeWeb": [
+              150477,
+              172466
+            ]
+          }
+        },
+        {
+          "section": "input/usage",
+          "theme": "light",
+          "candidate": "input/basic",
+          "referenceSHA256": "afbb5ca18fe7423cf9a80b69a0fee48b1c02d2b0af591670623ee49825d03c9b",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              1213440,
+              328502
+            ],
+            "webReference": [
+              1189172,
+              518876
+            ],
+            "nativeWeb": [
+              94528,
+              334376
+            ]
+          }
+        },
+        {
+          "section": "input/usage",
+          "theme": "dark",
+          "candidate": "input/basic",
+          "referenceSHA256": "97b4c6904a6da06dbf501fd492952ccfe54094a3392059c40e3a73d9de627a0c",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              1100496,
+              219374
+            ],
+            "webReference": [
+              1072622,
+              420916
+            ],
+            "nativeWeb": [
+              108356,
+              334168
+            ]
+          }
+        },
+        {
+          "section": "text-field/usage",
+          "theme": "light",
+          "candidate": "textfield/basic",
+          "referenceSHA256": "0a1d206becc2e81b48f6ab464114c3fc722283c456bc7d86cf9246a3dd95f6b4",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              1641738,
+              331991
+            ],
+            "webReference": [
+              1627798,
+              621858
+            ],
+            "nativeWeb": [
+              163256,
+              437695
+            ]
+          }
+        },
+        {
+          "section": "text-field/usage",
+          "theme": "dark",
+          "candidate": "textfield/basic",
+          "referenceSHA256": "15be3e55ae4ae246e8b30553c115910683bf4980afb429247dd27529567ecbfa",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              1602893,
+              242823
+            ],
+            "webReference": [
+              1578282,
+              525864
+            ],
+            "nativeWeb": [
+              183199,
+              443373
+            ]
+          }
+        },
+        {
+          "section": "input-group/usage",
+          "theme": "light",
+          "candidate": "input-group/default",
+          "referenceSHA256": "96b46aefe148bb8eb464b75e5874cedb580f800feebade35dbe6b9d7a04b221b",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              2403446,
+              414466
+            ],
+            "webReference": [
+              2398077,
+              752726
+            ],
+            "nativeWeb": [
+              288325,
+              507090
+            ]
+          }
+        },
+        {
+          "section": "input-group/usage",
+          "theme": "dark",
+          "candidate": "input-group/default",
+          "referenceSHA256": "25fa02cbe26210a48b4e0a22ac029dd6dbe34347b9e733e23dd4543f9ea5ef5a",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              2464700,
+              344497
+            ],
+            "webReference": [
+              2452357,
+              659073
+            ],
+            "nativeWeb": [
+              324029,
+              524886
+            ]
+          }
+        },
+        {
+          "section": "combo-box/usage",
+          "theme": "light",
+          "candidate": "combo-box/default",
+          "referenceSHA256": "e44fa22b5f31e3d20e1503cb93177727833ed65063c497f49c2783f5472cc8b5",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              2228026,
+              429576
+            ],
+            "webReference": [
+              2225661,
+              757486
+            ],
+            "nativeWeb": [
+              282147,
+              505276
+            ]
+          }
+        },
+        {
+          "section": "combo-box/usage",
+          "theme": "dark",
+          "candidate": "combo-box/default",
+          "referenceSHA256": "b0f3548605eac83d6cedbc172dc52870808234289172a7d344e1e2583e85c95c",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              2290418,
+              363648
+            ],
+            "webReference": [
+              2283644,
+              669782
+            ],
+            "nativeWeb": [
+              308816,
+              519520
+            ]
+          }
+        },
+        {
+          "section": "text-area/usage",
+          "theme": "light",
+          "candidate": "textarea/basic",
+          "referenceSHA256": "1cfd0fc45a4cd00d1860e87c22bcfdc69732919df57a2651a9cb38483443e40e",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              2116977,
+              2137700
+            ],
+            "webReference": [
+              2065563,
+              1987974
+            ],
+            "nativeWeb": [
+              197754,
+              1127046
+            ]
+          }
+        },
+        {
+          "section": "text-area/usage",
+          "theme": "dark",
+          "candidate": "textarea/basic",
+          "referenceSHA256": "9ff78d0c0d5f92f6240e9fa5b3374d20406dc08de18c065b521577f5f5b86f4e",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              2038200,
+              2027297
+            ],
+            "webReference": [
+              1958472,
+              1870562
+            ],
+            "nativeWeb": [
+              223278,
+              1122943
+            ]
+          }
+        },
+        {
+          "section": "search-field/usage",
+          "theme": "light",
+          "candidate": "search-field/basic",
+          "referenceSHA256": "67e9cbe4458afc4149d75d8e28dd77794e6dcc67b179cfa1b4f24c71a154de9d",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              1967293,
+              335322
+            ],
+            "webReference": [
+              1903705,
+              393423
+            ],
+            "nativeWeb": [
+              125718,
+              171893
+            ]
+          }
+        },
+        {
+          "section": "search-field/usage",
+          "theme": "dark",
+          "candidate": "search-field/basic",
+          "referenceSHA256": "35b11d84c8dce1837c3ed4df71394ed487a906c5cd23188dce4f7fa753b7a656",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              2326889,
+              228959
+            ],
+            "webReference": [
+              2234296,
+              283826
+            ],
+            "nativeWeb": [
+              147241,
+              186351
+            ]
+          }
+        },
+        {
+          "section": "color-field/usage",
+          "theme": "light",
+          "candidate": "color-field/basic",
+          "referenceSHA256": "9b950c39e63882a4c18a5fe5b1a7b943cd972d3f07a7b2650ab54f953957f8b9",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              1117024,
+              965342
+            ],
+            "webReference": [
+              1147753,
+              1103555
+            ],
+            "nativeWeb": [
+              179569,
+              204577
+            ]
+          }
+        },
+        {
+          "section": "color-field/usage",
+          "theme": "dark",
+          "candidate": "color-field/basic",
+          "referenceSHA256": "18dc846fcfb2bf3cc58a0583020a616467c26522bb0feebb96340f83c31da3f3",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              1062001,
+              854909
+            ],
+            "webReference": [
+              1086089,
+              958346
+            ],
+            "nativeWeb": [
+              176242,
+              209097
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 681,
+        "deviceScaleFactor": 2,
+        "mobile": false
+      },
+      "changedFrames": 36,
+      "changesByComponent": {
+        "number-field": 34,
+        "search-field": 2
+      },
+      "allChanges": {
+        "nativeReference": {
+          "compared": 32,
+          "lower": 16,
+          "higher": 16,
+          "equal": 0,
+          "absoluteErrorDelta": -4717448,
+          "largestIncreases": [
+            {
+              "section": "number-field/step-values",
+              "theme": "dark",
+              "delta": 37571
+            },
+            {
+              "section": "number-field/step-values",
+              "theme": "light",
+              "delta": 30911
+            },
+            {
+              "section": "number-field/form-example",
+              "theme": "dark",
+              "delta": 19001
+            },
+            {
+              "section": "number-field/required-field",
+              "theme": "dark",
+              "delta": 19001
+            }
+          ]
+        },
+        "webReference": {
+          "compared": 32,
+          "lower": 20,
+          "higher": 12,
+          "equal": 0,
+          "absoluteErrorDelta": -4387855,
+          "largestIncreases": [
+            {
+              "section": "number-field/step-values",
+              "theme": "dark",
+              "delta": 29899
+            },
+            {
+              "section": "number-field/step-values",
+              "theme": "light",
+              "delta": 20335
+            },
+            {
+              "section": "number-field/form-example",
+              "theme": "dark",
+              "delta": 16222
+            },
+            {
+              "section": "number-field/required-field",
+              "theme": "dark",
+              "delta": 16222
+            }
+          ]
+        },
+        "nativeWeb": {
+          "compared": 36,
+          "lower": 8,
+          "higher": 26,
+          "equal": 2,
+          "absoluteErrorDelta": 102177,
+          "largestIncreases": [
+            {
+              "section": "number-field/format-options",
+              "theme": "dark",
+              "delta": 26164
+            },
+            {
+              "section": "number-field/format-options",
+              "theme": "light",
+              "delta": 19372
+            },
+            {
+              "section": "number-field/with-chevrons",
+              "theme": "dark",
+              "delta": 16383
+            },
+            {
+              "section": "number-field/step-values",
+              "theme": "dark",
+              "delta": 13922
+            }
+          ]
+        }
+      },
+      "usage": [
+        {
+          "section": "number-field/usage",
+          "theme": "light",
+          "candidate": "number-field/basic",
+          "referenceSHA256": "f2a911a4c7b9c6bfaf2acda350131a02d3fe26812a2b6cdcd8df4e2de4e4cbcc",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              636761,
+              121770
+            ],
+            "webReference": [
+              672266,
+              226928
+            ],
+            "nativeWeb": [
+              125263,
+              125466
+            ]
+          }
+        },
+        {
+          "section": "number-field/usage",
+          "theme": "dark",
+          "candidate": "number-field/basic",
+          "referenceSHA256": "18997674ae7e5c30a40c48bc6ab9cb0d6f708db19a255a55478d20e34480b599",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              581748,
+              51742
+            ],
+            "webReference": [
+              627157,
+              162011
+            ],
+            "nativeWeb": [
+              150477,
+              161253
+            ]
+          }
+        },
+        {
+          "section": "input/usage",
+          "theme": "light",
+          "candidate": "input/basic",
+          "referenceSHA256": "f8448ffd8f456d2334cf90984fcf6c86a24d3788466d040ddf1dba6dd126c7ea",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              121646,
+              121646
+            ],
+            "webReference": [
+              192510,
+              192510
+            ],
+            "nativeWeb": [
+              94528,
+              94528
+            ]
+          }
+        },
+        {
+          "section": "input/usage",
+          "theme": "dark",
+          "candidate": "input/basic",
+          "referenceSHA256": "870829189ae013549efe4935a8d30f1a2bb2e35434c191eb2ff8dab037555e67",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              36458,
+              36458
+            ],
+            "webReference": [
+              99866,
+              99866
+            ],
+            "nativeWeb": [
+              108356,
+              108356
+            ]
+          }
+        },
+        {
+          "section": "text-field/usage",
+          "theme": "light",
+          "candidate": "textfield/basic",
+          "referenceSHA256": "48b2f1db7c4333f1a50d0dec5104e5460009a6f837369528d5998e0cb29f615e",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              126839,
+              126839
+            ],
+            "webReference": [
+              260759,
+              260759
+            ],
+            "nativeWeb": [
+              163256,
+              163256
+            ]
+          }
+        },
+        {
+          "section": "text-field/usage",
+          "theme": "dark",
+          "candidate": "textfield/basic",
+          "referenceSHA256": "93fda741396e1a34aee1eefbd1f3669909fbe2cbfed5fd1696595e5b20fa3433",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              60223,
+              60223
+            ],
+            "webReference": [
+              169932,
+              169932
+            ],
+            "nativeWeb": [
+              183199,
+              183199
+            ]
+          }
+        },
+        {
+          "section": "input-group/usage",
+          "theme": "light",
+          "candidate": "input-group/default",
+          "referenceSHA256": "8e0ebddb92004000fd5c52a95773b5a1bef7bddd651ad0c2842366c6a20bb681",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              153911,
+              153911
+            ],
+            "webReference": [
+              392490,
+              392490
+            ],
+            "nativeWeb": [
+              288325,
+              288325
+            ]
+          }
+        },
+        {
+          "section": "input-group/usage",
+          "theme": "dark",
+          "candidate": "input-group/default",
+          "referenceSHA256": "0d6535adc07e07e1846f60b3ef71feceeb1025d337b422e68a3cea618c3040f4",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              115782,
+              115782
+            ],
+            "webReference": [
+              305517,
+              305517
+            ],
+            "nativeWeb": [
+              324029,
+              324029
+            ]
+          }
+        },
+        {
+          "section": "combo-box/usage",
+          "theme": "light",
+          "candidate": "combo-box/default",
+          "referenceSHA256": "778c81e956d1f9fead91ca001ede10432317e5bf4728920ae1811e0fdc4399a2",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              199052,
+              199052
+            ],
+            "webReference": [
+              438837,
+              438837
+            ],
+            "nativeWeb": [
+              282147,
+              282147
+            ]
+          }
+        },
+        {
+          "section": "combo-box/usage",
+          "theme": "dark",
+          "candidate": "combo-box/default",
+          "referenceSHA256": "f6e458ff620f5667347fc382af9a67d1fb2821f584850651335a1afd5b5928d1",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              162032,
+              162032
+            ],
+            "webReference": [
+              357542,
+              357542
+            ],
+            "nativeWeb": [
+              308816,
+              308816
+            ]
+          }
+        },
+        {
+          "section": "text-area/usage",
+          "theme": "light",
+          "candidate": "textarea/basic",
+          "referenceSHA256": "bf3b41b968175eddfb9bab03f75f29f402b49eb0af8b62240b37f995d6157dc9",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              247653,
+              247653
+            ],
+            "webReference": [
+              400403,
+              400403
+            ],
+            "nativeWeb": [
+              197754,
+              197754
+            ]
+          }
+        },
+        {
+          "section": "text-area/usage",
+          "theme": "dark",
+          "candidate": "textarea/basic",
+          "referenceSHA256": "beb046ec8dba325e8e11d2aebd29319bdf32a036fa737c54bb2a315c3c05468f",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              93333,
+              93333
+            ],
+            "webReference": [
+              228545,
+              228545
+            ],
+            "nativeWeb": [
+              223278,
+              223278
+            ]
+          }
+        },
+        {
+          "section": "search-field/usage",
+          "theme": "light",
+          "candidate": "search-field/basic",
+          "referenceSHA256": "2fed6cb61fd93ab8b5d92e05b4b48f0d7c173a519ea6254a51f7693a0b9f51d2",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              1945665,
+              236771
+            ],
+            "webReference": [
+              1883945,
+              293745
+            ],
+            "nativeWeb": [
+              125718,
+              125718
+            ]
+          }
+        },
+        {
+          "section": "search-field/usage",
+          "theme": "dark",
+          "candidate": "search-field/basic",
+          "referenceSHA256": "6a955400a68d127647813161ac04bedac155109c5c3e2a418d6a780a5213186b",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              2303997,
+              128603
+            ],
+            "webReference": [
+              2212634,
+              179084
+            ],
+            "nativeWeb": [
+              147241,
+              147241
+            ]
+          }
+        },
+        {
+          "section": "color-field/usage",
+          "theme": "light",
+          "candidate": "color-field/basic",
+          "referenceSHA256": "f467e3b592b3befd9cc0ecccbf89954c5547250d2d4cbe6db538ae587366a132",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              193268,
+              193268
+            ],
+            "webReference": [
+              352779,
+              352779
+            ],
+            "nativeWeb": [
+              179569,
+              179569
+            ]
+          }
+        },
+        {
+          "section": "color-field/usage",
+          "theme": "dark",
+          "candidate": "color-field/basic",
+          "referenceSHA256": "5cf5973dd31be111b9c6bbd15597341ac55f836bdc31c35dfbb8ec0317b5d7f5",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              126653,
+              126653
+            ],
+            "webReference": [
+              248617,
+              248617
+            ],
+            "nativeWeb": [
+              176242,
+              176242
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

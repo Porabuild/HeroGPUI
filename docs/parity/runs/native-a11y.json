@@ -2,8 +2,8 @@
  "schema_version": 1,
  "kind": "native-a11y",
  "recorded_on": "2026-12-13",
- "native_binary_sha256": "eb562265ea160bb260d9f40d16396fa7ec0cbcf77213735bdac5860c964c367c",
- "source_sha256": "e99caf9da4914c6c6b13249f8b2f13fa75c512ed2f0854fc277906f0bc585ffb",
+ "native_binary_sha256": "504b3c50407d4595a04a5273489616c8dbf11a40383e5205dda83cff087d1bd2",
+ "source_sha256": "eec3e38d33a3b358576000201ab914e78a080c96d8d6a336062b7c7c12d8f7b3",
  "platform": "macOS 27.2 arm64",
  "window_size": "1280x6000",
  "pages": [
@@ -653,8 +653,8 @@
   },
   {
    "page": "Input",
-   "nodes": 48,
-   "interactive": 18,
+   "nodes": 49,
+   "interactive": 19,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -743,8 +743,8 @@
   },
   {
    "page": "Search Field",
-   "nodes": 59,
-   "interactive": 17,
+   "nodes": 62,
+   "interactive": 20,
    "unnamed": [],
    "state_violations": [],
    "focus": {

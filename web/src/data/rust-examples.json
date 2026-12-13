@@ -2861,7 +2861,7 @@
   "input": [
     {
       "heading": "Usage",
-      "description": "Text adornments inherit the field's 14px text and 20px line height. Platform text replacement, composition updates, and paste use the same editable state as keyboard input.",
+      "description": "Text adornments inherit the field’s type size and line height. The defaults are 16px/24px below 640px and 14px/20px at larger widths. Platform text replacement, composition updates, and paste use the same editable state as keyboard input.",
       "imports": "use herogpui::prelude::{Input, InputState};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
       "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![Input::new(self.demo_text(\"in-usage\", \"\", cx))\n        .placeholder(\"Enter your name\")\n        .into_any_element()])"
@@ -3367,7 +3367,7 @@
       "heading": "Usage",
       "imports": "use herogpui::prelude::SearchField;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        gpui::div()\n            .w(px(280.))\n            .child(gpui::div()\n                       .w(px(256.))\n                       .flex()\n                       .flex_col()\n                       .child(SearchField::new(self.search_state.clone())\n                                       .name(\"search\")\n                                       .label(\"Search\")\n                                       .placeholder(\"Search...\")\n                                       .full_width())\n                       .into_any_element())\n            .into_any_element(),\n    ])"
+      "code": "gpui::div()\n    .w(px(336.))\n    .max_w_full()\n    .child(\n        SearchField::new(self.search_state.clone())\n            .name(\"search\")\n            .label(\"Search\")\n            .placeholder(\"Search...\")\n            .full_width(),\n    )"
     },
     {
       "heading": "Variants",

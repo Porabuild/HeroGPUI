@@ -1260,6 +1260,28 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
     await expectNode("menuitemradio", "Size", { checked: "true" });
     await pressKey(cdp, "Enter", "Enter", 13);
     await expectNode("button", "Sort by", { focused: true });
+    await show("search-field");
+    await expectNode("searchbox", "Search");
+    await evaluate(cdp, 'document.querySelector("[role=searchbox]").click()');
+    await settleShot(cdp);
+    // The typing probe revisits this same stateful preview. Clear twice to
+    // check that the next edit starts empty and leave it empty for that probe.
+    for (const text of ["Find me", "New"]) {
+      await cdp.send("Input.insertText", { text });
+      await expectNode("button", "Clear search");
+      if ((await focusedValue(cdp)) !== text) throw Error("Stale search input");
+      await evaluate(
+        cdp,
+        `document.querySelector('[role="button"][aria-label="Clear search"]').click()`,
+      );
+      await settleShot(cdp);
+      if ((await focusedValue(cdp)) !== "")
+        throw Error("Clear search must empty and refocus the field");
+      const cleared = await cdp.send("Accessibility.getFullAXTree");
+      if (cleared.nodes.some((n) => !n.ignored && n.name?.value === "Clear search")) {
+        throw Error("Clear search remained accessible in an empty field");
+      }
+    }
     await show("label-messages", "Basic Validation");
     await evaluate(cdp, 'document.querySelector("[role=textbox]").click()');
     await expectNode("textbox", "Password", { focused: true });

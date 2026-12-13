@@ -9031,7 +9031,7 @@
     "styling": [
       {
         "token": "text-sm",
-        "description": "Text adornments inherit the field's 14px text and 20px line height.",
+        "description": "Text adornments inherit the field’s type size and line height. The defaults are 16px/24px below 640px and 14px/20px at larger widths.",
         "rust": "text_size + line_height",
         "status": "implemented"
       },
@@ -9049,7 +9049,7 @@
       },
       {
         "token": ".input base",
-        "description": "Desktop field height, 12px inline inset, 14px desktop type, field radius, colours and shadow match.",
+        "description": "Single-line fields use 16px type with a 24px line below 640px and 14px type with a 20px line at larger widths. The default inset is 12px.",
         "rust": "FIELD_HEIGHT + px(px(12.)) + FIELD_TEXT + field_radius + apply_field_chrome",
         "status": "implemented"
       },
@@ -9644,7 +9644,7 @@
     "styling": [
       {
         "token": ".textarea base",
-        "description": "12px inline inset, 14px desktop type, field radius, colours and shadow match.",
+        "description": "The default inset is 12px. Type scales from 16px below 640px to 14px for larger viewports.",
         "rust": "inner Input px(px(12.)) + FIELD_TEXT + field_radius + apply_field_chrome",
         "status": "implemented"
       },
@@ -10022,7 +10022,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "close icon",
-        "description": "Replaces the glyph while preserving the built-in clear action and geometry.",
+        "description": "Replaces the glyph while preserving the built-in clear action, localized accessible name and geometry.",
         "rustOwner": "SearchField",
         "rust": "clear_icon(element)",
         "status": "implemented"
@@ -10138,7 +10138,7 @@
       },
       {
         "token": ".search-field__group",
-        "description": "Unified 36px field shell, radius, colours and shadow match.",
+        "description": "The default group stays 36px tall while input text grows to 16px below 640px.",
         "rust": "FIELD_HEIGHT + field_radius + apply_field_chrome",
         "status": "implemented"
       },
@@ -14180,8 +14180,8 @@
       },
       {
         "token": ".number-field__input",
-        "description": "Inset, transparent grouped chrome and desktop text size match; GPUI text does not expose tabular numeral selection.",
-        "rust": "Input::in_group + FIELD_TEXT",
+        "description": "The input requests tabular figures and uses responsive text inside the fixed-height group. Glyph shaping depends on the platform font backend.",
+        "rust": "Input::in_group + tabular_font_features",
         "status": "partial"
       },
       {

@@ -242,15 +242,21 @@
         const nodes = new Map();
         let syncing = false;
         const ime = () => document.querySelector('body > textarea');
+        let composing = false;
+        window.addEventListener('compositionstart', (e) => { if (e.target === ime()) composing = true; });
+        window.addEventListener('compositionend', (e) => { if (e.target === ime()) composing = false; });
         // GPUI 0.3.0 adopts the browser's input value and skips reconciliation
         // after paste. Ask its existing keyboard path to re-read the handler
         // after those edits. Unidentified carries no character or binding.
         // Writing textarea.value ourselves would corrupt GPUI's stored diff.
+        function refreshMirror(input) {
+          if (!composing) input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Unidentified' }));
+        }
         function reconcile(event) {
           const input = ime();
           if (event.target !== input || event.isComposing) return;
           if (event.type === 'input' && input.style.webkitTextSecurity !== 'disc') return;
-          input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Unidentified' }));
+          refreshMirror(input);
         }
         window.addEventListener('input', reconcile);
         window.addEventListener('paste', reconcile);
@@ -294,6 +300,7 @@
           const focused = rows.find((row) => row.focused);
           const current = new Set(rows.map((row) => row.id));
           const hadFocus = root.contains(document.activeElement);
+          let cleared = false;
           for (const [id, el] of nodes) {
             if (!current.has(id)) {
               el.remove();
@@ -324,6 +331,9 @@
               // announcing the same field twice. Never copy password text.
               const editing = row.focused && input;
               set(el, 'aria-hidden', editing ? true : null);
+              // A clear action can empty the Rust value without a DOM input
+              // event. Re-read the active handler once on that transition.
+              if (editing && el.textContent && !row.value && input.value) cleared = true;
               if (el.textContent !== (row.value ?? '')) el.textContent = row.value ?? '';
             }
           }
@@ -332,7 +342,12 @@
           const previous = new Map();
           for (const row of rows) {
             const el = nodes.get(row.id);
-            const parent = nodes.get(row.parents.find((key) => nodes.has(key))) || root;
+            // Editable proxies mirror textContent and hide while the IME is
+            // active. Keep actions such as Clear beside the proxy.
+            const parent = nodes.get(row.parents.find((key) => {
+              const ancestor = nodes.get(key);
+              return ancestor && !editable.has(ancestor.getAttribute('role'));
+            })) || root;
             const last = previous.get(parent);
             const before = last ? last.nextElementSibling : parent.firstElementChild;
             if (el !== before) {
@@ -358,6 +373,7 @@
             syncing = true;
             try { next.focus({ preventScroll: true }); } finally { syncing = false; }
           }
+          if (cleared) refreshMirror(input);
         }
         // Avoid calling back into the Rust App while it is publishing a frame.
         observe((payload) => queueMicrotask(() => update(JSON.parse(payload))));

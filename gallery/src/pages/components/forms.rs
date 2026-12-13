@@ -1010,7 +1010,7 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    "Text adornments inherit the field's 14px text and 20px line height. Platform text replacement, composition updates, and paste use the same editable state as keyboard input.",
+                    "Text adornments inherit the field’s type size and line height. The defaults are 16px/24px below 640px and 14px/20px at larger widths. Platform text replacement, composition updates, and paste use the same editable state as keyboard input.",
                     specimen_body("in-main", field_col(vec![h::Input::new(self.demo_text("in-usage", "", cx))
                         .placeholder("Enter your name")
                         .into_any_element()]), cx),
@@ -2294,22 +2294,24 @@ impl Gallery {
             crate::pages::Page::SearchField.description(),
             crate::pages::Page::SearchField.import_line(),
             vec![
-                // v3's Usage: label "Search", placeholder "Search...", a
-                // 280px input with the clear button.
+                // The pinned 280px input sits between two 28px slots,
+                // including the space reserved for the hidden clear button.
                 (
                     "Usage",
-                    specimen_body("sf-main", col(vec![
+                    specimen_body("sf-main",
                         gpui::div()
-                            .w(px(280.))
-                            .child(demo_field(
+                            .w(px(336.))
+                            .max_w_full()
+                            .child(
                                 h::SearchField::new(self.search_state.clone())
                                     .name("search")
                                     .label("Search")
                                     .placeholder("Search...")
                                     .full_width(),
-                            ))
+                            )
                             .into_any_element(),
-                    ]), cx),
+                        cx,
+                    ),
                 ),
                 (
                     "Variants",
