@@ -1286,18 +1286,21 @@ impl RenderOnce for Select {
         // The ID relation for `aria-controls` remains unavailable.
         // `useSelect` names the trigger `aria-labelledby: [valueId, label]`,
         // which resolves to the field's label followed by the drawn value.
-        field = field
-            .a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::maybe(self.aria_label.clone().or(self.label.clone()))
-                    .described(Some(value_text)),
-            )
-            .a11y_expanded(frame.is_open)
-            .a11y_state(ControlState {
-                disabled: self.is_disabled,
-                popup: Some(gpui::accesskit::HasPopup::Listbox),
-                ..ControlState::default()
-            });
+        field = field.map(|el| {
+            a11y::observe(el, cx, Some(&frame.focus_handle), |el| {
+                el.a11y_named(
+                    a11y::Role::Button,
+                    &a11y::Name::maybe(self.aria_label.clone().or(self.label.clone()))
+                        .described(Some(value_text)),
+                )
+                .a11y_expanded(frame.is_open)
+                .a11y_state(ControlState {
+                    disabled: self.is_disabled,
+                    popup: Some(gpui::accesskit::HasPopup::Listbox),
+                    ..ControlState::default()
+                })
+            })
+        });
         field = field.child(value_slot);
         field = self.clear_buttons(field, &frame, &colors, window, cx);
         field = self.trigger_indicator_slot(field, &frame, &colors, window, cx);
@@ -2425,6 +2428,7 @@ impl Select {
         radius: Pixels,
         colors: &herogpui_theme::ThemeColors,
         layout: &herogpui_theme::LayoutTheme,
+        cx: &App,
     ) -> gpui::Stateful<gpui::Div> {
         // `useListBox` is named through `useField`, i.e. by the same
         // `<Label>` the trigger points at.
@@ -2453,8 +2457,8 @@ impl Select {
                 // defaulting to vertical. The scroller *is* that list here:
                 // the rows are its children. `aria-multiselectable` has no
                 // gpui builder (see `crate::a11y`).
-                .a11y_named(a11y::Role::ListBox, &a11y::Name::maybe(list_name))
-                .a11y_orientation(herogpui_core::Orientation::Vertical)
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::ListBox, &a11y::Name::maybe(list_name))
+                .a11y_orientation(herogpui_core::Orientation::Vertical)))
                 .debug_selector({
                     let base = base.to_owned();
                     move || format!("{base}-panel")
@@ -2510,7 +2514,7 @@ impl Select {
         // The entry zoom interpolates the panel's own radius, so one
         // binding feeds both the painted shape and the animation.
         let radius = self.radius.unwrap_or_else(|| util::picker_radius(cx));
-        let panel = self.panel_surface(&base, &base_id, radius, colors, layout);
+        let panel = self.panel_surface(&base, &base_id, radius, colors, layout, cx);
 
         // React Aria dismisses the list on a press outside it. Escape is
         // already read by the trigger's key handler, so only the press half
@@ -3432,12 +3436,12 @@ impl SelectRows {
         }
 
         item = item
-                        .a11y_named(
+                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                             a11y::Role::ListBoxOption,
                             &a11y::Name::labelled(opt.label().clone()),
                         )
                         .a11y_selected(is_sel)
-            .a11y_state(ControlState::disabled(opt_disabled))
+            .a11y_state(ControlState::disabled(opt_disabled))))
                         .when(row_virtualized, |item| {
                             item.a11y_set_position(i, options_len)
                         })

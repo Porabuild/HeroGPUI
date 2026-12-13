@@ -1225,10 +1225,10 @@ impl RenderOnce for Popover {
             // dialog must have a title for accessibility") and is unnamed here
             // for the same reason.
             .id(element_id::scoped(&self.id, "dialog"))
-            .a11y_named(
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                 a11y::Role::Dialog,
                 &a11y::Name::maybe(self.aria_label.clone().or(self.title.clone())),
-            )
+            )))
             .w(panel_width)
             .flex()
             .flex_col()

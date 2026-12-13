@@ -914,7 +914,8 @@ impl RenderOnce for Button {
         };
         // The resolved resting height: an instance builder beats the size
         // ladder, and the matching `sx` height still refines the root last.
-        let height = self.height.unwrap_or_else(|| self.size.control_height());
+        let default_size = util::responsive_control_size(self.size.control_height(), window);
+        let height = self.height.unwrap_or(default_size);
         // RAC's `Button` renders a native `<button>`, so upstream's role is
         // implicit and its accessible name comes from the rendered children.
         // A gpui text child carries no id, so it contributes no node and no
@@ -940,7 +941,7 @@ impl RenderOnce for Button {
             .h(height);
 
         el = if self.is_icon_only {
-            el.w(self.size.icon_control_size())
+            el.w(default_size)
         } else {
             el.px(metrics.padding_x).gap(metrics.gap)
         };
@@ -1066,15 +1067,12 @@ impl RenderOnce for Button {
                 // An `sx` pixel size keeps the press footprint at the
                 // overridden box instead of snapping back to the ladder; an
                 // instance builder sits between the two.
-                height: sx_size
-                    .height
-                    .or(self.height)
-                    .unwrap_or_else(|| self.size.control_height()),
+                height: sx_size.height.unwrap_or(height),
                 padding_x: (!self.is_icon_only).then_some(metrics.padding_x),
                 width: sx_size
                     .width
                     .or(self.width)
-                    .or_else(|| self.is_icon_only.then(|| self.size.icon_control_size())),
+                    .or_else(|| self.is_icon_only.then_some(default_size)),
                 // v3's `.button` is `w-fit` with no minimum, so a press has
                 // no floor to scale; a caller's `min_width` rides on the skin
                 // itself, which the press refinement never strips.
@@ -1177,8 +1175,12 @@ impl RenderOnce for Button {
 
         el.style().refine(&slot_style);
         el = el
-            .a11y_named(a11y::Role::Button, &name)
-            .a11y_state(ControlState::disabled(self.is_disabled || self.is_pending))
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    el.a11y_named(a11y::Role::Button, &name)
+                        .a11y_state(ControlState::disabled(self.is_disabled || self.is_pending))
+                })
+            })
             .key_context("Button");
         if focusable {
             el = util::record_focus_bounds(el, &focus_handle, window, cx);

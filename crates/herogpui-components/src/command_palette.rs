@@ -569,10 +569,14 @@ impl RenderOnce for CommandPalette {
 
         let mut list = div()
             .id(element_id::scoped(&base, "list"))
-            .a11y_named(
-                a11y::Role::ListBox,
-                &a11y::Name::labelled(self.label.clone()),
-            )
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::ListBox,
+                        &a11y::Name::labelled(self.label.clone()),
+                    )
+                })
+            })
             .track_scroll(&scroll)
             .overflow_y_scroll()
             .max_h(self.max_list_height)
@@ -624,12 +628,16 @@ impl RenderOnce for CommandPalette {
                             &element_id::scoped(&base, "item"),
                             item.key.clone(),
                         ))
-                        .a11y_named(
-                            a11y::Role::ListBoxOption,
-                            &a11y::Name::labelled(item.label.clone())
-                                .described(item.description.clone()),
-                        )
-                        .a11y_selected(highlighted)
+                        .map(|el| {
+                            a11y::observe(el, cx, None, |el| {
+                                el.a11y_named(
+                                    a11y::Role::ListBoxOption,
+                                    &a11y::Name::labelled(item.label.clone())
+                                        .described(item.description.clone()),
+                                )
+                                .a11y_selected(highlighted)
+                            })
+                        })
                         .when(highlighted, |el| el.a11y_active_descendant())
                         .flex()
                         .items_center()
@@ -714,10 +722,14 @@ impl RenderOnce for CommandPalette {
         let keys_run = run.clone();
         let panel = div()
             .id(element_id::scoped(&base, "dialog"))
-            .a11y_named(
-                a11y::Role::Dialog,
-                &a11y::Name::labelled(self.label.clone()),
-            )
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::Dialog,
+                        &a11y::Name::labelled(self.label.clone()),
+                    )
+                })
+            })
             .relative()
             .flex()
             .flex_col()

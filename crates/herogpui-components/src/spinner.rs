@@ -291,13 +291,17 @@ impl RenderOnce for Spinner {
         // `.shots/design_audit.py` reads sizes and gaps out of builder chains
         // with character-windowed regexes.
         let root = gpui::div().flex().flex_shrink_0().child(glyph);
-        root.id(self.id).a11y_named(
-            crate::a11y::Role::Status,
-            &crate::a11y::Name::labelled(crate::i18n::ui_string(
-                crate::i18n::UiString::Loading,
-                cx,
-            )),
-        )
+        root.id(self.id).map(|el| {
+            crate::a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    crate::a11y::Role::Status,
+                    &crate::a11y::Name::labelled(crate::i18n::ui_string(
+                        crate::i18n::UiString::Loading,
+                        cx,
+                    )),
+                )
+            })
+        })
     }
 }
 

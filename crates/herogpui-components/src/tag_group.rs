@@ -575,7 +575,7 @@ impl RenderOnce for TagGroup {
                     // is the empty half. Its `aria-live`/`aria-atomic`/
                     // `aria-relevant` neighbours are recorded omissions —
                     // gpui exposes no live-region builder at all.
-                    .a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.aria_label.clone().or_else(|| self.label.clone())))
+                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.aria_label.clone().or_else(|| self.label.clone())))))
                     // `.empty-state` is `p-2 text-sm text-muted`.
                     .p(px(8.))
                     .text_size(px(14.))
@@ -612,9 +612,11 @@ impl RenderOnce for TagGroup {
                 // undefined`. The `role: 'gridcell'` node that hook also
                 // returns has no counterpart element here — this port draws
                 // the tag's contents straight into the row.
-                .a11y_named(a11y::Role::Row, &a11y::Name::labelled(tag.label.clone()))
-                .when(selectable, |c| c.a11y_selected(selected))
-                .a11y_state(ControlState::disabled(disabled))
+                .map(|el| a11y::observe(el, cx, (!disabled && cursor_index == Some(index)).then_some(&group_focus), |el| {
+                    el.a11y_named(a11y::Role::Row, &a11y::Name::labelled(tag.label.clone()))
+                        .when(selectable, |c| c.a11y_selected(selected))
+                        .a11y_state(ControlState::disabled(disabled))
+                }))
                 // The row itself owns the roving focus handle. GPUI only
                 // permits an active descendant below a focused container.
                 // Marking this same row as both panics when AccessKit is active.
@@ -763,8 +765,8 @@ impl RenderOnce for TagGroup {
                     // — plus an `aria-labelledby` pointing at the button and
                     // the row together, which needs the id graph gpui does
                     // not have. The button itself is an RAC `Button`.
-                    .a11y_named(a11y::Role::Button, &a11y::Name::labelled(crate::i18n::ui_string(crate::i18n::UiString::Remove, cx)))
-                    .a11y_state(ControlState::disabled(disabled))
+                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(crate::i18n::ui_string(crate::i18n::UiString::Remove, cx)))
+                    .a11y_state(ControlState::disabled(disabled))))
                     .group("tag-remove")
                     .flex()
                     .items_center()
@@ -1153,10 +1155,14 @@ impl RenderOnce for TagGroup {
         // (`role: state.collection.size ? 'grid' : 'group'`); the grid comes
         // from `useGridList` underneath it, and RAC's `TagGroup.mjs` spreads
         // those props onto the `TagList` unmodified.
-        root = root.child(list.id(element_id::scoped(&self.id, "list")).a11y_named(
-            a11y::Role::Grid,
-            &a11y::Name::maybe(self.aria_label.clone().or_else(|| self.label.clone())),
-        ));
+        root = root.child(list.id(element_id::scoped(&self.id, "list")).map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::Grid,
+                    &a11y::Name::maybe(self.aria_label.clone().or_else(|| self.label.clone())),
+                )
+            })
+        }));
 
         if let Some(description) = &self.description {
             root = root.child(

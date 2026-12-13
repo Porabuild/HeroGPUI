@@ -340,3 +340,77 @@ fn two_toggle_button_groups_select_independently(cx: &mut TestAppContext) {
         "the right group must keep its own selection"
     );
 }
+
+/// The optional host adapter must work even when GPUI has never received
+/// platform activation, including changes after the first paint.
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn gallery_semantics_track_identity_geometry_and_live_state(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer, PaintedControl},
+        Role, Toggled,
+    };
+    thread_local! {
+        static FRAME: std::cell::RefCell<Vec<PaintedControl>> = const { std::cell::RefCell::new(Vec::new()) };
+    }
+    let visible = std::rc::Rc::new(std::cell::Cell::new(true));
+    let show = visible.clone();
+    let cx = open_host(cx, move || {
+        if !show.get() {
+            return gpui::div().into_any_element();
+        }
+        side_by_side(
+            Checkbox::new("updates").label("Updates").into_any_element(),
+            Checkbox::new("locked")
+                .label("Locked")
+                .is_disabled(true)
+                .default_selected(true)
+                .into_any_element(),
+        )
+    });
+    let draw = |cx: &mut gpui::VisualTestContext| {
+        cx.update(|window, cx| {
+            assert!(!window.is_a11y_active());
+            cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+            observer::begin_frame(window, cx);
+            window.draw(cx).clear(cx);
+        });
+        FRAME.take()
+    };
+    let before = draw(cx);
+    assert_eq!(before.len(), 2);
+    assert_ne!(before[0].path, before[1].path);
+    assert_eq!(before[0].node.role(), Role::CheckBox);
+    assert_eq!(before[0].node.label(), Some("Updates"));
+    assert_eq!(before[0].node.toggled(), Some(Toggled::False));
+    assert!(before[1].node.is_disabled());
+    assert_eq!(before[1].node.toggled(), Some(Toggled::True));
+    cx.simulate_click(before[0].bounds.center(), gpui::Modifiers::none());
+    let after = draw(cx);
+    assert_eq!(after[0].path, before[0].path);
+    assert_eq!(after[0].node.toggled(), Some(Toggled::True));
+    assert!(after[1].node == before[1].node);
+    visible.set(false);
+    assert!(draw(cx).is_empty());
+}
+
+#[gpui::test]
+fn password_accessibility_value_excludes_plaintext(cx: &mut TestAppContext) {
+    use herogpui_components::{Input, InputState, InputType};
+    let state = cx.new(|cx| InputState::with_value(cx, "😀secret"));
+    let cx = open_host(cx, move || {
+        Input::new(state.clone())
+            .input_type(InputType::Password)
+            .label("Account password")
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let tree = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        assert!(tree.contains("PasswordInput"));
+        assert!(!tree.contains("secret"));
+    });
+}

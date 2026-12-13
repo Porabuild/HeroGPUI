@@ -966,7 +966,7 @@ impl RenderOnce for ComboBox {
             // `crate::input::Input`, whose role is decided inside its own
             // render from its `InputType` and which has no override prop.
             // See the picker note in `crate::a11y`.
-            .a11y(a11y::Role::Group)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Group)))
             .relative()
             .capture_any_mouse_down(move |_, _, cx| {
                 inside_pressed_for_group.set(true);
@@ -1665,14 +1665,14 @@ impl ComboBox {
             // are recorded omissions in `crate::a11y`. RAC names the button
             // `buttonLabel` ("Show suggestions"); the chevron is the only
             // child and carries no text of its own.
-            .a11y_named(
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                 a11y::Role::Button,
                 &a11y::Name::labelled(crate::i18n::ui_string(
                     crate::i18n::UiString::ShowSuggestions,
                     cx,
                 )),
             )
-            .a11y_expanded(is_open)
+            .a11y_expanded(is_open)))
             .flex()
             .items_center()
             .justify_center()
@@ -2079,7 +2079,7 @@ impl ComboBox {
 
     /// The popover's scrolling `ListBox` surface: `bg-overlay`, the panel
     /// radius, the dark-mode hairline and the overlay shadow.
-    fn panel_surface(&self, frame: &ComboFrame) -> gpui::Stateful<gpui::Div> {
+    fn panel_surface(&self, frame: &ComboFrame, cx: &App) -> gpui::Stateful<gpui::Div> {
         let ComboFrame {
             entity_id,
             ref base_id,
@@ -2097,8 +2097,8 @@ impl ComboBox {
                 // `ListBox`, which is `useListBox`'s literal `role: 'listbox'`
                 // with `'aria-orientation'` defaulting to vertical. The rows
                 // are this panel's children, so the panel is that list.
-                .a11y(a11y::Role::ListBox)
-                .a11y_orientation(herogpui_core::Orientation::Vertical)
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::ListBox)
+                .a11y_orientation(herogpui_core::Orientation::Vertical)))
                 .debug_selector(move || panel_selector)
                 .w_full()
                 .flex()
@@ -2134,7 +2134,7 @@ impl ComboBox {
 
     /// The suggestion popover: surface, dismissal, empty state, rows and motion.
     fn popover(&mut self, frame: ComboFrame, cx: &mut App) -> gpui::Deferred {
-        let panel = self.panel_surface(&frame);
+        let panel = self.panel_surface(&frame, cx);
         let ComboFrame {
             entity_id,
             base_id,
@@ -2819,11 +2819,11 @@ impl ComboRows {
                         // input's `aria-activedescendant` at; gpui states that
                         // relation on the descendant, so the row can say it
                         // even though this component does not own the input.
-                        .a11y_named(
+                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                             a11y::Role::ListBoxOption,
                             &a11y::Name::labelled(item.label().clone()),
                         )
-                        .a11y_selected(row_selected_keys.contains(item.key()))
+                        .a11y_selected(row_selected_keys.contains(item.key()))))
                         .when(cursor_at == Some(index), |row| row.a11y_active_descendant())
                         .when(row_virtualized, |row| {
                             row.a11y_set_position(index, row_count)

@@ -288,9 +288,12 @@ impl RenderOnce for ColorPicker {
             window,
             cx,
         );
-        let trigger = trigger
-            .a11y_named(a11y::Role::Button, &trigger_name)
-            .a11y_expanded(is_open);
+        let trigger = trigger.map(|el| {
+            a11y::observe(el, cx, Some(&trigger_focus), |el| {
+                el.a11y_named(a11y::Role::Button, &trigger_name)
+                    .a11y_expanded(is_open)
+            })
+        });
         let trigger = if self.is_disabled {
             trigger
         } else {
@@ -373,7 +376,7 @@ impl RenderOnce for ColorPicker {
             .when(!layout.overlay_shadow.is_empty(), |e| {
                 e.shadow(layout.overlay_shadow.clone())
             })
-            .a11y(a11y::Role::Dialog);
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Dialog)));
 
         let mut area = ColorArea::new(element_id::scoped(&self.id, "area"), self.value)
             .size(px(240.), px(160.));

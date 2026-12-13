@@ -1252,16 +1252,20 @@ impl RenderOnce for DateField {
         // element here.
         let mut group = gpui::div()
             .id(base_id.clone())
-            .a11y_named(
-                a11y::Role::Group,
-                &a11y::Name::field(self.label.as_ref(), self.description.as_ref(), &shown),
-            )
-            .a11y_state(ControlState {
-                disabled: self.is_disabled,
-                invalid: is_invalid,
-                required: self.is_required,
-                read_only: self.is_read_only,
-                ..ControlState::default()
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::Group,
+                        &a11y::Name::field(self.label.as_ref(), self.description.as_ref(), &shown),
+                    )
+                    .a11y_state(ControlState {
+                        disabled: self.is_disabled,
+                        invalid: is_invalid,
+                        required: self.is_required,
+                        read_only: self.is_read_only,
+                        ..ControlState::default()
+                    })
+                })
             })
             .flex()
             .flex_row()
@@ -1660,22 +1664,25 @@ impl RenderOnce for DateField {
             // `role: 'textbox'` (`useDateSegment.mjs`). Named by the
             // segment type, the same string `displayNames.of` gives.
             let seg_text = segment_text(segment);
-            seg = seg
-                .a11y_named(
-                    a11y::Role::TextInput,
-                    &a11y::Name::labelled(match segment {
-                        FieldSegment::Date(segment) => segment.a11y_label(cx),
-                        FieldSegment::Time(segment) => segment.a11y_label(cx),
-                    }),
-                )
-                .a11y_text(&seg_text, None)
-                .a11y_state(ControlState {
-                    disabled: self.is_disabled,
-                    invalid: is_invalid,
-                    required: self.is_required,
-                    read_only: self.is_read_only,
-                    ..ControlState::default()
-                });
+            seg = seg.map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::TextInput,
+                        &a11y::Name::labelled(match segment {
+                            FieldSegment::Date(segment) => segment.a11y_label(cx),
+                            FieldSegment::Time(segment) => segment.a11y_label(cx),
+                        }),
+                    )
+                    .a11y_text(&seg_text, None)
+                    .a11y_state(ControlState {
+                        disabled: self.is_disabled,
+                        invalid: is_invalid,
+                        required: self.is_required,
+                        read_only: self.is_read_only,
+                        ..ControlState::default()
+                    })
+                })
+            });
 
             group = group.child(seg);
             if index == regional_date.order.len() - 1 && !regional_date.literals[3].is_empty() {

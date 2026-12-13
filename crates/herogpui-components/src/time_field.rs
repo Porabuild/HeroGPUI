@@ -1463,16 +1463,24 @@ impl RenderOnce for TimeField {
         let radius = self.radius.unwrap_or_else(|| util::field_radius(cx));
         let mut group = div()
             .id(base_id.clone())
-            .a11y_named(
-                a11y::Role::Group,
-                &a11y::Name::field(self.label.as_ref(), self.description.as_ref(), &display),
-            )
-            .a11y_state(ControlState {
-                disabled: self.is_disabled,
-                invalid: is_invalid,
-                required: self.is_required,
-                read_only: self.is_read_only,
-                ..ControlState::default()
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::Group,
+                        &a11y::Name::field(
+                            self.label.as_ref(),
+                            self.description.as_ref(),
+                            &display,
+                        ),
+                    )
+                    .a11y_state(ControlState {
+                        disabled: self.is_disabled,
+                        invalid: is_invalid,
+                        required: self.is_required,
+                        read_only: self.is_read_only,
+                        ..ControlState::default()
+                    })
+                })
             })
             .flex()
             .flex_row()
@@ -1736,19 +1744,22 @@ impl RenderOnce for TimeField {
             }
 
             let seg_text = segment_text(segment);
-            seg = seg
-                .a11y_named(
-                    a11y::Role::TextInput,
-                    &a11y::Name::labelled(segment.a11y_label(cx)),
-                )
-                .a11y_text(&seg_text, None)
-                .a11y_state(ControlState {
-                    disabled: self.is_disabled,
-                    invalid: is_invalid,
-                    required: self.is_required,
-                    read_only: self.is_read_only,
-                    ..ControlState::default()
-                });
+            seg = seg.map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::TextInput,
+                        &a11y::Name::labelled(segment.a11y_label(cx)),
+                    )
+                    .a11y_text(&seg_text, None)
+                    .a11y_state(ControlState {
+                        disabled: self.is_disabled,
+                        invalid: is_invalid,
+                        required: self.is_required,
+                        read_only: self.is_read_only,
+                        ..ControlState::default()
+                    })
+                })
+            });
 
             group = group.child(seg);
         }
@@ -1807,7 +1818,14 @@ impl RenderOnce for TimeField {
                                 .path(icon)
                                 .text_color(colors.muted),
                         )
-                        .a11y_named(a11y::Role::Button, &a11y::Name::labelled(stepper_name))
+                        .map(|el| {
+                            a11y::observe(el, cx, None, |el| {
+                                el.a11y_named(
+                                    a11y::Role::Button,
+                                    &a11y::Name::labelled(stepper_name),
+                                )
+                            })
+                        })
                         .on_click(move |_, window, cx| {
                             let (next, complete) = state.update(cx, |s, cx| {
                                 let base = s.display_value.unwrap_or(seed);

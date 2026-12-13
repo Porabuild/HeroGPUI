@@ -222,6 +222,137 @@
         }).observe(parentRoot, { attributes: true, attributeFilter: ['class'] });
       }
 
+      // GPUI owns hit testing, text editing and tab order. Keep the semantic
+      // tree pointer-transparent and out of sequential keyboard navigation.
+      function connectControls(observe, action) {
+        if (!observe || !action) return;
+        const root = document.createElement('div');
+        root.style.cssText = 'position:fixed;inset:0;opacity:0;pointer-events:none;overflow:hidden';
+        document.body.append(root);
+        const roles = {
+          CheckBox: 'checkbox', RadioButton: 'radio', ListBoxOption: 'option',
+          ProgressIndicator: 'progressbar', Image: 'img', Splitter: 'separator',
+          TitleBar: 'group', SearchInput: 'searchbox', TextInput: 'textbox',
+          PasswordInput: 'textbox', MultilineTextInput: 'textbox', NumberInput: 'textbox',
+          EmailInput: 'textbox', PhoneNumberInput: 'textbox', UrlInput: 'textbox',
+        };
+        const editable = new Set(['textbox', 'searchbox']);
+        const clickable = new Set(['button', 'radio', 'checkbox', 'switch', 'link', 'tab',
+          'menuitem', 'menuitemradio', 'menuitemcheckbox', 'option', 'treeitem', ...editable]);
+        const nodes = new Map();
+        let syncing = false;
+        const ime = () => document.querySelector('body > textarea');
+        // GPUI 0.3.0 adopts the browser's input value and skips reconciliation
+        // after paste. Ask its existing keyboard path to re-read the handler
+        // after those edits. Unidentified carries no character or binding.
+        // Writing textarea.value ourselves would corrupt GPUI's stored diff.
+        function reconcile(event) {
+          const input = ime();
+          if (event.target !== input || event.isComposing) return;
+          if (event.type === 'input' && input.style.webkitTextSecurity !== 'disc') return;
+          input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Unidentified' }));
+        }
+        window.addEventListener('input', reconcile);
+        window.addEventListener('paste', reconcile);
+        const set = (el, name, value) => {
+          if (value == null) el.removeAttribute(name);
+          else if (el.getAttribute(name) !== String(value)) el.setAttribute(name, value);
+        };
+        function make(row, role) {
+          const el = document.createElement('div');
+          el.id = row.id;
+          el.style.position = 'fixed';
+          el.setAttribute('role', role);
+          if (clickable.has(role) || role === 'slider') {
+            el.tabIndex = -1;
+            el.addEventListener('focus', () => {
+              if (!syncing) action(el.id, false);
+            });
+            el.addEventListener('click', (event) => {
+              event.stopPropagation();
+              if (clickable.has(role) && el.getAttribute('aria-disabled') !== 'true') {
+                action(el.id, true);
+              }
+            });
+          }
+          nodes.set(row.id, el);
+          return el;
+        }
+        // GPUI listens for key events on its IME textarea. Non-text controls
+        // can receive actual DOM focus, but still route keys to that listener.
+        for (const type of ['keydown', 'keyup']) {
+          root.addEventListener(type, (event) => {
+            const input = ime();
+            if (!input || event.isComposing) return;
+            const copy = new KeyboardEvent(type, event);
+            if (!input.dispatchEvent(copy)) event.preventDefault();
+            event.stopPropagation();
+          });
+        }
+        function update(rows) {
+          const input = ime();
+          const focused = rows.find((row) => row.focused);
+          const current = new Set(rows.map((row) => row.id));
+          const hadFocus = root.contains(document.activeElement);
+          for (const [id, el] of nodes) {
+            if (!current.has(id)) {
+              el.remove();
+              nodes.delete(id);
+            }
+          }
+          for (const row of rows) {
+            const role = roles[row.role] || row.role.toLowerCase();
+            let el = nodes.get(row.id);
+            if (el && el.getAttribute('role') !== role) {
+              el.remove();
+              el = null;
+            }
+            el ||= make(row, role);
+            const [x, y, width, height] = row.bounds;
+            Object.assign(el.style, { left: x+'px', top: y+'px', width: width+'px', height: height+'px' });
+            for (const attr of ['label', 'description', 'placeholder', 'expanded', 'selected',
+                                'haspopup', 'current', 'orientation', 'valuemin', 'valuemax', 'valuenow']) {
+              set(el, 'aria-' + attr, row[attr]);
+            }
+            for (const attr of ['disabled', 'invalid', 'required', 'readonly']) {
+              set(el, 'aria-' + attr, row[attr] || null);
+            }
+            set(el, role === 'button' ? 'aria-pressed' : 'aria-checked', row.toggled);
+            set(el, 'aria-valuetext', row.valuenow == null ? null : row.value);
+            if (editable.has(role)) {
+              // While editing, expose the actual GPUI textarea instead of
+              // announcing the same field twice. Never copy password text.
+              const editing = row.focused && input;
+              set(el, 'aria-hidden', editing ? true : null);
+              if (el.textContent !== (row.value ?? '')) el.textContent = row.value ?? '';
+            }
+          }
+          // A parent may paint after its children. Resolve ancestry only
+          // after all current IDs exist, preserving nodes across updates.
+          for (const row of rows) {
+            const el = nodes.get(row.id);
+            const parent = nodes.get(row.parents.find((key) => nodes.has(key))) || root;
+            if (el.parentNode !== parent) parent.append(el);
+          }
+          const target = focused && nodes.get(focused.id);
+          const editing = target && editable.has(target.getAttribute('role'));
+          if (input) {
+            input.style.webkitTextSecurity = editing && focused.role === 'PasswordInput' ? 'disc' : '';
+            set(input, 'aria-label', editing ? (focused.label || focused.placeholder || 'Text input') : 'Gallery keyboard input');
+            for (const attr of ['description', 'required', 'invalid', 'readonly']) {
+              set(input, 'aria-' + attr, editing ? focused[attr] || null : null);
+            }
+          }
+          const next = editing || !target ? input : target;
+          if ((hadFocus || document.activeElement === input) && next && next !== document.activeElement) {
+            syncing = true;
+            try { next.focus({ preventScroll: true }); } finally { syncing = false; }
+          }
+        }
+        // Avoid calling back into the Rust App while it is publishing a frame.
+        observe((payload) => queueMicrotask(() => update(JSON.parse(payload))));
+      }
+
       // An embedded preview must not take keyboard focus from the page that
       // embeds it. GPUI's web platform focuses its hidden IME textarea as soon
       // as the window exists (and again whenever a text input gains GPUI
@@ -318,11 +449,14 @@
             default: init,
             run,
             is_ready,
+            observe_controls,
+            control_action,
             set_preview_section,
             set_preview_story,
             set_theme,
           } = await import(assetUrl('herogpui_web.js'));
           await init({ module_or_path: wasmUrl });
+          connectControls(observe_controls, control_action);
           wasmSetPreviewSection = set_preview_section;
           wasmSetPreviewStory = set_preview_story;
           wasmSetTheme = set_theme;

@@ -92,14 +92,38 @@ messages as the browser smoke test. After rendering, call
 each node with `ignored === false`. Check Button Usage for a named button
 and Checkbox Usage for a named checkbox before relying on the page.
 
-Chrome exposes a canvas and the input mirror. Interactive GPUI controls
-are missing. In registry GPUI 0.3.0 the default `PlatformWindow::a11y_init`
-and `a11y_tree_update` methods are empty. The `WebWindow` implementation in
-`gpui_platform_web` does not override them. The macOS AccessKit checks do
-not cover this surface. An adapter needs to publish the live semantic tree,
-reflect focus and state changes, and return accessibility actions to GPUI.
-The report stores the observed roles and names along with each local
-screenshot digest. It does not retain the raw protocol responses.
+GPUI 0.3.0 skips Accessibility activation on WASM. The gallery registers an
+observer on the shared controls and uses their painted bounds, ID paths and
+semantic properties for a pointer-transparent DOM tree. Browser actions
+resolve a live control ID before dispatch. The embedded preview still holds
+focus until interaction. The bridge uses the platform textarea during text
+entry. The Input handler returns masked UTF-16 units for password queries.
+
+Run `node web/scripts/gallery-smoke.mjs --only checkbox --metal` on macOS
+against the rebuilt artifact. Its `accessibility:live-controls` check reads
+Chrome's tree, verifies focused and mixed checkboxes, checks that a disabled
+click leaves the value unchanged, opens Select by keyboard and closes it
+through a semantic action. It checks the password mirror and tree after
+text insertion. The first-example report retains each observed tree and
+its screenshot digest.
+
+The browser check is partial. A node can have a name while remaining
+unreachable by keyboard. Some roles and focus handles are missing. In
+particular, inspect Dropdown, Modal and Alert Dialog Custom Trigger, and
+Popover Interactive Content. A complete screen-reader pass remains open.
+
+## Responsive controls
+
+[Button, ToggleButton and Pagination](responsive.json) compare Usage at
+360 × 640 in light mode with the corresponding tagged Basic demo. For each
+fill, locate the columns containing pixels of the exact recorded RGB color.
+Take the contiguous column interval with the most such pixels and measure
+their bounding rectangle within that interval. The reported bounds are
+physical pixels with exclusive right and bottom edges. The logical extent
+divides by the display scale. This excludes some antialiased edge pixels.
+Widths still differ. The measured height now follows the tagged stylesheet
+below 768 px. The regression test `responsive_controls_follow_live_md_breakpoint`
+resizes a live window across the breakpoint and checks explicit height too.
 
 ## Active macOS window
 

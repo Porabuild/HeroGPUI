@@ -1482,7 +1482,7 @@ impl RenderOnce for Table {
         let is_tree = self.virtual_tree_metadata.is_some()
             || self.rows.iter().any(|row| !row.children.is_empty());
         let mut table = self
-            .grid_element(&base_id, selectable, is_tree, &virtual_body)
+            .grid_element(&base_id, selectable, is_tree, &virtual_body, cx)
             .when(frozen.is_some(), |grid| grid.w_full());
 
         // ---- header ------------------------------------------------------
@@ -1525,7 +1525,7 @@ impl RenderOnce for Table {
         // single `role: 'rowgroup'` — the `<tbody>` around the data rows.
         let mut body = gpui::div()
             .id(element_id::scoped(&base_id, "body"))
-            .a11y(a11y::Role::RowGroup)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::RowGroup)))
             .flex()
             .flex_col()
             .w_full();
@@ -2011,6 +2011,7 @@ impl Table {
         selectable: bool,
         is_tree: bool,
         virtual_body: &VirtualBody,
+        cx: &App,
     ) -> gpui::Stateful<gpui::Div> {
         // The wrapper is a column, so this content column may shrink
         // vertically with a bounded parent -- that is what lets a virtual
@@ -2068,11 +2069,11 @@ impl Table {
             // `aria-multiselectable` that `useGrid` sets beside them has no
             // gpui builder (see `crate::a11y`).
             .id(element_id::scoped(base_id, "grid"))
-            .a11y(if is_tree {
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(if is_tree {
                 a11y::Role::TreeGrid
             } else {
                 a11y::Role::Grid
-            });
+            })));
         if let Some(rows) = virtual_row_total {
             table = table.a11y_grid_size(rows + 1, grid_column_count);
         }
@@ -2109,7 +2110,7 @@ impl Table {
             // directly into the table, so there is no second element for that
             // node to sit on. The body below *is* a container of rows, and it
             // carries the rowgroup.
-            .a11y(a11y::Role::Row)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Row)))
             .flex()
             .border_b_1()
             .border_color(colors.separator.alpha(0.5))
@@ -3559,8 +3560,8 @@ impl Table {
             // upstream, so its header is a `role: 'columnheader'` like any
             // other (`useTableColumnHeader.mjs`), holding the select-all
             // checkbox `useTableSelectAllCheckbox` names.
-            .a11y(a11y::Role::ColumnHeader)
-            .a11y_column_index(0)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::ColumnHeader)
+            .a11y_column_index(0)))
             .flex()
             .items_center()
             .justify_center()
@@ -3787,11 +3788,11 @@ impl Table {
                     // upstream itself drops it on Android Talkback and
                     // duplicates it into `aria-describedby` instead — so
                     // it is a recorded omission in `crate::a11y`.
-                    .a11y_named(
+                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                         a11y::Role::ColumnHeader,
                         &a11y::Name::labelled(column.label.clone()),
                     )
-                    .a11y_column_index(column_index + usize::from(selectable))
+                    .a11y_column_index(column_index + usize::from(selectable))))
                     .group(sort_group.clone())
                     // The wrapper owns the column's track, so it reads the
                     // same triple the body cell read: a fixed width when
@@ -3836,11 +3837,11 @@ impl Table {
                 // The same `role: 'columnheader'`; a column that does not
                 // sort simply has no `aria-sort` upstream either
                 // (`ariaSort` stays `undefined` unless `allowsSorting`).
-                .a11y_named(
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                     a11y::Role::ColumnHeader,
                     &a11y::Name::labelled(column.label.clone()),
                 )
-                .a11y_column_index(column_index + usize::from(selectable))
+                .a11y_column_index(column_index + usize::from(selectable))))
                 .track_focus(&header_focus[column_index])
                 .relative()
                 .when(header_focused[column_index], |c| {
@@ -4836,7 +4837,7 @@ impl RowCtx {
             // reaches this function is the flattened list of *visible* rows
             // plus this row's own depth. The sibling count at that depth is
             // not derivable from it, and a guess is worse than silence.
-            .a11y(a11y::Role::Row)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Row)))
             .when(self.selection_mode != SelectionMode::None, |row| {
                 row.a11y_selected(is_selected)
             })
@@ -4986,8 +4987,8 @@ impl RowCtx {
             // The selection column's body cell. `useTableCell.mjs` gives
             // every data cell `.../grid/useGridCell.mjs`'s
             // `role: 'gridcell'` and `'aria-colindex': colIndex + 1`.
-            .a11y(a11y::Role::GridCell)
-            .a11y_column_index(0)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::GridCell)
+            .a11y_column_index(0)))
             .flex()
             .items_center()
             .justify_center()
@@ -5172,12 +5173,16 @@ impl RowCtx {
                 "cell",
                 c,
             ))
-            .a11y(if row_header_columns.get(c).copied().unwrap_or(false) {
-                a11y::Role::RowHeader
-            } else {
-                a11y::Role::GridCell
-            })
-            .a11y_column_index(c + usize::from(self.selectable));
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y(if row_header_columns.get(c).copied().unwrap_or(false) {
+                        a11y::Role::RowHeader
+                    } else {
+                        a11y::Role::GridCell
+                    })
+                    .a11y_column_index(c + usize::from(self.selectable))
+                })
+            });
         // The tree column carries the indent and the chevron; a row with
         // no children still indents, so siblings line up.
         if c == tree_column {

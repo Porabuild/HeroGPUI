@@ -770,15 +770,24 @@ impl RenderOnce for RadioGroup {
             );
             let mut row = gpui::div()
                 .id(element_id::indexed(&id_prefix, "opt", i))
-                .a11y_named(a11y::Role::RadioButton, &option_name)
-                .a11y_state(ControlState {
-                    disabled: row_disabled,
-                    invalid: option_invalid,
-                    required: self.is_required,
-                    read_only: self.is_read_only,
-                    ..ControlState::default()
+                .map(|el| {
+                    a11y::observe(
+                        el,
+                        cx,
+                        (!row_disabled && i == cursor_index).then_some(&group_focus),
+                        |el| {
+                            el.a11y_named(a11y::Role::RadioButton, &option_name)
+                                .a11y_state(ControlState {
+                                    disabled: row_disabled,
+                                    invalid: option_invalid,
+                                    required: self.is_required,
+                                    read_only: self.is_read_only,
+                                    ..ControlState::default()
+                                })
+                                .a11y_checked(is_selected, false)
+                        },
+                    )
                 })
-                .a11y_checked(is_selected, false)
                 .when(!row_disabled && i == cursor_index, |r| {
                     r.track_focus(&group_focus)
                 })
@@ -920,15 +929,19 @@ impl RenderOnce for RadioGroup {
         );
         let mut root = gpui::div()
             .id(self.id.clone())
-            .a11y_named(a11y::Role::RadioGroup, &group_name)
-            .a11y_state(ControlState {
-                disabled: self.is_disabled,
-                invalid: is_invalid,
-                required: self.is_required,
-                read_only: self.is_read_only,
-                ..ControlState::default()
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::RadioGroup, &group_name)
+                        .a11y_state(ControlState {
+                            disabled: self.is_disabled,
+                            invalid: is_invalid,
+                            required: self.is_required,
+                            read_only: self.is_read_only,
+                            ..ControlState::default()
+                        })
+                        .a11y_orientation(self.orientation)
+                })
             })
-            .a11y_orientation(self.orientation)
             .flex()
             .flex_col()
             .gap(px(4.));

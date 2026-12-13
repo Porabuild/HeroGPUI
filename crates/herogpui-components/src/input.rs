@@ -980,7 +980,13 @@ impl gpui::InputHandler for PlatformTextInput {
         let value = &self.state.read(cx).value;
         let start = utf16_to_char(value, range.start);
         let end = utf16_to_char(value, range.end);
-        *actual = Some(char_to_utf16(value, start)..char_to_utf16(value, end));
+        let resolved = char_to_utf16(value, start)..char_to_utf16(value, end);
+        *actual = Some(resolved.clone());
+        if self.input_type.masks() {
+            // The browser IME mirror is a textarea. Do not expose secrets
+            // through it. Its selection offsets count UTF-16 code units.
+            return Some("•".repeat(resolved.len()));
+        }
         Some(
             value
                 .chars()
@@ -2256,6 +2262,9 @@ impl RenderOnce for Input {
         } else {
             self.input_type.a11y_role()
         };
+        // The accessible value must match the painted text. Keep the raw
+        // value in the model for validation and change callbacks only.
+        let value = displayed_value(self.state.read(cx), self.input_type.masks());
         let a11y_name = crate::a11y::Name::field(
             self.a11y_label.as_ref().or(self.label.as_ref()),
             self.description.as_ref(),
@@ -2265,9 +2274,9 @@ impl RenderOnce for Input {
         let radius = self.radius.unwrap_or_else(|| crate::util::field_radius(cx));
         let mut field = gpui::div()
             .id(base_id.clone())
-            .a11y_named(a11y_role, &a11y_name)
+            .map(|el| crate::a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y_role, &a11y_name)
             .a11y_state(ControlState {disabled: self.is_disabled, invalid: is_invalid, required: self.is_required, read_only: self.is_read_only, ..ControlState::default()})
-            .a11y_text(&value_now, self.placeholder.as_ref())
+            .a11y_text(&value, self.placeholder.as_ref())))
             .flex()
             // Multi-line: the text starts at the top, the box grows downward
             // with the content, and the width is fixed so lines can wrap.
@@ -2497,13 +2506,6 @@ impl RenderOnce for Input {
 
         // -- text content -----------------------------------------------------
         let st = self.state.read(cx);
-        // `password` renders bullets while keeping the real value in state, so
-        // cursor and selection maths stay in char units either way.
-        let value = if self.input_type.masks() {
-            "\u{2022}".repeat(st.value.chars().count())
-        } else {
-            st.value.clone()
-        };
         let cursor = st.cursor;
         let is_empty = value.is_empty();
         // IME marked text lives inside `value`, so a composition already
@@ -4094,6 +4096,15 @@ mod tests {
                 font: window.text_style().font(),
                 paragraphs: cx.new(|_| vec![bounds]),
             };
+            let mut actual = None;
+            assert_eq!(
+                handler
+                    .text_for_range(0..8, &mut actual, window, cx)
+                    .as_deref(),
+                Some("••••••••")
+            );
+            assert_eq!(actual, Some(0..8));
+            assert_eq!(state.read(cx).value(), "😀secret");
             let caret = handler.bounds_for_range(2..2, window, cx).unwrap();
             assert!(caret.left() > origin.x);
             assert_eq!(caret.top(), origin.y);

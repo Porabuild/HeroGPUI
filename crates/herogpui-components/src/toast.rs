@@ -1415,7 +1415,11 @@ impl RenderOnce for ToastViewport {
                 SharedString::from(format!("{n} notifications."))
             };
             region
-                .a11y_named(a11y::Role::Region, &a11y::Name::labelled(name))
+                .map(|el| {
+                    a11y::observe(el, cx, None, |el| {
+                        el.a11y_named(a11y::Role::Region, &a11y::Name::labelled(name))
+                    })
+                })
                 .into_any_element()
         } else {
             region.into_any_element()
@@ -1560,10 +1564,10 @@ impl RenderOnce for ToastCardEl {
         }
         let mut card = card
             .id(base_id.clone())
-            .a11y_named(
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                 a11y::Role::AlertDialog,
                 &a11y::Name::labelled(self.t.title.clone()).described(self.t.description.clone()),
-            )
+            )))
             .w(width)
             .flex()
             .items_start()

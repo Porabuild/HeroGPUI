@@ -182,7 +182,11 @@ impl RenderOnce for ColorSwatch {
                     .color_name
                     .unwrap_or_else(|| SharedString::from(self.color.to_hex()));
                 el.id(id)
-                    .a11y_named(a11y::Role::Image, &a11y::Name::labelled(accessible_name))
+                    .map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            el.a11y_named(a11y::Role::Image, &a11y::Name::labelled(accessible_name))
+                        })
+                    })
                     .into_any_element()
             }
             None => el.into_any_element(),

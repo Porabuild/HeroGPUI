@@ -1127,25 +1127,28 @@ impl RenderOnce for ColorField {
         }
         // `useColorField` is `role: 'textbox'` on the input. The hex path
         // that composes `Input` lets that field carry the node instead.
-        field = field
-            .a11y_named(
-                a11y::Role::TextInput,
-                &a11y::Name::field(
-                    self.aria_label
-                        .as_ref()
-                        .or(self.label.as_ref())
-                        .or(self.name.as_ref()),
-                    self.description.as_ref(),
-                    &display,
-                ),
-            )
-            .a11y_state(ControlState {
-                disabled: self.is_disabled,
-                invalid: display.is_invalid,
-                required: self.is_required,
-                read_only: self.is_read_only,
-                ..ControlState::default()
-            });
+        field = field.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::TextInput,
+                    &a11y::Name::field(
+                        self.aria_label
+                            .as_ref()
+                            .or(self.label.as_ref())
+                            .or(self.name.as_ref()),
+                        self.description.as_ref(),
+                        &display,
+                    ),
+                )
+                .a11y_state(ControlState {
+                    disabled: self.is_disabled,
+                    invalid: display.is_invalid,
+                    required: self.is_required,
+                    read_only: self.is_read_only,
+                    ..ControlState::default()
+                })
+            })
+        });
 
         // `.color-field` is `flex flex-col gap-1`.
         let mut root = div()

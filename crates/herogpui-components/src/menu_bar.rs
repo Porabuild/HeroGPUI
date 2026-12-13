@@ -297,7 +297,7 @@ impl RenderOnce for MenuBar {
 
         let mut bar = div()
             .id(element_id::scoped(&base, "bar"))
-            .a11y(a11y::Role::MenuBar)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::MenuBar)))
             .flex()
             .flex_row()
             .items_center()
@@ -315,11 +315,15 @@ impl RenderOnce for MenuBar {
             let bounds_probe = trigger_bounds[ix].clone();
             let mut trigger = div()
                 .id(element_id::indexed(&base, "trigger", ix))
-                .a11y_named(
-                    a11y::Role::MenuItem,
-                    &a11y::Name::labelled(menu.label.clone()),
-                )
-                .a11y_expanded(is_open)
+                .map(|el| {
+                    a11y::observe(el, cx, None, |el| {
+                        el.a11y_named(
+                            a11y::Role::MenuItem,
+                            &a11y::Name::labelled(menu.label.clone()),
+                        )
+                        .a11y_expanded(is_open)
+                    })
+                })
                 .relative()
                 .flex()
                 .items_center()

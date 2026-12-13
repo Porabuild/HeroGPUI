@@ -403,7 +403,11 @@ impl RenderOnce for TitleBar {
 
         let mut bar = div()
             .id(base.clone())
-            .a11y_named(a11y::Role::TitleBar, &a11y::Name::maybe(self.title.clone()))
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::TitleBar, &a11y::Name::maybe(self.title.clone()))
+                })
+            })
             .relative()
             .flex()
             .flex_row()
@@ -462,7 +466,11 @@ impl RenderOnce for TitleBar {
                 };
                 let mut button = div()
                     .id(element_id::scoped(&base, part))
-                    .a11y_named(a11y::Role::Button, &a11y::Name::labelled(name))
+                    .map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(name))
+                        })
+                    })
                     .flex()
                     .items_center()
                     .justify_center()

@@ -570,3 +570,47 @@ fn open_host_geometry(
 ) -> &mut VisualTestContext {
     harness::open_host(cx, content)
 }
+
+#[gpui::test]
+fn responsive_controls_follow_live_md_breakpoint(cx: &mut TestAppContext) {
+    use herogpui_components::{Pagination, ToggleButton};
+
+    let markers = [sink(), sink(), sink(), sink(), sink()];
+    let [small, medium, large, fixed, pages] = markers.clone();
+    let cx = open_host_geometry(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .items_start()
+            .child(
+                gpui::div()
+                    .flex()
+                    .child(Button::new("small").size(Size::Sm).is_icon_only(true))
+                    .child(marker(&small)),
+            )
+            .child(Button::new("medium").label(LABEL))
+            .child(marker(&medium))
+            .child(
+                gpui::div()
+                    .flex()
+                    .child(ToggleButton::new("large").size(Size::Lg).is_icon_only(true))
+                    .child(marker(&large)),
+            )
+            .child(Button::new("fixed").height(px(31.)).label(LABEL))
+            .child(marker(&fixed))
+            .child(Pagination::new("pages", 1, 3))
+            .child(marker(&pages))
+            .into_any_element()
+    });
+    let [small, medium, large, fixed, pages] = &markers;
+    for (width, extra) in [(768., 0.), (767., 4.), (360., 4.), (1024., 0.)] {
+        cx.simulate_resize(gpui::size(px(width), px(600.)));
+        flush_frame(cx);
+        flush_frame(cx);
+        assert_eq!(origin_x(small), 32. + extra, "small button at {width}");
+        assert_eq!(origin_y(medium), 68. + 2. * extra);
+        assert_eq!(origin_x(large), 40. + extra);
+        assert_eq!(origin_y(fixed) - origin_y(medium) - MARKER_H, 71. + extra);
+        assert_eq!(origin_y(pages) - origin_y(fixed) - MARKER_H, 32. + extra);
+    }
+}

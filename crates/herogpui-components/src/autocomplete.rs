@@ -858,13 +858,16 @@ impl RenderOnce for Autocomplete {
         // Stated here rather than at the head of the chain because
         // `selected_text` is what names it, and that is not known until the
         // value slot is resolved.
-        field = field
-            .a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::maybe(self.label.clone())
-                    .described(Some(SharedString::from(selected_text))),
-            )
-            .a11y_expanded(frame.open);
+        field = field.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::Button,
+                    &a11y::Name::maybe(self.label.clone())
+                        .described(Some(SharedString::from(selected_text))),
+                )
+                .a11y_expanded(frame.open)
+            })
+        });
         field = field.child(value_slot);
         field = field.child(self.clear_button(&frame, cx));
         field = self.trigger_indicator_slot(field, &frame, window, cx);
@@ -1604,13 +1607,13 @@ impl Autocomplete {
             // it while the selection is empty — and gpui has no
             // `aria-hidden`, so the port leaves the empty button in the tree
             // where upstream removes it from it.
-            .a11y_named(
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                 a11y::Role::Button,
                 &a11y::Name::labelled(crate::i18n::ui_string(
                     crate::i18n::UiString::ClearSelection,
                     cx,
                 )),
-            )
+            )))
             // `.autocomplete__clear-button` is `h-6 w-6`
             // and then `size-5`, so 20px, `rounded-xl` and `p-1`
             // -- with the pinned `size-3.5` (14px) glyph inside.
@@ -2194,8 +2197,12 @@ impl Autocomplete {
                 // a `w-full` child lays out exactly as the child did.
                 gpui::div()
                     .id(element_id::scoped(base_id, "list"))
-                    .a11y(a11y::Role::ListBox)
-                    .a11y_orientation(herogpui_core::Orientation::Vertical)
+                    .map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            el.a11y(a11y::Role::ListBox)
+                                .a11y_orientation(herogpui_core::Orientation::Vertical)
+                        })
+                    })
                     .flex()
                     .flex_col()
                     .w_full()
@@ -2230,8 +2237,8 @@ impl Autocomplete {
                         // search field above it is outside the list upstream
                         // too, which is why the role is here and not on the
                         // popover panel.
-                        .a11y(a11y::Role::ListBox)
-                        .a11y_orientation(herogpui_core::Orientation::Vertical)
+                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::ListBox)
+                        .a11y_orientation(herogpui_core::Orientation::Vertical)))
                         .debug_selector(move || list_selector)
                         .flex()
                         .flex_col()
@@ -2536,11 +2543,11 @@ impl AutoRows {
                     // upstream's virtual focus; gpui states that relation on
                     // the descendant, so the row can carry it even though this
                     // component does not own the field.
-                    .a11y_named(
+                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                         a11y::Role::ListBoxOption,
                         &a11y::Name::labelled(item.label().clone()),
                     )
-                    .a11y_selected(row_selected)
+                    .a11y_selected(row_selected)))
                     .when(cursor_at == Some(index), |row| row.a11y_active_descendant())
                     .when(row_virtualized, |row| {
                         row.a11y_set_position(index, matches_len)

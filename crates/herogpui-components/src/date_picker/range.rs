@@ -1181,12 +1181,18 @@ impl RenderOnce for DateRangePicker {
                     }
                 });
         }
-        trigger = trigger
-            .a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::labelled(crate::i18n::ui_string(crate::i18n::UiString::Calendar, cx)),
-            )
-            .a11y_expanded(is_open);
+        trigger = trigger.map(|el| {
+            a11y::observe(el, cx, Some(&trigger_focus), |el| {
+                el.a11y_named(
+                    a11y::Role::Button,
+                    &a11y::Name::labelled(crate::i18n::ui_string(
+                        crate::i18n::UiString::Calendar,
+                        cx,
+                    )),
+                )
+                .a11y_expanded(is_open)
+            })
+        });
         let separator_color = colors.field.placeholder;
         if !self.is_disabled && !self.is_read_only {
             trigger = crate::util::record_focus_bounds(trigger, &trigger_focus, window, cx);
@@ -1240,7 +1246,11 @@ impl RenderOnce for DateRangePicker {
             )
             .child(end_field);
         field = field
-            .a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+                })
+            })
             .child(inputs)
             .child(trigger);
         let anchor_bounds = window

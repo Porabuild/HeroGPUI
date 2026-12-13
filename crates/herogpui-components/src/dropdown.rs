@@ -987,7 +987,7 @@ impl RenderOnce for Menu {
         // `aria-labelledby` pointing at the trigger and warns when neither
         // `aria-label` nor `aria-labelledby` is supplied; the port has no id
         // graph and `Menu` has no label prop in v3's API, so it is unnamed.
-        panel = panel.a11y(a11y::Role::Menu);
+        panel = panel.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Menu)));
         if dropdown_composition || !self.deferred {
             // The surface already carries the positioner's bound; the panel
             // stretches to the surface's resolved height. A percentage `max_h`
@@ -1549,8 +1549,14 @@ impl RenderOnce for Menu {
                         );
                     }
 
-                    row = row
-                        .a11y_named(item_role, &a11y::Name::labelled(label).described(described));
+                    row = row.map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            el.a11y_named(
+                                item_role,
+                                &a11y::Name::labelled(label).described(described),
+                            )
+                        })
+                    });
                     if has_submenu {
                         let open_key =
                             element_id::scoped(&element_id::scoped(&base_id, "sub"), key.clone());

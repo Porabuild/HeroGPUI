@@ -9,7 +9,7 @@ use gpui::{
 use herogpui_core::{element_id, Orientation};
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::{self, A11y as _};
+use crate::a11y::{self, A11y as _, ControlA11y as _};
 
 /// Tab bar style (`variant`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -1072,8 +1072,8 @@ impl RenderOnce for Tabs {
         // with no `GlobalElementId` produces no node at all.
         let mut list = gpui::div()
             .id(element_id::scoped(&base, "tablist"))
-            .a11y(a11y::Role::TabList)
-            .a11y_orientation(self.orientation)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::TabList)
+            .a11y_orientation(self.orientation)))
             .relative()
             .flex()
             .flex_shrink_0()
@@ -1203,8 +1203,8 @@ impl RenderOnce for Tabs {
                         // have, and `aria-disabled` has no builder; both are
                         // recorded omissions in `crate::a11y`. A gpui text
                         // child carries no name, so the label is restated.
-                        .a11y_named(a11y::Role::Tab, &a11y::Name::labelled(item.label.clone()))
-                        .a11y_selected(active)
+                        .map(|el| a11y::observe(el, cx, (!disabled && focused).then_some(&list_focus), |el| el.a11y_named(a11y::Role::Tab, &a11y::Name::labelled(item.label.clone()))
+                        .a11y_selected(active).a11y_state(a11y::ControlState::disabled(disabled))))
                         .relative()
                         .when(!disabled && focused, |t| t.track_focus(&list_focus))
                         // `.tabs__tab` is `h-8 px-4 rounded-3xl text-sm
@@ -1460,8 +1460,8 @@ impl RenderOnce for Tabs {
                         // have, and `aria-disabled` has no builder; both are
                         // recorded omissions in `crate::a11y`. A gpui text
                         // child carries no name, so the label is restated.
-                        .a11y_named(a11y::Role::Tab, &a11y::Name::labelled(item.label.clone()))
-                        .a11y_selected(active)
+                        .map(|el| a11y::observe(el, cx, (!disabled && focused).then_some(&list_focus), |el| el.a11y_named(a11y::Role::Tab, &a11y::Name::labelled(item.label.clone()))
+                        .a11y_selected(active).a11y_state(a11y::ControlState::disabled(disabled))))
                         .relative()
                         .when(!disabled && focused, |t| t.track_focus(&list_focus))
                         // The same fixed `h-8 px-4 text-sm` box,
@@ -1974,7 +1974,7 @@ impl RenderOnce for Tabs {
                         // on the comment above the box, and an id plus a role
                         // pushed the `.p(..)` out of that window.
                         .id(element_id::scoped(&base, "tabpanel"))
-                        .a11y_named(a11y::Role::TabPanel, &panel_name),
+                        .map(|el| a11y::observe(el, cx, Some(&panel_focus), |el| el.a11y_named(a11y::Role::TabPanel, &panel_name))),
                 );
             }
         }

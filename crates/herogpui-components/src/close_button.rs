@@ -328,8 +328,12 @@ impl RenderOnce for CloseButton {
         }
 
         el = el
-            .a11y_named(a11y::Role::Button, &name)
-            .a11y_state(ControlState::disabled(self.is_disabled))
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    el.a11y_named(a11y::Role::Button, &name)
+                        .a11y_state(ControlState::disabled(self.is_disabled))
+                })
+            })
             .key_context("Button");
         el.style().refine(&slot_style);
         if self.is_disabled {

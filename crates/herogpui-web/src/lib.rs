@@ -41,6 +41,8 @@
 //! deployed consumer of a GPUI web platform), cross-checked against
 //! `gpui_web`'s own `examples/hello_web`.
 
+mod accessibility;
+
 use std::cell::{Cell, RefCell};
 
 use gpui::{prelude::*, App, ApplicationHandle, TitlebarOptions, WindowHandle, WindowOptions};
@@ -237,6 +239,7 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
         // leaves colored fringes when the WebGPU surface is composited or scaled.
         cx.set_text_rendering_mode(gpui::TextRenderingMode::Grayscale);
         follow_reduced_motion(cx);
+        accessibility::install(cx);
         control::init_section_filter(cx);
         control::set_section_filter(&section, cx);
         control::set_specimen_filter(specimen.as_deref(), cx);

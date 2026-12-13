@@ -965,11 +965,14 @@ impl RenderOnce for ColorSlider {
         let thumb_range = a11y::Range::new(min as f64, max as f64, raw as f64)
             .step(slider_step)
             .text(Some(value_text));
-        track = track
-            .a11y_named(a11y::Role::Slider, &a11y::Name::maybe(Some(slider_name)))
-            .a11y_range(&thumb_range)
-            .a11y_state(ControlState::disabled(self.is_disabled))
-            .a11y_orientation(self.orientation);
+        track = track.map(|el| {
+            a11y::observe(el, cx, Some(&focus_handle), |el| {
+                el.a11y_named(a11y::Role::Slider, &a11y::Name::maybe(Some(slider_name)))
+                    .a11y_range(&thumb_range)
+                    .a11y_state(ControlState::disabled(self.is_disabled))
+                    .a11y_orientation(self.orientation)
+            })
+        });
         if !self.is_disabled {
             track = util::record_focus_bounds(track, &focus_handle, window, cx);
         }

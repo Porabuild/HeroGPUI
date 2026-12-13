@@ -8,8 +8,8 @@
 use std::collections::HashSet;
 
 use gpui::{
-    px, AnyElement, App, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce,
-    SharedString, Styled, Window,
+    prelude::FluentBuilder as _, px, AnyElement, App, ElementId, InteractiveElement, IntoElement,
+    ParentElement, RenderOnce, SharedString, Styled, Window,
 };
 use herogpui_core::element_id;
 use herogpui_theme::ActiveTheme;
@@ -190,7 +190,7 @@ impl RenderOnce for Disclosure {
             // `'aria-labelledby': triggerId`). The trigger's own
             // `aria-expanded` is carried by the caller-visible Button.
             .id(panel_id.clone())
-            .a11y_named(a11y::Role::Group, &a11y::Name::labelled(self.title.clone()));
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Group, &a11y::Name::labelled(self.title.clone()))));
         let body = gpui::div()
             // `.disclosure__body` is `p-2`.
             .p(px(8.))

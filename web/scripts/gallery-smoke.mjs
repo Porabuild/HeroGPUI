@@ -904,6 +904,7 @@ async function runWorker({
       if (signal?.aborted) throw abortError(signal);
       await checkMotion(cdp, checks, ctx, blankLight);
       await checkPointerExit(cdp, checks, ctx, blankLight);
+      await checkAccessibility(cdp, checks, ctx, blankLight);
       await runTextInput(cdp, checks, ctx, blankLight);
     }
     // Phase 6: wheel delivery — page vertical, table horizontal, the two
@@ -1092,6 +1093,82 @@ async function checkPointerExit(cdp, checks, ctx, blank) {
           ? "button did not return to rest after leaving canvas"
           : null);
   checks.push({ name, result: detail ? "fail" : "pass", detail });
+}
+
+/** Read Chrome's accessibility tree, including focused and mixed states. */
+async function checkAccessibility(cdp, checks, ctx, blank) {
+  const name = "accessibility:live-controls";
+  ctx.setStep(name);
+  const mark = ctx.errors.length;
+  const show = async (story, section = "Usage") => {
+    await postGallery(cdp, { type: "herogpui:preview-section", story, section });
+    await settleSwitch(cdp, blank);
+  };
+  const expectNode = async (role, label, expected = {}) => {
+    const deadline = Date.now() + 3000;
+    let actual;
+    do {
+      await nextFrames(cdp);
+      const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+      const node = nodes.find(
+        (item) => !item.ignored && item.role?.value === role && item.name?.value === label,
+      );
+      actual =
+        node && Object.fromEntries(node.properties.map(({ name, value }) => [name, value.value]));
+      if (actual && Object.entries(expected).every(([key, value]) => actual[key] === value)) return;
+      await sleep(50);
+    } while (Date.now() < deadline);
+    throw Error(
+      `${role} "${label}" expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}`,
+    );
+  };
+  try {
+    await cdp.send("Accessibility.enable");
+    await show("button");
+    await expectNode("button", "Click me");
+    await show("checkbox");
+    const label = "Accept terms and conditions";
+    await expectNode("checkbox", label, { checked: "false" });
+    await evaluate(cdp, 'document.querySelector("[role=checkbox]").focus()');
+    await expectNode("checkbox", label, { focused: true });
+    await pressKey(cdp, " ", "Space", 32);
+    await expectNode("checkbox", label, { checked: "true", focused: true });
+    await evaluate(cdp, 'document.querySelector("[role=checkbox]").click()');
+    await expectNode("checkbox", label, { checked: "false" });
+    await show("checkbox", "Indeterminate");
+    await expectNode("checkbox", "Select all", { checked: "mixed" });
+    await show("checkbox", "Disabled");
+    const disabled = { checked: "false", disabled: true };
+    await expectNode("checkbox", "Premium Feature", disabled);
+    await evaluate(cdp, 'document.querySelector("[role=checkbox]").click()');
+    await expectNode("checkbox", "Premium Feature", disabled);
+    await show("select");
+    await expectNode("button", "State", { expanded: false });
+    await evaluate(cdp, 'document.querySelector("[role=button]").focus()');
+    await pressKey(cdp, " ", "Space", 32);
+    await expectNode("button", "State", { expanded: true });
+    await expectNode("listbox", "State");
+    await evaluate(cdp, 'document.querySelector("[role=button]").click()');
+    await expectNode("button", "State", { expanded: false });
+    await show("label-messages", "Basic Validation");
+    await evaluate(cdp, 'document.querySelector("[role=textbox]").click()');
+    await expectNode("textbox", "Password", { focused: true });
+    await cdp.send("Input.insertText", { text: "AxTest12" });
+    await settleShot(cdp);
+    const mirror = await evaluate(cdp, 'document.querySelector("textarea").value');
+    if (mirror !== "•".repeat(8)) throw Error("password IME mirror was not masked");
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+    if (JSON.stringify(nodes).includes("AxTest12"))
+      throw Error("plaintext in browser accessibility tree");
+    if (nodes.some((node) => !node.ignored && node.role?.value === "listbox"))
+      throw Error("stale Select popup");
+    const detail = ctx.errors[mark]?.text ?? null;
+    checks.push({ name, result: detail ? "fail" : "pass", detail });
+  } catch (error) {
+    checks.push({ name, result: "fail", detail: error.message });
+  } finally {
+    await cdp.send("Accessibility.disable");
+  }
 }
 
 /** Type into each text field through insertText, Backspace and IME compose. */

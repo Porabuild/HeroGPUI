@@ -583,7 +583,10 @@ impl RenderOnce for InputGroup {
 
         root = util::apply_sx(root, &self.sx);
         match self.id {
-            Some(id) => root.id(id).a11y(a11y::Role::Group).into_any_element(),
+            Some(id) => root
+                .id(id)
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Group)))
+                .into_any_element(),
             None => root.into_any_element(),
         }
     }

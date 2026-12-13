@@ -696,8 +696,8 @@ impl RenderOnce for InputOTP {
         );
         let mut row = gpui::div()
             .id(base_id.clone())
-            .a11y_named(crate::a11y::Role::TextInput, &name)
-            .a11y_text(&code_now, self.placeholder.as_ref())
+            .map(|el| crate::a11y::observe(el, cx, None, |el| el.a11y_named(crate::a11y::Role::TextInput, &name)
+            .a11y_text(&code_now, self.placeholder.as_ref())))
             .flex()
             .items_center()
             .gap(slot_gap)

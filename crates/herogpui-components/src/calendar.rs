@@ -1041,16 +1041,19 @@ impl Calendar {
         // wrapper has no id and would produce no node even if it claimed one.
         // Named after the layout chain: `.shots/design_audit.py` reads sizes
         // out of builder chains with character-windowed regexes.
-        let mut circle = circle
-            .a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::labelled(day_cell_name(
-                    format!("{} {}", date.day, month_year_heading(date.year, date.month)),
-                    is_sel,
-                    cx,
-                )),
-            )
-            .a11y_selected(is_sel);
+        let mut circle = circle.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::Button,
+                    &a11y::Name::labelled(day_cell_name(
+                        format!("{} {}", date.day, month_year_heading(date.year, date.month)),
+                        is_sel,
+                        cx,
+                    )),
+                )
+                .a11y_selected(is_sel)
+            })
+        });
 
         if selectable {
             let cursor = frame.cursor.clone();
@@ -1260,7 +1263,8 @@ impl Calendar {
             }
             grid = grid.child(line);
         }
-        grid.a11y(a11y::Role::Grid).into_any_element()
+        grid.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Grid)))
+            .into_any_element()
     }
 
     /// The year grid shown while the year picker is open.
@@ -1376,15 +1380,18 @@ impl Calendar {
                         cx,
                     );
                 }
-                cell = cell
-                    .a11y_named(a11y::Role::Button, &a11y::Name::labelled(year.to_string()))
-                    .a11y_selected(is_active);
+                cell = cell.map(|el| {
+                    a11y::observe(el, cx, None, |el| {
+                        el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(year.to_string()))
+                            .a11y_selected(is_active)
+                    })
+                });
                 row = row.child(cell.child(year.to_string()));
             }
             row = row.children((chunk.len()..3).map(|_| gpui::div().flex_1().px(px(10.))));
             grid = grid.child(row);
         }
-        grid = grid.a11y(a11y::Role::Grid);
+        grid = grid.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Grid)));
         gpui::div()
             .absolute()
             .inset_0()
@@ -1803,7 +1810,11 @@ impl RenderOnce for Calendar {
                     cx,
                 )
             };
-            button.a11y_named(a11y::Role::Button, &a11y::Name::labelled(nav_name))
+            button.map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(nav_name))
+                })
+            })
         };
 
         // A heading is a plain label only when the picker is controlled without
@@ -1877,8 +1888,15 @@ impl RenderOnce for Calendar {
                         )
                     };
                     trigger
-                        .a11y_named(a11y::Role::Button, &a11y::Name::labelled(heading_name))
-                        .a11y_expanded(open)
+                        .map(|el| {
+                            a11y::observe(el, cx, None, |el| {
+                                el.a11y_named(
+                                    a11y::Role::Button,
+                                    &a11y::Name::labelled(heading_name),
+                                )
+                                .a11y_expanded(open)
+                            })
+                        })
                         .child(label)
                         .child(crate::anim::rotating_indicator_with_angle_ease_out(
                             &indicator_id,
@@ -1944,8 +1962,15 @@ impl RenderOnce for Calendar {
                         )
                     };
                     trigger
-                        .a11y_named(a11y::Role::Button, &a11y::Name::labelled(heading_name))
-                        .a11y_expanded(open)
+                        .map(|el| {
+                            a11y::observe(el, cx, None, |el| {
+                                el.a11y_named(
+                                    a11y::Role::Button,
+                                    &a11y::Name::labelled(heading_name),
+                                )
+                                .a11y_expanded(open)
+                            })
+                        })
                         .child(label)
                         .child(crate::anim::rotating_indicator_with_angle_ease_out(
                             &indicator_id,
@@ -2215,7 +2240,8 @@ impl RenderOnce for Calendar {
                 }
                 grid = grid.child(line);
             }
-            body = body.child(grid.a11y(a11y::Role::Grid));
+            body = body
+                .child(grid.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Grid))));
         }
 
         let mut viewport = gpui::div()
@@ -2251,7 +2277,11 @@ impl RenderOnce for Calendar {
         } else {
             calendar_view::range_heading(&linear)
         };
-        root = root.a11y_named(a11y::Role::Application, &a11y::Name::labelled(app_name));
+        root = root.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(a11y::Role::Application, &a11y::Name::labelled(app_name))
+            })
+        });
         root = crate::util::record_focus_bounds(root, &grid_focus, window, cx);
 
         if columns > 1 {

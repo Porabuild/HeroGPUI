@@ -17,7 +17,7 @@ use herogpui_core::{element_id, SelectionMode};
 use herogpui_theme::ActiveTheme;
 
 use crate::{
-    a11y::{self, A11y as _},
+    a11y::{self, A11y as _, ControlA11y as _, ControlState},
     icons, util, EscapeKeyBehavior,
 };
 
@@ -608,8 +608,8 @@ impl RenderOnce for ListBox {
             // defaults to vertical and is the only axis this port's list
             // lays out on. `aria-multiselectable` is the recorded omission in
             // `crate::a11y`: gpui has no builder for it.
-            .a11y(a11y::Role::ListBox)
-            .a11y_orientation(herogpui_core::Orientation::Vertical)
+            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y(a11y::Role::ListBox)
+            .a11y_orientation(herogpui_core::Orientation::Vertical)))
             .relative()
             .w_full()
             .flex()
@@ -1548,10 +1548,13 @@ impl ListBox {
                 }
 
                 row = row
-                    .a11y_named(a11y::Role::ListBoxOption, &row_name)
-                    .when(self.selection_mode != SelectionMode::None, |row| {
-                        row.a11y_selected(selected)
-                    })
+                    .map(|el| a11y::observe(el, cx, None, |el| {
+                        el.a11y_named(a11y::Role::ListBoxOption, &row_name)
+                            .a11y_state(ControlState::disabled(disabled))
+                            .when(self.selection_mode != SelectionMode::None, |row| {
+                                row.a11y_selected(selected)
+                            })
+                    }))
                     .when(virtualized, |row| {
                         row.a11y_set_position(option_index, option_count)
                     })

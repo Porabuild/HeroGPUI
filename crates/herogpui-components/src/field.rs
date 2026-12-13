@@ -13,8 +13,9 @@
 //! (`text_fields::fieldset_disabled_disables_its_children` proves it).
 
 use gpui::{
-    div, px, AnyElement, App, ElementId, InteractiveElement, IntoElement, ParentElement, Pixels,
-    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window,
+    div, prelude::FluentBuilder as _, px, AnyElement, App, ElementId, InteractiveElement,
+    IntoElement, ParentElement, Pixels, RenderOnce, SharedString, StatefulInteractiveElement,
+    Styled, Window,
 };
 
 use crate::a11y::{self, A11y as _};
@@ -300,7 +301,10 @@ impl RenderOnce for Fieldset {
             .text_color(cx.colors().foreground)
             .children(self.children);
         match self.id {
-            Some(id) => el.id(id).a11y(a11y::Role::Group).into_any_element(),
+            Some(id) => el
+                .id(id)
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Group)))
+                .into_any_element(),
             None => el.into_any_element(),
         }
     }

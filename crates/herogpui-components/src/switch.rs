@@ -932,15 +932,19 @@ impl RenderOnce for Switch {
         // of its children, so `label_first` puts it before the control.
         let mut el = gpui::div()
             .id(self.id.clone())
-            .a11y_named(a11y::Role::Switch, &name)
-            .a11y_state(control_state)
-            .a11y_checked(checked, false)
             .when(!self.is_disabled, |root| root.track_focus(&focus_handle))
             .flex()
             .items_center()
             .gap(px(12.))
             .text_size(px(14.))
             .line_height(px(20.))
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    el.a11y_named(a11y::Role::Switch, &name)
+                        .a11y_state(control_state)
+                        .a11y_checked(checked, false)
+                })
+            })
             .when_some(self.text_size, |el, size| {
                 el.text_size(size)
                     .line_height(crate::util::leading_for(size).unwrap_or(px(20.)))

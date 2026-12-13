@@ -9,7 +9,7 @@ use gpui::{
 use herogpui_core::element_id;
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::{self, A11y as _};
+use crate::a11y::{self, A11y as _, ControlA11y as _};
 use crate::icons;
 
 /// The state of one accordion item, handed to its indicator render function.
@@ -391,11 +391,11 @@ impl RenderOnce for Accordion {
                 // puts `aria-expanded` on it. The row is this component's own
                 // element, so unlike `Disclosure`'s caller-supplied trigger it
                 // can carry both halves.
-                .a11y_named(
+                .map(|el| a11y::observe(el, cx, header_focus, |el| el.a11y_named(
                     a11y::Role::Button,
                     &a11y::Name::labelled(item.title.clone()).described(item.subtitle.clone()),
                 )
-                .a11y_expanded(is_open)
+                .a11y_expanded(is_open).a11y_state(a11y::ControlState::disabled(item_disabled))))
                 .flex()
                 .items_center()
                 .justify_between()
@@ -589,7 +589,7 @@ impl RenderOnce for Accordion {
                 // gpui has no id graph, so the trigger's text is inlined as
                 // the panel's name.
                 .id(panel_id.clone())
-                .a11y_named(a11y::Role::Group, &a11y::Name::labelled(item.title.clone()));
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Group, &a11y::Name::labelled(item.title.clone()))));
             let body = gpui::div()
                 .px(px(16.))
                 .pb(px(16.))

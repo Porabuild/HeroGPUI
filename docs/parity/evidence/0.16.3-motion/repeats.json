@@ -1,10 +1,10 @@
 {
   "status": "unreviewed",
-  "nativeBinarySha256": "20bc77f82e82d1574e94f8e979dd722b48ca674115c47b0d768bf801b6961efa",
+  "nativeBinarySha256": "6426ea07125cb05a92fa60bd90f2b7ccc204e785cef25e7d902c4696f71ca6d9",
   "artifact": {
-    "inputsSha256": "495cb7ce6878301103bdca98b5db30c6900e995ebe06cf922d5dbc1ab2d52b1e",
-    "artifactSha256": "3a48cb81d667de0e5e08a5db40de5d3d2d7e19337e1350104e8fba4ebe107a48",
-    "glueSha256": "4b7cc2138f69a609f29f54e6e02425edb18e55a47591ffd290607cd694e36340",
+    "inputsSha256": "ba2fd2afdb46db0d26dcb25a11a1157c5210301ee0e1a19d48495a5385396d32",
+    "artifactSha256": "a0d1976c06e9d561ec740ea9ae205b363616fb87b5657d26340ed8a7863353e2",
+    "glueSha256": "44766f0596f45f0450354bac3935845fe68f56ccbb22bee03c6c4a69a3ec57e3",
     "commit": null,
     "source": "local"
   },
@@ -13,29 +13,29 @@
     "differences": [
       {
         "file": "time-field/disabled-state-dark.png",
-        "firstSha256": "7e528a2ebbcd7c65826efe825c78a02c6b4a5fa1bb696c7c1ca7127b65182f9e",
-        "secondSha256": "e0885dc7827511cd5f26e7e37983c57f7a69b2fee8bd63e8806fe423ef41c07e",
-        "changedPixels": 1013,
+        "firstSha256": "3fc98f26d1392b9f9dcf596807672ee3d2d7e62b2c59f1d15e792c1d2f3b41ec",
+        "secondSha256": "c3aea581f4f5c4ae0840c8f823a8d97d1308cc6e1c26e5cc35470ba13506cc92",
+        "changedPixels": 1123,
         "maxChannelError": 59,
-        "absoluteError": 105090,
+        "absoluteError": 131219,
         "bounds": [
-          838,
+          841,
           577,
-          932,
+          934,
           600
         ]
       },
       {
         "file": "time-field/disabled-state-light.png",
-        "firstSha256": "2e15cbca8e5c7f2631c5fcedf40ef410400c2cdfabdc6c667928d007ccafd11a",
-        "secondSha256": "a2b812633e3b4f80977214bdf273105d20e6bea28413f316924109d834a79864",
-        "changedPixels": 976,
+        "firstSha256": "5e990762ca728c8e1c05ced489a9cf3fe02a835b9d6ef6a00fe072bbd9fe96fe",
+        "secondSha256": "ac7c7246c54a931796eeccd3004ee5587566e349ed7121ff380155d3d031df0c",
+        "changedPixels": 1069,
         "maxChannelError": 54,
-        "absoluteError": 95027,
+        "absoluteError": 111423,
         "bounds": [
-          838,
+          841,
           578,
-          932,
+          934,
           600
         ]
       }
@@ -46,29 +46,29 @@
     "differences": [
       {
         "file": "time-field/disabled-state-dark.png",
-        "firstSha256": "e39024c2d83a40d9eacb6ac514a879303967b2ec29f3bf85077b037157be9a6f",
-        "secondSha256": "97e0b791edb50a6446452c7090cda6715dffb49b7face48a8ae099dd8e19a668",
-        "changedPixels": 1077,
+        "firstSha256": "2c97199f799b569212c367aa5c117506b6c8ab24df05adc0668302faeeb586d3",
+        "secondSha256": "6c5bc50b574e9f8e8a74cdaf7e5bc9429847f6861c62fe61c13a64afe3b8bb4e",
+        "changedPixels": 263,
         "maxChannelError": 59,
-        "absoluteError": 126509,
+        "absoluteError": 14391,
         "bounds": [
-          838,
+          841,
           578,
-          930,
+          873,
           599
         ]
       },
       {
         "file": "time-field/disabled-state-light.png",
-        "firstSha256": "bf47eff0e44b5d484ec0de6eba3de4c6647b5b9cb9cf769bc7f11201e428d847",
-        "secondSha256": "a2b8856c79b7cb2b375f9a17ad79bbe5397723f4af5ae47854d3e5774b058b69",
-        "changedPixels": 233,
+        "firstSha256": "55d8fe2dc271cd2915edda8abf912cac4f46ff906a2601f60caf3154cee6dfe3",
+        "secondSha256": "2fc13f6ecba9ff8801d59ff0605c1eca5ac472dcdcbf26f753d4a172a0a0be02",
+        "changedPixels": 260,
         "maxChannelError": 54,
-        "absoluteError": 24068,
+        "absoluteError": 13012,
         "bounds": [
-          855,
+          841,
           578,
-          871,
+          873,
           599
         ]
       }

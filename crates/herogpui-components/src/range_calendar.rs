@@ -920,16 +920,19 @@ impl RangeCalendar {
             });
         }
 
-        cell = cell
-            .a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::labelled(crate::calendar::day_cell_name(
-                    format!("{} {}", date.day, month_year_heading(date.year, date.month)),
-                    is_selected,
-                    cx,
-                )),
-            )
-            .a11y_selected(is_selected);
+        cell = cell.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::Button,
+                    &a11y::Name::labelled(crate::calendar::day_cell_name(
+                        format!("{} {}", date.day, month_year_heading(date.year, date.month)),
+                        is_selected,
+                        cx,
+                    )),
+                )
+                .a11y_selected(is_selected)
+            })
+        });
 
         let mut track = track.child(cell);
 
@@ -1094,7 +1097,8 @@ impl RangeCalendar {
             }
             grid = grid.child(row);
         }
-        grid.a11y(a11y::Role::Grid).into_any_element()
+        grid.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Grid)))
+            .into_any_element()
     }
 
     /// The year grid shown while the year picker is open.
@@ -1208,15 +1212,18 @@ impl RangeCalendar {
                         cx,
                     );
                 }
-                cell = cell
-                    .a11y_named(a11y::Role::Button, &a11y::Name::labelled(year.to_string()))
-                    .a11y_selected(is_active);
+                cell = cell.map(|el| {
+                    a11y::observe(el, cx, None, |el| {
+                        el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(year.to_string()))
+                            .a11y_selected(is_active)
+                    })
+                });
                 row = row.child(cell.child(year.to_string()));
             }
             row = row.children((chunk.len()..3).map(|_| div().flex_1().px(px(10.))));
             grid = grid.child(row);
         }
-        grid = grid.a11y(a11y::Role::Grid);
+        grid = grid.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Grid)));
         div()
             .absolute()
             .inset_0()
@@ -1627,7 +1634,11 @@ impl RenderOnce for RangeCalendar {
                 // skin inside only carries the 0.95 scale.
                 util::ring_overlay_if_focused(button, focus, true, radius, Vec::new(), window, cx)
             };
-            button.a11y_named(a11y::Role::Button, &a11y::Name::labelled(nav_name))
+            button.map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(nav_name))
+                })
+            })
         };
 
         // A heading is a plain label only when the picker is controlled without
@@ -1701,8 +1712,15 @@ impl RenderOnce for RangeCalendar {
                         )
                     };
                     trigger
-                        .a11y_named(a11y::Role::Button, &a11y::Name::labelled(heading_name))
-                        .a11y_expanded(open)
+                        .map(|el| {
+                            a11y::observe(el, cx, None, |el| {
+                                el.a11y_named(
+                                    a11y::Role::Button,
+                                    &a11y::Name::labelled(heading_name),
+                                )
+                                .a11y_expanded(open)
+                            })
+                        })
                         .child(label)
                         .child(crate::anim::rotating_indicator_with_angle_ease_out(
                             &indicator_id,
@@ -1768,8 +1786,15 @@ impl RenderOnce for RangeCalendar {
                         )
                     };
                     trigger
-                        .a11y_named(a11y::Role::Button, &a11y::Name::labelled(heading_name))
-                        .a11y_expanded(open)
+                        .map(|el| {
+                            a11y::observe(el, cx, None, |el| {
+                                el.a11y_named(
+                                    a11y::Role::Button,
+                                    &a11y::Name::labelled(heading_name),
+                                )
+                                .a11y_expanded(open)
+                            })
+                        })
                         .child(label)
                         .child(crate::anim::rotating_indicator_with_angle_ease_out(
                             &indicator_id,
@@ -2132,7 +2157,8 @@ impl RenderOnce for RangeCalendar {
                 }
                 grid = grid.child(line);
             }
-            body = body.child(grid.a11y(a11y::Role::Grid));
+            body = body
+                .child(grid.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Grid))));
         }
 
         let mut viewport = div()
@@ -2166,7 +2192,11 @@ impl RenderOnce for RangeCalendar {
         } else {
             String::new()
         };
-        root = root.a11y_named(a11y::Role::Application, &a11y::Name::labelled(app_name));
+        root = root.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(a11y::Role::Application, &a11y::Name::labelled(app_name))
+            })
+        });
         root = util::record_focus_bounds(root, &grid_focus, window, cx);
 
         if columns > 1 {

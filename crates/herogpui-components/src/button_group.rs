@@ -261,7 +261,10 @@ impl RenderOnce for ButtonGroup {
         el = el.children(wrapped);
         el = util::apply_sx(el, &self.sx);
         match self.id {
-            Some(id) => el.id(id).a11y(a11y::Role::Group).into_any_element(),
+            Some(id) => el
+                .id(id)
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Group)))
+                .into_any_element(),
             None => el.into_any_element(),
         }
     }

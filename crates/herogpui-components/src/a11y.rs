@@ -181,6 +181,33 @@ pub use gpui::accesskit::{Action, ActionData, AriaCurrent, Role, Toggled};
 
 use crate::validation::Validity;
 
+#[cfg(feature = "gallery-source")]
+#[doc(hidden)]
+pub mod observer;
+
+/// Attach geometry only in a gallery with an active semantic adapter.
+pub(crate) fn observe<E: gpui::ParentElement>(
+    element: E,
+    cx: &gpui::App,
+    focus: Option<&gpui::FocusHandle>,
+    configure: impl FnOnce(E) -> E,
+) -> E {
+    #[cfg(feature = "gallery-source")]
+    if cx.has_global::<observer::Observer>() {
+        return observer::observe(element, focus, configure);
+    }
+    let _ = (cx, focus);
+    configure(element)
+}
+
+#[inline]
+fn record(f: impl FnOnce(&mut gpui::accesskit::Node)) {
+    #[cfg(feature = "gallery-source")]
+    observer::write(f);
+    #[cfg(not(feature = "gallery-source"))]
+    let _ = f;
+}
+
 /// A control's accessible name and description.
 ///
 /// React Aria's `useField` builds `aria-describedby` by concatenating the
@@ -438,6 +465,7 @@ impl ControlState {
 
 pub(crate) trait ControlA11y: StatefulInteractiveElement + Sized {
     fn a11y_state(self, state: ControlState) -> Self {
+        record(|node| state.apply(node));
         if state == ControlState::default() {
             return self;
         }
@@ -456,6 +484,7 @@ pub trait A11y: StatefulInteractiveElement + Sized {
     /// The control's role. This is the one call `.shots/a11y_audit.py` looks
     /// for, so a component that has a role upstream must spell it here.
     fn a11y(self, role: Role) -> Self {
+        record(|node| node.set_role(role));
         self.role(role)
     }
 
@@ -466,6 +495,14 @@ pub trait A11y: StatefulInteractiveElement + Sized {
 
     /// `aria-label` and `aria-describedby`'s resolved text.
     fn a11y_name(mut self, name: &Name) -> Self {
+        record(|node| {
+            if let Some(label) = name.label() {
+                node.set_label(label.to_string());
+            }
+            if let Some(text) = name.description() {
+                node.set_description(text.to_string());
+            }
+        });
         if let Some(label) = name.label() {
             self = self.aria_label(label.clone());
         }
@@ -481,25 +518,33 @@ pub trait A11y: StatefulInteractiveElement + Sized {
     /// a native checkbox report `aria-checked="mixed"`; mixed wins over the
     /// checked flag, exactly as it does in the browser.
     fn a11y_checked(self, checked: bool, indeterminate: bool) -> Self {
-        self.aria_toggled(match (indeterminate, checked) {
+        let toggled = match (indeterminate, checked) {
             (true, _) => Toggled::Mixed,
             (false, true) => Toggled::True,
             (false, false) => Toggled::False,
-        })
+        };
+        record(|node| node.set_toggled(toggled));
+        self.aria_toggled(toggled)
     }
 
     /// `aria-pressed` for a toggle button (`useToggleButton`).
     fn a11y_pressed(self, pressed: bool) -> Self {
-        self.aria_toggled(if pressed {
-            Toggled::True
-        } else {
-            Toggled::False
-        })
+        self.a11y_checked(pressed, false)
     }
 
     /// `aria-valuemin` / `aria-valuemax` / `aria-valuenow` / `aria-valuetext`
     /// / `aria-valuestep`, with the indeterminate case handled by [`Range`].
     fn a11y_range(mut self, range: &Range) -> Self {
+        record(|node| {
+            node.set_min_numeric_value(range.min());
+            node.set_max_numeric_value(range.max());
+            if let Some(value) = range.value() {
+                node.set_numeric_value(value);
+                if let Some(text) = range.value_text() {
+                    node.set_value(text.to_string());
+                }
+            }
+        });
         self = self
             .aria_min_numeric_value(range.min())
             .aria_max_numeric_value(range.max());
@@ -527,20 +572,31 @@ pub trait A11y: StatefulInteractiveElement + Sized {
     /// does not have (see the module's omission table), so the port states that
     /// the trigger is expanded without being able to say what it expanded.
     fn a11y_expanded(self, expanded: bool) -> Self {
+        record(|node| node.set_expanded(expanded));
         self.aria_expanded(expanded)
     }
 
     /// `aria-orientation`, translated from the port's own v3 prop enum so a
     /// call site never has to name two orientation types at once.
     fn a11y_orientation(self, orientation: herogpui_core::Orientation) -> Self {
-        self.aria_orientation(match orientation {
+        let orientation = match orientation {
             herogpui_core::Orientation::Horizontal => gpui::accesskit::Orientation::Horizontal,
             herogpui_core::Orientation::Vertical => gpui::accesskit::Orientation::Vertical,
-        })
+        };
+        record(|node| node.set_orientation(orientation));
+        self.aria_orientation(orientation)
     }
 
     /// A text input's current text and its placeholder.
     fn a11y_text(mut self, value: &str, placeholder: Option<&SharedString>) -> Self {
+        record(|node| {
+            if node.role() != Role::PasswordInput {
+                node.set_value(value.to_owned());
+            }
+            if let Some(text) = placeholder {
+                node.set_placeholder(text.to_string());
+            }
+        });
         self = self.aria_value(SharedString::from(value.to_owned()));
         if let Some(placeholder) = placeholder {
             self = self.aria_placeholder(placeholder.clone());
@@ -557,6 +613,7 @@ pub trait A11y: StatefulInteractiveElement + Sized {
     /// the caller's, because only the caller knows the mode; what is written
     /// here is the flag itself.
     fn a11y_selected(self, selected: bool) -> Self {
+        record(|node| node.set_selected(selected));
         self.aria_selected(selected)
     }
 

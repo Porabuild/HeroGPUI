@@ -616,6 +616,7 @@ pub fn select_theme(id: &str, cx: &mut App) {
 
 impl Render for Gallery {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+        herogpui_components::a11y::observer::begin_frame(_window, cx);
         #[cfg(test)]
         sweep::note_draw(_window, cx);
         if let Some(completion) = self.control_frame.take() {

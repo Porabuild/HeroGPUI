@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "c575f497fd0dcf2ccf68248070552676a2d37c9833f97cae2eeb77fb7e2073a7",
-    "artifactSha256": "3a48cb81d667de0e5e08a5db40de5d3d2d7e19337e1350104e8fba4ebe107a48",
-    "glueSha256": "4b7cc2138f69a609f29f54e6e02425edb18e55a47591ffd290607cd694e36340",
+    "inputsSha256": "ba2fd2afdb46db0d26dcb25a11a1157c5210301ee0e1a19d48495a5385396d32",
+    "artifactSha256": "a0d1976c06e9d561ec740ea9ae205b363616fb87b5657d26340ed8a7863353e2",
+    "glueSha256": "44766f0596f45f0450354bac3935845fe68f56ccbb22bee03c6c4a69a3ec57e3",
     "commit": null,
     "source": "local"
   },
@@ -14,12 +14,12 @@
   "platform": "darwin-arm64",
   "stillMotion": "reduce",
   "viewport": "1024x681@2",
-  "boot_ms": 336,
+  "boot_ms": 271,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "336 ms"
+      "detail": "271 ms"
     },
     {
       "name": "blank-baseline",
@@ -33,6 +33,11 @@
     },
     {
       "name": "pointer-exit:button/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "accessibility:live-controls",
       "result": "pass",
       "detail": null
     },
@@ -3064,7 +3069,7 @@
       "section": "Disabled State",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "7892e61465d32f8f2aa49f64a3fe93a64b6b6faa8c31311c6ac38dc7b3602e72",
+      "screenshot_sha256": "55d8fe2dc271cd2915edda8abf912cac4f46ff906a2601f60caf3154cee6dfe3",
       "detail": null
     },
     {

@@ -206,6 +206,7 @@ impl RenderOnce for Pagination {
             Size::Md => px(32.),
             Size::Lg => px(36.),
         };
+        let cell = crate::util::responsive_control_size(cell, window);
         let press_scale = match self.size {
             Size::Sm => crate::anim::PRESSED_SCALE_SUBTLE,
             Size::Md => crate::anim::PRESSED_SCALE,
@@ -299,8 +300,8 @@ impl RenderOnce for Pagination {
                         // `Button` — a native `<button>` — carrying
                         // `"aria-current": isActive ? "page" : undefined`.
                         // Current and disabled can apply to the same page.
-                        .a11y_named(a11y::Role::Button, &a11y::Name::labelled(n.to_string()))
-                        .a11y_state(ControlState { current: active.then_some(a11y::AriaCurrent::Page), ..ControlState::disabled(link_disabled) })
+                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(n.to_string()))
+                        .a11y_state(ControlState { current: active.then_some(a11y::AriaCurrent::Page), ..ControlState::disabled(link_disabled) })))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -506,13 +507,17 @@ impl RenderOnce for Pagination {
         // element here: this port draws the page cells straight into the
         // row, and a `list` node whose children are buttons rather than
         // list items would describe a structure that is not there.
-        let mut el = el.id(root_id).a11y_named(
-            a11y::Role::Navigation,
-            &a11y::Name::labelled(crate::i18n::ui_string(
-                crate::i18n::UiString::Pagination,
-                cx,
-            )),
-        );
+        let mut el = el.id(root_id).map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::Navigation,
+                    &a11y::Name::labelled(crate::i18n::ui_string(
+                        crate::i18n::UiString::Pagination,
+                        cx,
+                    )),
+                )
+            })
+        });
         if self.full_width {
             el = el.w_full();
         }
@@ -567,8 +572,8 @@ fn nav_button(
         // HeroGPUI names them from the same i18n strings the Calendar arrows
         // use, since a control a screen reader cannot name is worse than a
         // name upstream does not ship.
-        .a11y_named(a11y::Role::Button, &a11y::Name::labelled(name))
-            .a11y_state(ControlState::disabled(!enabled))
+        .map(|el| a11y::observe(el, cx, Some(focus), |el| el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(name))
+            .a11y_state(ControlState::disabled(!enabled))))
         .flex()
         .items_center()
         .justify_center()

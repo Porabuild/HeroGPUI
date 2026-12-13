@@ -416,6 +416,7 @@ impl RenderOnce for ToggleButton {
             Size::Md => (px(36.), px(16.), px(8.), crate::anim::PRESSED_SCALE),
             Size::Lg => (px(40.), px(16.), px(8.), crate::anim::PRESSED_SCALE_FIRM),
         };
+        let height = crate::util::responsive_control_size(height, window);
         let (text, line) = match self.size {
             Size::Sm | Size::Md => (px(14.), px(20.)),
             Size::Lg => (px(16.), px(24.)),
@@ -552,13 +553,21 @@ impl RenderOnce for ToggleButton {
 
         el = el.map(|e| {
             if single {
-                e.a11y_named(a11y::Role::RadioButton, &name)
-                    .a11y_state(ControlState::disabled(self.is_disabled))
-                    .a11y_checked(is_selected, false)
+                e.map(|el| {
+                    a11y::observe(el, cx, Some(&focus_handle), |el| {
+                        el.a11y_named(a11y::Role::RadioButton, &name)
+                            .a11y_state(ControlState::disabled(self.is_disabled))
+                            .a11y_checked(is_selected, false)
+                    })
+                })
             } else {
-                e.a11y_named(a11y::Role::Button, &name)
-                    .a11y_state(ControlState::disabled(self.is_disabled))
-                    .a11y_pressed(is_selected)
+                e.map(|el| {
+                    a11y::observe(el, cx, Some(&focus_handle), |el| {
+                        el.a11y_named(a11y::Role::Button, &name)
+                            .a11y_state(ControlState::disabled(self.is_disabled))
+                            .a11y_pressed(is_selected)
+                    })
+                })
             }
         });
         el = el.key_context("Button");
@@ -811,8 +820,11 @@ impl RenderOnce for ToggleButtonGroup {
         };
         let mut row = div()
             .id(self.id.clone())
-            .a11y(group_role)
-            .a11y_orientation(orientation)
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y(group_role).a11y_orientation(orientation)
+                })
+            })
             .flex()
             .items_center()
             .justify_center()

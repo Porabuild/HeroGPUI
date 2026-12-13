@@ -608,26 +608,34 @@ impl RenderOnce for ColorArea {
                     .id(element_id::scoped(&self.id, "a11y-x"))
                     .absolute()
                     .inset_0()
-                    .a11y_named(
-                        a11y::Role::Slider,
-                        &a11y::Name::maybe(Some(self.x_channel.localized_label(cx))),
-                    )
-                    .a11y_range(&x_range)
-                    .a11y_state(ControlState::disabled(self.is_disabled))
-                    .a11y_orientation(herogpui_core::Orientation::Horizontal),
+                    .map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            el.a11y_named(
+                                a11y::Role::Slider,
+                                &a11y::Name::maybe(Some(self.x_channel.localized_label(cx))),
+                            )
+                            .a11y_range(&x_range)
+                            .a11y_state(ControlState::disabled(self.is_disabled))
+                            .a11y_orientation(herogpui_core::Orientation::Horizontal)
+                        })
+                    }),
             )
             .child(
                 div()
                     .id(element_id::scoped(&self.id, "a11y-y"))
                     .absolute()
                     .inset_0()
-                    .a11y_named(
-                        a11y::Role::Slider,
-                        &a11y::Name::maybe(Some(self.y_channel.localized_label(cx))),
-                    )
-                    .a11y_range(&y_range)
-                    .a11y_state(ControlState::disabled(self.is_disabled))
-                    .a11y_orientation(herogpui_core::Orientation::Vertical),
+                    .map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            el.a11y_named(
+                                a11y::Role::Slider,
+                                &a11y::Name::maybe(Some(self.y_channel.localized_label(cx))),
+                            )
+                            .a11y_range(&y_range)
+                            .a11y_state(ControlState::disabled(self.is_disabled))
+                            .a11y_orientation(herogpui_core::Orientation::Vertical)
+                        })
+                    }),
             );
 
         if self.is_disabled {
@@ -830,7 +838,7 @@ impl RenderOnce for ColorArea {
         }
         // `useColorArea` is `role: 'group'` on the area; the thumb is
         // `role: 'presentation'` and has no node of its own.
-        area.a11y(a11y::Role::Group)
+        area.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Group)))
     }
 }
 

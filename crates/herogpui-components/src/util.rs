@@ -17,6 +17,17 @@ pub(crate) const MONO_FONT: &str = if cfg!(any(
     "Consolas"
 };
 
+/// Button, ToggleButton and Pagination use one extra Tailwind spacing
+/// unit below `md` (48rem at the browser default of 16px). Measure the
+/// viewport in logical pixels, independently of the control's own width.
+pub(crate) fn responsive_control_size(desktop: Pixels, window: &gpui::Window) -> Pixels {
+    if window.viewport_size().width < gpui::px(768.) {
+        desktop + gpui::px(4.)
+    } else {
+        desktop
+    }
+}
+
 /// The one height every v3 form field has: `.date-input-group` and
 /// `.color-input-group` are `h-9`, and `.input`'s `py-2` plus its line box comes
 /// to the same 36px. v3 removed `size` from the field

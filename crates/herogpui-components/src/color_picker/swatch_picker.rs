@@ -723,13 +723,16 @@ impl RenderOnce for ColorSwatchPicker {
                 });
             }
 
-            let mut cell = cell
-                .a11y_named(
-                    a11y::Role::RadioButton,
-                    &a11y::Name::labelled(swatch.to_hex()),
-                )
-                .a11y_selected(selected)
-                .a11y_state(ControlState::disabled(item_disabled));
+            let mut cell = cell.map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::RadioButton,
+                        &a11y::Name::labelled(swatch.to_hex()),
+                    )
+                    .a11y_selected(selected)
+                    .a11y_state(ControlState::disabled(item_disabled))
+                })
+            });
             if cursor_index == Some(index) {
                 cell = util::record_focus_bounds(cell, &swatch_focus, window, cx);
             }
@@ -738,7 +741,8 @@ impl RenderOnce for ColorSwatchPicker {
             row = row.child(focus_motion.render(cell, shadows, item_radius, true, cx));
         }
 
-        util::apply_sx(row, &self.sx).a11y(a11y::Role::RadioGroup)
+        util::apply_sx(row, &self.sx)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::RadioGroup)))
     }
 }
 

@@ -337,11 +337,15 @@ impl RenderOnce for ProgressBar {
             .gap(px(4.))
             .w_full()
             .id(self.id.clone())
-            .a11y_named(
-                self.a11y_role,
-                &crate::a11y::Name::maybe(self.label.clone().map(SharedString::from)),
-            )
-            .a11y_range(&range);
+            .map(|el| {
+                crate::a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        self.a11y_role,
+                        &crate::a11y::Name::maybe(self.label.clone().map(SharedString::from)),
+                    )
+                    .a11y_range(&range)
+                })
+            });
 
         // `.progress-bar__output` / `.meter__output` is the value beside the
         // label, in the row above the track.
@@ -906,8 +910,12 @@ impl RenderOnce for ProgressCircle {
                     )
                 };
                 el.id(id)
-                    .a11y(crate::a11y::Role::ProgressIndicator)
-                    .a11y_range(&range)
+                    .map(|el| {
+                        crate::a11y::observe(el, cx, None, |el| {
+                            el.a11y(crate::a11y::Role::ProgressIndicator)
+                                .a11y_range(&range)
+                        })
+                    })
                     .into_any_element()
             }
             None => el.into_any_element(),

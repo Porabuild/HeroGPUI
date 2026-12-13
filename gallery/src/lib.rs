@@ -8,6 +8,8 @@
 //! versus a URL query string, opening a native window versus a web canvas)
 //! stays out of this crate, in each entry point's own binary.
 
+#[doc(hidden)]
+pub use herogpui_components::a11y::observer;
 pub mod app;
 pub mod assets;
 pub mod control;
@@ -98,4 +100,10 @@ mod herogpui_gallery_pages {
 fn section_title(p: Page) -> String {
     // match on the enum's Debug-ish title used by nav (e.g. "Date Picker")
     p.title().to_owned()
+}
+
+/// Deliver a semantic click through the same platform input path as the gallery driver.
+pub fn activate_at(at: gpui::Point<gpui::Pixels>, window: &mut gpui::Window, cx: &mut gpui::App) {
+    control::dispatch_step(&control::Step::Click(at), window, cx)
+        .expect("click is an infallible input step");
 }

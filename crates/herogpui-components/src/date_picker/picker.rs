@@ -738,12 +738,18 @@ impl RenderOnce for DatePicker {
         // `useDatePicker` derives the trigger from `useOverlayTrigger`, so
         // it is a button with `aria-expanded`. `aria-haspopup` has no gpui
         // builder (see `crate::a11y`).
-        trigger = trigger
-            .a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::labelled(crate::i18n::ui_string(crate::i18n::UiString::Calendar, cx)),
-            )
-            .a11y_expanded(is_open);
+        trigger = trigger.map(|el| {
+            a11y::observe(el, cx, Some(&trigger_focus), |el| {
+                el.a11y_named(
+                    a11y::Role::Button,
+                    &a11y::Name::labelled(crate::i18n::ui_string(
+                        crate::i18n::UiString::Calendar,
+                        cx,
+                    )),
+                )
+                .a11y_expanded(is_open)
+            })
+        });
         if !self.is_disabled && !self.is_read_only {
             let focus_on_press = trigger_focus.clone();
             let trigger_initiator = initiator.clone();
@@ -838,7 +844,11 @@ impl RenderOnce for DatePicker {
         // `useDatePicker` is `role: 'group'` on the field box.
         let field = gpui::div()
             .id(base_id.clone())
-            .a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+                })
+            })
             .w_full()
             .child(date_field);
         let anchor_bounds = window
