@@ -113,10 +113,10 @@
         "prop": "className",
         "type": "string",
         "default": "—",
-        "description": "Additional CSS classes for the popover.",
+        "description": "Limit the panel width within the viewport gutters. Arbitrary CSS classes are not supported.",
         "rustOwner": "Dropdown",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "panel_max_width(px)",
+        "status": "partial"
       },
       {
         "owner": "Dropdown.Popover",

@@ -110,10 +110,10 @@ const DROPDOWN_API: &[ApiDoc] = &[
         prop: "className",
         ty: "string",
         default: "—",
-        description: "Additional CSS classes for the popover.",
+        description: "Limit the panel width within the viewport gutters. Arbitrary CSS classes are not supported.",
         rust_owner: "Dropdown",
-        rust: "—",
-        status: ImplementationStatus::Unavailable,
+        rust: "panel_max_width(px)",
+        status: ImplementationStatus::Partial,
     },
     ApiDoc {
         owner: "Dropdown.Popover",

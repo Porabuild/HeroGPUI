@@ -357,6 +357,26 @@ fn a_menu_with_room_keeps_its_trigger_alignment(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn dropdown_panel_limit_preserves_viewport_gutters_on_resize(cx: &mut TestAppContext) {
+    let cx = open_menu_host(cx, || {
+        Dropdown::new(
+            "limited-menu",
+            Button::new("limited-trigger").label("Merge"),
+            vec![MenuItem::new("merge", "Create a merge commit")
+                .description("All commits from this branch will be added to the base branch")],
+            true,
+        )
+        .panel_max_width(px(290.))
+        .into_any_element()
+    });
+    for (width, expected) in [(600., 290.), (280., 248.), (600., 290.)] {
+        settle(cx, width, 600.);
+        let menu = cx.debug_bounds("dropdown-menu").unwrap();
+        assert!(near(menu.size.width, expected), "{width}: {menu:?}");
+    }
+}
+
+#[gpui::test]
 fn a_centered_menu_tracks_the_viewport_when_resized(cx: &mut TestAppContext) {
     let cx = host_with_trigger_at(cx, 420., Placement::Bottom);
     settle(cx, 1200., 600.);

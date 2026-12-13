@@ -957,7 +957,11 @@ impl RenderOnce for Menu {
             } else { px(220.) }))
             // v3.2.7 keeps 16px on each viewport edge; narrow windows must
             // preserve the normal minimum instead of collapsing to 48svw.
-            .max_w(self.panel_max_width.unwrap_or(if dropdown_composition { viewport_width } else { window.viewport_size().width * 0.48 }))
+            .max_w(if dropdown_composition {
+                self.panel_max_width.unwrap_or(viewport_width).min(viewport_width)
+            } else {
+                self.panel_max_width.unwrap_or(window.viewport_size().width * 0.48)
+            })
             .gap(self.panel_gap.unwrap_or(px(2.)))
             .p(panel_padding)
             .bg(colors.overlay.background)
@@ -1929,6 +1933,7 @@ pub struct Dropdown {
     row_hover_bg: Option<gpui::Hsla>,
     /// The panel's corner radius, forwarded onto the menu that paints it.
     radius: Option<Pixels>,
+    panel_max_width: Option<Pixels>,
     placement: DropdownPlacement,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
@@ -2023,6 +2028,7 @@ impl Dropdown {
             on_action: None,
             row_hover_bg: None,
             radius: None,
+            panel_max_width: None,
             placement: DropdownPlacement::BottomStart,
             sx: None,
             recipes: Vec::new(),
@@ -2046,6 +2052,13 @@ impl Dropdown {
     /// the row with a class; this names the colour.
     pub fn row_hover_bg(mut self, color: impl Into<gpui::Hsla>) -> Self {
         self.row_hover_bg = Some(color.into());
+        self
+    }
+
+    /// Caps the popover width like a max-width class on Dropdown.Popover.
+    /// The viewport gutter and the menu's minimum width still apply.
+    pub fn panel_max_width(mut self, width: impl Into<Pixels>) -> Self {
+        self.panel_max_width = Some(width.into());
         self
     }
 
@@ -2435,6 +2448,9 @@ impl RenderOnce for Dropdown {
             }
             if let Some(radius) = self.radius {
                 menu = menu.radius(radius);
+            }
+            if let Some(width) = self.panel_max_width {
+                menu = menu.panel_max_width(width);
             }
             menu = menu.overlay_token(overlay_token);
             if let Some(on_action) = self.on_action.clone() {
