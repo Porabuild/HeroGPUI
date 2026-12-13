@@ -665,7 +665,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    stretch_col(herogpui_core::Backdrop::ALL
+                    backdrop_row(herogpui_core::Backdrop::ALL
                         .iter()
                         .map(|backdrop| {
                             let key: &'static str = match backdrop {
@@ -674,11 +674,16 @@ impl Gallery {
                                 herogpui_core::Backdrop::Transparent => "ad-bd-transparent",
                             };
                             let open = self.demo_overlay(key);
-                            overlay_demo(
+                            overlay_frame(
                                 key,
                                 backdrop.label(),
                                 h::AlertDialog::new(format!("Backdrop: {}", backdrop.label())).id(key)
-                                    .description("The scrim behind the panel.")
+                                    .status(Color::Accent)
+                                    .description(match backdrop {
+                                        h::Backdrop::Opaque => "An opaque dark backdrop that completely obscures the background, providing maximum focus on the dialog.",
+                                        h::Backdrop::Blur => "A blurred backdrop that softly obscures the background while maintaining visual context.",
+                                        h::Backdrop::Transparent => "A transparent backdrop that keeps the background fully visible, useful for less critical confirmations.",
+                                    })
                                     .is_open(open)
                                     .backdrop(*backdrop)
                                     .child(h::AlertDialogCloseTrigger::new())
@@ -689,10 +694,11 @@ impl Gallery {
                                         },
                                     ))
                                     .into_any_element(),
+                                false,
                                 cx,
                             )
                         })
-                        .collect()),
+                        ),
                 ),
                 (
                     "Custom Backdrop",
@@ -1055,7 +1061,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    stretch_col(
+                    backdrop_row(
                         herogpui_core::Backdrop::ALL
                             .iter()
                             .map(|backdrop| {
@@ -1065,7 +1071,7 @@ impl Gallery {
                                     herogpui_core::Backdrop::Transparent => "dr-bd-transparent",
                                 };
                                 let open = self.demo_overlay(key);
-                                overlay_demo(
+                                overlay_frame(
                                     key,
                                     backdrop.label(),
                                     h::Drawer::new()
@@ -1074,8 +1080,14 @@ impl Gallery {
                                         .backdrop(*backdrop)
                                         .title(format!("Backdrop: {}", backdrop.label()))
                                         .is_dismissible(true)
+                                        .child(h::DrawerHandle::new())
                                         .child(h::DrawerCloseTrigger::new())
-                                        .child(gpui::div().child("The scrim behind the panel."))
+                                        .child(h::a11y::static_text(el_id(format!("{key}-copy")), format!("This drawer uses the {} backdrop variant.", backdrop.label().to_ascii_lowercase()), cx).whitespace_normal())
+                                        .footer_child(h::Button::new(el_id(format!("{key}-close"))).label("Close").full_width(true)
+                                            .on_press(cx.listener(move |this, _, _, cx| {
+                                                this.set_demo_flag(key, false);
+                                                cx.notify();
+                                            })))
                                         .on_open_change(cx.listener(
                                             move |this, v: &bool, _, cx| {
                                                 this.set_demo_flag(key, *v);
@@ -1083,10 +1095,10 @@ impl Gallery {
                                             },
                                         ))
                                         .into_any_element(),
+                                    false,
                                     cx,
                                 )
                             })
-                            .collect()
                     ),
                 ),
             ],
@@ -1359,7 +1371,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    stretch_col(herogpui_core::Backdrop::ALL
+                    backdrop_row(herogpui_core::Backdrop::ALL
                         .iter()
                         .map(|backdrop| {
                             let key: &'static str = match backdrop {
@@ -1368,7 +1380,7 @@ impl Gallery {
                                 herogpui_core::Backdrop::Transparent => "md-bd-transparent",
                             };
                             let open = self.demo_overlay(key);
-                            overlay_demo(
+                            overlay_frame(
                                 key,
                                 backdrop.label(),
                                 h::Modal::new()
@@ -1377,8 +1389,16 @@ impl Gallery {
                                     .backdrop(*backdrop)
                                     .title(format!("Backdrop: {}", backdrop.label()))
                                     .is_dismissible(true)
+                                    .panel_width(px(360.))
+                                    .icon(h::IconName::Rocket.path())
+                                    .icon_color(Color::Default)
                                     .child(h::ModalCloseTrigger::new())
-                                    .child(gpui::div().child("The scrim behind the panel."))
+                                    .child(h::a11y::static_text(el_id(format!("{key}-copy")), format!("This modal uses the {} backdrop variant. Compare the different visual effects: opaque provides full opacity, blur adds a backdrop filter, and transparent removes the background.", backdrop.label().to_ascii_lowercase()), cx).whitespace_normal())
+                                    .footer_child(h::Button::new(el_id(format!("{key}-close"))).label("Continue").full_width(true)
+                                        .on_press(cx.listener(move |this, _, _, cx| {
+                                            this.set_demo_flag(key, false);
+                                            cx.notify();
+                                        })))
                                     .on_open_change(cx.listener(
                                         move |this, v: &bool, _, cx| {
                                             this.set_demo_flag(key, *v);
@@ -1386,10 +1406,11 @@ impl Gallery {
                                         },
                                     ))
                                     .into_any_element(),
+                                false,
                                 cx,
                             )
                         })
-                        .collect()),
+                        ),
                 ),
                 (
                     "Custom Backdrop", "`Backdrop::Blur` is the strongest variant the token set has; anything past it is the caller's own scrim.",

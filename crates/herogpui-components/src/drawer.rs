@@ -595,24 +595,25 @@ impl RenderOnce for Drawer {
             // while a plain `Div` has no hitbox. Mark only that stateful div
             // shape as an interactive footer descendant; ordinary full-width
             // content remains on the drawer drag surface.
-            let footer_content = gpui::div().flex().items_center().gap(px(8.)).children(
-                self.footer.into_iter().map(|(child, interactive)| {
-                    if interactive {
-                        gpui::div()
-                            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
-                                cx.stop_propagation();
-                            })
-                            .child(child)
-                            .into_any_element()
-                    } else {
-                        gpui::div().child(child).into_any_element()
-                    }
-                }),
-            );
+            // A shrink-to-fit wrapper resolves a full-width button against its
+            // label. Let ordinary actions size against the footer itself.
+            let footer_content = self.footer.into_iter().map(|(child, interactive)| {
+                if interactive {
+                    gpui::div()
+                        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                            cx.stop_propagation();
+                        })
+                        .child(child)
+                        .into_any_element()
+                } else {
+                    child
+                }
+            });
             let mut footer = gpui::div()
                 .flex()
                 .items_center()
                 .justify_end()
+                .gap(px(8.))
                 .when(has_header || has_body, |f| f.mt(px(20.)));
             if self.is_dismissible {
                 let axis = self.placement;
@@ -638,7 +639,7 @@ impl RenderOnce for Drawer {
                     },
                 );
             }
-            panel = panel.child(footer.child(footer_content));
+            panel = panel.child(footer.children(footer_content));
         }
 
         // For Top the composed handles follow the footer — v3's `--top`

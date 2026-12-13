@@ -15613,7 +15613,7 @@
         "prop": "variant",
         "type": "\"opaque\" | \"blur\" | \"transparent\"",
         "default": "\"opaque\"",
-        "description": "Backdrop overlay style; all three variants render, but gpui has no backdrop-filter, so Blur draws a lighter scrim rather than a blur.",
+        "description": "Opaque, blur and transparent are selectable. Blur uses a lighter scrim because GPUI lacks backdrop filters.",
         "rustOwner": "Drawer",
         "rust": "backdrop(Backdrop)",
         "status": "partial"
@@ -15803,7 +15803,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Footer content; repeated footer_child calls stack actions in the end-aligned row.",
+        "description": "Actions align to the end with an 8px gap. A full-width button spans the available row.",
         "rustOwner": "Drawer",
         "rust": "footer_child(el)",
         "status": "implemented"
@@ -16281,7 +16281,7 @@
         "prop": "variant",
         "type": "\"opaque\" | \"blur\" | \"transparent\"",
         "default": "\"opaque\"",
-        "description": "Backdrop appearance.",
+        "description": "Opaque, blur and transparent are selectable. Blur uses a lighter scrim because GPUI lacks backdrop filters.",
         "rustOwner": "Sheet",
         "rust": "backdrop(Backdrop)",
         "status": "partial"
@@ -16768,7 +16768,7 @@
         "prop": "variant",
         "type": "\"opaque\" | \"blur\" | \"transparent\"",
         "default": "\"opaque\"",
-        "description": "Backdrop overlay style; all three variants render, but gpui has no backdrop-filter, so Blur draws a lighter scrim rather than a blur.",
+        "description": "Opaque, blur and transparent are selectable. Blur uses a lighter scrim because GPUI lacks backdrop filters.",
         "rustOwner": "Modal",
         "rust": "backdrop(Backdrop)",
         "status": "partial"
@@ -23674,7 +23674,7 @@
         "prop": "variant",
         "type": "\"opaque\" | \"blur\" | \"transparent\"",
         "default": "\"opaque\"",
-        "description": "Backdrop overlay style; all three variants render, but gpui has no backdrop-filter, so Blur draws a lighter scrim rather than a blur.",
+        "description": "Opaque, blur and transparent are selectable. Blur uses a lighter scrim because GPUI lacks backdrop filters.",
         "rustOwner": "AlertDialog",
         "rust": "backdrop(Backdrop)",
         "status": "partial"

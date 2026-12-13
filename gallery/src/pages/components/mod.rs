@@ -572,6 +572,17 @@ pub(super) fn overlay_status(key: &'static str, open: bool, cx: &gpui::App) -> i
         )
 }
 
+/// The four backdrop examples share the same wrapping trigger strip.
+fn backdrop_row(children: impl IntoIterator<Item = AnyElement>) -> AnyElement {
+    gpui::div()
+        .flex()
+        .flex_wrap()
+        .max_w_full()
+        .gap(px(16.))
+        .children(children)
+        .into_any_element()
+}
+
 /// One overlay demo: the trigger, and the panel it opens.
 ///
 /// Every caller's panel is a window overlay — Modal, Drawer and AlertDialog
@@ -586,6 +597,16 @@ pub(super) fn overlay_demo(
     panel: AnyElement,
     cx: &mut Context<'_, Gallery>,
 ) -> AnyElement {
+    overlay_frame(key, label, panel, true, cx)
+}
+
+fn overlay_frame(
+    key: &'static str,
+    label: &str,
+    panel: AnyElement,
+    stretch: bool,
+    cx: &mut Context<'_, Gallery>,
+) -> AnyElement {
     if !crate::control::specimen_wanted(key, cx) {
         return gpui::div().into_any_element();
     }
@@ -594,7 +615,7 @@ pub(super) fn overlay_demo(
         .flex()
         .flex_col()
         .items_center()
-        .w_full()
+        .when(stretch, |frame| frame.w_full())
         .child(
             h::Button::new(el_id(format!("{key}-open")))
                 .label(label.to_owned())
@@ -1513,6 +1534,22 @@ mod example_quality {
             !col.contains(".items_center()"),
             "col must not recentre narrower children on their own axis"
         );
+    }
+
+    #[test]
+    fn backdrop_examples_wrap_intrinsic_triggers_in_pinned_order() {
+        for name in ["alert_dialog", "drawer", "modal"] {
+            let section = section_body(page_fn(SRC, name), "Backdrop Variants");
+            assert!(section.contains("backdrop_row("), "{name}");
+            assert!(section.contains("Backdrop::ALL"), "{name}");
+            assert!(section.contains("overlay_frame("), "{name}");
+        }
+        let sheet = section_body(include_str!("sheet.rs"), "Backdrop Variants");
+        assert!(sheet.contains("backdrop_row("));
+        assert!(sheet.contains(".variant(Variant::Secondary)"));
+        assert!(sheet.contains(".close_child("));
+        assert!(sheet.find("sheet-opaque").unwrap() < sheet.find("sheet-blur").unwrap());
+        assert!(sheet.find("sheet-blur").unwrap() < sheet.find("sheet-transparent").unwrap());
     }
 
     #[test]

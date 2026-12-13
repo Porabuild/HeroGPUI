@@ -135,7 +135,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    col([
+                    backdrop_row([
                         (
                             "sheet-opaque",
                             "sheet-opaque-open",
@@ -157,14 +157,16 @@ impl Gallery {
                     ]
                     .into_iter()
                     .map(|(key, trigger, close, backdrop)| h::Sheet::new(key)
-                        .title(format!("{backdrop:?} backdrop"))
+                        .title(format!("Backdrop: {}", backdrop.label()))
                         .backdrop(backdrop)
                         .default_open(self.demo_overlay(key))
-                        .trigger(h::Button::new(trigger).label(format!("Open {backdrop:?}")))
+                        .trigger(h::Button::new(trigger).label(backdrop.label()).variant(Variant::Secondary))
                         .close_trigger(h::CloseButton::new(close))
-                        .child("Backdrop appearance.")
-                        .into_any_element())
-                    .collect())
+                        .child(h::a11y::static_text(el_id(format!("{key}-copy")),
+                            format!("This sheet uses the {} backdrop variant.", backdrop.label().to_ascii_lowercase()), cx)
+                            .text_size(px(14.)).text_color(cx.colors().muted).whitespace_normal())
+                        .close_child(h::Button::new(el_id(format!("{key}-done"))).label("Close").full_width(true))
+                        .into_any_element()))
                 ),
                 (
                     "Non-Dismissable",

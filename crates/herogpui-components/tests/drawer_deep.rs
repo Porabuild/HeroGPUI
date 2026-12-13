@@ -1,4 +1,4 @@
-//! Behaviour contracts specific to HeroUI v3.2.4's Drawer anatomy.
+//! Behaviour contracts specific to HeroUI v3.2.7's Drawer anatomy.
 
 use crate::harness;
 
@@ -269,6 +269,38 @@ fn right_drawer_dismisses_once_from_footer(cx: &mut TestAppContext) {
     // With no header or body, the footer follows the 12px handle at y=36.
     drag(cx, (1700., 56.), (1800., 56.));
     assert_eq!(recorded.borrow().as_slice(), ["close", "open:false"]);
+}
+
+#[gpui::test]
+fn footer_action_respects_full_width_and_compact_alignment(cx: &mut TestAppContext) {
+    still();
+    let expanded = Rc::new(Cell::new(true));
+    let for_view = expanded.clone();
+    let actions = events();
+    let record = actions.clone();
+    let cx = open_host(cx, move || {
+        let hits = record.clone();
+        Drawer::new()
+            .id("drawer-action-width")
+            .is_open(true)
+            .placement(DrawerPlacement::Right)
+            .child(DrawerHandle::new())
+            .footer_child(
+                Button::new("drawer-action")
+                    .label("Close")
+                    .full_width(for_view.get())
+                    .on_press(move |_, _, _| hits.borrow_mut().push("clicked".into())),
+            )
+            .into_any_element()
+    });
+    click(cx, 1700., 56.);
+    assert_eq!(actions.borrow().len(), 1);
+    expanded.set(false);
+    flush_frame(cx);
+    click(cx, 1700., 56.);
+    assert_eq!(actions.borrow().len(), 1);
+    click(cx, 1860., 56.);
+    assert_eq!(actions.borrow().len(), 2);
 }
 
 #[gpui::test]

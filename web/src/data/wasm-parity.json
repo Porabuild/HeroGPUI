@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "563e8096afb62c20f35cefc99eba15c0898fdf19b94a3f6b04f7c4c90cf31e76",
+  "inputsSha256": "88f19650f9362fcba73424b8ebdb0309e73771419f33165159cf46508b370fab",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -47,7 +47,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "alert-dialog/Backdrop Variants": {
-      "codeSha256": "a01f7246204d9687d0c99ab34463202c74cd4e7f2d73fb87eff20c3ddf360ce3",
+      "codeSha256": "164149e961428f94d3ea6eeda636ceedba339588185281e2952116c93e614d20",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "alert-dialog/Close Methods": {
@@ -1255,7 +1255,7 @@
       "descriptionSha256": "8d5e8bb6dbc880e362ae11009f0b45358f9337498a3444ee596385a6d6a88a84"
     },
     "drawer/Backdrop Variants": {
-      "codeSha256": "1db453a4e1062b1c759a41547096046392e77d63ec627d431b417ef3e371a64e",
+      "codeSha256": "9babe31061d0aa04f63af65165646ff5e299c6b69d087bec05cc054ffcbfd9d4",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "drawer/Controlled State": {
@@ -1803,7 +1803,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "modal/Backdrop Variants": {
-      "codeSha256": "736146d050a11cb8234ed02c979e65a2bb3288ed7d83ffe18f534f417923d0ed",
+      "codeSha256": "8a8581c45a30f7fc6ebbd203b935c8940c60e8ee022f87806da17351a2feeece",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "modal/Close Methods": {
@@ -2443,7 +2443,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "sheet/Backdrop Variants": {
-      "codeSha256": "c6976b2444cb437309c6f4eb2060b49f3447f49e843ac9314079c26bf5d5f22d",
+      "codeSha256": "c73577b33616db8f536023aebbf85319549414b23716fbb11217fc802ce37af0",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "sheet/Controlled State": {
