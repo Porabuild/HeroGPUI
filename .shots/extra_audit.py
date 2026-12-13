@@ -1019,6 +1019,8 @@ EXTRA_OK_SCOPED = {
     'Autocomplete.value_content': 'composition',
     'ComboBox.value_content': 'composition',
     'ComboBox.trigger_indicator': 'composition',
+    'Checkbox.control_size': 'no-classname',
+    'Checkbox.checkmark_size': 'no-classname',
     'Checkbox.is_round': 'no-classname',
     'Link.icon': 'composition',
     'Link.icon_first': 'composition',

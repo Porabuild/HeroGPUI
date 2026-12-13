@@ -5891,7 +5891,7 @@
         "prop": "isRequired",
         "type": "boolean",
         "default": "false",
-        "description": "Requires the checkbox to be selected for native validation.",
+        "description": "Requires selection for native validation. Plain content keeps its label text without an added asterisk.",
         "rustOwner": "Checkbox",
         "rust": "is_required(bool)",
         "status": "implemented"
@@ -6075,14 +6075,14 @@
       {
         "name": "Checkbox.Control",
         "slot": "checkbox-control",
-        "description": "Focusable 16px selection box.",
+        "description": "The control defaults to 16px. control_size(px) changes its edge independently of the label.",
         "rustOwner": "Checkbox",
         "status": "implemented"
       },
       {
         "name": "Checkbox.Indicator",
         "slot": "checkbox-indicator",
-        "description": "Checkmark, indeterminate mark or caller-drawn indicator.",
+        "description": "checkmark_size(px) sets the default checkmark edge without resizing the indeterminate or custom indicator.",
         "rustOwner": "Checkbox",
         "status": "implemented"
       },

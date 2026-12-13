@@ -43,6 +43,8 @@ macro_rules! assets {
 }
 
 assets! {
+    "herogpui/icons/checkbox-plus.svg" => "herogpui/icons/checkbox-plus.svg",
+    "herogpui/icons/checkbox-heart.svg" => "herogpui/icons/checkbox-heart.svg",
     "herogpui/icons/worker-pencil.svg" => "herogpui/icons/worker-pencil.svg",
     "herogpui/icons/worker-eye.svg" => "herogpui/icons/worker-eye.svg",
     "herogpui/icons/worker-copy.svg" => "herogpui/icons/worker-copy.svg",

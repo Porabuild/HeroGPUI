@@ -2637,16 +2637,16 @@
     },
     {
       "heading": "Variants",
-      "description": "`radius(px)` replaces the control's default `rounded-md`; `is_round` keeps its documented circle either way.",
-      "imports": "use herogpui::prelude::{Checkbox, FieldVariant};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ActiveTheme, Checkbox, FieldVariant};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Checkbox::new(\"checkbox-primary\")\n            .default_selected(true)\n            .radius(px(4.))\n            .label(gpui::div().child(\"Primary\")).aria_label(\"Primary\")\n            .into_any_element(),\n        Checkbox::new(\"checkbox-secondary\")\n            .default_selected(true)\n            .variant(FieldVariant::Secondary)\n            .label(gpui::div().child(\"Secondary\")).aria_label(\"Secondary\")\n            .into_any_element(),\n    ])"
+      "code": "gpui::div().flex().flex_col().gap(px(16.)).children([\n    (\"cb-variant-Primary\", \"primary\", FieldVariant::Primary, \"Primary variant\", \"Primary checkbox\", \"Standard styling with default background\"),\n    (\"cb-variant-Secondary\", \"secondary\", FieldVariant::Secondary, \"Secondary variant\", \"Secondary checkbox\", \"Lower emphasis variant for use in surfaces\"),\n].into_iter().filter_map(|(key, name, variant, caption, label, description)| {\n    Some({\n        gpui::div().flex().flex_col().gap(px(8.))\n            .child(gpui::div().text_size(px(14.)).line_height(px(20.))\n                .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().muted).child(caption))\n            .child(Checkbox::new(key).name(name).variant(variant)\n                .label(label).description(description))\n    })\n}))"
     },
     {
       "heading": "Full Rounded",
-      "imports": "use herogpui::prelude::Checkbox;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ActiveTheme, Checkbox};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{AnyElement, px};\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Checkbox::new(\"checkbox-round-1\")\n            .is_round(true)\n            .default_selected(true)\n            .label(gpui::div().child(\"Round control\")).aria_label(\"Round control\")\n            .into_any_element(),\n        Checkbox::new(\"checkbox-round-2\")\n            .is_round(true)\n            .label(gpui::div().child(\"Round, unchecked\")).aria_label(\"Round, unchecked\")\n            .into_any_element(),\n    ])"
+      "code": "gpui::div().flex().flex_col().items_start().gap(px(24.)).children([\n    (\"cb-rounded-selected\", \"small-rounded\", \"Small size\", 12., 8.),\n    (\"cb-rounded-unselected\", \"default-rounded\", \"Default size\", 16., 10.),\n    (\"cb-rounded-large\", \"large-rounded\", \"Large size\", 20., 10.),\n    (\"cb-rounded-xl\", \"xl-rounded\", \"Extra large size\", 24., 16.),\n].into_iter().filter_map(|(key, name, label, edge, mark)| {\n    Some({\n        gpui::div().flex().flex_col().items_start().gap(px(12.))\n            .when(name == \"small-rounded\", |row| row.child(gpui::div()\n                .text_size(px(14.)).line_height(px(20.)).font_weight(gpui::FontWeight::MEDIUM)\n                .text_color(cx.colors().muted).child(\"Rounded checkboxes\")))\n            .child(Checkbox::new(key).name(name).is_round(true)\n                .control_size(px(edge)).checkmark_size(px(mark)).label(label))\n    })\n}))",
+      "helpers": "fn row(children: Vec<AnyElement>) -> AnyElement {\n    gpui::div()\n        .flex()\n        .flex_wrap()\n        .items_center()\n        .justify_center()\n        .gap(px(12.))\n        .children(children)\n        .into_any_element()\n}"
     },
     {
       "heading": "Disabled",
@@ -2657,34 +2657,33 @@
     },
     {
       "heading": "External Label",
-      "imports": "use herogpui::prelude::{Checkbox, Label};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Checkbox, Label};",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![gpui::div()\n        .flex()\n        .items_center()\n        .gap(px(12.))\n        .child(Checkbox::new(\"checkbox-external\").aria_label(\"Send me marketing emails\"))\n        .child(Label::new(\"Send me marketing emails\"))\n        .into_any_element()])"
+      "code": "Checkbox::new(\"checkbox-external\")\n    .aria_label(\"Send me marketing emails\")\n    .label(Label::new(\"Send me marketing emails\"))"
     },
     {
       "heading": "With Description",
-      "imports": "use herogpui::prelude::Checkbox;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::Checkbox;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![Checkbox::new(\"checkbox-desc\")\n        .default_selected(true)\n        .label(gpui::div().child(\"Weekly digest\")).aria_label(\"Weekly digest\")\n        .description(\"One email every Monday morning.\")\n        .into_any_element()])"
+      "code": "Checkbox::new(\"checkbox-desc\")\n    .name(\"description-notifications\").label(\"Email notifications\")\n    .description(\"Get notified when someone mentions you in a comment\")"
     },
     {
       "heading": "Default Selected",
-      "imports": "use herogpui::prelude::Checkbox;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::Checkbox;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![Checkbox::new(\"checkbox-default\")\n        .default_selected(true)\n        .label(gpui::div().child(\"On by default\")).aria_label(\"On by default\")\n        .into_any_element()])"
+      "code": "Checkbox::new(\"checkbox-default\")\n    .default_selected(true).label(\"Enable email notifications\")"
     },
     {
       "heading": "Invalid",
-      "imports": "use herogpui::prelude::Checkbox;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::Checkbox;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![Checkbox::new(\"checkbox-invalid\")\n        .is_required(true)\n        .is_invalid(true)\n        .validation_errors([\"You must accept the terms\"])\n        .label(gpui::div().child(\"Accept the terms\")).aria_label(\"Accept the terms\")\n        .into_any_element()])"
+      "code": "Checkbox::new(\"checkbox-invalid\")\n    .name(\"agreement\").is_required(true).is_invalid(true)\n    .validation_errors([\"You must accept the terms to continue\"])\n    .label(\"I agree to the terms\")"
     },
     {
       "heading": "Controlled",
-      "imports": "use herogpui::prelude::{ActiveTheme, Checkbox};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{App, px};\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ActiveTheme, Checkbox};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "let cb_controlled = self.demo_flag(\"cb-controlled\", false);\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Checkbox::new(\"checkbox-controlled\")\n            .is_selected(cb_controlled)\n            .label(gpui::div().child(\"Notifications\")).aria_label(\"Notifications\")\n            .on_change(cx.listener(|this, v: &bool, _, cx| {\n                this.set_demo_flag(\"cb-controlled\", *v);\n                cx.notify();\n            }))\n            .into_any_element(),\n        para(\n            if cb_controlled {\n                \"Status: selected\"\n            } else {\n                \"Status: not selected\"\n            },\n            cx,\n        ),\n    ])",
-      "helpers": "fn para(text: &str, cx: &App) -> gpui::AnyElement {\n    let colors = cx.colors();\n    gpui::div()\n        .text_size(px(14.5))\n        .line_height(px(24.))\n        .text_color(colors.foreground)\n        .max_w(px(720.))\n        .child(text.to_owned())\n        .into_any_element()\n}"
+      "code": "let cb_controlled = self.demo_flag(\"cb-controlled\", true);\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Checkbox::new(\"checkbox-controlled\")\n            .is_selected(cb_controlled)\n            .label(\"Email notifications\")\n            .on_change(cx.listener(|this, v: &bool, _, cx| {\n                this.set_demo_flag(\"cb-controlled\", *v);\n                cx.notify();\n            })).into_any_element(),\n        gpui::div().flex().text_size(px(14.)).line_height(px(20.))\n            .text_color(cx.colors().muted).child(\"Status: \")\n            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)\n                .child(if cb_controlled { \"Enabled\" } else { \"Disabled\" }))\n            .into_any_element(),\n    ])"
     },
     {
       "heading": "Indeterminate",
@@ -2695,21 +2694,21 @@
     },
     {
       "heading": "Form Integration",
-      "imports": "use herogpui::prelude::Checkbox;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
-      "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![Checkbox::new(\"checkbox-form\")\n        .name(\"terms\")\n        .value(\"accepted\")\n        .is_required(true)\n        .label(gpui::div().child(\"Accept the terms\")).aria_label(\"Accept the terms\")\n        .into_any_element()])"
+      "imports": "use herogpui::prelude::{Button, Checkbox, Form, FormData, Size, Toast};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "context": "view",
+      "code": "{\n    let mut form = Form::new();\n    let mut choices = gpui::div().flex().flex_col().items_start().gap(px(12.));\n    for (name, label, selected) in [\n        (\"notifications\", \"Enable notifications\", false),\n        (\"newsletter\", \"Subscribe to newsletter\", true),\n        (\"marketing\", \"Receive marketing updates\", false),\n    ] {\n        let option = Checkbox::new(format!(\"checkbox-form-{name}\"))\n            .name(name).value(\"on\").label(label).default_selected(selected);\n        form = form.field(option.form_field().expect(\"named preference\"));\n        choices = choices.child(option);\n    }\n    let form = form.on_submit(cx.listener(|_, data: &FormData, _, cx| {\n        let entries = data.iter().map(|(key, value)| format!(\"{key}: {}\", value.as_text()))\n            .collect::<Vec<_>>().join(\"\\n\");\n        Toast::new(format!(\"Form submitted with:\\n{entries}\"))\n            .push(Some(std::time::Duration::from_secs(4)), cx);\n    }));\n    let submit = form.submit_handler();\n    gpui::div().child(form.child(choices).child(\n        gpui::div().flex().mt(px(16.)).child(Button::new(\"checkbox-form-submit\")\n            .size(Size::Sm).label(\"Submit\").on_press(move |_, w, cx| submit(w, cx)))\n    )).into_any_element()\n}"
     },
     {
       "heading": "Render Props",
-      "imports": "use herogpui::prelude::Checkbox;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::Checkbox;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "let cb_controlled = self.demo_flag(\"cb-controlled\", false);\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![Checkbox::new(\"checkbox-render\").aria_label(\"Accept terms\")\n        .is_selected(cb_controlled)\n        .on_change(cx.listener(|this, v: &bool, _, cx| {\n            this.set_demo_flag(\"cb-controlled\", *v);\n            cx.notify();\n        }))\n        .content(|state| {\n            gpui::div()\n                .child(if state.is_selected {\n                    \"Terms accepted\"\n                } else {\n                    \"Accept terms\"\n                })\n                .into_any_element()\n        })\n        .into_any_element()])"
+      "code": "let terms_accepted = self.demo_flag(\"cb-render-terms\", false);\n\nCheckbox::new(\"checkbox-render\")\n    .aria_label(if terms_accepted { \"Terms accepted\" } else { \"Accept terms\" })\n    .is_selected(terms_accepted)\n    .on_change(cx.listener(|this, v: &bool, _, cx| {\n        this.set_demo_flag(\"cb-render-terms\", *v);\n        cx.notify();\n    }))\n    .content(|state| {\n        gpui::div().child(if state.is_selected { \"Terms accepted\" } else { \"Accept terms\" })\n            .into_any_element()\n    })\n    .description(if terms_accepted { \"Thank you for accepting\" } else { \"Please read and accept the terms\" })"
     },
     {
       "heading": "Custom Indicator",
-      "imports": "use herogpui::prelude::{Checkbox, icons};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::Checkbox;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_wrap()\n    .items_center()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Checkbox::new(\"checkbox-ind-heart\")\n            .default_selected(true)\n            .indicator(move |state| {\n                if state.is_selected {\n                    gpui::svg()\n                        .size(px(10.))\n                        .path(icons::HEART_FILL)\n                        .text_color(gpui::white())\n                        .into_any_element()\n                } else {\n                    gpui::div().into_any_element()\n                }\n            })\n            .label(gpui::div().child(\"Heart\")).aria_label(\"Heart\")\n            .into_any_element(),\n        Checkbox::new(\"checkbox-ind-plus\")\n            .default_selected(true)\n            .indicator(move |state| {\n                if state.is_selected {\n                    gpui::svg()\n                        .size(px(10.))\n                        .path(icons::PLUS)\n                        .text_color(gpui::white())\n                        .into_any_element()\n                } else {\n                    gpui::div().into_any_element()\n                }\n            })\n            .label(gpui::div().child(\"Plus\")).aria_label(\"Plus\")\n            .into_any_element(),\n        Checkbox::new(\"checkbox-ind-minus\")\n            .is_indeterminate(true)\n            .indicator(move |state| {\n                if state.is_indeterminate {\n                    gpui::div()\n                        .w(px(10.))\n                        .h(px(2.))\n                        .rounded_full()\n                        .bg(gpui::white())\n                        .into_any_element()\n                } else {\n                    gpui::div().into_any_element()\n                }\n            })\n            .label(gpui::div().child(\"Indeterminate\")).aria_label(\"Indeterminate\")\n            .into_any_element(),\n    ])"
+      "code": "gpui::div().flex().gap(px(16.)).children(vec![\n    Checkbox::new(\"checkbox-ind-heart\").name(\"heart\")\n        .default_selected(true)\n        .indicator(move |state| {\n            if state.is_selected {\n                gpui::svg()\n                    .size(px(12.))\n                    .path(\"herogpui/icons/checkbox-heart.svg\")\n                    .text_color(gpui::white())\n                    .into_any_element()\n            } else {\n                gpui::div().into_any_element()\n            }\n        })\n        .label(gpui::div().child(\"Heart\")).aria_label(\"Heart\")\n        .into_any_element(),\n    Checkbox::new(\"checkbox-ind-plus\").name(\"plus\")\n        .default_selected(true)\n        .indicator(move |state| {\n            if state.is_selected {\n                gpui::svg()\n                    .size(px(12.))\n                    .path(\"herogpui/icons/checkbox-plus.svg\")\n                    .text_color(gpui::white())\n                    .into_any_element()\n            } else {\n                gpui::div().into_any_element()\n            }\n        })\n        .label(gpui::div().child(\"Plus\")).aria_label(\"Plus\")\n        .into_any_element(),\n    Checkbox::new(\"checkbox-ind-minus\").name(\"indeterminate\")\n        .is_indeterminate(true)\n        .indicator(move |state| {\n            if state.is_indeterminate {\n                gpui::div()\n                    .w(px(9.))\n                    .h(px(1.5))\n                    .bg(gpui::white())\n                    .into_any_element()\n            } else {\n                gpui::div().into_any_element()\n            }\n        })\n        .label(gpui::div().child(\"Indeterminate\")).aria_label(\"Indeterminate\")\n        .into_any_element(),\n])"
     },
     {
       "heading": "Label Size",

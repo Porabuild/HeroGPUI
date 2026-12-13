@@ -435,6 +435,7 @@ pub struct Checkbox {
     content: Option<Box<dyn Fn(CheckboxState) -> AnyElement + 'static>>,
     option_layout: Option<(gpui::SharedString, OptionLayout)>,
     control_size: Option<Pixels>,
+    checkmark_size: Option<Pixels>,
     /// A round control instead of `rounded-md`. v3's "Full Rounded" example
     /// does it with `className="rounded-full"` on `Checkbox.Control`.
     is_round: bool,
@@ -544,6 +545,26 @@ impl Checkbox {
         self
     }
 
+    /// Overrides the square control's side without changing the label or mark.
+    pub fn control_size(mut self, size: impl Into<Pixels>) -> Self {
+        self.control_size = Some(size.into().max(px(1.)));
+        self
+    }
+
+    /// Overrides the built-in check stroke's box, capped at the control edge.
+    /// Custom indicators and the indeterminate dash retain their own metrics.
+    pub fn checkmark_size(mut self, size: impl Into<Pixels>) -> Self {
+        self.checkmark_size = Some(size.into().max(px(1.)));
+        self
+    }
+
+    fn mark_metrics(&self) -> (Pixels, Pixels, Pixels) {
+        let (edge, indicator, _) = self.size.metrics();
+        let edge = self.control_size.unwrap_or(edge);
+        let mark = self.checkmark_size.unwrap_or(indicator - px(2.)).min(edge);
+        (edge, indicator.min(edge), mark)
+    }
+
     /// The label font size, in place of the size step's. A 12/14/16px size
     /// takes v3's leading pair (16/20/24); any other keeps the 20px leading.
     /// The control box, its mark and the description keep the size step, so the override changes the text and its line box only. Not a v3 prop: v3 sets it with a class on `Checkbox.Content`.
@@ -594,6 +615,7 @@ impl Checkbox {
             content: None,
             option_layout: None,
             control_size: None,
+            checkmark_size: None,
             is_round: false,
             hover_bg: None,
             radius: None,
@@ -890,9 +912,8 @@ impl RenderOnce for Checkbox {
         // `.checkbox__control` is `size-4`, `.checkbox__indicator` `size-3`
         // around a `size-2.5` checkmark, and `.checkbox__content` `text-sm`.
         // The `Sm` step scales all three together; `Md` is pinned.
-        let (box_px, icon_px, text) = self.size.metrics();
-        let box_px = self.control_size.unwrap_or(box_px);
-        let text = self.text_size.unwrap_or(text);
+        let (box_px, icon_px, mark) = self.mark_metrics();
+        let text = self.text_size.unwrap_or(self.size.metrics().2);
         let control_radius = if self.is_round {
             // `rounded-full` on the control: the fill matches it, the way the
             // control's `overflow-hidden` clips the pseudo-element upstream.
@@ -1054,7 +1075,7 @@ impl RenderOnce for Checkbox {
             // for `Md`, 8px in 10px for `Sm`.
             boxel = boxel.child(
                 gpui::div()
-                    .size(icon_px)
+                    .size(icon_px.max(mark))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -1062,7 +1083,7 @@ impl RenderOnce for Checkbox {
                         &self.id,
                         check_stroke,
                         reduce_motion,
-                        icon_px - px(2.),
+                        mark,
                         accent_foreground,
                     )),
             );
@@ -1103,16 +1124,9 @@ impl RenderOnce for Checkbox {
             })
             .map(|row| match self.option_layout {
                 Some((key, render)) => row.w_full().child(render(&key, checkbox_state, boxel.into_any_element())),
-                None => row.children(
-                std::iter::once(boxel.into_any_element())
-                    .chain(children)
-                    .chain(self.is_required.then(|| {
-                        gpui::div()
-                            .text_color(cx.colors().danger.color)
-                            .child("*")
-                            .into_any_element()
-                    })),
-            ),
+                // Required is a validation state. Only an explicit required
+                // Label adds a star, not the raw text of Checkbox.Content.
+                None => row.child(boxel).children(children),
             })
             .text_size(text)
             .line_height(crate::util::leading_for(text).unwrap_or(px(20.)))
@@ -1170,14 +1184,9 @@ impl RenderOnce for Checkbox {
                 r.opacity(cx.layout().disabled_opacity)
             })
             .child(content);
-        if let Some(message) = message {
-            root = root.child(
-                gpui::div()
-                    .w_full()
-                    .pl(box_px + px(12.))
-                    .child(crate::field::ErrorMessage::new(message)),
-            );
-        } else if let Some(description) = self.description {
+        // checkbox.css and field-error.css use identical muted, indented
+        // typography for both rows. Validation remains exposed on the control.
+        if let Some(description) = message.or(self.description) {
             root = root.child(
                 gpui::div()
                     .w_full()
@@ -1673,6 +1682,24 @@ impl RenderOnce for CheckboxGroup {
 #[cfg(test)]
 mod size_tests {
     use super::*;
+
+    #[test]
+    fn checkbox_mark_size_is_independent_and_clamped_to_the_control() {
+        for (edge, mark, expected) in [(12., 8., 8.), (24., 16., 16.), (12., 32., 12.)] {
+            let checkbox = Checkbox::new("box")
+                .control_size(px(edge))
+                .checkmark_size(px(mark));
+            assert_eq!(checkbox.mark_metrics(), (px(edge), px(12.), px(expected)));
+        }
+        assert_eq!(
+            Checkbox::new("standard").mark_metrics(),
+            (px(16.), px(12.), px(10.))
+        );
+        assert_eq!(
+            Checkbox::new("small").size(CheckboxSize::Sm).mark_metrics(),
+            (px(14.), px(10.), px(8.))
+        );
+    }
 
     #[test]
     fn md_is_the_pinned_geometry_and_sm_scales_together() {

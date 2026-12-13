@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "7022c7cf1dfd9b308cdac9755cd36a7f4ac4c81f982aa8544cea69492c5cdecd",
+  "inputsSha256": "5caf274c8c393a852f5de9434b4956b05d2ac806d9dddbb99b24bed647095c98",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -591,15 +591,15 @@
       "descriptionSha256": "bef6703d43137dce489dcfd36c132287c6cf2753d6eb0e74c0a95889b879b387"
     },
     "checkbox/Controlled": {
-      "codeSha256": "4066b228af62d81c80d8b6ffa58e160daa436e3f86338cf9c446db977026b959",
+      "codeSha256": "08d8d2446d8f0143d0becc3c2d7f95bdaca13fcf046f88988980747ebd9f7cd4",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "checkbox/Custom Indicator": {
-      "codeSha256": "1b5f2eb8462aff5b7c00576ceb26c5d44f6d5f8532359134f6e299eba86b593b",
+      "codeSha256": "d9a92b0d75cf8d18f034eb993d93985b8c1ee174fee2cab22c32c9d9db554fbd",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "checkbox/Default Selected": {
-      "codeSha256": "80c968d543774f90ad97b45d4d1164f21cf23d0812db27c626153790602d9701",
+      "codeSha256": "6b243dc5d7154129f4ef3a6f17c1a2d5f823fbf1f3274262ae6e6918f2127089",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "checkbox/Disabled": {
@@ -607,15 +607,15 @@
       "descriptionSha256": "3f6f773d066ae5ff21e44173360eb98885435aefb7180181735d8238ed2741d8"
     },
     "checkbox/External Label": {
-      "codeSha256": "23bb33c8351068884d8a9b1c7fccbdf4d7311288cbee4ebe5a04ab041ebe1479",
+      "codeSha256": "91edccad468160db78218f219f855328661513efa712b365ba3ca27fb74b9f57",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "checkbox/Form Integration": {
-      "codeSha256": "3c7649a73fd7d98e5926e5b0fd2b7eaa9ebf9272a30fc0d2e839d9011a32e9bf",
+      "codeSha256": "31f5a8aef504e2c8a54959d757ec745f7a3a1a699f622891d9bda9ab93f2c378",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "checkbox/Full Rounded": {
-      "codeSha256": "03851a7d78085ac075669244db568aee87f9071ebfc57f2e4d5a48e81c382b5c",
+      "codeSha256": "93570c39d116aef5466bcb4ded1179de408b9c4ccf4876f8d7e6248821baf389",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "checkbox/Indeterminate": {
@@ -623,7 +623,7 @@
       "descriptionSha256": "b53fa52614a751662146236fe6da0f029a0a82963d51a4ca54785f2b44434b33"
     },
     "checkbox/Invalid": {
-      "codeSha256": "c066091850f75251536ad77e2697a77b01e393579a5f56b46bc87e05339757c6",
+      "codeSha256": "ee2563b04dc7a5041b32c557be7e79844872d7d258f859f2a7b22a452cf6faa6",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "checkbox/Label Size": {
@@ -631,7 +631,7 @@
       "descriptionSha256": "2b12c86a58553f040032a2b081d0718537dddf7f059d222e17b36dca045faf4e"
     },
     "checkbox/Render Props": {
-      "codeSha256": "ebb8b1b66834ca844c379c2f802940497164309aaab4b05df69317e7c9297227",
+      "codeSha256": "f7d49aba60feb393839ad68dfe51674c054dcb446d2c86fd1dc06a28253fc011",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "checkbox/Sizes": {
@@ -647,11 +647,11 @@
       "descriptionSha256": "5d550ed45f13b17f672d18eecf429a7db4086b481fea73716641c55b54800bbd"
     },
     "checkbox/Variants": {
-      "codeSha256": "37c316c6d6caefd28df743ff3321b3060344b88eaf484a47e543a0b2023b9901",
-      "descriptionSha256": "9b2d30cc4e90cf07a9cf0f31fef5d1f9078d507b2bbd8e8aaa8b4124b2d3dd80"
+      "codeSha256": "0017363fb9b783314eac43569ceb800c974114c587e72ad7a889cf45cdfd3e6c",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "checkbox/With Description": {
-      "codeSha256": "012eeb8539561e8b9d455924a11c16d7f4017413eaacbd32af25b4a4a7564a0d",
+      "codeSha256": "2fd1d0b715ce124c6c8ccaa5a2912b352bd064e5722d349b212dcb0456c84615",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "chip/Colors": {

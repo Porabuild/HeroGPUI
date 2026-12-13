@@ -363,7 +363,8 @@ impl Gallery {
     // -----------------------------------------------------------------------
 
     pub fn page_checkbox(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let cb_controlled = self.demo_flag("cb-controlled", false);
+        let cb_controlled = self.demo_flag("cb-controlled", true);
+        let terms_accepted = self.demo_flag("cb-render-terms", false);
         component_doc_page!(
             "Checkbox",
             crate::pages::Page::Checkbox.description(),
@@ -380,33 +381,37 @@ impl Gallery {
                     ]), cx),
                 ),
                 (
-                    "Variants", "`radius(px)` replaces the control's default `rounded-md`; `is_round` keeps its documented circle either way.",
-                    col(vec![
-                        specimen_body("cb-variant-Primary", h::Checkbox::new("cb-v-primary")
-                            .default_selected(true)
-                            .radius(px(4.))
-                            .label(gpui::div().child("Primary")).aria_label("Primary")
-                            .into_any_element(), cx),
-                        specimen_body("cb-variant-Secondary", h::Checkbox::new("cb-v-secondary")
-                            .default_selected(true)
-                            .variant(FieldVariant::Secondary)
-                            .label(gpui::div().child("Secondary")).aria_label("Secondary")
-                            .into_any_element(), cx),
-                    ]),
+                    "Variants",
+                    gpui::div().flex().flex_col().gap(px(16.)).children([
+                        ("cb-variant-Primary", "primary", FieldVariant::Primary, "Primary variant", "Primary checkbox", "Standard styling with default background"),
+                        ("cb-variant-Secondary", "secondary", FieldVariant::Secondary, "Secondary variant", "Secondary checkbox", "Lower emphasis variant for use in surfaces"),
+                    ].into_iter().filter_map(|(key, name, variant, caption, label, description)| {
+                        crate::control::specimen_wanted(key, cx).then(|| {
+                            gpui::div().flex().flex_col().gap(px(8.))
+                                .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                    .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().muted).child(caption))
+                                .child(h::Checkbox::new(key).name(name).variant(variant)
+                                    .label(label).description(description))
+                        })
+                    })).into_any_element(),
                 ),
                 (
                     "Full Rounded",
-                    col(vec![
-                        specimen_body("cb-rounded-selected", h::Checkbox::new("cb-round-1")
-                            .is_round(true)
-                            .default_selected(true)
-                            .label(gpui::div().child("Round control")).aria_label("Round control")
-                            .into_any_element(), cx),
-                        specimen_body("cb-rounded-unselected", h::Checkbox::new("cb-round-2")
-                            .is_round(true)
-                            .label(gpui::div().child("Round, unchecked")).aria_label("Round, unchecked")
-                            .into_any_element(), cx),
-                    ]),
+                    gpui::div().flex().flex_col().items_start().gap(px(24.)).children([
+                        ("cb-rounded-selected", "small-rounded", "Small size", 12., 8.),
+                        ("cb-rounded-unselected", "default-rounded", "Default size", 16., 10.),
+                        ("cb-rounded-large", "large-rounded", "Large size", 20., 10.),
+                        ("cb-rounded-xl", "xl-rounded", "Extra large size", 24., 16.),
+                    ].into_iter().filter_map(|(key, name, label, edge, mark)| {
+                        crate::control::specimen_wanted(key, cx).then(|| {
+                            gpui::div().flex().flex_col().items_start().gap(px(12.))
+                                .when(name == "small-rounded", |row| row.child(gpui::div()
+                                    .text_size(px(14.)).line_height(px(20.)).font_weight(gpui::FontWeight::MEDIUM)
+                                    .text_color(cx.colors().muted).child("Rounded checkboxes")))
+                                .child(h::Checkbox::new(key).name(name).is_round(true)
+                                    .control_size(px(edge)).checkmark_size(px(mark)).label(label))
+                        })
+                    })).into_any_element(),
                 ),
                 (
                     "Disabled", "A disabled checkbox keeps its value visible but rejects presses and leaves the tab order.",
@@ -418,57 +423,47 @@ impl Gallery {
                 ),
                 (
                     "External Label",
-                    specimen_body("cb-external-label", row(vec![gpui::div()
-                        .flex()
-                        .items_center()
-                        .gap(px(12.))
-                        .child(h::Checkbox::new("cb-external").aria_label("Send me marketing emails"))
-                        .child(h::Label::new("Send me marketing emails"))
-                        .into_any_element()]), cx),
+                    specimen_body("cb-external-label", h::Checkbox::new("cb-external")
+                        .aria_label("Send me marketing emails")
+                        .label(h::Label::new("Send me marketing emails"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Description",
-                    specimen_body("cb-description", col(vec![h::Checkbox::new("cb-desc")
-                        .default_selected(true)
-                        .label(gpui::div().child("Weekly digest")).aria_label("Weekly digest")
-                        .description("One email every Monday morning.")
-                        .into_any_element()]), cx),
+                    specimen_body("cb-description", h::Checkbox::new("cb-desc")
+                        .name("description-notifications").label("Email notifications")
+                        .description("Get notified when someone mentions you in a comment")
+                        .into_any_element(), cx),
                 ),
                 (
                     "Default Selected",
-                    specimen_body("cb-default-selected", col(vec![h::Checkbox::new("cb-default")
-                        .default_selected(true)
-                        .label(gpui::div().child("On by default")).aria_label("On by default")
-                        .into_any_element()]), cx),
+                    specimen_body("cb-default-selected", h::Checkbox::new("cb-default")
+                        .default_selected(true).label("Enable email notifications")
+                        .into_any_element(), cx),
                 ),
                 (
                     "Invalid",
-                    specimen_body("cb-invalid", col(vec![h::Checkbox::new("cb-invalid")
-                        .is_required(true)
-                        .is_invalid(true)
-                        .validation_errors(["You must accept the terms"])
-                        .label(gpui::div().child("Accept the terms")).aria_label("Accept the terms")
-                        .into_any_element()]), cx),
+                    specimen_body("cb-invalid", h::Checkbox::new("cb-invalid")
+                        .name("agreement").is_required(true).is_invalid(true)
+                        .validation_errors(["You must accept the terms to continue"])
+                        .label("I agree to the terms")
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled",
                     specimen_body("cb-controlled", col(vec![
                         h::Checkbox::new("cb-controlled")
                             .is_selected(cb_controlled)
-                            .label(gpui::div().child("Notifications")).aria_label("Notifications")
+                            .label("Email notifications")
                             .on_change(cx.listener(|this, v: &bool, _, cx| {
                                 this.set_demo_flag("cb-controlled", *v);
                                 cx.notify();
-                            }))
+                            })).into_any_element(),
+                        gpui::div().flex().text_size(px(14.)).line_height(px(20.))
+                            .text_color(cx.colors().muted).child("Status: ")
+                            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
+                                .child(if cb_controlled { "Enabled" } else { "Disabled" }))
                             .into_any_element(),
-                        para(
-                            if cb_controlled {
-                                "Status: selected"
-                            } else {
-                                "Status: not selected"
-                            },
-                            cx,
-                        ),
                     ]), cx),
                 ),
                 (
@@ -491,42 +486,58 @@ impl Gallery {
                 ),
                 (
                     "Form Integration",
-                    specimen_body("cb-form", col(vec![h::Checkbox::new("cb-form")
-                        .name("terms")
-                        .value("accepted")
-                        .is_required(true)
-                        .label(gpui::div().child("Accept the terms")).aria_label("Accept the terms")
-                        .into_any_element()]), cx),
+                    specimen_body("cb-form", {
+                        let mut form = h::Form::new();
+                        let mut choices = gpui::div().flex().flex_col().items_start().gap(px(12.));
+                        for (name, label, selected) in [
+                            ("notifications", "Enable notifications", false),
+                            ("newsletter", "Subscribe to newsletter", true),
+                            ("marketing", "Receive marketing updates", false),
+                        ] {
+                            let option = h::Checkbox::new(el_id(format!("cb-form-{name}")))
+                                .name(name).value("on").label(label).default_selected(selected);
+                            form = form.field(option.form_field().expect("named preference"));
+                            choices = choices.child(option);
+                        }
+                        let form = form.on_submit(cx.listener(|_, data: &h::FormData, _, cx| {
+                            let entries = data.iter().map(|(key, value)| format!("{key}: {}", value.as_text()))
+                                .collect::<Vec<_>>().join("\n");
+                            h::Toast::new(format!("Form submitted with:\n{entries}"))
+                                .push(Some(std::time::Duration::from_secs(4)), cx);
+                        }));
+                        let submit = form.submit_handler();
+                        gpui::div().child(form.child(choices).child(
+                            gpui::div().flex().mt(px(16.)).child(h::Button::new("cb-form-submit")
+                                .size(Size::Sm).label("Submit").on_press(move |_, w, cx| submit(w, cx)))
+                        )).into_any_element()
+                    }, cx),
                 ),
                 (
                     "Render Props",
-                    specimen_body("cb-render-props", col(vec![h::Checkbox::new("cb-render").aria_label("Accept terms")
-                        .is_selected(cb_controlled)
+                    specimen_body("cb-render-props", h::Checkbox::new("cb-render")
+                        .aria_label(if terms_accepted { "Terms accepted" } else { "Accept terms" })
+                        .is_selected(terms_accepted)
                         .on_change(cx.listener(|this, v: &bool, _, cx| {
-                            this.set_demo_flag("cb-controlled", *v);
+                            this.set_demo_flag("cb-render-terms", *v);
                             cx.notify();
                         }))
                         .content(|state| {
-                            gpui::div()
-                                .child(if state.is_selected {
-                                    "Terms accepted"
-                                } else {
-                                    "Accept terms"
-                                })
+                            gpui::div().child(if state.is_selected { "Terms accepted" } else { "Accept terms" })
                                 .into_any_element()
                         })
-                        .into_any_element()]), cx),
+                        .description(if terms_accepted { "Thank you for accepting" } else { "Please read and accept the terms" })
+                        .into_any_element(), cx),
                 ),
                 (
                     "Custom Indicator",
-                    row(vec![
-                        specimen_body("cb-indicator-heart", h::Checkbox::new("cb-ind-heart")
+                    gpui::div().flex().gap(px(16.)).children(vec![
+                        specimen_body("cb-indicator-heart", h::Checkbox::new("cb-ind-heart").name("heart")
                             .default_selected(true)
                             .indicator(move |state| {
                                 if state.is_selected {
                                     gpui::svg()
-                                        .size(px(10.))
-                                        .path(h::icons::HEART_FILL)
+                                        .size(px(12.))
+                                        .path("herogpui/icons/checkbox-heart.svg")
                                         .text_color(gpui::white())
                                         .into_any_element()
                                 } else {
@@ -535,13 +546,13 @@ impl Gallery {
                             })
                             .label(gpui::div().child("Heart")).aria_label("Heart")
                             .into_any_element(), cx),
-                        specimen_body("cb-indicator-plus", h::Checkbox::new("cb-ind-plus")
+                        specimen_body("cb-indicator-plus", h::Checkbox::new("cb-ind-plus").name("plus")
                             .default_selected(true)
                             .indicator(move |state| {
                                 if state.is_selected {
                                     gpui::svg()
-                                        .size(px(10.))
-                                        .path(h::icons::PLUS)
+                                        .size(px(12.))
+                                        .path("herogpui/icons/checkbox-plus.svg")
                                         .text_color(gpui::white())
                                         .into_any_element()
                                 } else {
@@ -550,14 +561,13 @@ impl Gallery {
                             })
                             .label(gpui::div().child("Plus")).aria_label("Plus")
                             .into_any_element(), cx),
-                        specimen_body("cb-indicator-indeterminate", h::Checkbox::new("cb-ind-minus")
+                        specimen_body("cb-indicator-indeterminate", h::Checkbox::new("cb-ind-minus").name("indeterminate")
                             .is_indeterminate(true)
                             .indicator(move |state| {
                                 if state.is_indeterminate {
                                     gpui::div()
-                                        .w(px(10.))
-                                        .h(px(2.))
-                                        .rounded_full()
+                                        .w(px(9.))
+                                        .h(px(1.5))
                                         .bg(gpui::white())
                                         .into_any_element()
                                 } else {
@@ -566,7 +576,7 @@ impl Gallery {
                             })
                             .label(gpui::div().child("Indeterminate")).aria_label("Indeterminate")
                             .into_any_element(), cx),
-                    ]),
+                    ]).into_any_element(),
                 ),
                 (
                     "Label Size",
