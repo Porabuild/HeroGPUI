@@ -334,7 +334,7 @@ fn settings_tabs(
                     .gap(px(8.))
                     .child(
                         gpui::div()
-                            .font_family(crate::app::BODY_FONT)
+                            .font_family(crate::app::FONT_FAMILY)
                             .text_size(px(16.))
                             .line_height(px(24.))
                             .font_weight(gpui::FontWeight::SEMIBOLD)
@@ -371,7 +371,7 @@ fn settings_tabs(
             h::TabsAlign::Center
         })
         .sx(move |el| el.w(px(512.)).max_w_full().h(px(height)))
-        .panel_sx(|panel| panel.ml(px(0.)).px(px(16.)))
+        .panel_sx(move |panel| panel.ml(px(0.)).px(px(16.)).when(start, |p| p.w_full()))
         .into_any_element()
 }
 

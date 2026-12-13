@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "ad0e4e995fbbb05d64c0b93d1953b90b08058622418c48d35e6f067482ed48b1",
+  "inputsSha256": "aa3ab5cd2bc38aaca3ae10597532a657ddfc748487853cc2a38754058c5eaa34",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -1543,7 +1543,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "input-otp/Usage": {
-      "codeSha256": "8e969edaec1ba2b1baecadbfd12b29667c0e6962a8c687bbf03c558400db2dc0",
+      "codeSha256": "95f5c598c247d47efcea545bef520874c29a86258692edc1b798e023ae06efd9",
       "descriptionSha256": "75a54126d10054249bfdd4430f49fac8ad2800e4752fde8cda117204a3e3330b"
     },
     "input-otp/Variants": {

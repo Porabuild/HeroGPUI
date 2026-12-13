@@ -1814,7 +1814,7 @@ impl Gallery {
                             .child(muted_para("Didn't receive a code?", cx))
                             .child(h::Link::new("otp-resend").label("Resend").href("#")
                                 .sx(|el| el.text_color(cx.colors().foreground).underline()
-                                    .font_family(crate::app::BODY_FONT).text_size(px(16.)).line_height(px(24.))))
+                                    .font_family(crate::app::FONT_FAMILY).text_size(px(16.)).line_height(px(24.))))
                             .into_any_element())
                         .into_any_element(), cx),
                 ),
