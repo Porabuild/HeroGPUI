@@ -75,6 +75,13 @@ pub(crate) fn reset_toast_closed(cx: &mut App) {
     cx.set_global(ToastsClosed::default());
 }
 
+struct DemoToastQueue {
+    store: Entity<h::ToastStore>,
+    placement: h::ToastPlacement,
+    limit: usize,
+    expanded: bool,
+}
+
 /// Root view of the gallery window.
 pub struct Gallery {
     pub(crate) page: Page,
@@ -227,10 +234,7 @@ pub struct Gallery {
     /// `HEROGPUI_OPEN_OVERLAYS=1`: every overlay demo starts open, so a smoke
     /// run and a screenshot both see the panel rather than just its trigger.
     pub overlays_open: bool,
-    /// Which corner the shell's `ToastViewport` sits in -- the Toast page's
-    /// "Placements" demo sets it, which is the only way one viewport can show
-    /// what `placement` does.
-    pub toast_placement: h::ToastPlacement,
+    toast_queues: std::collections::BTreeMap<&'static str, DemoToastQueue>,
     pub demo_values: HashMap<&'static str, f32>,
     pub demo_strings: HashMap<&'static str, String>,
     pub demo_selections: HashMap<&'static str, Vec<SharedString>>,
@@ -281,7 +285,7 @@ impl Gallery {
                     "toggle-motion" => toggle_reduce_motion(cx),
                     _ => {
                         if let Some((_, page)) = pages.iter().find(|(known, _)| known == key) {
-                            this.page = *page;
+                            this.set_initial_page(*page);
                         }
                     }
                 }
@@ -339,10 +343,46 @@ impl Gallery {
         }
     }
 
-    fn toast_viewport(&self) -> h::ToastViewport {
-        h::ToastViewport::new()
-            .placement(self.toast_placement)
-            .is_expanded(self.demo_flag("toast-expanded", false))
+    pub(crate) fn demo_toast_queue(
+        &mut self,
+        key: &'static str,
+        placement: h::ToastPlacement,
+        limit: usize,
+        expanded: bool,
+        cx: &mut Context<'_, Self>,
+    ) -> Entity<h::ToastStore> {
+        self.toast_queues
+            .entry(key)
+            .or_insert_with(|| {
+                let store = h::ToastStore::create(cx);
+                cx.observe(&store, |_, _, cx| cx.notify()).detach();
+                DemoToastQueue {
+                    store,
+                    placement,
+                    limit,
+                    expanded,
+                }
+            })
+            .store
+            .clone()
+    }
+
+    pub(crate) fn reset_demo_toasts(&mut self) {
+        self.toast_promises.clear();
+        self.toast_queues.clear();
+    }
+
+    fn toast_viewports(&self) -> impl Iterator<Item = h::ToastViewport> + '_ {
+        std::iter::once(h::ToastViewport::new()).chain(self.toast_queues.iter().map(
+            |(key, demo)| {
+                h::ToastViewport::new()
+                    .id(*key)
+                    .queue(demo.store.clone())
+                    .placement(demo.placement)
+                    .max_visible_toasts(demo.limit)
+                    .is_expanded(demo.expanded)
+            },
+        ))
     }
 
     pub(crate) fn track_toast_promise(&mut self, task: gpui::Task<()>) {
@@ -646,7 +686,7 @@ impl Gallery {
             overlays_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             // v3's `ToastProvider` defaults `placement` to `"bottom"`, so the
             // shell starts there and the Toast page's Placements demo moves it.
-            toast_placement: h::ToastPlacement::default(),
+            toast_queues: Default::default(),
             demo_values: HashMap::new(),
             demo_strings: HashMap::new(),
             demo_selections: HashMap::new(),
@@ -717,7 +757,7 @@ impl Render for Gallery {
                 .on_key_down(cx.listener(Self::toggle_command_palette))
                 .child(self.render_current_page(cx))
                 .child(self.command_palette(cx))
-                .child(self.toast_viewport());
+                .children(self.toast_viewports());
             #[cfg(test)]
             let root = if sweep::underline_text() {
                 root.underline()
@@ -990,14 +1030,14 @@ impl Render for Gallery {
                 col = col.child(
                     row.child(item.title())
                         .on_click(cx.listener(move |this, _, _, cx| {
-                            this.page = item;
+                            this.set_initial_page(item);
                             this.dropdown_open = false;
                             cx.notify();
                         }))
                         .on_key_down(cx.listener(
                             move |this, event: &gpui::KeyDownEvent, _, cx| {
                                 if matches!(event.keystroke.key.as_str(), "enter" | "space") {
-                                    this.page = item;
+                                    this.set_initial_page(item);
                                     this.dropdown_open = false;
                                     cx.notify();
                                 }
@@ -1040,7 +1080,7 @@ impl Render for Gallery {
             .child(self.command_palette(cx))
             // Toasts last so they paint above the shell. Modal and Drawer
             // demos live on their own pages.
-            .child(self.toast_viewport())
+            .children(self.toast_viewports())
     }
 }
 
@@ -1048,6 +1088,11 @@ impl Gallery {
     /// Used by the `HEROGPUI_PAGE` env var to open a specific docs page
     /// (screenshot/testing helper).
     pub fn set_initial_page(&mut self, page: Page) {
+        // Local providers unmount with the Toast page. Keep the global
+        // viewport available to callers on every page.
+        if self.page == Page::Toast && page != Page::Toast {
+            self.toast_queues.clear();
+        }
         self.page = page;
     }
 

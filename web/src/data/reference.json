@@ -3189,10 +3189,10 @@
         "prop": "queue",
         "type": "ToastQueue<T>",
         "default": "—",
-        "description": "The port uses one application-global ToastStore rather than accepting a viewport-local queue.",
+        "description": "Each viewport can bind its own ToastStore. Omitting the queue uses the application-wide store.",
         "rustOwner": "ToastViewport",
-        "rust": "toast::toast_store + application-global store",
-        "status": "partial"
+        "rust": "queue(Entity<ToastStore>) + ToastStore::create(cx)",
+        "status": "implemented"
       },
       {
         "owner": "Toast.Provider",
@@ -3239,7 +3239,7 @@
         "prop": "placement",
         "type": "ToastPlacement",
         "default": "Provider",
-        "description": "Placement is inherited from the single viewport rather than configurable per queued item.",
+        "description": "Placement is inherited from the owning viewport rather than configurable per queued item.",
         "rustOwner": "ToastViewport",
         "rust": "placement(ToastPlacement)",
         "status": "implemented"
@@ -3441,7 +3441,7 @@
         "default": "—",
         "description": "Queues newest-first and returns a stable numeric key.",
         "rustOwner": "ToastStore",
-        "rust": "add(store, data, cx) + insert",
+        "rust": "add(store, data, cx) + insert + Toast::push_to(&store, duration, cx)",
         "status": "implemented"
       },
       {
@@ -3451,7 +3451,7 @@
         "default": "—",
         "description": "Replaces content in place and keeps stack position. timeout and onClose are inherited unless set; a missing key falls back to add.",
         "rustOwner": "Toast",
-        "rust": "update(id, cx)",
+        "rust": "update(id, cx) / update_in(&store, id, cx)",
         "status": "implemented"
       },
       {
@@ -3591,7 +3591,7 @@
         "default": "—",
         "description": "Replaces an existing toast in place. timeout and onClose are inherited unless set; a missing id adds a new toast.",
         "rustOwner": "Toast",
-        "rust": "update(id, cx)",
+        "rust": "update(id, cx) / update_in(&store, id, cx)",
         "status": "implemented"
       },
       {
@@ -3678,7 +3678,7 @@
       {
         "name": "Toast.CloseButton",
         "slot": "toast-close",
-        "description": "Frontmost keyboard and pointer dismissal action.",
+        "description": "The Close button dismisses its own queue entry by keyboard or pointer. Expanded cards each expose a close control.",
         "rustOwner": "Toast",
         "status": "partial"
       }

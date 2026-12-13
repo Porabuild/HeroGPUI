@@ -120,7 +120,7 @@ pub fn switch_preview(gallery: &mut Gallery, page: Option<Page>, section: &str, 
             .try_global::<SectionFilter>()
             .is_none_or(|filter| filter.sections != sections)
     {
-        gallery.toast_promises.clear();
+        gallery.reset_demo_toasts();
         gallery.picker_loads.clear();
         gallery.order_submission = None;
         gallery.color_submission = None;
@@ -925,7 +925,7 @@ pub(crate) fn apply(
             if request.reset {
                 window.blur(cx);
                 herogpui_components::extend::set_focus_visible(false, cx);
-                gallery.toast_promises.clear();
+                gallery.reset_demo_toasts();
                 gallery.picker_loads.clear();
                 gallery.order_submission = None;
                 gallery.color_submission = None;
@@ -1526,6 +1526,51 @@ mod tests {
             switch_preview(gallery, None, "Usage", cx);
             assert_eq!(gallery.table_batches, 1);
             assert!(gallery.table_load.is_none());
+        });
+    }
+
+    #[gpui::test]
+    fn toast_observer_does_not_inflate_measured_height(cx: &mut TestAppContext) {
+        use herogpui_components::{a11y::observer::Observer, Toast};
+        let window = open_gallery(cx);
+        let id = cx.update(|cx| {
+            cx.set_global(Observer(|_, _| {}));
+            Toast::new("Event created")
+                .description("Event has been created")
+                .push(Some(Duration::ZERO), cx)
+        });
+        let key: &'static str = Box::leak(format!("toast-slot-{id}").into_boxed_str());
+        let mut visual = gpui::VisualTestContext::from_window(window.into(), cx);
+        for _ in 0..6 {
+            visual.update(|window, cx| window.draw(cx).clear(cx));
+        }
+        // Two 20px text lines plus the 12px top and bottom padding.
+        assert_eq!(visual.debug_bounds(key).unwrap().size.height, gpui::px(64.));
+    }
+
+    #[gpui::test]
+    fn toast_placements_survive_rerenders_and_reset_on_navigation(cx: &mut TestAppContext) {
+        use herogpui_components::{Toast, ToastPlacement};
+        let window = open_gallery(cx);
+        window.entity(cx).unwrap().update(cx, |gallery, cx| {
+            switch_preview(gallery, Some(Page::Toast), "Placements", cx);
+            let top = gallery.demo_toast_queue("top", ToastPlacement::Top, 3, false, cx);
+            let bottom = gallery.demo_toast_queue("bottom", ToastPlacement::Bottom, 3, false, cx);
+            Toast::new("Top").push_to(&top, None, cx);
+            Toast::new("Bottom").push_to(&bottom, None, cx);
+            switch_preview(gallery, None, "Placements", cx);
+            let same = gallery.demo_toast_queue("top", ToastPlacement::Top, 3, false, cx);
+            assert_eq!(same.read(cx).toasts()[0].title.as_ref(), "Top");
+            assert_eq!(bottom.read(cx).toasts()[0].title.as_ref(), "Bottom");
+            assert!(gallery.toasts.read(cx).toasts().is_empty());
+            switch_preview(gallery, None, "Usage", cx);
+            let fresh = gallery.demo_toast_queue("top", ToastPlacement::Top, 3, false, cx);
+            assert!(fresh.read(cx).toasts().is_empty());
+            Toast::new("Local").push_to(&fresh, None, cx);
+            gallery.set_initial_page(Page::Button);
+            gallery.set_initial_page(Page::Toast);
+            let returned = gallery.demo_toast_queue("top", ToastPlacement::Top, 3, false, cx);
+            assert!(returned.read(cx).toasts().is_empty());
         });
     }
 

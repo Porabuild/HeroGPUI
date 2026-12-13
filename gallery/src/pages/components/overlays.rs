@@ -2131,75 +2131,42 @@ impl Gallery {
                     }))).into_any_element(),
                 ),
                 (
-                    "Placements", "The viewport decides where the stack sits. This gallery mounts one `ToastViewport` in its shell; each button moves it and pushes a toast into that corner.",
-                    col(vec![
-                        row([
-                            ("TopStart", h::ToastPlacement::TopStart),
-                            ("Top", h::ToastPlacement::Top),
-                            ("TopEnd", h::ToastPlacement::TopEnd),
-                            ("BottomStart", h::ToastPlacement::BottomStart),
-                            ("Bottom", h::ToastPlacement::Bottom),
-                            ("BottomEnd", h::ToastPlacement::BottomEnd),
-                        ]
-                        .into_iter()
-                        .map(|(label, placement)| {
-                            h::Button::new(el_id(format!("toast-pl-{label}")))
-                                .label(label)
-                                .variant(Variant::Tertiary)
-                                .size(Size::Sm)
-                                // Move the viewport, then push into it: six
-                                // buttons that all pushed into the same corner
-                                // showed nothing about `placement`.
-                                .on_press(cx.listener(move |this, _, _, cx| {
-                                    this.toast_placement = placement;
-                                    h::Toast::new(label)
-                                        .description("Pushed into the shell's viewport.")
-                                        .closable(true)
-                                        .push(Some(std::time::Duration::from_secs(3)), cx);
-                                    cx.notify();
-                                }))
-                                .into_any_element()
-                        })
-                        .collect()),
-                    ]),
+                    "Placements", "Each placement owns an independent queue with up to three visible notifications.",
+                    toast_buttons().max_w(px(320.)).gap(px(8.)).children([
+                        ("top start", h::ToastPlacement::TopStart),
+                        ("top", h::ToastPlacement::Top),
+                        ("top end", h::ToastPlacement::TopEnd),
+                        ("bottom start", h::ToastPlacement::BottomStart),
+                        ("bottom", h::ToastPlacement::Bottom),
+                        ("bottom end", h::ToastPlacement::BottomEnd),
+                    ].into_iter().map(|(label, placement)| {
+                        h::Button::new(el_id(format!("toast-pl-{label}")))
+                            .label(label).variant(Variant::Secondary).size(Size::Sm)
+                            .on_press(cx.listener(move |this, _, _, cx| {
+                                let queue = this.demo_toast_queue(label, placement, 3, false, cx);
+                                h::Toast::new("Event created").description("Event has been created")
+                                    .push_to(&queue, Some(std::time::Duration::ZERO), cx);
+                            }))
+                    })).into_any_element(),
                 ),
                 (
-                    "Expanded Stack", "Hover or focus the stack to expand it. `isExpanded` keeps it open; timers still run unless the pointer or focus is inside.",
-                    specimen_body(
-                        "toast-expanded-stack",
-                        col(vec![
-                            row(vec![
-                                h::Button::new("toast-stack-push")
-                                    .label("Push three")
-                                    .variant(Variant::Secondary)
-                                    .size(Size::Sm)
-                                    .on_press(|_, _, cx| {
-                                        for n in 1..=3 {
-                                            h::Toast::new(format!("Stacked {n}"))
-                                                .description("Hover the stack to expand.")
-                                                .timeout(std::time::Duration::from_secs(8))
-                                                .push(None, cx);
-                                        }
-                                    })
-                                    .into_any_element(),
-                                h::Button::new("toast-stack-keep")
-                                    .label(if self.demo_flag("toast-expanded", false) {
-                                        "Stop forcing open"
-                                    } else {
-                                        "Keep expanded"
-                                    })
-                                    .variant(Variant::Tertiary)
-                                    .size(Size::Sm)
-                                    .on_press(cx.listener(|this, _, _, cx| {
-                                        let next = !this.demo_flag("toast-expanded", false);
-                                        this.set_demo_flag("toast-expanded", next);
-                                        cx.notify();
-                                    }))
-                                    .into_any_element(),
-                            ]),
-                        ]),
-                        cx,
-                    ),
+                    "Expanded Stack", "The bottom queue stays expanded as notifications arrive 400ms apart.",
+                    specimen_body("toast-expanded-stack",
+                        h::Button::new("toast-stack-push")
+                            .label("Show 3 toasts").variant(Variant::Secondary).size(Size::Sm)
+                            .on_press(cx.listener(|this, _, _, cx| {
+                                let queue = this.demo_toast_queue("expanded", h::ToastPlacement::Bottom, 3, true, cx);
+                                h::Toast::new("Simple message").push_to(&queue, Some(std::time::Duration::ZERO), cx);
+                                let task = cx.spawn(async move |_, cx| {
+                                    for (title, color) in [("Operation completed", Color::Success), ("New update available", Color::Accent)] {
+                                        cx.background_executor().timer(std::time::Duration::from_millis(400)).await;
+                                        cx.update(|cx| {
+                                            h::Toast::new(title).variant(color).push_to(&queue, Some(std::time::Duration::ZERO), cx);
+                                        });
+                                    }
+                                });
+                                this.track_toast_promise(task);
+                            })).into_any_element(), cx),
                 ),
                 (
                     "Simple Toasts",
@@ -2216,64 +2183,14 @@ impl Gallery {
                     })).into_any_element(),
                 ),
                 (
-                    "Custom Indicators", "The variant picks the glyph — success shows a tick, danger a crossed circle. `indicator` overrides it with an asset path, `indicator_content` renders caller-owned GPUI content inside the same box, and `indicator(None)` removes the glyph entirely.",
-                    col(vec![
-                        row(vec![
-                            h::Button::new("toast-ind-success")
-                                .label("Success")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(|_, _, cx| {
-                                    h::Toast::success("Deployed")
-                                        .description("Build 412 is live.")
-                                        .closable(true)
-                                        .push(None, cx);
-                                })
-                                .into_any_element(),
-                            h::Button::new("toast-ind-danger")
-                                .label("Danger")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(|_, _, cx| {
-                                    h::Toast::error("Deploy failed")
-                                        .description("Two tests did not pass.")
-                                        .closable(true)
-                                        .push(None, cx);
-                                })
-                                .into_any_element(),
-                            h::Button::new("toast-ind-custom")
-                                .label("Custom glyph")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(|_, _, cx| {
-                                    h::Toast::new("One new message")
-                                        .description("From martha@example.com.")
-                                        .indicator(SharedString::from(h::icons::MAIL))
-                                        .push(None, cx);
-                                })
-                                .into_any_element(),
-                            h::Button::new("toast-ind-custom-content")
-                                .label("Custom content")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(|_, _, cx| {
-                                    h::Toast::new("Custom indicator content")
-                                        .description("The render factory owns this icon.")
-                                        .variant(Color::Accent)
-                                        .indicator_content(|cx| icon(h::icons::INFO_CIRCLE, cx))
-                                        .push(None, cx);
-                                })
-                                .into_any_element(),
-                            h::Button::new("toast-ind-none")
-                                .label("No glyph")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(|_, _, cx| {
-                                    h::Toast::success("Saved").indicator(None).push(None, cx);
-                                })
-                                .into_any_element(),
-                        ]),
-                    ]),
+                    "Custom Indicators", "Pass a custom asset to `indicator` to replace the variant glyph.",
+                    h::Button::new("toast-ind-custom")
+                        .label("Custom indicator").variant(Variant::Secondary).size(Size::Sm)
+                        .on_press(|_, _, cx| {
+                            h::Toast::new("Custom icon indicator")
+                                .indicator(SharedString::from("herogpui/icons/group-star.svg"))
+                                .push(None, cx);
+                        }).into_any_element(),
                 ),
                 (
                     "Custom Toast Rendering", "A toast is a title, a description and a status. Anything richer is the caller's own panel: this example renders its own body inside the queue's slot.",
@@ -2388,21 +2305,30 @@ impl Gallery {
                         .into_any_element(),
                 ),
                 (
-                    "Custom Queues", "`maxVisibleToasts` caps visibility without dropping overflow: the ones past the cap wait their turn. Push four and watch one queue.",
-                    col(vec![
-                        row(vec![h::Button::new("toast-queue")
-                            .label("Push four")
-                            .variant(Variant::Secondary)
-                            .size(Size::Sm)
-                            .on_press(|_, _, cx| {
-                                for n in 1..=4 {
-                                    h::Toast::new(format!("Message {n}"))
-                                        .description("Three are visible at a time.")
-                                        .push(Some(std::time::Duration::from_secs(3)), cx);
-                                }
-                            })
-                            .into_any_element()]),
-                    ]),
+                    "Custom Queues", "The notification, error and success queues have independent visibility limits.",
+                    gpui::div().id("toast-queues-scroll").max_w_full().overflow_x_scroll().flex()
+                        .child(gpui::div().flex().flex_none().gap(px(16.)).children([
+                        ("Add notification (max 2)", h::ToastPlacement::Bottom, 2, Color::Default, "New notification"),
+                        ("Add error (max 3)", h::ToastPlacement::BottomStart, 3, Color::Danger, "Error occurred"),
+                        ("Add success (max 1)", h::ToastPlacement::BottomEnd, 1, Color::Success, "Success!"),
+                    ].into_iter().map(|(label, placement, limit, color, title)| {
+                        let variant = if color == Color::Danger { Variant::DangerSoft } else { Variant::Secondary };
+                        let mut trigger = h::Button::new(el_id(format!("toast-queue-{limit}")))
+                            .label(label).variant(variant).size(Size::Sm);
+                        if color == Color::Success {
+                            trigger = trigger.sx(|el| el.text_color(colors.success.soft_foreground(colors.foreground)));
+                        }
+                        trigger.on_press(cx.listener(move |this, _, _, cx| {
+                            let queue = this.demo_toast_queue(label, placement, limit, false, cx);
+                            let detail = match color {
+                                Color::Danger => "Failed to save changes".to_owned(),
+                                Color::Success => format!("Operation {}", jiff::Timestamp::now().as_millisecond()),
+                                _ => "You have a new message".to_owned(),
+                            };
+                            h::Toast::new(title).variant(color).description(detail)
+                                .push_to(&queue, Some(std::time::Duration::ZERO), cx);
+                        }))
+                    }))).into_any_element(),
                 ),
                 (
                     "Setup", "A toast needs a viewport somewhere in the tree. This gallery mounts one in its shell, which is why every page can push.",
