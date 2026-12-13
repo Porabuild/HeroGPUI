@@ -240,15 +240,11 @@ pub mod web {
     };
 }
 
-/// Defines unit-struct actions without requiring the caller to depend on GPUI
-/// under the crate name `gpui`.
+/// Defines unit-struct actions and registers them with GPUI.
 ///
-/// GPUI's own `actions!` expands its derive as the absolute path
-/// `gpui::Action`, which resolves only where the caller has a crate or import
-/// literally named `gpui` in scope. Through this facade that is true after
-/// `use herogpui::*;` and false after a selective import, so the macro would
-/// work or break depending on how the caller wrote an unrelated `use` line.
-/// This copy spells the derive `$crate::Action`, which resolves from anywhere.
+/// Simple actions need only HeroGPUI, including when selectively imported.
+/// Explicit GPUI `#[action(...)]` attributes delegate to GPUI's own derive
+/// and therefore require a direct `gpui = "=0.3.0"` dependency.
 ///
 /// ```
 /// use herogpui::actions;
@@ -262,33 +258,89 @@ pub mod web {
 /// ```
 #[macro_export]
 macro_rules! actions {
-    ($namespace:path, [ $( $(#[$attr:meta])* $name:ident),* $(,)? ]) => {
-        $(
-            #[derive(
-                ::std::clone::Clone,
-                ::std::cmp::PartialEq,
-                ::std::default::Default,
-                ::std::fmt::Debug,
-                $crate::Action
-            )]
-            #[action(namespace = $namespace)]
-            $(#[$attr])*
-            pub struct $name;
-        )*
+    ($namespace:path, [ $( $(#[$($attr:tt)*])* $name:ident),* $(,)? ]) => {
+        $($crate::actions!(@item [$namespace] $name [] [] [] $(#[$($attr)*])*);)*
     };
-    ([ $( $(#[$attr:meta])* $name:ident),* $(,)? ]) => {
-        $(
-            #[derive(
-                ::std::clone::Clone,
-                ::std::cmp::PartialEq,
-                ::std::default::Default,
-                ::std::fmt::Debug,
-                $crate::Action
-            )]
-            $(#[$attr])*
-            pub struct $name;
-        )*
+    ([ $( $(#[$($attr:tt)*])* $name:ident),* $(,)? ]) => {
+        $($crate::actions!(@item [] $name [] [] [] $(#[$($attr)*])*);)*
     };
+    // Keep GPUI's full attribute grammar for explicit derive options.
+    (@item [$($ns:path)?] $name:ident [$($attrs:tt)*] $docs:tt $cfg:tt
+        #[action($($args:tt)*)] $($rest:tt)*) => {
+        $crate::gpui::actions!($($ns,)? [
+            $($attrs)* #[action($($args)*)] $($rest)* $name
+        ]);
+    };
+    (@item $ns:tt $name:ident [$($attrs:tt)*] [$($docs:tt)*] $cfg:tt
+        #[doc = $line:expr] $($rest:tt)*) => {
+        $crate::actions!(@item $ns $name [$($attrs)* #[doc = $line]]
+            [$($docs)* $line, "\n",] $cfg $($rest)*);
+    };
+    (@item $ns:tt $name:ident [$($attrs:tt)*] $docs:tt [$($cfg:tt)*]
+        #[cfg($($cond:tt)*)] $($rest:tt)*) => {
+        $crate::actions!(@item $ns $name [$($attrs)* #[cfg($($cond)*)]]
+            $docs [$($cfg)* #[cfg($($cond)*)]] $($rest)*);
+    };
+    (@item $ns:tt $name:ident [$($attrs:tt)*] $docs:tt [$($cfg:tt)*]
+        #[cfg_attr($pred:meta, cfg($($cond:tt)*) $(,)?)] $($rest:tt)*) => {
+        $crate::actions!(@item $ns $name [$($attrs)* #[cfg_attr($pred, cfg($($cond)*))]]
+            $docs [$($cfg)* #[cfg_attr($pred, cfg($($cond)*))]] $($rest)*);
+    };
+    (@item $ns:tt $name:ident [$($attrs:tt)*] $docs:tt $cfg:tt
+        #[$other:meta] $($rest:tt)*) => {
+        $crate::actions!(@item $ns $name [$($attrs)* #[$other]] $docs $cfg $($rest)*);
+    };
+    (@item [$($ns:path)?] $name:ident [$($attrs:tt)*] [$($docs:tt)*] [$($cfg:tt)*]) => {
+        #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::default::Default, ::std::fmt::Debug)]
+        $($attrs)*
+        pub struct $name;
+
+        // GPUI 0.3.0's Action derive hardcodes ::gpui in both the impl and
+        // the registration. Resolve every such path through this facade.
+        $($cfg)*
+        const _: () = {
+            impl $crate::gpui::Action for $name {
+                fn name(&self) -> &'static str {
+                    <Self as $crate::gpui::Action>::name_for_type()
+                }
+                fn name_for_type() -> &'static str {
+                    concat!($(stringify!($ns), "::",)? stringify!($name))
+                }
+                fn partial_eq(&self, other: &dyn $crate::gpui::Action) -> bool {
+                    other.as_any().is::<Self>()
+                }
+                fn boxed_clone(&self) -> ::std::boxed::Box<dyn $crate::gpui::Action> {
+                    ::std::boxed::Box::new(Self)
+                }
+                fn build(_: $crate::gpui::private::serde_json::Value)
+                    -> $crate::gpui::Result<::std::boxed::Box<dyn $crate::gpui::Action>>
+                {
+                    ::std::result::Result::Ok(::std::boxed::Box::new(Self))
+                }
+                fn documentation() -> ::std::option::Option<&'static str> {
+                    let text = concat!($($docs)*).trim();
+                    (!text.is_empty()).then_some(text)
+                }
+            }
+            $crate::gpui::private::inventory::submit! {
+                $crate::gpui::MacroActionBuilder($crate::__unit_action_data::<$name>)
+            }
+        };
+    };
+}
+
+/// Registration bridge for the pinned GPUI action inventory.
+#[doc(hidden)]
+pub fn __unit_action_data<A: Action>() -> MacroActionData {
+    MacroActionData {
+        name: A::name_for_type(),
+        type_id: ::std::any::TypeId::of::<A>(),
+        build: A::build,
+        json_schema: A::action_json_schema,
+        deprecated_aliases: A::deprecated_aliases(),
+        deprecation_message: A::deprecation_message(),
+        documentation: A::documentation(),
+    }
 }
 
 /// Initializes every enabled layer. Call it once, inside

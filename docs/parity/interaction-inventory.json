@@ -26045,7 +26045,7 @@
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "2bd22db379a32e7567d68b73885eb8e418655da848dab02f744edfb601eb14d2",
+    "sha256": "95de52797de1a5a0d9fa14bad8a27ec9abca13019ac70fa6882429d17fbe8086",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "9749d621fdc24de27872f94036e399a5f679240c43ce06799a0f87f95b31b518",
@@ -26128,7 +26128,7 @@
       "Cargo.lock": "dc38941547e0d73d840a0a30d01b4a125af4675b133b99a2412fdbccffaeacb5",
       "Cargo.toml": "57f232407cb2ca811384e3825f0e9863a4771bce31ab9c51fc58dd552ff227cb",
       "crates/herogpui/Cargo.toml": "3949fcbddf324f41ac286c111335ac60bd610fc2cc4022ce72a2a837db59a707",
-      "crates/herogpui/src/lib.rs": "7cd7a9959466b5a0a32c0046f571ec0ec658e57975ce41a3f8040ed51beb7af7",
+      "crates/herogpui/src/lib.rs": "677044abdf3291c349f681c74210896fca14823b02abcefd341b937d0f590ee3",
       "crates/herogpui/src/test.rs": "7c209ca61d7647cbc7fec40a16b344c85b41e38b050af5b8d1561674b795eb7e",
       "crates/herogpui-components/Cargo.toml": "cb486280d80e3567f0902b93fa7759ed0cb0b12645846bca763b35e9d079cc54",
       "crates/herogpui-components/src/a11y.rs": "c06746bba080004eeae38c66cda73536cae1927013dad66fb47105394c050d01",
@@ -26603,7 +26603,7 @@
       "web/src/data/reference.json": "eead31b61f99db750c69deb39dc445842eccb025cbaeda163fb393ed0826fc0c",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
       "web/src/data/rust-examples.json": "bea98c3139ca1bbe0da6db50325f04364c513de394f892b88d2b6e3bd5569713",
-      "web/src/data/wasm-parity.json": "14b90b0791c8f34400e12776e165d8e335d20d37e358faa603b58a650854880b",
+      "web/src/data/wasm-parity.json": "dc2a0871b212769722e9269b1ba29cb5cc454268a4e0a65b86e367ca56ea6943",
       "web/src/data/wasm-sections.json": "970d9515eaff8a9c8f2cb344938ec47fad13a0c4d5278a2e7c60cf891faa2917",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -157976,7 +157976,7 @@
       ]
     }
   ],
-  "verification_sha256": "31265afcf8c3d71fee2f8092a0d0cd956bcc697014885f9392f4295ce9f74601",
+  "verification_sha256": "c97ca8d8ce110b34a0ed11e5912fc2ed9a2579c44cddd4a8c48b635ea9781d63",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -159764,11 +159764,11 @@
   "scripted_runs": [
     {
       "path": "docs/parity/runs/interaction-sweep.json",
-      "sha256": "33520950042ffcd8d793c02d2a0f2511299a36289c77e7ee4491af1c7968a5f9",
+      "sha256": "f51229a658cb04aff55daafc5901bf242206cc6bf49b374784d35a1087f92182",
       "kind": "interaction-sweep",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "2bd22db379a32e7567d68b73885eb8e418655da848dab02f744edfb601eb14d2"
+        "source_sha256": "95de52797de1a5a0d9fa14bad8a27ec9abca13019ac70fa6882429d17fbe8086"
       },
       "current": true,
       "counts": {
@@ -160597,11 +160597,11 @@
     },
     {
       "path": "docs/parity/runs/native-a11y.json",
-      "sha256": "41e995dcb80849dde60de6a5aed0b4bfbe8234d09a710a9821ad33f4ba3cb222",
+      "sha256": "3d5caebe7c2847b97b5cefde526cb1b5ab96335ad03f20abd37921dafd34a72e",
       "kind": "native-a11y",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "2bd22db379a32e7567d68b73885eb8e418655da848dab02f744edfb601eb14d2"
+        "source_sha256": "95de52797de1a5a0d9fa14bad8a27ec9abca13019ac70fa6882429d17fbe8086"
       },
       "current": true,
       "counts": {
@@ -161445,11 +161445,11 @@
     },
     {
       "path": "docs/parity/runs/native-route-smoke.json",
-      "sha256": "8bddae70b4718d67e8645fb07a1675795b2ba6ad834dd2c2780ae6a73bf956fb",
+      "sha256": "af70ec8dfa9856b1464f6b3c5ff01db24c82200cf2ea4fff178d08bbf678f96c",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "2bd22db379a32e7567d68b73885eb8e418655da848dab02f744edfb601eb14d2"
+        "source_sha256": "95de52797de1a5a0d9fa14bad8a27ec9abca13019ac70fa6882429d17fbe8086"
       },
       "current": true,
       "counts": {
@@ -161462,11 +161462,11 @@
     },
     {
       "path": "docs/parity/runs/wasm-smoke.json",
-      "sha256": "5e38120da8f520ba1f967df05a6e4bf1ff4a067fa2f3560e121bc9583180a5bb",
+      "sha256": "f6b2c16e62c505b677b7803068a0b988df5c42721f8dd52e2101c0a32522280d",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "inputs_sha256": "495cb7ce6878301103bdca98b5db30c6900e995ebe06cf922d5dbc1ab2d52b1e"
+        "inputs_sha256": "c575f497fd0dcf2ccf68248070552676a2d37c9833f97cae2eeb77fb7e2073a7"
       },
       "current": true,
       "counts": {

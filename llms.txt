@@ -95,12 +95,11 @@ it and a conditional builder had to be written as an if/else duplicating the who
 chain. It is a blanket impl over `IntoElement`, so it applies to every component
 builder here as well as to `div()`.
 
-Emit `herogpui::actions!`, not `gpui::actions!`: GPUI's own macro expands its
-derive as `::gpui::Action`, which requires a direct `gpui` dependency. The
-facade re-implements `actions!` with `$crate::Action`. Every GPUI *derive*
-macro (`Action`, `IntoElement`, `Render`, `AppContext`, `VisualContext`) in
-`gpui-macros 0.3.0` likewise expands to `::gpui::…` paths, so a crate invoking
-those derives directly must also list `gpui = "=0.3.0"`.
+Use `herogpui::actions!(my_app, [Save, Quit]);` for unit actions. The facade
+implements and registers them through its GPUI re-export. Explicit
+`#[action(...)]` options delegate to GPUI's derive, which requires a direct
+`gpui = "=0.3.0"` dependency. The same applies to direct GPUI derives
+(`Action`, `IntoElement`, `Render`, `AppContext`, `VisualContext`).
 
 Eight names exist in both GPUI and HeroUI v3: `ColorSpace`, `FontWeight`,
 `Menu`, `MenuItem`, `Orientation`, `Size`, `Surface`, `TextAlign`. At
