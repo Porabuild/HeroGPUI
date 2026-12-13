@@ -1788,7 +1788,7 @@ impl Gallery {
                         1.,
                         cx,
                     ))
-                    // v3's basic example seeds the field with `defaultValue`.
+                    // Width starts at 1,024 with the default decimal grouping.
                     .default_value(1024.)
                     .min_value(0.)
                     .name("width")

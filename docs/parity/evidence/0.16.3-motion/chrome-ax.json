@@ -1,6 +1,6 @@
 {
-  "webInputsSha256": "bbe70353c64d5fe95f57840e109b0e47fbb3e7a812ffb8790bdad2f732ede530",
-  "webBinarySha256": "a5bebdfe2de3d9634cc9716e428a3d2cf589603074575ecfc066c372000f991c",
+  "webInputsSha256": "7b7d317842a47e8d1ac0688d49afeccd5fd0beba7fdb81ddff0e6a26deef98d2",
+  "webBinarySha256": "cb1f7c27cde5c2faa769a070c5a7b7eccc80f7cd28751d004c5481063e2025a9",
   "status": "measured-gap",
   "observations": [
     {
@@ -2148,7 +2148,7 @@
     {
       "story": "number-field",
       "section": "Usage",
-      "sha256": "a12a7280f139410554eb9c6fac033b2f377c25fdc09787998dd167316f6593ba",
+      "sha256": "78a52af98f004bc2e98b058899d561d19c614d2b1ca1c3a59456a603dad5be53",
       "tree": [
         [
           "RootWebArea",
@@ -2192,11 +2192,11 @@
         ],
         [
           "StaticText",
-          "1024"
+          "1,024"
         ],
         [
           "InlineTextBox",
-          "1024"
+          "1,024"
         ]
       ]
     },

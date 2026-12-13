@@ -13767,7 +13767,7 @@
         "prop": "formatOptions",
         "type": "Intl.NumberFormatOptions",
         "default": "—",
-        "description": "Supports decimal, currency and percentage formatting without the complete Intl option surface.",
+        "description": "The default decimal format groups thousands on initial display, stepping, Enter and blur. Currency and percentage formats are supported with a subset of Intl options.",
         "rustOwner": "NumberField",
         "rust": "format_options(NumberFormat)",
         "status": "partial"

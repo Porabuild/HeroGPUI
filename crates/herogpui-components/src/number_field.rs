@@ -26,7 +26,7 @@ pub struct NumberState {
     step: f64,
     /// `formatOptions`, written in by [`NumberField::format_options`]. The
     /// state owns it because the state is what turns a value into text.
-    format: Option<NumberFormat>,
+    format: NumberFormat,
     /// React Stately's commit-gated validity snapshot for this field's
     /// `validate`. The inner `InputState`'s own display belongs to the inner
     /// `Input`, which rewrites it every frame, so the number field keeps its
@@ -37,9 +37,10 @@ pub struct NumberState {
 impl NumberState {
     /// Creates a state seeded with `initial`, with no bounds and a step of 1.
     pub fn new(cx: &mut App, initial: f64) -> Self {
+        let format = NumberFormat::decimal();
         let input = cx.new(|cx| {
             let mut s = InputState::new(cx);
-            s.set_value(format_number(initial));
+            s.set_value(format_number(initial, &format));
             s
         });
         Self {
@@ -50,7 +51,7 @@ impl NumberState {
             has_min: false,
             has_max: false,
             step: 1.0,
-            format: None,
+            format,
             validation_display: crate::validation::ValidationDisplay::default(),
         }
     }
@@ -87,12 +88,20 @@ impl NumberState {
         self.input.update(cx, |i, _| i.set_value(text));
     }
 
-    /// The value as the field shows it: through `formatOptions` when one is
-    /// set, otherwise the plain number.
+    /// The formatted value. The default decimal format groups thousands.
     pub fn display_text(&self) -> String {
-        match &self.format {
-            Some(f) => f.format(self.value),
-            None => format_number(self.value),
+        format_number(self.value, &self.format)
+    }
+
+    // Typing updates the numeric model immediately. Only rewrite the draft
+    // on commit, without firing another change or disturbing an unchanged selection.
+    fn commit_text(&self, cx: &mut App) {
+        let text = self.display_text();
+        if self.input.read(cx).value() != text {
+            self.input.update(cx, |input, cx| {
+                input.set_value(text);
+                cx.notify();
+            });
         }
     }
 
@@ -101,6 +110,7 @@ impl NumberState {
     /// Typing is untouched — the raw text stays exactly as entered until
     /// something writes a value back, which is when v3 reformats too.
     pub fn set_format(&mut self, format: Option<NumberFormat>, cx: &mut App) {
+        let format = format.unwrap_or_default();
         if self.format == format {
             return;
         }
@@ -260,11 +270,11 @@ pub fn parse_number(text: &str) -> Option<f64> {
     Some(if accounting { -v } else { v })
 }
 
-fn format_number(v: f64) -> String {
-    if (v - v.round()).abs() < 1e-9 && v.abs() < 1e15 {
-        format!("{}", v.round() as i64)
+fn format_number(v: f64, format: &NumberFormat) -> String {
+    if v.is_nan() {
+        String::new()
     } else {
-        format!("{v}")
+        format.format(v)
     }
 }
 
@@ -755,6 +765,7 @@ impl RenderOnce for NumberField {
         ) {
             if arrival != inner_text {
                 self.state.update(cx, |state, cx| {
+                    state.commit_text(cx);
                     if state.validation_display.commit() {
                         cx.notify();
                     }
@@ -1150,6 +1161,7 @@ impl RenderOnce for NumberField {
                     // a `Form`'s implicit Enter submit must still see the key.
                     "enter" => {
                         key_state.update(cx, |state, cx| {
+                            state.commit_text(cx);
                             state.validation_display.queue_commit();
                             cx.notify();
                         });

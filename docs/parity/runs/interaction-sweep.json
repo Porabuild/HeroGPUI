@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "interaction-sweep",
   "recorded_on": "2026-12-13",
-  "source_sha256": "875ddbd7e02bf9ae9c41af538134ca63ec8a9ebe88695571ae9f158cc68bfd22",
+  "source_sha256": "e99caf9da4914c6c6b13249f8b2f13fa75c512ed2f0854fc277906f0bc585ffb",
   "platform": "Darwin arm64 (gpui headless test platform)",
   "command": "cargo test --workspace --locked --no-fail-fast",
   "exit_status": 0,

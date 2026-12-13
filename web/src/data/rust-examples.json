@@ -3166,7 +3166,7 @@
       "heading": "Usage",
       "imports": "use herogpui::prelude::{NumberField, NumberState};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![NumberField::new(self.demo_number(\n        \"nf-usage\",\n        1024.,\n        0.,\n        f64::MAX,\n        1.,\n        cx,\n    ))\n    // v3's basic example seeds the field with `defaultValue`.\n    .default_value(1024.)\n    .min_value(0.)\n    .name(\"width\")\n    .full_width(true)\n    .label(\"Width\")\n    .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![NumberField::new(self.demo_number(\n        \"nf-usage\",\n        1024.,\n        0.,\n        f64::MAX,\n        1.,\n        cx,\n    ))\n    // Width starts at 1,024 with the default decimal grouping.\n    .default_value(1024.)\n    .min_value(0.)\n    .name(\"width\")\n    .full_width(true)\n    .label(\"Width\")\n    .into_any_element()])"
     },
     {
       "heading": "Variants",

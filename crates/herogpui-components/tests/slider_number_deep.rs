@@ -345,6 +345,58 @@ fn slider_accepts_positive_exponent_steps(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn number_field_groups_defaults_and_commits_without_rewriting_edits(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| NumberState::new(cx, 1024.));
+    let field = state.clone();
+    let changes = events();
+    let recorded = changes.clone();
+    let cx = open_host(cx, move || {
+        let changes = changes.clone();
+        NumberField::new(field.clone())
+            .on_change(move |value, _, _| changes.borrow_mut().push(format!("{value}")))
+            .into_any_element()
+    });
+    let text = |cx: &mut VisualTestContext| {
+        state.read_with(cx, |s, cx| s.input.read(cx).value().to_owned())
+    };
+    assert_eq!(text(cx), "1,024");
+    click(cx, 200., 18.);
+    assert_eq!(text(cx), "1,025");
+    assert_eq!(recorded.borrow().as_slice(), ["1025"]);
+    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_input("2048.5");
+    assert_eq!(text(cx), "2048.5");
+    let edits = recorded.borrow().clone();
+    assert_eq!(edits.last().unwrap(), "2048.5");
+    press(cx, "enter");
+    assert_eq!(text(cx), "2,048.5");
+    assert_eq!(*recorded.borrow(), edits, "Enter only formats the text");
+    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_input("4096");
+    let edits = recorded.borrow().clone();
+    assert_eq!(edits.last().unwrap(), "4096");
+    cx.update(|window, cx| window.blur(cx));
+    cx.run_until_parked();
+    assert_eq!(text(cx), "4,096");
+    assert_eq!(*recorded.borrow(), edits, "blur only formats the text");
+}
+
+#[gpui::test]
+fn number_field_allows_ungrouped_values(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| NumberState::new(cx, -1024.5));
+    let field = state.clone();
+    let cx = open_host(cx, move || {
+        NumberField::new(field.clone())
+            .format_options(herogpui_core::NumberFormat::decimal().use_grouping(false))
+            .into_any_element()
+    });
+    assert_eq!(
+        state.read_with(cx, |s, cx| s.input.read(cx).value().to_owned()),
+        "-1024.5"
+    );
+}
+
+#[gpui::test]
 fn number_field_wheel_steps_only_while_focused(cx: &mut TestAppContext) {
     let recorded = events();
     let state = cx.new(|cx| NumberState::new(cx, 4.));

@@ -46,8 +46,14 @@ frames too. The actual down and up frames are 8 and 14 for the short
 press and 8 and 50 for the hold, giving 100 and 700 ms between events.
 All three surfaces end at 1025 for the short press. For the hold, the
 captured values agree at frames 32, 36, 40, 43, 47 and 50, from 1026
-through 1031. The last frame still shows 1031 after release. HeroUI
-includes a thousands separator that both GPUI targets omit.
+through 1031. The last frame still shows 1031 after release.
+
+[Number formatting measurements](number-grouping.json) compare the
+original ungrouped text with the default decimal formatter. All three
+surfaces now show the thousands separator, including during the hold.
+The narrow image error decreased and the wide image error increased.
+The glyphs still have different widths and positions. The two builds
+differ in the listed Number Field images only for the plain 2× still runs.
 
 ## Still images
 

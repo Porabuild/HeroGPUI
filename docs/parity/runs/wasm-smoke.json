@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "bbe70353c64d5fe95f57840e109b0e47fbb3e7a812ffb8790bdad2f732ede530",
-    "artifactSha256": "a5bebdfe2de3d9634cc9716e428a3d2cf589603074575ecfc066c372000f991c",
-    "glueSha256": "8f1bd52ddf7ca7e80bd67a150dc6597cb9a2fbdba3e937041dd40f8a49a6cd64",
+    "inputsSha256": "7b7d317842a47e8d1ac0688d49afeccd5fd0beba7fdb81ddff0e6a26deef98d2",
+    "artifactSha256": "cb1f7c27cde5c2faa769a070c5a7b7eccc80f7cd28751d004c5481063e2025a9",
+    "glueSha256": "527a3bc22ed6075e17f34abb5298169af4e07047a972da512a2dd91769aa1d5a",
     "commit": null,
     "source": "local"
   },
@@ -16,12 +16,12 @@
   "stage": "plain",
   "timeFieldLocalTime": "12:00:00",
   "viewport": "1024x681@2",
-  "boot_ms": 359,
+  "boot_ms": 273,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "359 ms"
+      "detail": "273 ms"
     },
     {
       "name": "blank-baseline",
@@ -4340,7 +4340,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "ea8269f8373763fa00adcc580a0678c56c6c2907ff6675e80df75cf236a40b90",
+      "screenshot_sha256": "0cdb6122c22d9dab243cb7d3e8b4eb37ca0d92f112bb2da198b2d935a3033900",
       "detail": null
     },
     {
@@ -4457,7 +4457,7 @@
       "section": "Custom Icons",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "f48738ec2dcd84d1632e385c195757b643a276bc94c66038a56708232a2f178e",
+      "screenshot_sha256": "dda80331f923d2b61498e4563a70b8f7fa74f82ff07d720447bf7e032e3115ce",
       "detail": null
     },
     {

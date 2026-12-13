@@ -1,10 +1,10 @@
 {
   "status": "unreviewed",
-  "nativeBinarySha256": "ed244d6ce768bb48902c95d7cbe4099bf1d26159b5f8832f3214becf705c5788",
+  "nativeBinarySha256": "eb562265ea160bb260d9f40d16396fa7ec0cbcf77213735bdac5860c964c367c",
   "artifact": {
-    "inputsSha256": "bbe70353c64d5fe95f57840e109b0e47fbb3e7a812ffb8790bdad2f732ede530",
-    "artifactSha256": "a5bebdfe2de3d9634cc9716e428a3d2cf589603074575ecfc066c372000f991c",
-    "glueSha256": "8f1bd52ddf7ca7e80bd67a150dc6597cb9a2fbdba3e937041dd40f8a49a6cd64",
+    "inputsSha256": "7b7d317842a47e8d1ac0688d49afeccd5fd0beba7fdb81ddff0e6a26deef98d2",
+    "artifactSha256": "cb1f7c27cde5c2faa769a070c5a7b7eccc80f7cd28751d004c5481063e2025a9",
+    "glueSha256": "527a3bc22ed6075e17f34abb5298169af4e07047a972da512a2dd91769aa1d5a",
     "commit": null,
     "source": "local"
   },
@@ -22,51 +22,51 @@
       },
       "referenceUTC": "2026-12-13T12:00:00.000Z",
       "referenceFrames": 1414,
-      "comparisonSha256": "7a27b16e212b526f13b5c205139ba72de013fb7827fd6faeaddbbb1bf028f6d9",
+      "comparisonSha256": "b22232741ea15024f8fcef1ac5e5f364e8eae84b5e73e46f2619465f34d41426",
       "sectionsWithoutDirectCandidate": 231,
       "unmappedSources": 125,
       "nativeWeb": {
         "frames": 1630,
         "exact": 74,
         "medianChangedPixels": 2539.0,
-        "sumAbsoluteError": 736696628,
+        "sumAbsoluteError": 736694062,
         "maxChannelError": 248
       },
       "nativeReference": {
         "frames": 1168,
         "exact": 0,
         "medianChangedPixels": 32240.0,
-        "sumAbsoluteError": 10886191859,
+        "sumAbsoluteError": 10886375491,
         "maxChannelError": 255
       },
       "webReference": {
         "frames": 1168,
         "exact": 0,
         "medianChangedPixels": 31922.5,
-        "sumAbsoluteError": 10743793753,
+        "sumAbsoluteError": 10743946213,
         "maxChannelError": 255
       },
       "productionStage": {
-        "comparisonSha256": "935b0167395bb39774bbca474b933c4135a8a3ea398a33fdabadddcff96b2a32",
+        "comparisonSha256": "181dd9780b9636261bf91c2b4a0543cbef37a8b263354da57dd671db368cfddb",
         "nativeWeb": {
           "frames": 1630,
           "exact": 74,
           "medianChangedPixels": 2539.0,
-          "sumAbsoluteError": 735218881,
+          "sumAbsoluteError": 735216315,
           "maxChannelError": 248
         },
         "nativeReference": {
           "frames": 1168,
           "exact": 0,
           "medianChangedPixels": 98940.0,
-          "sumAbsoluteError": 16559738091,
+          "sumAbsoluteError": 16559921723,
           "maxChannelError": 255
         },
         "webReference": {
           "frames": 1168,
           "exact": 0,
           "medianChangedPixels": 98525.0,
-          "sumAbsoluteError": 16417280544,
+          "sumAbsoluteError": 16417433004,
           "maxChannelError": 255
         }
       }
@@ -80,51 +80,51 @@
       },
       "referenceUTC": "2026-12-13T12:00:00.000Z",
       "referenceFrames": 1414,
-      "comparisonSha256": "82f775a18e634baf86386035f2b8a413771eec09a5807ff69027754784a35d29",
+      "comparisonSha256": "ee4f7ed86c187730cf55a8965f0a4eba61ab2770fc69c99295f4008b0713b4ca",
       "sectionsWithoutDirectCandidate": 231,
       "unmappedSources": 125,
       "nativeWeb": {
         "frames": 1630,
         "exact": 70,
         "medianChangedPixels": 2514.0,
-        "sumAbsoluteError": 803547486,
+        "sumAbsoluteError": 803544920,
         "maxChannelError": 248
       },
       "nativeReference": {
         "frames": 1168,
         "exact": 0,
         "medianChangedPixels": 33552.5,
-        "sumAbsoluteError": 10269479744,
+        "sumAbsoluteError": 10269391242,
         "maxChannelError": 255
       },
       "webReference": {
         "frames": 1168,
         "exact": 0,
         "medianChangedPixels": 33264.0,
-        "sumAbsoluteError": 10107176331,
+        "sumAbsoluteError": 10107077773,
         "maxChannelError": 255
       },
       "productionStage": {
-        "comparisonSha256": "1cd244add9dbf8ed594eaa913014f2f08b7e63accf33ec88151108a400c6cb70",
+        "comparisonSha256": "78235dcbb4a5250a674c7608671444229b7808b6c75f1fc413a021bdb9adbaa7",
         "nativeWeb": {
           "frames": 1630,
           "exact": 70,
           "medianChangedPixels": 2514.0,
-          "sumAbsoluteError": 802113350,
+          "sumAbsoluteError": 802110784,
           "maxChannelError": 248
         },
         "nativeReference": {
           "frames": 1168,
           "exact": 0,
           "medianChangedPixels": 54647.5,
-          "sumAbsoluteError": 12026004310,
+          "sumAbsoluteError": 12025915808,
           "maxChannelError": 255
         },
         "webReference": {
           "frames": 1168,
           "exact": 0,
           "medianChangedPixels": 54123.5,
-          "sumAbsoluteError": 11863709835,
+          "sumAbsoluteError": 11863611277,
           "maxChannelError": 255
         }
       }
