@@ -278,10 +278,31 @@
         );
       }
 
+      // GPUI 0.3.0 clears hover on MouseExited but keeps the last MouseMove
+      // position. A redraw then re-enters the same hitbox when the browser
+      // skips the last move outside the canvas. Update the hit test before
+      // GPUI processes the leave. Never synthesize a drag or a touch move.
+      function clearCanvasHover(event) {
+        if (event.pointerType !== 'mouse' || event.buttons || event.target !== document.querySelector('body > canvas')) return;
+        event.target.dispatchEvent(new PointerEvent('pointermove', {
+          bubbles: true,
+          pointerId: event.pointerId,
+          pointerType: event.pointerType,
+          isPrimary: event.isPrimary,
+          clientX: -1,
+          clientY: -1,
+          altKey: event.altKey,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+          shiftKey: event.shiftKey,
+        }));
+      }
+
       async function boot() {
         const loading = document.getElementById('loading');
         holdFocusUntilInteraction();
         forwardHostShortcuts();
+        window.addEventListener('pointerleave', clearCanvasHover, true);
         reflectTheme(parentDark() ?? queryDark());
         // What the site build installed beside this page (status "exact",
         // "fallback", "local" or "missing"); written by

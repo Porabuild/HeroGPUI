@@ -353,7 +353,42 @@ def path_arg(path):
     return ",".join(str(i) for i in path)
 
 
-def audit_page(helper, binary, page, dump_dir):
+def disabled_violations(nodes, page):
+    """Verify known disabled examples, including the editable children of groups."""
+    interactive = example_interactive(nodes)
+    role = {
+        "Button": "AXButton", "Checkbox": "AXCheckBox", "Switch": "AXCheckBox",
+        "Radio Group": "AXRadioButton", "Color Slider": "AXSlider",
+        "Color Area": "AXSlider", "Slider": "AXSlider",
+        "Input": "AXTextField", "Number Field": "AXTextField",
+        "Date Field": "AXTextField", "Time Field": "AXTextField",
+    }.get(page)
+    if not role:
+        return []
+    controls = [n for n, _ in interactive if n.get("role") == role]
+    bad = []
+    for expected in (False, True):
+        if not any(n.get("enabled") is expected for n in controls):
+            bad.append({"kind": "missing-enabled-state", "role": role, "enabled": expected})
+    if page == "Checkbox":
+        matches = [n for n in controls if node_name(n) == "Premium Feature"]
+        if len(matches) != 1 or matches[0].get("enabled") is not False:
+            bad.append({"kind": "disabled-checkbox", "role": role, "name": "Premium Feature"})
+    if page in ("Date Field", "Time Field"):
+        help_text = f"This {page.lower()} is disabled"
+        groups = [(n, path) for n, path in flatten(nodes)
+                  if n.get("role") == "AXGroup" and n.get("help") == help_text]
+        if len(groups) != 2:
+            bad.append({"kind": "disabled-groups", "role": "AXGroup", "found": len(groups)})
+        for node, path in groups:
+            segments = [n for n in node.get("children", []) if n.get("role") == role]
+            if (len(segments) < (3 if page == "Date Field" else 2)
+                    or any(n.get("enabled") is not False for n in [node, *segments])):
+                bad.append({"kind": "disabled-segments", "role": role, "path": list(path)})
+    return bad
+
+
+def audit_page(helper, binary, page, dump_dir, settle_ms=8000):
     """Launch one page, dump its AX tree, run R1-R5, kill the process."""
     proc = launch(binary, page)
     record = {"page": page, "nodes": 0, "interactive": 0, "unnamed": [],
@@ -366,16 +401,18 @@ def audit_page(helper, binary, page, dump_dir):
         last_err = None
         while time.time() < deadline:
             try:
-                nodes, count, settled = dump_tree(helper, proc.pid, settle_ms=8000)
+                nodes, count, settled = dump_tree(helper, proc.pid, settle_ms=settle_ms)
                 last_err = None
             except Exception as exc:
                 last_err = exc
                 nodes, count, settled = [], 0, False
-            if count > 8:
+            if count > 8 and settled:
                 break
             time.sleep(0.5)
         if count <= 8 and last_err is not None:
             raise last_err
+        if not settled or count <= 8:
+            raise RuntimeError(f"AX tree did not settle ({count} nodes)")
         record["nodes"] = count
         interactive = example_interactive(nodes)
         record["interactive"] = len(interactive)
@@ -389,7 +426,8 @@ def audit_page(helper, binary, page, dump_dir):
             record["detail"] = f"stale allowlist entries: {stale}"
 
         # R2
-        record["state_violations"] = state_violations(nodes)
+        record["state_violations"] = state_violations(nodes) + disabled_violations(nodes, page)
+        record["disabled"] = sum(n.get("enabled") is False for n, _ in interactive)
 
         # R3
         if page in NON_INTERACTIVE_PAGES:
@@ -411,17 +449,19 @@ def audit_page(helper, binary, page, dump_dir):
             (dump_dir / f"{safe}.json").write_text(json.dumps(nodes, indent=1))
 
         # R4 focus (report-only): up to 10 example-interactive nodes.
-        for node, path in interactive[:10]:
+        candidates = [(n, path) for n, path in interactive if n.get("enabled") is not False]
+        for node, path in candidates[:10]:
             record["focus"]["tried"] += 1
             try:
                 focused = ax_json(helper, "focus", proc.pid, path_arg(path))
             except Exception:
+                record["focus"]["errors"] = record["focus"].get("errors", 0) + 1
                 continue
-            landed = focused.get("role") == node.get("role")
-            # Tiebreak on a shared name/value when both sides carry one.
-            if landed and node_name(node) and node_name(focused) != node_name(node):
-                landed = False
-            if landed:
+            code = focused.get("actionResult")
+            codes = record["focus"].setdefault("results", {})
+            codes[str(code)] = codes.get(str(code), 0) + 1
+            if (code == 0 and focused.get("targetFocused") is True
+                    and focused.get("role") == node.get("role")):
                 record["focus"]["landed"] += 1
 
         # R5 press (report-only) on the three control-heavy pages.
@@ -447,27 +487,28 @@ def press_probe(helper, proc, nodes, interactive):
     """Press the first enabled example control; report value change/acceptance."""
     target = None
     for node, path in interactive:
-        if node.get("enabled") is False:
+        if node.get("enabled") is not True or "AXPress" not in (node.get("actions") or []):
             continue
         if node.get("role") in ("AXCheckBox", "AXButton") or \
            node.get("subrole") in ("AXSwitch",):
             target = (node, path)
             break
     if target is None:
-        return {"skipped": "no enabled example control"}
+        return {"skipped": "no enabled example control with AXPress"}
     node, path = target
     before = node.get("value")
     try:
         after = ax_json(helper, "press", proc.pid, path_arg(path))
     except Exception as exc:
         return {"error": str(exc)}
+    accepted = after.get("actionResult") == 0
     out = {"role": node.get("role"), "subrole": node.get("subrole"),
+           "name": node_name(node), "accepted": accepted, "actionResult": after.get("actionResult"),
            "before": before, "after": after.get("value"),
            "actions": after.get("actions")}
-    if node.get("role") == "AXButton":
-        out["accepted"] = "AXPress" in (after.get("actions") or []) or after.get("role") == "AXButton"
-    else:
-        out["value_changed"] = after.get("value") != before
+    if node.get("role") != "AXButton":
+        out["value_changed"] = (accepted and after.get("value") is not None
+                                and after.get("value") != before)
     return out
 
 
@@ -507,7 +548,7 @@ def main(argv=None):
 
     for page in titles:
         try:
-            page_record = audit_page(helper, binary, page, dump_dir)
+            page_record = audit_page(helper, binary, page, dump_dir, args.settle_ms)
         except KeyboardInterrupt:
             raise
         except Exception as exc:

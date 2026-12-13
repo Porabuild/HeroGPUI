@@ -550,7 +550,27 @@ def slug(value):
     return re.sub(r"[^A-Za-z0-9]+", "-", value or "").strip("-").lower()
 
 
-def collect_frames(control, output):
+def check_fixed_clock(rows, fps, input_steps, settle_ms):
+    """Derive the complete timeline independently from the control request."""
+    def ticks(ms):
+        return (ms * fps + 999) // 1000
+
+    chunks = [1]  # settled mount at virtual time zero
+    for step in (input_steps or "").split():
+        chunks.append(max(1, ticks(int(step[5:]))) if step.startswith("wait:") else 1)
+    chunks[-1] += ticks(settle_ms)
+    if len(rows) != sum(chunks):
+        raise CaptureError(f"expected {sum(chunks)} fixed-clock frames, got {len(rows)}")
+    index = 0
+    for step, count in enumerate(chunks):
+        for _ in range(count):
+            expected = index * 1_000_000 // fps
+            if rows[index][1:] != [str(step), str(expected)]:
+                raise CaptureError(f"incorrect step or timestamp at frame {index}")
+            index += 1
+
+
+def collect_frames(control, output, fps=None, input_steps=None, settle_ms=0):
     """Validate an entire Metal trace before publishing its directory."""
     source = control.with_suffix(".frames")
     destination = output.with_suffix(".frames")
@@ -562,20 +582,28 @@ def collect_frames(control, output):
         rows = list(csv.reader(index))
     if len(rows) < 2 or rows[0] != ["frame", "step", "elapsed_us"]:
         raise CaptureError("missing frames or invalid frame index")
+    if fps is not None:
+        check_fixed_clock(rows[1:], fps, input_steps, settle_ms)
+        dimensions = png_decoded_prefixes(output, sample_pixels=1)[:2]
     step = elapsed = 0
     for i, row in enumerate(rows[1:]):
         if (len(row) != 3 or row[0] != f"{i:04}.png" or not (source / row[0]).is_file()
                 or not row[1].isdecimal() or int(row[1]) < step
                 or not row[2].isdecimal() or int(row[2]) < elapsed):
             raise CaptureError(f"missing or invalid frame {i}")
+        if fps is not None and png_decoded_prefixes(source / row[0], sample_pixels=1)[:2] != dimensions:
+            raise CaptureError(f"frame {i} dimensions changed")
         step, elapsed = int(row[1]), int(row[2])
     if (source / rows[-1][0]).read_bytes() != output.read_bytes():
         raise CaptureError("final trace frame differs from the capture")
     shutil.move(str(source), str(destination))
-    return {"directory": destination.name, "count": len(rows) - 1, "elapsed_us": elapsed}
+    meta = {"directory": destination.name, "count": len(rows) - 1, "elapsed_us": elapsed}
+    if fps is not None:
+        meta.update(clock="gpui-test-dispatcher", fps=fps)
+    return meta
 
 
-def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None, frames=False):
+def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None, frames=False, fps=None):
     """Start the gallery detached; its environment overrides are the child's own.
 
     Every HEROGPUI_* variable of the caller is stripped first, so a stray
@@ -590,6 +618,8 @@ def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms
         environment["HEROGPUI_CAPTURE_MS"] = str(capture_ms)
         if frames:
             environment["HEROGPUI_CAPTURE_FRAMES"] = "1"
+            if fps is not None:
+                environment["HEROGPUI_CAPTURE_FPS"] = str(fps)
     environment["HEROGPUI_UNFOCUSED"] = "1"
     if window_size:
         environment["HEROGPUI_WINDOW_SIZE"] = window_size
@@ -670,6 +700,7 @@ def parse_args(argv=None):
                         help="hidden Metal scene (default) or macOS window backing store")
     parser.add_argument("--frames", action="store_true",
                         help="save every driver-drawn Metal frame and its timestamp alongside the PNG")
+    parser.add_argument("--fps", type=int, help="step GPUI time at 1–240 fps (requires --frames)")
     parser.add_argument("--input", help="gallery control steps, e.g. 'move:512,340 key:tab'")
     parser.add_argument("--page", help="exact navigation title, e.g. 'Combo Box'")
     parser.add_argument("--section", help="case-insensitive substring/CSV section filter")
@@ -695,6 +726,8 @@ def parse_args(argv=None):
     parser.add_argument("--skip-build", action="store_true",
                         help="launch the existing image without invoking Cargo")
     args = parser.parse_args(argv)
+    if args.fps is not None and (not args.frames or not 1 <= args.fps <= 240):
+        parser.error("--fps requires --frames and a rate between 1 and 240")
     if args.frames and args.method != "metal":
         parser.error("--frames requires --method metal")
     if args.settle_ms < 0 or args.ack_timeout_ms <= 0:
@@ -755,7 +788,7 @@ def main(argv=None):
     try:
         with log_path.open("w", encoding="utf-8") as log_file:
             child = launch_gallery(binary, ROOT, control, args.window_size, log_file,
-                                   args.settle_ms if metal else None, frames=args.frames)
+                                   args.settle_ms if metal else None, frames=args.frames, fps=args.fps)
             started = True
             if not metal:
                 wait_for_window(child.pid)
@@ -794,7 +827,8 @@ def main(argv=None):
                                     host, git_info)
                 record["capture"]["settle_ms"] = args.settle_ms
                 if args.frames:
-                    record["capture"]["frames"] = collect_frames(control, out_path)
+                    record["capture"]["frames"] = collect_frames(
+                        control, out_path, args.fps, args.input, args.settle_ms)
                 write_json_atomic(out_path.with_suffix(".json"), record)
                 captures.append(out_path)
                 print(

@@ -3,6 +3,7 @@
 //! Toggle between selected/unselected. Supports all button variants, sizes,
 //! icon-only, controlled `isSelected` and group selection modes.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     div, prelude::*, px, AnyElement, App, ClickEvent, ElementId, IntoElement, ParentElement,
     Pixels, RenderOnce, SharedString, Styled, Window,
@@ -552,9 +553,11 @@ impl RenderOnce for ToggleButton {
         el = el.map(|e| {
             if single {
                 e.a11y_named(a11y::Role::RadioButton, &name)
+                    .a11y_state(ControlState::disabled(self.is_disabled))
                     .a11y_checked(is_selected, false)
             } else {
                 e.a11y_named(a11y::Role::Button, &name)
+                    .a11y_state(ControlState::disabled(self.is_disabled))
                     .a11y_pressed(is_selected)
             }
         });

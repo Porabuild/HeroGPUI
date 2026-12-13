@@ -30,6 +30,7 @@ native-capture = ["gpui_platform/test-support", "dep:image"]
 image = { workspace = true, optional = true, features = ["png"] }
 
 [dependencies]
+jiff.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
 prettyplease.workspace = true

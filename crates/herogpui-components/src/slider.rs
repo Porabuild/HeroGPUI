@@ -1,5 +1,6 @@
 //! Slider — port of `@heroui/slider` (single or multi-thumb).
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{cell::RefCell, rc::Rc};
 
 use gpui::{
@@ -896,7 +897,8 @@ impl RenderOnce for Slider {
             .gap(px(4.))
             .when(self.orientation.is_horizontal(), |e| e.w_full())
             .id(element_id::scoped(&self.id, "group"))
-            .a11y_named(crate::a11y::Role::Group, &group_name);
+            .a11y_named(crate::a11y::Role::Group, &group_name)
+            .a11y_state(ControlState::disabled(self.is_disabled));
 
         // `.slider__output` is `text-sm font-medium tabular-nums` beside the
         // label; the two share the row above the track.
@@ -1251,6 +1253,7 @@ impl RenderOnce for Slider {
             let mut thumb_el = gpui::div()
                 .id(element_id::indexed(&self.id, "thumb", index))
                 .a11y_named(crate::a11y::Role::Slider, &group_name)
+                .a11y_state(ControlState::disabled(!thumb_enabled[index]))
                 .a11y_range(&thumb_range)
                 .a11y_orientation(self.orientation)
                 .absolute()

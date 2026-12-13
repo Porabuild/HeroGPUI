@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `efb878053e851536df40886bde120dcb12db63b94081f73e9d03e8576583c97c`
+Inventory verification: `3230b2ed6aa726da5cb4cde0ce1ddeaabfa2e9c61abbe68104f77db048bf3832`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -47,7 +47,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | Run | Kind | Recorded | Current | Pass | Fail | Sections passing |
 | --- | --- | --- | --- | --- | --- | --- |
 | `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-13 | yes | 815 | 0 | 815 |
-| `docs/parity/runs/native-a11y.json` | native-a11y | 2026-11-09 | stale | 815 | 0 | 815 |
+| `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-13 | yes | 815 | 0 | 815 |
 | `docs/parity/runs/native-ce7bd3af.json` | native-route-smoke | - | unknown | 0 | 0 | 0 |
 | `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-13 | yes | 815 | 0 | 815 |
 

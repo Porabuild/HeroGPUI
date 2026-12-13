@@ -318,189 +318,282 @@ impl Gallery {
                 ),
                 (
                     "With Icons",
-                    specimen_body("df-icon", field_col(vec![h::DateField::new(self.demo_text("df-icon", "", cx))
-                        .label("Date")
-                        .prefix(icon(h::icons::MOON, cx))
-                        .into_any_element()]), cx),
+                    specimen_body("df-icon", gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::DateField::new(self.demo_text("df-icon", "", cx))
+                            .label("Date")
+                            .full_width(true)
+                            .prefix(gpui::svg().size(px(16.)).path(h::icons::CALENDAR).text_color(cx.colors().muted))
+                            .suffix(gpui::svg().size(px(16.)).path(h::icons::CHEVRON_DOWN).text_color(cx.colors().muted))
+                            .description("Enter a date"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Variants",
-                    col(vec![
-                        specimen_body(
-                            "df-primary",
-                            h::DateField::new(self.demo_text("df-primary", "", cx))
-                                .label("Primary")
-                                .into_any_element(),
-                            cx,
-                        ),
-                        specimen_body(
-                            "df-secondary",
-                            h::DateField::new(self.demo_text("df-secondary", "", cx))
-                                .label("Secondary")
-                                .variant(FieldVariant::Secondary)
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(specimen_body("df-primary", h::DateField::new(self.demo_text("df-primary", "", cx))
+                            .label("Primary variant")
+                            .full_width(true).into_any_element(), cx))
+                        .child(specimen_body("df-secondary", h::DateField::new(self.demo_text("df-secondary", "", cx))
+                            .label("Secondary variant")
+                            .full_width(true)
+                            .variant(FieldVariant::Secondary).into_any_element(), cx)).into_any_element(),
                 ),
                 (
                     "In Surface",
-                    specimen_body("df-surface", col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .gap(px(16.))
-                        .child(
-                            h::DateField::new(self.demo_text("df-surface", "", cx))
-                                .label("Date")
-                                .variant(FieldVariant::Secondary),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("df-surface", gpui::div().w(px(384.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::Surface::new().padding(px(24.)).gap(px(16.)).sx(|el| el.rounded(px(24.)))
+                            .child(h::DateField::new(self.demo_text("df-surface", "", cx))
+                            .label("Date")
+                            .full_width(true)
+                            .variant(FieldVariant::Secondary)
+                            .description("Enter a date"))
+                            .child(h::DateField::new(self.demo_text("df-surface-appointment", "", cx))
+                            .label("Appointment date")
+                            .full_width(true)
+                            .variant(FieldVariant::Secondary)
+                            .prefix(gpui::svg().size(px(16.)).path(h::icons::CALENDAR).text_color(cx.colors().muted))
+                            .description("Enter a date for your appointment")))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Description",
-                    specimen_body("df-desc", field_col(vec![h::DateField::new(self.demo_text("df-desc", "", cx))
-                        .label("Date")
-                        .description("Month, day and year")
-                        .into_any_element()]), cx),
+                    specimen_body("df-desc", gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::DateField::new(self.demo_text("df-desc", "", cx))
+                            .label("Birth date")
+                            .full_width(true)
+                            .description("Enter your date of birth"))
+                        .child(h::DateField::new(self.demo_text("df-desc-appointment", "", cx))
+                            .label("Appointment date")
+                            .full_width(true)
+                            .description("Enter a date for your appointment"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Required Field",
-                    specimen_body("df-req", field_col(vec![h::DateField::new(self.demo_text("df-req", "", cx))
-                        .label("Date")
-                        .is_required(true)
-                        .into_any_element()]), cx),
+                    specimen_body("df-req", gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::DateField::new(self.demo_text("df-req", "", cx))
+                            .label("Date")
+                            .full_width(true)
+                            .is_required(true))
+                        .child(h::DateField::new(self.demo_text("df-req-start", "", cx))
+                            .label("Start date")
+                            .full_width(true)
+                            .is_required(true)
+                            .description("Required field"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Disabled State",
-                    specimen_body("df-dis", field_col(vec![h::DateField::new(self.demo_text(
-                        "df-dis",
-                        "2025-12-25",
-                        cx,
-                    ))
-                    .label("Date")
-                    .is_disabled(true)
-                    .into_any_element()]), cx),
+                    specimen_body("df-dis", gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::DateField::new(self.demo_text("df-dis", "", cx))
+                            .label("Date")
+                            .full_width(true)
+                            .is_disabled(true)
+                            .description("This date field is disabled")
+                            .default_value(h::Date::today()))
+                        .child(h::DateField::new(self.demo_text("df-dis-empty", "", cx))
+                            .label("Date")
+                            .full_width(true)
+                            .is_disabled(true)
+                            .description("This date field is disabled"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Full Width",
-                    specimen_body("df-full", col(vec![fixed_demo(
-                        400.,
-                        h::DateField::new(self.demo_text("df-full", "", cx))
+                    specimen_body("df-full", gpui::div().w(px(400.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::DateField::new(self.demo_text("df-full", "", cx))
                             .label("Date")
-                            .full_width(true),
-                    )]), cx),
+                            .full_width(true))
+                        .child(h::DateField::new(self.demo_text("df-full-icons", "", cx))
+                            .label("Date")
+                            .full_width(true)
+                            .prefix(gpui::svg().size(px(16.)).path(h::icons::CALENDAR).text_color(cx.colors().muted))
+                            .suffix(gpui::svg().size(px(16.)).path(h::icons::CHEVRON_DOWN).text_color(cx.colors().muted)))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Validation",
-                    specimen_body("df-invalid", field_col(vec![h::DateField::new(self.demo_text(
-                        "df-invalid",
-                        "",
-                        cx,
-                    ))
-                    .label("Date")
-                    .is_required(true)
-                    .is_invalid(true)
-                    .validation_errors(["Pick a date"])
-                    .into_any_element()]), cx),
+                    specimen_body("df-invalid", gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::DateField::new(self.demo_text("df-invalid", "", cx))
+                            .label("Date")
+                            .full_width(true)
+                            .is_required(true)
+                            .is_invalid(true)
+                            .validation_errors(["Please enter a valid date"]))
+                        .child(h::DateField::new(self.demo_text("df-invalid-future", "", cx))
+                            .label("Date")
+                            .full_width(true)
+                            .is_invalid(true)
+                            .validation_errors(["Date must be in the future"]))
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Granularity", "`granularity` sets the smallest unit the field shows. Below `day` it grows the time segments -- the same ones a `TimeField` has, so the arrows step them and digits type into them -- and the bound state holds an ISO date-and-time.",
+                    "Granularity", "Choose the smallest unit to display. The field stores a local date or date and time without a time zone.",
                     {
-                        let mut examples = vec![spec_row(
-                            h::Granularity::ALL
-                                .iter()
-                                .copied()
-                                .map(|granularity| {
-                                    let key = match granularity {
-                                        h::Granularity::Day => "df-gran-day",
-                                        h::Granularity::Hour => "df-gran-hour",
-                                        h::Granularity::Minute => "df-gran-minute",
-                                        h::Granularity::Second => "df-gran-second",
-                                    };
-                                    // v3's `defaultValue` is a plain date at
-                                    // `day` and a zoned date-time below it;
-                                    // `Date` carries no clock, so only the
-                                    // day variant takes `default_value`.
-                                    let field = match granularity {
-                                        h::Granularity::Day => {
-                                            h::DateField::new(self.demo_text(key, "", cx))
-                                                .granularity(granularity)
-                                                .default_value(h::Date::new(2025, 2, 3))
-                                        }
-                                        _ => h::DateField::new(self.demo_text(
-                                            key,
-                                            "2025-02-03T08:45:09",
-                                            cx,
-                                        ))
-                                        .granularity(granularity),
-                                    };
-                                    specimen_body(key, spec(granularity.label(), field, cx), cx)
-                                })
-                                .collect(),
-                        )];
-                        examples.push(specimen_body(
-                            "df-gran-12h",
-                            h::DateField::new(self.demo_text(
-                                    "df-gran-12h",
-                                    "2025-02-03T20:45",
-                                    cx,
-                                ))
-                                .label("Twelve-hour clock")
-                                .granularity(h::Granularity::Minute)
-                                .hour_cycle(h::HourCycle::H12)
-                                .into_any_element(),
-                            cx,
-                        ));
-                        col(examples)
+                        let chosen = self.demo_text_value("df-unit");
+                        let mut samples = [
+                            ("df-gran-day", h::Granularity::Day),
+                            ("df-gran-hour", h::Granularity::Hour),
+                            ("df-gran-minute", h::Granularity::Minute),
+                            ("df-gran-second", h::Granularity::Second),
+                            ("df-gran-12h", h::Granularity::Minute),
+                        ].map(|(key, unit)| {
+                            crate::control::specimen_wanted(key, cx).then(|| (key, unit, unit.label()))
+                        }).into_iter().flatten();
+                        let first = samples.next().unwrap_or(("df-gran-day", h::Granularity::Day, "Day"));
+                        let (key, unit, label) = samples.find(|(_, _, label)| *label == chosen).unwrap_or(first);
+                        let seed = match (key, unit) {
+                            ("df-gran-12h", _) => "2025-02-03T20:45",
+                            (_, h::Granularity::Day) => "2025-02-03",
+                            _ => "2025-02-03T08:45:00",
+                        };
+                        let mut field = h::DateField::new(self.demo_text(key, seed, cx))
+                            .label("Appointment Date")
+                            .name("granularity-date")
+                            .full_width(true)
+                            .granularity(unit);
+                        if key == "df-gran-12h" {
+                            field = field.hour_cycle(h::HourCycle::H12);
+                        }
+                        let muted = cx.colors().muted;
+                        let help = h::Tooltip::new("Determines the smallest unit displayed in the date picker. By default, this is “day” for dates, and “minute” for times.")
+                            .delay(0)
+                            .placement(h::TooltipPlacement::BottomStart)
+                            .child(h::Button::new("df-gran-help")
+                                .aria_label("Granularity information")
+                                .variant(Variant::Ghost)
+                                .is_icon_only(true)
+                                .sx(|el| el.size(px(16.)).p_0())
+                                .content(move |_| gpui::svg().size(px(16.)).text_color(muted)
+                                    .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'><circle cx='8' cy='8' r='7.25'/><path d='M6 6a2 2 0 1 1 3.2 1.6Q8 8.4 8 9.2M8 11.5v.1'/></svg>")
+                                    .into_any_element()));
+                        let selector = h::Select::new("df-unit", h::Granularity::ALL.into_iter()
+                            .map(|g| h::PickerItem::new(g.label(), g.label())).collect())
+                            .variant(FieldVariant::Secondary)
+                            .placeholder("Select granularity")
+                            .aria_label("Granularity")
+                            .full_width(true)
+                            .value(Some(label.into()))
+                            .on_change(cx.listener(|this, selected: &Option<SharedString>, _, cx| {
+                                if let Some(unit) = selected {
+                                    this.set_demo_text_value("df-unit", unit.to_string());
+                                    cx.notify();
+                                }
+                            }));
+                        specimen_body(key, gpui::div().flex().flex_wrap().justify_center().max_w_full().gap(px(16.))
+                            .child(gpui::div().w(px(256.)).max_w_full().child(field))
+                            .child(gpui::div().w(px(110.)).flex().flex_col().gap(px(4.))
+                                .child(gpui::div().flex().items_center().gap(px(8.))
+                        .child(h::Label::new("Granularity")).child(help))
+                                .child(selector))
+                            .into_any_element(), cx)
                     },
                 ),
                 (
                     "Controlled",
-                    specimen_body("df-ctl", col(vec![
-                        h::DateField::new(self.demo_text("df-ctl", "", cx))
+                    {
+                        let state = self.demo_text("df-ctl", "", cx);
+                        let field = h::DateField::new(state.clone())
                             .label("Date")
-                            .on_change(cx.listener(
-                                |this, d: &Option<h::Date>, _, cx| {
-                                    this.date_iso = *d;
-                                    cx.notify();
-                                },
-                            ))
-                            .into_any_element(),
-                        para(
-                            &match iso {
-                                Some(d) => format!("Value: {}", d.format_iso()),
-                                None => "No value".to_owned(),
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                            .name("date")
+                            .full_width(true)
+                            .value(iso)
+                            .description(format!("Current value: {}", iso.map_or_else(|| "(empty)".to_owned(), |d| d.format_iso())))
+                            .on_change(cx.listener(|this, d: &Option<h::Date>, _, cx| {
+                                this.date_iso = *d;
+                                cx.notify();
+                            }));
+                        let actions = gpui::div().flex().gap(px(8.)).children(
+                            [("df-today", "Set today", Some(h::Date::today())), ("df-clear", "Clear", None)]
+                                .into_iter().map(|(id, label, date)| {
+                                    let state = state.clone();
+                                    h::Button::new(id).label(label)
+                            .variant(Variant::Tertiary)
+                                        .on_press(cx.listener(move |this, _, _, cx| {
+                                            this.date_iso = date;
+                                            state.update(cx, |state, cx| {
+                                                state.set_value(date.map_or_else(String::new, |d| d.format_iso()));
+                                                cx.notify();
+                                            });
+                                            cx.notify();
+                                        }))
+                                }));
+                        specimen_body("df-ctl", gpui::div().w(px(256.)).max_w_full().flex().flex_col()
+                            .gap(px(16.)).child(field).child(actions).into_any_element(), cx)
+                    },
                 ),
                 (
                     "Form Example",
-                    specimen_body("df-form", col(vec![{
-                        let field = self.demo_text("df-form", "", cx);
-                        h::Form::new()
-                            .field(h::FormField::text(field.clone()).name("start"))
-                            .child(
-                                h::DateField::new(field)
-                                    .label("Start date")
-                                    .is_required(true),
-                            )
-                            .child(h::Button::new("df-form-submit").label("Save"))
-                            .into_any_element()
-                    }]), cx),
+                    {
+                        let state = self.demo_text("df-form", "", cx);
+                        let today = h::Date::today();
+                        let pending = self.demo_flag("df-submitting", false);
+                        let value = state.read(cx).value();
+                        let past = !value.is_empty() && value < today.format_iso().as_str();
+                        let disabled = value.is_empty() || past;
+                        let mut field = h::DateField::new(state.clone())
+                            .name("date").label("Appointment date")
+                            .full_width(true)
+                            .is_required(true).min_value(today)
+                            .prefix(gpui::svg().size(px(16.)).path(h::icons::CALENDAR).text_color(cx.colors().muted))
+                            .on_change(cx.listener(|_, _, _, cx| cx.notify()));
+                        field = if past {
+                            field.is_invalid(true)
+                            .validation_errors(["Date must be today or in the future"])
+                        } else {
+                            field.description("Enter a date from today onwards")
+                        };
+                        let form = h::Form::new()
+                            .field(field.form_field().expect("named appointment"))
+                            .on_submit(cx.listener(move |this, _: &h::FormData, _, cx| {
+                                if disabled || this.demo_flag("df-submitting", false) {
+                                    return;
+                                }
+                                this.set_demo_flag("df-submitting", true);
+                                cx.notify();
+                                let state = state.clone();
+                                cx.spawn(async move |this, cx| {
+                                    cx.background_executor().timer(std::time::Duration::from_millis(1500)).await;
+                                    let _ = this.update(cx, |this, cx| {
+                                        state.update(cx, |state, cx| {
+                                            state.set_value("");
+                                            cx.notify();
+                                        });
+                                        this.set_demo_flag("df-submitting", false);
+                                        cx.notify();
+                                    });
+                                }).detach();
+                            }));
+                        let submit = form.submit_handler();
+                        specimen_body("df-form", gpui::div().w(px(280.)).max_w_full()
+                            .child(form.child(field).child(h::Button::new("df-form-submit")
+                                .full_width(true).is_pending(pending)
+                            .is_disabled(disabled)
+                                .label(if pending { "Submitting..." } else { "Submit" })
+                                .on_press(move |_, window, cx| submit(window, cx))))
+                            .into_any_element(), cx)
+                    },
                 ),
                 (
                     "With Validation",
-                    specimen_body("df-validate", field_col(vec![h::DateField::new(self.demo_text(
-                        "df-validate",
-                        "",
-                        cx,
-                    ))
-                    .label("Date")
-                    .min_value(h::Date::new(2025, 1, 1))
-                    .max_value(h::Date::new(2025, 12, 31))
-                    .description("Must fall in 2025")
-                    .into_any_element()]), cx),
+                    {
+                        let today = h::Date::today();
+                        let state = self.demo_text("df-validate", "", cx);
+                        let value = state.read(cx).value();
+                        let past = !value.is_empty() && value < today.format_iso().as_str();
+                        let field = h::DateField::new(state)
+                            .label("Date").name("date")
+                            .is_required(true)
+                            .min_value(today)
+                            .on_change(cx.listener(|_, _, _, cx| cx.notify()));
+                        let field = if past {
+                            field.is_invalid(true)
+                            .validation_errors(["Date must be today or in the future"])
+                        } else {
+                            field.description("Enter a date from today onwards")
+                        };
+                        specimen_body("df-validate", field_col(vec![field.into_any_element()]), cx)
+                    },
                 ),
                 (
                     "Box Customisation",
@@ -1183,116 +1276,258 @@ impl Gallery {
             crate::pages::Page::TimeField.import_line(),
             vec![
                 (
-                    "Usage", "Uses your system region or browser language for segment order, separators, padding, day-period names and the hour cycle.",
+                    "Usage", "Uses your system region or browser language for segment order, separators, padding, day-period names and the hour cycle. With pointer buttons hidden, use the arrow keys to adjust a segment.",
                     specimen_body("tmf-usage", field_col(vec![
                         h::TimeField::new(self.demo_time("tmf-usage", cx))
                             .label("Time")
+                            .hide_steppers(true)
                             .into_any_element(),
                     ]), cx),
                 ),
                 (
                     "With Icons",
-                    specimen_body("tmf-icon", field_col(vec![h::TimeField::new(self.demo_time("tmf-icon", cx))
-                        .label("Time")
-                        .prefix(icon(h::icons::SUN, cx))
-                        .into_any_element()]), cx),
+                    specimen_body("tmf-icon", gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::TimeField::new(self.demo_time("tmf-icon", cx))
+                            .label("Time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .prefix(gpui::svg().size(px(16.)).text_color(cx.colors().muted)
+                                .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='black' fill='none' stroke-width='1.5' stroke-linecap='round'><circle cx='8' cy='8' r='6.25'/><path d='M8 4.5V8l2.5 1.5'/></svg>"))
+                            .suffix(gpui::svg().size(px(16.)).path(h::icons::CHEVRON_DOWN).text_color(cx.colors().muted))
+                            .description("Enter a time"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "On Surface",
-                    specimen_body("tmf-surface", col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .gap(px(16.))
-                        .child(
-                            h::TimeField::new(self.demo_time("tmf-surface", cx))
-                                .label("Time")
-                                .variant(FieldVariant::Secondary),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("tmf-surface", gpui::div().w(px(384.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::Surface::new().padding(px(24.)).gap(px(16.)).sx(|el| el.rounded(px(24.)))
+                            .child(h::TimeField::new(self.demo_time("tmf-surface", cx))
+                            .label("Time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .variant(FieldVariant::Secondary)
+                            .description("Enter a time"))
+                            .child(h::TimeField::new(self.demo_time("tmf-surface-appointment", cx))
+                            .label("Appointment time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .variant(FieldVariant::Secondary)
+                            .prefix(gpui::svg().size(px(16.)).text_color(cx.colors().muted)
+                                .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='black' fill='none' stroke-width='1.5' stroke-linecap='round'><circle cx='8' cy='8' r='6.25'/><path d='M8 4.5V8l2.5 1.5'/></svg>"))
+                            .description("Enter a time for your appointment")))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Description",
-                    specimen_body("tmf-desc", field_col(vec![h::TimeField::new(self.demo_time("tmf-desc", cx))
-                        .label("Time")
-                        .description("Hour and minute")
-                        .into_any_element()]), cx),
+                    specimen_body("tmf-desc", gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::TimeField::new(self.demo_time("tmf-desc", cx))
+                            .label("Start time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .description("Enter the start time"))
+                        .child(h::TimeField::new(self.demo_time("tmf-desc-end", cx))
+                            .label("End time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .description("Enter the end time"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Required Field",
-                    specimen_body("tmf-req", field_col(vec![h::TimeField::new(self.demo_time("tmf-req", cx))
-                        .label("Time")
-                        .is_required(true)
-                        .into_any_element()]), cx),
+                    specimen_body("tmf-req", gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::TimeField::new(self.demo_time("tmf-req", cx))
+                            .label("Time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .is_required(true))
+                        .child(h::TimeField::new(self.demo_time("tmf-req-appointment", cx))
+                            .label("Appointment time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .is_required(true)
+                            .description("Required field"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Disabled State",
-                    specimen_body("tmf-dis", field_col(vec![h::TimeField::new(self.demo_time("tmf-dis", cx))
-                        .label("Time")
-                        .is_disabled(true)
-                        .into_any_element()]), cx),
+                    specimen_body("tmf-dis", gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::TimeField::new(self.demo_time("tmf-dis", cx))
+                            .label("Time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .is_disabled(true)
+                            .description("This time field is disabled")
+                            .default_value({
+                                let now = jiff::Zoned::now();
+                                h::Time::new(now.hour() as u32, now.minute() as u32).with_second(now.second() as u32)
+                            }))
+                        .child(h::TimeField::new(self.demo_time("tmf-dis-empty", cx))
+                            .label("Time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .is_disabled(true)
+                            .description("This time field is disabled"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Full Width",
-                    specimen_body("tmf-full", gpui::div()
-                        .w(px(400.))
-                        .child(
-                            h::TimeField::new(self.demo_time("tmf-full", cx))
-                                .label("Time")
-                                .full_width(true),
-                        )
+                    specimen_body("tmf-full", gpui::div().w(px(400.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::TimeField::new(self.demo_time("tmf-full", cx))
+                            .label("Time")
+                            .hide_steppers(true)
+                            .full_width(true))
+                        .child(h::TimeField::new(self.demo_time("tmf-full-icons", cx))
+                            .label("Time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .prefix(gpui::svg().size(px(16.)).text_color(cx.colors().muted)
+                                .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='black' fill='none' stroke-width='1.5' stroke-linecap='round'><circle cx='8' cy='8' r='6.25'/><path d='M8 4.5V8l2.5 1.5'/></svg>"))
+                            .suffix(gpui::svg().size(px(16.)).path(h::icons::CHEVRON_DOWN).text_color(cx.colors().muted)))
                         .into_any_element(), cx),
                 ),
                 (
                     "Validation",
-                    specimen_body("tmf-invalid", field_col(vec![h::TimeField::new(self.demo_time("tmf-invalid", cx))
-                        .label("Time")
-                        // `minValue`/`maxValue` clamp what the segments accept.
-                        .min_value(h::Time::new(9, 0))
-                        .max_value(h::Time::new(17, 30))
-                        .is_required(true)
-                        .is_invalid(true)
-                        .error_message("Pick a time")
-                        .into_any_element()]), cx),
+                    specimen_body("tmf-invalid", gpui::div().w(px(256.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::TimeField::new(self.demo_time("tmf-invalid", cx))
+                            .label("Time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .is_required(true)
+                            .is_invalid(true)
+                            .error_message("Please enter a valid time"))
+                        .child(h::TimeField::new(self.demo_time("tmf-invalid-hours", cx))
+                            .label("Time")
+                            .hide_steppers(true)
+                            .full_width(true)
+                            .is_invalid(true)
+                            .error_message("Time must be within business hours"))
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Controlled", "The field owns the value; `on_change` reports each edit.",
-                    specimen_body("tmf-ctl", col(vec![
-                        h::TimeField::new(self.demo_time("tmf-ctl", cx))
+                    "Controlled",
+                    {
+                        let state = self.demo_time("tmf-ctl", cx);
+                        let value = state.read(cx).value;
+                        let controlled = state.clone();
+                        let field = h::TimeField::new(state.clone()).hide_steppers(true)
                             .label("Time")
-                            .on_change(
-                                cx.listener(|_, _t: &Option<h::Time>, _, cx| cx.notify()),
-                            )
-                            .into_any_element(),
-                    ]), cx),
+                            .name("time")
+                            .full_width(true)
+                            .value(value)
+                            .description(format!("Current value: {}", value.map_or_else(|| "(empty)".to_owned(), |t| format!("{:02}:{:02}:{:02}", t.hour, t.minute, t.second))))
+                            .on_change(cx.listener(move |_, time: &Option<h::Time>, _, cx| {
+                                controlled.update(cx, |state, cx| {
+                                    state.value = *time;
+                                    cx.notify();
+                                });
+                                cx.notify();
+                            }));
+                        let actions = gpui::div().flex().gap(px(8.)).children(
+                            [("tmf-now", "Set now", true), ("tmf-clear", "Clear", false)]
+                                .into_iter().map(|(id, label, set_now)| {
+                                    let state = state.clone();
+                                    h::Button::new(id).label(label)
+                            .variant(Variant::Tertiary)
+                                        .on_press(cx.listener(move |_, _, _, cx| {
+                                            state.update(cx, |state, cx| {
+                                                state.value = set_now.then(|| {
+                                                    let now = jiff::Zoned::now();
+                                                    h::Time::new(now.hour() as u32, now.minute() as u32)
+                                                        .with_second(now.second() as u32)
+                                                });
+                                                cx.notify();
+                                            });
+                                            cx.notify();
+                                        }))
+                                }));
+                        specimen_body("tmf-ctl", gpui::div().w(px(256.)).max_w_full().flex().flex_col()
+                            .gap(px(16.)).child(field).child(actions).into_any_element(), cx)
+                    },
                 ),
                 (
                     "Form Example",
-                    specimen_body("tmf-form", col(vec![{
+                    {
                         let state = self.demo_time("tmf-form", cx);
-                        let field = h::TimeField::new(state)
-                            .label("Start time")
-                            .name("start_time")
-                            .is_required(true);
-                        h::Form::new()
-                            .child(field)
-                            .child(h::Button::new("tmf-form-submit").label("Save"))
-                            .into_any_element()
-                    }]), cx),
+                        let pending = self.demo_flag("tmf-submitting", false);
+                        let value = state.read(cx).value;
+                        let outside = value.is_some_and(|t| {
+                            let time = (t.hour, t.minute, t.second);
+                            !((9, 0, 0)..=(17, 0, 0)).contains(&time)
+                        });
+                        let disabled = value.is_none() || outside;
+                        let mut field = h::TimeField::new(state.clone())
+                            .name("time").label("Appointment time")
+                            .full_width(true)
+                            .is_required(true).hide_steppers(true)
+                            .min_value(h::Time::new(9, 0)).max_value(h::Time::new(17, 0))
+                            .prefix(gpui::svg().size(px(16.)).text_color(cx.colors().muted)
+                                .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='black' fill='none' stroke-width='1.5' stroke-linecap='round'><circle cx='8' cy='8' r='6.25'/><path d='M8 4.5V8l2.5 1.5'/></svg>"))
+                            .on_change(cx.listener(|_, _, _, cx| cx.notify()));
+                        field = if outside {
+                            field.is_invalid(true)
+                            .validation_errors(["Time must be between 9:00 AM and 5:00 PM"])
+                        } else {
+                            field.description("Enter a time between 9:00 AM and 5:00 PM")
+                        };
+                        let form = h::Form::new()
+                            .field(field.form_field(cx).expect("named appointment"))
+                            .on_submit(cx.listener(move |this, _: &h::FormData, _, cx| {
+                                if disabled || this.demo_flag("tmf-submitting", false) {
+                                    return;
+                                }
+                                this.set_demo_flag("tmf-submitting", true);
+                                cx.notify();
+                                let state = state.clone();
+                                cx.spawn(async move |this, cx| {
+                                    cx.background_executor().timer(std::time::Duration::from_millis(1500)).await;
+                                    let _ = this.update(cx, |this, cx| {
+                                        state.update(cx, |state, cx| {
+                                            state.value = None;
+                                            cx.notify();
+                                        });
+                                        this.set_demo_flag("tmf-submitting", false);
+                                        cx.notify();
+                                    });
+                                }).detach();
+                            }));
+                        let submit = form.submit_handler();
+                        specimen_body("tmf-form", gpui::div().w(px(280.)).max_w_full()
+                            .child(form.child(field).child(h::Button::new("tmf-form-submit")
+                                .full_width(true).is_pending(pending)
+                            .is_disabled(disabled)
+                                .label(if pending { "Submitting..." } else { "Submit" })
+                                .on_press(move |_, window, cx| submit(window, cx))))
+                            .into_any_element(), cx)
+                    },
                 ),
                 (
                     "With Validation",
-                    specimen_body("tmf-validate", field_col(vec![h::TimeField::new(self.demo_time("tmf-validate", cx))
-                        .label("Meeting time")
-                        .description("Office hours are 09:00 to 17:00")
-                        .validate(|value| {
-                            value
-                                .filter(|t| t.hour < 9 || t.hour >= 17)
-                                .map(|_| "Pick a time inside office hours".into())
-                        })
-                        .into_any_element()]), cx),
+                    {
+                        let state = self.demo_time("tmf-validate", cx);
+                        let value = state.read(cx).value;
+                        let outside = value.is_some_and(|t| {
+                            let time = (t.hour, t.minute, t.second);
+                            !((9, 0, 0)..=(17, 0, 0)).contains(&time)
+                        });
+                        let field = h::TimeField::new(state)
+                            .label("Time").name("time")
+                            .is_required(true)
+                            .hide_steppers(true)
+                            .min_value(h::Time::new(9, 0)).max_value(h::Time::new(17, 0))
+                            .on_change(cx.listener(|_, _, _, cx| cx.notify()));
+                        let field = if outside {
+                            field.is_invalid(true)
+                            .validation_errors(["Time must be between 9:00 AM and 5:00 PM"])
+                        } else {
+                            field.description("Enter a time between 9:00 AM and 5:00 PM")
+                        };
+                        specimen_body("tmf-validate", field_col(vec![field.into_any_element()]), cx)
+                    },
                 ),
                 (
                     "24-hour",
                     specimen_body("tmf-24-hour", field_col(vec![h::TimeField::new(self.demo_time("tmf-24-hour", cx))
+                        .default_value(h::Time::new(9, 30))
                         .label("Start time")
                         .hour_cycle(h::HourCycle::H24)
                         .description("Click a segment, then use the steppers.")
@@ -1304,6 +1539,7 @@ impl Gallery {
                 (
                     "12-hour with seconds",
                     specimen_body("tmf-12-hour-seconds", field_col(vec![h::TimeField::new(self.demo_time("tmf-12-hour-seconds", cx))
+                        .default_value(h::Time::new(9, 30))
                         .label("Reminder")
                         .hour_cycle(h::HourCycle::H12)
                         .show_seconds(true)
@@ -1316,11 +1552,13 @@ impl Gallery {
                     "Forced Leading Zeros", "The system locale controls numeric padding; this prop only forces the hour to two digits.",
                     field_col(vec![
                         specimen_body("tmf-leading-locale", h::TimeField::new(self.demo_time("tmf-leading-locale", cx))
+                        .default_value(h::Time::new(9, 30))
                             .label("Locale default")
                             .hour_cycle(h::HourCycle::H12)
                             .show_seconds(true)
                             .into_any_element(), cx),
                         specimen_body("tmf-leading-forced", h::TimeField::new(self.demo_time("tmf-leading-forced", cx))
+                        .default_value(h::Time::new(9, 30))
                             .label("Forced two-digit hour")
                             .hour_cycle(h::HourCycle::H12)
                             .show_seconds(true)
@@ -1332,6 +1570,7 @@ impl Gallery {
                     "Box Customisation",
                     "The same box seam as the other fields: `height`, `padding_x` and `is_bare`.",
                     specimen_body("tmf-custom-box", field_col(vec![h::TimeField::new(self.demo_time("tmf-custom-box", cx))
+                        .default_value(h::Time::new(9, 30))
                         .label("Compact")
                         .height(px(28.))
                         .padding_x(px(8.))
@@ -1344,6 +1583,7 @@ impl Gallery {
                     "Styling Overrides",
                     "`radius(px)` replaces the field's default corner.",
                     specimen_body("tmf-styling", field_col(vec![h::TimeField::new(self.demo_time("tmf-styling", cx))
+                        .default_value(h::Time::new(9, 30))
                         .label("Time")
                         .radius(px(4.))
                         .into_any_element()]), cx),

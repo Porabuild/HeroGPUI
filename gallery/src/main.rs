@@ -98,64 +98,75 @@ fn watch_theme_dir(cx: &mut App) {
     }
 }
 
+fn setup(cx: &mut App, theme: herogpui_theme::Theme, reduce_motion: bool) -> (f32, f32) {
+    // Use the same faces as the canvas for matching text advances,
+    // line wraps and intrinsic control sizes. Register only in GPUI.
+    #[cfg(target_os = "macos")]
+    cx.text_system()
+        .add_fonts(vec![
+            std::borrow::Cow::Borrowed(
+                include_bytes!("../assets/fonts/Inter-Regular.ttf").as_slice(),
+            ),
+            std::borrow::Cow::Borrowed(
+                include_bytes!("../assets/fonts/Inter-Medium.ttf").as_slice(),
+            ),
+            std::borrow::Cow::Borrowed(
+                include_bytes!("../assets/fonts/Inter-Semibold.ttf").as_slice(),
+            ),
+            std::borrow::Cow::Borrowed(
+                include_bytes!("../assets/fonts/Inter-Tight.ttf").as_slice(),
+            ),
+            std::borrow::Cow::Borrowed(include_bytes!("../assets/fonts/Inter-Bold.ttf").as_slice()),
+            std::borrow::Cow::Borrowed(
+                include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf").as_slice(),
+            ),
+        ])
+        .expect("bundled gallery fonts must load");
+    ThemeProvider::init_with(theme, cx);
+    if reduce_motion {
+        herogpui_theme::set_reduce_motion(true, cx);
+    }
+    control::init_section_filter(cx);
+    control::init_specimen_filter(cx);
+    control::set_preview_only(
+        std::env::var("HEROGPUI_PREVIEW").as_deref() == Ok("component"),
+        cx,
+    );
+
+    // `HEROGPUI_WINDOW_SIZE=1200x2000` opens the window at that size.
+    // A capture is one PrintWindow of the whole window, so a taller
+    // window is more of a page per screenshot -- and a window created
+    // oversized keeps its size where a *resize* of a visible one is
+    // clamped to the monitor.
+    let (w, h) = std::env::var("HEROGPUI_WINDOW_SIZE")
+        .ok()
+        .and_then(|v| {
+            let (w, h) = v.split_once(['x', 'X'])?;
+            Some((w.trim().parse::<f32>().ok()?, h.trim().parse::<f32>().ok()?))
+        })
+        .unwrap_or((1280., 820.));
+    (w, h)
+}
+
 fn main() {
     let page = initial_page();
     let theme = initial_theme();
     let reduce_motion =
         reduce_motion_requested(std::env::var("HEROGPUI_REDUCE_MOTION").ok().as_deref());
 
+    #[cfg(all(target_os = "macos", feature = "native-capture"))]
+    if let Ok(fps) = std::env::var("HEROGPUI_CAPTURE_FPS") {
+        let fps = fps.parse::<u32>().expect("integer capture rate");
+        control::fixed_clock::run(fps, page, |cx| setup(cx, theme, reduce_motion))
+            .expect("fixed-clock Metal capture");
+        return;
+    }
+
     gpui_platform::application()
         .with_assets(assets::Assets)
         .run(move |cx: &mut App| {
-            // Use the same faces as the canvas for matching text advances,
-            // line wraps and intrinsic control sizes. Register only in GPUI.
-            #[cfg(target_os = "macos")]
-            cx.text_system()
-                .add_fonts(vec![
-                    std::borrow::Cow::Borrowed(
-                        include_bytes!("../assets/fonts/Inter-Regular.ttf").as_slice(),
-                    ),
-                    std::borrow::Cow::Borrowed(
-                        include_bytes!("../assets/fonts/Inter-Medium.ttf").as_slice(),
-                    ),
-                    std::borrow::Cow::Borrowed(
-                        include_bytes!("../assets/fonts/Inter-Semibold.ttf").as_slice(),
-                    ),
-                    std::borrow::Cow::Borrowed(
-                        include_bytes!("../assets/fonts/Inter-Tight.ttf").as_slice(),
-                    ),
-                    std::borrow::Cow::Borrowed(
-                        include_bytes!("../assets/fonts/Inter-Bold.ttf").as_slice(),
-                    ),
-                    std::borrow::Cow::Borrowed(
-                        include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf").as_slice(),
-                    ),
-                ])
-                .expect("bundled gallery fonts must load");
-            ThemeProvider::init_with(theme, cx);
-            if reduce_motion {
-                herogpui_theme::set_reduce_motion(true, cx);
-            }
+            let (w, h) = setup(cx, theme, reduce_motion);
             watch_theme_dir(cx);
-            control::init_section_filter(cx);
-            control::init_specimen_filter(cx);
-            control::set_preview_only(
-                std::env::var("HEROGPUI_PREVIEW").as_deref() == Ok("component"),
-                cx,
-            );
-
-            // `HEROGPUI_WINDOW_SIZE=1200x2000` opens the window at that size.
-            // A capture is one PrintWindow of the whole window, so a taller
-            // window is more of a page per screenshot -- and a window created
-            // oversized keeps its size where a *resize* of a visible one is
-            // clamped to the monitor.
-            let (w, h) = std::env::var("HEROGPUI_WINDOW_SIZE")
-                .ok()
-                .and_then(|v| {
-                    let (w, h) = v.split_once(['x', 'X'])?;
-                    Some((w.trim().parse::<f32>().ok()?, h.trim().parse::<f32>().ok()?))
-                })
-                .unwrap_or((1280., 820.));
             // Centring clamps to the display, which is exactly what a taller
             // window is trying to escape, so an explicit size gets explicit
             // bounds parked at the top-left.

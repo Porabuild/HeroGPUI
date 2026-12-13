@@ -193,14 +193,14 @@ const BUTTON_STATES: &[StateDoc] = &[
     StateDoc {
         state: "Disabled",
         selector: ".button:disabled / [aria-disabled=\"true\"]",
-        description: "Disabled buttons are dimmed, inert and removed from the tab order.",
+        description: "Disabled buttons report disabled to assistive technology, dim and leave the tab order.",
         rust: "is_disabled + disabled_opacity",
         status: ImplementationStatus::Implemented,
     },
     StateDoc {
         state: "Pending",
         selector: ".button[data-pending=\"true\"]",
-        description: "Pending buttons are dimmed and inert but remain focusable.",
+        description: "Pending buttons report disabled to assistive technology and reject presses while retaining keyboard focus.",
         rust: "is_pending + disabled_opacity + interactive=false",
         status: ImplementationStatus::Implemented,
     },

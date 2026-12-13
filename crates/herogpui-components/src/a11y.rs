@@ -1,8 +1,8 @@
 //! What each control tells assistive technology, stated once per control.
 //!
 //! HeroUI v3 owns almost none of this itself: every in-scope component
-//! delegates to React Aria Components 1.20.0, which delegates to React Aria
-//! 3.51.0's hooks, and the hooks are where the role and the aria attributes
+//! delegates to React Aria Components 1.22.1, which delegates to React Aria
+//! 3.53.1's hooks, and the hooks are where the role and the aria attributes
 //! are decided. So the contract this module carries is *their* contract, read
 //! out of the pinned packages under `web/node_modules` — for example
 //! `react-aria/dist/private/toggle/useToggle.js` is what says a checkbox's
@@ -43,18 +43,17 @@
 //! `.shots/a11y_audit.py` has to be able to tell a parity claim from a colour
 //! lookup by reading the source.
 //!
-//! # Deliberate omissions
+//! # Additional AccessKit states
 //!
-//! gpui-pre 0.3.3's `StatefulInteractiveElement` exposes 25 accessibility
-//! builders and no more. React Aria sets these attributes that have no
-//! counterpart there, so this port does not carry them:
+//! GPUI 0.3.0 exposes the current element's node during prepaint through
+//! `A11ySubtreeBuilder::parent_node`. The control writes its flags there,
+//! preserving the role, focus, children and actions already owned by GPUI.
+//! The callback is a single slot. Combine flags in one state per element.
+//!
+//! # Remaining omissions
 //!
 //! | Upstream attribute | Where React Aria sets it | Why it is omitted |
 //! |---|---|---|
-//! | `aria-disabled` | `useLink`, `useRadioGroup`, `useNumberField` group, pending `Button` | No gpui builder. A disabled control here leaves the tab order instead (`docs/agents/components.md`), which is the observable half. |
-//! | `aria-invalid` | every field hook, when invalid | No gpui builder. The message text still reaches the node through [`Name::field`]. |
-//! | `aria-required` | every field hook, when `isRequired` | No gpui builder. The visible `*` in [`crate::field::Label`] is the port's only marker. |
-//! | `aria-readonly` | `useToggle`, `useRadioGroup`, `useSpinButton` | No gpui builder. |
 //! | `aria-errormessage` | every field hook | No gpui builder, and React Aria itself notes it is unsupported by VoiceOver/NVDA and duplicates it into `aria-describedby`, which [`Name::field`] does carry. |
 //! | `aria-labelledby` / `aria-describedby` | everywhere | gpui has no id-reference graph; the strings are inlined instead. |
 //! | `aria-controls` | `useNumberField`'s stepper buttons, `useToggle`, `useDisclosure`, `useOverlayTrigger` | No gpui builder and no id graph to point at. A trigger can say it is expanded ([`A11y::a11y_expanded`]) but not what it expanded. |
@@ -64,24 +63,20 @@
 //! | `role="spinbutton"` | `useSpinButton` | `useNumberField` deletes it again (`role: null`) before it reaches the DOM, so the port must not add it. |
 //! | `aria-modal="false"` | `useToast`'s `toastProps` | No gpui builder, and `accesskit::Role` is a single enum with no modality flag: `AlertDialog` is the role, and whether it traps focus is not something the node can say. `useDialog` deliberately sets no `aria-modal` at all (a WebKit bug), so a modal and a non-modal dialog are the same node upstream too. |
 //! | `role="alert"` + `aria-atomic` | `useToast`'s `contentProps` | The point of that inner node is the live announcement. gpui exposes no live-region builder at all, so the port would be claiming an announcement it cannot make; the toast card's own `alertdialog` node carries the text instead. |
-//! | `aria-haspopup` | `useOverlayTrigger`, `useMenuItem`'s submenu rows | No gpui builder. |
+//! | `aria-haspopup` | `useOverlayTrigger`, `useMenuItem`'s submenu rows | Select marks its listbox popup through AccessKit. Other triggers still need mappings. |
 //! | `aria-hidden` | `useDisclosure`'s collapsed panel, `useToast`'s hidden content | No gpui builder. A collapsed panel leaves the element tree here instead, which is the stronger version of the same thing. |
 //! | `role="presentation"` | `useMenuSection`'s heading | No gpui builder, and none is needed: an element with no role already produces no node (`window/a11y.rs`), which is what `presentation` asks for. |
 //! | `role="separator"` | `useSeparator` | AccessKit 0.24 has no `Role::Separator`. `Role::Splitter` is a pane splitter, not a rule (it is what [`crate::resizable::ResizablePanelGroup`]'s handles report). [`crate::separator::Separator`] takes an optional `.id()` so a later AccessKit bump can claim the role; until then the row stays `PENDING` rather than lying. |
-//! | `aria-multiselectable` | `useListBox`, `useGridList`, `useGrid` — `selectionMode === 'multiple' ? 'true' : undefined` | No gpui builder. Whether a collection takes more than one selection is not something an AccessKit node can say here; each row's [`A11y::a11y_selected`] still reports its own state. |
+//! | `aria-multiselectable` | `useListBox`, `useGridList`, `useGrid` — `selectionMode === 'multiple' ? 'true' : undefined` | The collection flag still needs a mapping. Each row's [`A11y::a11y_selected`] still reports its own state. |
 //! | `aria-sort` | `useTableColumnHeader` — `isSortedColumn ? sortDirection : 'none'` on a sortable column | No gpui builder. Upstream itself drops it on Android Talkback (`!isAndroid()`) and puts the sort order into `aria-describedby` instead, which is the half [`Name`] can carry. |
 //! | `aria-autocomplete="list"` | `useComboBox`, `useAutocomplete` | No gpui builder. |
 //! | `aria-live` / `aria-atomic` / `aria-relevant` | `useTagGroup`'s grid (`'aria-live': isFocusWithin ? 'polite' : 'off'`) | gpui exposes no live-region builder at all, the same reason the toast's inner `role="alert"` node is omitted. |
 //! | `aria-colspan` | `useGridCell` | No gpui builder; this port's table has no spanning cells to describe either. |
 //!
-//! | `aria-colspan` | `useGridCell` | No gpui builder; this port's table has no spanning cells to describe either. |
-//! | `aria-current="page"` | `Pagination`'s active page, `Breadcrumbs`' last crumb | No gpui builder on vanilla `gpui-pre`: AccessKit 0.24 defines the state but gpui publishes no setter and no node propagation for it. The active page keeps its pressed/disabled visual state and its name; only the current-page announcement is missing. Carried before as a local renderer fork (`docs/upstream/retired-patches/`), now an upstream PR item instead. |
+//! Some states can be added through the node callback. This table records
+//! what remains unimplemented, including relationships that require node IDs.
 //!
-//! Every one of these is a "gpui has no equivalent" omission in the sense
-//! `docs/agents/parity.md` requires: checked against the pinned gpui source,
-//! not assumed.
-//!
-//! # The one omission that is not gpui's fault: a composed trigger
+//! # Composed triggers
 //!
 //! React Aria puts the trigger half of an overlay contract —
 //! `aria-expanded`, `aria-haspopup`, `aria-controls` — onto the *caller's own
@@ -399,6 +394,59 @@ pub fn label_text<E: 'static>(el: &E) -> Option<SharedString> {
     None
 }
 
+/// All additions to one real node go through a single callback. GPUI
+/// replaces the previous callback on a second call for the same element.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct ControlState {
+    pub disabled: bool,
+    pub read_only: bool,
+    pub required: bool,
+    pub invalid: bool,
+    pub current: Option<AriaCurrent>,
+    pub popup: Option<gpui::accesskit::HasPopup>,
+}
+
+impl ControlState {
+    pub(crate) fn disabled(disabled: bool) -> Self {
+        Self {
+            disabled,
+            ..Self::default()
+        }
+    }
+
+    fn apply(self, node: &mut gpui::accesskit::Node) {
+        if self.disabled {
+            node.set_disabled();
+        }
+        if self.read_only {
+            node.set_read_only();
+        }
+        if self.required {
+            node.set_required();
+        }
+        if self.invalid {
+            node.set_invalid(gpui::accesskit::Invalid::True);
+        }
+        if let Some(current) = self.current {
+            node.set_aria_current(current);
+        }
+        if let Some(popup) = self.popup {
+            node.set_has_popup(popup);
+        }
+    }
+}
+
+pub(crate) trait ControlA11y: StatefulInteractiveElement + Sized {
+    fn a11y_state(self, state: ControlState) -> Self {
+        if state == ControlState::default() {
+            return self;
+        }
+        self.a11y_synthetic_children(move |builder| state.apply(builder.parent_node()))
+    }
+}
+
+impl<E: StatefulInteractiveElement> ControlA11y for E {}
+
 /// Writes a control's parity contract onto the element that carries its id.
 ///
 /// Implemented for every [`StatefulInteractiveElement`], which is to say for
@@ -512,16 +560,13 @@ pub trait A11y: StatefulInteractiveElement + Sized {
         self.aria_selected(selected)
     }
 
-    /// The current page/step/location value for navigation landmarks.
-    ///
-    /// Deliberately unwritten: vanilla `gpui-pre` publishes no `aria_current`
-    /// builder and no AccessKit node propagation for it (see the omissions
-    /// table at the top of this module). The method is kept as a no-op anchor
-    /// so call sites and the upstream-PR re-application have one place to
-    /// touch: when gpui gains the builder, restore the forwarding line and
-    /// remove the `aria-current` row from the omissions table.
-    fn a11y_current(self, _current: AriaCurrent) -> Self {
-        self
+    /// Identifies the current page, step or location on the element's node.
+    /// This uses GPUI's single synthetic-children callback slot.
+    fn a11y_current(self, current: AriaCurrent) -> Self {
+        self.a11y_state(ControlState {
+            current: Some(current),
+            ..ControlState::default()
+        })
     }
 
     /// `aria-posinset` / `aria-setsize`, from a **zero-based** index.
@@ -616,6 +661,36 @@ mod tests {
 
     fn s(v: &str) -> SharedString {
         SharedString::from(v.to_owned())
+    }
+
+    #[test]
+    fn additional_control_state_preserves_the_original_node() {
+        let mut node = gpui::accesskit::Node::new(Role::TextInput);
+        node.set_label("Appointment");
+        node.set_value("18");
+        ControlState::default().apply(&mut node);
+        assert!(!node.is_disabled() && !node.is_read_only() && !node.is_required());
+        assert_eq!(node.invalid(), None);
+        ControlState {
+            required: true,
+            invalid: true,
+            read_only: true,
+            ..ControlState::default()
+        }
+        .apply(&mut node);
+        assert_eq!(node.role(), Role::TextInput);
+        assert_eq!(node.label(), Some("Appointment"));
+        assert_eq!(node.value(), Some("18"));
+        assert!(node.is_read_only() && node.is_required() && !node.is_disabled());
+        assert_eq!(node.invalid(), Some(gpui::accesskit::Invalid::True));
+        let mut link = gpui::accesskit::Node::new(Role::Link);
+        ControlState {
+            current: Some(AriaCurrent::Page),
+            ..ControlState::disabled(true)
+        }
+        .apply(&mut link);
+        assert!(link.is_disabled());
+        assert_eq!(link.aria_current(), Some(AriaCurrent::Page));
     }
 
     #[test]

@@ -3,6 +3,7 @@
 //! `InputState` is an entity holding the editable value; [`Input`] is the
 //! styled element bound to it (controlled like HeroUI's controlled inputs).
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     prelude::*, px, App, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent, Pixels,
     RenderOnce, SharedString, Styled, Window,
@@ -2265,6 +2266,7 @@ impl RenderOnce for Input {
         let mut field = gpui::div()
             .id(base_id.clone())
             .a11y_named(a11y_role, &a11y_name)
+            .a11y_state(ControlState {disabled: self.is_disabled, invalid: is_invalid, required: self.is_required, read_only: self.is_read_only, ..ControlState::default()})
             .a11y_text(&value_now, self.placeholder.as_ref())
             .flex()
             // Multi-line: the text starts at the top, the box grows downward

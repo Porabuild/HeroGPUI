@@ -690,13 +690,14 @@ impl Gallery {
                     "Disabled",
                     specimen_body(
                         "cs-disabled",
-                        col(vec![h::ColorSlider::new(
-                            "cs-disabled",
-                            value,
-                            h::ColorChannel::Hue,
-                        )
-                        .is_disabled(true)
-                        .into_any_element()]),
+                        {
+                            let color = h::PickerColor::hsb(200., 1., 1.);
+                            h::ColorSlider::new("cs-disabled", color, h::ColorChannel::Hue)
+                                .default_value(color)
+                                .length(px(320.))
+                                .is_disabled(true)
+                                .into_any_element()
+                        },
                         cx
                     ),
                 ),
@@ -704,14 +705,34 @@ impl Gallery {
                     "Vertical",
                     specimen_body(
                         "cs-vertical",
-                        row(vec![h::ColorSlider::new(
-                            "cs-vertical",
-                            value,
-                            h::ColorChannel::Hue,
-                        )
-                        .orientation(Orientation::Vertical)
-                        .length(px(160.))
-                        .into_any_element()]),
+                        {
+                            let red = h::PickerColor::hsb(0., 1., 1.);
+                            gpui::div()
+                                .flex()
+                                .gap(px(16.))
+                                .children(
+                                    [
+                                        h::ColorChannel::Hue,
+                                        h::ColorChannel::Saturation,
+                                        h::ColorChannel::Lightness,
+                                    ]
+                                    .into_iter()
+                                    .map(|channel| {
+                                        h::ColorSlider::new(
+                                            el_id(format!("cs-vertical-{channel:?}")),
+                                            red,
+                                            channel,
+                                        )
+                                        .default_value(red)
+                                        .color_space(h::ColorSpace::Hsl)
+                                        .orientation(Orientation::Vertical)
+                                        .show_label(false)
+                                        .aria_label(channel.localized_label(cx))
+                                        .length(px(192.))
+                                    }),
+                                )
+                                .into_any_element()
+                        },
                         cx
                     ),
                 ),
@@ -719,18 +740,61 @@ impl Gallery {
                     "Controlled",
                     specimen_body(
                         "cs-controlled",
-                        col(vec![
-                            h::ColorSlider::new("cs-controlled", value, h::ColorChannel::Hue)
-                                .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
-                                    this.picker_color = *c;
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            row(vec![
-                                h::ColorSwatch::new(value).into_any_element(),
-                                para(&format!("Value: {}", value.to_hex()), cx),
-                            ]),
-                        ]),
+                        {
+                            let color = self.slider_hue;
+                            let space = h::ColorSpace::Hsl;
+                            let channels = [
+                                h::ColorChannel::Hue,
+                                h::ColorChannel::Saturation,
+                                h::ColorChannel::Lightness,
+                            ];
+                            let [a, b, c] = channels.map(|ch| color.channel_in(ch, space));
+                            let readout =
+                                format!("hsl({a:.0}, {:.0}%, {:.0}%)", b * 100., c * 100.);
+                            gpui::div()
+                                .w(px(320.))
+                                .max_w_full()
+                                .flex()
+                                .flex_col()
+                                .gap(px(16.))
+                                .child(
+                                    h::ColorSlider::new(
+                                        "cs-controlled",
+                                        color,
+                                        h::ColorChannel::Hue,
+                                    )
+                                    .length(px(320.))
+                                    .color_space(space)
+                                    .on_change(cx.listener(
+                                        |this, next: &h::PickerColor, _, cx| {
+                                            this.slider_hue = *next;
+                                            cx.notify();
+                                        },
+                                    )),
+                                )
+                                .child(
+                                    gpui::div()
+                                        .flex()
+                                        .items_center()
+                                        .gap(px(8.))
+                                        .child(h::ColorSwatch::new(color).size(SizeXl::Sm))
+                                        .child(
+                                            gpui::div()
+                                                .flex()
+                                                .flex_wrap()
+                                                .text_color(cx.colors().muted)
+                                                .text_size(px(14.))
+                                                .line_height(px(20.))
+                                                .child("Current color: ")
+                                                .child(
+                                                    gpui::div()
+                                                        .font_family(crate::app::MONO_FONT)
+                                                        .child(readout),
+                                                ),
+                                        ),
+                                )
+                                .into_any_element()
+                        },
                         cx
                     ),
                 ),
@@ -738,18 +802,58 @@ impl Gallery {
                     "HSL Channels",
                     specimen_body(
                         "cs-hsl",
-                        col([
-                            h::ColorChannel::Hue,
-                            h::ColorChannel::Saturation,
-                            h::ColorChannel::Lightness,
-                        ]
-                        .iter()
-                        .map(|ch| {
-                            h::ColorSlider::new(el_id(format!("cs-hsl-{ch:?}")), value, *ch)
-                                .color_space(h::ColorSpace::Hsl)
-                                .show_label(true)
-                        })
-                        .els()),
+                        {
+                            let color = self.slider_hsl;
+                            let space = h::ColorSpace::Hsl;
+                            let channels = [
+                                h::ColorChannel::Hue,
+                                h::ColorChannel::Saturation,
+                                h::ColorChannel::Lightness,
+                            ];
+                            let [a, b, c] = channels.map(|ch| color.channel_in(ch, space));
+                            let readout =
+                                format!("hsl({a:.0}, {:.0}%, {:.0}%)", b * 100., c * 100.);
+                            gpui::div()
+                                .w(px(320.))
+                                .max_w_full()
+                                .flex()
+                                .flex_col()
+                                .gap(px(16.))
+                                .children(channels.into_iter().map(|ch| {
+                                    h::ColorSlider::new(el_id(format!("cs-hsl-{ch:?}")), color, ch)
+                                        .length(px(320.))
+                                        .color_space(space)
+                                        .show_label(true)
+                                        .on_change(cx.listener(
+                                            |this, next: &h::PickerColor, _, cx| {
+                                                this.slider_hsl = *next;
+                                                cx.notify();
+                                            },
+                                        ))
+                                }))
+                                .child(
+                                    gpui::div()
+                                        .flex()
+                                        .items_center()
+                                        .gap(px(8.))
+                                        .child(h::ColorSwatch::new(color).size(SizeXl::Sm))
+                                        .child(
+                                            gpui::div()
+                                                .flex()
+                                                .flex_wrap()
+                                                .text_color(cx.colors().muted)
+                                                .text_size(px(14.))
+                                                .line_height(px(20.))
+                                                .child("Current color: ")
+                                                .child(
+                                                    gpui::div()
+                                                        .font_family(crate::app::MONO_FONT)
+                                                        .child(readout),
+                                                ),
+                                        ),
+                                )
+                                .into_any_element()
+                        },
                         cx
                     ),
                 ),
@@ -757,13 +861,14 @@ impl Gallery {
                     "Alpha Channel",
                     specimen_body(
                         "cs-alpha",
-                        col(vec![h::ColorSlider::new(
-                            "cs-alpha",
-                            value,
-                            h::ColorChannel::Alpha,
-                        )
-                        .show_label(true)
-                        .into_any_element()]),
+                        {
+                            let color = h::PickerColor::hsb(0., 1., 1.).with_alpha(0.5);
+                            h::ColorSlider::new("cs-alpha", color, h::ColorChannel::Alpha)
+                                .default_value(color)
+                                .show_label(true)
+                                .length(px(320.))
+                                .into_any_element()
+                        },
                         cx
                     ),
                 ),
@@ -771,20 +876,57 @@ impl Gallery {
                     "RGB Channels",
                     specimen_body(
                         "cs-rgb",
-                        col([
-                            h::ColorChannel::Red,
-                            h::ColorChannel::Green,
-                            h::ColorChannel::Blue,
-                        ]
-                        .iter()
-                        .map(|ch| {
-                            h::ColorSlider::new(el_id(format!("cs-rgb-{ch:?}")), value, *ch)
-                                .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
-                                    this.picker_color = *c;
-                                    cx.notify();
+                        {
+                            let color = self.slider_rgb;
+                            let space = h::ColorSpace::Rgb;
+                            let channels = [
+                                h::ColorChannel::Red,
+                                h::ColorChannel::Green,
+                                h::ColorChannel::Blue,
+                            ];
+                            let [a, b, c] = channels.map(|ch| color.channel_in(ch, space));
+                            let readout = format!("rgb({a:.0}, {b:.0}, {c:.0})");
+                            gpui::div()
+                                .w(px(320.))
+                                .max_w_full()
+                                .flex()
+                                .flex_col()
+                                .gap(px(16.))
+                                .children(channels.into_iter().map(|ch| {
+                                    h::ColorSlider::new(el_id(format!("cs-rgb-{ch:?}")), color, ch)
+                                        .length(px(320.))
+                                        .color_space(space)
+                                        .show_label(true)
+                                        .on_change(cx.listener(
+                                            |this, next: &h::PickerColor, _, cx| {
+                                                this.slider_rgb = *next;
+                                                cx.notify();
+                                            },
+                                        ))
                                 }))
-                        })
-                        .els()),
+                                .child(
+                                    gpui::div()
+                                        .flex()
+                                        .items_center()
+                                        .gap(px(8.))
+                                        .child(h::ColorSwatch::new(color).size(SizeXl::Sm))
+                                        .child(
+                                            gpui::div()
+                                                .flex()
+                                                .flex_wrap()
+                                                .text_color(cx.colors().muted)
+                                                .text_size(px(14.))
+                                                .line_height(px(20.))
+                                                .child("Current color: ")
+                                                .child(
+                                                    gpui::div()
+                                                        .font_family(crate::app::MONO_FONT)
+                                                        .child(readout),
+                                                ),
+                                        ),
+                                )
+                                .into_any_element()
+                        },
                         cx
                     ),
                 ),
@@ -792,32 +934,29 @@ impl Gallery {
                     "Render Function",
                     specimen_body(
                         "cs-render",
-                        col(vec![h::ColorSlider::new(
-                            "cs-render-state",
-                            value,
-                            h::ColorChannel::Hue,
-                        )
-                        .default_value(value)
-                        .thumb(|state| {
-                            gpui::div()
-                                .absolute()
-                                .inset_0()
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .child(
+                        {
+                            let red = h::PickerColor::hsb(0., 1., 1.);
+                            h::ColorSlider::new("cs-render-state", red, h::ColorChannel::Hue)
+                                .default_value(red)
+                                .length(px(320.))
+                                .thumb(|state| {
                                     gpui::div()
-                                        .size(px(if state.is_dragging { 6. } else { 4. }))
-                                        .rounded_full()
-                                        .bg(if state.is_hovered {
-                                            gpui::black()
-                                        } else {
-                                            gpui::white()
-                                        }),
-                                )
+                                        .flex()
+                                        .size_full()
+                                        .items_center()
+                                        .justify_center()
+                                        .when(state.is_dragging, |thumb| {
+                                            thumb.child(
+                                                gpui::div()
+                                                    .size(px(6.))
+                                                    .rounded_full()
+                                                    .bg(gpui::white()),
+                                            )
+                                        })
+                                        .into_any_element()
+                                })
                                 .into_any_element()
-                        })
-                        .into_any_element()]),
+                        },
                         cx
                     ),
                 ),

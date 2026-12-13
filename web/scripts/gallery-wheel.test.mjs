@@ -80,6 +80,41 @@ function wheelHarness(htmlPath) {
 }
 
 for (const html of ["../public/gallery/index.html", "../../crates/herogpui-web/index.html"]) {
+  test(`${html} clears mouse hover on canvas exit without moving drags or touches`, () => {
+    const source = readFileSync(new URL(html, import.meta.url), "utf8");
+    const module = source.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
+    const moves = [];
+    const canvas = { dispatchEvent: (event) => moves.push(event) };
+    const leave = runInNewContext(module.replace(/boot\(\);\s*$/, "clearCanvasHover"), {
+      window: { addEventListener() {} },
+      document: { querySelector: (selector) => (selector === "body > canvas" ? canvas : null) },
+      PointerEvent: class {
+        constructor(type, init) {
+          Object.assign(this, { type, ...init });
+        }
+      },
+    });
+    const event = {
+      target: canvas,
+      pointerType: "mouse",
+      pointerId: 3,
+      shiftKey: true,
+      buttons: 0,
+    };
+    leave({ ...event, target: {} });
+    leave({ ...event, buttons: 1 });
+    leave({ ...event, pointerType: "touch" });
+    leave({ ...event, pointerType: "pen" });
+    assert.equal(moves.length, 0);
+    leave(event);
+    assert.equal(moves.length, 1);
+    const [move] = moves;
+    assert.equal(move.type, "pointermove");
+    assert.equal(move.pointerId, 3);
+    assert.equal(move.shiftKey, true);
+    assert.ok(move.clientX < 0 && move.clientY < 0);
+  });
+
   test(`${html} preserves wheel count, coordinates, axes, units and modifiers`, () => {
     for (const input of [
       { deltaX: 0, deltaY: 120, deltaMode: 0 },

@@ -18,10 +18,9 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    // v3's Button is a plain default button; the press handler
-                    // lives in "Press handler" below.
                     specimen_body("btn-usage", row(vec![h::Button::new("btn-usage")
                         .label("Click me")
+                        .on_press(|_, _, _| println!("Button pressed"))
                         .into_any_element()]), cx),
                 ),
                 (

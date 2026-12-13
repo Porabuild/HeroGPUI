@@ -1,6 +1,7 @@
 //! ColorArea.
 
 use super::*;
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::StyledImage;
 
 // ColorArea
@@ -612,6 +613,7 @@ impl RenderOnce for ColorArea {
                         &a11y::Name::maybe(Some(self.x_channel.localized_label(cx))),
                     )
                     .a11y_range(&x_range)
+                    .a11y_state(ControlState::disabled(self.is_disabled))
                     .a11y_orientation(herogpui_core::Orientation::Horizontal),
             )
             .child(
@@ -624,6 +626,7 @@ impl RenderOnce for ColorArea {
                         &a11y::Name::maybe(Some(self.y_channel.localized_label(cx))),
                     )
                     .a11y_range(&y_range)
+                    .a11y_state(ControlState::disabled(self.is_disabled))
                     .a11y_orientation(herogpui_core::Orientation::Vertical),
             );
 

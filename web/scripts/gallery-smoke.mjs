@@ -901,6 +901,7 @@ async function runWorker({
     // Phase 5: the browser IME text-input path.
     if (runInputCheck) {
       if (signal?.aborted) throw abortError(signal);
+      await checkPointerExit(cdp, checks, ctx, blankLight);
       await runTextInput(cdp, checks, ctx, blankLight);
     }
     // Phase 6: wheel delivery — page vertical, table horizontal, the two
@@ -1017,6 +1018,35 @@ async function run(opts) {
   }
   summarize(record);
   return record;
+}
+
+// A direct exit from the button through the canvas boundary sends a
+// pointerleave without a final pointermove. Moving to a corner first would
+// hide a stale GPUI hit test. Verify the hover actually started, too.
+async function checkPointerExit(cdp, checks, ctx, blank) {
+  const name = "pointer-exit:button/Usage";
+  ctx.setStep(name);
+  const mark = ctx.errors.length;
+  await postGallery(cdp, { type: "herogpui:preview-section", story: "button", section: "Usage" });
+  await mouseMove(cdp, 8, 8);
+  const rest = await settleSwitch(cdp, blank);
+  const [width, height] = await evaluate(cdp, "[innerWidth, innerHeight]");
+  await mouseMove(cdp, Math.round(width / 2), Math.round(height / 2));
+  await sleep(250);
+  const hover = await settleShot(cdp);
+  await mouseMove(cdp, -1, -1);
+  await sleep(250);
+  const exit = await settleShot(cdp);
+  const detail =
+    ctx.errors[mark]?.text ??
+    (rest.equals(blank)
+      ? "missing button"
+      : rest.equals(hover)
+        ? "button did not enter hover"
+        : !rest.equals(exit)
+          ? "button did not return to rest after leaving canvas"
+          : null);
+  checks.push({ name, result: detail ? "fail" : "pass", detail });
 }
 
 /** Type into each text field through insertText, Backspace and IME compose. */

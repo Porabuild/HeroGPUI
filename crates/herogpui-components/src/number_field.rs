@@ -1,5 +1,6 @@
 //! NumberField — port of `@heroui/number-field` (v3).
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{sync::Arc, time::Duration};
 
 use gpui::{
@@ -884,6 +885,7 @@ impl RenderOnce for NumberField {
         let mut group = gpui::div()
             .id(element_id::scoped(&base_id, "group"))
             .a11y_named(crate::a11y::Role::Group, &a11y_name)
+            .a11y_state(ControlState {disabled: self.is_disabled, invalid: display.is_invalid, required: self.is_required, read_only: self.is_read_only, ..ControlState::default()})
             // The family also reaches caller stepper content (`increment_icon`
             // / `decrement_icon`); the inner field takes it explicitly above
             // for its caret measurement.
@@ -1366,6 +1368,7 @@ fn stepper_btn(
     let mut b = gpui::div()
         .id(id)
         .a11y_named(crate::a11y::Role::Button, &stepper_name)
+            .a11y_state(ControlState::disabled(is_disabled))
         .flex()
         .items_center()
         .justify_center()

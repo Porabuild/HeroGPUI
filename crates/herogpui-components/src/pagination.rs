@@ -1,5 +1,6 @@
 //! Pagination — port of `@heroui/pagination`.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     prelude::*, px, App, InteractiveElement, IntoElement, RenderOnce, StatefulInteractiveElement,
     Styled, Window,
@@ -297,12 +298,9 @@ impl RenderOnce for Pagination {
                         // pagination.js`'s `PaginationLink` is an RAC
                         // `Button` — a native `<button>` — carrying
                         // `"aria-current": isActive ? "page" : undefined`.
-                        // Vanilla gpui publishes no setter for that state, so
-                        // `a11y_current` is currently a documented no-op (see
-                        // `a11y.rs`); the number is still restated as the name
-                        // because a text child contributes none.
+                        // Current and disabled can apply to the same page.
                         .a11y_named(a11y::Role::Button, &a11y::Name::labelled(n.to_string()))
-                        .when(active, |b| b.a11y_current(a11y::AriaCurrent::Page))
+                        .a11y_state(ControlState { current: active.then_some(a11y::AriaCurrent::Page), ..ControlState::disabled(link_disabled) })
                         .flex()
                         .items_center()
                         .justify_center()
@@ -570,6 +568,7 @@ fn nav_button(
         // use, since a control a screen reader cannot name is worse than a
         // name upstream does not ship.
         .a11y_named(a11y::Role::Button, &a11y::Name::labelled(name))
+            .a11y_state(ControlState::disabled(!enabled))
         .flex()
         .items_center()
         .justify_center()

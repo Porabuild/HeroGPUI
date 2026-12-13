@@ -43,6 +43,9 @@ use herogpui_theme::ActiveTheme;
 use crate::app::Gallery;
 use crate::pages::Page;
 
+#[cfg(all(target_os = "macos", feature = "native-capture"))]
+pub mod fixed_clock;
+
 /// The section filter and the matches observed while rendering it.
 #[derive(Default)]
 pub struct SectionFilter {
@@ -1275,6 +1278,12 @@ mod tests {
             ("Button Group", "Usage", "bgroup-usage", true),
             ("Button Group", "Variants", "bgroup-v-Outline", true),
             ("Button Group", "Sizes", "bgroup-size-Lg", true),
+            ("Date Field", "Granularity", "df-gran-day", true),
+            ("Date Field", "Granularity", "df-gran-hour", true),
+            ("Date Field", "Granularity", "df-gran-minute", true),
+            ("Date Field", "Granularity", "df-gran-second", true),
+            ("Date Field", "Granularity", "df-gran-12h", true),
+            ("Date Field", "Granularity", "df-gran-other", false),
             ("Close Button", "Usage", "close-usage", true),
             ("Toggle Button", "Controlled", "toggle-controlled", true),
             ("Toggle Button", "Sizes", "toggle-size-Lg", true),
@@ -1613,7 +1622,35 @@ mod tests {
                 ],
             ),
             ("Date Range Picker", &["drp-controlled", "drp-usage"]),
-            ("Time Field", &["tmf-24-hour", "tmf-12-hour-seconds"]),
+            (
+                "Date Field",
+                &[
+                    "df-usage",
+                    "df-gran-day",
+                    "df-dis",
+                    "df-dis-empty",
+                    "df-req",
+                    "df-req-start",
+                    "df-invalid",
+                    "df-invalid-future",
+                    "df-ctl",
+                    "df-form",
+                ],
+            ),
+            (
+                "Time Field",
+                &[
+                    "tmf-24-hour",
+                    "tmf-12-hour-seconds",
+                    "tmf-usage",
+                    "tmf-dis",
+                    "tmf-dis-empty",
+                    "tmf-desc",
+                    "tmf-desc-end",
+                    "tmf-full",
+                    "tmf-full-icons",
+                ],
+            ),
         ];
         let mut missing = Vec::new();
         for (page, keys) in cases {
@@ -1639,6 +1676,7 @@ mod tests {
                         "Date Range Picker" => {
                             gallery.demo_range.get(key).map(|state| state.entity_id())
                         }
+                        "Date Field" => gallery.demo_text.get(key).map(|state| state.entity_id()),
                         "Time Field" => gallery.demo_time.get(key).map(|state| state.entity_id()),
                         _ => unreachable!(),
                     })

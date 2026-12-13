@@ -1017,7 +1017,7 @@ mod example_quality {
             ("slider", "Form Example", "fixed_demo("),
             ("calendar", "Cell Indicators", "h::Calendar::new"),
             ("calendar", "Constraints", "h::Calendar::new"),
-            ("date_field", "Granularity", "spec_row("),
+            ("date_field", "Granularity", "h::Select::new("),
             (
                 "date_range_picker",
                 "Format Options",
@@ -1392,7 +1392,9 @@ mod example_quality {
             );
         }
         assert!(
-            page.contains("map(|granularity|") && page.contains("specimen_body(key,"),
+            page.contains("specimen_wanted(key, cx)")
+                && page.contains("specimen_body(key,")
+                && page.contains("set_demo_text_value(\"df-unit\""),
             "granularity preview must wrap each requested key"
         );
         assert!(

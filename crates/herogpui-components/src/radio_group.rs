@@ -1,5 +1,6 @@
 //! RadioGroup — port of `@heroui/radio`.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{cell::RefCell, rc::Rc};
 
 use gpui::{prelude::*, px, App, IntoElement, Pixels, RenderOnce, SharedString, Styled, Window};
@@ -770,6 +771,13 @@ impl RenderOnce for RadioGroup {
             let mut row = gpui::div()
                 .id(element_id::indexed(&id_prefix, "opt", i))
                 .a11y_named(a11y::Role::RadioButton, &option_name)
+                .a11y_state(ControlState {
+                    disabled: row_disabled,
+                    invalid: option_invalid,
+                    required: self.is_required,
+                    read_only: self.is_read_only,
+                    ..ControlState::default()
+                })
                 .a11y_checked(is_selected, false)
                 .when(!row_disabled && i == cursor_index, |r| {
                     r.track_focus(&group_focus)
@@ -913,6 +921,13 @@ impl RenderOnce for RadioGroup {
         let mut root = gpui::div()
             .id(self.id.clone())
             .a11y_named(a11y::Role::RadioGroup, &group_name)
+            .a11y_state(ControlState {
+                disabled: self.is_disabled,
+                invalid: is_invalid,
+                required: self.is_required,
+                read_only: self.is_read_only,
+                ..ControlState::default()
+            })
             .a11y_orientation(self.orientation)
             .flex()
             .flex_col()

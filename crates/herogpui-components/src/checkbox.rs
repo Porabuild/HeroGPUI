@@ -1,5 +1,6 @@
 //! Checkbox — port of `@heroui/checkbox`.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use gpui::{
@@ -1088,6 +1089,7 @@ impl RenderOnce for Checkbox {
         let row = gpui::div()
             .id(self.id.clone())
             .a11y_named(a11y::Role::CheckBox, &name)
+            .a11y_state(ControlState {disabled: self.is_disabled, invalid: display.is_invalid, required: self.is_required, read_only: self.is_read_only, ..ControlState::default()})
             .a11y_checked(checked, self.is_indeterminate)
             .when(!self.is_disabled, |el| el.track_focus(&focus_handle))
             .flex()
@@ -1511,6 +1513,13 @@ impl RenderOnce for CheckboxGroup {
         let mut root = gpui::div()
             .id(self.id.clone())
             .a11y_named(a11y::Role::Group, &group_name)
+            .a11y_state(ControlState {
+                disabled: self.is_disabled,
+                invalid: is_invalid,
+                required: self.is_required,
+                read_only: self.is_read_only,
+                ..ControlState::default()
+            })
             .flex()
             .flex_col()
             .gap(px(16.));

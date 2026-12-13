@@ -31,6 +31,24 @@ def write_png(path, width, height, rows, color_type=6):
 
 
 class MetalTests(unittest.TestCase):
+    def test_virtual_clock_requires_every_tick_and_input_boundary(self):
+        steps = "down:2,3 wait:17 up:2,3"
+        rows = [[f"{i:04}.png", str(step), str(i * 1_000_000 // 60)]
+                for i, step in enumerate([0, 1, 2, 2, 3, 3, 3])]
+        driver.check_fixed_clock(rows, 60, steps, 33)
+        for broken in (rows[:2] + rows[3:], rows[:-1], rows + rows[-1:],
+                       rows[:2] + rows[3:4] + rows[3:],
+                       [*rows[:-1], ["0006.png", "2", "100000"]]):
+            with self.assertRaises(driver.CaptureError):
+                driver.check_fixed_clock(broken, 60, steps, 33)
+
+    def test_virtual_clock_needs_a_metal_trace_and_valid_rate(self):
+        self.assertEqual(driver.parse_args(["--frames", "--fps", "120"]).fps, 120)
+        for args in (["--fps", "60"], ["--frames", "--fps", "0"],
+                     ["--frames", "--fps", "241"], ["--frames", "--fps", "60", "--method", "window"]):
+            with self.assertRaises(SystemExit):
+                driver.parse_args(args)
+
     def test_trace_requires_every_frame_in_order_and_same_final_image(self):
         with tempfile.TemporaryDirectory() as tmp:
             control = Path(tmp) / "control.txt"

@@ -1100,13 +1100,13 @@ fn disclosure_group_duplicate_titles_keep_distinct_key_identity(cx: &mut TestApp
 // Breadcrumbs
 // ---------------------------------------------------------------------------
 
-/// Remaining source-text check: `aria-current` reaches only the AccessKit
-/// tree, which the headless platform never builds (`a11y_deep.rs`).
+/// GPUI's debug tree omits current-page flags. The foundation test checks
+/// AccessKit serialization and this checks which item supplies the flag.
 #[test]
 fn current_breadcrumb_publishes_accesskit_current_page_state() {
     let source = source_scan::component_src("breadcrumbs.rs");
-    assert!(source.contains("a11y_current(a11y::AriaCurrent::Page)"));
-    assert!(source.contains(".when(is_last"));
+    assert!(source.contains("current: is_last.then_some(a11y::AriaCurrent::Page)"));
+    assert!(source.contains("ControlState::disabled(!is_link)"));
 }
 
 //

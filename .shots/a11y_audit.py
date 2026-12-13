@@ -458,8 +458,7 @@ EXPOSES_A_ROLE = {
         'heading (the disclosure trigger `useDisclosure` renders), and '
         'Role::Link named by its label on each item, the cursor row marked '
         'as the active descendant of the menu\'s single focus handle. The '
-        'active item\'s `aria-current="page"` goes through `a11y_current`, '
-        'which the pinned gpui cannot express (see `a11y.rs`).',
+        'active item\'s current-page state is written on its AccessKit node.',
     ('title_bar.rs', 'TitleBar'):
         'HeroGPUI extension with no HeroUI v3 upstream (window chrome is '
         'outside a web library). Role::TitleBar named by `title` on the bar '
@@ -485,8 +484,8 @@ EXPOSES_A_ROLE = {
         '`\'aria-label\': ariaLabel || strings.format(\'breadcrumbs\')` — '
         '`Breadcrumbs` in the pinned en-US strings. Each `Breadcrumb` is a '
         '`<li>` holding a `<Link>`, which `@heroui/react`\'s '
-        '`breadcrumbs.js` composes explicitly. Its `aria-current="page"` has '
-        'no gpui builder.',
+        '`breadcrumbs.js` composes explicitly. The final link reports '
+        'its current-page and disabled states together.',
     ('pagination.rs', 'Pagination'):
         'Role::Navigation on the bar and Role::Button on every page link and '
         'nav arrow. `@heroui/react/dist/components/pagination/pagination.js` '
@@ -495,8 +494,8 @@ EXPOSES_A_ROLE = {
         '"pagination"` hard-coded, around a `dom.ul`/`dom.li` list whose '
         'links are RAC `Button`s with `"aria-current": isActive ? "page" : '
         'undefined`. The `<ul>`/`<li>` layer has no counterpart element — the '
-        'port draws the cells straight into the row — and `aria-current` has '
-        'no gpui builder.',
+        'port draws the cells straight into the row. The active button '
+        'reports its current-page state on the AccessKit node.',
     ('tag_group.rs', 'TagGroup'):
         'Role::Grid on the tag list, or Role::Group when it is empty, and '
         'Role::Row plus `aria-selected` on each tag with Role::Button on its '
@@ -532,7 +531,7 @@ EXPOSES_A_ROLE = {
         '`\'aria-haspopup\': \'listbox\'`, `\'aria-expanded\': isOpen` and '
         '`\'aria-controls\'`, and `@heroui/react`\'s `select.js` renders it '
         'as an RAC `Button`. The list is RAC `ListBox`, i.e. `useListBox`. '
-        '`aria-haspopup` and `aria-controls` have no gpui builder.',
+        'The trigger reports the listbox popup via AccessKit. The `aria-controls` relation is still missing.',
     ('combo_box.rs', 'ComboBox'):
         'Role::Group on the field box, Role::Button plus `aria-expanded` on '
         'the chevron trigger, Role::ListBox on the popup and '
@@ -877,7 +876,7 @@ ROLE_CALL = re.compile(r'\.a11y(?:_named)?\(')
 STATE_CALL = re.compile(
     r'\.a11y_(?:name|checked|pressed|expanded|range|orientation|text'
     r'|selected|set_position|level|grid_size|row_index|column_index'
-    r'|active_descendant)\(')
+    r'|state|current|active_descendant)\(')
 
 # gpui's own accessibility builders. Allowed only in the foundation module.
 #

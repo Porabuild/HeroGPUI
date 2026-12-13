@@ -3,6 +3,7 @@
 //! Segment-by-segment time entry. Clicking a segment focuses it; the stepper
 //! buttons adjust whichever segment has focus.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{
     cell::RefCell,
     collections::HashMap,
@@ -849,7 +850,8 @@ pub struct TimeField {
     field: util::FieldBox,
     /// The fill a hovered stepper arrow takes, in place of `--default`.
     stepper_hover_bg: Option<gpui::Hsla>,
-    /// The family the segments are drawn with; unset keeps the mono token.
+    hide_steppers: bool,
+    /// The segments inherit the surrounding font family unless overridden.
     font_family: Option<SharedString>,
     /// The corner radius, in place of the owning `field_radius` helper.
     radius: Option<Pixels>,
@@ -923,6 +925,7 @@ impl TimeField {
             sx: None,
             field: util::FieldBox::default(),
             stepper_hover_bg: None,
+            hide_steppers: false,
             font_family: None,
             radius: None,
         }
@@ -1072,13 +1075,21 @@ impl TimeField {
         self
     }
 
+    /// Hide the optional pointer buttons to match HeroUI's segment-only input.
+    /// Keyboard navigation and arrow-key adjustment remain available. By
+    /// default editable fields retain the named increase and decrease buttons.
+    pub fn hide_steppers(mut self, hide: bool) -> Self {
+        self.hide_steppers = hide;
+        self
+    }
+
     /// The fill a hovered stepper arrow takes, in place of `--default`.
     pub fn stepper_hover_bg(mut self, color: impl Into<gpui::Hsla>) -> Self {
         self.stepper_hover_bg = Some(color.into());
         self
     }
 
-    /// The family the segments are drawn with; unset keeps the mono token.
+    /// The segments inherit the surrounding font family unless overridden.
     pub fn font_family(mut self, family: impl Into<SharedString>) -> Self {
         self.font_family = Some(family.into());
         self
@@ -1407,7 +1418,7 @@ impl RenderOnce for TimeField {
         let zero_based_twelve_hour = regional_time.hour_zero_based;
         let am = regional_time.am.clone();
         let pm = regional_time.pm.clone();
-        let segment_text = move |segment: TimeSegment| -> String {
+        let segment_text = |segment: TimeSegment| -> String {
             if cleared.contains(&segment) {
                 return if segment == TimeSegment::Meridiem {
                     am.clone()
@@ -1456,16 +1467,22 @@ impl RenderOnce for TimeField {
                 a11y::Role::Group,
                 &a11y::Name::field(self.label.as_ref(), self.description.as_ref(), &display),
             )
+            .a11y_state(ControlState {
+                disabled: self.is_disabled,
+                invalid: is_invalid,
+                required: self.is_required,
+                read_only: self.is_read_only,
+                ..ControlState::default()
+            })
             .flex()
             .flex_row()
             .items_center()
-            .gap(px(2.))
+            .gap(px(1.))
             .px(field_box.resolved_padding_x())
             .h(field_box.resolved_height())
             .rounded(radius)
             .text_size(util::FIELD_TEXT)
             .line_height(px(20.))
-            .font_family(util::MONO_FONT)
             .when_some(self.font_family.clone(), |group, family| {
                 group.font_family(family)
             })
@@ -1644,42 +1661,67 @@ impl RenderOnce for TimeField {
                     .flex()
                     .items_center()
                     .flex_shrink_0()
-                    .mr(px(4.))
+                    .mr(px(7.))
                     .text_color(colors.field.placeholder)
                     .child(prefix),
             );
         }
 
+        let literal_color = if is_invalid {
+            colors.danger.color
+        } else {
+            colors.muted
+        };
+        let literal_opacity = if self.is_disabled {
+            cx.layout().disabled_opacity
+        } else {
+            1.
+        };
         for (index, segment) in segments.iter().copied().enumerate() {
             if let Some(literal) = regional_time
                 .literals
                 .get(index)
                 .filter(|literal| !literal.is_empty())
             {
-                group = group.child(div().text_color(colors.muted).child(literal.clone()));
+                group = group.child(
+                    div()
+                        .text_color(literal_color)
+                        .opacity(literal_opacity)
+                        .child(literal.clone()),
+                );
             }
 
             let mut seg = div()
                 .id(element_id::indexed(&base_id, "seg", index))
                 // `.date-input-group__segment` is `rounded-md px-0.5`.
                 .px(px(2.))
-                .py(px(1.))
+                .whitespace_nowrap()
+                .text_right()
                 .rounded(cx.layout().radius_md())
                 // `segment` is v3's render prop on `TimeField.Segment`: the
                 // closure is handed which segment it is drawing.
                 .child(match &self.segment {
                     Some(render) => render(segment, segment_text(segment).into()),
+                    // Keep the callback's ASCII placeholder contract. The built-in
+                    // visual uses the two en dashes and localized day period from RAC.
+                    None if display_value.is_none() || cleared.contains(&segment) => {
+                        if segment == TimeSegment::Meridiem {
+                            am.clone().into_any_element()
+                        } else {
+                            "––".into_any_element()
+                        }
+                    }
                     None => segment_text(segment).into_any_element(),
                 });
 
-            // v3 fills a segment on `:focus` only: the remembered segment
-            // is where focus lands next, not a focused segment while the
-            // field itself does not hold focus.
-            if focused == segment && navigable && focus_handle.is_focused(window) {
-                seg = seg
-                    .bg(colors.accent.soft())
-                    .text_color(colors.accent.soft_foreground(colors.foreground));
-            }
+            seg = util::date_segment_chrome(
+                seg,
+                display_value.is_none() || cleared.contains(&segment),
+                focused == segment && navigable && focus_handle.is_focused(window),
+                is_invalid,
+                self.is_disabled,
+                cx,
+            );
 
             if navigable {
                 let state = self.state.clone();
@@ -1699,7 +1741,14 @@ impl RenderOnce for TimeField {
                     a11y::Role::TextInput,
                     &a11y::Name::labelled(segment.a11y_label(cx)),
                 )
-                .a11y_text(&seg_text, None);
+                .a11y_text(&seg_text, None)
+                .a11y_state(ControlState {
+                    disabled: self.is_disabled,
+                    invalid: is_invalid,
+                    required: self.is_required,
+                    read_only: self.is_read_only,
+                    ..ControlState::default()
+                });
 
             group = group.child(seg);
         }
@@ -1708,11 +1757,16 @@ impl RenderOnce for TimeField {
             .last()
             .filter(|literal| !literal.is_empty())
         {
-            group = group.child(div().text_color(colors.muted).child(literal.clone()));
+            group = group.child(
+                div()
+                    .text_color(literal_color)
+                    .opacity(literal_opacity)
+                    .child(literal.clone()),
+            );
         }
 
         // Steppers adjust whichever segment is focused.
-        if editable {
+        if editable && !self.hide_steppers {
             let seed = self.placeholder_value.unwrap_or(Time::new(0, 0));
             let min_value = self.min_value;
             let max_value = self.max_value;
@@ -1781,7 +1835,8 @@ impl RenderOnce for TimeField {
                     .flex()
                     .items_center()
                     .flex_shrink_0()
-                    .ml(px(4.))
+                    .ml_auto()
+                    .pl(px(7.))
                     .text_color(colors.field.placeholder)
                     .child(suffix),
             );

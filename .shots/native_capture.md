@@ -57,7 +57,17 @@ directory must be new. Its `frames.csv` records a filename, input step
 last step during settling) and elapsed microseconds since the request.
 The driver verifies the last frame against the final PNG.
 
-Metal readback adds latency. Use the recorded timestamps for comparisons
+Add `--fps 60` or `--fps 120` to the example for a fixed GPUI clock
+(macOS Metal only, `--frames` required, 1–240 Hz). The first frame shows
+the mounted example at time zero before input. Each action advances one
+tick. Each wait advances the requested duration rounded up to whole
+ticks, with a minimum of one. Settling rounds up with no minimum. CSV
+timestamps use the frame index times 1,000,000 divided by the rate,
+rounded down to microseconds. The driver rejects missing or extra frames
+and timestamp gaps. This controls GPUI dispatcher time only. It cannot
+measure real presentation latency or control external clocks.
+
+Without `--fps`, Metal readback adds latency. Use the recorded timestamps for comparisons
 and avoid assuming a fixed frame rate. The gallery buffers up to 512 MiB
 of raw images per request and encodes PNGs after settling. Shorten the
 sequence or reduce the viewport if the buffer fills.

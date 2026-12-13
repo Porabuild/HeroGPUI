@@ -26,6 +26,39 @@ pub(crate) const MONO_FONT: &str = if cfg!(any(
 pub const FIELD_HEIGHT: Pixels = gpui::px(36.);
 /// Type size inside a form field.
 pub const FIELD_TEXT: Pixels = gpui::px(14.);
+
+/// HeroUI's date and time segments share placeholder, invalid and focus colors.
+/// A disabled group and each segment have distinct opacity rules.
+pub(crate) fn date_segment_chrome<T: Styled>(
+    mut segment: T,
+    placeholder: bool,
+    focused: bool,
+    invalid: bool,
+    disabled: bool,
+    cx: &App,
+) -> T {
+    let colors = cx.colors();
+    if disabled {
+        segment = segment.opacity(cx.layout().disabled_opacity);
+    }
+    if focused {
+        let selection = if invalid {
+            &colors.danger
+        } else {
+            &colors.accent
+        };
+        segment
+            .bg(selection.soft())
+            .text_color(selection.soft_foreground(colors.foreground))
+    } else if invalid {
+        segment.text_color(colors.danger.color)
+    } else if placeholder {
+        segment.text_color(colors.field.placeholder)
+    } else {
+        segment
+    }
+}
+
 /// Glyph size for an icon inside a form field.
 pub const FIELD_ICON: Pixels = gpui::px(16.);
 

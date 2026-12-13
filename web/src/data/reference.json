@@ -2569,7 +2569,7 @@
       },
       {
         "token": ".color-slider label / output",
-        "description": "Placement, 14px size, explicit 20px line height, medium weight, disabled label/output opacity split and tabular numeric output match.",
+        "description": "The label and tabular output share 14px medium foreground text on a 20px line. The disabled row dims once.",
         "rust": "14px/20px MEDIUM label/output row + tabular_font_features",
         "status": "implemented"
       },
@@ -5471,14 +5471,14 @@
       {
         "state": "Disabled",
         "selector": ".button:disabled / [aria-disabled=\"true\"]",
-        "description": "Disabled buttons are dimmed, inert and removed from the tab order.",
+        "description": "Disabled buttons report disabled to assistive technology, dim and leave the tab order.",
         "rust": "is_disabled + disabled_opacity",
         "status": "implemented"
       },
       {
         "state": "Pending",
         "selector": ".button[data-pending=\"true\"]",
-        "description": "Pending buttons are dimmed and inert but remain focusable.",
+        "description": "Pending buttons report disabled to assistive technology and reject presses while retaining keyboard focus.",
         "rust": "is_pending + disabled_opacity + interactive=false",
         "status": "implemented"
       }
@@ -12453,7 +12453,7 @@
         "prop": "granularity",
         "type": "'day' | 'hour' | 'minute' | 'second'",
         "default": "'day'",
-        "description": "Adds time segments through the selected smallest unit.",
+        "description": "Adds local time segments through the selected smallest unit. The field stores no time zone.",
         "rustOwner": "DateField",
         "rust": "granularity(Granularity)",
         "status": "implemented"
@@ -12772,8 +12772,8 @@
       },
       {
         "token": ".date-input-group__input",
-        "description": "Segment row uses 12px horizontal padding and a 2px GPUI gap rather than CSS's 1px gap.",
-        "rust": "group px(12px) + gap(2px)",
+        "description": "Segments use a 1px gap inside the group with a default 12px horizontal inset.",
+        "rust": "padding_x + gap(1px)",
         "status": "partial"
       },
       {
@@ -12784,20 +12784,20 @@
       },
       {
         "token": ".date-input-group__segment",
-        "description": "Segment radius and padding match; Consolas supplies tabular figures, but text is not end-aligned independently.",
-        "rust": "px(2px) + radius_md + Consolas",
+        "description": "Segments inherit the field font with right-aligned text and a 20px line height. Tabular figures depend on the selected font.",
+        "rust": "px(2px) + radius_md + text_right",
         "status": "partial"
       },
       {
         "token": ".date-input-group__segment focused/invalid",
-        "description": "Focused segments use accent-soft; invalid segment foreground is only reflected by the group error chrome.",
-        "rust": "focused_seg accent.soft",
+        "description": "The focused segment uses accent-soft or danger-soft when invalid. Other invalid segments use the danger foreground.",
+        "rust": "date_segment_chrome",
         "status": "partial"
       },
       {
         "token": ".date-input-group__prefix / __suffix",
-        "description": "Content is inert and placeholder-colored, with equivalent spacing expressed inside the padded group.",
-        "rust": "prefix/suffix + flex_shrink_0 + 4px inner margins",
+        "description": "Slots use a 12px outer inset and 8px spacing beside the segments.",
+        "rust": "prefix/suffix + flex_shrink_0 + gap",
         "status": "partial"
       },
       {
@@ -14273,6 +14273,16 @@
       },
       {
         "owner": "TimeField",
+        "prop": "hideSteppers",
+        "type": "boolean",
+        "default": "false",
+        "description": "GPUI extension. Hide pointer buttons for a segment-only field while keeping arrow-key editing.",
+        "rustOwner": "TimeField",
+        "rust": "hide_steppers(bool)",
+        "status": "implemented"
+      },
+      {
+        "owner": "TimeField",
         "prop": "focusRing",
         "type": "boolean",
         "default": "true",
@@ -14673,8 +14683,8 @@
       {
         "state": "Segment focused",
         "selector": ".date-input-group__segment[data-focused=true]",
-        "description": "Active segment uses accent-soft selection chrome.",
-        "rust": "TimeState::focused + accent.soft",
+        "description": "Active segments use accent-soft selection or danger-soft when invalid.",
+        "rust": "TimeState::focused + date_segment_chrome",
         "status": "implemented"
       },
       {
@@ -14718,26 +14728,26 @@
       },
       {
         "token": ".date-input-group__input",
-        "description": "Segment row uses the correct padding with a 2px GPUI gap rather than CSS's 1px gap.",
-        "rust": "group px(12px) + gap(2px)",
+        "description": "Segments use a 1px gap inside the group with a default 12px horizontal inset.",
+        "rust": "padding_x + gap(1px)",
         "status": "partial"
       },
       {
         "token": ".date-input-group__segment",
-        "description": "Radius and padding match; Consolas supplies tabular figures without independent text-end alignment.",
-        "rust": "px(2px) + radius_md + Consolas",
+        "description": "Segments inherit the field font with right-aligned text and a 20px line height. Tabular figures depend on the selected font.",
+        "rust": "px(2px) + radius_md + text_right",
         "status": "partial"
       },
       {
         "token": ".date-input-group__segment focused/invalid",
-        "description": "Focused segments match accent-soft; invalid segment foreground is represented only by group error chrome.",
-        "rust": "focused segment accent.soft",
+        "description": "The focused segment uses accent-soft or danger-soft when invalid. Other invalid segments use the danger foreground.",
+        "rust": "date_segment_chrome",
         "status": "partial"
       },
       {
         "token": ".date-input-group__prefix / __suffix",
-        "description": "Content is inert and placeholder-colored; spacing is expressed within the padded group.",
-        "rust": "prefix/suffix + flex_shrink_0 + 4px margins",
+        "description": "Slots use a 12px outer inset and 8px spacing beside the segments.",
+        "rust": "prefix/suffix + flex_shrink_0 + gap",
         "status": "partial"
       },
       {

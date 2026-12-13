@@ -14,6 +14,7 @@
 //! value walk the collection, so a selection reads in row order however it
 //! was picked — the walk `Select.Value` has always followed.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{
     cell::{Cell, RefCell},
     collections::HashSet,
@@ -1280,8 +1281,8 @@ impl RenderOnce for Select {
         // `'aria-haspopup': 'listbox'`, `'aria-expanded': isOpen` and
         // `'aria-controls': isOpen ? overlayId : undefined`; HeroUI renders it
         // as an RAC `Button` (`select/select.js`), i.e. a native `<button>`.
-        // Only `aria-expanded` ports: `aria-haspopup` and `aria-controls` have
-        // no gpui builder and no id graph to point at (see `crate::a11y`).
+        // The trigger exposes its listbox popup and expanded state.
+        // The ID relation for `aria-controls` remains unavailable.
         // `useSelect` names the trigger `aria-labelledby: [valueId, label]`,
         // which resolves to the field's label followed by the drawn value.
         field = field
@@ -1290,7 +1291,12 @@ impl RenderOnce for Select {
                 &a11y::Name::maybe(self.aria_label.clone().or(self.label.clone()))
                     .described(Some(value_text)),
             )
-            .a11y_expanded(frame.is_open);
+            .a11y_expanded(frame.is_open)
+            .a11y_state(ControlState {
+                disabled: self.is_disabled,
+                popup: Some(gpui::accesskit::HasPopup::Listbox),
+                ..ControlState::default()
+            });
         field = field.child(value_slot);
         field = self.clear_buttons(field, &frame, &colors, window, cx);
         field = self.trigger_indicator_slot(field, &frame, &colors, window, cx);
@@ -3427,6 +3433,7 @@ impl SelectRows {
                             &a11y::Name::labelled(opt.label().clone()),
                         )
                         .a11y_selected(is_sel)
+            .a11y_state(ControlState::disabled(opt_disabled))
                         .when(row_virtualized, |item| {
                             item.a11y_set_position(i, options_len)
                         })

@@ -1,5 +1,6 @@
 //! Switch — port of `@heroui/switch`.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
@@ -920,11 +921,19 @@ impl RenderOnce for Switch {
             track.into_any_element()
         };
 
+        let control_state = ControlState {
+            disabled: self.is_disabled,
+            invalid: display.is_invalid,
+            required: self.is_required,
+            read_only: self.is_read_only,
+            ..ControlState::default()
+        };
         // `.switch__content` is `gap-3`. v3 gets the label's side from the order
         // of its children, so `label_first` puts it before the control.
         let mut el = gpui::div()
             .id(self.id.clone())
             .a11y_named(a11y::Role::Switch, &name)
+            .a11y_state(control_state)
             .a11y_checked(checked, false)
             .when(!self.is_disabled, |root| root.track_focus(&focus_handle))
             .flex()

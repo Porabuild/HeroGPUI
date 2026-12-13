@@ -1,6 +1,7 @@
 //! DateField.
 
 use super::*;
+use crate::a11y::{ControlA11y as _, ControlState};
 
 // DateField (segmented)
 // ---------------------------------------------------------------------------
@@ -469,7 +470,7 @@ pub struct DateField {
     is_bare: bool,
     /// Whether focused state paints the visual focus ring.
     focus_ring: bool,
-    /// The family the segments are drawn with; unset keeps the mono token.
+    /// The segments inherit the surrounding font family unless overridden.
     font_family: Option<SharedString>,
     /// The corner radius, in place of the owning `field_radius` helper.
     radius: Option<Pixels>,
@@ -651,7 +652,7 @@ impl DateField {
         self
     }
 
-    /// The family the segments are drawn with; unset keeps the mono token.
+    /// The segments inherit the surrounding font family unless overridden.
     pub fn font_family(mut self, family: impl Into<SharedString>) -> Self {
         self.font_family = Some(family.into());
         self
@@ -1177,7 +1178,7 @@ impl RenderOnce for DateField {
         let pm = regional_time
             .as_ref()
             .map_or_else(|| "PM".to_owned(), |format| format.pm.clone());
-        let segment_text = move |segment: FieldSegment| -> String {
+        let segment_text = |segment: FieldSegment| -> String {
             use crate::time_field::TimeSegment as T;
             match segment {
                 FieldSegment::Date(segment) => {
@@ -1255,13 +1256,19 @@ impl RenderOnce for DateField {
                 a11y::Role::Group,
                 &a11y::Name::field(self.label.as_ref(), self.description.as_ref(), &shown),
             )
+            .a11y_state(ControlState {
+                disabled: self.is_disabled,
+                invalid: is_invalid,
+                required: self.is_required,
+                read_only: self.is_read_only,
+                ..ControlState::default()
+            })
             .flex()
             .flex_row()
             .items_center()
-            .gap(px(2.))
+            .gap(px(1.))
             .text_size(crate::util::FIELD_TEXT)
             .line_height(px(20.))
-            .font_family(crate::util::MONO_FONT)
             .when_some(self.font_family.clone(), |group, family| {
                 group.font_family(family)
             })
@@ -1573,12 +1580,22 @@ impl RenderOnce for DateField {
                     .flex()
                     .items_center()
                     .flex_shrink_0()
-                    .mr(px(4.))
+                    .mr(px(7.))
                     .text_color(colors.field.placeholder)
                     .child(prefix),
             );
         }
 
+        let literal_color = if is_invalid {
+            colors.danger.color
+        } else {
+            colors.muted
+        };
+        let literal_opacity = if self.is_disabled {
+            cx.layout().disabled_opacity
+        } else {
+            1.
+        };
         for (index, segment) in segments.iter().copied().enumerate() {
             let separator = match (index, segment) {
                 (index, FieldSegment::Date(_)) => Some(regional_date.literals[index].clone()),
@@ -1596,14 +1613,20 @@ impl RenderOnce for DateField {
                 }
             };
             if let Some(separator) = separator.filter(|separator| !separator.is_empty()) {
-                group = group.child(gpui::div().text_color(colors.muted).child(separator));
+                group = group.child(
+                    gpui::div()
+                        .text_color(literal_color)
+                        .opacity(literal_opacity)
+                        .child(separator),
+                );
             }
 
             let mut seg = gpui::div()
                 .id(element_id::indexed(&segment_base_id, "seg", index))
                 // `.date-input-group__segment` is `rounded-md px-0.5`.
                 .px(px(2.))
-                .py(px(1.))
+                .whitespace_nowrap()
+                .text_right()
                 .rounded(cx.layout().radius_md())
                 // `segment` is v3's render prop on `DateField.Segment`: the
                 // closure is handed which segment it is drawing.
@@ -1612,17 +1635,14 @@ impl RenderOnce for DateField {
                     _ => segment_text(segment).into_any_element(),
                 });
 
-            if parsed.is_none() {
-                seg = seg.text_color(colors.muted);
-            }
-            // `.date-input-group__segment:focus` only: the remembered segment
-            // is where focus lands next, not a focused segment while the
-            // field itself does not hold focus.
-            if focused == segment && focus_handle.is_focused(window) {
-                seg = seg
-                    .bg(colors.accent.soft())
-                    .text_color(colors.accent.soft_foreground(colors.foreground));
-            }
+            seg = crate::util::date_segment_chrome(
+                seg,
+                display_date.is_none() || cleared.contains(&segment),
+                focused == segment && navigable && focus_handle.is_focused(window),
+                is_invalid,
+                self.is_disabled,
+                cx,
+            );
 
             if navigable {
                 let held = focused_seg.clone();
@@ -1648,13 +1668,21 @@ impl RenderOnce for DateField {
                         FieldSegment::Time(segment) => segment.a11y_label(cx),
                     }),
                 )
-                .a11y_text(&seg_text, None);
+                .a11y_text(&seg_text, None)
+                .a11y_state(ControlState {
+                    disabled: self.is_disabled,
+                    invalid: is_invalid,
+                    required: self.is_required,
+                    read_only: self.is_read_only,
+                    ..ControlState::default()
+                });
 
             group = group.child(seg);
             if index == regional_date.order.len() - 1 && !regional_date.literals[3].is_empty() {
                 group = group.child(
                     gpui::div()
-                        .text_color(colors.muted)
+                        .text_color(literal_color)
+                        .opacity(literal_opacity)
                         .child(regional_date.literals[3].clone()),
                 );
             }
@@ -1664,22 +1692,25 @@ impl RenderOnce for DateField {
             .and_then(|format| format.literals.last())
             .filter(|literal| !literal.is_empty())
         {
-            group = group.child(gpui::div().text_color(colors.muted).child(literal.clone()));
+            group = group.child(
+                gpui::div()
+                    .text_color(literal_color)
+                    .opacity(literal_opacity)
+                    .child(literal.clone()),
+            );
         }
 
         if let Some(suffix) = self.suffix {
             // `.date-input-group__suffix` is `shrink-0 me-3`: pinned to the
             // field's end, not trailing the last segment. `ml_auto` pushes it
-            // across the free space and the `pl` keeps the same minimum gap
-            // the old `ml(4)` plus the row's `gap(2)` gave (the group's `px`
-            // already supplies v3's `me-3` inset from the border).
+            // across free space. Padding and the 1px row gap give an 8px inner inset.
             group = group.child(
                 gpui::div()
                     .flex()
                     .items_center()
                     .flex_shrink_0()
                     .ml_auto()
-                    .pl(px(4.))
+                    .pl(px(7.))
                     .text_color(colors.field.placeholder)
                     .child(suffix),
             );
@@ -1688,10 +1719,10 @@ impl RenderOnce for DateField {
             group = crate::util::record_focus_bounds(group, &focus_handle, window, cx);
         }
 
+        if self.is_disabled {
+            group = group.opacity(cx.layout().disabled_opacity);
+        }
         if self.embedded {
-            if self.is_disabled {
-                group = group.opacity(cx.layout().disabled_opacity);
-            }
             let group = crate::util::apply_sx(group, &self.sx);
             return match carrier_ring {
                 Some(ring) => {
@@ -1733,9 +1764,6 @@ impl RenderOnce for DateField {
                     el = el.child(crate::field::Description::new(description));
                 }
             }
-        }
-        if self.is_disabled {
-            el = el.opacity(cx.layout().disabled_opacity);
         }
         crate::util::apply_sx(el, &self.sx).into_any_element()
     }

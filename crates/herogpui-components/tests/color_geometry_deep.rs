@@ -2013,3 +2013,40 @@ fn opaque_hsb_area_bases_the_alpha_ramp_on_white(cx: &mut TestAppContext) {
         "the base must span the whole area, including the unsaturated edge"
     );
 }
+
+#[gpui::test]
+fn color_slider_output_inherits_foreground_and_dims_once(cx: &mut TestAppContext) {
+    use herogpui_theme::ActiveTheme;
+    let style = harness::style_sink();
+    let record = style.clone();
+    let marker = gpui::hsla(0.127, 0.86, 0.64, 1.);
+    let cx = open_host(cx, move || {
+        let record = record.clone();
+        gpui::div()
+            .text_color(gpui::rgb(0xff0000))
+            .child(
+                ColorSlider::new(
+                    "disabled-caption",
+                    PickerColor::hsb(200., 1., 1.),
+                    ColorChannel::Hue,
+                )
+                .is_disabled(true)
+                .output(move |_, text| {
+                    assert_eq!(text, "200°");
+                    gpui::div()
+                        .size(px(8.))
+                        .bg(marker)
+                        .child(harness::style_probe(&record))
+                        .into_any_element()
+                }),
+            )
+            .into_any_element()
+    });
+    harness::settle(cx);
+    let (fg, dim) = cx.update(|_, cx| (cx.colors().foreground, cx.layout().disabled_opacity));
+    assert_eq!(harness::seen_style(&style, "output").color, fg);
+    assert!(harness::has_color(
+        &harness::painted(cx).solids(),
+        marker.opacity(dim)
+    ));
+}

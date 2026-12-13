@@ -6,6 +6,7 @@
 //! v2's `startContent`/`endContent` slots are gone: icons are ordered
 //! [`ParentElement`] children around the label.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     div, prelude::*, AnyElement, App, ClickEvent, Div, ElementId, InteractiveElement, IntoElement,
     ParentElement, Pixels, Refineable, RenderOnce, SharedString, Stateful, Styled, Window,
@@ -1177,6 +1178,7 @@ impl RenderOnce for Button {
         el.style().refine(&slot_style);
         el = el
             .a11y_named(a11y::Role::Button, &name)
+            .a11y_state(ControlState::disabled(self.is_disabled || self.is_pending))
             .key_context("Button");
         if focusable {
             el = util::record_focus_bounds(el, &focus_handle, window, cx);

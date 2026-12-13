@@ -163,6 +163,9 @@ pub struct Gallery {
     pub checkbox_group: HashSet<SharedString>,
     pub alert_dialog_open: bool,
     pub picker_color: h::PickerColor,
+    pub slider_hue: h::PickerColor,
+    pub slider_hsl: h::PickerColor,
+    pub slider_rgb: h::PickerColor,
     pub area_axes: (h::ColorSpace, h::ColorChannel, h::ColorChannel),
     pub area_color: h::PickerColor,
     pub swatch_selected: h::PickerColor,
@@ -329,7 +332,7 @@ impl Gallery {
         if let Some(state) = self.demo_time.get(key) {
             return state.clone();
         }
-        let state = cx.new(|cx| h::TimeState::with_value(cx, h::Time::new(9, 30)));
+        let state = cx.new(|cx| h::TimeState::new(cx));
         self.demo_time.insert(key, state.clone());
         state
     }
@@ -535,6 +538,9 @@ Enter inserts a newline here, and a long paragraph wraps inside the field instea
             checkbox_group: HashSet::from([SharedString::from("email")]),
             alert_dialog_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             picker_color: h::PickerColor::from_hex("#0085F5").unwrap_or_default(),
+            slider_hue: h::PickerColor::hsb(200., 1., 1.),
+            slider_hsl: h::PickerColor::hsb(0., 1., 1.),
+            slider_rgb: h::PickerColor::from_hex("#FF6432").expect("RGB slider seed"),
             area_axes: (
                 h::ColorSpace::Hsb,
                 h::ColorChannel::Saturation,

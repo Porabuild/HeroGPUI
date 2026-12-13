@@ -194,21 +194,20 @@ case "focus", "press":
         FileHandle.standardError.write("ax_dump: cannot resolve path \(path)\n".data(using: .utf8)!)
         exit(4)
     }
+    let result: AXError
     if command == "focus" {
-        AXUIElementSetAttributeValue(target, kAXFocusedAttribute as CFString, kCFBooleanTrue)
+        result = AXUIElementSetAttributeValue(target, kAXFocusedAttribute as CFString, kCFBooleanTrue)
     } else {
-        AXUIElementPerformAction(target, kAXPressAction as CFString)
+        result = AXUIElementPerformAction(target, kAXPressAction as CFString)
     }
-    Thread.sleep(forTimeInterval: 0.3)
+    if result == .success { Thread.sleep(forTimeInterval: 0.3) }
+    var response = nodeDict(target, [])
+    response["actionResult"] = result.rawValue
     if command == "focus" {
-        if let focused = attr(app, kAXFocusedUIElementAttribute) {
-            emitJSON(nodeDict(focused as! AXUIElement, []))
-        } else {
-            emitJSON(["role": NSNull()])
-        }
-    } else {
-        emitJSON(nodeDict(target, []))
+        let focused = attr(app, kAXFocusedUIElementAttribute)
+        response["targetFocused"] = focused.map { CFEqual($0, target) } ?? false
     }
+    emitJSON(response)
 
 default:
     FileHandle.standardError.write("ax_dump: unknown command \(command)\n".data(using: .utf8)!)

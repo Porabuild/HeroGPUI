@@ -1,6 +1,7 @@
 //! ColorSlider.
 
 use super::*;
+use crate::a11y::{ControlA11y as _, ControlState};
 
 // ColorSlider
 // ---------------------------------------------------------------------------
@@ -986,6 +987,7 @@ impl RenderOnce for ColorSlider {
         track = track
             .a11y_named(a11y::Role::Slider, &a11y::Name::maybe(Some(slider_name)))
             .a11y_range(&thumb_range)
+            .a11y_state(ControlState::disabled(self.is_disabled))
             .a11y_orientation(self.orientation);
         if !self.is_disabled {
             track = util::record_focus_bounds(track, &focus_handle, window, cx);
@@ -1007,10 +1009,7 @@ impl RenderOnce for ColorSlider {
             // which is what a caller needs to draw a swatch or a different
             // unit.
             Some(render) => render(self.value, &display),
-            None => div()
-                .text_color(cx.colors().muted)
-                .child(display)
-                .into_any_element(),
+            None => div().child(display).into_any_element(),
         };
 
         div()
@@ -1028,21 +1027,12 @@ impl RenderOnce for ColorSlider {
                     .text_size(px(14.))
                     .line_height(px(20.))
                     .font_weight(gpui::FontWeight::MEDIUM)
-                    .child(
-                        div()
-                            .text_color(cx.colors().foreground)
-                            .child(self.channel.localized_label(cx)),
-                    )
-                    // The disabled root dims Output through status-disabled,
-                    // while the stylesheet restores Label to full opacity.
-                    .child(
-                        div()
-                            .when(self.is_disabled, |output| {
-                                output.opacity(cx.layout().disabled_opacity)
-                            })
-                            .font_features(util::tabular_font_features())
-                            .child(output),
-                    ),
+                    .text_color(cx.colors().foreground)
+                    // CSS resets the label's *own* opacity to 1. The root's
+                    // disabled opacity still applies to both label and output.
+                    .when(self.is_disabled, |row| row.opacity(cx.layout().disabled_opacity))
+                    .child(div().child(self.channel.localized_label(cx)))
+                    .child(div().font_features(util::tabular_font_features()).child(output)),
             )
             .child(track)
     }

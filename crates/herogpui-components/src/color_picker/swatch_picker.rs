@@ -1,6 +1,7 @@
 //! ColorSwatchPicker.
 
 use super::*;
+use crate::a11y::{ControlA11y as _, ControlState};
 
 const SWATCH_SCALE_TRANSITION_MS: u64 = 100;
 const SWATCH_INDICATOR_TRANSITION_MS: u64 = 150;
@@ -727,7 +728,8 @@ impl RenderOnce for ColorSwatchPicker {
                     a11y::Role::RadioButton,
                     &a11y::Name::labelled(swatch.to_hex()),
                 )
-                .a11y_selected(selected);
+                .a11y_selected(selected)
+                .a11y_state(ControlState::disabled(item_disabled));
             if cursor_index == Some(index) {
                 cell = util::record_focus_bounds(cell, &swatch_focus, window, cx);
             }

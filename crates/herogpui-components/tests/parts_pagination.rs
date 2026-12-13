@@ -71,13 +71,13 @@ use herogpui_components::Pagination;
 
 use harness::{click, events, open_host, press};
 
-/// Remaining source-text check: `aria-current` reaches only the AccessKit
-/// tree, which the headless platform never builds (`a11y_deep.rs`).
+/// GPUI's debug tree omits current-page flags. The foundation test checks
+/// AccessKit serialization and this checks which item supplies the flag.
 #[test]
 fn active_page_publishes_accesskit_current_page_state() {
     let source = source_scan::component_src("pagination.rs");
-    assert!(source.contains("a11y_current(a11y::AriaCurrent::Page)"));
-    assert!(source.contains("when(active"));
+    assert!(source.contains("current: active.then_some(a11y::AriaCurrent::Page)"));
+    assert!(source.contains("ControlState::disabled(link_disabled)"));
 }
 
 #[gpui::test]

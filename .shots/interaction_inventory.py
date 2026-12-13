@@ -78,7 +78,7 @@ def write_json_atomic(path, value):
 def source_snapshot(root):
     """Conservative invalidation: any rendering/input/source change needs review."""
     files = set()
-    for suffix in ('.py', '.ps1', '.sh'):
+    for suffix in ('.py', '.ps1', '.sh', '.swift'):
         files.update(p for p in (root / '.shots').glob('*' + suffix) if p.is_file())
     # Only capture sources and locks, never their installed dependency trees.
     files.update(p for p in (root / '.shots/reference').glob('*')

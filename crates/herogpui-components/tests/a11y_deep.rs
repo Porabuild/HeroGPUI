@@ -1,26 +1,9 @@
-//! What the accessibility contract changed, and what can be checked here.
+//! AccessKit contracts and independent control identity.
 //!
-//! # The tree itself is not observable from a headless test
-//!
-//! gpui builds an AccessKit `TreeUpdate` only while accessibility is *active*
-//! for the window (`Window::draw` gates the whole thing on
-//! `A11y::is_active()`), and the only thing that flips that flag is the
-//! platform adapter calling the activation callback gpui hands it in
-//! `PlatformWindow::a11y_init`. `gpui-pre-0.3.11/src/platform.rs` defines
-//! `a11y_init` as an empty default method and the test platform does not
-//! override it, so on the headless platform the flag is never set, no
-//! `TreeUpdate` is ever produced, and `Window::debug_a11y_tree_json` — the one
-//! public reader — has nothing to return. There is no test hook to force it:
-//! `Application::new_inaccessible` can only force it *off*.
-//!
-//! [`the_headless_harness_cannot_observe_the_accessibility_tree`] pins that
-//! rather than leaving it as folklore. If a later gpui bump makes the tree
-//! readable, that test fails, and the failure is the prompt to replace the
-//! tests below with real node assertions.
-//!
-//! # So what is checked
-//!
-//! Two things that *are* observable, and that the wave-1 change could break:
+//! GPUI 0.3.0's test window can simulate a screen reader connecting. Check
+//! the resulting roles, names and live values alongside keyboard behavior.
+//! Its debug JSON omits flags such as disabled and current. Those are tested
+//! directly on AccessKit nodes in a11y.rs and through the native AX driver.
 //!
 //! - **The derivations.** `a11y::Name::field`'s description join, `Range`'s
 //!   clamp and its indeterminate case, and the mixed-checkbox mapping are pure
@@ -72,30 +55,53 @@ const COLUMN: f32 = 200.;
 // What the harness can and cannot see
 // ---------------------------------------------------------------------------
 
-/// The headless platform never activates accessibility, so there is no tree to
-/// assert against. Pinned here so the limitation is a checked fact rather than
-/// a comment, and so a gpui bump that lifts it fails loudly.
+/// A re-render must keep the same two nodes and update only the toggled
+/// control. This also exercises GPUI's callback for the read-only node.
 #[gpui::test]
-fn the_headless_harness_cannot_observe_the_accessibility_tree(cx: &mut TestAppContext) {
+fn screen_reader_activation_reports_independent_checkbox_nodes(cx: &mut TestAppContext) {
     let cx = open_host(cx, || {
-        Checkbox::new("observability")
-            .label("Updates")
-            .into_any_element()
+        side_by_side(
+            Checkbox::new("updates").label("Updates").into_any_element(),
+            Checkbox::new("locked")
+                .label("Locked")
+                .is_read_only(true)
+                .default_selected(true)
+                .into_any_element(),
+        )
     });
-
-    cx.update(|window, _| {
-        assert!(
-            !window.is_a11y_active(),
-            "the test platform's `a11y_init` is gpui's empty default, so nothing \
-             can set the activation flag. If this ever passes, the tests in this \
-             file should assert real AccessKit nodes instead."
-        );
-        assert!(
-            window.debug_a11y_tree_json().is_none(),
-            "`debug_a11y_tree_json` returns the last captured `TreeUpdate`, and \
-             none is captured while accessibility is inactive"
-        );
-    });
+    cx.update(|window, _| assert!(!window.is_a11y_active()));
+    cx.simulate_accessibility_activation();
+    let checkboxes = |cx: &mut gpui::VisualTestContext| {
+        cx.update(|window, cx| {
+            window.draw(cx).clear(cx);
+            assert!(window.is_a11y_active());
+            let json = window
+                .debug_a11y_tree_json()
+                .expect("active AccessKit tree");
+            let tree: serde_json::Value = serde_json::from_str(&json).unwrap();
+            let mut result = std::collections::BTreeMap::new();
+            for node in tree["nodes"].as_object().unwrap().values() {
+                let aria = &node["aria"];
+                if aria["role"] == "CheckBox" {
+                    let label = aria["label"].as_str().unwrap().to_owned();
+                    let id = node["accesskit_id"].as_str().unwrap().to_owned();
+                    let toggled = aria["toggled"].as_str().unwrap().to_owned();
+                    assert!(result.insert(label, (id, toggled)).is_none());
+                }
+            }
+            result
+        })
+    };
+    let before = checkboxes(cx);
+    assert_eq!(before.len(), 2);
+    assert_eq!(before["Updates"].1, "False");
+    assert_eq!(before["Locked"].1, "True");
+    press(cx, "tab");
+    press(cx, "space");
+    let after = checkboxes(cx);
+    assert_eq!(after["Updates"].0, before["Updates"].0);
+    assert_eq!(after["Updates"].1, "True");
+    assert_eq!(after["Locked"], before["Locked"]);
 }
 
 // ---------------------------------------------------------------------------
