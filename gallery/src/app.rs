@@ -474,7 +474,7 @@ impl Gallery {
             cb_select_all_selected: false,
             cb_select_all_indeterminate: true,
             radio_sel: Some(0),
-            radio_plan: SharedString::from("Pro"),
+            radio_plan: SharedString::from("pro"),
             slider_value: 40.0,
             slider_range: vec![20.0, 70.0],
             tab_underline: "home".into(),

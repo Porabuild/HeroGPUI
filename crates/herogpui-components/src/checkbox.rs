@@ -428,6 +428,8 @@ pub struct Checkbox {
     indicator: Option<Box<dyn Fn(CheckboxState) -> AnyElement + 'static>>,
     /// Checkbox root children render function, handed the live field state.
     content: Option<Box<dyn Fn(CheckboxState) -> AnyElement + 'static>>,
+    option_layout: Option<(gpui::SharedString, OptionLayout)>,
+    control_size: Option<Pixels>,
     /// A round control instead of `rounded-md`. v3's "Full Rounded" example
     /// does it with `className="rounded-full"` on `Checkbox.Control`.
     is_round: bool,
@@ -445,8 +447,7 @@ pub struct Checkbox {
     ///
     /// `label` takes an arbitrary element, and a gpui text child carries no
     /// element id, so it contributes no accessibility node and no accessible
-    /// name. A [`CheckboxGroup`] composes its option labels into elements but
-    /// still knows the string, and passes it here so the box is named.
+    /// name. A plain string label supplies its own accessible name.
     label_text: Option<gpui::SharedString>,
     /// `aria-label` — the explicit accessible name, which wins over the
     /// derived `label_text` exactly as the HTML name computation ranks it.
@@ -586,6 +587,8 @@ impl Checkbox {
             variant: herogpui_core::FieldVariant::Primary,
             indicator: None,
             content: None,
+            option_layout: None,
+            control_size: None,
             is_round: false,
             hover_bg: None,
             radius: None,
@@ -728,13 +731,6 @@ impl Checkbox {
     /// label-derived name exactly as the HTML name computation ranks it.
     pub fn aria_label(mut self, label: impl Into<gpui::SharedString>) -> Self {
         self.aria_label = Some(label.into());
-        self
-    }
-
-    /// The label's plain text, for the accessibility node. See the
-    /// `label_text` field for why an element-typed label is not enough.
-    fn a11y_label(mut self, text: impl Into<gpui::SharedString>) -> Self {
-        self.label_text = Some(text.into());
         self
     }
 
@@ -890,6 +886,7 @@ impl RenderOnce for Checkbox {
         // around a `size-2.5` checkmark, and `.checkbox__content` `text-sm`.
         // The `Sm` step scales all three together; `Md` is pinned.
         let (box_px, icon_px, text) = self.size.metrics();
+        let box_px = self.control_size.unwrap_or(box_px);
         let text = self.text_size.unwrap_or(text);
         let control_radius = if self.is_round {
             // `rounded-full` on the control: the fill matches it, the way the
@@ -1099,7 +1096,9 @@ impl RenderOnce for Checkbox {
             .when(!self.is_disabled && !self.is_read_only, |r| {
                 r.cursor(crate::util::interactive_cursor(cx))
             })
-            .children(
+            .map(|row| match self.option_layout {
+                Some((key, render)) => row.w_full().child(render(&key, checkbox_state, boxel.into_any_element())),
+                None => row.children(
                 std::iter::once(boxel.into_any_element())
                     .chain(children)
                     .chain(self.is_required.then(|| {
@@ -1108,7 +1107,8 @@ impl RenderOnce for Checkbox {
                             .child("*")
                             .into_any_element()
                     })),
-            )
+            ),
+            })
             .text_size(text)
             .line_height(crate::util::leading_for(text).unwrap_or(px(20.)))
             .font_weight(gpui::FontWeight::MEDIUM)
@@ -1177,6 +1177,9 @@ impl RenderOnce for Checkbox {
                 gpui::div()
                     .w_full()
                     .pl(box_px + px(12.))
+                    .when(self.is_disabled, |el| {
+                        el.opacity(cx.layout().disabled_opacity)
+                    })
                     .child(crate::field::Description::new(description)),
             );
         }
@@ -1258,9 +1261,55 @@ pub struct CheckboxGroup {
     form_state: Rc<RefCell<crate::form::LiveFormFieldState>>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
+    options_sx: Option<Box<gpui::StyleRefinement>>,
+    option_layout: Option<OptionLayout>,
+    control_size: Option<Pixels>,
+    round: bool,
+    indicator: Option<std::sync::Arc<dyn Fn(&gpui::SharedString, CheckboxState) -> AnyElement>>,
 }
 
+type OptionLayout =
+    std::sync::Arc<dyn Fn(&gpui::SharedString, CheckboxState, AnyElement) -> AnyElement>;
+
 impl CheckboxGroup {
+    /// Compose the clickable row from the option key, its live state
+    /// and the built-in control. Supply the visible label in the returned row.
+    /// The group retains its accessible name, keyboard handling and form value.
+    pub fn option_layout(
+        mut self,
+        render: impl Fn(&gpui::SharedString, CheckboxState, AnyElement) -> AnyElement + 'static,
+    ) -> Self {
+        self.option_layout = Some(std::sync::Arc::new(render));
+        self
+    }
+
+    /// Style the options container independently of the group label and help.
+    pub fn options_sx(mut self, style: impl FnOnce(gpui::Div) -> gpui::Div) -> Self {
+        crate::util::refine_sx(&mut self.options_sx, style);
+        self
+    }
+
+    /// Override the control edge length without resizing the label or indicator.
+    pub fn control_size(mut self, size: impl Into<Pixels>) -> Self {
+        self.control_size = Some(size.into().max(px(1.)));
+        self
+    }
+
+    /// Round each control to a circle, as with [`Checkbox::is_round`].
+    pub fn is_round(mut self, round: bool) -> Self {
+        self.round = round;
+        self
+    }
+
+    /// Replace the built-in selection mark for each option.
+    pub fn indicator(
+        mut self,
+        render: impl Fn(&gpui::SharedString, CheckboxState) -> AnyElement + 'static,
+    ) -> Self {
+        self.indicator = Some(std::sync::Arc::new(render));
+        self
+    }
+
     /// Creates a group with the given element id and options.
     pub fn new(id: impl Into<gpui::ElementId>, options: Vec<CheckboxOption>) -> Self {
         Self {
@@ -1289,6 +1338,11 @@ impl CheckboxGroup {
                 restore: None,
             })),
             sx: None,
+            options_sx: None,
+            option_layout: None,
+            control_size: None,
+            round: false,
+            indicator: None,
         }
     }
 
@@ -1489,7 +1543,6 @@ impl RenderOnce for CheckboxGroup {
             .map(|option| option.key.clone())
             .collect();
 
-        let colors = cx.colors();
         let is_invalid = self.is_invalid || self.error_message.is_some();
         {
             let mut state = self.form_state.borrow_mut();
@@ -1525,8 +1578,7 @@ impl RenderOnce for CheckboxGroup {
                 })
             })
             .flex()
-            .flex_col()
-            .gap(px(16.));
+            .flex_col();
 
         if let Some(label) = &self.label {
             root = root.child(
@@ -1537,10 +1589,16 @@ impl RenderOnce for CheckboxGroup {
             );
         }
 
-        // `.checkbox-group` gives each option `mt-4`.
+        if let Some(description) = self.description {
+            root = root.child(crate::field::Description::new(description));
+        }
+        // The margin belongs to each checkbox, including the first one.
+        // The label and group description are adjacent without that gap.
         let mut list = gpui::div().flex().gap(px(16.));
         list = match self.orientation {
-            herogpui_core::Orientation::Vertical => list.flex_col(),
+            herogpui_core::Orientation::Vertical => list
+                .flex_col()
+                .when(!self.options.is_empty(), |list| list.mt(px(16.))),
             herogpui_core::Orientation::Horizontal => list.flex_row().flex_wrap(),
         };
 
@@ -1548,23 +1606,6 @@ impl RenderOnce for CheckboxGroup {
             let key = option.key.clone();
             let checked = value.contains(&key);
             let disabled = self.is_disabled || option.is_disabled;
-
-            let mut label_el = gpui::div()
-                .flex()
-                .flex_col()
-                // `.checkbox` is `gap-1` between its content and description.
-                .gap(px(4.))
-                .child(gpui::div().child(option.label.to_string()));
-            if let Some(description) = &option.description {
-                label_el = label_el.child(
-                    gpui::div()
-                        .text_size(px(12.))
-                        .line_height(px(16.))
-                        .font_weight(gpui::FontWeight::NORMAL)
-                        .text_color(colors.muted)
-                        .child(description.to_string()),
-                );
-            }
 
             let selection = value.clone();
             let on_change = self.on_change.clone();
@@ -1575,8 +1616,10 @@ impl RenderOnce for CheckboxGroup {
                 .is_read_only(self.is_read_only)
                 .is_invalid(is_invalid)
                 .variant(self.variant)
-                .label(label_el)
-                .a11y_label(option.label.clone())
+                .label(option.label.clone())
+                .when_some(option.description.clone(), |checkbox, description| {
+                    checkbox.description(description)
+                })
                 .on_change(move |_next, window, cx| {
                     let mut set = selection.clone();
                     if !set.remove(&key) {
@@ -1594,19 +1637,27 @@ impl RenderOnce for CheckboxGroup {
                         cb(&set, window, cx);
                     }
                 });
+            checkbox.control_size = self.control_size;
+            checkbox = checkbox.is_round(self.round);
+            if let Some(layout) = &self.option_layout {
+                checkbox.option_layout = Some((option.key.clone(), layout.clone()));
+            }
+            if let Some(indicator) = &self.indicator {
+                let indicator = indicator.clone();
+                let key = option.key.clone();
+                checkbox = checkbox.indicator(move |state| indicator(&key, state));
+            }
             if first_enabled == Some(index) {
                 checkbox = checkbox.form_focus_target(self.form_state.clone());
             }
             list = list.child(checkbox);
         }
 
-        root = root.child(list);
+        root = root.child(crate::util::apply_sx(list, &self.options_sx));
 
         let error = is_invalid.then(|| self.error_message.clone()).flatten();
         if let Some(error) = crate::anim::field_error_panel(&self.id, error, window, cx) {
             root = root.child(error);
-        } else if let Some(description) = self.description {
-            root = root.child(crate::field::Description::new(description));
         }
 
         root = crate::util::apply_sx(root, &self.sx);

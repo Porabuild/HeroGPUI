@@ -3,7 +3,7 @@
 
 use super::*;
 
-// React displays selected tags in insertion order. The component callback
+// React displays selected collection items in insertion order. The component callback
 // supplies a set, so keep the existing order and append new keys. When a
 // single action adds several keys, use their order in the collection.
 fn tag_selection_order(
@@ -24,6 +24,102 @@ fn tag_selection_order(
         }
     }
     ordered
+}
+
+/// Stable fallback initials match the tagged demo when its remote images
+/// are unavailable. Keep the same accessible descriptions as the visual rows.
+fn user_list(id: &'static str, cx: &gpui::App) -> h::ListBox {
+    let users = [
+        ("1", "Bob", "bob@heroui.com", "B"),
+        ("2", "Fred", "fred@heroui.com", "F"),
+        ("3", "Martha", "martha@heroui.com", "M"),
+    ];
+    let muted = cx.colors().muted;
+    let items = users
+        .iter()
+        .map(|&(key, name, email, _)| h::ListBoxItem::new(key, name).description(email))
+        .collect();
+    h::ListBox::new(id, items)
+        .aria_label("Users")
+        .item_content(move |key, _| {
+            let &(_, name, email, fallback) = users
+                .iter()
+                .find(|user| user.0 == key.as_ref())
+                .expect("user row");
+            gpui::div()
+                .flex()
+                .items_center()
+                .gap(px(12.))
+                .flex_1()
+                .min_w_0()
+                .child(
+                    h::Avatar::new(el_id(format!("{id}-avatar-{key}")))
+                        .name(name)
+                        .fallback(fallback)
+                        .size(Size::Sm),
+                )
+                .child(
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .min_w_0()
+                        .child(
+                            gpui::div()
+                                .font_weight(gpui::FontWeight::MEDIUM)
+                                .child(name),
+                        )
+                        .child(
+                            gpui::div()
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(muted)
+                                .child(email),
+                        ),
+                )
+                .into_any_element()
+        })
+}
+
+fn list_panel(list: h::ListBox, cx: &gpui::App) -> AnyElement {
+    h::Surface::new()
+        .padding(px(0.))
+        .sx(|el| {
+            el.w(px(256.))
+                .rounded(px(24.))
+                .shadow(cx.layout().surface_shadow.clone())
+        })
+        .child(list)
+        .into_any_element()
+}
+
+fn file_actions(id: &'static str, cx: &mut Context<'_, Gallery>) -> h::ListBox {
+    h::ListBox::new(
+        id,
+        vec![
+            h::ListBoxItem::section("Actions"),
+            h::ListBoxItem::new("new-file", "New file")
+                .icon(h::IconName::FilePlus.path())
+                .description("Create a new file")
+                .shortcut("⌘ N"),
+            h::ListBoxItem::new("edit-file", "Edit file")
+                .icon(h::IconName::Pencil.path())
+                .description("Make changes")
+                .shortcut("⌘ E"),
+            h::ListBoxItem::separator(),
+            h::ListBoxItem::section("Danger zone"),
+            h::ListBoxItem::new("delete-file", "Delete file")
+                .icon(h::IconName::Trash2.path())
+                .description("Move to trash")
+                .shortcut("⌘ ⇧ D")
+                .danger(),
+        ],
+    )
+    .aria_label("File actions")
+    .padding(px(8.))
+    .on_action(cx.listener(|_, key: &SharedString, _, cx| {
+        h::Toast::new(format!("Selected item: {key}"))
+            .push(Some(std::time::Duration::from_secs(4)), cx);
+    }))
 }
 
 impl Gallery {
@@ -697,6 +793,33 @@ impl Gallery {
     }
 
     pub fn page_list_box(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
+        let chosen = self
+            .demo_selections
+            .entry("lb-controlled")
+            .or_insert_with(|| vec!["1".into()])
+            .clone();
+        let caption = if chosen.is_empty() {
+            "None".to_owned()
+        } else {
+            chosen
+                .iter()
+                .map(|k| k.as_ref())
+                .collect::<Vec<&str>>()
+                .join(", ")
+        };
+        let check_color = cx.colors().accent.soft_foreground(cx.colors().foreground);
+        let custom_check = move |selected| {
+            gpui::div()
+                .when(selected, |el| {
+                    el.child(
+                        gpui::svg()
+                            .size(px(16.))
+                            .path(h::icons::CHECK)
+                            .text_color(check_color),
+                    )
+                })
+                .into_any_element()
+        };
         let selection = self.list_selection.clone();
         let items = vec![
             h::ListBoxItem::section("Mail"),
@@ -717,173 +840,42 @@ impl Gallery {
                 // leading `Avatar size="sm"` and label/description stack.
                 (
                     "Usage", "Labels use 14px text with 20px lines; descriptions and section headers use 12px text with 16px lines.",
-                    specimen_body("lb-main", col(vec![{
-                        let muted = cx.colors().muted;
-                        gpui::div()
-                            .w(px(220.))
-                            .child(
-                                h::ListBox::new(
-                                    "lb-usage",
-                                    vec![
-                                        h::ListBoxItem::new("1", "Bob")
-                                            .description("bob@heroui.com"),
-                                        h::ListBoxItem::new("2", "Fred")
-                                            .description("fred@heroui.com"),
-                                        h::ListBoxItem::new("3", "Martha")
-                                            .description("martha@heroui.com"),
-                                    ],
-                                )
-                                .aria_label("Users")
-                                .selection_mode(SelectionMode::Single)
-                                .item_content(move |key, _| {
-                                    let (name, email, fallback) = match &**key {
-                                        "1" => ("Bob", "bob@heroui.com", "B"),
-                                        "2" => ("Fred", "fred@heroui.com", "F"),
-                                        _ => ("Martha", "martha@heroui.com", "M"),
-                                    };
-                                    gpui::div()
-                                        .flex()
-                                        .flex_row()
-                                        .items_center()
-                                        .gap(px(12.))
-                                        .flex_1()
-                                        .min_w_0()
-                                        .child(
-                                            h::Avatar::new(el_id(format!(
-                                                "lb-usage-avatar-{key}"
-                                            )))
-                                            .name(name)
-                                            .src(sample_avatar_source())
-                                            .fallback(fallback)
-                                            .size(Size::Sm),
-                                        )
-                                        .child(
-                                            gpui::div()
-                                                .flex()
-                                                .flex_col()
-                                                .min_w_0()
-                                                .child(
-                                                    gpui::div()
-                                                        .font_weight(gpui::FontWeight::MEDIUM)
-                                                        .child(name),
-                                                )
-                                                .child(
-                                                    gpui::div()
-                                                        .text_size(px(12.))
-                                                        .line_height(px(16.))
-                                                        .text_color(muted)
-                                                        .child(email),
-                                                ),
-                                        )
-                                        .into_any_element()
-                                }),
-                            )
-                            .into_any_element()
-                    }]), cx),
+                    specimen_body("lb-main", gpui::div().w(px(220.))
+                        .child(user_list("lb-usage", cx).selection_mode(SelectionMode::Single))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Disabled Items",
-                    specimen_body("lb-disabled", col(vec![gpui::div()
-                        .w(px(280.))
-                        .child(
-                            h::ListBox::new(
-                                "lb-disabled",
-                                vec![
-                                    h::ListBoxItem::new("inbox", "Inbox"),
-                                    h::ListBoxItem::new("sent", "Sent"),
-                                    h::ListBoxItem::new("drafts", "Drafts"),
-                                ],
-                            )
-                            .aria_label("Mail folders")
-                            .selection_mode(SelectionMode::None)
-                            .disabled_keys([SharedString::from("drafts")]),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("lb-disabled", list_panel(file_actions("lb-disabled", cx)
+                        .selection_mode(SelectionMode::None)
+                        .disabled_keys([SharedString::from("delete-file")]), cx), cx),
                 ),
                 (
                     "With Sections",
-                    specimen_body("lb-sections", col(vec![gpui::div()
-                        .w(px(256.))
-                        .child(h::ListBox::new(
-                            "lb-sections",
-                            vec![
-                                h::ListBoxItem::section("Actions"),
-                                h::ListBoxItem::new("new-file", "New file")
-                                    .description("Create a new file")
-                                    .shortcut("⌘ N"),
-                                h::ListBoxItem::new("edit-file", "Edit file")
-                                    .description("Make changes")
-                                    .shortcut("⌘ E"),
-                                h::ListBoxItem::separator(),
-                                h::ListBoxItem::section("Danger zone"),
-                                h::ListBoxItem::new("delete-file", "Delete file")
-                                    .description("Move to trash")
-                                    .shortcut("⌘ ⇧ D")
-                                    .danger(),
-                            ],
-                        ).aria_label("File actions").on_action(cx.listener(|this, key: &SharedString, _, cx| {
-                            this.set_demo_text_value("lb-section-action", key.to_string());
-                            cx.notify();
-                        })))
-                        .into_any_element(), para(&format!("Selected item: {}", self.demo_text_value("lb-section-action")), cx)]), cx),
+                    specimen_body("lb-sections", list_panel(file_actions("lb-sections", cx)
+                        .selection_mode(SelectionMode::None), cx), cx),
                 ),
                 (
                     "Multi Select",
-                    specimen_body("lb-multiple", col(vec![gpui::div()
-                        .w(px(280.))
-                        .child(
-                            h::ListBox::new(
-                                "lb-multi-select",
-                                vec![
-                                    h::ListBoxItem::new("inbox", "Inbox"),
-                                    h::ListBoxItem::new("sent", "Sent"),
-                                    h::ListBoxItem::new("spam", "Spam"),
-                                ],
-                            )
-                            .aria_label("Mail folders")
-                            .selection_mode(SelectionMode::Multiple)
-                            .selected_keys(selection.iter().cloned())
-                            .on_selection_change(cx.listener(
-                                |this, keys: &HashSet<SharedString>, _, cx| {
-                                    this.list_selection = keys.clone();
-                                    cx.notify();
-                                },
-                            )),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("lb-multiple", list_panel(user_list("lb-multi-select", cx)
+                        .selection_mode(SelectionMode::Multiple), cx), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("lb-controlled", col(vec![
-                        gpui::div()
-                            .w(px(280.))
-                            .child(
-                                h::ListBox::new(
-                                    "lb-controlled",
-                                    vec![
-                                        h::ListBoxItem::new("inbox", "Inbox"),
-                                        h::ListBoxItem::new("sent", "Sent"),
-                                        h::ListBoxItem::new("spam", "Spam"),
-                                    ],
-                                )
-                                .aria_label("Mail folders")
-                                .selection_mode(SelectionMode::Multiple)
-                                .selected_keys(selection.iter().cloned())
-                                // `onAction` fires on a press, selection or not.
-                                .on_action(cx.listener(|this, key: &SharedString, _, cx| {
-                                    this.set_demo_text_value("lb-action", key.to_string());
-                                    cx.notify();
-                                }))
-                                .on_selection_change(cx.listener(
-                                    |this, keys: &HashSet<SharedString>, _, cx| {
-                                        this.list_selection = keys.clone();
-                                        cx.notify();
-                                    },
-                                )),
-                            )
-                            .into_any_element(),
-                        para(&format!("{} selected", selection.len()), cx),
-                    ]), cx),
+                    specimen_body("lb-controlled", gpui::div().flex().flex_col().gap(px(16.))
+                        .child(list_panel(user_list("lb-controlled", cx)
+                            .selection_mode(SelectionMode::Multiple)
+                            .selected_keys(chosen)
+                            .indicator(custom_check)
+                            .on_selection_change(cx.listener(|this, keys: &HashSet<SharedString>, _, cx| {
+                                let previous = this.demo_selection("lb-controlled");
+                                let next = tag_selection_order(&previous, keys, &["1", "2", "3"]);
+                                this.set_demo_selection("lb-controlled", next);
+                                cx.notify();
+                            })), cx))
+                        .child(h::a11y::static_text("lb-caption", format!("Selected: {caption}"), cx)
+                            .text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Scrollbar Modes", "The two visible modes use GPUI overlays and follow the platform auto-hide setting. Hidden keeps wheel and keyboard scrolling.",
@@ -920,55 +912,26 @@ impl Gallery {
                 ),
                 (
                     "Virtualization", "`row_height` makes the list geometry computable instead of laid out, so a uniform `VirtualList` builds only the rows in view — one thousand users, fifty pixels each. The fixed-row list caps at `max_h`, shrinks below it in a bounded parent, and PageUp/PageDown move by the visible viewport, including after resize, while skipping disabled stops.",
-                    specimen_body("lb-virtualization", col(vec![
-                        gpui::div()
-                            .w(px(300.))
-                            .child(
-                                h::ListBox::new("lb-virtual", virtual_users())
-                                    .aria_label("Users")
-                                    .selection_mode(SelectionMode::None)
-                                    .row_height(px(50.))
-                                    .max_h(px(400.)),
-                            )
-                            .into_any_element(),
-                        gpui::div()
-                            .w(px(300.))
-                            .child(
-                                h::ListBox::new("lb-virtual-var", virtual_users_described())
-                                    .aria_label("Users with descriptions")
-                                    .selection_mode(SelectionMode::None)
-                                    .estimated_row_height(px(44.))
-                                    .heading_height(px(28.))
-                                    .max_h(px(400.)),
-                            )
-                            .into_any_element(),
-                        para(
-                            "`estimated_row_height` is the other half: rows that are \
-                             *not* all one height, measured as they are built. Every \
-                             third row here carries a description, so it is taller.",
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("lb-virtualization", gpui::div().w(px(300.))
+                        .child(h::ListBox::new("lb-virtual", virtual_users())
+                            .aria_label("Virtualized list with 1000 items")
+                            .selection_mode(SelectionMode::None)
+                            .row_height(px(50.)).max_h(px(400.)))
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Custom Check Icon", "There is no separate indicator part; a row's `variant` carries the indicator style, so the danger row below shows the same tick in its own colour.",
-                    specimen_body("lb-check-icon", col(vec![
-                        gpui::div()
-                            .w(px(280.))
-                            .child(
-                                h::ListBox::new(
-                                    "lb-check",
-                                    vec![
-                                        h::ListBoxItem::new("keep", "Keep"),
-                                        h::ListBoxItem::new("delete", "Delete").danger(),
-                                    ],
-                                )
-                                .aria_label("Actions")
-                                .selection_mode(SelectionMode::Multiple)
-                                .default_selected_keys([SharedString::from("keep")]),
-                            )
-                            .into_any_element(),
-                    ]), cx),
+                    "Variable Row Heights", "The list measures rows as they appear. A heading starts each batch of 100 users and every third user has a description.",
+                    specimen_body("lb-variable", gpui::div().w(px(300.))
+                        .child(h::ListBox::new("lb-virtual-var", virtual_users_described())
+                            .aria_label("Users with descriptions")
+                            .selection_mode(SelectionMode::None)
+                            .estimated_row_height(px(44.)).heading_height(px(28.)).max_h(px(400.)))
+                        .into_any_element(), cx),
+                ),
+                (
+                    "Custom Check Icon", "The indicator slot draws a check in the accent foreground for each selected user.",
+                    specimen_body("lb-check-icon", list_panel(user_list("lb-check", cx)
+                        .selection_mode(SelectionMode::Multiple).indicator(custom_check), cx), cx),
                 ),
                 (
                     "Row Padding",

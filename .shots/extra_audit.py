@@ -952,6 +952,17 @@ EXTRA_OK_SCOPED = {
     # `Checkbox.Indicator` takes children (the closure receives CheckboxState),
     # and its "Full Rounded" example rounds `Checkbox.Control` with a class.
     'Checkbox.indicator': 'composition',
+    # with-custom-indicator.tsx, features-and-addons.tsx and
+    # delivery-and-payment.tsx compose each clickable Content around
+    # Control, then style the group of rows and the individual controls.
+    'CheckboxGroup.indicator': 'composition',
+    'CheckboxGroup.is_round': 'no-classname',
+    'CheckboxGroup.option_layout': 'composition',
+    'RadioGroup.option_layout': 'composition',
+    'CheckboxGroup.control_size': 'no-classname',
+    'RadioGroup.control_size': 'no-classname',
+    'CheckboxGroup.options_sx': 'no-classname',
+    'RadioGroup.options_sx': 'no-classname',
     # v3 builds a Select's list out of `ListBox` parts and its trigger out of
     # `Select.Value`; a monolithic Select takes each as a slot.
     'Select.section_before': 'composition',

@@ -462,7 +462,7 @@ fn radio_indicator_receives_field_state_and_reacts_to_selection(cx: &mut TestApp
         .iter()
         .any(|state| { state == "Pro plan:selected=false:invalid=true:required=true" }));
 
-    click(cx, 48., 46.);
+    click(cx, 48., 62.);
     flush_frame(cx);
     assert!(recorded
         .borrow()
@@ -491,11 +491,11 @@ fn per_radio_field_error_is_outside_the_clickable_content(cx: &mut TestAppContex
 
     // The error is a sibling below Radio.Content and must not inherit its
     // click listener.
-    click(cx, 80., 31.);
+    click(cx, 80., 47.);
     assert!(recorded.borrow().is_empty());
 
     // Its 16px line plus the 4px radio gap moves the second option down.
-    click(cx, 48., 60.);
+    click(cx, 48., 76.);
     assert_eq!(recorded.borrow().as_slice(), ["pro"]);
 }
 
@@ -849,7 +849,7 @@ fn radio_group_read_only_pointer_moves_focus_without_selection(cx: &mut TestAppC
         .into_any_element()
     });
 
-    click(cx, 48., 46.);
+    click(cx, 48., 62.);
     flush_frame(cx);
     assert_eq!(
         selected_seen.borrow().as_str(),
@@ -936,7 +936,7 @@ fn radio_option_value_drives_callback_and_form_not_visible_label(cx: &mut TestAp
     });
 
     assert!(labels_seen.borrow().iter().any(|label| label == "Pro plan"));
-    click(cx, 48., 46.);
+    click(cx, 48., 62.);
     assert_eq!(changed.borrow().as_slice(), ["pro"]);
 }
 
@@ -961,7 +961,7 @@ fn radio_option_disabled_is_skipped_by_arrows_and_pointer(cx: &mut TestAppContex
 
     press(cx, "tab");
     press(cx, "down");
-    click(cx, 8., 46.);
+    click(cx, 8., 62.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["three"],

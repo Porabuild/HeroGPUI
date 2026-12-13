@@ -194,6 +194,22 @@ pub fn static_text(
     })
 }
 
+/// Apply inline formatting to a visible caption while exposing its complete
+/// string as a single non-interactive label on native and web.
+pub fn styled_text(
+    id: impl Into<gpui::ElementId>,
+    text: impl Into<SharedString>,
+    cx: &gpui::App,
+    style: impl FnOnce(gpui::StyledText) -> gpui::StyledText,
+) -> gpui::Stateful<gpui::Div> {
+    use gpui::{InteractiveElement, ParentElement};
+    let text = text.into();
+    let caption = style(gpui::StyledText::new(text.clone()));
+    observe(gpui::div().id(id).child(caption), cx, None, |el| {
+        el.a11y(Role::Label).a11y_text(&text, None)
+    })
+}
+
 /// Attach geometry only in a gallery with an active semantic adapter.
 pub(crate) fn observe<E: gpui::ParentElement>(
     element: E,

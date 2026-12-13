@@ -78,6 +78,207 @@ fn dialog_trigger_card(
         )
 }
 
+/// Keep code in the paragraph's own shaping and wrapping pass. Splitting
+/// text into flex items would also split the accessible sentence.
+fn overlay_help(text: String, cx: &gpui::App) -> impl IntoElement {
+    let colors = cx.colors();
+    let mut spans = [
+        "useState",
+        "useOverlayState",
+        "open()",
+        "close()",
+        "toggle()",
+    ]
+    .into_iter()
+    .filter_map(|word| text.find(word).map(|start| start..start + word.len()))
+    .collect::<Vec<_>>();
+    spans.sort_by_key(|span| span.start);
+    h::a11y::styled_text("method-help", text, cx, |caption| {
+        caption
+            .with_highlights(spans.iter().enumerate().map(|(index, span)| {
+                (
+                    span.clone(),
+                    gpui::HighlightStyle {
+                        color: Some(if index == 0 {
+                            colors.foreground
+                        } else {
+                            colors.muted
+                        }),
+                        ..Default::default()
+                    },
+                )
+            }))
+            .with_font_family_overrides(
+                spans
+                    .into_iter()
+                    .map(|span| (span, crate::app::MONO_FONT.into())),
+            )
+    })
+    .text_color(colors.muted)
+    .text_size(px(14.))
+    .line_height(px(22.75))
+    .whitespace_normal()
+}
+
+/// Keep both tagged compositions in a section. An isolated capture can
+/// address either one, and an unfiltered open preview opens only the first.
+fn controlled_examples(
+    gallery: &Gallery,
+    keys: [&'static str; 2],
+    kind: &'static str,
+    cx: &mut Context<'_, Gallery>,
+) -> AnyElement {
+    let noun = match kind {
+        "Drawer" => "drawer",
+        "Dialog" => "alert dialog",
+        _ => "modal",
+    };
+    let mut stack = gpui::div()
+        .id(el_id(format!("{}-examples", keys[0])))
+        .flex()
+        .flex_col()
+        .w_full()
+        .max_w(px(448.))
+        .max_h_full()
+        .overflow_y_scroll()
+        .gap(px(32.));
+    let mut first_visible = true;
+    for (index, key) in keys.into_iter().enumerate() {
+        if !crate::control::specimen_wanted(key, cx) {
+            continue;
+        }
+        let second = index == 1;
+        let open = gallery.demo_flag(key, first_visible && gallery.overlays_open);
+        first_visible = false;
+        let (heading, help, title, body) = if second {
+            (
+                "With useOverlayState()",
+                "Use the useOverlayState hook for a cleaner API with convenient methods like open(), close(), and toggle().".to_string(),
+                "Controlled with useOverlayState()",
+                "The useOverlayState hook provides dedicated methods for common operations. No need to manually create callbacks—just use state.open(), state.close(), or state.toggle().".to_string(),
+            )
+        } else {
+            let extra = if kind == "Drawer" {
+                ""
+            } else {
+                " Perfect for basic use cases."
+            };
+            let panel = if kind == "Dialog" { "dialog" } else { noun };
+            (
+                "With React.useState()",
+                format!("Control the {noun} using React's useState hook for simple state management.{extra}"),
+                "Controlled with useState()",
+                format!("This {noun} is controlled by React's useState hook. Pass isOpen and onOpenChange props to manage the {panel} state externally."),
+            )
+        };
+        let change = cx.listener(move |this, next: &bool, _, cx| {
+            this.set_demo_flag(key, *next);
+            cx.notify();
+        });
+        let close = |label: &'static str, variant: Variant| {
+            h::Button::new(el_id(format!("{key}-{label}")))
+                .label(label)
+                .variant(variant)
+                .on_press(cx.listener(move |this, _, _, cx| {
+                    this.set_demo_flag(key, false);
+                    cx.notify();
+                }))
+        };
+        let tone = if second {
+            Color::Success
+        } else {
+            Color::Accent
+        };
+        let panel = match kind {
+            "Drawer" => h::Drawer::new()
+                .id(key)
+                .title(title)
+                .is_open(open)
+                .placement(h::DrawerPlacement::Right)
+                .is_dismissible(true)
+                .child(h::DrawerCloseTrigger::new())
+                .child(h::a11y::static_text("drawer-copy", body, cx).whitespace_normal())
+                .footer_child(close("Close", Variant::Primary))
+                .on_open_change(change)
+                .into_any_element(),
+            "Dialog" => h::AlertDialog::new(title)
+                .id(key)
+                .is_open(open)
+                .status(tone)
+                .description(body)
+                .child(h::AlertDialogCloseTrigger::new())
+                .footer_child(close("Cancel", Variant::Tertiary))
+                .footer_child(close("Confirm", Variant::Primary))
+                .on_open_change(change)
+                .into_any_element(),
+            _ => h::Modal::new()
+                .id(key)
+                .title(title)
+                .is_open(open)
+                .is_dismissible(true)
+                .panel_width(px(360.))
+                .icon(h::icons::CHECK_CIRCLE)
+                .icon_color(tone)
+                .child(h::ModalCloseTrigger::new())
+                .child(h::a11y::static_text("modal-copy", body, cx).whitespace_normal())
+                .footer_child(close("Cancel", Variant::Secondary))
+                .footer_child(close("Confirm", Variant::Primary))
+                .on_open_change(change)
+                .into_any_element(),
+        };
+        let action = |toggle: bool| {
+            let label = if toggle {
+                "Toggle".to_owned()
+            } else {
+                format!("Open {kind}")
+            };
+            let suffix = if toggle { "toggle" } else { "open" };
+            h::Button::new(el_id(format!("{key}-{suffix}")))
+                .label(label)
+                .size(Size::Sm)
+                .variant(if toggle {
+                    Variant::Tertiary
+                } else {
+                    Variant::Secondary
+                })
+                .on_press(cx.listener(move |this, _, _, cx| {
+                    this.set_demo_flag(key, !toggle || !open);
+                    cx.notify();
+                }))
+        };
+        let surface = h::Surface::new()
+            .padding(px(16.))
+            .gap(px(12.))
+            .sx(|el| el.w_full().rounded(px(16.)).shadow_sm())
+            .child(overlay_status(key, open, cx))
+            .child(
+                gpui::div()
+                    .flex()
+                    .gap(px(8.))
+                    .child(action(false))
+                    .child(action(true)),
+            );
+        stack = stack.child(
+            gpui::div()
+                .id(el_id(format!("{key}-example")))
+                .flex_none()
+                .flex()
+                .flex_col()
+                .gap(px(12.))
+                .child(
+                    h::a11y::static_text("method", heading, cx)
+                        .text_size(px(18.))
+                        .line_height(px(28.))
+                        .font_weight(gpui::FontWeight::SEMIBOLD),
+                )
+                .child(overlay_help(help, cx))
+                .child(surface)
+                .child(gpui::div().absolute().child(panel)),
+        );
+    }
+    stack.into_any_element()
+}
+
 impl Gallery {
     // Overlays
     // -----------------------------------------------------------------------
@@ -256,20 +457,8 @@ impl Gallery {
                 ),
                 (
                     "Controlled State",
-                    stretch_col(vec![overlay_demo(
-                        "ad-controlled",
-                        "Open (controlled)",
-                        h::AlertDialog::new("Controlled").id("ad-controlled")
-                            .description("The flag lives with the caller; closing reports through onOpenChange.")
-                            .is_open(self.demo_overlay("ad-controlled"))
-                            .child(h::AlertDialogCloseTrigger::new())
-                            .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                this.set_demo_flag("ad-controlled", *v);
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        cx,
-                    )]),
+                    "The two HeroUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
+                    controlled_examples(self, ["ad-controlled", "ad-overlay-state"], "Dialog", cx),
                 ),
                 (
                     "Custom Icon",
@@ -673,40 +862,8 @@ impl Gallery {
                 ),
                 (
                     "Controlled State",
-                    stretch_col(vec![
-                        gpui::div()
-                            .flex()
-                            .justify_center()
-                            .child(para(
-                                &format!(
-                                    "The flag lives with the caller: {}",
-                                    if self.demo_overlay("dr-controlled") {
-                                        "open"
-                                    } else {
-                                        "closed"
-                                    }
-                                ),
-                                cx,
-                            ))
-                            .into_any_element(),
-                        overlay_demo(
-                            "dr-controlled",
-                            "Open (controlled)",
-                            h::Drawer::new()
-                                .id("dr-controlled")
-                                .is_open(self.demo_overlay("dr-controlled"))
-                                .title("Controlled")
-                                .is_dismissible(true)
-                                .child(h::DrawerCloseTrigger::new())
-                                .child(gpui::div().child("Closing reports through onOpenChange."))
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("dr-controlled", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    "The two HeroUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
+                    controlled_examples(self, ["dr-controlled", "dr-overlay-state"], "Drawer", cx),
                 ),
                 (
                     "With Form",
@@ -821,7 +978,6 @@ impl Gallery {
 
     pub fn page_modal(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let is_open = self.modal_open;
-        let md_controlled = self.demo_overlay("md-controlled");
         let md_form = self.demo_overlay("md-form");
         let md_custom = self.demo_overlay("md-custom");
         let md_bd_custom = self.demo_overlay("md-bd-custom");
@@ -991,35 +1147,8 @@ impl Gallery {
                 ),
                 (
                     "Controlled State",
-                    stretch_col(vec![
-                        gpui::div().flex().justify_center().child(
-                            para(
-                                &format!(
-                                    "The flag lives with the caller: {}",
-                                    if md_controlled { "open" } else { "closed" }
-                                ),
-                                cx,
-                            )
-                        ).into_any_element(),
-                        overlay_demo(
-                            "md-controlled",
-                            "Open (controlled)",
-                            h::Modal::new()
-                                .id("md-controlled")
-                                .is_open(md_controlled)
-                                .title("Controlled")
-                                .radius(px(12.))
-                                .is_dismissible(true)
-                                .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().child("Closing reports through onOpenChange."))
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("md-controlled", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    "The two HeroUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
+                    controlled_examples(self, ["md-controlled", "md-overlay-state"], "Modal", cx),
                 ),
                 (
                     "With Form",

@@ -996,7 +996,7 @@
         "prop": "estimatedRowHeight",
         "type": "number | undefined",
         "default": "—",
-        "description": "Estimated variable row geometry enables measured list virtualization.",
+        "description": "Variable Row Heights measures section headings and rows with or without email descriptions.",
         "rustOwner": "ListBox",
         "rust": "estimated_row_height(px)",
         "status": "implemented"
@@ -6423,21 +6423,21 @@
       {
         "name": "Checkbox.Content",
         "slot": "checkbox-content",
-        "description": "Option label and optional description content.",
+        "description": "The clickable label and control can be arranged with option_layout. The description sits outside the hit target.",
         "rustOwner": "CheckboxGroup",
         "status": "implemented"
       },
       {
         "name": "Checkbox.Control",
         "slot": "checkbox-control",
-        "description": "Selection control inherited from Checkbox.",
+        "description": "CheckboxGroup::control_size and is_round style the inherited control.",
         "rustOwner": "CheckboxGroup",
         "status": "implemented"
       },
       {
         "name": "Checkbox.Indicator",
         "slot": "checkbox-indicator",
-        "description": "Selection mark inherited from Checkbox.",
+        "description": "CheckboxGroup::indicator receives the option key and live CheckboxState.",
         "rustOwner": "CheckboxGroup",
         "status": "implemented"
       },
@@ -6502,20 +6502,20 @@
       },
       {
         "token": ".checkbox-group",
-        "description": "Group root stacks label, options and help/error text.",
-        "rust": "CheckboxGroup::render flex_col + gap(px(16.))",
+        "description": "The label and description precede the options. Validation errors follow them.",
+        "rust": "CheckboxGroup::render + options_sx",
         "status": "partial"
       },
       {
         "token": ".checkbox-group [data-slot=\"checkbox\"]",
-        "description": "Sixteen-pixel spacing between option rows.",
+        "description": "Vertical options each have a 16px top margin, including the first.",
         "rust": "option list gap(px(16.))",
         "status": "implemented"
       },
       {
         "token": ".checkbox",
         "description": "Per-option label/help stack.",
-        "rust": "label_el flex_col + gap(px(4.))",
+        "rust": "Checkbox::description + gap(px(4.))",
         "status": "implemented"
       },
       {
@@ -6945,12 +6945,12 @@
       {
         "token": ".radio-group",
         "description": "Group root around label, description, options and field error.",
-        "rust": "RadioGroup::render root flex_col + gap(px(4.))",
+        "rust": "RadioGroup::render + options_sx",
         "status": "partial"
       },
       {
         "token": ".radio-group[data-orientation=\"vertical\"] [data-slot=\"radio\"]",
-        "description": "Sixteen-pixel vertical option spacing.",
+        "description": "Each vertical option starts with 16px of spacing, including the first.",
         "rust": "vertical group gap(px(16.))",
         "status": "implemented"
       },
@@ -6974,13 +6974,13 @@
       },
       {
         "token": ".radio__content",
-        "description": "Clickable control and label row.",
+        "description": "RadioGroup::option_layout can position the control and label inside a custom row.",
         "rust": "gap(px(12.)) + text_size(px(14.)) + FontWeight::MEDIUM",
         "status": "implemented"
       },
       {
         "token": ".radio__control",
-        "description": "Primary selection box and field chrome; selected rest state clears the configured field border before hover or invalid precedence.",
+        "description": "RadioGroup::control_size sets the edge length. Selected controls clear the field border before hover or invalid styling.",
         "rust": "16px + key_radius + field background/shadow + selected transparent border",
         "status": "implemented"
       },
@@ -15583,7 +15583,7 @@
         "prop": "state",
         "type": "UseOverlayStateReturn",
         "default": "—",
-        "description": "Controlled overlay state; the port takes the two builders the hook would feed rather than the hook return.",
+        "description": "Use is_open and on_open_change to keep the panel, Open button, Toggle button and status in sync.",
         "rustOwner": "Drawer",
         "rust": "is_open + on_open_change",
         "status": "partial"
@@ -16151,7 +16151,7 @@
         "prop": "isOpen",
         "type": "boolean",
         "default": "—",
-        "description": "Controlled visibility.",
+        "description": "Controlled visibility shared by the trigger, Toggle button and status.",
         "rustOwner": "Sheet",
         "rust": "is_open(bool)",
         "status": "implemented"
@@ -16738,7 +16738,7 @@
         "prop": "state",
         "type": "UseOverlayStateReturn",
         "default": "—",
-        "description": "Controlled overlay state; the port takes the two builders the hook would feed rather than the hook return.",
+        "description": "Use is_open and on_open_change to keep the panel, Open button, Toggle button and status in sync.",
         "rustOwner": "Modal",
         "rust": "is_open + on_open_change",
         "status": "partial"
@@ -23599,7 +23599,7 @@
         "state": "Server errors displayed",
         "selector": "form validationErrors",
         "description": "Routed, not form-level: each named field displays its own messages in its error slot and blocks a native submit while present — unless it is disabled or read-only, which display without blocking. Delivery is keyed to the record's identity, so an edit stays suppressed across re-renders and reset keeps a clone from resurrecting a message.",
-        "rust": "Form::render delivery canvas -> FormField::deliver_server_errors -> InputState/OtpState routed_errors",
+        "rust": "Form::render absolute delivery canvas -> FormField::deliver_server_errors -> InputState/OtpState routed_errors",
         "status": "implemented"
       }
     ],
@@ -26416,7 +26416,7 @@
       {
         "name": "Fieldset.Actions",
         "slot": "fieldset__actions",
-        "description": "`flex items-center gap-2 pt-1`: the trailing row for submit/cancel controls, 8px apart with a 4px top offset.",
+        "description": "`flex items-center gap-2 pt-1`: the trailing row for submit and reset controls, 8px apart with a 4px top offset.",
         "rustOwner": "FieldsetActions",
         "status": "implemented"
       }

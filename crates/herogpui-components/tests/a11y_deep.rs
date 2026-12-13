@@ -213,14 +213,14 @@ fn two_checkbox_groups_keep_separate_selections(cx: &mut TestAppContext) {
         )
     });
 
-    click(cx, 8., 8.);
+    click(cx, 8., 24.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["left:1"],
         "clicking the left group's only option must change the left group alone"
     );
 
-    click(cx, COLUMN + 8., 8.);
+    click(cx, COLUMN + 8., 24.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["left:1", "right:1"],
@@ -486,6 +486,12 @@ fn static_text_captions_expose_distinct_values_without_focus(cx: &mut TestAppCon
                 .flex_col()
                 .child(a11y::static_text("shimmer-caption", "Shimmer", cx))
                 .child(a11y::static_text("pulse-caption", "Pulse", cx))
+                .child(a11y::styled_text(
+                    "inline-caption",
+                    "Call open()",
+                    cx,
+                    |text| text.with_font_family_overrides([(5..11, "monospace".into())]),
+                ))
         }
     }
     let (_, cx) = cx.add_window_view(|_, _| Captions);
@@ -505,7 +511,7 @@ fn static_text_captions_expose_distinct_values_without_focus(cx: &mut TestAppCon
             .map(|aria| aria["value"].as_str().expect("static text value"))
             .collect();
         values.sort_unstable();
-        assert_eq!(values, ["Pulse", "Shimmer"]);
+        assert_eq!(values, ["Call open()", "Pulse", "Shimmer"]);
         assert!(window.focused(cx).is_none());
     });
     #[cfg(feature = "gallery-source")]
@@ -520,9 +526,9 @@ fn static_text_captions_expose_distinct_values_without_focus(cx: &mut TestAppCon
             window.draw(cx).clear(cx);
         });
         let labels = FRAME.take();
-        assert_eq!(labels.len(), 2);
+        assert_eq!(labels.len(), 3);
         assert_ne!(labels[0].path, labels[1].path);
-        for (row, value) in labels.iter().zip(["Shimmer", "Pulse"]) {
+        for (row, value) in labels.iter().zip(["Shimmer", "Pulse", "Call open()"]) {
             assert_eq!(row.node.role(), a11y::Role::Label);
             assert_eq!(row.node.value(), Some(value));
             assert!(row.focus.is_none());

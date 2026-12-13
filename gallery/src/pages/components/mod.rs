@@ -547,6 +547,29 @@ pub(super) fn set_popover_open(
     }
 }
 
+/// Shared status line for the caller-controlled overlays.
+pub(super) fn overlay_status(key: &'static str, open: bool, cx: &gpui::App) -> impl IntoElement {
+    gpui::div()
+        .flex()
+        .items_center()
+        .gap(px(3.))
+        .text_size(px(12.))
+        .line_height(px(16.))
+        .child(
+            h::a11y::static_text(el_id(format!("{key}-status")), "Status:", cx)
+                .text_color(cx.colors().muted),
+        )
+        .child(
+            h::a11y::static_text(
+                el_id(format!("{key}-value")),
+                if open { "open" } else { "closed" },
+                cx,
+            )
+            .font_family(crate::app::MONO_FONT)
+            .font_weight(gpui::FontWeight::MEDIUM),
+        )
+}
+
 /// One overlay demo: the trigger, and the panel it opens.
 ///
 /// Every caller's panel is a window overlay — Modal, Drawer and AlertDialog
@@ -1066,7 +1089,7 @@ mod example_quality {
             ("list_box", "Disallow Empty Selection", "gpui::div()"),
             ("list_box", "Escape Key Behavior", "gpui::div()"),
             ("list_box", "Virtualization", "gpui::div()"),
-            ("list_box", "Custom Check Icon", "gpui::div()"),
+            ("list_box", "Custom Check Icon", "list_panel("),
             ("tag_group", "Escape Key Behavior", "h::TagGroup::new"),
             ("autocomplete", "Virtualization", "demo_field("),
             ("autocomplete", "Asynchronous Filtering", "row(vec!["),
@@ -1283,6 +1306,14 @@ mod example_quality {
     #[test]
     fn list_box_selection_modes_match_pinned_examples() {
         let page = page_fn(SRC, "list_box");
+        let fixed = section_body(page, "Virtualization");
+        assert!(fixed.contains(".row_height(px(50.))"));
+        assert!(!fixed.contains("estimated_row_height"));
+        assert!(
+            section_body(page, "Variable Row Heights").contains(".estimated_row_height(px(44.))")
+        );
+        assert!(section_body(page, "Controlled").contains(".indicator(custom_check)"));
+        assert!(section_body(page, "Custom Check Icon").contains(".indicator(custom_check)"));
         let modes = section_body(page, "Scrollbar Modes");
         for name in ["HeroUI thin", "Browser default", "Hidden", "Zebra"] {
             assert!(modes.contains(name));

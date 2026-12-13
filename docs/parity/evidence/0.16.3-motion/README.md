@@ -467,6 +467,22 @@ captions without an extra wheel event. Its open calendar still reported the
 keyboard proxy. A later focused Rust regression covers the calendar grid and
 header focus handles. The browser recording predates that correction.
 
+[Choices, overlays and lists](choices-overlays-and-lists.json) covers three
+successive builds with 80, 24 and 44 captures per port. Keeping the last
+measurement per case leaves 128 combinations. Four Variable Row Heights
+captures compare the ports only. Across the other 124, total absolute error
+against the tagged images fell from 2,207,529,240 to 428,756,439 on macOS
+and from 2,164,874,697 to 502,810,716 on web. Between ports it rose from
+82,726,207 to 159,334,349. Restoring missing copy also exposes differences
+in text rendering and wrapping. None of the 124 native frames matched exactly.
+
+The new browser recording follows the edited Start Date through End Date
+into the February 2026 calendar and back to End Date on Escape. The overlay
+recordings exercise both controlled triggers. Escape returns focus from
+Modal, Drawer and Sheet. Alert Dialog stays open on Escape and returns focus
+after Tab and Space activate Cancel. The List Box recordings retain the
+browser's reported selection flags, including implicit focus selection.
+
 [Full-frame comparisons](stills.json) cover reduced motion in both themes
 at 1024 × 681 and 360 × 640 points at 2×. Follow the [capture instructions](../../fixtures.md)
 at each size. The comparison digest identifies the local output of

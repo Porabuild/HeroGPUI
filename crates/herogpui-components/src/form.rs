@@ -1434,6 +1434,9 @@ impl RenderOnce for Form {
                     },
                     |_, _, _, _| {},
                 )
+                // A zero-height flex child still adds a trailing 16px gap.
+                // Keep tree order for error routing without reserving space.
+                .absolute()
                 .size_0(),
             );
         }

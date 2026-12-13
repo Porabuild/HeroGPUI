@@ -6,7 +6,7 @@ use super::*;
 /// The tagged photos are remote. Keep the offline alt text inside the
 /// responsive image slot, including at the 640px breakpoint.
 #[derive(gpui::IntoElement)]
-struct ShadowCardArt(gpui::ElementId);
+struct ShadowCardArt(String);
 
 impl RenderOnce for ShadowCardArt {
     fn render(self, window: &mut gpui::Window, cx: &mut gpui::App) -> impl IntoElement {
@@ -60,7 +60,7 @@ impl Gallery {
                     h::Card::new()
                         .variant(h::CardVariant::Transparent)
                         .sx(|el| el.flex_row().flex_none().w(px(200.)).p(px(4.)).gap(px(12.)))
-                        .child(ShadowCardArt(el_id(format!("ss-{id}-{i}-art"))))
+                        .child(ShadowCardArt(format!("ss-{id}-{i}-art")))
                         .child(
                             gpui::div()
                                 .flex()

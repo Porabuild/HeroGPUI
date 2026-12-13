@@ -17,7 +17,7 @@ const SHEET_REQUIRED_PARTS: &[&str] = &[
 ];
 const SHEET_API: &[ApiDoc] = &[
     ApiDoc { owner: "Sheet", prop: "children", ty: "ReactNode", default: "—", description: "Compound parts.", rust_owner: "Sheet", rust: "ParentElement::extend body only", status: ImplementationStatus::Partial },
-    ApiDoc { owner: "Sheet", prop: "isOpen", ty: "boolean", default: "—", description: "Controlled visibility.", rust_owner: "Sheet", rust: "is_open(bool)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "Sheet", prop: "isOpen", ty: "boolean", default: "—", description: "Controlled visibility shared by the trigger, Toggle button and status.", rust_owner: "Sheet", rust: "is_open(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Sheet", prop: "defaultOpen", ty: "boolean", default: "false", description: "Initial uncontrolled visibility.", rust_owner: "Sheet", rust: "default_open(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Sheet", prop: "onOpenChange", ty: "(open: boolean) => void", default: "—", description: "Called when a visibility change is requested.", rust_owner: "Sheet", rust: "on_open_change(callback)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Sheet", prop: "onClose", ty: "() => void", default: "—", description: "Called when closing is requested.", rust_owner: "Sheet", rust: "on_close(callback)", status: ImplementationStatus::Implemented },

@@ -157,11 +157,11 @@ fn checkbox_group_form_data_tracks_live_selected_values(cx: &mut TestAppContext)
 
     // Two checkbox rows occupy about 61px; the Form gap puts the submit
     // button centre near y=95.
-    click(cx, 8., 11.);
-    click(cx, 8., 46.);
-    click(cx, 60., 95.);
-    click(cx, 8., 11.);
-    click(cx, 60., 95.);
+    click(cx, 8., 27.);
+    click(cx, 8., 62.);
+    click(cx, 60., 111.);
+    click(cx, 8., 27.);
+    click(cx, 60., 111.);
 
     assert_eq!(
         submitted.borrow().as_slice(),
@@ -259,11 +259,11 @@ fn form_reset_restores_checkbox_group_default_values(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    click(cx, 8., 11.);
-    click(cx, 8., 46.);
-    click(cx, 60., 95.);
-    click(cx, 60., 147.);
-    click(cx, 60., 95.);
+    click(cx, 8., 27.);
+    click(cx, 8., 62.);
+    click(cx, 60., 111.);
+    click(cx, 60., 163.);
+    click(cx, 60., 111.);
 
     assert_eq!(
         submitted.borrow().as_slice(),
@@ -392,8 +392,8 @@ fn form_reset_reports_controlled_group_defaults_to_owner(cx: &mut TestAppContext
             .into_any_element()
     });
 
-    click(cx, 60., 147.);
-    click(cx, 60., 95.);
+    click(cx, 60., 163.);
+    click(cx, 60., 111.);
 
     assert_eq!(
         recorded.borrow().as_slice(),
@@ -529,7 +529,7 @@ fn form_reset_reports_disabled_controlled_group_defaults_to_owner(cx: &mut TestA
             .into_any_element()
     });
 
-    click(cx, 60., 95.);
+    click(cx, 60., 111.);
 
     assert_eq!(
         recorded.borrow().as_slice(),
@@ -581,7 +581,7 @@ fn form_reset_reports_read_only_controlled_group_defaults_to_owner(cx: &mut Test
             .into_any_element()
     });
 
-    click(cx, 60., 95.);
+    click(cx, 60., 111.);
 
     assert_eq!(
         recorded.borrow().as_slice(),
@@ -671,7 +671,7 @@ fn disabled_group_options_are_omitted_from_get_all(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    click(cx, 60., 95.);
+    click(cx, 60., 111.);
     assert_eq!(submitted.borrow().as_slice(), ["email"]);
 }
 
@@ -714,7 +714,7 @@ fn disabled_invalid_group_is_not_submitted_or_validated(cx: &mut TestAppContext)
             .into_any_element()
     });
 
-    click(cx, 60., 57.);
+    click(cx, 60., 73.);
     assert_eq!(recorded.borrow().as_slice(), ["submit:omitted"]);
 }
 
@@ -753,7 +753,7 @@ fn invalid_group_blocks_and_focuses_first_enabled_option(cx: &mut TestAppContext
             .into_any_element()
     });
 
-    click(cx, 60., 95.);
+    click(cx, 60., 111.);
     press(cx, "space");
 
     assert_eq!(

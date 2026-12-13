@@ -226,19 +226,29 @@ impl Gallery {
                 ),
                 (
                     "Controlled State",
-                    col(vec![h::Sheet::new("sheet-controlled")
-                        .title("Controlled State")
-                        .default_open(self.demo_overlay("sheet-controlled"))
-                        .trigger(h::Button::new("sheet-controlled-trigger").label("Open sheet"))
-                        .close_trigger(h::CloseButton::new("sheet-controlled-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-controlled-done").label("Done"))
-                        .is_open(controlled_open)
-                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                            this.set_demo_flag("sheet-controlled", *open);
-                            cx.notify();
-                        }))
-                        .into_any_element()])
+                    gpui::div().flex().items_center().gap(px(12.))
+                        .child(h::Sheet::new("sheet-controlled")
+                            .title("Controlled Sheet")
+                            .trigger(h::Button::new("sheet-controlled-trigger").label("Open Sheet")
+                                .size(Size::Sm).variant(Variant::Secondary))
+                            .close_trigger(h::CloseButton::new("sheet-controlled-close"))
+                            .child(h::a11y::static_text("sheet-control-body",
+                                "This sheet is controlled via isOpen and onOpenChange props. The parent manages the state externally.", cx)
+                                .text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted).whitespace_normal())
+                            .close_child(h::Button::new("sheet-controlled-done").label("Close"))
+                            .is_open(controlled_open)
+                            .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                                this.set_demo_flag("sheet-controlled", *open);
+                                cx.notify();
+                            })))
+                        .child(h::Button::new("sheet-controlled-toggle").label("Toggle")
+                            .size(Size::Sm).variant(Variant::Secondary)
+                            .on_press(cx.listener(move |this, _, _, cx| {
+                                this.set_demo_flag("sheet-controlled", !controlled_open);
+                                cx.notify();
+                            })))
+                        .child(overlay_status("sheet-controlled", controlled_open, cx))
+                        .into_any_element()
                 ),
                 (
                     "Handle Only",

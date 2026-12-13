@@ -3,6 +3,124 @@
 
 use super::*;
 
+/// Both grids retain a single radio group and a single tab stop at every width.
+#[derive(gpui::IntoElement)]
+struct CheckoutChoices;
+
+impl RenderOnce for CheckoutChoices {
+    fn render(self, window: &mut gpui::Window, cx: &mut gpui::App) -> impl IntoElement {
+        let wide = window.viewport_size().width >= px(768.);
+        let accent = gpui::Hsla::from(gpui::rgb(0x006fee));
+        let surface = cx.colors().surface.background;
+        let card = move |selected: bool, control: AnyElement| {
+            gpui::div()
+                .relative()
+                .flex()
+                .w_full()
+                .px(px(20.))
+                .py(px(16.))
+                .rounded(px(12.))
+                .border_1()
+                .border_color(if selected {
+                    accent
+                } else {
+                    gpui::transparent_black()
+                })
+                .bg(if selected { accent.alpha(0.1) } else { surface })
+                .child(
+                    gpui::div()
+                        .absolute()
+                        .right(px(16.))
+                        .top(px(12.))
+                        .child(control),
+                )
+        };
+        let details = |title: &'static str, text: &'static str| {
+            gpui::div()
+                .flex()
+                .flex_col()
+                .gap(px(4.))
+                .child(title)
+                .child(h::Description::new(text))
+        };
+        gpui::div()
+            .id("checkout-choices")
+            .w_full()
+            .max_w(px(512.))
+            .max_h_full()
+            .overflow_y_scroll()
+            .flex()
+            .flex_col()
+            .gap(px(40.))
+            .child(
+                h::RadioGroup::new(
+                    "rg-delivery",
+                    vec![
+                        h::RadioOption::new("Standard").value("standard"),
+                        h::RadioOption::new("Express").value("express"),
+                        h::RadioOption::new("Super Fast").value("super-fast"),
+                    ],
+                )
+                .name("delivery")
+                .label("Delivery method")
+                .default_value("express")
+                .variant(FieldVariant::Secondary)
+                .control_size(px(20.))
+                .sx(|el| el.flex_none())
+                .options_sx(|el| el.grid().grid_cols(if wide { 3 } else { 1 }))
+                .option_layout(move |key, state, control| {
+                    let (title, days, price) = match key.as_ref() {
+                        "standard" => ("Standard", "4-10 business days", "$5.00"),
+                        "express" => ("Express", "2-5 business days", "$16.00"),
+                        _ => ("Super Fast", "1 business day", "$25.00"),
+                    };
+                    card(state.is_selected, control)
+                        .flex_col()
+                        .items_center()
+                        .gap(px(24.))
+                        .child(details(title, days))
+                        .child(
+                            gpui::div()
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child(price),
+                        )
+                        .into_any_element()
+                }),
+            )
+            .child(
+                h::RadioGroup::new(
+                    "rg-payment",
+                    vec![
+                        h::RadioOption::new("**** 8304").value("mastercard"),
+                        h::RadioOption::new("**** 0123").value("visa"),
+                        h::RadioOption::new("PayPal").value("paypal"),
+                    ],
+                )
+                .name("payment")
+                .label("Payment method")
+                .default_value("visa")
+                .variant(FieldVariant::Secondary)
+                .control_size(px(20.))
+                .sx(|el| el.flex_none())
+                .options_sx(|el| el.grid().grid_cols(if wide { 2 } else { 1 }))
+                .option_layout(move |key, state, control| {
+                    let (title, text) = match key.as_ref() {
+                        "mastercard" => ("**** 8304", "Exp. on 01/2026"),
+                        "visa" => ("**** 0123", "Exp. on 01/2026"),
+                        _ => ("PayPal", "Pay with PayPal"),
+                    };
+                    card(state.is_selected, control)
+                        .items_start()
+                        .gap(px(16.))
+                        // The tagged Iconify fallback still allocates an inline gap.
+                        .child(gpui::div())
+                        .child(details(title, text))
+                        .into_any_element()
+                }),
+            )
+    }
+}
+
 impl Gallery {
     // Forms
     // -----------------------------------------------------------------------
@@ -252,6 +370,32 @@ impl Gallery {
     }
 
     pub fn page_checkbox_group(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
+        let skills = || {
+            vec![
+                h::CheckboxOption::new("coding", "Coding"),
+                h::CheckboxOption::new("design", "Design"),
+                h::CheckboxOption::new("writing", "Writing"),
+            ]
+        };
+        let partial = self
+            .demo_selections
+            .entry("cbg-ind")
+            .or_insert_with(|| vec!["coding".into()])
+            .clone();
+        let controlled = self
+            .demo_selections
+            .entry("cbg-controlled")
+            .or_insert_with(|| vec!["coding".into(), "design".into()])
+            .clone();
+        let caption = if controlled.is_empty() {
+            "None".to_string()
+        } else {
+            controlled
+                .iter()
+                .map(|k| k.as_ref())
+                .collect::<Vec<&str>>()
+                .join(", ")
+        };
         let selected = self.checkbox_group.clone();
         let group_options = || {
             vec![
@@ -286,150 +430,156 @@ impl Gallery {
                 ),
                 (
                     "In Surface",
-                    specimen_body("cbg-surface", col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .child(
-                            h::CheckboxGroup::new("cbg-surface", group_options())
-                                .label("Notifications")
-                                .variant(FieldVariant::Secondary),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("cbg-surface", h::Surface::new()
+                        .padding(px(24.)).sx(|el| el.w_full().rounded(px(24.)))
+                        .child(h::CheckboxGroup::new("cbg-surface", vec![
+                            h::CheckboxOption::new("coding", "Coding").description("Love building software"),
+                            h::CheckboxOption::new("design", "Design").description("Enjoy creating beautiful interfaces"),
+                            h::CheckboxOption::new("writing", "Writing").description("Passionate about content creation"),
+                        ])
+                        .name("interests")
+                        .label("Select your interests")
+                        .description("Choose all that apply")
+                        .variant(FieldVariant::Secondary))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Disabled",
-                    specimen_body("cbg-disabled", col(vec![h::CheckboxGroup::new("cbg-disabled", group_options())
-                        .label("Notifications")
-                        .is_disabled(true)
-                        .into_any_element()]), cx),
+                    specimen_body("cbg-disabled", h::CheckboxGroup::new("cbg-disabled", vec![
+                        h::CheckboxOption::new("feature1", "Feature 1").description("This feature is coming soon"),
+                        h::CheckboxOption::new("feature2", "Feature 2").description("This feature is coming soon"),
+                    ])
+                    .name("disabled-features")
+                    .label("Features")
+                    .description("Feature selection is temporarily disabled")
+                    .is_disabled(true)
+                    .into_any_element(), cx),
                 ),
                 (
                     "Indeterminate", "A \"select all\" checkbox pairs with the group: it is indeterminate while only some children are selected.",
-                    specimen_body("cbg-indeterminate", col(vec![
-                        h::Checkbox::new("cbg-all")
-                            .is_selected(selected.len() == 3)
-                            .is_indeterminate(!selected.is_empty() && selected.len() < 3)
-                            .label(gpui::div().child("All notifications")).aria_label("All notifications")
+                    specimen_body("cbg-indeterminate", gpui::div().flex().flex_col()
+                        .child(h::Checkbox::new("cbg-all").name("select-all").label("Select all")
+                            .is_selected(partial.len() == 3)
+                            .is_indeterminate(!partial.is_empty() && partial.len() < 3)
                             .on_change(cx.listener(|this, all: &bool, _, cx| {
-                                this.checkbox_group = if *all {
-                                    ["email", "sms", "push"]
-                                        .into_iter()
-                                        .map(SharedString::from)
-                                        .collect()
-                                } else {
-                                    HashSet::new()
-                                };
+                                this.set_demo_selection("cbg-ind", if *all {
+                                    vec!["coding".into(), "design".into(), "writing".into()]
+                                } else { Vec::new() });
                                 cx.notify();
-                            }))
-                            .into_any_element(),
-                        h::CheckboxGroup::new("cbg-ind", group_options())
-                            .value(selected.iter().cloned())
+                            })))
+                        .child(h::CheckboxGroup::new("cbg-ind", skills()).sx(|el| el.ml(px(24.)))
+                            .value(partial)
                             .on_change(cx.listener(|this, keys: &HashSet<SharedString>, _, cx| {
-                                this.checkbox_group = keys.clone();
+                                this.set_demo_selection("cbg-ind", keys.iter().cloned().collect());
                                 cx.notify();
-                            }))
-                            .into_any_element(),
-                    ]), cx),
+                            })))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled", "The selected set lives in the caller and is fed back through `value`; the caption prints the live set.",
-                    specimen_body("cbg-controlled", col(vec![
-                        h::CheckboxGroup::new(
-                            "cbg-controlled",
-                            vec![
-                                h::CheckboxOption::new("coding", "Coding"),
-                                h::CheckboxOption::new("design", "Design"),
-                                h::CheckboxOption::new("writing", "Writing"),
-                            ],
-                        )
-                        .label("Your skills")
-                        .value(selected.iter().cloned())
-                        .on_change(cx.listener(|this, keys: &HashSet<SharedString>, _, cx| {
-                            this.checkbox_group = keys.clone();
-                            cx.notify();
-                        }))
-                        .into_any_element(),
-                        para(
-                            &format!(
-                                "Selected: {}",
-                                {
-                                    let mut names: Vec<&str> =
-                                        selected.iter().map(|k| k.as_ref()).collect();
-                                    names.sort();
-                                    if names.is_empty() {
-                                        "None".to_owned()
-                                    } else {
-                                        names.join(", ")
+                    specimen_body("cbg-controlled", gpui::div().flex().flex_col().min_w(px(320.))
+                        .child(h::CheckboxGroup::new("cbg-controlled", skills())
+                            .name("skills").label("Your skills")
+                            .value(controlled)
+                            .on_change(cx.listener(|this, keys: &HashSet<SharedString>, _, cx| {
+                                let mut ordered = this.demo_selection("cbg-controlled");
+                                ordered.retain(|key| keys.contains(key));
+                                for key in keys {
+                                    if !ordered.contains(key) {
+                                        ordered.push(key.clone());
                                     }
                                 }
-                            ),
-                            cx,
-                        ),
-                    ]), cx),
+                                this.set_demo_selection("cbg-controlled", ordered);
+                                cx.notify();
+                            })))
+                        .child(h::a11y::static_text("cbg-selected", format!("Selected: {caption}"), cx)
+                            .my(px(16.)).text_size(px(14.)).line_height(px(20.))
+                            .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().muted))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Validation",
-                    specimen_body("cbg-validation", col(vec![h::CheckboxGroup::new("cbg-validate", group_options())
-                        .label("Notifications")
-                        .is_required(true)
-                        .is_invalid(selected.is_empty())
-                        .error_message("Pick at least one channel")
-                        .value(selected.iter().cloned())
-                        .on_change(cx.listener(|this, keys: &HashSet<SharedString>, _, cx| {
-                            this.checkbox_group = keys.clone();
-                            cx.notify();
-                        }))
-                        .into_any_element()]), cx),
+                    specimen_body("cbg-validation", {
+                        let mut preferences = h::CheckboxGroup::new("cbg-validate", vec![
+                            h::CheckboxOption::new("email", "Email notifications"),
+                            h::CheckboxOption::new("sms", "SMS notifications"),
+                            h::CheckboxOption::new("push", "Push notifications"),
+                        ]).name("preferences").label("Preferences").is_required(true)
+                            .on_change(cx.listener(|this, keys: &HashSet<SharedString>, _, cx| {
+                                if !keys.is_empty() {
+                                    this.set_demo_flag("cbg-invalid", false);
+                                    cx.notify();
+                                }
+                            }));
+                        if self.demo_flag("cbg-invalid", false) {
+                            preferences = preferences.error_message("Please select at least one notification method.");
+                        }
+                        let form = h::Form::new().field(preferences.form_field().expect("named group"))
+                            .on_invalid(cx.listener(|this, _: &h::FormData, _, cx| {
+                                this.set_demo_flag("cbg-invalid", true);
+                                cx.notify();
+                            }))
+                            .on_submit(cx.listener(|_, data: &h::FormData, _, cx| {
+                                let values = data.get_all("preferences");
+                                let caption = values.iter().map(|k| k.as_ref()).collect::<Vec<&str>>().join(", ");
+                                h::Toast::new(format!("Selected preferences: {caption}"))
+                                    .push(Some(std::time::Duration::from_secs(4)), cx);
+                            }));
+                        let submit = form.submit_handler();
+                        gpui::div().px(px(16.)).child(form.child(preferences)
+                            .child(h::Button::new("cbg-submit").label("Submit")
+                                .on_press(move |_, w, cx| submit(w, cx))))
+                            .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Features and Add-ons Example",
-                    specimen_body("cbg-addons", col(vec![h::CheckboxGroup::new(
-                        "cbg-addons",
-                        vec![
-                            h::CheckboxOption::new("analytics", "Analytics")
-                                .description("Usage dashboards and funnels"),
-                            h::CheckboxOption::new("backups", "Daily backups")
-                                .description("Restore any of the last 30 days"),
-                            h::CheckboxOption::new("sso", "Single sign-on")
-                                .description("SAML and OIDC"),
-                        ],
-                    )
-                    .label("Add-ons")
-                    .description("Billed monthly, cancel any time.")
-                    .into_any_element()]), cx),
+                    specimen_body("cbg-addons", {
+                        let colors = cx.colors().clone();
+                        gpui::div().w_full().px(px(16.)).py(px(32.)).child(
+                            h::CheckboxGroup::new("cbg-addons", vec![
+                                h::CheckboxOption::new("email", "Email Notifications"),
+                                h::CheckboxOption::new("sms", "SMS Alerts"),
+                                h::CheckboxOption::new("push", "Push Notifications"),
+                            ])
+                            .name("notification-preferences")
+                            .label("Notification preferences")
+                            .description("Choose how you want to receive updates")
+                            .variant(FieldVariant::Secondary).control_size(px(20.)).is_round(true)
+                            .options_sx(|el| el.gap(px(24.)))
+                            .option_layout(move |key, state, control| {
+                                let (path, title, text) = match key.as_ref() {
+                                    "email" => (h::IconName::Mail, "Email Notifications", "Receive updates via email"),
+                                    "sms" => (h::IconName::MessageCircle, "SMS Alerts", "Get instant SMS notifications"),
+                                    _ => (h::IconName::Bell, "Push Notifications", "Browser and mobile push alerts"),
+                                };
+                                gpui::div().relative().flex().items_start().w_full().gap(px(16.))
+                                    .px(px(20.)).py(px(16.)).rounded(px(24.))
+                                    .bg(if state.is_selected { colors.accent.color.alpha(0.1) } else { colors.surface.background })
+                                    .child(gpui::div().absolute().right(px(16.)).top(px(12.)).child(control))
+                                    .child(gpui::svg().size(px(20.)).path(path.path())
+                                        .text_color(colors.accent.soft_foreground(colors.foreground)))
+                                    .child(gpui::div().flex().flex_col().gap(px(4.)).child(title)
+                                        .child(h::Description::new(text)))
+                                    .into_any_element()
+                            })
+                        ).into_any_element()
+                    }, cx),
                 ),
                 (
-                    "With Custom Indicator", "A custom indicator belongs to a standalone Checkbox, not to this port's group options; here two standalone checkboxes draw hearts.",
-                    specimen_body("cbg-custom-indicator", col(vec![
-                        h::Checkbox::new("cbg-ci-1")
-                            .default_selected(true)
-                            .indicator(move |state| {
-                                if state.is_selected {
-                                    gpui::svg()
-                                        .size(px(10.))
-                                        .path(h::icons::HEART_FILL)
-                                        .text_color(gpui::white())
-                                        .into_any_element()
-                                } else {
-                                    gpui::div().into_any_element()
-                                }
-                            })
-                            .label(gpui::div().child("Email")).aria_label("Email")
-                            .into_any_element(),
-                        h::Checkbox::new("cbg-ci-2")
-                            .indicator(move |state| {
-                                if state.is_selected {
-                                    gpui::svg()
-                                        .size(px(10.))
-                                        .path(h::icons::HEART_FILL)
-                                        .text_color(gpui::white())
-                                        .into_any_element()
-                                } else {
-                                    gpui::div().into_any_element()
-                                }
-                            })
-                            .label(gpui::div().child("SMS")).aria_label("SMS")
-                            .into_any_element(),
-                    ]), cx),
+                    "With Custom Indicator", "Both options draw a cross when selected.",
+                    specimen_body("cbg-custom-indicator", {
+                        let ink = cx.colors().accent.foreground;
+                        h::CheckboxGroup::new("cbg-features", vec![
+                            h::CheckboxOption::new("notifications", "Email notifications").description("Receive updates via email"),
+                            h::CheckboxOption::new("newsletter", "Newsletter").description("Get weekly newsletters"),
+                        ]).name("features").label("Features").description("Select the features you want")
+                            .indicator(move |_, state| {
+                                gpui::div().when(state.is_selected, |el| el.child(
+                                    gpui::svg().size(px(12.)).path(h::icons::CLOSE).text_color(ink)
+                                )).into_any_element()
+                            }).into_any_element()
+                    }, cx),
                 ),
                 (
                     "Vertical",
@@ -469,152 +619,139 @@ impl Gallery {
     }
 
     pub fn page_fieldset(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
+        let mut profile = |surface: bool, cx: &mut Context<'_, Self>| {
+            let variant = if surface {
+                FieldVariant::Secondary
+            } else {
+                FieldVariant::Primary
+            };
+            let name = self.demo_text(if surface { "fset-name" } else { "fs-name" }, "", cx);
+            let email = self.demo_text(if surface { "fset-email" } else { "fs-email" }, "", cx);
+            let bio = self.demo_text(if surface { "fset-bio" } else { "fs-bio" }, "", cx);
+            let form = h::Form::new()
+                .field(h::FormField::text(name.clone()).is_required(true))
+                .field(h::FormField::text(email.clone()).is_required(true))
+                .field(h::FormField::text_area(bio.clone()).is_required(true))
+                // v3's `onSubmit` alerts; the toast is the
+                // gallery's transient stand-in for it.
+                .on_submit(cx.listener(|_, _: &h::FormData, _, cx| {
+                    h::Toast::new("Form submitted successfully!")
+                        .push(
+                            Some(std::time::Duration::from_secs(4)),
+                            cx,
+                        );
+                }))
+                .on_invalid(cx.listener(|_, _: &h::FormData, _, cx| {
+                    h::Toast::new(
+                        "Validation failed — see the field messages",
+                    )
+                    .push(
+                        Some(std::time::Duration::from_secs(4)),
+                        cx,
+                    );
+                }));
+            let submit = form.submit_handler();
+            let reset = form.reset_handler();
+            form.child(
+                h::Fieldset::new()
+                    .id(if surface { "fset-profile" } else { "fs-profile" })
+                    // A native HTML legend precedes the flex container. Keep
+                    // it adjacent to the description inside the GPUI stack.
+                    .child(gpui::div().flex().flex_col()
+                        .child(h::FieldsetLegend::new("Profile Settings"))
+                        .child(h::Description::new("Update your profile information.")))
+                    .child(
+                        h::FieldGroup::new()
+                            .child(
+                                h::TextField::new(name)
+                                    .name("name")
+                                    .is_required(true)
+                                    .label("Name")
+                                    .placeholder("John Doe")
+                                    .variant(variant)
+                                    .full_width()
+                                    .validate(|value| {
+                                        if value.encode_utf16().count() < 3 {
+                                            return Some(
+                                                "Name must be at least 3 characters".into(),
+                                            );
+                                        }
+                                        None
+                                    }),
+                            )
+                            .child(
+                                h::TextField::new(email)
+                                    .name("email")
+                                    .input_type(h::InputType::Email)
+                                    .is_required(true)
+                                    .label("Email")
+                                    .placeholder("john@example.com")
+                                    .variant(variant)
+                                    .full_width(),
+                            )
+                            .child(
+                                h::TextArea::new(bio)
+                                    .name("bio")
+                                    .is_required(true)
+                                    .label("Bio")
+                                    .placeholder("Tell us about yourself...")
+                                    .variant(variant)
+                                    .full_width()
+                                    .description("Minimum 10 characters")
+                                    .validate(|value| {
+                                        if value.encode_utf16().count() < 10 {
+                                            return Some(
+                                                "Bio must be at least 10 characters".into(),
+                                            );
+                                        }
+                                        None
+                                    }),
+                            ),
+                    )
+                    .child(
+                        h::FieldsetActions::new()
+                            .child(
+                                h::Button::new(if surface { "fset-submit" } else { "fs-submit" })
+                                    .aria_label("Save changes")
+                                    .child(gpui::svg().size(px(16.)).path(h::IconName::Save.path()).text_color(cx.colors().accent.foreground))
+                                    .child("Save changes")
+                                    .on_press(move |_, w, cx| submit(w, cx)),
+                            )
+                            .child(
+                                h::Button::new(if surface { "fset-cancel" } else { "fs-cancel" })
+                                    .label("Cancel")
+                                    .variant(if surface {
+                                        Variant::Tertiary
+                                    } else {
+                                        Variant::Secondary
+                                    })
+                                    .on_press(move |_, w, cx| reset(w, cx)),
+                            ),
+                    ),
+            )
+            .into_any_element()
+        };
         component_doc_page!(
             "Fieldset",
             crate::pages::Page::Fieldset.description(),
             crate::pages::Page::Fieldset.import_line(),
             vec![
-                // v3's Usage wraps the fieldset in a 384px Form: legend +
-                // description, a FieldGroup of three validated fields
-                // (the bio one a TextArea), and Submit/Cancel actions.
                 (
-                    "Usage", "Each field's validator reports its message on the field; a failing field blocks submission, and Cancel resets the form.",
-                    col(vec![
-                        gpui::div()
-                            .w(px(384.))
-                            .child({
-                                // v3's Usage fields own their state; the
-                                // shared `input_*` entities belong to the
-                                // Input page's demos.
-                                let name = self.demo_text("fs-name", "", cx);
-                                let email = self.demo_text("fs-email", "", cx);
-                                let bio = self.demo_text("fs-bio", "", cx);
-                                let form = h::Form::new()
-                                    .field(h::FormField::text(name.clone()).is_required(true))
-                                    .field(h::FormField::text(email.clone()).is_required(true))
-                                    .field(h::FormField::text_area(bio.clone()).is_required(true))
-                                    // v3's `onSubmit` alerts; the toast is the
-                                    // gallery's transient stand-in for it.
-                                    .on_submit(cx.listener(|_, _: &h::FormData, _, cx| {
-                                        h::Toast::new("Form submitted successfully!")
-                                            .push(
-                                                Some(std::time::Duration::from_secs(4)),
-                                                cx,
-                                            );
-                                    }))
-                                    .on_invalid(cx.listener(|_, _: &h::FormData, _, cx| {
-                                        h::Toast::new(
-                                            "Validation failed — see the field messages",
-                                        )
-                                        .push(
-                                            Some(std::time::Duration::from_secs(4)),
-                                            cx,
-                                        );
-                                    }));
-                                let submit = form.submit_handler();
-                                let reset = form.reset_handler();
-                                form.child(
-                                    h::Fieldset::new()
-                                        .child(h::FieldsetLegend::new("Profile Settings"))
-                                        .child(h::Description::new(
-                                            "Update your profile information.",
-                                        ))
-                                        .child(
-                                            h::FieldGroup::new()
-                                                .child(
-                                                    h::TextField::new(name)
-                                                        .name("name")
-                                                        .is_required(true)
-                                                        .label("Name")
-                                                        .placeholder("John Doe")
-                                                        .full_width()
-                                                        .validate(|value| {
-                                                            if value.len() < 3 {
-                                                                return Some(
-                                                                    "Name must be at least 3 characters"
-                                                                        .into(),
-                                                                );
-                                                            }
-                                                            None
-                                                        }),
-                                                )
-                                                .child(
-                                                    h::TextField::new(email)
-                                                        .name("email")
-                                                        .input_type(h::InputType::Email)
-                                                        .is_required(true)
-                                                        .label("Email")
-                                                        .placeholder("john@example.com")
-                                                        .full_width(),
-                                                )
-                                                .child(
-                                                    h::TextArea::new(bio)
-                                                        .name("bio")
-                                                        .is_required(true)
-                                                        .label("Bio")
-                                                        .placeholder("Tell us about yourself...")
-                                                        .full_width()
-                                                        .description("Minimum 10 characters")
-                                                        .validate(|value| {
-                                                            if value.len() < 10 {
-                                                                return Some(
-                                                                    "Bio must be at least 10 characters"
-                                                                        .into(),
-                                                                );
-                                                            }
-                                                            None
-                                                        }),
-                                                ),
-                                        )
-                                        .child(
-                                            h::FieldsetActions::new()
-                                                .child(
-                                                    h::Button::new("fs-submit").aria_label("Save changes")
-                                                        .child(icon(h::IconName::Save.path(), cx))
-                                                        .child("Save changes")
-                                                        .on_press(move |_, w, cx| submit(w, cx)),
-                                                )
-                                                .child(
-                                                    h::Button::new("fs-cancel")
-                                                        .label("Cancel")
-                                                        .variant(Variant::Secondary)
-                                                        .on_press(move |_, w, cx| reset(w, cx)),
-                                                ),
-                                        ),
-                                )
-                                .into_any_element()
-                            })
-                            .into_any_element(),
-                    ]),
+                    "Usage",
+                    "Each field reports its own validation message. Cancel resets the form.",
+                    gpui::div()
+                        .w(px(384.))
+                        .max_w_full()
+                        .child(profile(false, cx))
+                        .into_any_element(),
                 ),
                 (
                     "In Surface",
-                    field_col(vec![h::Surface::new()
+                    h::Surface::new()
                         .padding(px(24.))
-                        .gap(px(16.))
-                        .child(
-                            h::Fieldset::new()
-                                .child(h::FieldsetLegend::new("Profile"))
-                                .child(
-                                    h::FieldGroup::new()
-                                        .child(
-                                            h::TextField::new(self.demo_text("fset-name", "", cx))
-                                                .label("Name")
-                                                .placeholder("Ada Lovelace")
-                                                .variant(FieldVariant::Secondary),
-                                        )
-                                        .child(
-                                            h::TextField::new(self.demo_text("fset-email", "", cx))
-                                                .label("Email")
-                                                .placeholder("ada@example.com")
-                                                .variant(FieldVariant::Secondary),
-                                        ),
-                                )
-                                .child(h::FieldsetActions::new().child(
-                                    h::Button::new("fset-save").label("Save").size(Size::Sm),
-                                )),
-                        )
-                        .into_any_element()]),
+                        .sx(|el| el.w(px(428.)).max_w_full().rounded(px(24.)))
+                        .child(profile(true, cx))
+                        .into_any_element(),
                 ),
             ],
             cx,
@@ -2034,6 +2171,26 @@ impl Gallery {
     }
 
     pub fn page_radio_group(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
+        let subscriptions = || {
+            vec![
+                h::RadioOption::new("Starter")
+                    .value("starter")
+                    .description("For side projects and small teams"),
+                h::RadioOption::new("Pro")
+                    .value("pro")
+                    .description("Advanced reporting and analytics"),
+                h::RadioOption::new("Teams")
+                    .value("teams")
+                    .description("Share access with up to 10 teammates"),
+            ]
+        };
+        let muted = cx.colors().muted;
+        let last = self
+            .demo_strings
+            .get("rg-unc")
+            .map_or("pro", String::as_str)
+            .to_owned();
+        let message = self.demo_text_value("rg-message");
         let selected = self.radio_sel;
         let indicator_color = cx.role(Color::Accent).foreground;
         let options: Vec<h::RadioOption> = vec!["Free".into(), "Pro".into(), "Enterprise".into()];
@@ -2078,158 +2235,126 @@ impl Gallery {
                 ),
                 (
                     "Horizontal Orientation",
-                    specimen_body("rg-horizontal", col(vec![h::RadioGroup::new("rg-h", options.clone())
-                        .aria_label("Subscription plan")
-                        .value(selected_value.clone())
-                        .orientation(Orientation::Horizontal)
-                        .on_change(cx.listener(|this, value: &SharedString, _, cx| {
-                            this.radio_sel = match value.as_ref() {
-                                "Free" => Some(0),
-                                "Pro" => Some(1),
-                                "Enterprise" => Some(2),
-                                _ => None,
-                            };
-                            cx.notify();
-                        }))
-                        .into_any_element()]), cx),
+                    specimen_body("rg-horizontal", gpui::div().flex().flex_col().gap(px(16.)).max_w_full()
+                        .child(h::Label::new("Subscription plan"))
+                        .child(h::RadioGroup::new("rg-h", vec![
+                            h::RadioOption::new("Starter").value("starter").description("For side projects"),
+                            h::RadioOption::new("Pro").value("pro").description("Advanced reporting"),
+                            h::RadioOption::new("Teams").value("teams").description("Up to 10 teammates"),
+                        ]).aria_label("Subscription plan").name("plan-orientation")
+                        .default_value("pro").orientation(Orientation::Horizontal))
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Variants", "`radius(px)` rounds the control circle in place of `key_radius`; the pressed box scales the same value and the selected dot keeps its own.",
-                    col(vec![
-                        specimen_body("rg-variant-Primary", h::RadioGroup::new("rg-v-primary", plans())
-                            .aria_label("Primary plan")
-                            .default_value("Free")
-                            .radius(px(4.))
-                            .into_any_element(), cx),
-                        specimen_body("rg-variant-Secondary", h::RadioGroup::new("rg-v-secondary", plans())
-                            .aria_label("Secondary plan")
-                            .default_value("Pro")
-                            .variant(FieldVariant::Secondary)
-                            .into_any_element(), cx),
-                    ]),
+                    "Variants",
+                    gpui::div().flex().flex_col().gap(px(32.))
+                        .child(specimen_body("rg-variant-Primary", gpui::div().flex().flex_col().gap(px(8.))
+                            .child(h::a11y::static_text("rg-primary-title", "Primary variant", cx)
+                                .text_color(muted).text_size(px(14.)).line_height(px(20.)).font_weight(gpui::FontWeight::MEDIUM))
+                            .child(h::RadioGroup::new("rg-v-primary", vec![
+                                h::RadioOption::new("Option 1").value("option1").description("Standard styling with default background"),
+                                h::RadioOption::new("Option 2").value("option2").description("Another option with primary styling"),
+                            ]).name("primary-plan").aria_label("Primary variant")
+                                .default_value("option1").variant(FieldVariant::Primary))
+                            .into_any_element(), cx))
+                        .child(specimen_body("rg-variant-Secondary", gpui::div().flex().flex_col().gap(px(8.))
+                            .child(h::a11y::static_text("rg-secondary-title", "Secondary variant", cx)
+                                .text_color(muted).text_size(px(14.)).line_height(px(20.)).font_weight(gpui::FontWeight::MEDIUM))
+                            .child(h::RadioGroup::new("rg-v-secondary", vec![
+                                h::RadioOption::new("Option 1").value("option1").description("Lower emphasis variant for use in surfaces"),
+                                h::RadioOption::new("Option 2").value("option2").description("Another option with secondary styling"),
+                            ]).name("secondary-plan").aria_label("Secondary variant")
+                                .default_value("option1").variant(FieldVariant::Secondary))
+                            .into_any_element(), cx))
+                        .into_any_element(),
                 ),
                 (
                     "In Surface",
-                    specimen_body("rg-surface", col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .child(
-                            h::RadioGroup::new("rg-surface", plans())
-                                .aria_label("Plan selection")
-                                .default_value("Free")
-                                .variant(FieldVariant::Secondary),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("rg-surface", h::Surface::new()
+                        .padding(px(24.)).sx(|el| el.w_full().rounded(px(24.)))
+                        .child(h::RadioGroup::new("rg-surface", v3_plans())
+                            .name("plan-on-surface").label("Plan selection")
+                            .description("Choose the plan that suits you best")
+                            .default_value("premium").variant(FieldVariant::Secondary))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Disabled",
-                    specimen_body("rg-disabled", col(vec![
-                        // v3's own example disables the whole group
-                        // (`<RadioGroup isDisabled>`); `Radio.isDisabled`
-                        // instead disables one option — dimmed, unclickable,
-                        // skipped by the arrows.
-                        h::RadioGroup::new("rg-d", options.clone())
-                            .aria_label("Subscription plan")
-                            .value(selected_value.clone())
-                            .is_disabled(true)
-                            .into_any_element(),
-                        h::RadioGroup::new(
-                            "rg-d-opt",
-                            vec![
-                                h::RadioOption::new("Free").is_disabled(true),
-                                "Pro".into(),
-                                "Enterprise".into(),
-                            ],
-                        )
-                        .aria_label("Available plans")
-                        .default_value("Enterprise")
-                        .into_any_element(),
-                    ]), cx),
+                    specimen_body("rg-disabled", h::RadioGroup::new("rg-d", subscriptions())
+                        .name("plan-disabled").label("Subscription plan")
+                        .description("Plan changes are temporarily paused while we roll out updates.")
+                        .default_value("pro").is_disabled(true)
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled", "The selected plan lives in the caller: the group reads `value` and the caption prints the selected plan.",
-                    specimen_body("rg-controlled", col(vec![
-                        h::RadioGroup::new(
-                            "rg-controlled",
-                            vec![
-                                h::RadioOption::new("Starter"),
-                                h::RadioOption::new("Pro"),
-                                h::RadioOption::new("Teams"),
-                            ],
-                        )
-                        .label("Subscription plan")
-                        .value(self.radio_plan.clone())
-                        .on_change(cx.listener(|this, value: &SharedString, _, cx| {
-                            this.radio_plan = value.clone();
-                            cx.notify();
-                        }))
-                        .into_any_element(),
-                        para(
-                            &format!("Selected plan: {}", self.radio_plan),
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("rg-controlled", gpui::div().flex().flex_col().gap(px(16.))
+                        .child(h::RadioGroup::new("rg-controlled", subscriptions())
+                            .name("plan-controlled").label("Subscription plan")
+                            .value(self.radio_plan.clone())
+                            .on_change(cx.listener(|this, value: &SharedString, _, cx| {
+                                this.radio_plan = value.clone();
+                                cx.notify();
+                            })))
+                        .child(h::a11y::static_text("rg-caption", format!("Selected plan: {}", self.radio_plan), cx)
+                            .text_size(px(14.)).line_height(px(20.)).text_color(muted))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Uncontrolled",
-                    specimen_body("rg-uncontrolled", col(vec![h::RadioGroup::new("rg-unc", options.clone())
-                        .aria_label("Subscription plan")
-                        .default_value("Pro")
-                        .into_any_element()]), cx),
+                    specimen_body("rg-uncontrolled", gpui::div().flex().flex_col().gap(px(16.))
+                        .child(h::RadioGroup::new("rg-unc", subscriptions())
+                            .name("plan-uncontrolled").label("Subscription plan").default_value("pro")
+                            .on_change(cx.listener(|this, value: &SharedString, _, cx| {
+                                this.set_demo_text_value("rg-unc", value.to_string());
+                                cx.notify();
+                            })))
+                        .child(h::a11y::static_text("rg-last", format!("Last chosen plan: {last}"), cx)
+                            .text_size(px(14.)).line_height(px(20.)).text_color(muted))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Validation",
-                    specimen_body("rg-validation", col(vec![
-                        h::RadioGroup::new("rg-validate", plans())
-                            .default_value("")
-                            .label("Plan")
-                            .is_required(true)
-                            // v3 composes a `<FieldError>` in the group;
-                            // supplying it is what marks the group invalid.
-                            .error_message("Choose a plan to continue")
-                            .into_any_element(),
-                        h::RadioGroup::new(
-                            "rg-option-error",
-                            vec![
-                                h::RadioOption::new("Standard delivery"),
-                                h::RadioOption::new("Express delivery")
-                                    .error_message("Unavailable for this address"),
-                            ],
-                        )
-                        .label("Delivery speed")
-                        .into_any_element(),
-                    ]), cx),
+                    specimen_body("rg-validation", {
+                        let mut plan = h::RadioGroup::new("rg-validate", subscriptions())
+                            .name("plan-validation").label("Subscription plan").is_required(true)
+                            .on_change(cx.listener(|this, _: &SharedString, _, cx| {
+                                this.set_demo_flag("rg-invalid", false);
+                                cx.notify();
+                            }));
+                        if self.demo_flag("rg-invalid", false) {
+                            plan = plan.error_message("Choose a subscription before continuing.");
+                        }
+                        let form = h::Form::new().field(plan.form_field().expect("named group"))
+                            .on_invalid(cx.listener(|this, _: &h::FormData, _, cx| {
+                                this.set_demo_flag("rg-invalid", true);
+                                cx.notify();
+                            }))
+                            .on_submit(cx.listener(|this, data: &h::FormData, _, cx| {
+                                let value = data.text("plan-validation").unwrap_or_default();
+                                this.set_demo_text_value("rg-message", format!("Your chosen plan is: {value}"));
+                                cx.notify();
+                            }));
+                        let submit = form.submit_handler();
+                        gpui::div().child(form.child(plan)
+                            .child(gpui::div().flex().mt(px(8.)).child(h::Button::new("rg-submit")
+                                .label("Submit").on_press(move |_, w, cx| submit(w, cx))))
+                            .when(!message.is_empty(), |el| el.child(h::a11y::static_text("rg-result", message, cx)
+                                .text_size(px(14.)).line_height(px(20.)).text_color(muted))))
+                            .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Delivery & Payment",
-                    specimen_body("rg-delivery-payment", col(vec![
-                        h::RadioGroup::new(
-                            "rg-delivery",
-                            vec![
-                                "Standard — 5 to 7 days".into(),
-                                "Express — 2 days".into(),
-                                "Overnight".into(),
-                            ],
-                        )
-                        .aria_label("Delivery method")
-                        .default_value("Standard — 5 to 7 days")
-                        .into_any_element(),
-                        h::Separator::new().into_any_element(),
-                        h::RadioGroup::new(
-                            "rg-payment",
-                            vec!["Card".into(), "Bank transfer".into(), "Invoice".into()],
-                        )
-                        .aria_label("Payment method")
-                        .default_value("Card")
-                        .orientation(Orientation::Horizontal)
-                        .into_any_element(),
-                    ]), cx),
+                    specimen_body("rg-delivery-payment", CheckoutChoices.into_any_element(), cx),
                 ),
                 (
                     "Custom Indicator", "The checkmark replaces `Radio.Indicator` while the control, selection and focus behavior stay owned by the radio.",
                     specimen_body("rg-custom-indicator", col(vec![
-                        h::RadioGroup::new("rg-indicator", plans())
-                            .aria_label("Plan selection")
-                            .default_value("Enterprise")
+                        h::RadioGroup::new("rg-indicator", v3_plans())
+                            .name("plan-custom-indicator").label("Plan selection")
+                            .description("Choose the plan that suits you best")
+                            .default_value("premium")
                             .indicator(move |_, state| {
                                 if state.is_selected {
                                     gpui::svg()
