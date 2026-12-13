@@ -1561,6 +1561,30 @@ impl Input {
         self
     }
 
+    /// The group paints the field parts once, but the focused editor owns
+    /// their accessible semantics. Preserve explicit editor overrides.
+    pub(crate) fn group_context(
+        mut self,
+        label: Option<&SharedString>,
+        description: Option<&SharedString>,
+        error: Option<&SharedString>,
+        required: bool,
+        invalid: bool,
+    ) -> Self {
+        if self.label.is_none() && self.a11y_label.is_none() {
+            self.a11y_label = label.cloned();
+        }
+        if self.description.is_none() && error.is_none() {
+            self.description = description.cloned();
+        }
+        if self.error_message.is_none() {
+            self.error_message = error.cloned();
+        }
+        self.is_required |= required;
+        self.is_invalid |= invalid;
+        self
+    }
+
     /// Renders as v3's `InputGroup.Input`: transparent, unrounded, unshadowed,
     /// and flush against whichever addons surround it.
     pub(crate) fn in_group(mut self, has_prefix: bool, has_suffix: bool) -> Self {
@@ -3986,6 +4010,28 @@ impl RenderOnce for SearchField {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[gpui::test]
+    fn input_group_context_preserves_editor_overrides(cx: &mut gpui::TestAppContext) {
+        let state = cx.new(|cx| InputState::new(cx));
+        let label = SharedString::from("Price");
+        let hint = SharedString::from("In dollars");
+        let error = SharedString::from("Negative amount");
+        let grouped =
+            Input::new(&state).group_context(Some(&label), Some(&hint), Some(&error), true, true);
+        assert_eq!(grouped.a11y_label.as_ref(), Some(&label));
+        assert!(grouped.description.is_none());
+        assert_eq!(grouped.error_message.as_ref(), Some(&error));
+        assert!(grouped.is_required && grouped.is_invalid);
+
+        let named = Input::new(&state)
+            .aria_label("Wholesale price")
+            .is_required(true)
+            .group_context(Some(&label), Some(&hint), None, false, false);
+        assert_eq!(named.a11y_label.as_deref(), Some("Wholesale price"));
+        assert_eq!(named.description.as_ref(), Some(&hint));
+        assert!(named.is_required && !named.is_invalid);
+    }
 
     /// Backspace, Delete and the arrow keys step by extended grapheme
     /// cluster: an emoji with a skin-tone modifier, a ZWJ family, a flag and

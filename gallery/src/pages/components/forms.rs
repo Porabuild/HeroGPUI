@@ -321,9 +321,13 @@ impl RenderOnce for IntrinsicGroup {
     fn render(self, window: &mut gpui::Window, _: &mut gpui::App) -> impl IntoElement {
         let narrow = window.viewport_size().width < px(640.);
         let width = match (self.surface, narrow) {
+            // Round the surface to whole pixels so the helper still fits
+            // after GPUI rounds its intrinsic text width up.
             (true, true) => 280.,
-            (true, false) | (false, true) => 268.,
-            (false, false) => 246.,
+            (true, false) => 268.,
+            // The price field sets the intrinsic width of the shared column.
+            (false, true) => 266.9922,
+            (false, false) => 245.49219,
         };
         self.body.w(px(width))
     }
@@ -338,15 +342,18 @@ fn addon_stack() -> gpui::Div {
         .gap(px(16.))
 }
 
-fn email_group(state: gpui::Entity<h::InputState>, cx: &gpui::App) -> h::InputGroup {
+fn email_group(
+    state: gpui::Entity<h::InputState>,
+    name: &'static str,
+    cx: &gpui::App,
+) -> h::InputGroup {
     h::InputGroup::new()
         .full_width(true)
         .label("Email address")
         .prefix(addon_icon(h::icons::MAIL, cx))
         .input(
             h::Input::new(state)
-                .name("email")
-                .input_type(h::InputType::Email)
+                .name(name)
                 .placeholder("name@email.com"),
         )
 }
@@ -385,7 +392,7 @@ fn website_copy(
                     .aria_label("Copy")
                     .variant(Variant::Ghost)
                     .size(Size::Sm)
-                    .child(icon(h::icons::COPY, cx))
+                    .child(icon("herogpui/icons/input-copy.svg", cx))
                     .on_press(move |_, _, cx| {
                         let text = state.read(cx).value().to_owned();
                         cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
@@ -1696,34 +1703,21 @@ impl Gallery {
                 (
                     "Usage",
                     "Prefix and suffix text uses 14px text with 20px lines alongside the input.",
-                    specimen_body("ig-main", gpui::div()
-                        .w(px(280.))
-                        .child(h::InputGroup::new()
-                            .label("Email address")
-                            .full_width(true)
-                            .prefix(gpui::div()
-                                .child(gpui::svg()
-                                    .size(px(16.))
-                                    .path(h::icons::MAIL)
-                                    .text_color(cx.colors().muted)))
-                            .input(
-                                h::Input::new(self.demo_text("ig-usage", "", cx))
-                                    .placeholder("name@email.com"),
-                            )
-                            .into_any_element())
+                    specimen_body("ig-main", addon_stack()
+                        .child(email_group(self.demo_text("ig-usage", "", cx), "email", cx))
                         .into_any_element(), cx),
                 ),
                 (
                     "Variants",
                     addon_stack()
-                        .child(specimen_body("ig-variant-Primary", email_group(self.demo_text("ig-v-primary","",cx),cx).label("Primary variant").into_any_element(),cx))
-                        .child(specimen_body("ig-variant-Secondary", email_group(self.demo_text("ig-v-secondary","",cx),cx).label("Secondary variant").variant(FieldVariant::Secondary).into_any_element(),cx))
+                        .child(specimen_body("ig-variant-Primary", email_group(self.demo_text("ig-v-primary","",cx),"primary",cx).label("Primary variant").into_any_element(),cx))
+                        .child(specimen_body("ig-variant-Secondary", email_group(self.demo_text("ig-v-secondary","",cx),"secondary",cx).label("Secondary variant").variant(FieldVariant::Secondary).into_any_element(),cx))
                         .into_any_element(),
                 ),
                 (
                     "In Surface",
                     specimen_body("ig-in-surface", IntrinsicGroup {surface:true,body:addon_stack().child(h::Surface::new().padding(px(24.)).sx(|el| el.rounded(px(16.)))
-                        .child(email_group(self.demo_text("ig-surface","",cx),cx).variant(FieldVariant::Secondary)
+                        .child(email_group(self.demo_text("ig-surface","",cx),"email",cx).variant(FieldVariant::Secondary)
                             .description("We'll never share this with anyone else")))}.into_any_element(), cx),
                 ),
                 (
@@ -1735,22 +1729,22 @@ impl Gallery {
                 (
                     "Required Field",
                     specimen_body("ig-required", IntrinsicGroup {surface:false,body:addon_stack()
-                        .child(email_group(self.demo_text("ig-required","",cx),cx).is_required(true))
+                        .child(email_group(self.demo_text("ig-required","",cx),"email",cx).is_required(true))
                         .child(price_group(self.demo_text("ig-required-price","",cx)).is_required(true).description("What customers would pay"))}.into_any_element(), cx),
                 ),
                 (
                     "Disabled State",
                     specimen_body("ig-disabled", IntrinsicGroup {surface:false,body:addon_stack()
-                        .child(email_group(self.demo_text("ig-disabled","name@email.com",cx),cx).is_disabled(true))
+                        .child(email_group(self.demo_text("ig-disabled","name@email.com",cx),"email",cx).is_disabled(true))
                         .child(price_group(self.demo_text("ig-disabled-price","10",cx)).is_disabled(true))}.into_any_element(), cx),
                 ),
                 (
                     "Full Width",
                     specimen_body("ig-full-width", addon_stack().w(px(400.))
-                        .child(email_group(self.demo_text("ig-full","",cx),cx))
+                        .child(email_group(self.demo_text("ig-full","",cx),"email",cx))
                         .child(h::InputGroup::new().label("Password").full_width(true)
                             .input(h::Input::new(self.demo_text("ig-full-password","",cx)).name("password").input_type(h::InputType::Password).placeholder("Enter password"))
-                            .suffix(addon_icon(h::icons::EYE,cx))).into_any_element(), cx),
+                            .suffix(addon_icon("herogpui/icons/input-eye.svg",cx))).into_any_element(), cx),
                 ),
                 (
                     "Text Prefix",
@@ -1780,18 +1774,34 @@ impl Gallery {
                 ),
                 (
                     "Password Toggle",
-                    specimen_body("ig-password-toggle", addon_stack().child(h::InputGroup::new().label("Password").full_width(true)
-                        .input(h::Input::new(self.demo_text("ig-pw","",cx)).name("password").aria_label("Password").input_type(
-                            if ig_reveal { h::InputType::Text } else { h::InputType::Password }))
-                        .suffix(gpui::div().mr(-px(12.)).child(
-                            h::Button::new("ig-pw-toggle").is_icon_only(true)
-                                .aria_label(if ig_reveal { "Hide password" } else { "Show password" })
-                                .variant(Variant::Ghost).size(Size::Sm)
-                                .child(icon(if ig_reveal { h::icons::EYE_OFF } else { h::icons::EYE },cx))
-                                .on_press(cx.listener(move |this, _, _, cx| {
-                                    this.set_demo_flag("ig-reveal", !ig_reveal);
-                                    cx.notify();
-                                }))))).into_any_element(), cx),
+                    {
+                        // The reference controls both strings independently. Its
+                        // eight mask marks do not disclose the sample's length.
+                        let password = self.demo_text("ig-pw", "••••••••", cx);
+                        specimen_body("ig-password-toggle", addon_stack()
+                            .child(h::InputGroup::new().label("Password").full_width(true)
+                                .input(h::Input::new(password.clone()).name("password")
+                                    .aria_label("Password").is_read_only(true)
+                                    .input_type(if ig_reveal { h::InputType::Text } else { h::InputType::Password }))
+                                .suffix(gpui::div().mr(-px(12.)).child(
+                                    h::Button::new("ig-pw-toggle").is_icon_only(true)
+                                        .aria_label(if ig_reveal { "Hide password" } else { "Show password" })
+                                        .variant(Variant::Ghost).size(Size::Sm)
+                                        .child(icon(if ig_reveal {
+                                            "herogpui/icons/input-eye.svg"
+                                        } else {
+                                            "herogpui/icons/input-eye-slash.svg"
+                                        }, cx))
+                                        .on_press(cx.listener(move |this, _, _, cx| {
+                                            password.update(cx, |state, cx| {
+                                                state.set_value(if ig_reveal { "••••••••" } else { "87$2h.3diua" });
+                                                cx.notify();
+                                            });
+                                            this.set_demo_flag("ig-reveal", !ig_reveal);
+                                            cx.notify();
+                                        })))))
+                            .into_any_element(), cx)
+                    },
                 ),
                 (
                     "Keyboard Shortcut",
@@ -1809,12 +1819,12 @@ impl Gallery {
                 (
                     "Validation",
                     specimen_body("ig-validation", IntrinsicGroup {surface:false,body:addon_stack()
-                        .child(email_group(self.demo_text("ig-validation","",cx),cx).is_required(true).is_invalid(true).error_message("Please enter a valid email address"))
+                        .child(email_group(self.demo_text("ig-validation","",cx),"email",cx).is_required(true).is_invalid(true).error_message("Please enter a valid email address"))
                         .child(price_group(self.demo_text("ig-validation-price","",cx)).is_required(true).is_invalid(true).error_message("Price must be greater than 0"))}.into_any_element(), cx),
                 ),
                 (
                     "With Prefix Icon",
-                    specimen_body("ig-prefix-icon", addon_stack().child(email_group(self.demo_text("ig-prefix-icon","",cx),cx).description("We'll never share this with anyone else")).into_any_element(), cx),
+                    specimen_body("ig-prefix-icon", addon_stack().child(email_group(self.demo_text("ig-prefix-icon","",cx),"email",cx).description("We'll never share this with anyone else")).into_any_element(), cx),
                 ),
                 (
                     "With Suffix Icon",

@@ -215,7 +215,7 @@ impl InputGroup {
         self
     }
 
-    /// `isRequired` — marks the group's label as required. v3's examples get
+    /// `isRequired` — marks the label and editor as required. v3's examples get
     /// this from the `TextField` around the group.
     pub fn is_required(mut self, v: bool) -> Self {
         self.is_required = v;
@@ -548,6 +548,13 @@ impl RenderOnce for InputGroup {
             group = group.child(addon_slot(prefix, "prefix"));
         }
         if let Some(input) = self.input {
+            let input = input.group_context(
+                self.label.as_ref(),
+                self.description.as_ref(),
+                self.error_message.as_ref(),
+                self.is_required,
+                is_invalid,
+            );
             let input = if is_disabled {
                 input.is_disabled(true).group_dim(true)
             } else {

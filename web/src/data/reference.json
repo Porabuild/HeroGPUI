@@ -10727,7 +10727,7 @@
         "prop": "aria-label",
         "type": "string",
         "default": "—",
-        "description": "No accessibility tree to label.",
+        "description": "Set the editor name with aria_label or use the visible group label. DOM label IDs are unavailable.",
         "rustOwner": "InputGroup",
         "rust": "—",
         "status": "unavailable"
@@ -10737,7 +10737,7 @@
         "prop": "aria-labelledby",
         "type": "string",
         "default": "—",
-        "description": "No accessibility tree to label.",
+        "description": "Set the editor name with aria_label or use the visible group label. DOM label IDs are unavailable.",
         "rustOwner": "InputGroup",
         "rust": "—",
         "status": "unavailable"
@@ -10747,7 +10747,7 @@
         "prop": "aria-describedby",
         "type": "string",
         "default": "—",
-        "description": "No accessibility tree to describe.",
+        "description": "The editor inherits the group description. DOM reference IDs are unavailable.",
         "rustOwner": "InputGroup",
         "rust": "—",
         "status": "unavailable"
@@ -10757,7 +10757,7 @@
         "prop": "aria-details",
         "type": "string",
         "default": "—",
-        "description": "No accessibility tree to describe.",
+        "description": "The editor inherits the group description. DOM reference IDs are unavailable.",
         "rustOwner": "InputGroup",
         "rust": "—",
         "status": "unavailable"
@@ -10767,7 +10767,7 @@
         "prop": "role",
         "type": "'group' | 'region' | 'presentation'",
         "default": "'group'",
-        "description": "No accessibility role mapping.",
+        "description": "An explicit id exposes a group. Arbitrary role overrides are unavailable.",
         "rustOwner": "InputGroup",
         "rust": "—",
         "status": "unavailable"
@@ -10787,7 +10787,7 @@
         "prop": "isInvalid",
         "type": "boolean",
         "default": "false",
-        "description": "The pinned TextField composition owns the flag; the port folds it on and drives the group's invalid chrome with it.",
+        "description": "The flag reaches the grouped editor and the group outline.",
         "rustOwner": "InputGroup",
         "rust": "is_invalid(bool)",
         "status": "implemented"
@@ -10797,7 +10797,7 @@
         "prop": "isRequired",
         "type": "boolean",
         "default": "false",
-        "description": "Marks the folded label as required.",
+        "description": "Marks both the label and the grouped editor as required.",
         "rustOwner": "InputGroup",
         "rust": "is_required(bool)",
         "status": "implemented"
@@ -10807,7 +10807,7 @@
         "prop": "label",
         "type": "ReactNode",
         "default": "—",
-        "description": "v3 composes Label as a sibling; the port folds it above the group box.",
+        "description": "The label appears above the group and names the editor unless it has an explicit name.",
         "rustOwner": "InputGroup",
         "rust": "label(SharedString)",
         "status": "implemented"
@@ -10817,7 +10817,7 @@
         "prop": "description",
         "type": "ReactNode",
         "default": "—",
-        "description": "v3 composes Description as a sibling; the port folds it below the group box.",
+        "description": "The helper appears below the group and describes the editor when no error is shown.",
         "rustOwner": "InputGroup",
         "rust": "description(SharedString)",
         "status": "implemented"
@@ -10827,7 +10827,7 @@
         "prop": "errorMessage",
         "type": "ReactNode",
         "default": "—",
-        "description": "Shown only while the group is invalid, as the pinned TextField does.",
+        "description": "An error replaces the helper and is announced with the editor.",
         "rustOwner": "InputGroup",
         "rust": "error_message(SharedString)",
         "status": "implemented"
