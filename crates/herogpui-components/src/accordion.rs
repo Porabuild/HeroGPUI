@@ -388,9 +388,8 @@ impl RenderOnce for Accordion {
                 // `accordion/accordion.js` renders the trigger as an RAC
                 // `Button slot="trigger"` inside a `Disclosure`, and
                 // `react-aria/dist/private/disclosure/useDisclosure.js` is what
-                // puts `aria-expanded` on it. The row is this component's own
-                // element, so unlike `Disclosure`'s caller-supplied trigger it
-                // can carry both halves.
+                // puts `aria-expanded` on it. Like Disclosure, the accordion
+                // owns its trigger and reports the current expansion there.
                 .map(|el| a11y::observe(el, cx, header_focus, |el| el.a11y_named(
                     a11y::Role::Button,
                     &a11y::Name::labelled(item.title.clone()).described(item.subtitle.clone()),

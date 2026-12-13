@@ -380,7 +380,7 @@ impl Gallery {
                 // button without the image.
                 (
                     "Usage",
-                    "The measured panel animates height and opacity over 200ms and stays mounted until the close transition completes.",
+                    "The trigger reports its expanded state immediately. The panel animates height and opacity over 200ms and stays mounted until it finishes closing.",
                     specimen_body(
                         "dis-main",
                         gpui::div()

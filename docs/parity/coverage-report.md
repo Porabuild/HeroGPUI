@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `59cfe218f98295be23ebd9c5e79434b09b928980940b6ae8bb16a645acde17e2`
+Inventory verification: `1432d27a67fedef1c1cd780c36ae2fc521f82618b9c843d9a0cb4e3b4b2ca008`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -12,9 +12,9 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Metric | Count |
 | --- | --- |
-| Specimens | 862 |
+| Specimens | 878 |
 | Verified | 0 |
-| Outstanding | 862 |
+| Outstanding | 878 |
 | Unobserved/unreviewed | 822 |
 | Components | 69 |
 | Gallery sections | 815 |
@@ -25,7 +25,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | --- | --- |
 | implemented-unverified | 7 |
 | intentional-deviation | 0 |
-| measured-gap | 40 |
+| measured-gap | 56 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
@@ -36,11 +36,11 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Surface | With evidence | Missing evidence |
 | --- | --- | --- |
-| upstream | 45 | 817 |
-| native | 41 | 821 |
-| wasm | 41 | 821 |
-| tests | 45 | 817 |
-| all_surfaces | 41 | 821 |
+| upstream | 61 | 817 |
+| native | 57 | 821 |
+| wasm | 57 | 821 |
+| tests | 61 | 817 |
+| all_surfaces | 57 | 821 |
 
 ## Scripted runs
 
@@ -58,7 +58,7 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 
 | Component | Specimens | Verified | Outstanding |
 | --- | --- | --- | --- |
-| Accordion | 11 | 0 | 11 |
+| Accordion | 12 | 0 | 12 |
 | Alert | 5 | 0 | 5 |
 | Alert Dialog | 14 | 0 | 14 |
 | Autocomplete | 23 | 0 | 23 |
@@ -67,22 +67,22 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | Badge | 8 | 0 | 8 |
 | Breadcrumbs | 5 | 0 | 5 |
 | Button | 24 | 0 | 24 |
-| Button Group | 9 | 0 | 9 |
+| Button Group | 10 | 0 | 10 |
 | Calendar | 22 | 0 | 22 |
 | Card | 6 | 0 | 6 |
 | Checkbox | 20 | 0 | 20 |
 | Checkbox Group | 11 | 0 | 11 |
 | Chip | 7 | 0 | 7 |
 | Close Button | 8 | 0 | 8 |
-| Color Area | 7 | 0 | 7 |
-| Color Field | 20 | 0 | 20 |
-| Color Picker | 6 | 0 | 6 |
+| Color Area | 8 | 0 | 8 |
+| Color Field | 21 | 0 | 21 |
+| Color Picker | 7 | 0 | 7 |
 | Color Slider | 10 | 0 | 10 |
 | Color Swatch | 7 | 0 | 7 |
-| Color Swatch Picker | 12 | 0 | 12 |
-| Combo Box | 31 | 0 | 31 |
+| Color Swatch Picker | 13 | 0 | 13 |
+| Combo Box | 32 | 0 | 32 |
 | Date Field | 16 | 0 | 16 |
-| Date Picker | 10 | 0 | 10 |
+| Date Picker | 11 | 0 | 11 |
 | Date Range Picker | 12 | 0 | 12 |
 | Disclosure | 7 | 0 | 7 |
 | Drawer | 10 | 0 | 10 |
@@ -98,29 +98,29 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | List Box | 20 | 0 | 20 |
 | Meter | 6 | 0 | 6 |
 | Modal | 17 | 0 | 17 |
-| Number Field | 18 | 0 | 18 |
+| Number Field | 19 | 0 | 19 |
 | Pagination | 12 | 0 | 12 |
 | Popover | 8 | 0 | 8 |
 | Progress Bar | 7 | 0 | 7 |
-| Progress Circle | 7 | 0 | 7 |
-| Radio Group | 13 | 0 | 13 |
+| Progress Circle | 8 | 0 | 8 |
+| Radio Group | 14 | 0 | 14 |
 | Range Calendar | 21 | 0 | 21 |
 | Scroll Shadow | 9 | 0 | 9 |
-| Search Field | 15 | 0 | 15 |
+| Search Field | 16 | 0 | 16 |
 | Select | 32 | 0 | 32 |
 | Separator | 8 | 0 | 8 |
 | Shared focus modality | 1 | 0 | 1 |
 | Sheet | 15 | 0 | 15 |
-| Skeleton | 8 | 0 | 8 |
+| Skeleton | 9 | 0 | 9 |
 | Slider | 23 | 0 | 23 |
-| Spinner | 6 | 0 | 6 |
+| Spinner | 7 | 0 | 7 |
 | Surface | 3 | 0 | 3 |
 | Switch | 19 | 0 | 19 |
 | Table | 21 | 0 | 21 |
-| Tabs | 18 | 0 | 18 |
+| Tabs | 19 | 0 | 19 |
 | Tag Group | 20 | 0 | 20 |
 | Text Area | 6 | 0 | 6 |
-| Text Field | 12 | 0 | 12 |
+| Text Field | 13 | 0 | 13 |
 | Time Field | 16 | 0 | 16 |
 | Toast | 15 | 0 | 15 |
 | Toggle Button | 20 | 0 | 20 |
@@ -130,9 +130,9 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 
 ## Explicit gap queues
 
-- Measured gaps: **40**
+- Measured gaps: **56**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **862**
+- Unresolved specimen records: **878**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

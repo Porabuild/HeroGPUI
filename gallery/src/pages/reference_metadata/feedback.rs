@@ -416,7 +416,7 @@ const PROGRESS_CIRCLE_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "ProgressCircle.Track",
         slot: "progress-circle-track",
-        description: "SVG track counterpart represented by a border ring and canvas arc; it is not separately composable.",
+        description: "The border ring and canvas arc share stroke_width(f32) in a 36-unit view box. Track children cannot be supplied separately.",
         rust_owner: "ProgressCircle",
         status: ImplementationStatus::Partial,
     },
@@ -430,7 +430,7 @@ const PROGRESS_CIRCLE_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "ProgressCircle.FillCircle",
         slot: "progress-circle-fill-circle",
-        description: "Semantic-color canvas arc with normalized sweep; custom SVG attributes are unavailable.",
+        description: "The arc keeps the default SVG dash length when stroke_width changes. Arbitrary SVG attributes are unavailable.",
         rust_owner: "ProgressCircle",
         status: ImplementationStatus::Partial,
     },

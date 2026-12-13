@@ -1,0 +1,546 @@
+{
+  "status": "measured-gap",
+  "candidate": "progress-circle/custom-svg",
+  "measurements": [
+    {
+      "viewport": "1024x681@2",
+      "theme": "light",
+      "stage": "dotted",
+      "version": "before",
+      "referenceSha256": "01f5aea627464d6748ca9bf6a843606d073a0d79e05b9f8153092b68ce367658",
+      "bounds": [
+        892,
+        653,
+        1156,
+        709
+      ],
+      "nativeSha256": "8a723b3fc1709c60386bbba510fd7086f42b69c4a6e2e72d5e369ea44aee7a01",
+      "nativeReference": {
+        "changedPixels": 4920,
+        "maxChannelError": 241,
+        "absoluteError": 1072426,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "a189022781673fb1351596ea729f033ed4cd5f71a19e43f4e204fe3fe8444d8d",
+      "webReference": {
+        "changedPixels": 4860,
+        "maxChannelError": 241,
+        "absoluteError": 1061398,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 1501,
+        "maxChannelError": 103,
+        "absoluteError": 95258,
+        "bounds": [
+          894,
+          698,
+          1148,
+          736
+        ]
+      }
+    },
+    {
+      "viewport": "1024x681@2",
+      "theme": "light",
+      "stage": "plain",
+      "version": "after",
+      "referenceSha256": "01f5aea627464d6748ca9bf6a843606d073a0d79e05b9f8153092b68ce367658",
+      "bounds": [
+        892,
+        653,
+        1156,
+        709
+      ],
+      "nativeSha256": "9cb4287a6024287e4022faa0e389f8ba17946735ec51bf57bde1c72c8b072309",
+      "nativeReference": {
+        "changedPixels": 711,
+        "maxChannelError": 140,
+        "absoluteError": 28734,
+        "bounds": [
+          3,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "36acf2175c3af63e1295d52c25b4bacd8a2ddd1aaaadff0bf3df0a0ba33823ea",
+      "webReference": {
+        "changedPixels": 711,
+        "maxChannelError": 140,
+        "absoluteError": 28734,
+        "bounds": [
+          3,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "viewport": "1024x681@2",
+      "theme": "light",
+      "stage": "dotted",
+      "version": "after",
+      "referenceSha256": "01f5aea627464d6748ca9bf6a843606d073a0d79e05b9f8153092b68ce367658",
+      "bounds": [
+        892,
+        653,
+        1156,
+        709
+      ],
+      "nativeSha256": "e4e6a4130b9827fea44dcc597371c9cffb3a8a966c03d606d17f3f77a15c915b",
+      "nativeReference": {
+        "changedPixels": 896,
+        "maxChannelError": 140,
+        "absoluteError": 41531,
+        "bounds": [
+          3,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "348ff8b30d3f2e8a33d2f98b2e339d20942bcfefdb27613686845acbb9394acd",
+      "webReference": {
+        "changedPixels": 896,
+        "maxChannelError": 140,
+        "absoluteError": 41531,
+        "bounds": [
+          3,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "viewport": "1024x681@2",
+      "theme": "dark",
+      "stage": "dotted",
+      "version": "before",
+      "referenceSha256": "256041b3d5a83a7b7036dcf63b750b7669d817d62c33a33d1b0488ea46e6ba5f",
+      "bounds": [
+        892,
+        653,
+        1156,
+        709
+      ],
+      "nativeSha256": "1dd06d21bd1839d1a96d1e4b26636d922e103ba36115a1cae4e32e57d1578c2b",
+      "nativeReference": {
+        "changedPixels": 4968,
+        "maxChannelError": 240,
+        "absoluteError": 1223288,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "a2f42784c58a19b228212344f7f0926a0c6fbf512b5b8d3004cbfeef325acf16",
+      "webReference": {
+        "changedPixels": 4899,
+        "maxChannelError": 240,
+        "absoluteError": 1204746,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 1521,
+        "maxChannelError": 138,
+        "absoluteError": 135806,
+        "bounds": [
+          894,
+          698,
+          1148,
+          736
+        ]
+      }
+    },
+    {
+      "viewport": "1024x681@2",
+      "theme": "dark",
+      "stage": "plain",
+      "version": "after",
+      "referenceSha256": "256041b3d5a83a7b7036dcf63b750b7669d817d62c33a33d1b0488ea46e6ba5f",
+      "bounds": [
+        892,
+        653,
+        1156,
+        709
+      ],
+      "nativeSha256": "82ff9ad0a937a7a7235a84fb84ec2186c664b3fa46eed7b5793c3e8990a46906",
+      "nativeReference": {
+        "changedPixels": 770,
+        "maxChannelError": 125,
+        "absoluteError": 31543,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "1a30f4c90ed682fed64145b06812c9c2933da916cc5a8cf5e30ae6632f2af119",
+      "webReference": {
+        "changedPixels": 770,
+        "maxChannelError": 125,
+        "absoluteError": 31543,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "viewport": "1024x681@2",
+      "theme": "dark",
+      "stage": "dotted",
+      "version": "after",
+      "referenceSha256": "256041b3d5a83a7b7036dcf63b750b7669d817d62c33a33d1b0488ea46e6ba5f",
+      "bounds": [
+        892,
+        653,
+        1156,
+        709
+      ],
+      "nativeSha256": "687c142b7597a875629c0c6ff00f437e2e8929b4489aba6d2ae0498c07e6aab5",
+      "nativeReference": {
+        "changedPixels": 955,
+        "maxChannelError": 125,
+        "absoluteError": 47091,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "32dd77a06feaf97f157c238b258692ac103a9cc3030120e3630b6422c4245063",
+      "webReference": {
+        "changedPixels": 955,
+        "maxChannelError": 125,
+        "absoluteError": 47091,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "viewport": "360x640@2",
+      "theme": "light",
+      "stage": "dotted",
+      "version": "before",
+      "referenceSha256": "24b94db48d4aae0bfb0df954f5d732d52d68418107a3eb59d092f37f47d0b498",
+      "bounds": [
+        228,
+        612,
+        492,
+        668
+      ],
+      "nativeSha256": "f0fd17b0059a03060bf36525d584de937dbd13a35b79876f0dcf63e30f83f263",
+      "nativeReference": {
+        "changedPixels": 4920,
+        "maxChannelError": 241,
+        "absoluteError": 1072424,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "64b40159ce2a607e6652229d25f521bce0b38d63e1612b9938e27713677e4ec6",
+      "webReference": {
+        "changedPixels": 4860,
+        "maxChannelError": 241,
+        "absoluteError": 1061396,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 1501,
+        "maxChannelError": 103,
+        "absoluteError": 95258,
+        "bounds": [
+          230,
+          657,
+          484,
+          695
+        ]
+      }
+    },
+    {
+      "viewport": "360x640@2",
+      "theme": "light",
+      "stage": "plain",
+      "version": "after",
+      "referenceSha256": "24b94db48d4aae0bfb0df954f5d732d52d68418107a3eb59d092f37f47d0b498",
+      "bounds": [
+        228,
+        612,
+        492,
+        668
+      ],
+      "nativeSha256": "a50492c8ae94f635fc4780e9f1de3b71e24750e9376c8bbef4f37fabe2020b35",
+      "nativeReference": {
+        "changedPixels": 711,
+        "maxChannelError": 140,
+        "absoluteError": 28732,
+        "bounds": [
+          3,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "d0d84c6f3f49834aeaa70bcd6769484740bda252340f9b51882e4efb36ed0968",
+      "webReference": {
+        "changedPixels": 711,
+        "maxChannelError": 140,
+        "absoluteError": 28732,
+        "bounds": [
+          3,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "viewport": "360x640@2",
+      "theme": "light",
+      "stage": "dotted",
+      "version": "after",
+      "referenceSha256": "24b94db48d4aae0bfb0df954f5d732d52d68418107a3eb59d092f37f47d0b498",
+      "bounds": [
+        228,
+        612,
+        492,
+        668
+      ],
+      "nativeSha256": "8bec633b03562ec9feaa9acf97222128aa0e657b00ddf0befd591e92f7f3041a",
+      "nativeReference": {
+        "changedPixels": 896,
+        "maxChannelError": 140,
+        "absoluteError": 41529,
+        "bounds": [
+          3,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "097d59d8c125012b2a2d05864fc6f00553fe230bb000916d42b42f688026aed6",
+      "webReference": {
+        "changedPixels": 896,
+        "maxChannelError": 140,
+        "absoluteError": 41529,
+        "bounds": [
+          3,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "viewport": "360x640@2",
+      "theme": "dark",
+      "stage": "dotted",
+      "version": "before",
+      "referenceSha256": "3144cf49e480ce9f7e9c60a7d189d127391e5ea19c8edaf6528c41acd51dca92",
+      "bounds": [
+        228,
+        612,
+        492,
+        668
+      ],
+      "nativeSha256": "68bdba84d75a1f527904ccc8e09dc9d789052a741cc2890a690abbee4738bf13",
+      "nativeReference": {
+        "changedPixels": 4968,
+        "maxChannelError": 240,
+        "absoluteError": 1223282,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "9a133e4aeea491de49295fa1ead5992367dfd237f593dde4da94e2ca7ac9f05d",
+      "webReference": {
+        "changedPixels": 4899,
+        "maxChannelError": 240,
+        "absoluteError": 1204740,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 1521,
+        "maxChannelError": 138,
+        "absoluteError": 135806,
+        "bounds": [
+          230,
+          657,
+          484,
+          695
+        ]
+      }
+    },
+    {
+      "viewport": "360x640@2",
+      "theme": "dark",
+      "stage": "plain",
+      "version": "after",
+      "referenceSha256": "3144cf49e480ce9f7e9c60a7d189d127391e5ea19c8edaf6528c41acd51dca92",
+      "bounds": [
+        228,
+        612,
+        492,
+        668
+      ],
+      "nativeSha256": "c3a3dc1fd9c7bb989e9cb8673bb104d430d852eae84ab8ccf8ca8f2a64980c3e",
+      "nativeReference": {
+        "changedPixels": 770,
+        "maxChannelError": 125,
+        "absoluteError": 31539,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "bc5ef11c34e3f0849c861f56f21fb11549ecc258e5aa4080215c91a8365ce2be",
+      "webReference": {
+        "changedPixels": 770,
+        "maxChannelError": 125,
+        "absoluteError": 31539,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "viewport": "360x640@2",
+      "theme": "dark",
+      "stage": "dotted",
+      "version": "after",
+      "referenceSha256": "3144cf49e480ce9f7e9c60a7d189d127391e5ea19c8edaf6528c41acd51dca92",
+      "bounds": [
+        228,
+        612,
+        492,
+        668
+      ],
+      "nativeSha256": "31cc6f6f3ef2934eb00b22b783f73d65160bcd44cc30e48de284598d5ef95724",
+      "nativeReference": {
+        "changedPixels": 955,
+        "maxChannelError": 125,
+        "absoluteError": 47087,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "webSha256": "a80416fbfebcf44dadaf71890c2682c3a46282339a0d73589f0e3ec5b2118cce",
+      "webReference": {
+        "changedPixels": 955,
+        "maxChannelError": 125,
+        "absoluteError": 47087,
+        "bounds": [
+          0,
+          0,
+          264,
+          56
+        ]
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    }
+  ],
+  "nativeBinarySha256": "105db6d961aabee15d6f666cfc7ce391d52b368506c55769778f10ac733931e3",
+  "webArtifactSha256": "036b86c6623af31d0b3ecee3ccc6a0a8e03358878c4aac0914ea17feed3ce94e",
+  "beforeNativeSha256": "2a4962cbb873d08be64a252b644f6526b9a3fc3ee6c54b30afacd96a080de44f",
+  "beforeWebSha256": "1db26cbe890310982acbeef5148bb4d3ff9a2ef6404c68cf890737f10285e9a1"
+}

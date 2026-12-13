@@ -39,8 +39,8 @@ what they say: React Aria puts the *trigger* half of an overlay contract
 (`aria-expanded`, `aria-haspopup`, `aria-controls`) onto the caller's own
 button by injecting props through React context, and gpui has no equivalent —
 an element cannot be modified by the parent it is handed to. So a component
-that builds its own trigger row (`Accordion`) states `aria-expanded`, and a
-component whose trigger is a caller-supplied element (`Disclosure`,
+that builds its own trigger (`Accordion`, `Disclosure`) states `aria-expanded`, and a
+component whose trigger is a caller-supplied element (
 `Dropdown`, `Popover`, `Tooltip`) cannot. Wrapping the caller's element in a
 second node with a button role would report the trigger twice.
 
@@ -372,18 +372,13 @@ EXPOSES_A_ROLE = {
         'RAC `Button slot="trigger"` and a `DisclosurePanel` inside a '
         '`Disclosure`; `react-aria/.../disclosure/useDisclosure.js` supplies '
         '`aria-expanded` on the button and `role: \'group\'` + '
-        '`aria-labelledby: triggerId` on the panel. The trigger row is this '
-        'component\'s own element, so unlike `Disclosure` it can state both '
-        'halves.',
+        '`aria-labelledby: triggerId` on the panel.',
     ('disclosure.rs', 'Disclosure'):
-        'Role::Group on the open body, named by the trigger\'s text — '
-        '`DisclosurePanel` in `Disclosure.mjs` is `role: role = \'group\'` '
-        'and `useDisclosure.js` labels it `aria-labelledby: triggerId`. The '
-        'trigger\'s own `aria-expanded` is *not* stated: v3 composes the '
-        'trigger as a caller-supplied `<Button slot="trigger">` and RAC '
-        'injects the prop through React context, which gpui has no '
-        'equivalent of (see the note in `crates/herogpui-components/src/'
-        'a11y.rs`).',
+        'Role::Group on the open body, named by the trigger text. '
+        '`DisclosurePanel` in `Disclosure.mjs` defaults to group. '
+        '`useDisclosure.js` sets `aria-labelledby: triggerId` on it and '
+        '`aria-expanded` on the trigger. Disclosure passes that Boolean to '
+        'its built-in Button through `disclosure_expanded`.',
     # ---- wave 3: collections, navigation and pickers --------------------
     ('list_box.rs', 'ListBox'):
         'Role::ListBox on the list and Role::ListBoxOption on each option. '

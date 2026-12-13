@@ -245,7 +245,7 @@ impl Gallery {
                                         .child("Beautiful, fast and modern React UI library."),
                                 ),
                         )
-                        .child(h::Separator::new().my(px(16.)))
+                        .child(h::Separator::new().id("separator-intro").my(px(16.)))
                         .child(
                             gpui::div()
                                 .flex()
@@ -254,9 +254,9 @@ impl Gallery {
                                 .h(px(20.))
                                 .text_size(px(14.))
                                 .child("Blog")
-                                .child(h::Separator::new().orientation(Orientation::Vertical))
+                                .child(h::Separator::new().id("separator-docs").orientation(Orientation::Vertical))
                                 .child("Docs")
-                                .child(h::Separator::new().orientation(Orientation::Vertical))
+                                .child(h::Separator::new().id("separator-source").orientation(Orientation::Vertical))
                                 .child("Source"),
                         )
                         .into_any_element(),
@@ -272,7 +272,7 @@ impl Gallery {
                                     .text_color(cx.colors().muted)
                                     .child(v.label())
                                     .into_any_element(),
-                                h::Separator::new().variant(*v).into_any_element(),
+                                h::Separator::new().id(SharedString::from(format!("separator-{v:?}"))).variant(*v).into_any_element(),
                             ]
                         })
                         .collect()),
@@ -283,7 +283,7 @@ impl Gallery {
                         .padding(px(20.))
                         .gap(px(12.))
                         .child(gpui::div().child("Notifications"))
-                        .child(h::Separator::new())
+                        .child(h::Separator::new().id("separator-surface"))
                         .child(gpui::div().child("Privacy"))
                         .into_any_element()]),
                 ),
@@ -295,9 +295,9 @@ impl Gallery {
                         .gap(px(12.))
                         .h(px(24.))
                         .child("Docs")
-                        .child(h::Separator::new().orientation(Orientation::Vertical))
+                        .child(h::Separator::new().id("separator-vertical-first").orientation(Orientation::Vertical))
                         .child("Blog")
-                        .child(h::Separator::new().orientation(Orientation::Vertical))
+                        .child(h::Separator::new().id("separator-vertical-second").orientation(Orientation::Vertical))
                         .child("Support")
                         .into_any_element()]),
                 ),
@@ -337,12 +337,12 @@ impl Gallery {
                                                     .child(subtitle),
                                             ),
                                     )
-                                    .when(index < 2, |el| el.child(h::Separator::new().my(px(16.))))
+                                    .when(index < 2, |el| el.child(h::Separator::new().id(("separator-content", index)).my(px(16.))))
                             }),
                         )
                         .into_any_element()]),
                 ),
-                ("Decorative", "Native separators are visual only: the pinned AccessKit version has no separator role.", col(vec![gpui::div()
+                ("Decorative", "Omitting the id keeps this rule decorative in the web gallery. Native AccessKit has no separator role.", col(vec![gpui::div()
                     .w(px(320.))
                     .child(h::Separator::new())
                     .into_any_element()])),

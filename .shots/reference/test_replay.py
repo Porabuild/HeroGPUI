@@ -21,6 +21,14 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(job['actions'], ['move:20,10', 'wait:32'])
         self.assertEqual(job['frames'][-1], ['0003.png', '2', '50000'])
 
+    def test_replay_preserves_the_native_stage(self):
+        self.assertEqual(plan(self.native, self.csv)['stage'], 'dotted')
+        self.native['capture']['stage'] = 'plain'
+        self.assertEqual(plan(self.native, self.csv)['stage'], 'plain')
+        self.native['capture']['stage'] = 'unknown'
+        with self.assertRaisesRegex(ValueError, 'stage'):
+            plan(self.native, self.csv)
+
     def test_rejects_unsupported_steps_and_specimens(self):
         self.fields[-1] = 'input=key:tab wait:32'
         with self.assertRaisesRegex(ValueError, 'unsupported input'):

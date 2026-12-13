@@ -66,7 +66,7 @@
 //! | `aria-haspopup` | `useOverlayTrigger`, `useMenuItem`'s submenu rows | Select marks its listbox popup through AccessKit. Other triggers still need mappings. |
 //! | `aria-hidden` | `useDisclosure`'s collapsed panel, `useToast`'s hidden content | No gpui builder. A collapsed panel leaves the element tree here instead, which is the stronger version of the same thing. |
 //! | `role="presentation"` | `useMenuSection`'s heading | No gpui builder, and none is needed: an element with no role already produces no node (`window/a11y.rs`), which is what `presentation` asks for. |
-//! | `role="separator"` | `useSeparator` | AccessKit 0.24 has no `Role::Separator`. `Role::Splitter` is a pane splitter, not a rule (it is what [`crate::resizable::ResizablePanelGroup`]'s handles report). [`crate::separator::Separator`] takes an optional `.id()` so a later AccessKit bump can claim the role; until then the row stays `PENDING` rather than lying. |
+//! | `role="separator"` | `useSeparator` | AccessKit 0.24 has no `Role::Separator`. `Role::Splitter` is a pane splitter, not a rule (it is what [`crate::resizable::ResizablePanelGroup`]'s handles report). [`crate::separator::Separator`] uses an optional `.id()` for the web gallery observer. Native support stays `PENDING`. |
 //! | `aria-multiselectable` | `useListBox`, `useGridList`, `useGrid` — `selectionMode === 'multiple' ? 'true' : undefined` | The collection flag still needs a mapping. Each row's [`A11y::a11y_selected`] still reports its own state. |
 //! | `aria-sort` | `useTableColumnHeader` — `isSortedColumn ? sortDirection : 'none'` on a sortable column | No gpui builder. Upstream itself drops it on Android Talkback (`!isAndroid()`) and puts the sort order into `aria-describedby` instead, which is the half [`Name`] can carry. |
 //! | `aria-autocomplete="list"` | `useComboBox`, `useAutocomplete` | No gpui builder. |
@@ -88,19 +88,13 @@
 //!
 //! So the rule in this port is *who owns the element*:
 //!
-//! * [`crate::accordion::Accordion`] builds its own trigger row, so it states
-//!   `Role::Button` and [`A11y::a11y_expanded`] there.
-//! * [`crate::disclosure::Disclosure`], [`crate::dropdown::Dropdown`],
-//!   [`crate::popover::Popover`] and [`crate::tooltip::Tooltip`] take the
-//!   trigger from the caller — a [`crate::button::Button`], or any element at
-//!   all. Their triggers therefore report whatever that element reports and no
-//!   expansion state. Wrapping the caller's element in a second node with a
-//!   button role would report the trigger twice, which is worse than reporting
-//!   it once without `aria-expanded`.
-//!
-//! Closing that gap is not an accessibility change: it needs an expanded-state
-//! prop on `Button` that HeroUI v3 does not document (v3's `Button` has no
-//! such prop either — RAC injects it), so it would be invented API.
+//! * [`crate::accordion::Accordion`] and [`crate::disclosure::Disclosure`]
+//!   own their triggers. Each sets [`A11y::a11y_expanded`] on the button.
+//!   Disclosure passes its state to the built-in Button internally.
+//! * [`crate::dropdown::Dropdown`], [`crate::popover::Popover`] and
+//!   [`crate::tooltip::Tooltip`] take an arbitrary trigger from the caller.
+//!   Their triggers report whatever that element reports. Adding another
+//!   button node around it would duplicate the trigger.
 //!
 //! ## What the same rule costs the pickers
 //!

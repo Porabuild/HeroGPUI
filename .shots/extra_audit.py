@@ -483,6 +483,8 @@ EXTRA_OK_SCOPED = {
     'InputOTP.aria_label': 'accessible-name-override',
     # v3.2.7 progress-circle/basic.tsx supplies aria-label on the ring.
     'ProgressCircle.aria_label': 'accessible-name-override',
+    # v3.2.7 progress-circle/custom-svg.tsx sets strokeWidth on both circles.
+    'ProgressCircle.stroke_width': 'documented-by-example',
     'Select.aria_label': 'accessible-name-override',
     'Slider.aria_label': 'accessible-name-override',
     'Switch.aria_label': 'accessible-name-override',

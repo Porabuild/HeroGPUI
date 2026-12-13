@@ -15,7 +15,7 @@ const SEPARATOR_API: &[ApiDoc] = &[
         prop: "id",
         ty: "string",
         default: "—",
-        description: "Optional GPUI identity. AccessKit 0.24 has no Role::Separator, so a named instance still produces no node.",
+        description: "A unique id exposes a noninteractive separator and its orientation in the web gallery. Native AccessKit 0.24 has no separator role.",
         rust_owner: "Separator",
         rust: "id(ElementId)",
         status: ImplementationStatus::Partial,

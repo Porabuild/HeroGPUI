@@ -15,6 +15,9 @@ pub struct PaintedControl {
     pub path: Vec<ElementId>,
     pub bounds: Bounds<Pixels>,
     pub node: Node,
+    // AccessKit has no role for a non-interactive rule. Keep its DOM
+    // semantics distinct from an actionable splitter.
+    pub is_separator: bool,
     pub focus: Option<WeakFocusHandle>,
 }
 
@@ -67,10 +70,31 @@ pub(super) fn observe<E: ParentElement>(
     let _restore = Restore(NODE.replace(Some(Node::new(super::Role::GenericContainer))));
     let element = configure(element);
     let node = NODE.take().expect("inside the control builder");
-    element.child(Marker(Some((node, focus.map(FocusHandle::downgrade)))))
+    element.child(Marker {
+        entry: Some((node, focus.map(FocusHandle::downgrade))),
+        is_separator: false,
+    })
 }
 
-struct Marker(Option<(Node, Option<WeakFocusHandle>)>);
+pub(crate) fn separator<E: ParentElement>(
+    element: E,
+    orientation: herogpui_core::Orientation,
+) -> E {
+    let mut node = Node::new(super::Role::GenericContainer);
+    node.set_orientation(match orientation {
+        herogpui_core::Orientation::Horizontal => gpui::accesskit::Orientation::Horizontal,
+        herogpui_core::Orientation::Vertical => gpui::accesskit::Orientation::Vertical,
+    });
+    element.child(Marker {
+        entry: Some((node, None)),
+        is_separator: true,
+    })
+}
+
+struct Marker {
+    entry: Option<(Node, Option<WeakFocusHandle>)>,
+    is_separator: bool,
+}
 
 impl Element for Marker {
     type RequestLayoutState = ();
@@ -117,7 +141,7 @@ impl Element for Marker {
         window: &mut Window,
         cx: &mut App,
     ) {
-        let Some((node, focus)) = self.0.take() else {
+        let Some((node, focus)) = self.entry.take() else {
             return;
         };
         let Some((_, path)) = id.and_then(|id| id.split_last()) else {
@@ -127,6 +151,7 @@ impl Element for Marker {
         if bounds.size.width > gpui::px(0.) && bounds.size.height > gpui::px(0.) {
             cx.global::<Frame>().0.borrow_mut().push(PaintedControl {
                 path: path.to_vec(),
+                is_separator: self.is_separator,
                 bounds,
                 node,
                 focus,

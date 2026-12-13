@@ -146,6 +146,7 @@ impl RenderOnce for Disclosure {
             herogpui_core::Variant::Tertiary
         })
         .label(self.title.clone())
+        .disclosure_expanded(expanded)
         .is_disabled(self.is_disabled)
         // `.disclosure__indicator` is `ms-auto size-4` and rotates one
         // down-chevron through 180 degrees over 250ms when the panel opens.
@@ -187,8 +188,8 @@ impl RenderOnce for Disclosure {
             // (`disclosure/disclosure.js`), whose role is `group` and whose
             // accessible name is the trigger (`Disclosure.mjs`:
             // `role: role = 'group'`; `useDisclosure.js`:
-            // `'aria-labelledby': triggerId`). The trigger's own
-            // `aria-expanded` is carried by the caller-visible Button.
+            // `'aria-labelledby': triggerId`). The built-in Button reports
+            // the same expansion state that drives this panel.
             .id(panel_id.clone())
             .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Group, &a11y::Name::labelled(self.title.clone()))));
         let body = gpui::div()

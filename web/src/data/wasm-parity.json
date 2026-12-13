@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "f942a24c14e3521c7f67e922a59f40d80c456f33333e960d8a9bff663b184eda",
+  "inputsSha256": "84bdf61ed521e3b4dc6d7088222b9bed1a4aa0d99e985ab4cdd940b2a102e310",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -1236,7 +1236,7 @@
     },
     "disclosure/Usage": {
       "codeSha256": "f4ac39ce1337442c61cb558d1fb567772b55734c60ce99c05b375db6ce2a1327",
-      "descriptionSha256": "ba6c144cbc54926f6565390b3671652184d509161976c23f36b7ebafd950d872"
+      "descriptionSha256": "8d5e8bb6dbc880e362ae11009f0b45358f9337498a3444ee596385a6d6a88a84"
     },
     "drawer/Backdrop Variants": {
       "codeSha256": "1db453a4e1062b1c759a41547096046392e77d63ec627d431b417ef3e371a64e",
@@ -2007,8 +2007,8 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "progress-circle/Custom SVG Props": {
-      "codeSha256": "4ee50a08e30087d400625f60f2943925085b3d3678f24f192fc4883b14321f72",
-      "descriptionSha256": "f3533a5e2e6507b48754c25c4de742a03451a74bf1fe0fbb8f07013d6b8a8439"
+      "codeSha256": "711069b3ed63a287d56795d5d1cbcb0b9b31ce8fb50a3192e2e5c55e28a9ba64",
+      "descriptionSha256": "83fe4722917f50eaeb3f6653482a9e19e9e4f8aaa9fa8c2c0b5ed3c9ce40cef5"
     },
     "progress-circle/Indeterminate": {
       "codeSha256": "169f4d823fcbfa1f94a89ee9c50d3d9595499f769af44a69a5c4e3d555f9555d",
@@ -2384,30 +2384,30 @@
     },
     "separator/Decorative": {
       "codeSha256": "5aa1eecaeedaef8509400dfcfbf4dd62c9ed2b9427b8d3852fd86cc69133566e",
-      "descriptionSha256": "eff20a80dd1ca0acb1ae57c61f5a9b74af71b6078aa769fa7df54e978da14f08"
+      "descriptionSha256": "8e10cdf2f8213423b5fba2f78be533235440c9f2b4402ea4d2a44f4a1dbd51a5"
     },
     "separator/Resizable Panels": {
       "codeSha256": "ae50a7153b55ee220178da2aecd0fe3733e99eef1f1de33fc9164851300592ea",
       "descriptionSha256": "8b0240c2c075655bef2d0e8bd52ffc66f814303dfc6513d8bc5b8a11065dc703"
     },
     "separator/Usage": {
-      "codeSha256": "f38e239afe8325fdb7701272d51835fcc7080907f4eaab8deaa21858cd709140",
+      "codeSha256": "b40be932fe63fc78f7dfaac170b7e4227b1bebd515959e40a140504ca09fe5a8",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "separator/Variants": {
-      "codeSha256": "77fcabbee64e4662bd255a982e39102ef2f5c78a4beb7c745afa189cbf2d9d5c",
+      "codeSha256": "2acc6f1ff7da2eabba3368a4afc20effc17969225a801841cb63a219eb12bda6",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "separator/Vertical": {
-      "codeSha256": "046e2df9f07bc1727841f37bc56cb73987b3023b65c8efb6ae43b60478b27fdb",
+      "codeSha256": "eca43d4a1cdd186d6ad2da98ffbfa88a00cd18473b07f928590370f262f813bf",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "separator/With Content": {
-      "codeSha256": "205e088cc1c92b998f9bd1441cfb701ad65ae79699904251ba9006534012e853",
+      "codeSha256": "4dbc821aca80e3e96056abc18915d590b6c1ad8beb2921a96973bde321845ca5",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "separator/With Surface": {
-      "codeSha256": "212ea53318ef7e24254d9df6996ebc99ce298086c3a0740b3516cfc220d93b6f",
+      "codeSha256": "c2aeec828cc48134cbbe060ef0ab0e9f2cd7a0fb48c4ebbc1d5d914e328670f2",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "sheet/Backdrop Variants": {
@@ -3255,7 +3255,7 @@
       "descriptionSha256": "c9d20a23b75f99fc0ca79d1e636b4c1f8904a4d0e822524e8d3b5699b77b5de1"
     },
     "typography/Scale": {
-      "codeSha256": "ae0fb0be2bde8e200a476e55732fc450ccd18457b5440ade2e0892ab1dfe2181",
+      "codeSha256": "43afde912580a90b3ed13abad79d65a2e9b92961a4c9f5ee3d1d0b0ab341c2e6",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "typography/Usage": {

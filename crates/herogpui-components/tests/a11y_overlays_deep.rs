@@ -160,6 +160,61 @@ fn two_disclosure_groups_open_independently(cx: &mut TestAppContext) {
     );
 }
 
+#[gpui::test]
+fn disclosure_buttons_report_live_expansion_without_marking_plain_buttons(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(Disclosure::new("details", "Details").child("Content"))
+            .child(
+                DisclosureGroup::new("shipping")
+                    .item("returns", "Returns", gpui::div().child("Thirty days."))
+                    .item("warranty", "Warranty", gpui::div().child("Two years.")),
+            )
+            .child(Button::new("plain").label("Plain"))
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    let check = |cx: &mut gpui::VisualTestContext, details: bool, returns: bool, warranty: bool| {
+        cx.update(|window, cx| {
+            window.draw(cx).clear(cx);
+            let tree: serde_json::Value =
+                serde_json::from_str(&window.debug_a11y_tree_json().unwrap()).unwrap();
+            let buttons: Vec<_> = tree["nodes"]
+                .as_object()
+                .unwrap()
+                .values()
+                .map(|node| &node["aria"])
+                .filter(|node| node["role"] == "Button")
+                .collect();
+            assert_eq!(buttons.len(), 4);
+            for (name, expected) in [
+                ("Details", Some(details)),
+                ("Returns", Some(returns)),
+                ("Warranty", Some(warranty)),
+                ("Plain", None),
+            ] {
+                let button = buttons.iter().find(|node| node["label"] == name).unwrap();
+                assert_eq!(button["expanded"].as_bool(), expected, "{name}");
+            }
+        });
+    };
+    check(cx, false, false, false);
+    for states in [
+        (true, false, false),
+        (true, true, false),
+        (true, false, true),
+    ] {
+        press(cx, "tab");
+        press(cx, "enter");
+        check(cx, states.0, states.1, states.2);
+    }
+    press(cx, "enter");
+    check(cx, true, false, false);
+}
+
 /// A single `Disclosure` composed twice with the *same* body content: the body
 /// id derives from the disclosure's own id, so two of them must not fold into
 /// one. Driven from the keyboard, which also proves the two triggers are

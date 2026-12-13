@@ -243,6 +243,9 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
         if preview_only && query_param("referenceTime").as_deref() == Some("1") {
             control::use_reference_time(cx);
         }
+        if preview_only && query_param("stage").as_deref() == Some("plain") {
+            control::use_plain_stage(cx);
+        }
         control::init_section_filter(cx);
         control::set_section_filter(&section, cx);
         control::set_specimen_filter(specimen.as_deref(), cx);

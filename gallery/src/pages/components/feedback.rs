@@ -403,22 +403,18 @@ impl Gallery {
                         .into_any_element()]), cx),
                 ),
                 (
-                    "Custom SVG Props", "The stroke keeps a fixed 4/36 view-box ratio as the circle scales; custom SVG attributes are not exposed by this canvas-backed port.",
-                    col(vec![
-                        row(Size::ALL
-                            .iter()
-                            .map(|sz| {
-                                {
-                                    let key = format!("progress-circle-size-{sz:?}");
-                                    specimen_body(&key, spec(
-                                        sz.label(),
-                                        h::ProgressCircle::new().id(SharedString::from(format!("progress-svg-{sz:?}"))).aria_label(sz.label()).value(60.).size(*sz),
-                                        cx,
-                                    ), cx)
-                                }
+                    "Custom SVG Props", "The track and fill share a stroke width in the 36-unit view box. The outer diameter stays fixed.",
+                    gpui::div().flex().items_end().gap(px(24.)).children(
+                        [(Size::Sm, "Thin circle", 2.), (Size::Md, "Default circle", 4.), (Size::Lg, "Thick circle", 6.)]
+                            .map(|(key, label, width)| {
+                                let ring = h::ProgressCircle::new()
+                                    .id(SharedString::from(format!("progress-svg-{key:?}")))
+                                    .aria_label(label)
+                                    .value(60.)
+                                    .stroke_width(width);
+                                specimen_body(&format!("progress-circle-size-{key:?}"), ring.into_any_element(), cx)
                             })
-                            .collect()),
-                    ]),
+                    ).into_any_element(),
                 ),
                 (
                     "Value Transition",

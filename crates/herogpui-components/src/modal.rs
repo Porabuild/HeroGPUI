@@ -873,8 +873,7 @@ impl RenderOnce for Modal {
             gpui::div()
                 // `overflow_y_scroll` needs a stateful element, so the id is set
                 // unconditionally and only the overflow is conditional.
-                .id(element_id::scoped(&self.id, "scroll"))
-                ,
+                .id(element_id::scoped(&self.id, "scroll")),
             &focus_handle,
         )
         .absolute()

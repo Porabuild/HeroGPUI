@@ -164,6 +164,15 @@ name such as `typography` to the reference capture command. The comparator
 requires a full reference manifest. Pass `--group typography` to limit which
 gallery screenshots it reads.
 
+For a second set of raw comparisons against the solid HeroUI background,
+pass `--plain-stage` to both `gallery-smoke.mjs` and `native_capture.py`,
+using separate output directories. This removes the decorative grid from
+the preview before painting, leaving theme colors, layout and controls
+unchanged. Check `stage` in the smoke report and `capture.stage` in the
+native image sidecars before pairing them. Pointer replays read the same
+setting from the native capture. Older captures default to dotted. Keep
+the regular dotted run to detect differences in the production gallery.
+
 The renderer verifies the source hashes in the interaction inventory and the
 installed HeroUI, React Aria and Stately pins. The date picker and date range
 picker no-SSR wrappers both load their own sibling format-options demo. The

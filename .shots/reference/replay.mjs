@@ -15,6 +15,7 @@ import { compile } from "./build.mjs";
 const output = process.argv[2];
 const {
   story: slug,
+  stage,
   section,
   demo,
   theme,
@@ -188,6 +189,7 @@ async function record(kind) {
             slug +
             "&section=" +
             encodeURIComponent(section) +
+            (stage === "plain" ? "&stage=plain" : "") +
             (dark ? "&theme=dark" : "")),
     });
     for (let i = 0; ; i++) {

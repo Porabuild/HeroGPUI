@@ -368,7 +368,7 @@ impl Gallery {
                     "Scale",
                     gpui::div()
                         .id("typography-scale")
-                        .flex().flex_col().w_full().min_h_0().overflow_y_scroll()
+                        .flex().flex_col().w_full().min_h_0().overflow_scroll()
                         .children(scale.iter().enumerate().map(|(i, (kind, name, meta, sample))| {
                             let family = match kind {
                                 h::TypographyType::Code => crate::app::MONO_FONT,
@@ -376,14 +376,29 @@ impl Gallery {
                                 h::TypographyType::BodySm | h::TypographyType::BodyXs => crate::app::FONT_FAMILY,
                                 _ => crate::app::HEADING_FONT,
                             };
-                            gpui::div().flex().flex_wrap().flex_shrink_0()
-                                .items_center().gap_x(px(32.)).gap_y(px(8.)).py(px(20.))
+                            // GPUI counts the space after a word before deciding
+                            // to wrap it. CSS discards that space at the break.
+                            // Reserve one measured space beyond the column, and
+                            // give the last word the same fit test as the others.
+                            let (sample, hanging_space) = if matches!(kind, h::TypographyType::H1 | h::TypographyType::H2 | h::TypographyType::H3 | h::TypographyType::H4 | h::TypographyType::H5 | h::TypographyType::H6) {
+                                let mut font = gpui::font(family);
+                                font.weight = gpui::FontWeight::SEMIBOLD;
+                                let text = cx.text_system();
+                                let space = text.layout_width(text.resolve_font(&font), kind.metrics().0, ' ');
+                                (format!("{sample} "), space)
+                            } else {
+                                (sample.to_string(), px(0.))
+                            };
+                            // The tagged grid keeps the 160px metadata column even
+                            // on phones. Only the sample wraps, after the 32px gap.
+                            gpui::div().flex().flex_shrink_0().min_w(px(360.))
+                                .items_center().gap_x(px(32.)).py(px(20.))
                                 .when(i > 0, |row| row.border_t_1().border_color(cx.colors().border))
                                 .child(gpui::div().w(px(160.)).flex_shrink_0().flex().flex_col().gap(px(2.))
                                     .child(gpui::div().text_size(px(14.)).line_height(px(20.)).font_weight(gpui::FontWeight::SEMIBOLD).child(*name))
                                     .child(gpui::div().text_size(px(12.)).line_height(px(16.)).whitespace_nowrap().text_color(muted).child(*meta)))
-                                .child(h::Typography::new(*sample).kind(*kind).font_family(family)
-                                    .sx(|el| el.flex_1().flex_basis(px(240.)).min_w_0()))
+                                .child(h::Typography::new(sample).kind(*kind).font_family(family)
+                                    .sx(|el| el.flex_1().min_w_0().mr(-hanging_space)))
                         })).into_any_element(),
                 ),
                 (

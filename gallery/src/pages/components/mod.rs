@@ -63,7 +63,10 @@ pub(super) fn preview_wrapper(body: impl IntoElement, cx: &gpui::App) -> AnyElem
         .justify_center()
         .size_full()
         .bg(stage)
-        .child(crate::pages::stage_dot_grid(dot))
+        .when(
+            cx.try_global::<crate::control::PlainStage>().is_none(),
+            |stage| stage.child(crate::pages::stage_dot_grid(dot)),
+        )
         .child(body)
         .into_any_element()
 }

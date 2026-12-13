@@ -487,6 +487,31 @@ mod tests {
     }
 
     #[test]
+    fn progress_circle_strokes_scale_with_the_view_box_and_keep_the_svg_dash_length() {
+        use super::{ProgressCircle, Size};
+        use gpui::px;
+
+        for (size, diameter) in [(Size::Sm, 20.), (Size::Md, 28.), (Size::Lg, 36.)] {
+            let default = ProgressCircle::new().size(size);
+            assert_eq!(default.stroke_pixels(), px(diameter / 9.));
+            for (width, radius) in [(2., 17.), (4., 16.), (6., 15.)] {
+                let ring = ProgressCircle::new().stroke_width(width).size(size);
+                assert_eq!(ring.size_px, px(diameter));
+                assert!((f32::from(ring.stroke_pixels()) - diameter * width / 36.).abs() < 1e-5);
+                assert!(close(super::dash_fraction(0.6, width), 0.6 * 16. / radius));
+                assert!(super::dash_fraction(1., width) <= 1.);
+                assert_eq!(super::dash_fraction(0., width), 0.);
+            }
+        }
+        for width in [0., -1., 19., f32::NAN, f32::INFINITY] {
+            assert_eq!(
+                ProgressCircle::new().stroke_width(width).stroke_pixels(),
+                px(28. / 9.)
+            );
+        }
+    }
+
+    #[test]
     fn indeterminate_circle_rotates_track_and_fill_as_one_surface() {
         let source = include_str!("progress.rs")
             .rsplit("/// Circular progress ring")
@@ -507,7 +532,7 @@ mod tests {
         assert!(source.contains("PROGRESS_CIRCLE_FILL_MS"));
         assert!(source.contains("\"fill-fraction\""));
         assert!(source.contains("let paint_fraction = fraction_motion.value()"));
-        assert!(source.contains("let fraction = paint_fraction.get()"));
+        assert!(source.contains("let fraction = dash_fraction(paint_fraction.get(), stroke_units)"));
         assert!(source.contains("fraction_motion.animates(reduce_motion)"));
     }
 
@@ -544,6 +569,7 @@ pub struct ProgressCircle {
     max_value: f32,
     color: Color,
     size_px: Pixels,
+    stroke_width: f32,
     is_indeterminate: bool,
     show_value: bool,
     /// `ProgressCircle.ValueLabel`'s render props: `percentage`, `valueText`,
@@ -566,6 +592,7 @@ impl ProgressCircle {
             max_value: 100.0,
             color: Color::Accent,
             size_px: px(28.),
+            stroke_width: 4.,
             is_indeterminate: false,
             show_value: false,
             value_content: None,
@@ -643,6 +670,23 @@ impl ProgressCircle {
         self
     }
 
+    /// Sets the shared track and fill stroke in the SVG's 36-unit view box.
+    /// The outer diameter stays fixed. Values outside (0, 18] use the default 4.
+    /// As in HeroUI's Custom SVG Props example, the dash length still uses
+    /// the default radius of 16 even when the stroke changes the path radius.
+    pub fn stroke_width(mut self, width: f32) -> Self {
+        self.stroke_width = if width > 0. && width <= 18. {
+            width
+        } else {
+            4.
+        };
+        self
+    }
+
+    fn stroke_pixels(&self) -> Pixels {
+        self.size_px * self.stroke_width / 36.
+    }
+
     /// The one slot for caller-owned low-level styling: GPUI's styling methods
     /// (`bg`, `text_color`, `w`, `h`, `p`, `rounded`, `border_color`, …)
     /// applied to the ring's root element after every value the size and the
@@ -669,6 +713,12 @@ impl Default for ProgressCircle {
     fn default() -> Self {
         Self::new()
     }
+}
+
+// HeroUI 3.2.7 computes both dash attributes with the original SVG
+// circumference, even when the example supplies another circle radius.
+fn dash_fraction(fraction: f32, stroke_width: f32) -> f32 {
+    (fraction * 16. / (18. - stroke_width / 2.)).min(1.)
 }
 
 impl RenderOnce for ProgressCircle {
@@ -714,6 +764,7 @@ impl RenderOnce for ProgressCircle {
             );
             let ring = element_id::scoped(&ring, self.min_value.to_bits().to_string());
             let ring = element_id::scoped(&ring, self.max_value.to_bits().to_string());
+            let ring = element_id::scoped(&ring, self.stroke_width.to_bits().to_string());
             element_id::scoped(&ring, f32::from(self.size_px).to_bits().to_string())
         });
         let motion_id = match &self.id {
@@ -761,8 +812,8 @@ impl RenderOnce for ProgressCircle {
         } else {
             cx.role(self.color).color
         };
-        // v3 uses stroke-width 4 in a 36-unit viewBox.
-        let stroke_w = self.size_px / 9.;
+        let stroke_w = self.stroke_pixels();
+        let stroke_units = self.stroke_width;
         let spins = self.is_indeterminate && !reduce_motion;
         let rotation = std::rc::Rc::new(std::cell::Cell::new(0.0f32));
         let paint_rotation = rotation.clone();
@@ -770,7 +821,7 @@ impl RenderOnce for ProgressCircle {
         let arc = gpui::canvas(
             move |bounds, _, _| bounds,
             move |bounds, _, window, _| {
-                let fraction = paint_fraction.get();
+                let fraction = dash_fraction(paint_fraction.get(), stroke_units);
                 if fraction <= 0.0 {
                     return;
                 }

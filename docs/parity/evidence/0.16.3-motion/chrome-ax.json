@@ -1,6 +1,6 @@
 {
-  "webInputsSha256": "f942a24c14e3521c7f67e922a59f40d80c456f33333e960d8a9bff663b184eda",
-  "webBinarySha256": "1db26cbe890310982acbeef5148bb4d3ff9a2ef6404c68cf890737f10285e9a1",
+  "webInputsSha256": "84bdf61ed521e3b4dc6d7088222b9bed1a4aa0d99e985ab4cdd940b2a102e310",
+  "webBinarySha256": "036b86c6623af31d0b3ecee3ccc6a0a8e03358878c4aac0914ea17feed3ce94e",
   "status": "measured-gap",
   "observations": [
     {
@@ -2411,6 +2411,18 @@
         [
           "textbox",
           "Gallery keyboard input"
+        ],
+        [
+          "separator",
+          ""
+        ],
+        [
+          "separator",
+          ""
+        ],
+        [
+          "separator",
+          ""
         ],
         [
           "generic",

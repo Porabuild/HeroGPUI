@@ -71,10 +71,9 @@ impl Separator {
         }
     }
 
-    /// Names this instance. AccessKit 0.24 has no `Role::Separator`, so a
-    /// named separator still produces no accessibility node — the id is here
-    /// so a later AccessKit bump can claim the role without a public-API
-    /// change.
+    /// Give meaningful rules a unique id to expose their orientation in the
+    /// web gallery. Omit it for decorative rules. Native AccessKit 0.24
+    /// has no separator role.
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = Some(id.into());
         self
@@ -188,7 +187,12 @@ impl RenderOnce for Separator {
                         .w(weight),
                 ),
             };
-            return finish_separator(crate::util::apply_sx(slot, &self.sx), self.id);
+            return finish_separator(
+                crate::util::apply_sx(slot, &self.sx),
+                self.id,
+                self.orientation,
+                cx,
+            );
         }
 
         let el = div()
@@ -204,13 +208,30 @@ impl RenderOnce for Separator {
             // two inline items still draws when its row is shorter.
             Orientation::Vertical => el.h_full().min_h(gpui::px(8.)).w(weight),
         };
-        finish_separator(crate::util::apply_sx(el, &self.sx), self.id)
+        finish_separator(
+            crate::util::apply_sx(el, &self.sx),
+            self.id,
+            self.orientation,
+            cx,
+        )
     }
 }
 
-fn finish_separator(el: gpui::Div, id: Option<ElementId>) -> AnyElement {
+fn finish_separator(
+    el: gpui::Div,
+    id: Option<ElementId>,
+    _orientation: Orientation,
+    _cx: &App,
+) -> AnyElement {
     match id {
-        Some(id) => el.id(id).into_any_element(),
+        Some(id) => {
+            let el = el.id(id);
+            #[cfg(feature = "gallery-source")]
+            if _cx.has_global::<crate::a11y::observer::Observer>() {
+                return crate::a11y::observer::separator(el, _orientation).into_any_element();
+            }
+            el.into_any_element()
+        }
         None => el.into_any_element(),
     }
 }

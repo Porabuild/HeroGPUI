@@ -116,6 +116,7 @@ export function parseArgs(argv) {
     only: null,
     skipDark: false,
     allDark: false,
+    plainStage: false,
     metal: false,
     viewport: null,
     workers: 1,
@@ -128,6 +129,10 @@ export function parseArgs(argv) {
     }
     if (arg === "--metal") {
       opts.metal = true;
+      continue;
+    }
+    if (arg === "--plain-stage") {
+      opts.plainStage = true;
       continue;
     }
     if (arg === "--all-dark") {
@@ -774,7 +779,7 @@ async function runWorker({
     setStep("blank");
     const blankMark = errors.length;
     await cdp.send("Page.navigate", {
-      url: `${base}/index.html?preview=component&referenceTime=1&story=button&section=__smoke_blank__`,
+      url: `${base}/index.html?preview=component&referenceTime=1&story=button&section=__smoke_blank__${opts.plainStage ? "&stage=plain" : ""}`,
     });
     const blankReady = await waitReady(cdp);
     const blankErrors = failIfErrors(blankMark);
@@ -960,6 +965,7 @@ async function run(opts) {
     ...(opts.metal ? { requestedAngleBackend: "metal" } : {}),
     platform: `${process.platform}-${process.arch}`,
     stillMotion: "reduce",
+    stage: opts.plainStage ? "plain" : "dotted",
     timeFieldLocalTime: "12:00:00",
     viewport: opts.viewport
       ? `${opts.viewport.width}x${opts.viewport.height}@${opts.viewport.deviceScaleFactor}`
@@ -1151,6 +1157,29 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
     await expectNode("listbox", "State");
     await evaluate(cdp, 'document.querySelector("[role=button]").click()');
     await expectNode("button", "State", { expanded: false });
+    for (const [section, expected] of [
+      ["Usage", ["horizontal", "vertical", "vertical"]],
+      ["Vertical", ["vertical", "vertical"]],
+      ["Decorative", []],
+    ]) {
+      await show("separator", section);
+      const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+      const axes = nodes
+        .filter((n) => !n.ignored && n.role?.value === "separator")
+        .map((n) => n.properties.find((p) => p.name === "orientation")?.value.value)
+        .sort();
+      if (JSON.stringify(axes) !== JSON.stringify(expected))
+        throw Error(`Separator ${section} orientations ${JSON.stringify(axes)}`);
+    }
+    await show("disclosure");
+    const disclosure = "Preview HeroUI Native";
+    await expectNode("button", disclosure, { expanded: true });
+    await evaluate(cdp, 'document.querySelector("[role=button]").focus()');
+    await expectNode("button", disclosure, { focused: true });
+    await pressKey(cdp, "Enter", "Enter", 13);
+    await expectNode("button", disclosure, { expanded: false, focused: true });
+    await pressKey(cdp, "Enter", "Enter", 13);
+    await expectNode("button", disclosure, { expanded: true, focused: true });
     await show("progress-circle");
     await expectNode("progressbar", "Loading");
     for (const [section, expected] of [
@@ -1165,6 +1194,10 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
         .map((n) => n.value?.value ?? null);
       if (JSON.stringify(values) !== JSON.stringify(expected))
         throw Error(`ProgressCircle ${section} values ${JSON.stringify(values)}`);
+    }
+    await show("progress-circle", "Custom SVG Props");
+    for (const label of ["Thin circle", "Default circle", "Thick circle"]) {
+      await expectNode("progressbar", label);
     }
     const openTrigger = async (story, section, label) => {
       await show(story, section);

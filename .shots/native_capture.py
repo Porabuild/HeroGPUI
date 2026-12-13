@@ -317,15 +317,8 @@ def choose_window(windows, pid):
 # -- PNG verification (stdlib: this repository has no PIL dependency) -----------
 
 
-def png_decoded_prefixes(path, sample_pixels=96):
-    """Decode just enough of a PNG to return a prefix of every scanline.
-
-    Returns `(width, height, rows)` where each row is the filter-reconstructed
-    first `min(width, sample_pixels)` pixels. Scanline filters are undone over
-    that prefix only, which is enough to judge a capture without decoding
-    megapixels. Interlaced PNGs are rejected: `screencapture` never writes
-    them, and guessing at one would be worse than failing.
-    """
+def png_scanlines(path):
+    """Read the raw filtered scanlines of a non-interlaced 8-bit capture."""
     data = Path(path).read_bytes()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise CaptureError(f"{path} is not a PNG")
@@ -362,6 +355,15 @@ def png_decoded_prefixes(path, sample_pixels=96):
     stride = width * channels
     if len(raw) < height * (stride + 1):
         raise CaptureError(f"{path} image data is truncated")
+    if width == 0 or height == 0:
+        raise CaptureError(f"{path} has zero dimensions")
+    return width, height, channels, raw
+
+
+def png_decoded_prefixes(path, sample_pixels=96):
+    """Return the reconstructed left edge for callers inspecting scanlines."""
+    width, height, channels, raw = png_scanlines(path)
+    stride = width * channels
     span = min(width, sample_pixels) * channels
     bpp = channels
     rows = []
@@ -398,20 +400,35 @@ def png_decoded_prefixes(path, sample_pixels=96):
     return width, height, rows
 
 
-def png_summary(path, sample_pixels=96, distinct_cap=8):
-    """Dimensions and uniformity of a PNG, decoded just far enough to judge.
+def png_summary(path):
+    """Check every pixel, including centered previews on a solid stage.
 
-    A Screen Recording denial does not fail `screencapture` -- it produces a
-    uniform frame or the desktop wallpaper instead of the window -- so the
-    capture is checked against exactly that before it can become evidence.
+    For a constant image each scanline filter has exactly one encoding.
+    Compare against those encodings in bulk instead of reconstructing
+    millions of individual channel values in Python.
     """
-    width, height, rows = png_decoded_prefixes(path, sample_pixels=sample_pixels)
-    seen = set()
-    for row in rows:
-        seen.add(row)
-        if len(seen) > distinct_cap:
-            return {"width": width, "height": height, "uniform": False}
-    return {"width": width, "height": height, "uniform": len(seen) <= 1}
+    width, height, channels, raw = png_scanlines(path)
+    stride = width * channels
+    # The top left pixel has no predictors under any of the five filters.
+    pixel = raw[1:1 + channels]
+    solid = pixel * width
+    zeros = bytes(stride)
+    sub = pixel + zeros[channels:]
+    # Average predicts floor(value / 2) where just one neighbor exists.
+    half = bytes((value + 1) // 2 for value in pixel)
+    # None, Sub, Up, Average, Paeth. On later rows Paeth predicts the
+    # previous pixel value even at x=0, where only the upper neighbor exists.
+    first = (solid, sub, solid, pixel + half * (width - 1), sub)
+    later = (solid, sub, zeros, half + zeros[channels:], zeros)
+    uniform = True
+    for y in range(height):
+        start = y * (stride + 1)
+        kind = raw[start]
+        if kind > 4:
+            raise CaptureError(f"{path} row {y} has unknown filter {kind}")
+        if uniform:
+            uniform = raw.startswith((first if y == 0 else later)[kind], start + 1)
+    return {"width": width, "height": height, "uniform": uniform}
 
 
 # -- capture --------------------------------------------------------------------
@@ -603,7 +620,7 @@ def collect_frames(control, output, fps=None, input_steps=None, settle_ms=0):
     return meta
 
 
-def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None, frames=False, fps=None):
+def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None, frames=False, fps=None, plain_stage=False):
     """Start the gallery detached; its environment overrides are the child's own.
 
     Every HEROGPUI_* variable of the caller is stripped first, so a stray
@@ -614,6 +631,8 @@ def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms
         if not name.startswith("HEROGPUI_")
     }
     environment["HEROGPUI_CONTROL"] = str(control_path)
+    if plain_stage:
+        environment["HEROGPUI_STAGE"] = "plain"
     if capture_ms is not None:
         environment["HEROGPUI_CAPTURE_MS"] = str(capture_ms)
         if frames:
@@ -710,6 +729,8 @@ def parse_args(argv=None):
     parser.add_argument("--overlays", choices=("0", "1"))
     parser.add_argument("--reset", choices=("0", "1"))
     parser.add_argument("--preview", choices=("gallery", "component"))
+    parser.add_argument("--plain-stage", action="store_true",
+                        help="omit decorative dots in component previews")
     parser.add_argument("--motion", choices=("full", "reduce"))
     parser.add_argument("--out-template", default=DEFAULT_OUT_TEMPLATE,
                         help="path template with {n}, {theme}, {page}, {section} "
@@ -739,6 +760,8 @@ def parse_args(argv=None):
                 or args.reset == "0" or args.out_template != DEFAULT_OUT_TEMPLATE):
             parser.error("--all-examples uses its own preview, reset, page, section and output")
         args.preview, args.reset = "component", "1"
+    if args.plain_stage and args.preview != "component":
+        parser.error("--plain-stage requires --preview component or --all-examples")
     # An occluded window can start with the real pointer over a control.
     # Keep idle comparisons deterministic without changing interaction traces.
     if args.method == "metal" and args.preview == "component" and args.input is None and not args.frames:
@@ -788,7 +811,8 @@ def main(argv=None):
     try:
         with log_path.open("w", encoding="utf-8") as log_file:
             child = launch_gallery(binary, ROOT, control, args.window_size, log_file,
-                                   args.settle_ms if metal else None, frames=args.frames, fps=args.fps)
+                                   args.settle_ms if metal else None, frames=args.frames, fps=args.fps,
+                                   plain_stage=args.plain_stage)
             started = True
             if not metal:
                 wait_for_window(child.pid)
@@ -826,6 +850,8 @@ def main(argv=None):
                 record = provenance(lines, window, captured, binary_sha256, binary, profile,
                                     host, git_info)
                 record["capture"]["settle_ms"] = args.settle_ms
+                if args.preview == "component":
+                    record["capture"]["stage"] = "plain" if args.plain_stage else "dotted"
                 if args.frames:
                     record["capture"]["frames"] = collect_frames(
                         control, out_path, args.fps, args.input, args.settle_ms)

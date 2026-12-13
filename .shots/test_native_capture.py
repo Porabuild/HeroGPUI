@@ -31,6 +31,12 @@ def write_png(path, width, height, rows, color_type=6):
 
 
 class MetalTests(unittest.TestCase):
+    def test_plain_stage_is_explicit_and_limited_to_component_previews(self):
+        self.assertFalse(driver.parse_args(["--preview", "component"]).plain_stage)
+        self.assertTrue(driver.parse_args(["--all-examples", "shots", "--plain-stage"]).plain_stage)
+        with self.assertRaises(SystemExit):
+            driver.parse_args(["--preview", "gallery", "--plain-stage"])
+
     def test_virtual_clock_requires_every_tick_and_input_boundary(self):
         steps = "down:2,3 wait:17 up:2,3"
         rows = [[f"{i:04}.png", str(step), str(i * 1_000_000 // 60)]
@@ -291,6 +297,32 @@ class PngSummaryTests(unittest.TestCase):
         summary = driver.png_summary(path)
         self.assertEqual((summary["width"], summary["height"]), (5, 3))
         self.assertTrue(summary["uniform"])
+
+    def test_content_outside_the_left_prefix_is_not_blank(self):
+        path = self.directory / "centered.png"
+        row = bytearray(self.row(1024, (245, 245, 245, 255)))
+        row[512 * 4] = 0
+        # Even identical scanlines can contain a visible vertical rule.
+        write_png(path, 1024, 3, [row] * 3)
+        self.assertFalse(driver.png_summary(path)["uniform"])
+
+    def test_uniform_pixels_under_every_filter(self):
+        path = self.directory / "filtered.png"
+        pixel = bytes([5, 20, 61, 255])
+        half = bytes((v + 1) // 2 for v in pixel)
+        zeros = bytes(4)
+        ihdr = (3).to_bytes(4, "big") * 2 + bytes([8, 6, 0, 0, 0])
+        first = [pixel * 3, pixel + zeros * 2, pixel * 3, pixel + half * 2, pixel + zeros * 2]
+        later = [pixel * 3, pixel + zeros * 2, zeros * 3, half + zeros * 2, zeros * 3]
+        for index in range(5):
+            tag = bytes([index])
+            raw = tag + first[index] + (tag + later[index]) * 2
+            for uniform in (True, False):
+                encoded = raw if uniform else raw[:-1] + bytes([raw[-1] ^ 1])
+                path.write_bytes(
+                    b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", ihdr)
+                    + png_chunk(b"IDAT", zlib.compress(encoded)) + png_chunk(b"IEND", b""))
+                self.assertEqual(driver.png_summary(path)["uniform"], uniform, index)
 
     def test_one_different_pixel_makes_it_non_uniform(self):
         path = self.directory / "varied.png"

@@ -48,6 +48,8 @@ pub struct Button {
     /// `aria-label` — the explicit accessible name, which wins over the
     /// label-derived name exactly as the HTML name computation ranks it.
     aria_label: Option<SharedString>,
+    /// Owned triggers inject this state. Ordinary buttons omit it.
+    expanded: Option<bool>,
     /// v3's `children`-as-a-function: handed `{isHovered, isPressed, isFocused,
     /// isFocusVisible, isDisabled, isPending}` and drawn in place of the label.
     content: Option<std::sync::Arc<dyn Fn(util::InteractiveState) -> AnyElement + 'static>>,
@@ -103,6 +105,7 @@ impl Button {
             id: id.into(),
             label: None,
             aria_label: None,
+            expanded: None,
             content: None,
             variant: Variant::Primary,
             variant_is_set: false,
@@ -143,6 +146,11 @@ impl Button {
         render: impl Fn(util::InteractiveState) -> AnyElement + 'static,
     ) -> Self {
         self.content = Some(std::sync::Arc::new(render));
+        self
+    }
+
+    pub(crate) fn disclosure_expanded(mut self, expanded: bool) -> Self {
+        self.expanded = Some(expanded);
         self
     }
 
@@ -1178,6 +1186,7 @@ impl RenderOnce for Button {
             .map(|el| {
                 a11y::observe(el, cx, Some(&focus_handle), |el| {
                     el.a11y_named(a11y::Role::Button, &name)
+                        .when_some(self.expanded, |el, expanded| el.a11y_expanded(expanded))
                         .a11y_state(ControlState::disabled(self.is_disabled || self.is_pending))
                 })
             })

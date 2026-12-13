@@ -69,6 +69,15 @@ pub struct PreviewOnly(pub bool);
 
 impl Global for PreviewOnly {}
 
+/// Omit only the gallery's decorative dot layer for comparisons with the
+/// solid-background React stage. The live example and theme are unchanged.
+pub(crate) struct PlainStage;
+impl Global for PlainStage {}
+
+pub fn use_plain_stage(cx: &mut App) {
+    cx.set_global(PlainStage);
+}
+
 /// Optional stable key for one live example inside a component preview.
 ///
 /// A page must explicitly claim the key while building its example. The
@@ -926,6 +935,18 @@ mod tests {
             gallery.set_initial_page(Page::Button);
             gallery
         })
+    }
+
+    #[gpui::test]
+    fn plain_stage_is_opt_in_and_survives_gallery_replacement(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        cx.update(|cx| {
+            assert!(cx.try_global::<PlainStage>().is_none());
+            use_plain_stage(cx);
+            let request = Request::parse("seq=stage\npage=Button\nsection=Usage\nreset=1").unwrap();
+            assert!(apply(request, window, FrameAck::default(), cx));
+            assert!(cx.try_global::<PlainStage>().is_some());
+        });
     }
 
     #[gpui::test]

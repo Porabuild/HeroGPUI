@@ -19159,7 +19159,7 @@
       {
         "name": "ProgressCircle.Track",
         "slot": "progress-circle-track",
-        "description": "SVG track counterpart represented by a border ring and canvas arc; it is not separately composable.",
+        "description": "The border ring and canvas arc share stroke_width(f32) in a 36-unit view box. Track children cannot be supplied separately.",
         "rustOwner": "ProgressCircle",
         "status": "partial"
       },
@@ -19173,7 +19173,7 @@
       {
         "name": "ProgressCircle.FillCircle",
         "slot": "progress-circle-fill-circle",
-        "description": "Semantic-color canvas arc with normalized sweep; custom SVG attributes are unavailable.",
+        "description": "The arc keeps the default SVG dash length when stroke_width changes. Arbitrary SVG attributes are unavailable.",
         "rustOwner": "ProgressCircle",
         "status": "partial"
       }
@@ -19631,7 +19631,7 @@
         "prop": "id",
         "type": "string",
         "default": "—",
-        "description": "Optional GPUI identity. AccessKit 0.24 has no Role::Separator, so a named instance still produces no node.",
+        "description": "A unique id exposes a noninteractive separator and its orientation in the web gallery. Native AccessKit 0.24 has no separator role.",
         "rustOwner": "Separator",
         "rust": "id(ElementId)",
         "status": "partial"
@@ -23035,7 +23035,7 @@
       {
         "name": "Disclosure.Trigger",
         "slot": "disclosure-trigger",
-        "description": "A built-in HeroGPUI Button rather than a separately composable trigger.",
+        "description": "The built-in Button reports the current expanded state. Separate trigger composition is unavailable.",
         "rustOwner": "Disclosure",
         "status": "partial"
       },
@@ -24838,7 +24838,7 @@
         "prop": "type",
         "type": "'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body' | 'body-sm' | 'body-xs' | 'code'",
         "default": "'body'",
-        "description": "Semantic typography style, carrying the tagged scale's size/line-height pair, the heading weight and the code family. Named `kind` because `type` is a Rust keyword.",
+        "description": "Semantic typography style, carrying the tagged scale's size/line-height pair, the heading weight and the code family. The Scale example keeps a 160px metadata column beside the wrapping sample. Named `kind` because `type` is a Rust keyword.",
         "rustOwner": "Typography",
         "rust": "kind(TypographyType)",
         "status": "implemented"

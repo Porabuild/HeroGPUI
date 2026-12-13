@@ -1146,7 +1146,7 @@ const DISCLOSURE_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Disclosure.Trigger",
         slot: "disclosure-trigger",
-        description: "A built-in HeroGPUI Button rather than a separately composable trigger.",
+        description: "The built-in Button reports the current expanded state. Separate trigger composition is unavailable.",
         rust_owner: "Disclosure",
         status: ImplementationStatus::Partial,
     },

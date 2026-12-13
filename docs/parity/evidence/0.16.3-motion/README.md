@@ -1,7 +1,11 @@
 # 0.16.3 development motion review
 
 [Replays](replays.json) records measured differences. Each record is an
-individual pointer sequence in the Usage section of the indicated component.
+individual pointer sequence or an animation loop in the named section.
+For Spinner, Skeleton and indeterminate Progress Circle, the final browser
+sample records the CSS animation name, elapsed time, duration and delay.
+These samples span at least one cycle and all three surfaces changed.
+This alone does not establish matching phases or easing.
 The names describe the intended action. For example, a dismissal attempt
 does not establish that the popup actually closed. These pointer traces include
 the Tag Group focus and Date Range Picker layout fixes. The foreground check
@@ -9,7 +13,7 @@ below predates the layout change. The input coordinates are logical points.
 Image bounds are physical pixels.
 
 Use the [pointer replay instructions](../../fixtures.md#replay-pointer-transitions)
-with the recorded viewport, input, motion, theme, frame rate and 260 ms
+with `--plain-stage`, the recorded viewport, input, motion, theme, frame rate and 260 ms
 settle time. Use the gallery title from the catalog for `--page`. The CLI
 expects `--motion reduce` for a reduced-motion replay. Use one fresh output
 directory per sequence.
@@ -21,8 +25,8 @@ directory per sequence.
   all PNGs in frame order. `clockSha256` hashes the compact UTF-8 JSON encoding
   of the plan's frame array with no spaces or trailing newline.
 - Each peak is the first frame with the largest sum of absolute RGB
-  differences for that pair. Raw comparisons include all pixels, including
-  the port's dotted stage. No antialiasing tolerance or text mask is applied.
+  differences for that pair. Raw comparisons include every pixel on the
+  solid stage. No antialiasing tolerance or text mask is applied.
 - All replays use the same local WASM and JS bytes. Each replay retains its
   input hash. The local build skipped wasm-opt.
 
@@ -33,7 +37,30 @@ at 1024 × 681 and 360 × 640 points at 2×. Follow the [capture instructions](.
 at each size. The comparison digest identifies the local output of
 `compare.py`. Each reference pair is a candidate. Some show different data,
 labels, icons or controls. The numbers include all background pixels and
-cannot establish equivalent layout by themselves.
+cannot establish equivalent layout by themselves. Repeat both captures
+without `--plain-stage` for the dotted `productionStage` measurements.
+
+[Typography Scale](scale.json) compares the solid stage at 360 × 640
+before and after preserving the metadata column and accounting for trailing
+whitespace when wrapping headings. The first three H1 lines and first two
+H3 lines have ink bounds relative to x = 384 through the right edge.
+The H1 strips start at y = 40, 120 and 200 and span 80 pixels each. The H3
+strips start at y = 662 and 726 and span 64 pixels each. Run
+`.shots/visual_regression.py --narrow` on the captures to check the wrap.
+The H3 sample now breaks after “your” on both platforms. In light mode the
+sum of absolute RGB errors against HeroUI fell from 69,252,055 to 2,652,529
+on macOS and from 66,336,084 to 5,599,422 in Chrome. The error between
+macOS and Chrome increased from 3,748,259 to 4,043,503. Glyph edges and
+spacing remain open.
+
+[Custom SVG progress rings](rings.json) compares the centered 264 × 56
+physical pixel rectangle at both widths. The example now uses the same
+28 point diameter with strokes of 2, 4 and 6 SVG units. The macOS and
+Chrome rectangles match in both themes with and without dots. On the solid
+stage, 711 pixels still differ from HeroUI in light mode and 770 in dark
+mode. The test
+`progress_circle_strokes_scale_with_the_view_box_and_keep_the_svg_dash_length`
+covers radius, scaling and the dash fraction.
 
 [Disabled Color Area](gradient.json) previously differed along one physical
 column between macOS and Chrome. At 1024 × 681 the column was x = 800,
@@ -86,6 +113,23 @@ latency or complete motion coverage.
 
 ## Browser accessibility
 
+[Individual previews](individual-ax.json) compares tree presence in each
+light, reduced-motion section. On macOS use the plain stage, reset per
+section and query the window by PID until two consecutive trees agree.
+Read AXExpanded as well as role, subrole and name. Exclude window buttons,
+nodes without a subrole and unnamed AXGroup wrappers. On Chrome use
+the regular stage and the same preview messages as below. Wait three
+frame pairs before querying. Exclude ignored nodes, generic containers,
+the page root, canvas, static text, inline text and gallery keyboard input.
+Empty trees can be expected for decorative previews. Only Separator showed
+different presence under these filters. Matching presence does not mean
+that roles, names and values match.
+
+Disclosure reports expansion in the AccessKit test and Chrome tree. The
+macOS window returned no AXExpanded attribute for those buttons. The
+pinned accesskit_macos 0.26.3 adapter does not forward this property.
+Keep this separate from the missing native separator role.
+
 [Chrome observations](chrome-ax.json) record the first gallery example on
 each page of the rebuilt WASM gallery. To reproduce, enable Chrome's Accessibility
 domain, open the standalone gallery in component preview at 1024 × 681,
@@ -112,7 +156,10 @@ the custom triggers by keyboard, asserts dialog or menu focus, dismisses
 the overlay and checks that focus returns. Alert Dialog intentionally
 requires an explicit Cancel. In Dropdown, Space retains the open menu
 for either selection mode and Enter commits and closes. The test also
-checks the password mirror and tree after text insertion. The first-example report retains each observed tree and
+checks the password mirror and tree after text insertion. It verifies
+Disclosure expansion by keyboard and the horizontal and vertical separator
+roles, excluding decorative rules. AccessKit 0.24 has no static separator
+role, so this native gap remains open. The first-example report retains each observed tree and
 its screenshot digest.
 
 The browser check is partial. A node can have a name while remaining

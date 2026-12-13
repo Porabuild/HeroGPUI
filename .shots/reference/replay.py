@@ -16,6 +16,9 @@ from native_capture import check_fixed_clock, slug  # noqa: E402
 
 def plan(native, index):
     capture = native['capture']
+    stage = capture.get('stage', 'dotted')
+    if stage not in ('dotted', 'plain'):
+        raise ValueError('unsupported preview stage')
     clock = capture['frames']
     if (clock['clock'] != 'gpui-test-dispatcher' or not 1 <= clock['fps'] <= 240
             or capture['dpr'] not in (1, 2)):
@@ -48,7 +51,7 @@ def plan(native, index):
     key = story + '/' + slug(fields['section'])
     demo = read(HERE / 'candidates.json')[key]
     viewport = dict(capture['logical_size_px'], deviceScaleFactor=capture['dpr'], mobile=False)
-    return dict(story=story, demo=demo, section=fields['section'], theme=fields['theme'],
+    return dict(story=story, demo=demo, section=fields['section'], theme=fields['theme'], stage=stage,
                 motion=fields['motion'], viewport=viewport, actions=actions, frames=rows)
 
 

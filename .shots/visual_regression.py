@@ -91,9 +91,26 @@ def check(name, image):
                     raise ValueError(f"unexpected saturation at {(x, y)}: {pixel}")
 
 
+def check_scale(image):
+    """HeroUI's 160px metadata column and 32px gap leave 168px at 360px."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    mask = ink(image.convert("RGB"))
+    # Each reference line has a distinct ink extent. In particular, "your"
+    # ends the first H3 line. Counting lines alone would miss this regression.
+    for top, height, bounds in [
+            (40, 80, (5, 10, 163, 67)),
+            (120, 80, (4, 13, 198, 67)),
+            (200, 80, (4, 10, 334, 67)),
+            (662, 64, (3, 10, 333, 57)),
+            (726, 64, (0, 14, 128, 48))]:
+        check_box(mask.crop((384, top, 720, top + height)), bounds)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("shots", type=Path)
+    parser.add_argument("--narrow", type=Path, help="also check 360x640@2 Typography Scale captures")
     args = parser.parse_args()
     failures = []
     for name in [*BOUNDS, "color-slider/vertical", "color-slider/disabled",
@@ -104,6 +121,14 @@ def main():
             try:
                 with Image.open(path) as image:
                     check(name, image)
+            except (OSError, ValueError) as error:
+                failures.append(f"{path}: {error}")
+    if args.narrow:
+        for theme in ("light", "dark"):
+            path = args.narrow / f"typography/scale-{theme}.png"
+            try:
+                with Image.open(path) as image:
+                    check_scale(image)
             except (OSError, ValueError) as error:
                 failures.append(f"{path}: {error}")
     if failures:
