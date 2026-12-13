@@ -21445,7 +21445,7 @@
         "prop": "defaultWidth",
         "type": "string | number",
         "default": "—",
-        "description": "Initial pixel width or fractional share. Percentages are unavailable.",
+        "description": "Initial pixel width or fractional share. Resizable fractions adapt to container width until resized. Replacing labeled rows releases earlier intrinsic measurements. Percentages are unavailable.",
         "rustOwner": "TableColumn",
         "rust": "default_width(width) / default_width_fr(shares)",
         "status": "partial"
@@ -21785,7 +21785,7 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "Footer content such as pagination.",
+        "description": "Footer content such as pagination stays within the tray when columns scroll horizontally.",
         "rustOwner": "Table",
         "rust": "footer(content)",
         "status": "implemented"
@@ -21865,7 +21865,7 @@
         "prop": "onLoadMore",
         "type": "() => void",
         "default": "—",
-        "description": "Called when the sentinel intersects the scroll viewport.",
+        "description": "Called when the sentinel intersects the scroll viewport. With max_h the header stays above scrolling rows.",
         "rustOwner": "Table",
         "rust": "on_load_more(callback)",
         "status": "implemented"
@@ -21885,9 +21885,9 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "Loading indicator content; the port draws a built-in spinner and Loading… label.",
+        "description": "Custom children render inside the fixed LoadMoreContent container. The outer pending row cannot be replaced.",
         "rustOwner": "Table",
-        "rust": "is_pending(bool)",
+        "rust": "load_more_content(content)",
         "status": "partial"
       },
       {
@@ -21915,10 +21915,10 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "Custom loading content; the port's sentinel content is built in.",
+        "description": "Replaces the default spinner and loading label while pending.",
         "rustOwner": "Table",
-        "rust": "is_pending(bool)",
-        "status": "partial"
+        "rust": "load_more_content(content)",
+        "status": "implemented"
       },
       {
         "owner": "Table.Collection",
@@ -22116,7 +22116,7 @@
       {
         "name": "Table.LoadMoreContent",
         "slot": "table-load-more-content",
-        "description": "Built-in spinner and Loading… label; caller children cannot replace that content.",
+        "description": "Centered content for the pending row. The caller can replace the spinner and label. The container has no separate styling API.",
         "rustOwner": "Table",
         "status": "partial"
       },
@@ -22188,7 +22188,7 @@
       {
         "state": "Loading",
         "selector": "Table.LoadMore isLoading",
-        "description": "Pending sentinel shows the built-in spinner while onLoadMore can still fire from intersection.",
+        "description": "The pending sentinel shows custom content or a spinner and label. Guard concurrent requests in the callback.",
         "rust": "is_pending + on_load_more",
         "status": "implemented"
       },

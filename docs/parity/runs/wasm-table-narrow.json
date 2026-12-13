@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "57070823bc010fdfc085eced7fea9b1adb222a3cf0d6eeb5ba8d43ec09a5349a",
-    "artifactSha256": "6b32d6c68c6999c9b4773cf3103e9687fad422290bab6cd02be6229f5474380b",
-    "glueSha256": "19119095432902d82027aa26fee70fe64062743df25b273823f34b7f8a73e6c7",
+    "inputsSha256": "16ee9ff6944082619b145c9b2c06c925f1606bf859cc1ebb57637cbd509e5a85",
+    "artifactSha256": "2243c01982ff5453e55aac41c7f61bf4a347bcabbc588ec83d7bccc9e0a33507",
+    "glueSha256": "ca2132f1e50e9387d1a6c7432c314d5a0444f5a5ab9ada3dca4e543c91638628",
     "commit": null,
     "source": "local"
   },
@@ -16,12 +16,12 @@
   "stage": "plain",
   "timeFieldLocalTime": "12:00:00",
   "viewport": "360x640@2",
-  "boot_ms": 267,
+  "boot_ms": 271,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "267 ms"
+      "detail": "271 ms"
     },
     {
       "name": "blank-baseline",
@@ -119,7 +119,7 @@
       "section": "Async Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "3f4cd23d574c25d361ec724a2eecbaca996a150227fe926779a380b572138230",
+      "screenshot_sha256": "5758ca8429e06be839f71a1687fe9f084a3e30c8cbfd258002b4e636f2bfe08a",
       "detail": null
     },
     {
@@ -155,7 +155,7 @@
       "section": "Pagination",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "e4a0b917955e7cb8c853ccea6002d7217e1cefe61142a77c8aa4401265e9099b",
+      "screenshot_sha256": "6ee3469caa15255393d411f2045bb5e8f6767875827f94d7939817fcdfd78c58",
       "detail": null
     },
     {
@@ -164,7 +164,7 @@
       "section": "Column Resizing",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "b6d9ba945a0e900f05801196ffb4321cb553c55e15bb70a7ea38c2ef15a4dc2d",
+      "screenshot_sha256": "115628fd40e61c0511409238124228f6f3efee4fdda1c5d80a117a9dc4b9ed70",
       "detail": null
     },
     {

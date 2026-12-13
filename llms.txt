@@ -645,8 +645,11 @@ ColorSlider labels/output, ColorPicker triggers, and ColorField display text use
   - sorting: `sort_descriptor(SortDescriptor::new(col, SortDirection::Ascending))`, `on_sort_change`, `show_indicator`. `SortDescriptor::next` gives the descriptor a header click should produce — flip the sorted column, start any other ascending. Sortable headers expose `aria-sort` and keyboard focus in the web gallery. **The table never reorders its own rows**: a row is already-rendered cells, so the caller sorts its data and rebuilds.
   - keyboard: PageUp moves from the body to the first column header — from the top of a virtual body; mid-body it pages by the visible viewport. Enter/Space sorts a sortable header; Down/PageDown returns to the first/last enabled row. Unsortable headers remain outside the Tab order and preserve their configured column widths.
   - virtualization: with `row_height` + `virtual_rows`, the fixed-row body caps at `max_h`, shrinks below it in a bounded parent, and PageUp/PageDown move by the visible viewport, including after resize, while skipping disabled stops.
+  - Changing the row keys or cell labels lets intrinsic columns shrink again. User-resized widths stay in effect.
+  - `footer(content)` stays within the tray as columns scroll horizontally. Resizable fractional tracks follow the available width down to their configured minimum until resized.
   - resizing: `TableColumn::allows_resizing(true).default_width(px(..)).min_width(px(..)).max_width(px(..))`; use `width(px(..))` plus `Table::on_resize` for controlled widths. `on_resize_start` / `on_resize` / `on_resize_end` receive the known `(column label, pixel width)` map for pointer and keyboard resizing.
-  - `empty_state(el)` centers the placeholder directly on the tray for `renderEmptyState`. `is_pending(bool)` + `on_load_more(fn)` for the scroll-intersection load-more sentinel.
+  - `empty_state(el)` centers the placeholder directly on the tray for `renderEmptyState`. Use `on_load_more(fn)` with `scroll_offset(0.)` to request another page at the end. The default prefetch margin is one viewport. Guard against concurrent requests in the callback.
+  - `max_h(px(244.))` caps a nonvirtual body below the fixed header and includes the load-more row in its scroll area. `is_pending(true)` shows a spinner and label. `load_more_content(el)` replaces them inside the centered row. `loader_height(px(64.))` sets the row height.
   - HeroGPUI extensions (not v3 props): column reordering and cell selection, see **Table data extras** under HeroGPUI extensions.
 
 ### Date and Time

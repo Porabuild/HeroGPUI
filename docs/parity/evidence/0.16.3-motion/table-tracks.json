@@ -14,11 +14,11 @@
     }
   },
   "after": {
-    "nativeBinarySha256": "9233f37631e7e61f75546282d69122a705e3676b6c80bbac12c88d0cb1cae44f",
+    "nativeBinarySha256": "58d3b832f12cbaf80fb8a2c4acf255c3eff24bbe519a90f0d9cd9fe9acf4e3e0",
     "artifact": {
-      "inputsSha256": "57070823bc010fdfc085eced7fea9b1adb222a3cf0d6eeb5ba8d43ec09a5349a",
-      "artifactSha256": "6b32d6c68c6999c9b4773cf3103e9687fad422290bab6cd02be6229f5474380b",
-      "glueSha256": "19119095432902d82027aa26fee70fe64062743df25b273823f34b7f8a73e6c7",
+      "inputsSha256": "16ee9ff6944082619b145c9b2c06c925f1606bf859cc1ebb57637cbd509e5a85",
+      "artifactSha256": "2243c01982ff5453e55aac41c7f61bf4a347bcabbc588ec83d7bccc9e0a33507",
+      "glueSha256": "ca2132f1e50e9387d1a6c7432c314d5a0444f5a5ab9ada3dca4e543c91638628",
       "commit": null,
       "source": "local"
     }
@@ -541,40 +541,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "f2693a28d35d81a7c3882ce20a5e620de424f16856747500332a7f76c9b29660",
-          "webSHA256": "8a32ef9f183d683e1afc520160768634f6f15fa7a709930b9ebb946fb29955ae",
+          "nativeSHA256": "d1b94ff147a8721a29e43792a4c284aee21a61f2a901d50c4f2b0556d554af59",
+          "webSHA256": "98228733ec25f586cce607439afb13cf4ef19401ee5d39a30c0ffa75b3ddeece",
           "referenceSHA256": "c3667c09543268508c7dd375f2452cb107fd76741ad81958e36a98b538cb3de0",
           "nativeReference": {
-            "changedPixels": 678418,
-            "maxChannelError": 246,
-            "absoluteError": 53840464,
+            "changedPixels": 22811,
+            "maxChannelError": 198,
+            "absoluteError": 2171821,
             "bounds": [
-              0,
+              8,
               397,
-              2048,
-              965
+              2040,
+              957
             ]
           },
           "webReference": {
-            "changedPixels": 677056,
-            "maxChannelError": 246,
-            "absoluteError": 53069815,
+            "changedPixels": 24145,
+            "maxChannelError": 223,
+            "absoluteError": 3331908,
             "bounds": [
-              0,
+              8,
               397,
-              2048,
-              965
+              2040,
+              957
             ]
           },
           "nativeWeb": {
-            "changedPixels": 9874,
-            "maxChannelError": 206,
-            "absoluteError": 986955,
+            "changedPixels": 23382,
+            "maxChannelError": 228,
+            "absoluteError": 2679455,
             "bounds": [
               41,
-              495,
-              1506,
-              864
+              423,
+              1714,
+              899
             ]
           }
         },
@@ -621,40 +621,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "668b51db2fe9964d1c3a0ba691f9c72eecfab5148d835240fd5dd51341d9c24a",
-          "webSHA256": "013be9984c4e3ef1f08880e532714bcf11a488d8cdca8222b820b081305c80b4",
+          "nativeSHA256": "49b45dd674a36174a327a005b3875c6ff70955630caafe49fb5923430bbfb90d",
+          "webSHA256": "eecfab5d4b9f189f6c3ede72425aff6b88014cd8e24221aaee59dd8fe88ab1cc",
           "referenceSHA256": "7c3334f5466b3968f1eba3f619c75f07f3bdc37b5cce83d4036dea0c65da810c",
           "nativeReference": {
-            "changedPixels": 677747,
-            "maxChannelError": 247,
-            "absoluteError": 42313740,
+            "changedPixels": 25580,
+            "maxChannelError": 177,
+            "absoluteError": 2011024,
             "bounds": [
-              0,
+              8,
               397,
-              2048,
-              965
+              2040,
+              957
             ]
           },
           "webReference": {
-            "changedPixels": 677021,
-            "maxChannelError": 248,
-            "absoluteError": 41723843,
+            "changedPixels": 27874,
+            "maxChannelError": 212,
+            "absoluteError": 3388984,
             "bounds": [
-              0,
+              8,
               397,
-              2048,
-              965
+              2040,
+              957
             ]
           },
           "nativeWeb": {
-            "changedPixels": 9311,
-            "maxChannelError": 199,
-            "absoluteError": 971981,
+            "changedPixels": 21768,
+            "maxChannelError": 217,
+            "absoluteError": 2642898,
             "bounds": [
               41,
-              495,
-              1506,
-              864
+              423,
+              1714,
+              899
             ]
           }
         },
@@ -1021,40 +1021,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "2109a24b171f1aace9de80ef160fedb5a8a4addb90f00dc91a150fcc50b143f9",
-          "webSHA256": "405136a33bd269a6b30b84c9875a5695f1f33f0dfff62f2ec6cd259790e1c182",
+          "nativeSHA256": "b30b90fef2eeeb5ecb9d8dfa002d9342f41561142e7faf1ded651443ad2f21da",
+          "webSHA256": "837a2863208d7f8e42f4da60d0d4a91bebc6e2669e6256af60a220a5d1d75f6b",
           "referenceSHA256": "b070bf3125959247a03d9dd36189905fd9f856f887a5d72cc7bcfd88823950a0",
           "nativeReference": {
-            "changedPixels": 772925,
-            "maxChannelError": 246,
-            "absoluteError": 64085612,
+            "changedPixels": 21223,
+            "maxChannelError": 198,
+            "absoluteError": 1384999,
             "bounds": [
-              0,
+              8,
               411,
-              2048,
-              951
+              2040,
+              943
             ]
           },
           "webReference": {
-            "changedPixels": 772008,
-            "maxChannelError": 246,
-            "absoluteError": 63352592,
+            "changedPixels": 23482,
+            "maxChannelError": 227,
+            "absoluteError": 3155792,
             "bounds": [
-              0,
+              8,
               411,
-              2048,
-              951
+              2040,
+              943
             ]
           },
           "nativeWeb": {
-            "changedPixels": 9796,
-            "maxChannelError": 246,
-            "absoluteError": 1341602,
+            "changedPixels": 23382,
+            "maxChannelError": 228,
+            "absoluteError": 2679455,
             "bounds": [
-              2,
-              528,
-              937,
-              810
+              41,
+              437,
+              1830,
+              913
             ]
           }
         },
@@ -1101,40 +1101,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "e57743c480639b67bd12d569b41936de37fbda3da021985cb0b89f6edb04a177",
-          "webSHA256": "d467ed44863a903ef71ef0a830f78d0bbf28bbd3f77a23733b633c8bd0e22c76",
+          "nativeSHA256": "d9e82c18b8cb315e006ff9089c17fc552ddac1dff077f8b9634275bb9244c519",
+          "webSHA256": "ff429b7c3af9759cf46d4bb66791523b295256dc8f2654963b37d1ca687ff1de",
           "referenceSHA256": "42c054a554aa7b126406cff8291480064eb5cd216da4c4eaf6f55e1bb01e2366",
           "nativeReference": {
-            "changedPixels": 772436,
-            "maxChannelError": 231,
-            "absoluteError": 41749288,
+            "changedPixels": 23177,
+            "maxChannelError": 177,
+            "absoluteError": 973762,
             "bounds": [
-              0,
+              8,
               411,
-              2048,
-              951
+              2040,
+              943
             ]
           },
           "webReference": {
-            "changedPixels": 771970,
-            "maxChannelError": 231,
-            "absoluteError": 41128886,
+            "changedPixels": 27368,
+            "maxChannelError": 219,
+            "absoluteError": 3213510,
             "bounds": [
-              0,
+              8,
               411,
-              2048,
-              951
+              2040,
+              943
             ]
           },
           "nativeWeb": {
-            "changedPixels": 9228,
-            "maxChannelError": 221,
-            "absoluteError": 1205990,
+            "changedPixels": 21768,
+            "maxChannelError": 217,
+            "absoluteError": 2642898,
             "bounds": [
-              2,
-              528,
-              937,
-              810
+              41,
+              437,
+              1830,
+              913
             ]
           }
         },
@@ -2301,40 +2301,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "f6a11feff824ef679020c5b29aafd10e018cdcae05108bcf4830489b60e84388",
-          "webSHA256": "893e95aaf4bf9e4f0ecef83b8ec8dd3a1b2bcfe03e6ae753a0aaa01b48cef1f1",
+          "nativeSHA256": "5c94287f8180e0c3a987e046ec755112d53d85929142007c03517b5571c25718",
+          "webSHA256": "cac13d401feb272f588f46fd1f396009b3658dbdc0f37321e7a79b5732f05dac",
           "referenceSHA256": "997acb4245955492ab16852404363ca95f3c02ac450c4273daac4153e7c9e285",
           "nativeReference": {
-            "changedPixels": 712126,
-            "maxChannelError": 246,
-            "absoluteError": 56213260,
+            "changedPixels": 20113,
+            "maxChannelError": 217,
+            "absoluteError": 2434396,
             "bounds": [
-              0,
+              8,
               413,
-              2048,
-              949
+              2040,
+              921
             ]
           },
           "webReference": {
-            "changedPixels": 711611,
-            "maxChannelError": 246,
-            "absoluteError": 55973246,
+            "changedPixels": 21721,
+            "maxChannelError": 228,
+            "absoluteError": 3760350,
             "bounds": [
-              0,
+              8,
               413,
-              2048,
-              949
+              2040,
+              921
             ]
           },
           "nativeWeb": {
-            "changedPixels": 6133,
-            "maxChannelError": 217,
-            "absoluteError": 647922,
+            "changedPixels": 20872,
+            "maxChannelError": 228,
+            "absoluteError": 2389394,
             "bounds": [
               40,
-              530,
-              1193,
-              813
+              439,
+              1982,
+              903
             ]
           }
         },
@@ -2381,40 +2381,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "6419c110b596663ffdb6c013cfa4b9b31f2a0afeafd22a455f26bb8b6cdd0521",
-          "webSHA256": "4533b80480c662de381008b099235cdae200acc2001bb984e771dcf9853da33d",
+          "nativeSHA256": "b9255cac5f0dcd665a9e3cc393d4b8ccf8a14ea24da536b23f9c41f8d1b6bb18",
+          "webSHA256": "597b267080e68ab709333b9b6813671efbce4fbbb373f16e7f1c45d63d5953e0",
           "referenceSHA256": "14a288d5c77ab29e9466ac92ce56d2f32f560be77b307fbd2bc89d4e9acf893b",
           "nativeReference": {
-            "changedPixels": 711766,
-            "maxChannelError": 231,
-            "absoluteError": 34960503,
+            "changedPixels": 19177,
+            "maxChannelError": 215,
+            "absoluteError": 2209932,
             "bounds": [
-              0,
+              8,
               413,
-              2048,
-              949
+              2040,
+              940
             ]
           },
           "webReference": {
-            "changedPixels": 711583,
+            "changedPixels": 21663,
             "maxChannelError": 231,
-            "absoluteError": 34775588,
+            "absoluteError": 3733220,
             "bounds": [
-              0,
+              8,
               413,
-              2048,
-              949
+              2040,
+              940
             ]
           },
           "nativeWeb": {
-            "changedPixels": 5708,
-            "maxChannelError": 203,
-            "absoluteError": 614483,
+            "changedPixels": 19351,
+            "maxChannelError": 217,
+            "absoluteError": 2287854,
             "bounds": [
               40,
-              530,
-              1192,
-              813
+              439,
+              1982,
+              903
             ]
           }
         },
@@ -4039,40 +4039,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "925cd28b2415264c791981ba8941aece0691d83ab38ff61fedd40d809102099a",
-          "webSHA256": "8cf3bb8038c588a2592eea09e3478c3e9edf45341523ad16c2c56d9c37dfdb2d",
+          "nativeSHA256": "b167d518769fd45e92594ce9d2c383e8d4b4948604f53d14520a464525826383",
+          "webSHA256": "957f4b755bdc9812dedcc083376ee20f3094f793317708b69831a04d5c54aa17",
           "referenceSHA256": "0efa8c6d50bea7c1e62346e66ddb69dddf895db564ef96b05344a8b507fd965e",
           "nativeReference": {
-            "changedPixels": 254362,
-            "maxChannelError": 246,
-            "absoluteError": 25508322,
+            "changedPixels": 11332,
+            "maxChannelError": 198,
+            "absoluteError": 969658,
             "bounds": [
-              0,
+              8,
               356,
-              720,
-              924
+              712,
+              916
             ]
           },
           "webReference": {
-            "changedPixels": 253008,
-            "maxChannelError": 246,
-            "absoluteError": 24738821,
+            "changedPixels": 12451,
+            "maxChannelError": 221,
+            "absoluteError": 1851959,
             "bounds": [
-              0,
+              8,
               356,
-              720,
-              924
+              712,
+              916
             ]
           },
           "nativeWeb": {
-            "changedPixels": 9874,
-            "maxChannelError": 206,
-            "absoluteError": 986955,
+            "changedPixels": 12330,
+            "maxChannelError": 205,
+            "absoluteError": 1369437,
             "bounds": [
               41,
-              454,
-              627,
-              823
+              382,
+              712,
+              858
             ]
           }
         },
@@ -4119,40 +4119,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "3d60aaff89afe07aa3f9e83ffe63516082d56a76ef0eb94c46557151e26cdaa3",
-          "webSHA256": "3f4cd23d574c25d361ec724a2eecbaca996a150227fe926779a380b572138230",
+          "nativeSHA256": "453b1eb7a86adb088a95f45523475bf1cf111a4881f47030e5dea00e2869637c",
+          "webSHA256": "5758ca8429e06be839f71a1687fe9f084a3e30c8cbfd258002b4e636f2bfe08a",
           "referenceSHA256": "b4dbf22f2f829c8240d6d94a7c6efab51a8595eadddbb6b95ef891784701cb61",
           "nativeReference": {
-            "changedPixels": 253696,
-            "maxChannelError": 247,
-            "absoluteError": 21104632,
+            "changedPixels": 12388,
+            "maxChannelError": 177,
+            "absoluteError": 833413,
             "bounds": [
-              0,
+              8,
               356,
-              720,
-              924
+              712,
+              916
             ]
           },
           "webReference": {
-            "changedPixels": 252976,
-            "maxChannelError": 248,
-            "absoluteError": 20517215,
+            "changedPixels": 14095,
+            "maxChannelError": 212,
+            "absoluteError": 1882340,
             "bounds": [
-              0,
+              8,
               356,
-              720,
-              924
+              712,
+              916
             ]
           },
           "nativeWeb": {
-            "changedPixels": 9311,
-            "maxChannelError": 199,
-            "absoluteError": 971981,
+            "changedPixels": 11523,
+            "maxChannelError": 194,
+            "absoluteError": 1372655,
             "bounds": [
               41,
-              454,
-              627,
-              823
+              382,
+              712,
+              858
             ]
           }
         },
@@ -4519,40 +4519,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "5aa948e956a825f9caaa877e484c5992aa6ac398441365c9b2c89c2f5a70135e",
-          "webSHA256": "2f9aa57996c7067414baa5f19370457913d8a2b34df33fbfde75984b933a919c",
+          "nativeSHA256": "e43352670a2a916ac1bce9aeff84c9ec1fac7ae8796c1a7bc37e47992c36f233",
+          "webSHA256": "166f2bc2ac2a0b7e4b35feb221fc19d2ff9b484dd0172e7fa4a40b8d8d368e32",
           "referenceSHA256": "9be0af34c2e78a4defe9b5cce05900e3293718a6e462fc430d2b70d91d346d0e",
           "nativeReference": {
-            "changedPixels": 272453,
-            "maxChannelError": 246,
-            "absoluteError": 26459896,
+            "changedPixels": 9424,
+            "maxChannelError": 206,
+            "absoluteError": 1022033,
             "bounds": [
-              0,
+              8,
               370,
-              720,
-              910
+              712,
+              902
             ]
           },
           "webReference": {
-            "changedPixels": 271823,
-            "maxChannelError": 246,
-            "absoluteError": 25885670,
+            "changedPixels": 9994,
+            "maxChannelError": 224,
+            "absoluteError": 1458078,
             "bounds": [
-              0,
+              8,
               370,
-              720,
-              910
+              712,
+              902
             ]
           },
           "nativeWeb": {
-            "changedPixels": 7882,
-            "maxChannelError": 246,
-            "absoluteError": 1143904,
+            "changedPixels": 10203,
+            "maxChannelError": 205,
+            "absoluteError": 1182779,
             "bounds": [
-              2,
-              487,
-              617,
-              769
+              41,
+              397,
+              599,
+              872
             ]
           }
         },
@@ -4599,40 +4599,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "7422a7f4451c11747c50df10d7731992a9045f12eb9fc3e54f2815082317a22e",
-          "webSHA256": "b6d9ba945a0e900f05801196ffb4321cb553c55e15bb70a7ea38c2ef15a4dc2d",
+          "nativeSHA256": "d50a29a6e48a7b755a5cb42571fd77641995be824977df828a01974e30fc6ae7",
+          "webSHA256": "115628fd40e61c0511409238124228f6f3efee4fdda1c5d80a117a9dc4b9ed70",
           "referenceSHA256": "932a8a84f564517dc23740849aad45773fb7830c7f0065298f98a70fc9d643fd",
           "nativeReference": {
-            "changedPixels": 272067,
-            "maxChannelError": 231,
-            "absoluteError": 18192660,
+            "changedPixels": 8850,
+            "maxChannelError": 179,
+            "absoluteError": 858313,
             "bounds": [
-              0,
+              8,
               370,
-              720,
-              910
+              712,
+              902
             ]
           },
           "webReference": {
-            "changedPixels": 271784,
-            "maxChannelError": 231,
-            "absoluteError": 17686729,
+            "changedPixels": 9962,
+            "maxChannelError": 223,
+            "absoluteError": 1447952,
             "bounds": [
-              0,
+              8,
               370,
-              720,
-              910
+              712,
+              902
             ]
           },
           "nativeWeb": {
-            "changedPixels": 7421,
-            "maxChannelError": 221,
-            "absoluteError": 1016751,
+            "changedPixels": 9453,
+            "maxChannelError": 194,
+            "absoluteError": 1186221,
             "bounds": [
-              2,
-              487,
-              616,
-              769
+              41,
+              397,
+              599,
+              872
             ]
           }
         },
@@ -5799,40 +5799,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "e97f13131ede1461c2ce7438d99044767a3cd9eadc8ae99ee6cf2dbbe96d649d",
-          "webSHA256": "757e4612d87fb22f99681739a4cdce265ed065c09466da425b2435c5de2b96c9",
+          "nativeSHA256": "f98cf8e6c329102234f98d721163e76bff9790c9f042d0cb674dcd31618d53a4",
+          "webSHA256": "e41b2491658c2d158f7c404245f5f4baefd5b8c00294b42ff67d2ccc4df7933e",
           "referenceSHA256": "3748580d52efef59697088f60f4a6440a7cb416819f4b5e10d3902d550695271",
           "nativeReference": {
-            "changedPixels": 257960,
-            "maxChannelError": 246,
-            "absoluteError": 23974717,
+            "changedPixels": 12457,
+            "maxChannelError": 217,
+            "absoluteError": 1241746,
             "bounds": [
-              0,
+              8,
               336,
-              720,
-              944
+              712,
+              916
             ]
           },
           "webReference": {
-            "changedPixels": 257485,
-            "maxChannelError": 246,
-            "absoluteError": 23774383,
+            "changedPixels": 13463,
+            "maxChannelError": 226,
+            "absoluteError": 2047912,
             "bounds": [
-              0,
+              8,
               336,
-              720,
-              944
+              712,
+              916
             ]
           },
           "nativeWeb": {
-            "changedPixels": 6133,
+            "changedPixels": 13081,
             "maxChannelError": 217,
-            "absoluteError": 647922,
+            "absoluteError": 1434198,
             "bounds": [
               40,
-              453,
-              529,
-              804
+              362,
+              679,
+              894
             ]
           }
         },
@@ -5879,40 +5879,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "07a0802ce374a15ba3ed1962b35ada10a17a402f0bd07be054ea9e346a48712e",
-          "webSHA256": "e4a0b917955e7cb8c853ccea6002d7217e1cefe61142a77c8aa4401265e9099b",
+          "nativeSHA256": "114e7540d4a7289dd73da128c0d8f44312e3d3f261581c6ecec62c6e3ba56043",
+          "webSHA256": "6ee3469caa15255393d411f2045bb5e8f6767875827f94d7939817fcdfd78c58",
           "referenceSHA256": "6eb154ce4187be5a0ab743142c8f075e47e9e3c7737065c98c6430e886c55c5a",
           "nativeReference": {
-            "changedPixels": 257592,
-            "maxChannelError": 231,
-            "absoluteError": 16126249,
+            "changedPixels": 11953,
+            "maxChannelError": 215,
+            "absoluteError": 1090317,
             "bounds": [
-              0,
+              8,
               336,
-              720,
-              944
+              712,
+              935
             ]
           },
           "webReference": {
-            "changedPixels": 257436,
-            "maxChannelError": 231,
-            "absoluteError": 15972576,
+            "changedPixels": 13440,
+            "maxChannelError": 215,
+            "absoluteError": 1979044,
             "bounds": [
-              0,
+              8,
               336,
-              720,
-              944
+              712,
+              935
             ]
           },
           "nativeWeb": {
-            "changedPixels": 5708,
-            "maxChannelError": 203,
-            "absoluteError": 614483,
+            "changedPixels": 12145,
+            "maxChannelError": 202,
+            "absoluteError": 1347967,
             "bounds": [
               40,
-              453,
-              528,
-              804
+              362,
+              678,
+              894
             ]
           }
         },
@@ -7458,8 +7458,8 @@
       ],
       "nativeCheckboxes": [],
       "webCheckboxes": [],
-      "nativeCellCount": 12,
-      "webCellCount": 12,
+      "nativeCellCount": 28,
+      "webCellCount": 28,
       "nativeUnnamedCells": 0,
       "webUnnamedCells": 0,
       "orderedCellNamesMatch": true
@@ -7874,8 +7874,8 @@
       ],
       "nativeCheckboxes": [],
       "webCheckboxes": [],
-      "nativeCellCount": 6,
-      "webCellCount": 6,
+      "nativeCellCount": 20,
+      "webCellCount": 20,
       "nativeUnnamedCells": 0,
       "webUnnamedCells": 0,
       "orderedCellNamesMatch": true
@@ -7891,8 +7891,8 @@
       ],
       "nativeCheckboxes": [],
       "webCheckboxes": [],
-      "nativeCellCount": 9,
-      "webCellCount": 9,
+      "nativeCellCount": 24,
+      "webCellCount": 24,
       "nativeUnnamedCells": 0,
       "webUnnamedCells": 0,
       "orderedCellNamesMatch": true
@@ -9916,6 +9916,1428 @@
           null
         ],
         "label": "Selected: None"
+      }
+    ]
+  },
+  "paginationAndResize": {
+    "theme": "light",
+    "motion": "reduce",
+    "scale": 2,
+    "wide": [
+      "Pagination",
+      "Next",
+      "Previous",
+      "Column Resizing",
+      "Drag first divider by 40px to the right from 3px inside the trailing edge"
+    ],
+    "narrow": [
+      "Pagination",
+      "Scroll horizontally to the last column",
+      "Next"
+    ],
+    "widths": "Header layout boxes in HeroUI, visible accessible header bounds in the ports. Clipped bounds can have zero width.",
+    "nav": "[name, left, width, aria-disabled]. HeroUI uses text and the web gallery uses aria-label.",
+    "heroUI": [
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com"
+        ],
+        "widths": [
+          289.2421875,
+          146.203125,
+          210.7890625,
+          369.765625
+        ],
+        "nav": [
+          [
+            "Prev",
+            807.3203125,
+            63.828125,
+            null
+          ],
+          [
+            "1",
+            875.1484375,
+            28,
+            null
+          ],
+          [
+            "2",
+            907.1484375,
+            28,
+            null
+          ],
+          [
+            "Next",
+            939.1484375,
+            64.8515625,
+            null
+          ]
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com",
+          "Davis Wilson",
+          "Lead Designer",
+          "Active",
+          "davis@acme.com",
+          "Olivia Martinez",
+          "Frontend Engineer",
+          "Active",
+          "olivia@acme.com",
+          "James Taylor",
+          "Backend Engineer",
+          "Active",
+          "james@acme.com"
+        ],
+        "widths": [
+          254.3671875,
+          299.203125,
+          163.0234375,
+          299.40625
+        ],
+        "nav": [
+          [
+            "Prev",
+            807.3203125,
+            63.828125,
+            null
+          ],
+          [
+            "1",
+            875.1484375,
+            28,
+            null
+          ],
+          [
+            "2",
+            907.1484375,
+            28,
+            null
+          ],
+          [
+            "Next",
+            939.1484375,
+            64.8515625,
+            null
+          ]
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com"
+        ],
+        "widths": [
+          289.2421875,
+          146.203125,
+          210.7890625,
+          369.765625
+        ],
+        "nav": [
+          [
+            "Prev",
+            807.3203125,
+            63.828125,
+            null
+          ],
+          [
+            "1",
+            875.1484375,
+            28,
+            null
+          ],
+          [
+            "2",
+            907.1484375,
+            28,
+            null
+          ],
+          [
+            "Next",
+            939.1484375,
+            64.8515625,
+            null
+          ]
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com"
+        ],
+        "widths": [
+          254,
+          254,
+          254,
+          254
+        ],
+        "nav": []
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com"
+        ],
+        "widths": [
+          294,
+          241,
+          240,
+          241
+        ],
+        "nav": []
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com"
+        ],
+        "widths": [
+          170.8125,
+          86.3359375,
+          124.484375,
+          218.3671875
+        ],
+        "nav": [
+          [
+            "Prev",
+            20,
+            63.828125,
+            null
+          ],
+          [
+            "1",
+            87.828125,
+            32,
+            null
+          ],
+          [
+            "2",
+            123.828125,
+            32,
+            null
+          ],
+          [
+            "Next",
+            159.828125,
+            64.8515625,
+            null
+          ]
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com"
+        ],
+        "widths": [
+          170.8125,
+          86.3359375,
+          124.484375,
+          218.3671875
+        ],
+        "nav": [
+          [
+            "Prev",
+            20,
+            63.828125,
+            null
+          ],
+          [
+            "1",
+            87.828125,
+            32,
+            null
+          ],
+          [
+            "2",
+            123.828125,
+            32,
+            null
+          ],
+          [
+            "Next",
+            159.828125,
+            64.8515625,
+            null
+          ]
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com",
+          "Davis Wilson",
+          "Lead Designer",
+          "Active",
+          "davis@acme.com",
+          "Olivia Martinez",
+          "Frontend Engineer",
+          "Active",
+          "olivia@acme.com",
+          "James Taylor",
+          "Backend Engineer",
+          "Active",
+          "james@acme.com"
+        ],
+        "widths": [
+          150.2109375,
+          176.6953125,
+          96.2734375,
+          176.8203125
+        ],
+        "nav": [
+          [
+            "Prev",
+            20,
+            63.828125,
+            null
+          ],
+          [
+            "1",
+            87.828125,
+            32,
+            null
+          ],
+          [
+            "2",
+            123.828125,
+            32,
+            null
+          ],
+          [
+            "Next",
+            159.828125,
+            64.8515625,
+            null
+          ]
+        ]
+      }
+    ],
+    "chrome": [
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com"
+        ],
+        "widths": [
+          289.5,
+          146,
+          210.5,
+          370
+        ],
+        "nav": [
+          [
+            "Previous",
+            807,
+            64,
+            "true"
+          ],
+          [
+            "1",
+            875,
+            28,
+            null
+          ],
+          [
+            "2",
+            907,
+            28,
+            null
+          ],
+          [
+            "Next",
+            939,
+            65,
+            null
+          ]
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com",
+          "Davis Wilson",
+          "Lead Designer",
+          "Active",
+          "davis@acme.com",
+          "Olivia Martinez",
+          "Frontend Engineer",
+          "Active",
+          "olivia@acme.com",
+          "James Taylor",
+          "Backend Engineer",
+          "Active",
+          "james@acme.com"
+        ],
+        "widths": [
+          254.5,
+          299,
+          163,
+          299.5
+        ],
+        "nav": [
+          [
+            "Previous",
+            807,
+            64,
+            null
+          ],
+          [
+            "1",
+            875,
+            28,
+            null
+          ],
+          [
+            "2",
+            907,
+            28,
+            null
+          ],
+          [
+            "Next",
+            939,
+            65,
+            "true"
+          ]
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com"
+        ],
+        "widths": [
+          289.5,
+          146,
+          210.5,
+          370
+        ],
+        "nav": [
+          [
+            "Previous",
+            807,
+            64,
+            "true"
+          ],
+          [
+            "1",
+            875,
+            28,
+            null
+          ],
+          [
+            "2",
+            907,
+            28,
+            null
+          ],
+          [
+            "Next",
+            939,
+            65,
+            null
+          ]
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com"
+        ],
+        "widths": [
+          254,
+          254,
+          254,
+          254
+        ],
+        "nav": []
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com"
+        ],
+        "widths": [
+          294,
+          240.5,
+          241,
+          240.5
+        ],
+        "nav": []
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com"
+        ],
+        "widths": [
+          171,
+          86,
+          95,
+          0
+        ],
+        "nav": [
+          [
+            "Previous",
+            20,
+            64,
+            "true"
+          ],
+          [
+            "1",
+            88,
+            32,
+            null
+          ],
+          [
+            "2",
+            124,
+            32,
+            null
+          ],
+          [
+            "Next",
+            160,
+            65,
+            null
+          ]
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com"
+        ],
+        "widths": [
+          0,
+          9,
+          125,
+          218
+        ],
+        "nav": [
+          [
+            "Previous",
+            20,
+            64,
+            "true"
+          ],
+          [
+            "1",
+            88,
+            32,
+            null
+          ],
+          [
+            "2",
+            124,
+            32,
+            null
+          ],
+          [
+            "Next",
+            160,
+            65,
+            null
+          ]
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com",
+          "Davis Wilson",
+          "Lead Designer",
+          "Active",
+          "davis@acme.com",
+          "Olivia Martinez",
+          "Frontend Engineer",
+          "Active",
+          "olivia@acme.com",
+          "James Taylor",
+          "Backend Engineer",
+          "Active",
+          "james@acme.com"
+        ],
+        "widths": [
+          0,
+          79,
+          96,
+          177
+        ],
+        "nav": [
+          [
+            "Previous",
+            20,
+            64,
+            null
+          ],
+          [
+            "1",
+            88,
+            32,
+            null
+          ],
+          [
+            "2",
+            124,
+            32,
+            null
+          ],
+          [
+            "Next",
+            160,
+            65,
+            "true"
+          ]
+        ]
+      }
+    ],
+    "macOSWide": [
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com"
+        ],
+        "widths": [
+          289.5,
+          146,
+          210.5,
+          370
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com",
+          "Davis Wilson",
+          "Lead Designer",
+          "Active",
+          "davis@acme.com",
+          "Olivia Martinez",
+          "Frontend Engineer",
+          "Active",
+          "olivia@acme.com",
+          "James Taylor",
+          "Backend Engineer",
+          "Active",
+          "james@acme.com"
+        ],
+        "widths": [
+          254.5,
+          299,
+          163,
+          299.5
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com"
+        ],
+        "widths": [
+          289.5,
+          146,
+          210.5,
+          370
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com"
+        ],
+        "widths": [
+          254,
+          254,
+          254,
+          254
+        ]
+      },
+      {
+        "names": [
+          "Name",
+          "Role",
+          "Status",
+          "Email",
+          "Kate Moore",
+          "CEO",
+          "Active",
+          "kate@acme.com",
+          "John Smith",
+          "CTO",
+          "Active",
+          "john@acme.com",
+          "Sara Johnson",
+          "CMO",
+          "On Leave",
+          "sara@acme.com",
+          "Michael Brown",
+          "CFO",
+          "Active",
+          "michael@acme.com",
+          "Emily Davis",
+          "Product Manager",
+          "Inactive",
+          "emily@acme.com"
+        ],
+        "widths": [
+          294,
+          240.5,
+          241,
+          240.5
+        ]
+      }
+    ]
+  },
+  "asyncLoading": {
+    "viewport": "1024x681",
+    "scale": 2,
+    "theme": "light",
+    "motion": "reduce",
+    "stage": "plain",
+    "steps": [
+      "Initial",
+      "Wheel to end",
+      "Wait for response",
+      "Wheel to end",
+      "Wait for response",
+      "Wheel to end",
+      "Wait again"
+    ],
+    "wheel": "(350,352) dy=-700 in native, deltaY=700 in Chrome",
+    "rows": "Ordered macOS AX row names, Chrome proxy rowheader labels and React first-column text matched at each step.",
+    "bounds": "All frames have non-background pixels from physical y=397 through y=964 inclusive. Both GPUI grids are 280 logical pixels high.",
+    "limitations": "The checkpoints bracket the 1500 ms timers. The spinner can mount below the viewport. This does not assert equal presentation times or animation frames.",
+    "checkpoints": [
+      {
+        "step": 1,
+        "orderedRows": [
+          "Kate Moore",
+          "John Smith",
+          "Sara Johnson",
+          "Michael Brown",
+          "Emily Davis",
+          "Davis Wilson"
+        ],
+        "sha256": {
+          "native": "49b45dd674a36174a327a005b3875c6ff70955630caafe49fb5923430bbfb90d",
+          "web": "eecfab5d4b9f189f6c3ede72425aff6b88014cd8e24221aaee59dd8fe88ab1cc",
+          "hero": "7c3334f5466b3968f1eba3f619c75f07f3bdc37b5cce83d4036dea0c65da810c"
+        },
+        "heroScrollTop": 0,
+        "heroSpinnerMounted": false,
+        "nativeWeb": {
+          "changedPixels": 21768,
+          "maxChannelError": 217,
+          "absoluteError": 2642898,
+          "bounds": [
+            41,
+            423,
+            1714,
+            899
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 25580,
+          "maxChannelError": 177,
+          "absoluteError": 2011024,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        },
+        "webReference": {
+          "changedPixels": 27874,
+          "maxChannelError": 212,
+          "absoluteError": 3388984,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        }
+      },
+      {
+        "step": 2,
+        "orderedRows": [
+          "Kate Moore",
+          "John Smith",
+          "Sara Johnson",
+          "Michael Brown",
+          "Emily Davis",
+          "Davis Wilson"
+        ],
+        "sha256": {
+          "native": "dcb900ea0f61a197a2a2156c4fbffb3bedef7764b701b46278d5781abcdb0a63",
+          "web": "09e3ea845ddcc3018e5b60028483d71f0605285298e9d8c7a70718f43e36e5c1",
+          "hero": "afaec459ea2b9b0ad6c63c271ba73f3234e52ecb6aaf1e10d2191fa1e598b106"
+        },
+        "heroScrollTop": 33,
+        "heroSpinnerMounted": true,
+        "nativeWeb": {
+          "changedPixels": 22984,
+          "maxChannelError": 217,
+          "absoluteError": 2801482,
+          "bounds": [
+            41,
+            423,
+            1714,
+            925
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 30541,
+          "maxChannelError": 177,
+          "absoluteError": 2310665,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        },
+        "webReference": {
+          "changedPixels": 32958,
+          "maxChannelError": 215,
+          "absoluteError": 3759823,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        }
+      },
+      {
+        "step": 3,
+        "orderedRows": [
+          "Kate Moore",
+          "John Smith",
+          "Sara Johnson",
+          "Michael Brown",
+          "Emily Davis",
+          "Davis Wilson",
+          "Olivia Martinez",
+          "James Taylor",
+          "Sophia Anderson",
+          "Liam Thomas",
+          "Lucas Martinez",
+          "Emma Johnson"
+        ],
+        "sha256": {
+          "native": "534e1c0474a050cf6401ef2b9f5569b23f967b873df4d3cf1694d18b1cd5c15e",
+          "web": "7a73ae4c92fb6bf299ebbd80555442c71510887242a89ae0595274e4a3db6228",
+          "hero": "8a13c9a2c398edae282ddbedcbbee29c43772edb28d729884b7e2aed675e92a8"
+        },
+        "heroScrollTop": 33,
+        "heroSpinnerMounted": false,
+        "nativeWeb": {
+          "changedPixels": 22984,
+          "maxChannelError": 217,
+          "absoluteError": 2801482,
+          "bounds": [
+            41,
+            423,
+            1739,
+            925
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 24088,
+          "maxChannelError": 177,
+          "absoluteError": 1314256,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        },
+        "webReference": {
+          "changedPixels": 28488,
+          "maxChannelError": 219,
+          "absoluteError": 3664666,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        }
+      },
+      {
+        "step": 4,
+        "orderedRows": [
+          "Kate Moore",
+          "John Smith",
+          "Sara Johnson",
+          "Michael Brown",
+          "Emily Davis",
+          "Davis Wilson",
+          "Olivia Martinez",
+          "James Taylor",
+          "Sophia Anderson",
+          "Liam Thomas",
+          "Lucas Martinez",
+          "Emma Johnson"
+        ],
+        "sha256": {
+          "native": "ae8dc3568b80dbf5453fabec0e5f45abf08406ab46512d35e4360f0bf1d243c1",
+          "web": "03cc1400c5e2b25a328b4876a602b4afe24e3d853431fdd3b520af05efc0e18e",
+          "hero": "1b15a4f289be1a2985565e4d623753d6a15fc4c8b823a82a95867ee615eceb61"
+        },
+        "heroScrollTop": 309,
+        "heroSpinnerMounted": true,
+        "nativeWeb": {
+          "changedPixels": 27104,
+          "maxChannelError": 217,
+          "absoluteError": 3428879,
+          "bounds": [
+            41,
+            423,
+            1724,
+            925
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 31712,
+          "maxChannelError": 177,
+          "absoluteError": 1839366,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        },
+        "webReference": {
+          "changedPixels": 36718,
+          "maxChannelError": 219,
+          "absoluteError": 4671647,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        }
+      },
+      {
+        "step": 5,
+        "orderedRows": [
+          "Kate Moore",
+          "John Smith",
+          "Sara Johnson",
+          "Michael Brown",
+          "Emily Davis",
+          "Davis Wilson",
+          "Olivia Martinez",
+          "James Taylor",
+          "Sophia Anderson",
+          "Liam Thomas",
+          "Lucas Martinez",
+          "Emma Johnson",
+          "Noah Davis",
+          "Ava Wilson",
+          "Oliver Martinez",
+          "Isabella Johnson",
+          "Mia Davis",
+          "William Wilson"
+        ],
+        "sha256": {
+          "native": "ae8dc3568b80dbf5453fabec0e5f45abf08406ab46512d35e4360f0bf1d243c1",
+          "web": "cd528076bfa5ad23e4421adeda7a5758a051669e6da6aee35466cbadbd0ecf6e",
+          "hero": "5f6cc5de0997d5ead74c01e5e8c19e412a49d2fbd4a9fe944a56c717d9236fe3"
+        },
+        "heroScrollTop": 309,
+        "heroSpinnerMounted": false,
+        "nativeWeb": {
+          "changedPixels": 27596,
+          "maxChannelError": 217,
+          "absoluteError": 3446989,
+          "bounds": [
+            8,
+            423,
+            2040,
+            957
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 27667,
+          "maxChannelError": 177,
+          "absoluteError": 1649505,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        },
+        "webReference": {
+          "changedPixels": 33065,
+          "maxChannelError": 219,
+          "absoluteError": 4497348,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        }
+      },
+      {
+        "step": 6,
+        "orderedRows": [
+          "Kate Moore",
+          "John Smith",
+          "Sara Johnson",
+          "Michael Brown",
+          "Emily Davis",
+          "Davis Wilson",
+          "Olivia Martinez",
+          "James Taylor",
+          "Sophia Anderson",
+          "Liam Thomas",
+          "Lucas Martinez",
+          "Emma Johnson",
+          "Noah Davis",
+          "Ava Wilson",
+          "Oliver Martinez",
+          "Isabella Johnson",
+          "Mia Davis",
+          "William Wilson"
+        ],
+        "sha256": {
+          "native": "e8ebe80a3de5a9d0efc8299ec2dedbcd9b5bdc20449cb24fea7573af8385f6f2",
+          "web": "c526181580982e02b89822c5725bc59c7ba0e33969a31372cd1cdac297602146",
+          "hero": "f52a296f534e475f9b78b7a559e747084948c3da9dd799ebe7d36c2290a4314a"
+        },
+        "heroScrollTop": 584,
+        "heroSpinnerMounted": false,
+        "nativeWeb": {
+          "changedPixels": 26458,
+          "maxChannelError": 217,
+          "absoluteError": 3278438,
+          "bounds": [
+            40,
+            423,
+            1737,
+            927
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 23399,
+          "maxChannelError": 177,
+          "absoluteError": 1474451,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        },
+        "webReference": {
+          "changedPixels": 28326,
+          "maxChannelError": 219,
+          "absoluteError": 4178145,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        }
+      },
+      {
+        "step": 7,
+        "orderedRows": [
+          "Kate Moore",
+          "John Smith",
+          "Sara Johnson",
+          "Michael Brown",
+          "Emily Davis",
+          "Davis Wilson",
+          "Olivia Martinez",
+          "James Taylor",
+          "Sophia Anderson",
+          "Liam Thomas",
+          "Lucas Martinez",
+          "Emma Johnson",
+          "Noah Davis",
+          "Ava Wilson",
+          "Oliver Martinez",
+          "Isabella Johnson",
+          "Mia Davis",
+          "William Wilson"
+        ],
+        "sha256": {
+          "native": "e8ebe80a3de5a9d0efc8299ec2dedbcd9b5bdc20449cb24fea7573af8385f6f2",
+          "web": "c526181580982e02b89822c5725bc59c7ba0e33969a31372cd1cdac297602146",
+          "hero": "f52a296f534e475f9b78b7a559e747084948c3da9dd799ebe7d36c2290a4314a"
+        },
+        "heroScrollTop": 584,
+        "heroSpinnerMounted": false,
+        "nativeWeb": {
+          "changedPixels": 26458,
+          "maxChannelError": 217,
+          "absoluteError": 3278438,
+          "bounds": [
+            40,
+            423,
+            1737,
+            927
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 23399,
+          "maxChannelError": 177,
+          "absoluteError": 1474451,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        },
+        "webReference": {
+          "changedPixels": 28326,
+          "maxChannelError": 219,
+          "absoluteError": 4178145,
+          "bounds": [
+            8,
+            397,
+            2040,
+            957
+          ]
+        }
       }
     ]
   }

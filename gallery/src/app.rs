@@ -177,6 +177,9 @@ pub struct Gallery {
     pub cal_year_picker: bool,
     pub table_selection: Vec<SharedString>,
     pub table_sort: Option<h::SortDescriptor>,
+    pub(crate) table_batches: usize,
+    // Dropping the gallery on reset cancels any in-flight page.
+    pub(crate) table_load: Option<gpui::Task<()>>,
     pub dropdown_multi: Vec<SharedString>,
 
     // -- per-demo state -----------------------------------------------------
@@ -556,6 +559,8 @@ impl Gallery {
             cal_year_picker: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             table_selection: Vec::new(),
             table_sort: None,
+            table_batches: 1,
+            table_load: None,
             dropdown_multi: Vec::new(),
             demo_text: HashMap::new(),
             demo_number: HashMap::new(),

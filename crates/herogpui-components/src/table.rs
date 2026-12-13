@@ -844,6 +844,7 @@ pub struct Table {
     sort_descriptor: Option<SortDescriptor>,
     show_indicator: bool,
     is_pending: bool,
+    load_more_content: Option<AnyElement>,
     empty_state: Option<AnyElement>,
     footer: Option<AnyElement>,
     on_row_click: Option<OnRowClick>,
@@ -901,6 +902,7 @@ impl Table {
             sort_descriptor: None,
             show_indicator: true,
             is_pending: false,
+            load_more_content: None,
             empty_state: None,
             footer: None,
             on_row_click: None,
@@ -975,8 +977,8 @@ impl Table {
         self
     }
 
-    /// How tall the scrolling body is. v3's example sets it with `h-[400px]` on
-    /// the table itself.
+    /// Cap the scrolling body below the header. Ordinary rows use their
+    /// natural height up to the cap. Virtual bodies reserve the viewport.
     pub fn max_h(mut self, height: impl Into<Pixels>) -> Self {
         self.max_h = Some(height.into());
         self
@@ -1230,6 +1232,12 @@ impl Table {
         self
     }
 
+    /// Replace the default spinner and label inside `Table.LoadMoreContent`.
+    pub fn load_more_content(mut self, content: impl IntoElement) -> Self {
+        self.load_more_content = Some(content.into_any_element());
+        self
+    }
+
     /// `scrollOffset` on `Table.LoadMore` — how many viewport heights before
     /// the sentinel enters view the load should start. React Aria defaults to
     /// one; v3's async example sets zero for an exact intersection.
@@ -1276,7 +1284,7 @@ impl Table {
     }
 
     /// `Table.Footer` — a row under the body, which is where v3 puts a table's
-    /// pagination.
+    /// pagination. It stays in view when the columns scroll horizontally.
     pub fn footer(mut self, content: impl IntoElement) -> Self {
         self.footer = Some(content.into_any_element());
         self
@@ -1630,6 +1638,47 @@ impl RenderOnce for Table {
         }
         // ---- rows --------------------------------------------------------
         let rows = self.row_collection(&mut virtual_body, &state, window, cx);
+        // Natural-height rows share a single vertical viewport with the
+        // load-more sentinel. Keep the header and footer outside it. Both
+        // virtual list engines already own a vertical viewport.
+        let capped = self.max_h.filter(|_| self.virtual_rows.is_none());
+        if let Some(height) = capped {
+            let viewport =
+                window.use_keyed_state(element_id::scoped(&base_id, "body-scroll"), cx, |_, _| {
+                    (gpui::ScrollHandle::new(), None::<usize>)
+                });
+            let (scroll, previous) = viewport.read(cx).clone();
+            // The active descendant drives scrolling even when focus
+            // rings are hidden. Only reveal a change, so a later wheel
+            // gesture can move away from the active row.
+            let active = state.row_cursor.read(cx).as_ref().and_then(|key| {
+                rows.visible_collection_keys
+                    .iter()
+                    .position(|row| row == key)
+            });
+            if previous != active {
+                if let Some(index) = active {
+                    scroll.scroll_to_item(index);
+                }
+                viewport.update(cx, |state, _| state.1 = active);
+            }
+            // The radius belongs to the first and last rows. A clip in
+            // the middle of a row has a straight edge, even at rest.
+            let offset = -scroll.offset().y;
+            let can_scroll_down = offset + px(0.5) < scroll.max_offset().y;
+            if offset > px(0.5) {
+                body = body.rounded_tl(px(0.)).rounded_tr(px(0.));
+            }
+            if can_scroll_down || self.on_load_more.is_some() || self.is_pending {
+                body = body.rounded_bl(px(0.)).rounded_br(px(0.));
+            }
+            body = body
+                .min_h_0()
+                .max_h(height)
+                .overflow_y_scroll()
+                .track_scroll(&scroll)
+                .restrict_scroll_to_axis();
+        }
         let expanded_keys = std::rc::Rc::new(std::mem::take(&mut self.expanded_keys));
 
         // Everything a row needs, held once. The virtual path builds its rows
@@ -1651,13 +1700,16 @@ impl RenderOnce for Table {
             &rows.visible_collection_keys,
             frozen.clone(),
         );
-        let (round_top, round_bottom) = self.row_edge_rounding(
+        let (round_top, mut round_bottom) = self.row_edge_rounding(
             secondary,
             &virtual_body.scroll_now,
             virtual_body.list_state.as_ref(),
             virtual_body.visible_count,
             cx,
         );
+        if capped.is_some() && (self.on_load_more.is_some() || self.is_pending) {
+            round_bottom = None;
+        }
         let RowCollection {
             flat,
             tree_rows,
@@ -1747,26 +1799,26 @@ impl RenderOnce for Table {
             }
         }
 
-        table = table.child(body);
-
         // ---- load-more sentinel ------------------------------------------
-        if self.is_pending || self.on_load_more.is_some() {
-            table = self.load_more(
-                table,
-                LoadMore {
-                    base_id: &base_id,
-                    state: state.load_more_state,
-                    collection: load_more_collection,
-                    virtual_scroll: load_more_virtual_scroll,
-                    variable_scroll: load_more_variable_scroll,
-                    muted,
-                    loading_text: crate::i18n::ui_string(crate::i18n::UiString::LoadingMore, cx),
-                },
-            );
-        }
-
-        if let Some(footer) = self.footer.take() {
-            table = table.child(Self::footer_row(footer));
+        let sentinel = (self.is_pending || self.on_load_more.is_some()).then(|| LoadMore {
+            base_id: &base_id,
+            state: state.load_more_state,
+            collection: load_more_collection,
+            virtual_scroll: load_more_virtual_scroll,
+            variable_scroll: load_more_variable_scroll,
+            muted,
+            loading_text: crate::i18n::ui_string(crate::i18n::UiString::LoadingMore, cx),
+        });
+        if capped.is_some() {
+            if let Some(load_more) = sentinel {
+                body = self.load_more(body, load_more);
+            }
+            table = table.child(body);
+        } else {
+            table = table.child(body);
+            if let Some(load_more) = sentinel {
+                table = self.load_more(table, load_more);
+            }
         }
 
         let scroll_x = window
@@ -1777,13 +1829,50 @@ impl RenderOnce for Table {
             )
             .read(cx)
             .clone();
-        let el = wrapper.child(Self::scroll_container(&base_id, &table_id, table, scroll_x));
+        // Table.Footer is a sibling of Table.ScrollContainer. Its controls
+        // stay within the tray even when the data columns overflow.
+        let el = wrapper
+            .child(Self::scroll_container(&base_id, &table_id, table, scroll_x))
+            .when_some(self.footer.take(), |tray, footer| {
+                tray.child(Self::footer_row(footer))
+            });
         crate::util::apply_sx(el, &self.sx)
     }
 }
 
 // ---- Table::render setup and chrome ----
 impl Table {
+    /// Intrinsic widths grow as cells are measured. Drop that high-water
+    /// mark when the content changes, even when a pager reuses row keys.
+    /// Virtual collections supply an identity so this never invokes a
+    /// virtual row or key factory.
+    fn measurement_identity(&self) -> u64 {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        fn rows(data: &[TableRow], state: &mut DefaultHasher) {
+            data.len().hash(state);
+            for row in data {
+                row.key.hash(state);
+                row.text_value.hash(state);
+                row.cells.len().hash(state);
+                for cell in &row.cells {
+                    cell.label.hash(state);
+                }
+                rows(&row.children, state);
+            }
+        }
+        let mut state = DefaultHasher::new();
+        for column in &self.columns {
+            column.label.hash(&mut state);
+            column.allows_resizing.hash(&mut state);
+        }
+        if let Some((count, identity, _, _)) = &self.virtual_rows {
+            (count, identity).hash(&mut state);
+        } else {
+            rows(&self.rows, &mut state);
+        }
+        state.finish()
+    }
+
     /// Creates (or reads back) the keyed state one render needs.
     fn table_state(
         &self,
@@ -1803,6 +1892,28 @@ impl Table {
             cx,
             |_, _| Vec::<Option<Pixels>>::new(),
         );
+        let identity = self.measurement_identity();
+        let previous = window.use_keyed_state(
+            element_id::scoped(base_id, "measurement-identity"),
+            cx,
+            |_, _| identity,
+        );
+        if *previous.read(cx) != identity {
+            previous.update(cx, |old, _| *old = identity);
+            measured_widths.update(cx, |values, _| {
+                for (index, value) in values.iter_mut().enumerate() {
+                    // The resizer uses its probe as a drag origin. User
+                    // widths live independently in the resized state.
+                    if !self
+                        .columns
+                        .get(index)
+                        .is_some_and(|column| column.allows_resizing)
+                    {
+                        *value = None;
+                    }
+                }
+            });
+        }
         let measured_widths_now = measured_widths.read(cx).clone();
         let dragging =
             window.use_keyed_state(element_id::scoped(base_id, "resizing"), cx, |_, _| {
@@ -1992,14 +2103,17 @@ impl Table {
         // A frozen column does not share out the free space: its part is
         // sized to its cells, so the header's and every row's frozen parts
         // only agree when each frozen column has one width. Once the column
-        // is measured that is its shared floor; a resizable column's probe
-        // measures it first.
+        // is measured that is its shared floor. A frozen resizable
+        // column keeps the allocated width from its first probe.
         if let Some(frozen) = frozen {
             for (c, column) in self.columns.iter().enumerate().take(frozen.count) {
                 let measured = state.measured_widths_now.get(c).copied().flatten();
-                if effective_widths[c].is_none() && (!column.allows_resizing || measured.is_some())
-                {
-                    effective_widths[c] = layout_width_bounds[c].0;
+                if effective_widths[c].is_none() {
+                    effective_widths[c] = if column.allows_resizing {
+                        measured.map(|width| width.max(px(resize_limits[c].0)))
+                    } else {
+                        layout_width_bounds[c].0
+                    };
                 }
             }
         }
@@ -2089,7 +2203,7 @@ impl Table {
     }
 
     /// `.table__content`: the grid itself, the column the header, body,
-    /// load-more row and footer stack in.
+    /// and load-more row stack in.
     fn grid_element(
         &self,
         base_id: &gpui::ElementId,
@@ -2403,6 +2517,7 @@ impl Table {
             row_hover_bg: self.row_hover_bg,
             hover_group_prefix: self.id.clone(),
             virtualized: rows.virtualized,
+            capped: self.max_h.is_some() && self.virtual_rows.is_none(),
             round_top: rows.round_top,
             round_bottom: rows.round_bottom,
             is_tree: rows.is_tree,
@@ -2532,10 +2647,10 @@ fn layout_width_bounds(
                 if effective_widths[column_index].is_some() {
                     (None, None)
                 } else {
-                    let min = measured.map_or(resize_limits[column_index].0, |width| {
-                        resize_limits[column_index].0.max(f32::from(width))
-                    });
-                    (Some(px(min)), column.max_width)
+                    // resize_width_probe records the allocated width for the
+                    // next drag, not an intrinsic minimum. Using that as the
+                    // floor prevents shrinkage after a viewport resize.
+                    (Some(px(resize_limits[column_index].0)), column.max_width)
                 }
             } else {
                 let min = match (column.min_width, measured) {
@@ -4609,7 +4724,7 @@ impl Table {
     /// the end of the collection nears the viewport, and the pending row
     /// (`.table__load-more-content`) while `is_pending`.
     fn load_more(
-        &self,
+        &mut self,
         mut table: gpui::Stateful<gpui::Div>,
         load_more: LoadMore<'_>,
     ) -> gpui::Stateful<gpui::Div> {
@@ -4689,14 +4804,16 @@ impl Table {
                     },
                     |_, _, _, _| {},
                 )
-                .size(px(1.)),
+                .size(px(1.))
+                .flex_shrink_0(),
             );
         }
 
         if self.is_pending {
-            let sentinel = gpui::div()
+            let mut sentinel = gpui::div()
             .id(element_id::scoped(base_id, "load-more"))
             .flex()
+            .flex_shrink_0()
             .items_center()
             .justify_center()
             .gap(px(8.))
@@ -4706,12 +4823,17 @@ impl Table {
             .py(px(8.))
             .when_some(self.loader_height, |el, h| el.h(h))
             .text_size(px(13.))
-            .text_color(muted)
-                .child(
-                    crate::spinner::Spinner::new(element_id::scoped(base_id, "load-spinner"))
-                        .size(herogpui_core::Size::Sm),
-                )
-                .child(loading_text);
+            .text_color(muted);
+            if let Some(content) = self.load_more_content.take() {
+                sentinel = sentinel.child(content);
+            } else {
+                sentinel = sentinel
+                    .child(
+                        crate::spinner::Spinner::new(element_id::scoped(base_id, "load-spinner"))
+                            .size(herogpui_core::Size::Sm),
+                    )
+                    .child(loading_text);
+            }
             table = table.child(sentinel);
         }
         table
@@ -4841,6 +4963,8 @@ struct RowCtx {
     /// Whether the collection is windowed, which is the guard upstream puts
     /// `aria-rowindex` behind (`.../grid/useGridRow.mjs`).
     virtualized: bool,
+    /// Natural rows inside an explicit scroll viewport retain their height.
+    capped: bool,
     /// The radius the first row's outer cells must round their fill to, when
     /// the top of the row run really is the curved edge of its box. `None`
     /// leaves the fill square, which is what a scrolled virtual body needs.
@@ -4967,6 +5091,7 @@ impl RowCtx {
             // is true of both virtual paths, so it is not conditional on the
             // fixed height any more -- `gpui::list`'s rows have none.
             .w_full()
+            .when(self.capped, |row| row.flex_shrink_0())
             .when_some(fixed_h, |e, h| e.h(h));
         if self.virtualized && !self.secondary && i + 1 < self.row_keys.len() {
             row = row.border_b_1().border_color(colors.separator.alpha(0.5));

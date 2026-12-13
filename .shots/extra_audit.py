@@ -759,6 +759,9 @@ EXTRA_OK_SCOPED = {
     # v3 composes `<Table.Footer>` under the body, where a table's pagination
     # goes.
     'Table.footer': 'composition',
+    # Table.LoadMoreContent wraps caller-supplied children inside the
+    # pending row. The tagged async-loading demo supplies a medium Spinner.
+    'Table.load_more_content': 'composition',
     # HeroUI forwards both inherited React Aria Column resize props even
     # though its Table.Column table lists only the initial/minimum widths.
     'Table.allows_resizing': 'react-aria-inherited',

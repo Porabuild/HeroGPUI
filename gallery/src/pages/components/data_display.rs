@@ -10,11 +10,13 @@ struct TeamTable {
     rows: Vec<[&'static str; 4]>,
     sortable: bool,
     selection: bool,
+    async_rows: bool,
 }
 
 impl TeamTable {
     const HEADINGS: [&'static str; 4] = ["Name", "Role", "Status", "Email"];
-    const PEOPLE: [[&'static str; 4]; 5] = [
+    const PAGE_SIZE: usize = 4;
+    const PEOPLE: [[&'static str; 4]; 8] = [
         ["Kate Moore", "CEO", "Active", "kate@acme.com"],
         ["John Smith", "CTO", "Active", "john@acme.com"],
         ["Sara Johnson", "CMO", "On Leave", "sara@acme.com"],
@@ -25,15 +27,144 @@ impl TeamTable {
             "Inactive",
             "emily@acme.com",
         ],
+        ["Davis Wilson", "Lead Designer", "Active", "davis@acme.com"],
+        [
+            "Olivia Martinez",
+            "Frontend Engineer",
+            "Active",
+            "olivia@acme.com",
+        ],
+        [
+            "James Taylor",
+            "Backend Engineer",
+            "Active",
+            "james@acme.com",
+        ],
     ];
+
+    const BATCH_SIZE: usize = 6;
+    const ADDITIONAL: [[&'static str; 4]; 10] = [
+        [
+            "Sophia Anderson",
+            "QA Engineer",
+            "On Leave",
+            "sophia@acme.com",
+        ],
+        ["Liam Thomas", "DevOps Engineer", "Active", "liam@acme.com"],
+        [
+            "Lucas Martinez",
+            "Product Manager",
+            "Active",
+            "lucas@acme.com",
+        ],
+        [
+            "Emma Johnson",
+            "Frontend Engineer",
+            "Active",
+            "emma@acme.com",
+        ],
+        ["Noah Davis", "Backend Engineer", "Active", "noah@acme.com"],
+        ["Ava Wilson", "Lead Designer", "Active", "ava@acme.com"],
+        [
+            "Oliver Martinez",
+            "Frontend Engineer",
+            "Active",
+            "oliver@acme.com",
+        ],
+        [
+            "Isabella Johnson",
+            "Backend Engineer",
+            "Active",
+            "isabella@acme.com",
+        ],
+        ["Mia Davis", "Lead Designer", "Active", "mia@acme.com"],
+        [
+            "William Wilson",
+            "Frontend Engineer",
+            "Active",
+            "william@acme.com",
+        ],
+    ];
+    const TOTAL: usize = Self::PEOPLE.len() + Self::ADDITIONAL.len();
+
+    fn loaded(batches: usize) -> usize {
+        batches.saturating_mul(Self::BATCH_SIZE).min(Self::TOTAL)
+    }
+
+    fn person(index: usize) -> [&'static str; 4] {
+        Self::PEOPLE
+            .get(index)
+            .copied()
+            .unwrap_or_else(|| Self::ADDITIONAL[index - Self::PEOPLE.len()])
+    }
+
+    fn request_batch(gallery: &mut Gallery, cx: &mut Context<'_, Gallery>) {
+        if gallery.table_load.is_some() || Self::loaded(gallery.table_batches) == Self::TOTAL {
+            return;
+        }
+        gallery.table_load = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(std::time::Duration::from_millis(1500))
+                .await;
+            let _ = this.update(cx, |gallery, cx| {
+                gallery.table_batches += 1;
+                gallery.table_load = None;
+                cx.notify();
+            });
+        }));
+        cx.notify();
+    }
+
+    fn batches(mut self, batches: usize) -> Self {
+        self.async_rows = true;
+        self.rows = (0..Self::loaded(batches)).map(Self::person).collect();
+        self
+    }
 
     fn new(table: h::Table) -> Self {
         Self {
             table,
-            rows: Self::PEOPLE[..4].to_vec(),
+            rows: Self::PEOPLE[..Self::PAGE_SIZE].to_vec(),
             sortable: false,
             selection: false,
+            async_rows: false,
         }
+    }
+
+    fn page(mut self, page: usize) -> Self {
+        let start = (page - 1) * Self::PAGE_SIZE;
+        self.rows = Self::PEOPLE
+            .iter()
+            .skip(start)
+            .take(Self::PAGE_SIZE)
+            .copied()
+            .collect();
+        self
+    }
+
+    fn status_row([name, role, status, email]: [&'static str; 4]) -> h::TableRow {
+        let color = match status {
+            "On Leave" => Color::Warning,
+            "Inactive" => Color::Danger,
+            _ => Color::Success,
+        };
+        // In the tagged table an inline 20px Chip leaves one pixel of
+        // descent in the line box. The cell adds 24px padding and a border.
+        let chip = gpui::div().pt(px(1.)).child(
+            h::Chip::new()
+                .color(color)
+                .size(Size::Sm)
+                .variant(h::ChipVariant::Soft)
+                .child(h::ChipLabel::new().child(status)),
+        );
+        h::TableRow::from_labeled_cells([
+            (name, gpui::div().child(name).into_any_element()),
+            (role, gpui::div().child(role).into_any_element()),
+            (status, chip.into_any_element()),
+            (email, gpui::div().child(email).into_any_element()),
+        ])
+        .key(email)
+        .text_value(name)
     }
 
     fn empty(mut self) -> Self {
@@ -52,7 +183,7 @@ impl TeamTable {
             .iter()
             .position(|heading| *heading == sort.column.as_ref())
             .unwrap_or(0);
-        self.rows = Self::PEOPLE.to_vec();
+        self.rows = Self::PEOPLE[..5].to_vec();
         self.rows.sort_by(|left, right| match sort.direction {
             h::SortDirection::Ascending => left[column].cmp(right[column]),
             h::SortDirection::Descending => right[column].cmp(left[column]),
@@ -65,7 +196,7 @@ impl TeamTable {
     fn selection_text(keys: &[SharedString]) -> String {
         if keys.is_empty() {
             "None".into()
-        } else if keys.len() == Self::PEOPLE.len() - 1 {
+        } else if keys.len() == Self::PAGE_SIZE {
             "All".into()
         } else {
             keys.iter()
@@ -83,6 +214,7 @@ impl RenderOnce for TeamTable {
             rows,
             sortable,
             selection,
+            async_rows,
         } = self;
         // For these single-line cells the browser distributes space in
         // proportion to each column's widest padded text. Shape whole strings
@@ -100,7 +232,14 @@ impl RenderOnce for TeamTable {
         let headings = Self::HEADINGS;
         let widths: [f32; 4] = std::array::from_fn(|i| {
             rows.iter()
-                .map(|row| measure(row[i], 14., false))
+                .map(|row| {
+                    if async_rows && i == 2 {
+                        // Small status chips have 4px outer and 2px label padding per side.
+                        measure(row[i], 12., true) + 12.
+                    } else {
+                        measure(row[i], 14., false)
+                    }
+                })
                 .fold(measure(headings[i], 12., true), f32::max)
         });
         // The selection checkbox occupies the leading 40px track.
@@ -123,6 +262,10 @@ impl RenderOnce for TeamTable {
             previous = edge;
         }
         for row in rows {
+            if async_rows {
+                table = table.tree_row(Self::status_row(row));
+                continue;
+            }
             let id = Self::PEOPLE
                 .iter()
                 .position(|person| person == &row)
@@ -628,15 +771,24 @@ impl Gallery {
                     )]),
                 ),
                 (
-                    "Async Loading", "`isPending` covers the table while a request is in flight; `onLoadMore` fires when the last row scrolls into view.",
-                    stretch_col(vec![
-                        build("tbl-async-loading").aria_label("Async loading table")
-                            .is_pending(true)
-                            .on_load_more(|_, _| {})
-                            // v3's Async Loading example writes `scrollOffset={0}`.
-                            .scroll_offset(0.)
-                            .into_any_element(),
-                    ]),
+                    "Async Loading", "Scroll to the end to load six more team members. Each request takes 1.5 seconds. The header stays visible as the list grows to 18 rows.",
+                    stretch_col(vec![{
+                        let mut table = h::Table::new(vec![])
+                            .id("tbl-async-loading").aria_label("Async loading table")
+                            // The 280px viewport includes the 36px sticky header.
+                            .max_h(px(244.))
+                            .is_pending(self.table_load.is_some())
+                            .loader_height(px(64.))
+                            .load_more_content(h::Spinner::new("tbl-async-spinner").size(Size::Md))
+                            .scroll_offset(0.);
+                        if TeamTable::loaded(self.table_batches) < TeamTable::TOTAL {
+                            let gallery = cx.weak_entity();
+                            table = table.on_load_more(move |_, cx| {
+                                let _ = gallery.update(cx, TeamTable::request_batch);
+                            });
+                        }
+                        TeamTable::new(table).batches(self.table_batches).into_any_element()
+                    }]),
                 ),
                 (
                     "Sorting",
@@ -726,105 +878,98 @@ impl Gallery {
                 (
                     "Pagination",
                     stretch_col(vec![{
-                        let start = table_page.saturating_sub(1) * 2;
-                        let people = [
-                            ("Tony Reichert", "CEO"),
-                            ("Zoey Lang", "Tech Lead"),
-                            ("Jane Fisher", "Designer"),
-                            ("William Howard", "Support"),
-                            ("Kristen Copper", "Sales Manager"),
-                            ("Emily Collins", "Marketing"),
-                        ];
-                        let mut paged =
-                            h::Table::new(vec!["Name".into(), "Role".into()]).id("tbl-pagination").aria_label("Table with pagination");
-                        for (name, role) in people.iter().skip(start).take(2) {
-                            paged = paged.tree_row(h::TableRow::from_text([*name, *role]));
-                        }
-                        // v3 puts the pagination in a `Table.Footer`, with a
-                        // `Pagination.Summary` at its start.
-                        paged
-                            .footer(
-                                h::Pagination::new("tbl-pages", table_page, 3)
-                                    .size(Size::Sm)
-                                    .summary(format!(
-                                        "{} to {} of {} results",
-                                        start + 1,
-                                        (start + 2).min(people.len()),
-                                        people.len()
-                                    ))
-                                    .on_change(cx.listener(|this, p: &usize, _, cx| {
-                                        this.set_demo_value("tbl-page", *p as f32);
-                                        cx.notify();
-                                    })),
-                            )
+                        let total = TeamTable::PEOPLE.len();
+                        let page_size = TeamTable::PAGE_SIZE;
+                        let pages = total.div_ceil(page_size);
+                        let page = table_page.clamp(1, pages);
+                        let start = (page - 1) * page_size;
+                        let icon = |path: &'static str| gpui::svg()
+                            .size(px(16.)).path(path).text_color(cx.colors().foreground);
+                        let nav = || gpui::div().flex().items_center().gap(px(6.));
+                        let footer = h::Pagination::new("tbl-pages", page, pages)
+                            .full_width(true)
+                            .size(Size::Sm)
+                            .summary(format!("{} to {} of {} results", start + 1,
+                                (start + page_size).min(total), total))
+                            .previous_icon(nav().child(icon(h::icons::CHEVRON_LEFT)).child("Prev"))
+                            .next_icon(nav().child("Next").child(icon(h::icons::CHEVRON_RIGHT)))
+                            .on_change(cx.listener(|this, p: &usize, _, cx| {
+                                this.set_demo_value("tbl-page", *p as f32);
+                                cx.notify();
+                            }));
+                        TeamTable::new(h::Table::new(vec![]).id("tbl-pagination")
+                            .aria_label("Table with pagination")
+                            .footer(footer))
+                            .page(page)
                             .into_any_element()
-                    },]),
+                    }]),
                 ),
-                ("Column Resizing", "Drag a trailing-edge divider, or focus it with Tab, press Enter, and use the arrow keys. This example feeds onResize values back as controlled column widths and reports completion through onResizeEnd. Scroll horizontally to reach wide columns; vertical wheel input does not shift them sideways.", {
-                    let resize_name = self.demo_value("tbl-resize-name", 220.);
-                    let resize_role = self.demo_value("tbl-resize-role", 180.);
-                    let resize_status = self.demo_text_value("tbl-resize-status");
-                    stretch_col(vec![
-                        para(
-                            &format!(
-                                "{} Name: {:.0}px · Role: {:.0}px",
-                                if resize_status.is_empty() {
-                                    "Ready."
-                                } else {
-                                    resize_status.as_str()
-                                },
-                                resize_name,
-                                resize_role,
-                            ),
-                            cx,
-                        ),
-                        h::Table::new(vec![])
-                            .id("tbl-column-resizing").aria_label("Table with resizable columns")
-                            .column(
-                                h::TableColumn::new("Name")
-                                    .allows_resizing(true)
-                                    .width(px(resize_name))
-                                    .min_width(px(120.)),
-                            )
-                            .column(
-                                h::TableColumn::new("Role")
-                                    .allows_resizing(true)
-                                    .width(px(resize_role)),
-                            )
-                            .column(h::TableColumn::new("Status").default_width(px(140.)))
-                            .tree_row(h::TableRow::from_text(["Tony Reichert", "CEO", "Active"]))
-                            .tree_row(h::TableRow::from_text(["Zoey Lang", "Tech Lead", "Paused"]))
-                            .on_resize_start(cx.listener(|this, _, _, cx| {
-                                this.set_demo_text_value(
-                                    "tbl-resize-status",
-                                    "Resizing.".to_owned(),
-                                );
+                ("Column Resizing", "Drag a trailing-edge divider, or focus it with Tab, press Enter, and use the arrow keys. The first three columns accept resizing. The example feeds onResize values back as controlled widths and reports completion through onResizeEnd.", {
+                    let mut table = h::Table::new(vec![])
+                        .id("tbl-column-resizing").aria_label("Table with resizable columns");
+                    let keys = ["tbl-resize-name", "tbl-resize-role", "tbl-resize-status-width"];
+                    // The reference starts with four 1fr shares. Its 700px
+                    // content floor distributes the 20 spare pixels in
+                    // proportion to the column minimums, rounded at each edge.
+                    let minima = [160., 220., 100., 200.];
+                    let scale = 700.0_f32 / minima.iter().sum::<f32>();
+                    let mut edge = 0.0_f32;
+                    for (i, heading) in TeamTable::HEADINGS.into_iter().enumerate() {
+                        let before = edge.round();
+                        edge += minima[i] * scale;
+                        let mut column = h::TableColumn::new(heading)
+                            .is_row_header(i == 0)
+                            .default_width_fr(1.)
+                            .allows_resizing(i < keys.len())
+                            .min_width(px(edge.round() - before));
+                        if let Some(key) = keys.get(i) {
+                            let width = self.demo_value(key, 0.);
+                            if width > 0. {
+                                column = column.width(px(width)).min_width(px(minima[i]));
+                            }
+                        }
+                        table = table.column(column);
+                    }
+                    for record in &TeamTable::PEOPLE[..5] {
+                        table = table.tree_row(TeamTable::status_row(*record));
+                    }
+                    // Only control the column the user moved. Freezing the
+                    // other reported widths prevents its siblings sharing
+                    // the remaining space after the first drag event.
+                    let origins = ["tbl-start-name", "tbl-start-role", "tbl-start-status"];
+                    let table = table
+                        .on_resize_start(cx.listener(move |this, widths: &[(SharedString, gpui::Pixels)], _, _| {
+                            this.set_demo_value("tbl-resize-track", 0.);
+                            for (key, (_, width)) in origins.iter().zip(widths) {
+                                this.set_demo_value(key, f32::from(*width));
+                            }
+                        }))
+                        .on_resize(cx.listener(move |this, widths: &[(SharedString, gpui::Pixels)], _, cx| {
+                            let active = this.demo_value("tbl-resize-track", 0.) as usize;
+                            let index = active.checked_sub(1).or_else(|| {
+                                origins.iter().zip(widths).position(|(key, (_, width))|
+                                    (this.demo_value(key, 0.) - f32::from(*width)).abs() > f32::EPSILON)
+                            });
+                            if let Some(i) = index.filter(|i| *i < keys.len() && *i < widths.len()) {
+                                this.set_demo_value("tbl-resize-track", (i + 1) as f32);
+                                this.set_demo_value(keys[i], f32::from(widths[i].1));
                                 cx.notify();
-                            }))
-                            .on_resize(cx.listener(
-                                |this, widths: &[(SharedString, gpui::Pixels)], _, cx| {
-                                    for (column, width) in widths {
-                                        match column.as_ref() {
-                                            "Name" => this.set_demo_value(
-                                                "tbl-resize-name",
-                                                f32::from(*width),
-                                            ),
-                                            "Role" => this.set_demo_value(
-                                                "tbl-resize-role",
-                                                f32::from(*width),
-                                            ),
-                                            _ => {}
-                                        }
-                                    }
-                                    cx.notify();
-                                },
-                            ))
-                            .on_resize_end(cx.listener(|this, _, _, cx| {
-                                this.set_demo_text_value("tbl-resize-status", "Saved.".to_owned());
+                            }
+                        }))
+                        .on_resize_end(cx.listener(move |this, _, _, cx| {
+                            let active = this.demo_value("tbl-resize-track", 0.) as usize;
+                            if let Some(i) = active.checked_sub(1).filter(|i| *i < keys.len()) {
+                                this.set_demo_text_value("tbl-resize-status", format!("Saved {} at {:.0}px.",
+                                    TeamTable::HEADINGS[i], this.demo_value(keys[i], 0.)));
                                 cx.notify();
-                            }))
-                            .into_any_element(),
-                    ])
+                            }
+                        }));
+                    let mut children = vec![table.into_any_element()];
+                    let status = self.demo_text_value("tbl-resize-status");
+                    if !status.is_empty() {
+                        children.push(para(&status, cx));
+                    }
+                    stretch_col(children)
                 },),
                 (
                     "Empty State", "An empty collection renders the empty message in place of rows.",
@@ -1181,6 +1326,55 @@ mod team_table_tests {
                 "Sara Johnson"
             ]
         );
+    }
+
+    #[test]
+    fn team_table_pagination_covers_the_roster_in_order() {
+        let pages = (1..=2)
+            .flat_map(|page| TeamTable::new(h::Table::new(vec![])).page(page).rows)
+            .collect::<Vec<_>>();
+        assert_eq!(pages, TeamTable::PEOPLE);
+        assert_eq!(pages[4][0], "Emily Davis");
+        assert_eq!(pages[7][0], "James Taylor");
+    }
+
+    #[test]
+    fn team_table_loads_complete_batches_without_replacing_existing_keys() {
+        let team = |n| TeamTable::new(h::Table::new(vec![])).batches(n).rows;
+        let all = team(3);
+        assert_eq!(team(1), all[..6]);
+        assert_eq!(team(2), all[..12]);
+        assert_eq!(all.len(), 18);
+        assert_eq!(team(4), all);
+        assert_eq!(all[17][0], "William Wilson");
+        assert_eq!(
+            all.iter().map(|row| row[3]).collect::<HashSet<_>>().len(),
+            all.len()
+        );
+    }
+
+    #[gpui::test]
+    fn team_table_requests_are_serial_and_stop_at_the_last_page(cx: &mut gpui::TestAppContext) {
+        use std::time::Duration;
+        cx.update(herogpui_theme::ThemeProvider::init);
+        let gallery = cx.new(Gallery::new);
+        for batches in 1..=3 {
+            gallery.update(cx, TeamTable::request_batch);
+            gallery.update(cx, TeamTable::request_batch);
+            cx.run_until_parked();
+            cx.executor().advance_clock(Duration::from_millis(1499));
+            cx.run_until_parked();
+            gallery.read_with(cx, |view, _| {
+                assert_eq!(view.table_batches, batches);
+                assert_eq!(view.table_load.is_some(), batches < 3);
+            });
+            cx.executor().advance_clock(Duration::from_millis(1));
+            cx.run_until_parked();
+            gallery.read_with(cx, |view, _| {
+                assert_eq!(view.table_batches, (batches + 1).min(3));
+                assert!(view.table_load.is_none());
+            });
+        }
     }
 
     #[test]

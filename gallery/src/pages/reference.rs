@@ -4203,6 +4203,12 @@ impl Widget {
             entry.name == "Table.LoadMoreContent"
                 && entry.status == reference_metadata::ImplementationStatus::Partial
         }));
+        assert!(metadata.api.iter().any(|entry| {
+            entry.owner == "Table.LoadMoreContent"
+                && entry.prop == "children"
+                && entry.rust == "load_more_content(content)"
+                && entry.status == reference_metadata::ImplementationStatus::Implemented
+        }));
         for prop in [
             "variant",
             "selectionMode",

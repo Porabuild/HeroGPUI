@@ -871,13 +871,50 @@ converts every toggled value except False to a boolean true in
 tagged demo and the header differs in capitalization. Keep these
 differences visible in `keyboardAndSelection`.
 
+In Pagination, click Next and Previous at desktop width. The original
+column widths return on both ports, including the Role column after its
+longer second-page entries. At 360px, scroll all the way right and click
+Next in Chrome. The footer stays in place and all four new records match
+the tagged example. The port labels the back button Previous and renders
+Prev. Clipped columns in the web accessibility proxy can have zero width.
+
+In Column Resizing, drag the first divider 40px right from three pixels
+inside its trailing edge. All three grids start with four 254px columns
+and finish with a 294px Name column. The other columns measure 241, 240
+and 241px in the reference and 240.5, 241 and 240.5px in both ports.
+The gallery also reports the saved width below the grid after the drag.
+See `paginationAndResize` for the exact inputs, names and measurements.
+
+In Async Loading, scroll to the end at (350, 352) and wait for the 1.5s
+request. Repeat twice. The last scroll reaches the end without another
+batch. Compare the initial view and each scroll before and after the wait.
+At every checkpoint the ordered names match across macOS AX, the browser
+proxy and React. The body stays 244px tall below its 36px header. At 2×
+the tray spans physical rows 397 through 964 on all three surfaces.
+Chrome also checks the first and last loaded names in its accessibility
+tree after each response. The loader can mount below the visible area.
+The `asyncLoading` measurements cover seven checkpoints, without proving
+frame synchronization or matching spinner motion.
+
 Across the full Table set, summed web-to-native absolute RGB error fell
-46.58% from the archive. No full frame matched exactly. Against the tagged
-demos, error fell 34.12% on macOS and 33.03% on web. Empty State improved
-98.13% and 97.45%, Sorting improved 96.15% and 93.23%, and Selection
-improved 88.88% and 87.89% respectively. Sorting and Empty State have
-larger web-to-native errors than in the archive. The two ports still
-have larger errors against the reference in Async Loading, Column
-Resizing, Custom Cells and Expandable Rows. The supplemental Loading
-comparison also worsened on both ports, and Variants worsened on macOS.
-Content, row counts, custom controls and text rendering still differ.
+40.76% from the archive. No full frame matched exactly. Against the tagged
+demos, error fell 63.04% on macOS and 61.14% on web. The resting error
+reductions for individual examples are shown below.
+
+| Example | macOS vs HeroUI | Web vs HeroUI |
+| --- | ---: | ---: |
+| Empty State | 98.13% | 97.45% |
+| Sorting | 96.15% | 93.23% |
+| Selection | 88.88% | 87.89% |
+| Async Loading | 95.77% | 92.47% |
+| Column Resizing | 97.17% | 93.71% |
+| Pagination | 94.82% | 91.38% |
+
+Sorting, Empty State, Pagination and Column Resizing have larger
+web-to-native errors than the archive. Relative to e0fd3aa2, the total
+web-to-native error grew 10.89% while tagged-reference errors fell
+43.89% on macOS and 41.98% on web. Both ports still have larger errors
+against the archived reference comparisons in Custom Cells, Expandable
+Rows and the supplemental Loading example. The supplemental Variants
+comparison also worsened on macOS. Content, row counts, custom controls
+and text rendering still differ.

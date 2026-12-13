@@ -1147,6 +1147,85 @@ fn table_column_resize_default_min_wins_over_a_smaller_max(cx: &mut TestAppConte
 }
 
 #[gpui::test]
+fn table_capped_rows_scroll_below_a_sticky_header(cx: &mut TestAppContext) {
+    let recorded = events();
+    let for_view = recorded.clone();
+    let cx = open_host(cx, move || {
+        let recorded = for_view.clone();
+        Table::new(vec![])
+            .id("table-capped")
+            .columns(vec![TableColumn::new("Name").default_width(px(160.))])
+            .row(vec![tall_cell("A")])
+            .row(vec![tall_cell("B")])
+            .row(vec![tall_cell("C")])
+            .max_h(px(160.))
+            .scroll_offset(0.)
+            .on_load_more(move |_, _| recorded.borrow_mut().push("load-more".into()))
+            .into_any_element()
+    });
+    flush_frame(cx);
+    let viewport = cx.debug_bounds("table-capped-scroll-x").unwrap();
+    assert_eq!(viewport.size.height, px(196.));
+    assert!(recorded.borrow().is_empty());
+    wheel_v(cx, 60., 20., -500.);
+    assert!(
+        recorded.borrow().is_empty(),
+        "header must stay outside the scrolling body"
+    );
+    wheel_v(cx, 60., 100., -500.);
+    flush_frame(cx);
+    assert_eq!(recorded.borrow().as_slice(), ["load-more"]);
+    assert_eq!(cx.debug_bounds("table-capped-scroll-x").unwrap(), viewport);
+    wheel_v(cx, 60., 100., 500.);
+    press(cx, "tab");
+    for _ in 0..3 {
+        press(cx, "down");
+    }
+    flush_frame(cx);
+    assert_eq!(
+        recorded.borrow().len(),
+        2,
+        "keyboard navigation reveals the last row"
+    );
+}
+
+#[gpui::test]
+fn table_capped_pending_content_scrolls_without_moving_the_header(cx: &mut TestAppContext) {
+    let pending = Rc::new(Cell::new(true));
+    let view = pending.clone();
+    let cx = open_host(cx, move || {
+        Table::new(vec![])
+            .id("table-capped-load")
+            .column("Name")
+            .row(vec![tall_cell("A")])
+            .row(vec![tall_cell("B")])
+            .max_h(px(160.))
+            .loader_height(px(64.))
+            .is_pending(view.get())
+            .load_more_content(
+                gpui::div()
+                    .size(px(24.))
+                    .debug_selector(|| "custom-loader".to_owned()),
+            )
+            .into_any_element()
+    });
+    flush_frame(cx);
+    let viewport = cx.debug_bounds("table-capped-load-scroll-x").unwrap();
+    assert_eq!(viewport.size.height, px(196.));
+    wheel_v(cx, 60., 100., -500.);
+    flush_frame(cx);
+    let loader = cx.debug_bounds("custom-loader").unwrap();
+    assert_eq!(loader.bottom(), viewport.bottom() - px(20.));
+    pending.set(false);
+    flush_frame(cx);
+    assert!(cx.debug_bounds("custom-loader").is_none());
+    assert_eq!(
+        cx.debug_bounds("table-capped-load-scroll-x").unwrap(),
+        viewport
+    );
+}
+
+#[gpui::test]
 fn table_load_more_fires_when_the_sentinel_enters_view(cx: &mut TestAppContext) {
     let recorded = events();
 

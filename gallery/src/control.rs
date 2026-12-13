@@ -121,6 +121,8 @@ pub fn switch_preview(gallery: &mut Gallery, page: Option<Page>, section: &str, 
             .is_none_or(|filter| filter.sections != sections)
     {
         gallery.toast_promises.clear();
+        gallery.table_load = None;
+        gallery.table_batches = 1;
         herogpui_components::clear_toasts(cx);
         herogpui_components::pause_toasts(false, cx);
         crate::app::reset_toast_closed(cx);
@@ -907,6 +909,7 @@ pub(crate) fn apply(
                 window.blur(cx);
                 herogpui_components::extend::set_focus_visible(false, cx);
                 gallery.toast_promises.clear();
+                gallery.table_load = None;
                 Gallery::reset_shared_demo_state(cx);
                 window.replace_root(cx, |_, cx| {
                     let mut fresh = Gallery::new(cx);
@@ -1441,6 +1444,23 @@ mod tests {
         window.entity(cx).unwrap().read_with(cx, |gallery, _| {
             assert!(gallery.overlays_open);
             assert_eq!(gallery.button_clicks, 0);
+        });
+    }
+
+    #[gpui::test]
+    fn preview_table_load_survives_repeats_but_stops_when_unmounted(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let gallery = window.entity(cx).unwrap();
+        gallery.update(cx, |gallery, cx| {
+            switch_preview(gallery, Some(Page::Table), "Async Loading", cx);
+            gallery.table_batches = 2;
+            gallery.table_load = Some(cx.spawn(async |_, _| std::future::pending().await));
+            switch_preview(gallery, None, "Async Loading", cx);
+            assert_eq!(gallery.table_batches, 2);
+            assert!(gallery.table_load.is_some());
+            switch_preview(gallery, None, "Usage", cx);
+            assert_eq!(gallery.table_batches, 1);
+            assert!(gallery.table_load.is_none());
         });
     }
 

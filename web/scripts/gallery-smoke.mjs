@@ -1187,6 +1187,27 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
         + ' [role="row"][aria-rowindex="1"] [role="gridcell"][aria-colindex="2"]')`,
     );
     if (!hasPositions) throw Error("Virtual table lost its collection size or cell positions");
+    await show("table", "Async Loading");
+    await expectNode("grid", "Async loading table");
+    const loadedRows = () =>
+      evaluate(cdp, 'document.querySelectorAll("[role=grid] [role=rowheader]").length');
+    if ((await loadedRows()) !== 6) throw Error("Async table must start with six rows");
+    const [bodyX, bodyY] = await evaluate(
+      cdp,
+      `(() => {
+        const rect = document.querySelector('[role=grid]').getBoundingClientRect();
+        return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      })()`,
+    );
+    for (const [count, last] of [
+      [12, "Emma Johnson"],
+      [18, "William Wilson"],
+    ]) {
+      await wheel(cdp, bodyX, bodyY, 0, 700);
+      await expectNode("rowheader", last);
+      await expectNode("rowheader", "Kate Moore");
+      if ((await loadedRows()) !== count) throw Error(`Expected ${count} loaded table rows`);
+    }
     await show("table", "Sorting");
     const sortState = () =>
       evaluate(

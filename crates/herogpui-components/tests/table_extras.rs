@@ -176,6 +176,48 @@ fn table_names_belong_to_the_grid_and_tree_grid(cx: &mut TestAppContext) {
 
 #[cfg(feature = "gallery-source")]
 #[gpui::test]
+fn table_observer_keeps_loaded_rows_without_offscreen_hit_targets(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer, PaintedControl},
+        Role,
+    };
+    thread_local! {
+        static FRAME: RefCell<Vec<PaintedControl>> = const { RefCell::new(Vec::new()) };
+    }
+    still();
+    let cx = open_host(cx, || {
+        let mut table = Table::new(vec![])
+            .id("capped")
+            .column(TableColumn::new("Name").is_row_header(true))
+            .column("Role")
+            .max_h(px(90.));
+        for i in 0..12 {
+            table = table.tree_row(TableRow::from_text([
+                format!("Person {i}"),
+                format!("Role {i}"),
+            ]));
+        }
+        table.into_any_element()
+    });
+    cx.update(|window, cx| {
+        cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+        observer::begin_frame(window, cx);
+        window.draw(cx).clear(cx);
+    });
+    let frame = FRAME.take();
+    for role in [Role::Row, Role::RowHeader, Role::GridCell] {
+        let rows: Vec<_> = frame
+            .iter()
+            .filter(|entry| entry.node.role() == role && entry.node.label().is_some())
+            .collect();
+        assert_eq!(rows.len(), 12, "{role:?} should include all loaded rows");
+        assert!(!rows[0].bounds.is_empty());
+        assert!(rows[11].bounds.is_empty());
+    }
+}
+
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
 fn table_observer_retains_offscreen_column_names_and_grid_indices(cx: &mut TestAppContext) {
     use herogpui_components::a11y::{
         observer::{self, Observer, PaintedControl},
@@ -434,6 +476,125 @@ fn fractional_table_tracks_align_through_resize_and_scroll(cx: &mut TestAppConte
     check(cx, 304., 150.);
     wheel_x(cx, point(px(180.), px(50.)), -1000.);
     check(cx, 56., 150.);
+}
+
+#[gpui::test]
+fn table_changing_pages_releases_the_previous_cells_intrinsic_width(cx: &mut TestAppContext) {
+    still();
+    let expanded = Rc::new(std::cell::Cell::new(false));
+    let next = expanded.clone();
+    let cx = open_host(cx, move || {
+        let label = if next.get() { "Product Manager" } else { "CEO" };
+        gpui::div()
+            .w(px(208.))
+            .child(
+                Table::new(vec![])
+                    .id("paged")
+                    .column(TableColumn::new("Role").min_width(px(90.)))
+                    .column(TableColumn::new("Name").min_width(px(100.)))
+                    .tree_row(
+                        TableRow::from_labeled_cells([
+                            (
+                                label,
+                                gpui::div()
+                                    .w(px(if next.get() { 140. } else { 40. }))
+                                    .flex_shrink_0()
+                                    .h(px(20.))
+                                    .into_any_element(),
+                            ),
+                            ("Kate", gpui::div().child("Kate").into_any_element()),
+                        ])
+                        .key("stable"),
+                    ),
+            )
+            .into_any_element()
+    });
+    for (long, expected) in [(false, 100.), (true, 172.), (false, 100.)] {
+        expanded.set(long);
+        frame(cx);
+        let track = cx.debug_bounds("table-row-track-0-0").unwrap();
+        assert_eq!(track.size.width, px(expected));
+    }
+}
+
+#[gpui::test]
+fn table_footer_stays_in_view_when_wide_columns_scroll(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(360.))
+            .child(
+                Table::new(vec![])
+                    .id("footer-scroll")
+                    .column(TableColumn::new("Name").min_width(px(400.)))
+                    .column(TableColumn::new("Role").min_width(px(200.)))
+                    .tree_row(TableRow::from_text(["Kate", "CEO"]))
+                    .footer(
+                        gpui::div()
+                            .w_full()
+                            .h(px(32.))
+                            .debug_selector(|| "fixed-footer".into()),
+                    ),
+            )
+            .into_any_element()
+    });
+    frame(cx);
+    let before = cx.debug_bounds("fixed-footer").unwrap();
+    wheel_x(cx, point(px(180.), px(50.)), -1000.);
+    assert_eq!(
+        cx.debug_bounds("table-header-track-0").unwrap().left(),
+        px(-244.)
+    );
+    assert_eq!(before.left(), px(20.));
+    assert_eq!(before.size.width, px(320.));
+    assert_eq!(cx.debug_bounds("fixed-footer").unwrap(), before);
+}
+
+#[gpui::test]
+fn table_resizable_fractions_follow_a_shrinking_container(cx: &mut TestAppContext) {
+    still();
+    let width = Rc::new(std::cell::Cell::new(808.));
+    let outer = width.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(outer.get()))
+            .child(
+                Table::new(vec![])
+                    .id("flex-resize")
+                    .column(
+                        TableColumn::new("Name")
+                            .allows_resizing(true)
+                            .min_width(px(160.)),
+                    )
+                    .column(
+                        TableColumn::new("Role")
+                            .allows_resizing(true)
+                            .min_width(px(220.)),
+                    )
+                    .tree_row(TableRow::from_text(["Kate", "CEO"])),
+            )
+            .into_any_element()
+    });
+    for (available, first, second) in [
+        (808., 400., 400.),
+        (508., 250., 250.),
+        (360., 160., 220.),
+        (608., 300., 300.),
+    ] {
+        width.set(available);
+        frame(cx);
+        let a = cx.debug_bounds("table-row-track-0-0").unwrap();
+        let b = cx.debug_bounds("table-row-track-0-1").unwrap();
+        assert_eq!(
+            (a.size.width, b.size.width),
+            (px(first), px(second)),
+            "at {available}"
+        );
+        assert_eq!(
+            cx.debug_bounds("table-header-track-1").unwrap().left(),
+            b.left()
+        );
+    }
 }
 
 /// The given columns, left to right, read off the first row's cells.
