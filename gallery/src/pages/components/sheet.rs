@@ -135,7 +135,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    backdrop_row([
+                    overlay_row([
                         (
                             "sheet-opaque",
                             "sheet-opaque-open",

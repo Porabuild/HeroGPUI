@@ -736,7 +736,7 @@ const MODAL_API: &[ApiDoc] = &[
         prop: "placement",
         ty: "\"auto\" | \"center\" | \"top\" | \"bottom\"",
         default: "\"auto\"",
-        description: "Modal position on screen; Auto reads centered from v3's sm step up, which is a desktop app's only reading, while the mobile bottom-sheet branch is unreachable.",
+        description: "Auto anchors to the bottom below 640px and centers at larger widths. Explicit placements stay fixed.",
         rust_owner: "Modal",
         rust: "placement(ModalPlacement)",
         status: ImplementationStatus::Implemented,
@@ -876,9 +876,9 @@ const MODAL_API: &[ApiDoc] = &[
         prop: "children",
         ty: "ReactNode",
         default: "—",
-        description: "Footer content; repeated footer_child calls stack actions in the end-aligned row.",
+        description: "Footer actions keep their order. close_child requests dismissal before the button handler.",
         rust_owner: "Modal",
-        rust: "footer_child(el)",
+        rust: "footer_child(el) or close_child(Button)",
         status: ImplementationStatus::Implemented,
     },
     ApiDoc {
@@ -938,7 +938,7 @@ const MODAL_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Modal.Container",
         slot: "modal-container",
-        description: "Window-pinning wrapper that applies the placement alignment, the scroll mode and the 40px inset.",
+        description: "Window-pinning wrapper that applies the placement alignment, the scroll mode and the responsive inset.",
         rust_owner: "Modal",
         status: ImplementationStatus::Implemented,
     },
@@ -1077,15 +1077,15 @@ const MODAL_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".modal__container",
         value: "flex flex-col items-center; h-(--visual-viewport-height) w-full min-w-0 flex-1; p-4; sm:w-fit sm:p-10; pointer-events-none",
-        description: "Covers the window even inside clipped or positioned containers, paints above later page content, and blocks pointer input to the page beneath. The desktop container keeps 40px padding and applies placement alignment inside.",
-        rust: "util::window_overlay + p(px(40.)) + placement/scroll flex match",
+        description: "Covers the window even inside clipped or positioned containers, paints above later page content, and blocks pointer input to the page beneath. Placement uses 16px padding below 640px and 40px at larger widths.",
+        rust: "util::window_overlay + dialog_layout + placement/scroll flex match",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {
         class_or_token: ".modal__container--full",
         value: "p-0 sm:p-0",
-        description: "Full removes the desktop container inset so its dialog reaches every viewport edge.",
-        rust: "overlay p(px(40.)).when(ModalSize::Full, p(px(0.)))",
+        description: "Full removes the container inset so its dialog reaches every viewport edge.",
+        rust: "ModalSize::Full sets inset to zero",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {
@@ -1098,8 +1098,8 @@ const MODAL_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".modal__dialog[data-placement=\"auto\"] / [data-placement=\"center\"]",
         value: "mt-auto; sm:my-auto / my-auto",
-        description: "Auto reads centered from the sm step up, which is what the port draws for both values; the mobile mt-auto sheet branch is unreachable on a desktop app.",
-        rust: "Auto/Center -> container items_center justify_center",
+        description: "Auto aligns to the bottom below 640px and centers otherwise. Center always centers.",
+        rust: "dialog_layout resolves Auto before alignment",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {
@@ -1112,7 +1112,7 @@ const MODAL_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".modal__dialog--scroll-inside",
         value: "max-h-full min-h-0 overflow-clip",
-        description: "Caps the dialog at the container's content box, retaining 40px of scrim even with overflowing content; Full removes that margin.",
+        description: "Caps the dialog at the container's content box, retaining the responsive inset even with overflowing content. Full removes that margin.",
         rust: "panel max_h(panel_max) + overflow_hidden",
         status: ImplementationStatus::Implemented,
     },
@@ -1594,6 +1594,7 @@ const ALERT_DIALOG_REQUIRED_PARTS: &[&str] = &[
 ];
 
 const ALERT_DIALOG_API: &[ApiDoc] = &[
+    ApiDoc { owner: "AlertDialog", prop: "panel_width", ty: "Pixels", default: "size preset", description: "Repository extension: overrides the preset width while retaining viewport containment and matching motion geometry.", rust_owner: "AlertDialog", rust: "panel_width(px)", status: ImplementationStatus::Implemented },
     ApiDoc {
         owner: "AlertDialog",
         prop: "children",
@@ -1669,7 +1670,7 @@ const ALERT_DIALOG_API: &[ApiDoc] = &[
         prop: "onOpenChange",
         ty: "(isOpen: boolean) => void",
         default: "—",
-        description: "Open state change handler; fires with false on every close path — the composed X, the backdrop, Escape and the built-in confirm/cancel stand-in — and never through onCancel. A composed footer's Buttons own their own close wiring.",
+        description: "Open state change handler; fires with false on every close path — the composed X, the backdrop, Escape and the built-in confirm/cancel stand-in — and never through onCancel. close_child uses the same close path before the button handler.",
         rust_owner: "AlertDialog",
         rust: "on_open_change(callback)",
         status: ImplementationStatus::Implemented,
@@ -1699,7 +1700,7 @@ const ALERT_DIALOG_API: &[ApiDoc] = &[
         prop: "placement",
         ty: "\"auto\" | \"center\" | \"top\" | \"bottom\"",
         default: "\"auto\"",
-        description: "Dialog position on screen; all four anchor the panel, and the explicit top/bottom placements carry v3's ±4px entry slide while centered/auto desktop layouts stay still.",
+        description: "Auto anchors to the bottom below 640px and centers at larger widths. Top and bottom enter with a 4px slide.",
         rust_owner: "AlertDialog",
         rust: "placement(ModalPlacement)",
         status: ImplementationStatus::Implemented,
@@ -1849,9 +1850,9 @@ const ALERT_DIALOG_API: &[ApiDoc] = &[
         prop: "children",
         ty: "ReactNode",
         default: "—",
-        description: "Footer content (typically action buttons); the port's built-in confirm/cancel pair stands in for v3's slot=\"close\" compositions and retires whole the moment the caller composes footer children — a composed footer Button owns its own danger and pending spellings and its own close wiring.",
+        description: "Footer content (typically action buttons); the port's built-in confirm/cancel pair stands in for v3's slot=\"close\" compositions and retires whole the moment the caller composes footer children — close_child dismisses automatically and footer_child leaves dismissal to the caller.",
         rust_owner: "AlertDialog",
-        rust: "footer_child(Button) or the confirm_label/cancel_label pair",
+        rust: "footer_child(Button), close_child(Button) or the confirm_label/cancel_label pair",
         status: ImplementationStatus::Implemented,
     },
     ApiDoc {
@@ -1941,7 +1942,7 @@ const ALERT_DIALOG_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "AlertDialog.Container",
         slot: "alert-dialog-container",
-        description: "Window-pinning wrapper that applies the placement alignment and the 40px desktop inset.",
+        description: "Window-pinning wrapper that applies the placement alignment and the responsive inset.",
         rust_owner: "AlertDialog",
         status: ImplementationStatus::Implemented,
     },
@@ -2080,8 +2081,8 @@ const ALERT_DIALOG_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".alert-dialog__container",
         value: "flex flex-col items-center; h-(--visual-viewport-height) w-full min-w-0 flex-1; p-4; sm:w-fit sm:p-10; pointer-events-none",
-        description: "Covers the window even inside clipped or positioned containers, paints above later page content, and blocks pointer input to the page beneath. The desktop container keeps 40px padding and applies placement alignment inside.",
-        rust: "util::window_overlay + p(px(40.)) + placement flex match",
+        description: "Covers the window even inside clipped or positioned containers, paints above later page content, and blocks pointer input to the page beneath. Placement uses 16px padding below 640px and 40px at larger widths.",
+        rust: "util::window_overlay + dialog_layout + placement flex match",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {
@@ -2115,8 +2116,8 @@ const ALERT_DIALOG_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".alert-dialog__dialog[data-placement=\"auto\"] / [data-placement=\"center\"]",
         value: "mt-auto; sm:my-auto / my-auto",
-        description: "Auto reads centered from the sm step up, which is what the port draws for both values; the mobile mt-auto sheet branch is unreachable on a desktop app.",
-        rust: "Auto/Center -> container items_center justify_center",
+        description: "Auto aligns to the bottom below 640px and centers otherwise. Center always centers.",
+        rust: "dialog_layout resolves Auto before alignment",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {

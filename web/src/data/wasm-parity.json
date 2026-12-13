@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "88f19650f9362fcba73424b8ebdb0309e73771419f33165159cf46508b370fab",
+  "inputsSha256": "a99c62f24da4e78e1a0111b22b5918db90f8c7a5299236bea6978ea6e2367c4c",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -47,12 +47,12 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "alert-dialog/Backdrop Variants": {
-      "codeSha256": "164149e961428f94d3ea6eeda636ceedba339588185281e2952116c93e614d20",
+      "codeSha256": "0fdc6dd566f329954f7f3bb227ebc203ea1bf0f307e2085108b9dec3da9b3067",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "alert-dialog/Close Methods": {
-      "codeSha256": "a24afcc8b31f5993a3d00f5d74366197d222db6cd0473ef02d2bfec852d679d6",
-      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "codeSha256": "043db70b54d4c17bf565d3f6e9dd4e131570893da2968fc0d5db36386b4bb265",
+      "descriptionSha256": "4551c0db9d2c3977a46fa23b44807147a557220cd80a6a2e6d91688311160547"
     },
     "alert-dialog/Controlled State": {
       "codeSha256": "98a105f0ca624355d291ab53b13db0c3eeca2803ce6ec56d97293cd02e2ed817",
@@ -79,7 +79,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "alert-dialog/Placements": {
-      "codeSha256": "144bd8bfd055cb141c9257ac8b3d2c45b0f65b2a4118d9c5b69750e79a947e51",
+      "codeSha256": "aa9c05ee684b7235765b98c2bd942c24dbc71dd4acc31104996fdfef50e3c143",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "alert-dialog/Sizes": {
@@ -1255,7 +1255,7 @@
       "descriptionSha256": "8d5e8bb6dbc880e362ae11009f0b45358f9337498a3444ee596385a6d6a88a84"
     },
     "drawer/Backdrop Variants": {
-      "codeSha256": "9babe31061d0aa04f63af65165646ff5e299c6b69d087bec05cc054ffcbfd9d4",
+      "codeSha256": "b6a5ac32c300b3de0161c8ace6163308823a0d4544ed6222e0721cd39d448c70",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "drawer/Controlled State": {
@@ -1803,12 +1803,12 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "modal/Backdrop Variants": {
-      "codeSha256": "8a8581c45a30f7fc6ebbd203b935c8940c60e8ee022f87806da17351a2feeece",
+      "codeSha256": "2863694def81597e423e3fcb1100dc01f38f0bddbe0ee4ecc04bd5f2d2517476",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "modal/Close Methods": {
-      "codeSha256": "1593fe15e9c5063d9f94985fa08935ee9927749cd2f28a1f84f4af5476ceafc0",
-      "descriptionSha256": "2151b326e603e942ce1de1363ad25a03a449143468b1232dc5430180d8c4f60b"
+      "codeSha256": "8ac5f0c31c8e1969d4241b68f8dfc97b5dedb809d67991f3a088f5cf80ef7fca",
+      "descriptionSha256": "4551c0db9d2c3977a46fa23b44807147a557220cd80a6a2e6d91688311160547"
     },
     "modal/Command Palette": {
       "codeSha256": "8bb6431b2938783bbdb9a925ed7508070bb58ebf1f2d66ca48575f5e10045922",
@@ -1835,7 +1835,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "modal/Placement": {
-      "codeSha256": "b9f9a59f616a5d9a4d02330f89988ffe86483878f58d4fbdc6d196f00caef8b6",
+      "codeSha256": "426a840385a724f43262c8e0b0af1dd25b4862d6d2a9089b061e9460b88fb42a",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "modal/Scroll Behavior": {
@@ -2443,7 +2443,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "sheet/Backdrop Variants": {
-      "codeSha256": "c73577b33616db8f536023aebbf85319549414b23716fbb11217fc802ce37af0",
+      "codeSha256": "dae106d3e127119476d6e8f9b7526c5c86d14f4e34c950d15f3ee510d52b6e77",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "sheet/Controlled State": {

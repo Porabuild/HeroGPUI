@@ -282,7 +282,7 @@ fn controlled_examples(
 fn dialog_example(
     key: &'static str,
     heading: &'static str,
-    text: &'static str,
+    text: &str,
     trigger: &'static str,
     panel: AnyElement,
     cx: &mut Context<'_, Gallery>,
@@ -311,8 +311,16 @@ fn dialog_example(
                 .font_weight(gpui::FontWeight::SEMIBOLD),
         )
         .child(
-            h::a11y::styled_text("help", text, cx, |caption| {
-                caption.with_font_family_overrides(spans)
+            h::a11y::styled_text("help", text.to_owned(), cx, |caption| {
+                // GPUI 0.3 applies family overrides only to complete runs.
+                // Split at each code boundary, keeping the inherited color.
+                caption
+                    .with_highlights(
+                        spans
+                            .iter()
+                            .map(|(range, _)| (range.clone(), gpui::HighlightStyle::default())),
+                    )
+                    .with_font_family_overrides(spans)
             })
             .text_size(px(14.))
             .line_height(px(20.))
@@ -330,6 +338,157 @@ fn dialog_example(
             ),
         )
         .child(gpui::div().absolute().child(panel))
+}
+
+fn close_examples(gallery: &Gallery, alert: bool, cx: &mut Context<'_, Gallery>) -> AnyElement {
+    let (noun, trigger, keys) = if alert {
+        ("dialog", "Open Dialog", ["ad-close", "ad-render-close"])
+    } else {
+        ("modal", "Open Modal", ["md-close", "md-render-close"])
+    };
+    let mut column = gpui::div()
+        .flex()
+        .flex_col()
+        .gap(px(32.))
+        .w(px(672.))
+        .max_w_full();
+    let mut first_visible = true;
+    for (index, key) in keys.into_iter().enumerate() {
+        if !crate::control::specimen_wanted(key, cx) {
+            continue;
+        }
+        let slot = index == 0;
+        let (heading, help, body, tone) = if slot {
+            ("Using slot=\"close\"",
+             format!("The simplest way to close a {noun}. Add slot=\"close\" to any Button component within the {noun}. When clicked, it will automatically close the {noun}."),
+             format!("Click either button below - both have slot=\"close\" and will close the {noun} automatically."),
+             Color::Accent)
+        } else {
+            ("Using Dialog render props",
+             format!("Access the close method from the Dialog's render props. This gives you full control over when and how to close the {noun}, allowing you to add custom logic before closing."),
+             "The buttons below use the close method from render props. You can add validation or other logic before calling renderProps.close().".to_owned(),
+             Color::Success)
+        };
+        let change = cx.listener(move |this, open: &bool, _, cx| {
+            this.set_demo_flag(key, *open);
+            cx.notify();
+        });
+        let button = |label: &'static str, variant| {
+            let button = h::Button::new(el_id(format!("{key}-{label}")))
+                .label(label)
+                .variant(variant);
+            if slot {
+                button
+            } else {
+                button.on_press(cx.listener(move |this, _, _, cx| {
+                    this.set_demo_flag(key, false);
+                    cx.notify();
+                }))
+            }
+        };
+        let cancel = button(
+            "Cancel",
+            if alert {
+                Variant::Tertiary
+            } else {
+                Variant::Secondary
+            },
+        );
+        let confirm = button("Confirm", Variant::Primary);
+        let open = gallery.demo_flag(key, first_visible && gallery.overlays_open);
+        first_visible = false;
+        let panel = if alert {
+            let dialog = h::AlertDialog::new(heading)
+                .id(key)
+                .is_open(open)
+                .panel_width(px(400.))
+                .status(tone)
+                .description(body)
+                .on_open_change(change);
+            if slot {
+                dialog.close_child(cancel).close_child(confirm)
+            } else {
+                dialog.footer_child(cancel).footer_child(confirm)
+            }
+            .into_any_element()
+        } else {
+            let modal = h::Modal::new()
+                .id(key)
+                .is_open(open)
+                .panel_width(px(360.))
+                .title(heading)
+                .icon(if slot {
+                    h::icons::INFO_CIRCLE
+                } else {
+                    h::icons::CHECK_CIRCLE
+                })
+                .icon_color(tone)
+                .child(
+                    h::a11y::static_text(el_id(format!("{key}-copy")), body, cx)
+                        .whitespace_normal(),
+                )
+                .on_open_change(change);
+            if slot {
+                modal.close_child(cancel).close_child(confirm)
+            } else {
+                modal.footer_child(cancel).footer_child(confirm)
+            }
+            .into_any_element()
+        };
+        column = column.child(dialog_example(key, heading, &help, trigger, panel, cx));
+    }
+    column.into_any_element()
+}
+
+fn placement_examples(gallery: &Gallery, alert: bool, cx: &mut Context<'_, Gallery>) -> AnyElement {
+    use h::ModalPlacement::{Auto, Bottom, Center, Top};
+    let keys = if alert {
+        ["ad-pl-auto", "ad-pl-top", "ad-pl-center", "ad-pl-bottom"]
+    } else {
+        [
+            "md-place-auto",
+            "md-place-top",
+            "md-place-center",
+            "md-place-bottom",
+        ]
+    };
+    let placements = [
+        ("Auto", Auto),
+        ("Top", Top),
+        ("Center", Center),
+        ("Bottom", Bottom),
+    ];
+    let mut first_visible = true;
+    overlay_row(keys.into_iter().zip(placements).filter_map(|(key, (label, placement))| {
+        if !crate::control::specimen_wanted(key, cx) {
+            return None;
+        }
+        let open = gallery.demo_flag(key, first_visible && gallery.overlays_open);
+        first_visible = false;
+        let change = cx.listener(move |this, v: &bool, _, cx| {
+            this.set_demo_flag(key, *v);
+            cx.notify();
+        });
+        let name = label.to_ascii_lowercase();
+        let panel = if alert {
+            let (heading, body) = if placement == Auto {
+                ("Auto Placement".to_owned(), "Automatically positions at the bottom on mobile and center on desktop for optimal user experience.".to_owned())
+            } else {
+                (format!("{label} Position"), format!("This dialog is positioned at the {name} of the viewport. Critical confirmations are typically centered for maximum attention."))
+            };
+            h::AlertDialog::new(heading).id(key).is_open(open).placement(placement).panel_width(px(400.))
+                .status(Color::Accent).description(body).child(h::AlertDialogCloseTrigger::new())
+                .on_open_change(change).into_any_element()
+        } else {
+            h::Modal::new().id(key).is_open(open).placement(placement).panel_width(px(360.))
+                .title(format!("Placement: {label}")).icon(h::IconName::Rocket.path()).icon_color(Color::Default)
+                .child(h::ModalCloseTrigger::new())
+                .child(h::a11y::static_text(el_id(format!("{key}-copy")), format!("This modal uses the {name} placement option. Try different placements to see how the modal positions itself on the screen."), cx).whitespace_normal())
+                .close_child(h::Button::new(el_id(format!("{key}-continue"))).label("Continue").full_width(true))
+                .on_open_change(change).into_any_element()
+        };
+        Some(overlay_frame(key, label, panel, false, cx))
+    }))
 }
 
 // Keep the backdrop and keyboard examples independent. AlertDialog
@@ -352,6 +511,7 @@ fn dismissal_examples(gallery: &Gallery, alert: bool, cx: &mut Context<'_, Galle
         .gap(px(24.))
         .w(px(384.))
         .max_w_full();
+    let mut first_visible = true;
     for (index, (key, text)) in examples.into_iter().enumerate() {
         if !crate::control::specimen_wanted(key, cx) {
             continue;
@@ -365,13 +525,14 @@ fn dismissal_examples(gallery: &Gallery, alert: bool, cx: &mut Context<'_, Galle
         } else {
             ("isDismissable", "isDismissable = false")
         };
-        let open = gallery.demo_overlay(key);
+        let open = gallery.demo_flag(key, first_visible && gallery.overlays_open);
+        first_visible = false;
         let change = cx.listener(move |this, v: &bool, _, cx| {
             this.set_demo_flag(key, *v);
             cx.notify();
         });
         let panel = if alert {
-            h::AlertDialog::new(title).id(key)
+            h::AlertDialog::new(title).id(key).panel_width(px(400.))
                 .description(if keyboard {
                     "Press ESC - nothing happens. You must use the action buttons to dismiss this alert dialog."
                 } else {
@@ -527,34 +688,7 @@ impl Gallery {
                 ),
                 (
                     "Placements",
-                    stretch_col([
-                        ("ad-pl-auto", "Auto", h::ModalPlacement::Auto),
-                        ("ad-pl-center", "Center", h::ModalPlacement::Center),
-                        ("ad-pl-top", "Top", h::ModalPlacement::Top),
-                        ("ad-pl-bottom", "Bottom", h::ModalPlacement::Bottom),
-                    ]
-                    .into_iter()
-                    .map(|(key, label, placement)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::AlertDialog::new(format!("Placement: {label}")).id(key)
-                                .description("The panel keeps its own size.")
-                                .is_open(open)
-                                .placement(placement)
-                                .child(h::AlertDialogCloseTrigger::new())
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                    placement_examples(self, true, cx),
                 ),
                 (
                     "Sizes",
@@ -665,7 +799,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    backdrop_row(herogpui_core::Backdrop::ALL
+                    overlay_row(herogpui_core::Backdrop::ALL
                         .iter()
                         .map(|backdrop| {
                             let key: &'static str = match backdrop {
@@ -677,7 +811,7 @@ impl Gallery {
                             overlay_frame(
                                 key,
                                 backdrop.label(),
-                                h::AlertDialog::new(format!("Backdrop: {}", backdrop.label())).id(key)
+                                h::AlertDialog::new(format!("Backdrop: {}", backdrop.label())).id(key).panel_width(px(400.))
                                     .status(Color::Accent)
                                     .description(match backdrop {
                                         h::Backdrop::Opaque => "An opaque dark backdrop that completely obscures the background, providing maximum focus on the dialog.",
@@ -724,66 +858,8 @@ impl Gallery {
                 ),
                 (
                     "Close Methods",
-                    stretch_col(vec![
-                        overlay_demo(
-                            "ad-close",
-                            "Open (destructive confirm)",
-                            h::AlertDialog::new("Delete for ever?").id("ad-close")
-                                .description("A composed footer retires the built-in pair: the danger confirm and the cancel are ordinary Buttons the caller wires to close. The X is not composed here, so the corner slot is bare.")
-                                .is_open(self.demo_overlay("ad-close"))
-                                .footer_child(
-                                    h::Button::new("ad-close-cancel")
-                                        .label("Keep")
-                                        .variant(Variant::Tertiary)
-                                        .on_press(cx.listener(|this, _, _, cx| {
-                                            this.set_demo_flag("ad-close", false);
-                                            cx.notify();
-                                        })),
-                                )
-                                .footer_child(
-                                    h::Button::new("ad-close-confirm")
-                                        .label("Delete")
-                                        .variant(Variant::Danger)
-                                        .on_press(cx.listener(|this, _, _, cx| {
-                                            this.set_demo_flag("ad-close", false);
-                                            cx.notify();
-                                        })),
-                                )
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("ad-close", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                        overlay_demo(
-                            "ad-pending",
-                            "Open (pending confirm)",
-                            h::AlertDialog::new("Deploying").id("ad-pending")
-                                .description("A composed footer Button carries the pending state: it shows a spinner and swallows the press while the action is in flight, so no close is reported; only the cancel closes.")
-                                .is_open(self.demo_overlay("ad-pending"))
-                                .footer_child(
-                                    h::Button::new("ad-pending-cancel")
-                                        .label("Cancel")
-                                        .variant(Variant::Tertiary)
-                                        .on_press(cx.listener(|this, _, _, cx| {
-                                            this.set_demo_flag("ad-pending", false);
-                                            cx.notify();
-                                        })),
-                                )
-                                .footer_child(
-                                    h::Button::new("ad-pending-confirm")
-                                        .label("Deploy")
-                                        .is_pending(true),
-                                )
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("ad-pending", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    "Use close_child for automatic dismissal or footer_child for caller-controlled actions.",
+                    close_examples(self, true, cx),
                 ),
                 (
                     "Custom Animations",
@@ -1061,7 +1137,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    backdrop_row(
+                    overlay_row(
                         herogpui_core::Backdrop::ALL
                             .iter()
                             .map(|backdrop| {
@@ -1205,37 +1281,7 @@ impl Gallery {
                 ),
                 (
                     "Placement",
-                    stretch_col([
-                        ("md-place-auto", "Auto", h::ModalPlacement::Auto),
-                        ("md-place-center", "Center", h::ModalPlacement::Center),
-                        ("md-place-top", "Top", h::ModalPlacement::Top),
-                        ("md-place-bottom", "Bottom", h::ModalPlacement::Bottom),
-                    ]
-                    .into_iter()
-                    .map(|(key, label, placement)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::Modal::new()
-                                .id(key)
-                                .is_open(open)
-                                .placement(placement)
-                                .title(format!("Placement: {label}"))
-                                .is_dismissible(true)
-                                .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().child("The panel keeps its own size."))
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                    placement_examples(self, false, cx),
                 ),
                 (
                     "Scroll Behavior",
@@ -1371,7 +1417,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    backdrop_row(herogpui_core::Backdrop::ALL
+                    overlay_row(herogpui_core::Backdrop::ALL
                         .iter()
                         .map(|backdrop| {
                             let key: &'static str = match backdrop {
@@ -1394,11 +1440,7 @@ impl Gallery {
                                     .icon_color(Color::Default)
                                     .child(h::ModalCloseTrigger::new())
                                     .child(h::a11y::static_text(el_id(format!("{key}-copy")), format!("This modal uses the {} backdrop variant. Compare the different visual effects: opaque provides full opacity, blur adds a backdrop filter, and transparent removes the background.", backdrop.label().to_ascii_lowercase()), cx).whitespace_normal())
-                                    .footer_child(h::Button::new(el_id(format!("{key}-close"))).label("Continue").full_width(true)
-                                        .on_press(cx.listener(move |this, _, _, cx| {
-                                            this.set_demo_flag(key, false);
-                                            cx.notify();
-                                        })))
+                                    .close_child(h::Button::new(el_id(format!("{key}-close"))).label("Continue").full_width(true))
                                     .on_open_change(cx.listener(
                                         move |this, v: &bool, _, cx| {
                                             this.set_demo_flag(key, *v);
@@ -1441,39 +1483,8 @@ impl Gallery {
                 ),
                 (
                     "Close Methods",
-                    "HeroUI provides a close slot and a render callback. In GPUI each footer button updates the owning modal's open flag.",
-                    {
-                        let mut column = gpui::div().flex().flex_col().gap(px(32.)).w(px(672.)).max_w_full();
-                        for (key, heading, help, body) in [
-                            ("md-close", "Using slot=\"close\"",
-                             "The simplest way to close a modal. Add slot=\"close\" to any Button component within the modal. When clicked, it will automatically close the modal.",
-                             "Click either button below - both have slot=\"close\" and will close the modal automatically."),
-                            ("md-render-close", "Using Dialog render props",
-                             "Access the close method from the Dialog's render props. This gives you full control over when and how to close the modal, allowing you to add custom logic before closing.",
-                             "The buttons below use the close method from render props. You can add validation or other logic before calling renderProps.close()."),
-                        ] {
-                            if !crate::control::specimen_wanted(key, cx) {
-                                continue;
-                            }
-                            let mut panel = h::Modal::new().id(key).title(heading)
-                                .panel_width(px(360.)).is_open(self.demo_overlay(key))
-                                .child(gpui::div().child(body))
-                                .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
-                                    this.set_demo_flag(key, *v);
-                                    cx.notify();
-                                }));
-                            for (label, variant) in [("Cancel", Variant::Secondary), ("Confirm", Variant::Primary)] {
-                                panel = panel.footer_child(h::Button::new(el_id(format!("{key}-{label}")))
-                                    .label(label).variant(variant)
-                                    .on_press(cx.listener(move |this, _, _, cx| {
-                                        this.set_demo_flag(key, false);
-                                        cx.notify();
-                                    })));
-                            }
-                            column = column.child(dialog_example(key, heading, help, "Open Modal", panel.into_any_element(), cx));
-                        }
-                        column.into_any_element()
-                    },
+                    "Use close_child for automatic dismissal or footer_child for caller-controlled actions.",
+                    close_examples(self, false, cx),
                 ),
                 (
                     "Custom Animations", "The motion is the one the theme declares: the panel shrinks in from 105% over 250ms on `ease-out-quad` and leaves at 95% over 100ms. `Motion on` in the navbar switches it off, which is the `prefers-reduced-motion` path.",

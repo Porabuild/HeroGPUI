@@ -572,8 +572,8 @@ pub(super) fn overlay_status(key: &'static str, open: bool, cx: &gpui::App) -> i
         )
 }
 
-/// The four backdrop examples share the same wrapping trigger strip.
-fn backdrop_row(children: impl IntoIterator<Item = AnyElement>) -> AnyElement {
+/// Backdrop and placement examples share a wrapping trigger strip.
+fn overlay_row(children: impl IntoIterator<Item = AnyElement>) -> AnyElement {
     gpui::div()
         .flex()
         .flex_wrap()
@@ -1540,12 +1540,12 @@ mod example_quality {
     fn backdrop_examples_wrap_intrinsic_triggers_in_pinned_order() {
         for name in ["alert_dialog", "drawer", "modal"] {
             let section = section_body(page_fn(SRC, name), "Backdrop Variants");
-            assert!(section.contains("backdrop_row("), "{name}");
+            assert!(section.contains("overlay_row("), "{name}");
             assert!(section.contains("Backdrop::ALL"), "{name}");
             assert!(section.contains("overlay_frame("), "{name}");
         }
         let sheet = section_body(include_str!("sheet.rs"), "Backdrop Variants");
-        assert!(sheet.contains("backdrop_row("));
+        assert!(sheet.contains("overlay_row("));
         assert!(sheet.contains(".variant(Variant::Secondary)"));
         assert!(sheet.contains(".close_child("));
         assert!(sheet.find("sheet-opaque").unwrap() < sheet.find("sheet-blur").unwrap());

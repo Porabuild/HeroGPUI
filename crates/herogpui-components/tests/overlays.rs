@@ -138,6 +138,97 @@ fn slow_drag(cx: &mut VisualTestContext, from: (f32, f32), to: (f32, f32)) {
 //   (1728, 48).
 
 #[gpui::test]
+fn modal_close_child_preserves_footer_order_and_chains_after_dismissal(cx: &mut TestAppContext) {
+    still();
+    let events = events();
+    let recorded = events.clone();
+    let cx = open_host(cx, move || {
+        let plain = recorded.clone();
+        let action = recorded.clone();
+        let reason = recorded.clone();
+        let change = recorded.clone();
+        Modal::new()
+            .id("ovl-modal-slot")
+            .is_open(true)
+            .footer_child(
+                Button::new("plain")
+                    .label("Other")
+                    .on_press(move |_, _, _| plain.borrow_mut().push("plain".into())),
+            )
+            .close_child(
+                Button::new("close")
+                    .label("Done")
+                    .on_press(move |_, _, _| action.borrow_mut().push("done".into())),
+            )
+            .on_close(move |why, _, _| reason.borrow_mut().push(format!("{why:?}")))
+            .on_open_change(move |open, _, _| change.borrow_mut().push(format!("open:{open}")))
+            .into_any_element()
+    });
+    press(cx, "tab");
+    press(cx, "enter");
+    assert_eq!(events.borrow().as_slice(), ["plain"]);
+    press(cx, "tab");
+    press(cx, "enter");
+    assert_eq!(
+        events.borrow().as_slice(),
+        ["plain", "CloseButton", "open:false", "done"]
+    );
+}
+
+#[gpui::test]
+fn alert_dialog_panel_width_overrides_size_within_viewport(cx: &mut TestAppContext) {
+    still();
+    let width = Rc::new(Cell::new(400.));
+    let panel_width = width.clone();
+    let cx = open_host(cx, move || {
+        AlertDialog::new("Custom width")
+            .id("ovl-alert-width")
+            .is_open(true)
+            .size(AlertDialogSize::Xs)
+            .panel_width(px(panel_width.get()))
+            .footer_child(
+                gpui::div()
+                    .w_full()
+                    .h(px(10.))
+                    .debug_selector(|| "actions-width".into()),
+            )
+            .into_any_element()
+    });
+    let actions = cx.debug_bounds("actions-width").unwrap();
+    assert_eq!(actions.size.width, px(400. - 48.));
+    width.set(3200.);
+    cx.update(|window, _| window.refresh());
+    let contained = cx.debug_bounds("actions-width").unwrap();
+    assert_eq!(contained.size.width, px(1920. - 80. - 48.));
+}
+
+#[gpui::test]
+fn alert_dialog_close_child_skips_builtin_actions(cx: &mut TestAppContext) {
+    still();
+    let events = events();
+    let recorded = events.clone();
+    let cx = open_host(cx, move || {
+        let change = recorded.clone();
+        let action = recorded.clone();
+        AlertDialog::new("Test")
+            .id("ovl-alert-slot")
+            .is_open(true)
+            .on_open_change(move |open, _, _| change.borrow_mut().push(format!("open:{open}")))
+            .on_confirm(|_, _, _| panic!("built-in confirm"))
+            .on_cancel(|_, _, _| panic!("built-in cancel"))
+            .close_child(
+                Button::new("close")
+                    .label("Done")
+                    .on_press(move |_, _, _| action.borrow_mut().push("done".into())),
+            )
+            .into_any_element()
+    });
+    press(cx, "tab");
+    press(cx, "enter");
+    assert_eq!(events.borrow().as_slice(), ["open:false", "done"]);
+}
+
+#[gpui::test]
 fn modal_escape_closes(cx: &mut TestAppContext) {
     still();
     let rec = events();

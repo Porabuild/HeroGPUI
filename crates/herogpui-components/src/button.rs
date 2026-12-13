@@ -423,6 +423,20 @@ impl Button {
 }
 
 impl Button {
+    // React Aria runs the close slot before the consumer's own handler.
+    pub(crate) fn before_press(
+        mut self,
+        callback: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        let consumer = self.on_press.take();
+        self.on_press(move |event, window, cx| {
+            callback(event, window, cx);
+            if let Some(consumer) = &consumer {
+                consumer(event, window, cx);
+            }
+        })
+    }
+
     pub(crate) fn then_press(
         mut self,
         callback: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,

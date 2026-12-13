@@ -481,6 +481,8 @@ EXTRA_OK_SCOPED = {
     'ColorSlider.aria_label': 'accessible-name-override',
     'ColorSwatchPicker.aria_label': 'accessible-name-override',
     'Input.aria_label': 'accessible-name-override',
+    # Rust's per-character alternative to the documented pattern string.
+    'InputOTP.pattern_filter': 'pattern-predicate',
     'InputOTP.aria_label': 'accessible-name-override',
     'ListBox.aria_label': 'accessible-name-override',
     # The v3.2.7 meter and progress-bar without-label.tsx demos name
@@ -507,6 +509,9 @@ EXTRA_OK_SCOPED = {
     'ToggleButtonGroup.aria_label': 'accessible-name-override',
     'Sheet.trigger': 'composition',
     'Sheet.close_child': 'composition',
+    # A footer Button in React Aria's close slot, distinct from the corner X.
+    'AlertDialog.close_child': 'composition',
+    'Modal.close_child': 'composition',
     'Sheet.close_trigger': 'composition',
     'Sheet.handle': 'composition',
     'Sheet.nested_child': 'composition',
@@ -674,6 +679,7 @@ EXTRA_OK_SCOPED = {
     'Switch.control_scale': 'no-classname',
     'Popover.aria_label': 'accessible-name-override',
     'Modal.panel_width': 'no-classname',
+    'AlertDialog.panel_width': 'no-classname',
     'Dropdown.radius': 'repository-radius-extension',
     'Table.radius': 'repository-radius-extension',
     'Skeleton.radius': 'repository-radius-extension',
@@ -1187,7 +1193,7 @@ def main():
         print()
     print('banned v2 public names    : %d' % len(hits))
     print('scoped removed builders   : %d' % len(scoped_hits))
-    if hits or scoped_hits:
+    if unknown or hits or scoped_hits:
         sys.exit(1)
 
 
