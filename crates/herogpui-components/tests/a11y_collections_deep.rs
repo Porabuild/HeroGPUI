@@ -1,10 +1,7 @@
 //! What wave 3 of the accessibility contract changed, and what can be checked.
 //!
-//! Read `a11y_deep.rs` first: it pins the fact that the AccessKit tree itself
-//! is *not* observable from the headless platform, and that still holds here.
-//! `a11y_overlays_deep.rs` is the sibling for wave 2. Wave 5 — calendars and
-//! overlay-backed fields — is `a11y_pickers_deep.rs`. So these tests assert
-//! the other half — the half a role change can actually break.
+//! Activate AccessKit to test the exposed roles and focus directly. The
+//! remaining tests exercise the per-element state behind those roles.
 //!
 //! # Why a collection is the sharpest case yet
 //!
@@ -392,6 +389,50 @@ fn two_paginations_page_independently(cx: &mut TestAppContext) {
 // ---------------------------------------------------------------------------
 // TagGroup — the tag list took an id for role="grid"
 // ---------------------------------------------------------------------------
+
+/// A row carrying a roving focus handle cannot also be its own active
+/// descendant. GPUI checks this only while the AccessKit tree is active.
+#[gpui::test]
+fn tag_focus_roves_between_accessible_rows(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        TagGroup::new(
+            "topics",
+            vec![
+                Tag::new("news", "News"),
+                Tag::new("travel", "Travel").is_disabled(true),
+                Tag::new("gaming", "Gaming"),
+            ],
+        )
+        .label("Topics")
+        .aria_label("Tags")
+        .selection_mode(SelectionMode::Single)
+        .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    for (key, label) in [
+        ("tab", "News"),
+        ("right", "Gaming"),
+        ("space", "Gaming"),
+        ("left", "News"),
+        ("enter", "News"),
+    ] {
+        press(cx, key);
+        cx.update(|window, cx| {
+            window.draw(cx).clear(cx);
+            let tree: serde_json::Value =
+                serde_json::from_str(&window.debug_a11y_tree_json().unwrap()).unwrap();
+            assert!(tree["nodes"]
+                .as_object()
+                .unwrap()
+                .values()
+                .any(|node| { node["aria"]["role"] == "Grid" && node["aria"]["label"] == "Tags" }));
+            let focused = &tree["nodes"][tree["gpui_focus"].as_str().expect("focused row")]["aria"];
+            assert_eq!(focused["role"], "Row");
+            assert_eq!(focused["label"], label, "after {key}");
+            assert!(tree["active_descendant_focus"].is_null());
+        });
+    }
+}
 
 /// `TagGroup`'s tag list took `{id}-list` for `role="grid"`, so every tag row
 /// and every remove button moved one segment deeper. The group is one roving

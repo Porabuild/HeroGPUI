@@ -484,6 +484,7 @@ EXTRA_OK_SCOPED = {
     'Select.aria_label': 'accessible-name-override',
     'Slider.aria_label': 'accessible-name-override',
     'Switch.aria_label': 'accessible-name-override',
+    'TagGroup.aria_label': 'accessible-name-override',
     'TextArea.aria_label': 'accessible-name-override',
     'TextField.aria_label': 'accessible-name-override',
     'ToggleButton.aria_label': 'accessible-name-override',

@@ -651,7 +651,7 @@
       "heading": "Usage",
       "imports": "use herogpui::prelude::{IconName, SelectionMode, Tag, TagGroup};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![TagGroup::new(\n        \"tag-group\",\n        vec![\n            Tag::new(\"tag-group-news\", \"News\")\n                .icon(IconName::FileText.path()),\n            Tag::new(\"tag-group-travel\", \"Travel\")\n                .icon(IconName::Globe.path()),\n            Tag::new(\"tag-group-gaming\", \"Gaming\")\n                .icon(IconName::Rocket.path()),\n            Tag::new(\"tag-group-shopping\", \"Shopping\")\n                .icon(IconName::ShoppingBag.path()),\n        ],\n    )\n    .selection_mode(SelectionMode::Single)\n    .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![TagGroup::new(\n        \"tag-group\",\n        vec![\n            Tag::new(\"tag-group-news\", \"News\")\n                .icon(IconName::FileText.path()),\n            Tag::new(\"tag-group-travel\", \"Travel\")\n                .icon(IconName::Globe.path()),\n            Tag::new(\"tag-group-gaming\", \"Gaming\")\n                .icon(IconName::Rocket.path()),\n            Tag::new(\"tag-group-shopping\", \"Shopping\")\n                .icon(IconName::ShoppingBag.path()),\n        ],\n    )\n    .aria_label(\"Tags\")\n    .selection_mode(SelectionMode::Single)\n    .into_any_element()])"
     },
     {
       "heading": "Sizes",

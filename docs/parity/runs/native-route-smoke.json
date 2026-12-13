@@ -1,0 +1,417 @@
+{
+  "kind": "native-route-smoke",
+  "schema_version": 1,
+  "recorded_on": "2026-12-13",
+  "source_sha256": "69b72e6e6b5f37fd291035ef55c45684a0b8355bc648741ea650f1cd16166bc4",
+  "native_binary_sha256": "a084cc2844e1894782bc52dd9f8354540d221e0f0148432457070410e40e2962",
+  "platform": "macOS arm64",
+  "route_list": ".shots/smoke.ps1",
+  "route_list_sha256": "5c1ca9c2013633879d7667a42794ea6ae49ae040af93f79458077d9faea9c2be",
+  "accessibility": "Activated through the native AX client before navigating. One live gallery window.",
+  "request_options": {
+    "reset": true,
+    "preview": "gallery",
+    "theme": "light",
+    "motion": "reduce",
+    "overlays": false
+  },
+  "assertion": "Each route must acknowledge its own frame sequence with the process alive.",
+  "coverage_limit": "Full pages only. No individual states, speech or visual assertions.",
+  "routes": [
+    {
+      "page": "All Components",
+      "seq": "route-1",
+      "result": "ack"
+    },
+    {
+      "page": "Releases",
+      "seq": "route-2",
+      "result": "ack"
+    },
+    {
+      "page": "v0.16.2",
+      "seq": "route-3",
+      "result": "ack"
+    },
+    {
+      "page": "Introduction",
+      "seq": "route-4",
+      "result": "ack"
+    },
+    {
+      "page": "Installation",
+      "seq": "route-5",
+      "result": "ack"
+    },
+    {
+      "page": "Theming",
+      "seq": "route-6",
+      "result": "ack"
+    },
+    {
+      "page": "Dark Mode",
+      "seq": "route-7",
+      "result": "ack"
+    },
+    {
+      "page": "Customization",
+      "seq": "route-8",
+      "result": "ack"
+    },
+    {
+      "page": "Styling",
+      "seq": "route-9",
+      "result": "ack"
+    },
+    {
+      "page": "Icons",
+      "seq": "route-10",
+      "result": "ack"
+    },
+    {
+      "page": "Design Principles",
+      "seq": "route-11",
+      "result": "ack"
+    },
+    {
+      "page": "Button",
+      "seq": "route-12",
+      "result": "ack"
+    },
+    {
+      "page": "Button Group",
+      "seq": "route-13",
+      "result": "ack"
+    },
+    {
+      "page": "Close Button",
+      "seq": "route-14",
+      "result": "ack"
+    },
+    {
+      "page": "Toggle Button",
+      "seq": "route-15",
+      "result": "ack"
+    },
+    {
+      "page": "Dropdown",
+      "seq": "route-16",
+      "result": "ack"
+    },
+    {
+      "page": "List Box",
+      "seq": "route-17",
+      "result": "ack"
+    },
+    {
+      "page": "Tag Group",
+      "seq": "route-18",
+      "result": "ack"
+    },
+    {
+      "page": "Color Area",
+      "seq": "route-19",
+      "result": "ack"
+    },
+    {
+      "page": "Color Field",
+      "seq": "route-20",
+      "result": "ack"
+    },
+    {
+      "page": "Color Picker",
+      "seq": "route-21",
+      "result": "ack"
+    },
+    {
+      "page": "Color Slider",
+      "seq": "route-22",
+      "result": "ack"
+    },
+    {
+      "page": "Color Swatch",
+      "seq": "route-23",
+      "result": "ack"
+    },
+    {
+      "page": "Color Swatch Picker",
+      "seq": "route-24",
+      "result": "ack"
+    },
+    {
+      "page": "Slider",
+      "seq": "route-25",
+      "result": "ack"
+    },
+    {
+      "page": "Switch",
+      "seq": "route-26",
+      "result": "ack"
+    },
+    {
+      "page": "Badge",
+      "seq": "route-27",
+      "result": "ack"
+    },
+    {
+      "page": "Chip",
+      "seq": "route-28",
+      "result": "ack"
+    },
+    {
+      "page": "Table",
+      "seq": "route-29",
+      "result": "ack"
+    },
+    {
+      "page": "Calendar",
+      "seq": "route-30",
+      "result": "ack"
+    },
+    {
+      "page": "Date Field",
+      "seq": "route-31",
+      "result": "ack"
+    },
+    {
+      "page": "Date Picker",
+      "seq": "route-32",
+      "result": "ack"
+    },
+    {
+      "page": "Date Range Picker",
+      "seq": "route-33",
+      "result": "ack"
+    },
+    {
+      "page": "Range Calendar",
+      "seq": "route-34",
+      "result": "ack"
+    },
+    {
+      "page": "Time Field",
+      "seq": "route-35",
+      "result": "ack"
+    },
+    {
+      "page": "Alert",
+      "seq": "route-36",
+      "result": "ack"
+    },
+    {
+      "page": "Meter",
+      "seq": "route-37",
+      "result": "ack"
+    },
+    {
+      "page": "Progress Bar",
+      "seq": "route-38",
+      "result": "ack"
+    },
+    {
+      "page": "Progress Circle",
+      "seq": "route-39",
+      "result": "ack"
+    },
+    {
+      "page": "Skeleton",
+      "seq": "route-40",
+      "result": "ack"
+    },
+    {
+      "page": "Spinner",
+      "seq": "route-41",
+      "result": "ack"
+    },
+    {
+      "page": "Checkbox",
+      "seq": "route-42",
+      "result": "ack"
+    },
+    {
+      "page": "Checkbox Group",
+      "seq": "route-43",
+      "result": "ack"
+    },
+    {
+      "page": "Fieldset",
+      "seq": "route-44",
+      "result": "ack"
+    },
+    {
+      "page": "Label & Messages",
+      "seq": "route-45",
+      "result": "ack"
+    },
+    {
+      "page": "Form",
+      "seq": "route-46",
+      "result": "ack"
+    },
+    {
+      "page": "Input",
+      "seq": "route-47",
+      "result": "ack"
+    },
+    {
+      "page": "Input Group",
+      "seq": "route-48",
+      "result": "ack"
+    },
+    {
+      "page": "Input OTP",
+      "seq": "route-49",
+      "result": "ack"
+    },
+    {
+      "page": "Number Field",
+      "seq": "route-50",
+      "result": "ack"
+    },
+    {
+      "page": "Radio Group",
+      "seq": "route-51",
+      "result": "ack"
+    },
+    {
+      "page": "Search Field",
+      "seq": "route-52",
+      "result": "ack"
+    },
+    {
+      "page": "Text Area",
+      "seq": "route-53",
+      "result": "ack"
+    },
+    {
+      "page": "Text Field",
+      "seq": "route-54",
+      "result": "ack"
+    },
+    {
+      "page": "Card",
+      "seq": "route-55",
+      "result": "ack"
+    },
+    {
+      "page": "Separator",
+      "seq": "route-56",
+      "result": "ack"
+    },
+    {
+      "page": "Surface",
+      "seq": "route-57",
+      "result": "ack"
+    },
+    {
+      "page": "Toolbar",
+      "seq": "route-58",
+      "result": "ack"
+    },
+    {
+      "page": "Avatar",
+      "seq": "route-59",
+      "result": "ack"
+    },
+    {
+      "page": "AvatarGroup",
+      "seq": "route-60",
+      "result": "ack"
+    },
+    {
+      "page": "Accordion",
+      "seq": "route-61",
+      "result": "ack"
+    },
+    {
+      "page": "Breadcrumbs",
+      "seq": "route-62",
+      "result": "ack"
+    },
+    {
+      "page": "Disclosure",
+      "seq": "route-63",
+      "result": "ack"
+    },
+    {
+      "page": "Link",
+      "seq": "route-64",
+      "result": "ack"
+    },
+    {
+      "page": "Pagination",
+      "seq": "route-65",
+      "result": "ack"
+    },
+    {
+      "page": "Tabs",
+      "seq": "route-66",
+      "result": "ack"
+    },
+    {
+      "page": "Alert Dialog",
+      "seq": "route-67",
+      "result": "ack"
+    },
+    {
+      "page": "Drawer",
+      "seq": "route-68",
+      "result": "ack"
+    },
+    {
+      "page": "Sheet",
+      "seq": "route-69",
+      "result": "ack"
+    },
+    {
+      "page": "Modal",
+      "seq": "route-70",
+      "result": "ack"
+    },
+    {
+      "page": "Popover",
+      "seq": "route-71",
+      "result": "ack"
+    },
+    {
+      "page": "Toast",
+      "seq": "route-72",
+      "result": "ack"
+    },
+    {
+      "page": "Tooltip",
+      "seq": "route-73",
+      "result": "ack"
+    },
+    {
+      "page": "Autocomplete",
+      "seq": "route-74",
+      "result": "ack"
+    },
+    {
+      "page": "Combo Box",
+      "seq": "route-75",
+      "result": "ack"
+    },
+    {
+      "page": "Select",
+      "seq": "route-76",
+      "result": "ack"
+    },
+    {
+      "page": "Kbd",
+      "seq": "route-77",
+      "result": "ack"
+    },
+    {
+      "page": "Typography",
+      "seq": "route-78",
+      "result": "ack"
+    },
+    {
+      "page": "Scroll Shadow",
+      "seq": "route-79",
+      "result": "ack"
+    }
+  ]
+}

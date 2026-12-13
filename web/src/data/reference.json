@@ -1205,6 +1205,16 @@
     "api": [
       {
         "owner": "TagGroup",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names a populated grid or empty group without painting a label. Overrides the visible label for accessibility.",
+        "rustOwner": "TagGroup",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
+      {
+        "owner": "TagGroup",
         "prop": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "default": "\"none\"",
@@ -2599,8 +2609,8 @@
       },
       {
         "token": ".color-slider__thumb transitions",
-        "description": "Thumb position and focus-ring shadow opacity interpolate through the pinned 250ms and 150ms ease-out paths; reduced motion settles both directly.",
-        "rust": "color_slider_thumb_motion + color_focus_ring_motion",
+        "description": "The thumb follows the channel value immediately. The 250ms transform transition excludes left and top. The focus shadow eases over 150ms and settles immediately with reduced motion.",
+        "rust": "thumb_offset + color_focus_ring_motion",
         "status": "implemented"
       },
       {
@@ -20357,8 +20367,8 @@
       },
       {
         "token": ".select__popover .list-box / .list-box-item",
-        "description": "Six-pixel list inset and ten-pixel option-row horizontal padding; labels keep normal wrapping in natural and virtual rows, and selected/custom markers use the pinned absolute 16px end slot with 28px reserved padding. A fixed row height remains caller-owned geometry.",
-        "rust": "panel p(px(6.)) + option px(px(10.)) + whitespace_normal() + absolute indicator slot",
+        "description": "Options have 10px horizontal padding inside a 6px list inset. Natural rows have a 4px gap. Fixed-height virtual rows add no gap by default. Labels wrap and indicators use a 16px slot with 28px reserved padding.",
+        "rust": "panel p(px(6.)) + panel_gap + option px(px(10.)) + whitespace_normal() + absolute indicator slot",
         "status": "implemented"
       },
       {

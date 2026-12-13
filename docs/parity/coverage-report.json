@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "728c97a10a563f5d08051fd210ac5ad70123931f9807d1393863b8349ca8e791",
-  "source_snapshot_sha256": "5283130deb3228b18823c9db10ed0eb4526d5316e1a3f6dfc57f9c27ceceb8a2",
+  "inventory_verification_sha256": "e769e5d33c9fdfbc282dd0c3c88513c981f6629d1f3bf322caf73c5359116c6c",
+  "source_snapshot_sha256": "69b72e6e6b5f37fd291035ef55c45684a0b8355bc648741ea650f1cd16166bc4",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 822,
+    "specimens": 856,
     "verified": 0,
-    "outstanding": 822,
+    "outstanding": 856,
     "unobserved": 822,
     "components": 69,
     "gallery_sections": 815
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 0,
+    "measured-gap": 34,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 4,
+    "component-state": 38,
     "cross-component": 1,
     "gallery-section": 815,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 5,
+      "specimens_with_evidence": 39,
       "specimens_missing_evidence": 817
     },
     "native": {
-      "specimens_with_evidence": 1,
+      "specimens_with_evidence": 35,
       "specimens_missing_evidence": 821
     },
     "wasm": {
-      "specimens_with_evidence": 1,
+      "specimens_with_evidence": 35,
       "specimens_missing_evidence": 821
     },
     "tests": {
-      "specimens_with_evidence": 5,
+      "specimens_with_evidence": 39,
       "specimens_missing_evidence": 817
     },
     "all_surfaces": {
-      "specimens_with_evidence": 1,
+      "specimens_with_evidence": 35,
       "specimens_missing_evidence": 821
     }
   },
@@ -58,10 +58,284 @@
     "specified",
     "implemented-unverified"
   ],
-  "measured_gaps": [],
+  "measured_gaps": [
+    {
+      "id": "alert-dialog/usage/pointer-full-60",
+      "component": "Alert Dialog",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-cancel-full-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-full-120",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-full-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-reduce-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-full-120",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-full-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-rapid-full-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-reduce-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "close-button/usage/pointer-full-60",
+      "component": "Close Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-slider/usage/pointer-full-60",
+      "component": "Color Slider",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "disclosure/usage/pointer-full-60",
+      "component": "Disclosure",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "drawer/usage/pointer-full-60",
+      "component": "Drawer",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "drawer/usage/pointer-reduce-60",
+      "component": "Drawer",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "dropdown/usage/pointer-full-60",
+      "component": "Dropdown",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "input/usage/pointer-full-60",
+      "component": "Input",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "link/usage/pointer-full-60",
+      "component": "Link",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-dismiss-full-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-full-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-reduce-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/usage/pointer-dismiss-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/usage/pointer-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "select/usage/pointer-dark-full-60",
+      "component": "Select",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "select/usage/pointer-light-full-60",
+      "component": "Select",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "sheet/usage/pointer-full-60",
+      "component": "Sheet",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "slider/usage/pointer-full-60",
+      "component": "Slider",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-full-120",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-full-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-rapid-full-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-reduce-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-full-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-rapid-full-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-reduce-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tooltip/usage/pointer-full-60",
+      "component": "Tooltip",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    }
+  ],
   "intentional_deviations": [],
   "platform_limits": [],
   "unresolved": [
+    {
+      "id": "alert-dialog/usage/pointer-full-60",
+      "component": "Alert Dialog",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-cancel-full-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-full-120",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-full-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-reduce-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
     {
       "id": "button/usage/press-motion",
       "component": "Button",
@@ -75,6 +349,76 @@
       "scope": "component-state",
       "status": "implemented-unverified",
       "state": "rest-geometry"
+    },
+    {
+      "id": "checkbox/usage/pointer-full-120",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-full-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-rapid-full-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-reduce-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "close-button/usage/pointer-full-60",
+      "component": "Close Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-slider/usage/pointer-full-60",
+      "component": "Color Slider",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "disclosure/usage/pointer-full-60",
+      "component": "Disclosure",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "drawer/usage/pointer-full-60",
+      "component": "Drawer",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "drawer/usage/pointer-reduce-60",
+      "component": "Drawer",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "dropdown/usage/pointer-full-60",
+      "component": "Dropdown",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
     },
     {
       "id": "gallery/accordion/controlled",
@@ -5782,11 +6126,60 @@
       "state": "section-seed"
     },
     {
+      "id": "input/usage/pointer-full-60",
+      "component": "Input",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "link/usage/pointer-full-60",
+      "component": "Link",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-dismiss-full-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-full-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-reduce-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "native/tag-remove/input-dispatch",
       "component": "Tag Group",
       "scope": "platform-harness",
       "status": "implemented-unverified",
       "state": "native-pointer-dispatch"
+    },
+    {
+      "id": "popover/usage/pointer-dismiss-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/usage/pointer-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
     },
     {
       "id": "select/clear/custom-child-scaling",
@@ -5796,6 +6189,20 @@
       "state": "clear-custom-content"
     },
     {
+      "id": "select/usage/pointer-dark-full-60",
+      "component": "Select",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "select/usage/pointer-light-full-60",
+      "component": "Select",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "shared/focus-modality/escape",
       "component": "Shared focus modality",
       "scope": "cross-component",
@@ -5803,11 +6210,81 @@
       "state": "escape-focus-restoration"
     },
     {
+      "id": "sheet/usage/pointer-full-60",
+      "component": "Sheet",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "slider/usage/pointer-full-60",
+      "component": "Slider",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-full-120",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-full-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-rapid-full-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-reduce-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "tabs/vertical/wrapping",
       "component": "Tabs",
       "scope": "component-state",
       "status": "implemented-unverified",
       "state": "constrained-label-wrapping"
+    },
+    {
+      "id": "toggle-button/usage/pointer-full-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-rapid-full-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-reduce-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tooltip/usage/pointer-full-60",
+      "component": "Tooltip",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
     },
     {
       "id": "web/modal/open-state-url",
@@ -5872,11 +6349,11 @@
     },
     {
       "component": "Alert Dialog",
-      "specimens": 13,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -5884,8 +6361,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 13,
+      "outstanding": 14,
       "unresolved_ids": [
+        "alert-dialog/usage/pointer-full-60",
         "gallery/alert-dialog/backdrop-variants",
         "gallery/alert-dialog/close-methods",
         "gallery/alert-dialog/controlled-state",
@@ -6043,11 +6521,11 @@
     },
     {
       "component": "Button",
-      "specimens": 20,
+      "specimens": 24,
       "statuses": {
         "implemented-unverified": 2,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 4,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6055,8 +6533,12 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 20,
+      "outstanding": 24,
       "unresolved_ids": [
+        "button/usage/pointer-cancel-full-60",
+        "button/usage/pointer-full-120",
+        "button/usage/pointer-full-60",
+        "button/usage/pointer-reduce-60",
         "button/usage/press-motion",
         "button/usage/rest-geometry",
         "gallery/button/adding-custom-variants",
@@ -6172,11 +6654,11 @@
     },
     {
       "component": "Checkbox",
-      "specimens": 16,
+      "specimens": 20,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 4,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6184,8 +6666,12 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 16,
+      "outstanding": 20,
       "unresolved_ids": [
+        "checkbox/usage/pointer-full-120",
+        "checkbox/usage/pointer-full-60",
+        "checkbox/usage/pointer-rapid-full-60",
+        "checkbox/usage/pointer-reduce-60",
         "gallery/checkbox/controlled",
         "gallery/checkbox/custom-indicator",
         "gallery/checkbox/default-selected",
@@ -6260,11 +6746,11 @@
     },
     {
       "component": "Close Button",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6272,8 +6758,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
+        "close-button/usage/pointer-full-60",
         "gallery/close-button/disabled",
         "gallery/close-button/hover-colour",
         "gallery/close-button/interactive",
@@ -6372,11 +6859,11 @@
     },
     {
       "component": "Color Slider",
-      "specimens": 9,
+      "specimens": 10,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6384,8 +6871,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 9,
+      "outstanding": 10,
       "unresolved_ids": [
+        "color-slider/usage/pointer-full-60",
         "gallery/color-slider/alpha-channel",
         "gallery/color-slider/channels",
         "gallery/color-slider/controlled",
@@ -6593,11 +7081,11 @@
     },
     {
       "component": "Disclosure",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6605,8 +7093,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
+        "disclosure/usage/pointer-full-60",
         "gallery/disclosure/controlled",
         "gallery/disclosure/disabled-group",
         "gallery/disclosure/group",
@@ -6617,11 +7106,11 @@
     },
     {
       "component": "Drawer",
-      "specimens": 8,
+      "specimens": 10,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6629,8 +7118,10 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 8,
+      "outstanding": 10,
       "unresolved_ids": [
+        "drawer/usage/pointer-full-60",
+        "drawer/usage/pointer-reduce-60",
         "gallery/drawer/backdrop-variants",
         "gallery/drawer/controlled-state",
         "gallery/drawer/navigation-drawer",
@@ -6643,11 +7134,11 @@
     },
     {
       "component": "Dropdown",
-      "specimens": 26,
+      "specimens": 27,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6655,8 +7146,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 26,
+      "outstanding": 27,
       "unresolved_ids": [
+        "dropdown/usage/pointer-full-60",
         "gallery/dropdown/basic-usage",
         "gallery/dropdown/context-menu",
         "gallery/dropdown/controlled",
@@ -6727,11 +7219,11 @@
     },
     {
       "component": "Input",
-      "specimens": 9,
+      "specimens": 10,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6739,7 +7231,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 9,
+      "outstanding": 10,
       "unresolved_ids": [
         "gallery/input/compact-box",
         "gallery/input/controlled",
@@ -6749,7 +7241,8 @@
         "gallery/input/input-types",
         "gallery/input/states",
         "gallery/input/usage",
-        "gallery/input/variants"
+        "gallery/input/variants",
+        "input/usage/pointer-full-60"
       ]
     },
     {
@@ -6884,11 +7377,11 @@
     },
     {
       "component": "Link",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6896,14 +7389,15 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
         "gallery/link/custom-icon",
         "gallery/link/icon-placement",
         "gallery/link/render-function",
         "gallery/link/styling-overrides",
         "gallery/link/text-decoration",
-        "gallery/link/usage"
+        "gallery/link/usage",
+        "link/usage/pointer-full-60"
       ]
     },
     {
@@ -6968,11 +7462,11 @@
     },
     {
       "component": "Modal",
-      "specimens": 14,
+      "specimens": 17,
       "statuses": {
         "implemented-unverified": 1,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 3,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6980,7 +7474,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 14,
+      "outstanding": 17,
       "unresolved_ids": [
         "gallery/modal/backdrop-variants",
         "gallery/modal/close-methods",
@@ -6995,6 +7489,9 @@
         "gallery/modal/sizes",
         "gallery/modal/usage",
         "gallery/modal/with-form",
+        "modal/usage/pointer-dismiss-full-60",
+        "modal/usage/pointer-full-60",
+        "modal/usage/pointer-reduce-60",
         "web/modal/open-state-url"
       ]
     },
@@ -7066,11 +7563,11 @@
     },
     {
       "component": "Popover",
-      "specimens": 6,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7078,14 +7575,16 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 8,
       "unresolved_ids": [
         "gallery/popover/custom-styles",
         "gallery/popover/interactive-content",
         "gallery/popover/placement",
         "gallery/popover/render-function",
         "gallery/popover/usage",
-        "gallery/popover/with-arrow"
+        "gallery/popover/with-arrow",
+        "popover/usage/pointer-dismiss-full-60",
+        "popover/usage/pointer-full-60"
       ]
     },
     {
@@ -7270,11 +7769,11 @@
     },
     {
       "component": "Select",
-      "specimens": 30,
+      "specimens": 32,
       "statuses": {
         "implemented-unverified": 1,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7282,7 +7781,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 30,
+      "outstanding": 32,
       "unresolved_ids": [
         "gallery/select/asynchronous-loading",
         "gallery/select/box-customisation",
@@ -7313,7 +7812,9 @@
         "gallery/select/with-disabled-options",
         "gallery/select/with-sections",
         "gallery/select/wrapping-trigger",
-        "select/clear/custom-child-scaling"
+        "select/clear/custom-child-scaling",
+        "select/usage/pointer-dark-full-60",
+        "select/usage/pointer-light-full-60"
       ]
     },
     {
@@ -7363,11 +7864,11 @@
     },
     {
       "component": "Sheet",
-      "specimens": 14,
+      "specimens": 15,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7375,7 +7876,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 14,
+      "outstanding": 15,
       "unresolved_ids": [
         "gallery/sheet/backdrop-variants",
         "gallery/sheet/controlled-state",
@@ -7390,7 +7891,8 @@
         "gallery/sheet/snap-points-custom-fade",
         "gallery/sheet/snap-points-sequential",
         "gallery/sheet/usage",
-        "gallery/sheet/with-form"
+        "gallery/sheet/with-form",
+        "sheet/usage/pointer-full-60"
       ]
     },
     {
@@ -7421,11 +7923,11 @@
     },
     {
       "component": "Slider",
-      "specimens": 22,
+      "specimens": 23,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7433,7 +7935,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 22,
+      "outstanding": 23,
       "unresolved_ids": [
         "gallery/slider/basic-usage",
         "gallery/slider/controlled-value",
@@ -7456,7 +7958,8 @@
         "gallery/slider/usage",
         "gallery/slider/vertical",
         "gallery/slider/vertical-orientation",
-        "gallery/slider/vertical-steps-and-marks"
+        "gallery/slider/vertical-steps-and-marks",
+        "slider/usage/pointer-full-60"
       ]
     },
     {
@@ -7506,11 +8009,11 @@
     },
     {
       "component": "Switch",
-      "specimens": 15,
+      "specimens": 19,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 4,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7518,7 +8021,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 15,
+      "outstanding": 19,
       "unresolved_ids": [
         "gallery/switch/controlled",
         "gallery/switch/default-selected",
@@ -7534,7 +8037,11 @@
         "gallery/switch/usage",
         "gallery/switch/with-description",
         "gallery/switch/with-icons",
-        "gallery/switch/without-label"
+        "gallery/switch/without-label",
+        "switch/usage/pointer-full-120",
+        "switch/usage/pointer-full-60",
+        "switch/usage/pointer-rapid-full-60",
+        "switch/usage/pointer-reduce-60"
       ]
     },
     {
@@ -7771,11 +8278,11 @@
     },
     {
       "component": "Toggle Button",
-      "specimens": 17,
+      "specimens": 20,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 3,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7783,7 +8290,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 17,
+      "outstanding": 20,
       "unresolved_ids": [
         "gallery/toggle-button/controlled",
         "gallery/toggle-button/default-selected-keys",
@@ -7801,7 +8308,10 @@
         "gallery/toggle-button/usage",
         "gallery/toggle-button/variants",
         "gallery/toggle-button/vertical",
-        "gallery/toggle-button/without-separator"
+        "gallery/toggle-button/without-separator",
+        "toggle-button/usage/pointer-full-60",
+        "toggle-button/usage/pointer-rapid-full-60",
+        "toggle-button/usage/pointer-reduce-60"
       ]
     },
     {
@@ -7831,11 +8341,11 @@
     },
     {
       "component": "Tooltip",
-      "specimens": 10,
+      "specimens": 11,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7843,7 +8353,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 10,
+      "outstanding": 11,
       "unresolved_ids": [
         "gallery/tooltip/custom-triggers",
         "gallery/tooltip/delay",
@@ -7854,7 +8364,8 @@
         "gallery/tooltip/rich-content",
         "gallery/tooltip/usage",
         "gallery/tooltip/with-arrow",
-        "gallery/tooltip/without-animation"
+        "gallery/tooltip/without-animation",
+        "tooltip/usage/pointer-full-60"
       ]
     },
     {
@@ -7915,6 +8426,19 @@
       "kind": "native-route-smoke",
       "recorded_on": null,
       "current": null,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 0,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/native-route-smoke.json",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "current": true,
       "counts": {
         "pass": 0,
         "fail": 0,

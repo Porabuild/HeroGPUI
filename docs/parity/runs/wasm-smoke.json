@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "f622873598bba38f0022586e1232a6d6e52608ecdd29deb0cb90c4a0bafede59",
-    "artifactSha256": "26d3fb8c49042cdc676d7dabb84649453c3210911109347285d1c334f20db965",
-    "glueSha256": "94a68643299909542944a73e64211b2970987ebf590c840470c227840a369e19",
+    "inputsSha256": "8bc00eb37a2246ba1a2e34c09879740cbbf0f746ae8d1733e9a7aa58576137fc",
+    "artifactSha256": "4bb1fc9c4e2fd2a2b713dbdd2a569505bcb12955b90e132ab0c2c842ef61de03",
+    "glueSha256": "cd4e088a85f606a47e51604dc765eac0b59525e1e0601ad2833b5279acfff4b8",
     "commit": null,
     "source": "local"
   },
@@ -14,12 +14,12 @@
   "platform": "darwin-arm64",
   "stillMotion": "reduce",
   "viewport": "1024x681@2",
-  "boot_ms": 303,
+  "boot_ms": 530,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "303 ms"
+      "detail": "530 ms"
     },
     {
       "name": "blank-baseline",
@@ -3064,7 +3064,7 @@
       "section": "Disabled State",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "d4907d8f430f913b06cd8911259880f8c41369a364d70c24914116f36df8b810",
+      "screenshot_sha256": "db2153a3b63079784e43105eda7fcc9d92398a6db3030ff8ad8f6cd507107328",
       "detail": null
     },
     {

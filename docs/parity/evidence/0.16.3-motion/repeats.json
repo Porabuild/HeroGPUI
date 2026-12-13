@@ -1,0 +1,203 @@
+{
+  "status": "unreviewed",
+  "nativeBinarySha256": "a084cc2844e1894782bc52dd9f8354540d221e0f0148432457070410e40e2962",
+  "artifact": {
+    "inputsSha256": "8bc00eb37a2246ba1a2e34c09879740cbbf0f746ae8d1733e9a7aa58576137fc",
+    "artifactSha256": "4bb1fc9c4e2fd2a2b713dbdd2a569505bcb12955b90e132ab0c2c842ef61de03",
+    "glueSha256": "cd4e088a85f606a47e51604dc765eac0b59525e1e0601ad2833b5279acfff4b8",
+    "commit": null,
+    "source": "local"
+  },
+  "nativeSubset": {
+    "captures": 14,
+    "differences": [
+      {
+        "file": "alert-dialog/placements-dark.png",
+        "firstSha256": "325dc80fd3178bab81a304c723eb9ef7a8b836b1446b196bfd22f71c839a185c",
+        "secondSha256": "d08a39e2a8bc1a0d5aefc019d63d6dea0acf7c12b4977bb5b6feec706597b846",
+        "changedPixels": 2,
+        "maxChannelError": 1,
+        "absoluteError": 2,
+        "bounds": [
+          1020,
+          819,
+          1021,
+          822
+        ]
+      },
+      {
+        "file": "card/variants-dark.png",
+        "firstSha256": "b0ed8069ff52028b21bad5e4c69b1b18497f45590daa6310f94121d409d77900",
+        "secondSha256": "2a29b4be494e3c5110637b11dc6c26201719414a77fcc8d586d3d56a739f0fe8",
+        "changedPixels": 10,
+        "maxChannelError": 1,
+        "absoluteError": 19,
+        "bounds": [
+          303,
+          419,
+          1393,
+          790
+        ]
+      },
+      {
+        "file": "drawer/placement-dark.png",
+        "firstSha256": "b01344a4df90ac40de61a46a958ec629bab5d1deb95b2219d28b08f1a86d45c0",
+        "secondSha256": "d1d86731b7134d985ca7d961a1f2f5be014a345c8d6d724a589f466decb2e01b",
+        "changedPixels": 4,
+        "maxChannelError": 1,
+        "absoluteError": 4,
+        "bounds": [
+          1020,
+          531,
+          1041,
+          822
+        ]
+      },
+      {
+        "file": "modal/placement-dark.png",
+        "firstSha256": "325dc80fd3178bab81a304c723eb9ef7a8b836b1446b196bfd22f71c839a185c",
+        "secondSha256": "d08a39e2a8bc1a0d5aefc019d63d6dea0acf7c12b4977bb5b6feec706597b846",
+        "changedPixels": 2,
+        "maxChannelError": 1,
+        "absoluteError": 2,
+        "bounds": [
+          1020,
+          819,
+          1021,
+          822
+        ]
+      },
+      {
+        "file": "popover/placement-dark.png",
+        "firstSha256": "142e7f2f91668959f873dd55ab78af0849d1dd47d83907d552e4e4b7ea4b255f",
+        "secondSha256": "43e5ece662d3b2414e69ed7b40b6612cf024210e7200ca6062c6f783f5026387",
+        "changedPixels": 4,
+        "maxChannelError": 1,
+        "absoluteError": 4,
+        "bounds": [
+          937,
+          675,
+          1128,
+          678
+        ]
+      },
+      {
+        "file": "search-field/with-keyboard-shortcut-dark.png",
+        "firstSha256": "7633148eeb4e6d988c785157b26b47cd1e126999e976c3839603696f4db8795d",
+        "secondSha256": "fc0787b238027eaf4595a9b42f8c9142d2a2d1fef0c76ad3d9c71553406dd6f0",
+        "changedPixels": 1,
+        "maxChannelError": 1,
+        "absoluteError": 1,
+        "bounds": [
+          1204,
+          681,
+          1205,
+          682
+        ]
+      },
+      {
+        "file": "surface/variants-dark.png",
+        "firstSha256": "8a71e1bc568e8f86d5c22ad33bdafb29e5bddaec81d5f2dc013c617cb26405ce",
+        "secondSha256": "56d60651e8e2e9cb13410d7355a0c52e2eb1d080b8b9ca29bcef6e9f709973d4",
+        "changedPixels": 6,
+        "maxChannelError": 1,
+        "absoluteError": 7,
+        "bounds": [
+          1116,
+          352,
+          1117,
+          1072
+        ]
+      },
+      {
+        "file": "time-field/disabled-state-dark.png",
+        "firstSha256": "dda2e64e3435733a45588d459be95265d8d6366d02c818b19c63adef384d0ea0",
+        "secondSha256": "31a5619bcb63e273c59c01034f3ea361a99ec9f0e7dda6177f75e0341118d72c",
+        "changedPixels": 135,
+        "maxChannelError": 59,
+        "absoluteError": 6560,
+        "bounds": [
+          856,
+          577,
+          871,
+          600
+        ]
+      },
+      {
+        "file": "time-field/disabled-state-light.png",
+        "firstSha256": "88bd80b5edb8a8487ff83a11f57b1b6b2a1c8bc3ed850fececfe92fd197f242d",
+        "secondSha256": "f07d0b5bb4b28ede89ed7040787d33a0148cc0eb8a8cb494ed6f4d1d9bed19aa",
+        "changedPixels": 134,
+        "maxChannelError": 54,
+        "absoluteError": 5592,
+        "bounds": [
+          856,
+          578,
+          871,
+          599
+        ]
+      },
+      {
+        "file": "toolbar/with-buttongroup-dark.png",
+        "firstSha256": "4f942df5256814466f5fc0f0e1366307e8f820261cae16c8704a1ef9f56e2601",
+        "secondSha256": "8dd27eae97feaf5990281cfdf9375ff0d81b6f2b880d05fe22493846f28aa7d2",
+        "changedPixels": 2,
+        "maxChannelError": 1,
+        "absoluteError": 2,
+        "bounds": [
+          832,
+          675,
+          833,
+          678
+        ]
+      },
+      {
+        "file": "tooltip/placement-dark.png",
+        "firstSha256": "073356b64fa1b0accc60d6f8e0ce40ec68e5ed13204c2e54a4f5c83e507bc409",
+        "secondSha256": "ec4a1e40b88a385208b4e495f22ea9ef9d30bb7810fc7d7c9db175b860678022",
+        "changedPixels": 20,
+        "maxChannelError": 1,
+        "absoluteError": 20,
+        "bounds": [
+          160,
+          579,
+          1724,
+          678
+        ]
+      }
+    ]
+  },
+  "web": {
+    "captures": 1630,
+    "differences": [
+      {
+        "file": "time-field/disabled-state-dark.png",
+        "firstSha256": "fbecf05a3f1ef1c82611e73c8c70c07141fdc46c05c945cb5bd679f24d656e7d",
+        "secondSha256": "4b7371657bf4976d9caf16fcb04b6195a676bbc10005202c6316f49f22e53280",
+        "changedPixels": 957,
+        "maxChannelError": 59,
+        "absoluteError": 118898,
+        "bounds": [
+          855,
+          578,
+          932,
+          599
+        ]
+      },
+      {
+        "file": "time-field/disabled-state-light.png",
+        "firstSha256": "db2153a3b63079784e43105eda7fcc9d92398a6db3030ff8ad8f6cd507107328",
+        "secondSha256": "189cf53ffb7398016915d21908bb7cfe7a793a6387a038ea2c9d16c49c7adbb7",
+        "changedPixels": 1274,
+        "maxChannelError": 54,
+        "absoluteError": 126901,
+        "bounds": [
+          798,
+          578,
+          932,
+          599
+        ]
+      }
+    ]
+  }
+}

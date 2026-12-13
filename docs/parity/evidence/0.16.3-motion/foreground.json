@@ -1,0 +1,188 @@
+{
+  "status": "measured-gap",
+  "before": {
+    "nativeBinarySha256": "661b837cda671580035dcf28f1f8089086139fc59d742dc9dcd9cedcfa0fbe7e",
+    "page": "Tag Group",
+    "input": "key:tab",
+    "panic": "set_active_descendant called on the focused node"
+  },
+  "nativeBinarySha256": "a084cc2844e1894782bc52dd9f8354540d221e0f0148432457070410e40e2962",
+  "results": [
+    {
+      "page": "Tag Group",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Tag Group",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXRow",
+          "News",
+          null
+        ]
+      ],
+      "pngSha256": "1729f27b4abcafca7e55c68ce45560cf22e70630d897b3f33bc379350a5b82b2"
+    },
+    {
+      "page": "Tag Group",
+      "input": "key:right key:space",
+      "focused": [
+        [
+          "AXRow",
+          "Travel",
+          null
+        ]
+      ],
+      "pngSha256": "73634523ed5b489fb15dc691beb4ad61ed9ef7f7ca4abce97b04663bba2d29d2"
+    },
+    {
+      "page": "Tag Group",
+      "input": "key:right key:enter",
+      "focused": [
+        [
+          "AXRow",
+          "Gaming",
+          null
+        ]
+      ],
+      "pngSha256": "cb3f1b915c26e2296325583ce8e6be5dd030c3eeb4209ff641ad8529a6448fa3"
+    },
+    {
+      "page": "Date Range Picker",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Date Range Picker",
+      "input": "move:400,320 down:400,320 up:400,320",
+      "focused": [],
+      "pngSha256": "66e7ff17e9c89e6f07d42444657d73b5ce6a03abf9e3c74518e1801ac9eb73af"
+    },
+    {
+      "page": "Card",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Card",
+      "input": "move:400,310 down:400,310 up:400,310",
+      "focused": [],
+      "pngSha256": "8de25fd1d2725987f9e390a9cea0311871faa2c465508f61a46599d3153377d4"
+    },
+    {
+      "page": "Button",
+      "input": null,
+      "focused": [],
+      "directFocus": {
+        "target": [
+          "AXButton",
+          "Click me",
+          null
+        ],
+        "result": 0,
+        "targetIdentityMatches": false,
+        "focusedAttribute": true,
+        "applicationFocusRole": "AXWindow",
+        "window": "HeroGPUI — Gallery",
+        "description": null
+      }
+    },
+    {
+      "page": "Button",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Click me",
+          null
+        ]
+      ],
+      "pngSha256": "27bb97aa5d81eb29841e986c63929972f853854a3292ce2da34eb4aa4d8d2805"
+    },
+    {
+      "page": "List Box",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "List Box",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXStaticText",
+          "Bob",
+          null
+        ]
+      ],
+      "pngSha256": "652e000b8d1df8992c5fc5499b1e10ff53e9f406b49b93a384c8231443711b99"
+    },
+    {
+      "page": "List Box",
+      "input": "key:down key:space",
+      "focused": [
+        [
+          "AXStaticText",
+          "Fred",
+          null
+        ]
+      ],
+      "pngSha256": "03b6ae62da737a4a64372b4bcbce2b2787c599dfe0040e8dc6185e07cf8820a8"
+    },
+    {
+      "page": "List Box",
+      "input": "key:down key:enter",
+      "focused": [
+        [
+          "AXStaticText",
+          "Martha",
+          null
+        ]
+      ],
+      "pngSha256": "6dda419db56701fc7eb1956fa5d57b9a8a024eab05ec0a87c68b3b1cb1453b1d"
+    },
+    {
+      "page": "Select",
+      "input": null,
+      "focused": [],
+      "directFocus": {
+        "target": [
+          "AXButton",
+          "State",
+          null
+        ],
+        "result": 0,
+        "targetIdentityMatches": false,
+        "focusedAttribute": true,
+        "applicationFocusRole": "AXWindow",
+        "window": "HeroGPUI — Gallery",
+        "description": null
+      }
+    },
+    {
+      "page": "Select",
+      "input": "key:space key:down",
+      "focused": [
+        [
+          "AXButton",
+          "State",
+          null
+        ]
+      ],
+      "pngSha256": "2425041a017ba78a1c35ad11b50f432e8710a9d2193472c2ac2dfb310132ab03"
+    },
+    {
+      "page": "Select",
+      "input": "key:escape",
+      "focused": [
+        [
+          "AXButton",
+          "State",
+          null
+        ]
+      ],
+      "pngSha256": "776a1402c3aeb84b8998cd90e0d3b4d1074d87d17b867932b9c74e3a71ddfbd1"
+    }
+  ]
+}

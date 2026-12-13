@@ -514,7 +514,8 @@ impl Select {
         self
     }
 
-    #[doc = "Sets spacing between option rows, including fixed-height virtual rows."]
+    /// Sets spacing between option rows. Natural rows default to a 4px gap.
+    /// Fixed-height virtual rows have no additional gap unless configured.
     pub fn panel_gap(mut self, value: impl Into<Pixels>) -> Self {
         self.panel_gap = Some(value.into());
         self
@@ -2434,7 +2435,6 @@ impl Select {
                 .flex()
                 .flex_col()
                 .p(self.panel_padding.unwrap_or(px(6.)))
-                .gap(self.panel_gap.unwrap_or(px(0.)))
                 .bg(colors.overlay.background)
                 .rounded(radius)
                 // v3 gives a floating panel no border: `.popover` and friends are
@@ -2613,7 +2613,11 @@ impl Select {
         };
 
         let gutter = util::focus_ring_gutter(cx);
-        let gap = self.panel_gap.unwrap_or(px(0.));
+        // HeroUI 3.2.7 applies mt-1 only between direct ListBox children.
+        // In a virtual list the sole child owns the row positions instead.
+        let gap = self
+            .panel_gap
+            .unwrap_or(if row_virtualized { px(0.) } else { px(4.) });
         match self.row_height {
             // Virtual: only the rows in view are built, which is what makes
             // a thousand options affordable. The list itself is the scroll

@@ -15,7 +15,7 @@ use herogpui_core::{element_id, SelectionMode, Size};
 use herogpui_theme::ActiveTheme;
 
 use crate::{
-    a11y::{self, A11y as _},
+    a11y::{self, A11y as _, ControlA11y as _, ControlState},
     icons, EscapeKeyBehavior,
 };
 
@@ -193,6 +193,7 @@ pub struct TagGroup {
     id: ElementId,
     tags: Vec<Tag>,
     label: Option<SharedString>,
+    aria_label: Option<SharedString>,
     description: Option<SharedString>,
     selection_mode: SelectionMode,
     selected_keys: HashSet<SharedString>,
@@ -234,6 +235,7 @@ impl TagGroup {
             tags,
             tag_content: None,
             label: None,
+            aria_label: None,
             description: None,
             selection_mode: SelectionMode::None,
             selected_keys: HashSet::new(),
@@ -254,6 +256,13 @@ impl TagGroup {
             full_width: false,
             sx: None,
         }
+    }
+
+    /// Names the group for assistive technologies without adding a visible
+    /// label. Takes precedence over the visible label for the accessible name.
+    pub fn aria_label(mut self, text: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(text.into());
+        self
     }
 
     /// Sets the group label.
@@ -566,7 +575,7 @@ impl RenderOnce for TagGroup {
                     // is the empty half. Its `aria-live`/`aria-atomic`/
                     // `aria-relevant` neighbours are recorded omissions —
                     // gpui exposes no live-region builder at all.
-                    .a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+                    .a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.aria_label.clone().or_else(|| self.label.clone())))
                     // `.empty-state` is `p-2 text-sm text-muted`.
                     .p(px(8.))
                     .text_size(px(14.))
@@ -602,14 +611,13 @@ impl RenderOnce for TagGroup {
                 // and `'aria-selected': canSelectItem ? isSelected :
                 // undefined`. The `role: 'gridcell'` node that hook also
                 // returns has no counterpart element here — this port draws
-                // the tag's contents straight into the row — and its
-                // `aria-disabled` has no gpui builder.
+                // the tag's contents straight into the row.
                 .a11y_named(a11y::Role::Row, &a11y::Name::labelled(tag.label.clone()))
                 .when(selectable, |c| c.a11y_selected(selected))
-                // One handle roves the group and a cursor picks the tag it
-                // stands on, which is upstream's virtual focus; gpui states
-                // that relation on the descendant.
-                .when(cursor_index == Some(index), |c| c.a11y_active_descendant())
+                .a11y_state(ControlState::disabled(disabled))
+                // The row itself owns the roving focus handle. GPUI only
+                // permits an active descendant below a focused container.
+                // Marking this same row as both panics when AccessKit is active.
                 .when(!disabled && cursor_index == Some(index), |c| {
                     c.track_focus(&group_focus)
                 })
@@ -756,6 +764,7 @@ impl RenderOnce for TagGroup {
                     // the row together, which needs the id graph gpui does
                     // not have. The button itself is an RAC `Button`.
                     .a11y_named(a11y::Role::Button, &a11y::Name::labelled(crate::i18n::ui_string(crate::i18n::UiString::Remove, cx)))
+                    .a11y_state(ControlState::disabled(disabled))
                     .group("tag-remove")
                     .flex()
                     .items_center()
@@ -1144,10 +1153,10 @@ impl RenderOnce for TagGroup {
         // (`role: state.collection.size ? 'grid' : 'group'`); the grid comes
         // from `useGridList` underneath it, and RAC's `TagGroup.mjs` spreads
         // those props onto the `TagList` unmodified.
-        root = root.child(
-            list.id(element_id::scoped(&self.id, "list"))
-                .a11y_named(a11y::Role::Grid, &a11y::Name::maybe(self.label.clone())),
-        );
+        root = root.child(list.id(element_id::scoped(&self.id, "list")).a11y_named(
+            a11y::Role::Grid,
+            &a11y::Name::maybe(self.aria_label.clone().or_else(|| self.label.clone())),
+        ));
 
         if let Some(description) = &self.description {
             root = root.child(

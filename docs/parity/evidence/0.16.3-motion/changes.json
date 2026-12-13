@@ -1,0 +1,693 @@
+{
+  "select-light-full-60": {
+    "referenceFramesIdentical": true,
+    "before": {
+      "binary": "d59cc2eb5b0318afa082b68bad993ba45b6b88ca6192318362537495342189c9",
+      "artifact": "657eb2eb8a0758de593f32a316b2148a5247649f191fe11f18d26984f06398f7",
+      "surfaces": {
+        "native": {
+          "pngDigestSequenceSha256": "7c7d368a8bf5ab6a73ca9f1d2f1141deacf6d3171995b415bb319800eba9a50a",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "web": {
+          "pngDigestSequenceSha256": "056770a2e0b19b588e0c8c6c8ae99eb45a1f58eb34c7a7f179f0d255234c0d11",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "hero": {
+          "pngDigestSequenceSha256": "9e3d3c07c367aec8c3e08c13470cf346109558b4ec9160a98b9fd00864ebadc7",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "totalAbsoluteError": {
+        "nativeWeb": 32222121,
+        "nativeReference": 610332120,
+        "webReference": 608766999
+      },
+      "sample": {
+        "frame": "0034.png",
+        "step": 6,
+        "elapsed_us": 566666,
+        "hashes": {
+          "native": "52f8d33d0c980a335909fd0372b5d6a895e0a6deca364e60b4051d9005e59def",
+          "web": "c7c23411fe3230c6eddb789a75e2fba1ffed1dfaa1936086e1a1b0fd186bfe20",
+          "hero": "3e0f11b7cc19cc037155dded08d26b40bbf8ff6ffe37bbcde24bd452d3ca66e2"
+        },
+        "nativeWeb": {
+          "changedPixels": 6434,
+          "maxChannelError": 194,
+          "absoluteError": 752260,
+          "bounds": [
+            545,
+            569,
+            1034,
+            1121
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 255253,
+          "maxChannelError": 231,
+          "absoluteError": 11424713,
+          "bounds": [
+            29,
+            9,
+            1570,
+            1240
+          ]
+        },
+        "webReference": {
+          "changedPixels": 255053,
+          "maxChannelError": 231,
+          "absoluteError": 11336187,
+          "bounds": [
+            29,
+            9,
+            1570,
+            1240
+          ]
+        }
+      }
+    },
+    "after": {
+      "binary": "661b837cda671580035dcf28f1f8089086139fc59d742dc9dcd9cedcfa0fbe7e",
+      "artifact": "32e270a2a1834719bc2d1ae6eeb243a70b5d4d9c98737bc0f4086d76362355af",
+      "surfaces": {
+        "native": {
+          "pngDigestSequenceSha256": "84d44dc21181297966b31f5aec35560dcab2d9281196a7d8a50305f194b605c1",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "web": {
+          "pngDigestSequenceSha256": "9a93964a9611dec45b83c8bf3ffe6fc43c76ce3149b49ea01dfae2cb7a1d7ae5",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "hero": {
+          "pngDigestSequenceSha256": "9e3d3c07c367aec8c3e08c13470cf346109558b4ec9160a98b9fd00864ebadc7",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "totalAbsoluteError": {
+        "nativeWeb": 32223796,
+        "nativeReference": 333160426,
+        "webReference": 358906820
+      },
+      "sample": {
+        "frame": "0034.png",
+        "step": 6,
+        "elapsed_us": 566666,
+        "hashes": {
+          "native": "f97a99260731be2a93578efe466776f22ea97106d0949315f278c0327ae31380",
+          "web": "4fcb758ce24490e45e39e8730af26fb08e0e10cfc1caef8383b90265fc2d99db",
+          "hero": "3e0f11b7cc19cc037155dded08d26b40bbf8ff6ffe37bbcde24bd452d3ca66e2"
+        },
+        "nativeWeb": {
+          "changedPixels": 6435,
+          "maxChannelError": 194,
+          "absoluteError": 752262,
+          "bounds": [
+            545,
+            569,
+            1034,
+            1161
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 229482,
+          "maxChannelError": 110,
+          "absoluteError": 4282502,
+          "bounds": [
+            29,
+            9,
+            1570,
+            1240
+          ]
+        },
+        "webReference": {
+          "changedPixels": 230622,
+          "maxChannelError": 194,
+          "absoluteError": 4925240,
+          "bounds": [
+            29,
+            9,
+            1570,
+            1240
+          ]
+        }
+      }
+    }
+  },
+  "select-dark-full-60": {
+    "referenceFramesIdentical": true,
+    "before": {
+      "binary": "d59cc2eb5b0318afa082b68bad993ba45b6b88ca6192318362537495342189c9",
+      "artifact": "657eb2eb8a0758de593f32a316b2148a5247649f191fe11f18d26984f06398f7",
+      "surfaces": {
+        "native": {
+          "pngDigestSequenceSha256": "b64b323f0d2828ef816dd5f7d15bff7551ff567e7bbcbcf99f57e0918432600f",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "web": {
+          "pngDigestSequenceSha256": "fb1252116500c99eca2804273a1ae6420bff5cbabef4787601af256a4c84287b",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "hero": {
+          "pngDigestSequenceSha256": "b972daaec8cd0ff3bb0da38ebed02df9c63dbb8fd4581dd6a41128e46c5caaaa",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "totalAbsoluteError": {
+        "nativeWeb": 32911309,
+        "nativeReference": 641691349,
+        "webReference": 629851862
+      },
+      "sample": {
+        "frame": "0034.png",
+        "step": 6,
+        "elapsed_us": 566666,
+        "hashes": {
+          "native": "91638fc6a6dee0998e1578635978d029dcc29902ca8ad861ab8188f3fb8fd91e",
+          "web": "dae910afa8d5a7aadf582b07b73facf68636a940e7053c8e27896672a19dd999",
+          "hero": "759b8cd0c803701c9799eb186048f588b05438dc0119a154c7d8c21639671704"
+        },
+        "nativeWeb": {
+          "changedPixels": 6969,
+          "maxChannelError": 200,
+          "absoluteError": 757958,
+          "bounds": [
+            545,
+            568,
+            1034,
+            1123
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 77817,
+          "maxChannelError": 246,
+          "absoluteError": 11712862,
+          "bounds": [
+            29,
+            9,
+            1570,
+            1230
+          ]
+        },
+        "webReference": {
+          "changedPixels": 76897,
+          "maxChannelError": 246,
+          "absoluteError": 11362500,
+          "bounds": [
+            29,
+            9,
+            1570,
+            1230
+          ]
+        }
+      }
+    },
+    "after": {
+      "binary": "661b837cda671580035dcf28f1f8089086139fc59d742dc9dcd9cedcfa0fbe7e",
+      "artifact": "32e270a2a1834719bc2d1ae6eeb243a70b5d4d9c98737bc0f4086d76362355af",
+      "surfaces": {
+        "native": {
+          "pngDigestSequenceSha256": "75fb5cb231b7d2f652929fd65371f681f6ae50c06cf7e4545a518a4bd231f1c1",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "web": {
+          "pngDigestSequenceSha256": "1193d020e6afc59d946bf537dbd2e32112917b3e333de235f81e550f2be4aed0",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "hero": {
+          "pngDigestSequenceSha256": "b972daaec8cd0ff3bb0da38ebed02df9c63dbb8fd4581dd6a41128e46c5caaaa",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "totalAbsoluteError": {
+        "nativeWeb": 32911662,
+        "nativeReference": 519885149,
+        "webReference": 515565325
+      },
+      "sample": {
+        "frame": "0034.png",
+        "step": 6,
+        "elapsed_us": 566666,
+        "hashes": {
+          "native": "d59b597f8ea15ed063a27197328b0ec026bdebfb6f2f535a6b68878cccddb227",
+          "web": "14dd49c766106a76acdcedf53c703c4c0c43b49600016dc8ff91e0640c64a625",
+          "hero": "759b8cd0c803701c9799eb186048f588b05438dc0119a154c7d8c21639671704"
+        },
+        "nativeWeb": {
+          "changedPixels": 6969,
+          "maxChannelError": 200,
+          "absoluteError": 757958,
+          "bounds": [
+            545,
+            568,
+            1034,
+            1163
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 58215,
+          "maxChannelError": 228,
+          "absoluteError": 8590568,
+          "bounds": [
+            29,
+            9,
+            1570,
+            1230
+          ]
+        },
+        "webReference": {
+          "changedPixels": 57763,
+          "maxChannelError": 228,
+          "absoluteError": 8429270,
+          "bounds": [
+            29,
+            9,
+            1570,
+            1230
+          ]
+        }
+      }
+    }
+  },
+  "color-slider-full-60": {
+    "referenceFramesIdentical": true,
+    "before": {
+      "binary": "3c63947378ff5eed647ec389905e9b8b582356d07bcbeb9a94749657c2a7f65b",
+      "artifact": "26d3fb8c49042cdc676d7dabb84649453c3210911109347285d1c334f20db965",
+      "surfaces": {
+        "native": {
+          "pngDigestSequenceSha256": "ba5a50a5687e3825b33220c8a0ef8df1e48fa4ce831d3c4a7c83d6fb40898c96",
+          "changes": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ]
+        },
+        "web": {
+          "pngDigestSequenceSha256": "d6114e9b1f0877c390ffe945e86cece9d18c2e9a91958fdb121311e8a926302a",
+          "changes": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ]
+        },
+        "hero": {
+          "pngDigestSequenceSha256": "e379a16b775582968d8f20b1c1feb3c0133cc7bec74a2c6ec657631facb82424",
+          "changes": [
+            10,
+            17
+          ]
+        }
+      },
+      "totalAbsoluteError": {
+        "nativeWeb": 6235529,
+        "nativeReference": 115290969,
+        "webReference": 119722056
+      },
+      "sample": {
+        "frame": "0017.png",
+        "step": 5,
+        "elapsed_us": 283333,
+        "hashes": {
+          "native": "7d5b6de4a2c226057f1cb31a69b575f84616d94b7bf7404e219a0cfb73188e45",
+          "web": "f1a0f600608d0fc7478851a0b060abc6d1603bb11d2ac126c742832ef54d3584",
+          "hero": "5db833173bc073bd4c3e8ca04f65e94b2100f77453a04a7cf1f3c39fc9344d05"
+        },
+        "nativeWeb": {
+          "changedPixels": 736,
+          "maxChannelError": 195,
+          "absoluteError": 93518,
+          "bounds": [
+            482,
+            244,
+            1118,
+            267
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 45915,
+          "maxChannelError": 255,
+          "absoluteError": 2147313,
+          "bounds": [
+            29,
+            21,
+            1570,
+            538
+          ]
+        },
+        "webReference": {
+          "changedPixels": 45987,
+          "maxChannelError": 255,
+          "absoluteError": 2214099,
+          "bounds": [
+            29,
+            21,
+            1570,
+            538
+          ]
+        }
+      }
+    },
+    "after": {
+      "binary": "661b837cda671580035dcf28f1f8089086139fc59d742dc9dcd9cedcfa0fbe7e",
+      "artifact": "32e270a2a1834719bc2d1ae6eeb243a70b5d4d9c98737bc0f4086d76362355af",
+      "surfaces": {
+        "native": {
+          "pngDigestSequenceSha256": "6a38e16f4a7ede8e3741ef50b12f35a50bc71024a94858347387ddd76c8dd10f",
+          "changes": [
+            10,
+            17
+          ]
+        },
+        "web": {
+          "pngDigestSequenceSha256": "618648d7fa5f92a7384637608a8e27c8d1ad50d39e1780a2b78e63a6b61a74d4",
+          "changes": [
+            10,
+            17
+          ]
+        },
+        "hero": {
+          "pngDigestSequenceSha256": "e379a16b775582968d8f20b1c1feb3c0133cc7bec74a2c6ec657631facb82424",
+          "changes": [
+            10,
+            17
+          ]
+        }
+      },
+      "totalAbsoluteError": {
+        "nativeWeb": 6235529,
+        "nativeReference": 106066055,
+        "webReference": 110497142
+      },
+      "sample": {
+        "frame": "0017.png",
+        "step": 5,
+        "elapsed_us": 283333,
+        "hashes": {
+          "native": "078377c7bcafc5cbae299943d48ae7b2a5450b781cb0a32466687ca5e6271d6b",
+          "web": "200d0d49271036938f090ee7d29897f2e9d80ac6da80026ee966c73bf3bfd54c",
+          "hero": "5db833173bc073bd4c3e8ca04f65e94b2100f77453a04a7cf1f3c39fc9344d05"
+        },
+        "nativeWeb": {
+          "changedPixels": 736,
+          "maxChannelError": 195,
+          "absoluteError": 93518,
+          "bounds": [
+            482,
+            244,
+            1118,
+            267
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 44796,
+          "maxChannelError": 170,
+          "absoluteError": 1540706,
+          "bounds": [
+            29,
+            21,
+            1570,
+            538
+          ]
+        },
+        "webReference": {
+          "changedPixels": 44868,
+          "maxChannelError": 221,
+          "absoluteError": 1607492,
+          "bounds": [
+            29,
+            21,
+            1570,
+            538
+          ]
+        }
+      }
+    }
+  }
+}

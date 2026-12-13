@@ -840,6 +840,7 @@ pub(super) const LIST_BOX: ReferenceMetadata = ReferenceMetadata {
 const TAG_GROUP_REQUIRED_PARTS: &[&str] = &["TagGroup", "TagGroup.List", "Tag", "Tag.RemoveButton"];
 
 const TAG_GROUP_API: &[ApiDoc] = &[
+    ApiDoc { owner: "TagGroup", prop: "aria-label", ty: "string", default: "—", description: "Names a populated grid or empty group without painting a label. Overrides the visible label for accessibility.", rust_owner: "TagGroup", rust: "aria_label(text)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TagGroup", prop: "selectionMode", ty: "\"none\" | \"single\" | \"multiple\"", default: "\"none\"", description: "Chooses inert, single, or multiple tag selection.", rust_owner: "TagGroup", rust: "selection_mode(SelectionMode)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TagGroup", prop: "selectedKeys", ty: "Selection", default: "—", description: "Controlled selected keys; the owner must accept reported changes.", rust_owner: "TagGroup", rust: "selected_keys(keys)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TagGroup", prop: "defaultSelectedKeys", ty: "Selection", default: "—", description: "Seeds the group's uncontrolled selected-key set once.", rust_owner: "TagGroup", rust: "default_selected_keys(keys)", status: ImplementationStatus::Implemented },

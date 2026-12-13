@@ -429,6 +429,7 @@
   "select/in-surface": "select/on-surface",
   "select/multiple-select": "select/multiple-select",
   "select/required": "select/required",
+  "select/usage": "select/default",
   "select/variants": "select/variants",
   "select/with-clear-button": "select/with-clear-button",
   "select/with-description": "select/with-description",

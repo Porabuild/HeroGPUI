@@ -39,6 +39,53 @@ fn custom_select_rows_keep_label_typeahead_and_selection(cx: &mut TestAppContext
 }
 
 #[gpui::test]
+fn select_default_spacing_and_explicit_zero_preserve_hit_targets(cx: &mut TestAppContext) {
+    // Only direct ListBox siblings receive mt-1. A virtualizer instead
+    // positions all options in one child and owns the entire stride.
+    for (virtualized, compact, stride) in
+        [(false, false, 40.), (false, true, 36.), (true, false, 36.)]
+    {
+        harness::still();
+        let selections = Rc::new(RefCell::new(Vec::new()));
+        let sink = selections.clone();
+        let host = harness::open_host(cx, move || {
+            let sink = sink.clone();
+            Select::new(
+                "spacing",
+                vec![
+                    PickerItem::new("first", "First"),
+                    PickerItem::new("second", "Second"),
+                ],
+            )
+            .when(virtualized, |s| s.row_height(px(36.)))
+            .when(compact, |s| s.panel_gap(px(0.)))
+            .item_content(|key, _, _, _| {
+                let marker = format!("spacing-{key}");
+                gpui::div()
+                    .size(px(16.))
+                    .debug_selector(move || marker)
+                    .into_any_element()
+            })
+            .on_selection_change(move |value, _, _| sink.borrow_mut().push(value.clone()))
+            .into_any_element()
+        });
+        harness::click(host, 20., 18.);
+        let first = host.debug_bounds("spacing-first").unwrap().center();
+        let second = host.debug_bounds("spacing-second").unwrap().center();
+        assert_eq!(second.y - first.y, px(stride));
+        if stride > 36. {
+            harness::click(host, f32::from(first.x), f32::from(first.y) + 20.);
+            assert!(
+                selections.borrow().is_empty(),
+                "the gap must not choose an option"
+            );
+        }
+        harness::click(host, f32::from(second.x), f32::from(second.y));
+        assert_eq!(&*selections.borrow(), &[Some("second".into())]);
+    }
+}
+
+#[gpui::test]
 fn select_gap_spaces_natural_and_virtual_option_content(cx: &mut TestAppContext) {
     harness::still();
     let cx = harness::open_host(cx, || {

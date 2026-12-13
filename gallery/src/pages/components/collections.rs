@@ -1200,9 +1200,6 @@ impl Gallery {
             crate::pages::Page::TagGroup.import_line(),
             vec![
                 // v3's Usage is four icon tags in single-selection mode.
-                // v3 names the group with `aria-label="Tags"` only; the
-                // port's `label` always paints, so the group goes unnamed
-                // rather than gaining a visible label v3 does not have.
                 (
                     "Usage",
                     specimen_body("tg-main", col(vec![h::TagGroup::new(
@@ -1218,6 +1215,7 @@ impl Gallery {
                                 .icon(h::IconName::ShoppingBag.path()),
                         ],
                     )
+                    .aria_label("Tags")
                     .selection_mode(SelectionMode::Single)
                     .into_any_element()]), cx),
                 ),

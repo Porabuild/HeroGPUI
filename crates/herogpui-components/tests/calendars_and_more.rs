@@ -25,10 +25,8 @@
 //!   at y = 75 (the same header stack as the Calendar, half of a 38px cell)
 //!   and rows step 40px (38 cell + 2 gap).
 //! - Select: the trigger is the 36px field at the origin (centre (60, 18));
-//!   the popover hangs from `placed_field_panel(BottomStart, 6px)` at top 42
-//!   with `py(6)`, so option row *i* centres at `66 + 36i`. A `section_before`
-//!   heading is drawn *above* its option inside the same slot: the header
-//!   occupies the top ~24px and the option the bottom 36px.
+//!   natural rows are separated by a 4px gap. The section test reads the
+//!   rendered option bounds to distinguish a heading from its option.
 //! - ColorPicker: the trigger is the swatch + hex label row, 24px tall
 //!   (`SizeXl::Sm` swatch), so the panel hangs at top 30 and the `ColorArea`
 //!   (240x160) spans x 8..248, y 38..198 after its 8px top/inline inset.
@@ -1515,9 +1513,17 @@ fn select_row_pick_reports_the_close_once(cx: &mut TestAppContext) {
     click(cx, 60., 18.);
     assert_eq!(opened.borrow().as_slice(), ["open:true"]);
 
-    // Rows 0..2 occupy y 48..156; the row-3 slot (156..216) holds the
-    // `pt-6 pb-2` heading across its top ~24px and the option's 36px below.
-    click(cx, 60., 165.);
+    // Probe the heading between Cherry and Durian, excluding the 4px
+    // sibling gap. The heading has 6px + 16px line height + 4px padding.
+    let cherry = cx
+        .debug_bounds(r#"select-list-Name("sel-sections")-opt-2"#)
+        .unwrap();
+    let durian = cx
+        .debug_bounds(r#"select-list-Name("sel-sections")-opt-3"#)
+        .unwrap();
+    let heading_top = cherry.bottom() + px(4.);
+    assert_eq!(durian.top() - heading_top, px(26.));
+    click(cx, 60., f32::from(heading_top + px(13.)));
     assert!(
         picked.borrow().is_empty(),
         "a section heading must not be selectable"
@@ -1531,7 +1537,7 @@ fn select_row_pick_reports_the_close_once(cx: &mut TestAppContext) {
     // The option under the heading is a normal pick: the selection is
     // reported, and the close is reported exactly once — the caller's flag
     // flips to false, so the next render keeps the panel shut.
-    click(cx, 60., 195.);
+    click(cx, 60., f32::from(durian.center().y));
     assert_eq!(
         picked.borrow().as_slice(),
         ["Some(\"Durian\")"],

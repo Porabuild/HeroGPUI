@@ -25,113 +25,6 @@ pub struct ColorSliderThumbState {
 }
 
 const COLOR_SLIDER_TRACK_INSET_PX: f32 = 10.0;
-const COLOR_SLIDER_THUMB_TRANSITION_MS: u64 = 250;
-
-#[derive(Clone)]
-struct ColorSliderThumbMotion {
-    target: f32,
-    generation: usize,
-    from: f32,
-    position: Rc<Cell<f32>>,
-}
-
-struct ColorSliderThumbMotionFrame {
-    base: ElementId,
-    generation: usize,
-    from: f32,
-    to: f32,
-    position: Rc<Cell<f32>>,
-    animate: bool,
-}
-
-impl ColorSliderThumbMotionFrame {
-    fn render(self, thumb: gpui::Div, travel: Pixels, vertical: bool) -> gpui::AnyElement {
-        if !self.animate {
-            self.position.set(self.to);
-            return thumb.into_any_element();
-        }
-
-        let base = self.base;
-        let generation = self.generation;
-        let from = self.from;
-        let to = self.to;
-        let position = self.position;
-        thumb
-            .relative()
-            .with_animation(
-                element_id::indexed(&base, "thumb-position", generation),
-                Animation::new(Duration::from_millis(COLOR_SLIDER_THUMB_TRANSITION_MS))
-                    .with_easing(|t| crate::anim::Curve::Out.at(t)),
-                move |thumb, delta| {
-                    let next = from + (to - from) * delta;
-                    position.set(next);
-                    // The wrapper has already moved to the target. Offset the
-                    // visual child back toward the live frame until the tween
-                    // reaches the endpoint. Vertical tracks measure from the
-                    // opposite edge, so their sign is reversed.
-                    let offset = color_slider_thumb_transition_offset(next, to, travel, vertical);
-                    if vertical {
-                        thumb.top(offset)
-                    } else {
-                        thumb.left(offset)
-                    }
-                },
-            )
-            .into_any_element()
-    }
-}
-
-fn color_slider_thumb_motion(
-    id: &ElementId,
-    target: f32,
-    window: &mut Window,
-    cx: &mut App,
-) -> ColorSliderThumbMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, "thumb-position"), cx, |_, _| {
-        ColorSliderThumbMotion {
-            target,
-            generation: 0,
-            from: target,
-            position: Rc::new(Cell::new(target)),
-        }
-    });
-    let mut current = state.read(cx).clone();
-    if (current.target - target).abs() > f32::EPSILON {
-        current.target = target;
-        current.generation = current.generation.wrapping_add(1);
-        current.from = current.position.get();
-        state.update(cx, |stored, _| *stored = current.clone());
-    }
-    if ActiveTheme::reduce_motion(cx) && (current.position.get() - target).abs() > f32::EPSILON {
-        current.from = target;
-        current.position.set(target);
-        state.update(cx, |stored, _| *stored = current.clone());
-    }
-    ColorSliderThumbMotionFrame {
-        base: id.clone(),
-        generation: current.generation,
-        from: current.from,
-        to: target,
-        position: current.position,
-        animate: current.generation != 0
-            && !ActiveTheme::reduce_motion(cx)
-            && (current.from - target).abs() > f32::EPSILON,
-    }
-}
-
-pub(super) fn color_slider_thumb_transition_offset(
-    from: f32,
-    to: f32,
-    travel: Pixels,
-    vertical: bool,
-) -> Pixels {
-    let offset = if vertical {
-        (to - from) * f32::from(travel)
-    } else {
-        (from - to) * f32::from(travel)
-    };
-    px(offset)
-}
 
 /// ColorSlider — adjusts a single channel along a gradient track.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
@@ -354,7 +247,7 @@ struct DisabledRamp {
     channel: ColorChannel,
     length: f32,
     vertical: bool,
-    thumb: Option<f32>,
+    thumb: f32,
 }
 
 impl PartialEq for DisabledRamp {
@@ -396,12 +289,10 @@ impl DisabledRamp {
             } else {
                 pos
             };
-            if let Some(thumb) = self.thumb {
-                let dx = axis - (inset + thumb * travel);
-                let dy = side - 10.;
-                if dx * dx + dy * dy < 8. * 8. {
-                    return image::Rgba([0; 4]);
-                }
+            let dx = axis - (inset + self.thumb * travel);
+            let dy = side - 10.;
+            if dx * dx + dy * dy < 8. * 8. {
+                return image::Rgba([0; 4]);
             }
             let t = ((axis - inset) / travel).clamp(0., 1.);
             let color = self
@@ -627,7 +518,6 @@ impl RenderOnce for ColorSlider {
         // numbers for the same colour.
         let raw = self.value.channel_in(self.channel, self.color_space);
         let norm = ((raw - min) / (max - min)).clamp(0.0, 1.0);
-        let thumb_motion = color_slider_thumb_motion(&self.id, norm, window, cx);
         let default_thumb_color = cx.colors().default.color;
         // `.color-slider__track` is `relative rounded-2xl` with the gradient
         // inside it; `.color-slider__output` is the value read-out above.
@@ -678,15 +568,13 @@ impl RenderOnce for ColorSlider {
             .overflow_hidden();
 
         if self.is_disabled {
-            let settled =
-                !thumb_motion.animate || (thumb_motion.position.get() - norm).abs() < f32::EPSILON;
             let disabled = DisabledRamp {
                 value: self.display_color(),
                 space: self.color_space,
                 channel: self.channel,
                 length: f32::from(self.length).max(1.),
                 vertical,
-                thumb: settled.then_some(norm),
+                thumb: norm,
             };
             layers = layers.child(disabled.render(&self.id, window, cx));
         } else {
@@ -774,6 +662,9 @@ impl RenderOnce for ColorSlider {
                 .shadow(color_track_shadows()),
         );
 
+        // React Aria moves the thumb with left/top. HeroUI transitions only
+        // transform and shadow. Interpolating this offset would make the
+        // visible thumb trail its hit target and the reported channel value.
         // A vertical slider's zero end is at the bottom, so the offset is
         // measured from the far edge.
         let travel = (f32::from(self.length) - COLOR_SLIDER_TRACK_INSET_PX * 2.0).max(0.0);
@@ -836,7 +727,7 @@ impl RenderOnce for ColorSlider {
                     gpui::CursorStyle::OpenHand
                 })
             })
-            .child(thumb_motion.render(thumb_visual, px(travel), vertical));
+            .child(thumb_visual);
         if !self.is_disabled {
             let hovered = thumb_hovered;
             thumb = thumb.on_hover(move |is_hovered, _, cx| {
@@ -1216,7 +1107,7 @@ mod disabled_ramp_tests {
             channel: ColorChannel::Hue,
             length: 200.,
             vertical: false,
-            thumb: None,
+            thumb: 0.5,
         }
     }
 
@@ -1246,7 +1137,6 @@ mod disabled_ramp_tests {
         let ramp = DisabledRamp {
             value: PickerColor::hsb(0., 1., 1.),
             channel: ColorChannel::Alpha,
-            thumb: Some(0.5),
             ..hue()
         };
         let image = ramp.texture().image;
@@ -1256,13 +1146,13 @@ mod disabled_ramp_tests {
         assert_eq!(pixels[399], [0, 0, 255, 255]);
         assert_eq!(pixels[20 * 400 + 200], [0; 4]);
         assert_eq!(pixels[20 * 400 + 216][3], 255);
-        let moving = DisabledRamp {
-            thumb: None,
+        let shifted = DisabledRamp {
+            thumb: 0.25,
             ..ramp
         };
-        assert!(moving != ramp);
+        assert!(shifted != ramp);
         assert_eq!(
-            moving.texture().image.as_bytes(0).unwrap()[(20 * 400 + 200) * 4 + 3],
+            shifted.texture().image.as_bytes(0).unwrap()[(20 * 400 + 200) * 4 + 3],
             255
         );
     }

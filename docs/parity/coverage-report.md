@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `728c97a10a563f5d08051fd210ac5ad70123931f9807d1393863b8349ca8e791`
+Inventory verification: `e769e5d33c9fdfbc282dd0c3c88513c981f6629d1f3bf322caf73c5359116c6c`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -12,9 +12,9 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Metric | Count |
 | --- | --- |
-| Specimens | 822 |
+| Specimens | 856 |
 | Verified | 0 |
-| Outstanding | 822 |
+| Outstanding | 856 |
 | Unobserved/unreviewed | 822 |
 | Components | 69 |
 | Gallery sections | 815 |
@@ -25,7 +25,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | --- | --- |
 | implemented-unverified | 7 |
 | intentional-deviation | 0 |
-| measured-gap | 0 |
+| measured-gap | 34 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
@@ -36,11 +36,11 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Surface | With evidence | Missing evidence |
 | --- | --- | --- |
-| upstream | 5 | 817 |
-| native | 1 | 821 |
-| wasm | 1 | 821 |
-| tests | 5 | 817 |
-| all_surfaces | 1 | 821 |
+| upstream | 39 | 817 |
+| native | 35 | 821 |
+| wasm | 35 | 821 |
+| tests | 39 | 817 |
+| all_surfaces | 35 | 821 |
 
 ## Scripted runs
 
@@ -49,6 +49,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-13 | yes | 815 | 0 | 815 |
 | `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-13 | yes | 815 | 0 | 815 |
 | `docs/parity/runs/native-ce7bd3af.json` | native-route-smoke | - | unknown | 0 | 0 | 0 |
+| `docs/parity/runs/native-route-smoke.json` | native-route-smoke | 2026-12-13 | yes | 0 | 0 | 0 |
 | `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-13 | yes | 815 | 0 | 815 |
 
 Gallery sections with a current passing run: **815** of 815. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
@@ -59,62 +60,62 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | --- | --- | --- | --- |
 | Accordion | 11 | 0 | 11 |
 | Alert | 5 | 0 | 5 |
-| Alert Dialog | 13 | 0 | 13 |
+| Alert Dialog | 14 | 0 | 14 |
 | Autocomplete | 23 | 0 | 23 |
 | Avatar | 7 | 0 | 7 |
 | AvatarGroup | 7 | 0 | 7 |
 | Badge | 8 | 0 | 8 |
 | Breadcrumbs | 5 | 0 | 5 |
-| Button | 20 | 0 | 20 |
+| Button | 24 | 0 | 24 |
 | Button Group | 9 | 0 | 9 |
 | Calendar | 22 | 0 | 22 |
 | Card | 6 | 0 | 6 |
-| Checkbox | 16 | 0 | 16 |
+| Checkbox | 20 | 0 | 20 |
 | Checkbox Group | 11 | 0 | 11 |
 | Chip | 7 | 0 | 7 |
-| Close Button | 7 | 0 | 7 |
+| Close Button | 8 | 0 | 8 |
 | Color Area | 7 | 0 | 7 |
 | Color Field | 20 | 0 | 20 |
 | Color Picker | 6 | 0 | 6 |
-| Color Slider | 9 | 0 | 9 |
+| Color Slider | 10 | 0 | 10 |
 | Color Swatch | 7 | 0 | 7 |
 | Color Swatch Picker | 12 | 0 | 12 |
 | Combo Box | 31 | 0 | 31 |
 | Date Field | 16 | 0 | 16 |
 | Date Picker | 10 | 0 | 10 |
 | Date Range Picker | 10 | 0 | 10 |
-| Disclosure | 6 | 0 | 6 |
-| Drawer | 8 | 0 | 8 |
-| Dropdown | 26 | 0 | 26 |
+| Disclosure | 7 | 0 | 7 |
+| Drawer | 10 | 0 | 10 |
+| Dropdown | 27 | 0 | 27 |
 | Fieldset | 2 | 0 | 2 |
 | Form | 2 | 0 | 2 |
-| Input | 9 | 0 | 9 |
+| Input | 10 | 0 | 10 |
 | Input Group | 26 | 0 | 26 |
 | Input OTP | 12 | 0 | 12 |
 | Kbd | 7 | 0 | 7 |
 | Label & Messages | 13 | 0 | 13 |
-| Link | 6 | 0 | 6 |
+| Link | 7 | 0 | 7 |
 | List Box | 18 | 0 | 18 |
 | Meter | 6 | 0 | 6 |
-| Modal | 14 | 0 | 14 |
+| Modal | 17 | 0 | 17 |
 | Number Field | 18 | 0 | 18 |
 | Pagination | 12 | 0 | 12 |
-| Popover | 6 | 0 | 6 |
+| Popover | 8 | 0 | 8 |
 | Progress Bar | 7 | 0 | 7 |
 | Progress Circle | 7 | 0 | 7 |
 | Radio Group | 13 | 0 | 13 |
 | Range Calendar | 21 | 0 | 21 |
 | Scroll Shadow | 9 | 0 | 9 |
 | Search Field | 15 | 0 | 15 |
-| Select | 30 | 0 | 30 |
+| Select | 32 | 0 | 32 |
 | Separator | 8 | 0 | 8 |
 | Shared focus modality | 1 | 0 | 1 |
-| Sheet | 14 | 0 | 14 |
+| Sheet | 15 | 0 | 15 |
 | Skeleton | 8 | 0 | 8 |
-| Slider | 22 | 0 | 22 |
+| Slider | 23 | 0 | 23 |
 | Spinner | 6 | 0 | 6 |
 | Surface | 3 | 0 | 3 |
-| Switch | 15 | 0 | 15 |
+| Switch | 19 | 0 | 19 |
 | Table | 21 | 0 | 21 |
 | Tabs | 18 | 0 | 18 |
 | Tag Group | 18 | 0 | 18 |
@@ -122,16 +123,16 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | Text Field | 12 | 0 | 12 |
 | Time Field | 16 | 0 | 16 |
 | Toast | 15 | 0 | 15 |
-| Toggle Button | 17 | 0 | 17 |
+| Toggle Button | 20 | 0 | 20 |
 | Toolbar | 7 | 0 | 7 |
-| Tooltip | 10 | 0 | 10 |
+| Tooltip | 11 | 0 | 11 |
 | Typography | 7 | 0 | 7 |
 
 ## Explicit gap queues
 
-- Measured gaps: **0**
+- Measured gaps: **34**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **822**
+- Unresolved specimen records: **856**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

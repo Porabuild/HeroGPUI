@@ -1216,15 +1216,6 @@ mod tests {
         assert!(track.iter().all(|shadow| shadow.inset
             && shadow.blur_radius == px(0.)
             && shadow.spread_radius == px(0.)));
-
-        assert_eq!(
-            color_slider_thumb_transition_offset(0.25, 0.75, px(200.), false,),
-            px(-100.)
-        );
-        assert_eq!(
-            color_slider_thumb_transition_offset(0.25, 0.75, px(200.), true,),
-            px(100.)
-        );
     }
 
     #[test]

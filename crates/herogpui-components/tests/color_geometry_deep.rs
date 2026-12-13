@@ -337,6 +337,55 @@ fn color_slider_drag_clamps_and_ends_after_release_outside(cx: &mut TestAppConte
     );
 }
 
+/// The 3.2.7 thumb transition covers transform and box-shadow. React Aria
+/// positions the thumb by left/top, which must follow the current value
+/// immediately, including while the pointer is still held down.
+#[gpui::test]
+fn color_slider_painted_thumb_tracks_each_pointer_sample(cx: &mut TestAppContext) {
+    for vertical in [false, true] {
+        let host = open_host(cx, move || {
+            let seed = PickerColor::hsb(0., 1., 1.);
+            ColorSlider::new("pointer-track", seed, ColorChannel::Hue)
+                .default_value(seed)
+                .orientation(if vertical {
+                    Orientation::Vertical
+                } else {
+                    Orientation::Horizontal
+                })
+                .length(px(240.))
+                .show_label(false)
+                .thumb(|_| {
+                    gpui::div()
+                        .size_full()
+                        .debug_selector(|| "painted-thumb".into())
+                        .into_any_element()
+                })
+                .into_any_element()
+        });
+        let at = |v: f32| {
+            if vertical {
+                point(px(10.), px(v))
+            } else {
+                point(px(v), px(10.))
+            }
+        };
+        for (i, v) in [120., 175., 65.].into_iter().enumerate() {
+            if i == 0 {
+                host.simulate_mouse_down(at(v), MouseButton::Left, Modifiers::none());
+            } else {
+                host.simulate_mouse_move(at(v), Some(MouseButton::Left), Modifiers::none());
+            }
+            flush_frame(host);
+            let actual = host
+                .debug_bounds("painted-thumb")
+                .expect("thumb visible")
+                .center();
+            assert_eq!(actual, at(v), "vertical={vertical}, sample {i}");
+        }
+        host.simulate_mouse_up(at(65.), MouseButton::Left, Modifiers::none());
+    }
+}
+
 /// Pinned React Aria 1.20.0 exposes the shared `ColorThumbRenderProps` from a
 /// ColorSlider thumb. Pressing the current coordinate is deliberately used:
 /// dragging state must rerender even when no color-change callback fires.

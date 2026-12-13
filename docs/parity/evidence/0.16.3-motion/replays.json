@@ -1,0 +1,5999 @@
+{
+  "status": "measured-gap",
+  "runs": {
+    "alert-dialog/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/alert-dialog/default.tsx",
+        "sha256": "b7378d381e8716f0f141fb84d231e19f6f40533305c86750ebf6e3796770cf89"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 28,
+          "sequenceSha256": "d84724fadb48321ce30e32d41c236babf7ae9ed87cd5d4dc10b09b05e3f547df",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            14,
+            15,
+            16,
+            17,
+            21,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        },
+        "web": {
+          "unique": 28,
+          "sequenceSha256": "e8550491cced307d5bddf601f656f44118454ef0e7f66ad82fcf6097c6f0ac65",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            14,
+            15,
+            16,
+            17,
+            21,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        },
+        "hero": {
+          "unique": 38,
+          "sequenceSha256": "d6ec81881f0f2e65aeff3341ff65b3257aef60305927df9ba6d4962f6f3bb92d",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 22770652,
+          "peakFrame": 42,
+          "peak": {
+            "changedPixels": 6111,
+            "maxChannelError": 189,
+            "absoluteError": 604280,
+            "bounds": [
+              465,
+              126,
+              1138,
+              412
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 600900854,
+          "peakFrame": 33,
+          "peak": {
+            "changedPixels": 820965,
+            "maxChannelError": 169,
+            "absoluteError": 18258100,
+            "bounds": [
+              0,
+              0,
+              1600,
+              560
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 600749382,
+          "peakFrame": 33,
+          "peak": {
+            "changedPixels": 820973,
+            "maxChannelError": 156,
+            "absoluteError": 18225654,
+            "bounds": [
+              0,
+              0,
+              1600,
+              560
+            ]
+          }
+        }
+      }
+    },
+    "button/usage/pointer-cancel-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/button/basic.tsx",
+        "sha256": "6d95755efe9c17402dd45030b470c09890ac3613a578390996020c0d12788257"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 64,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "dark",
+      "input": [
+        "move:400,140",
+        "wait:140",
+        "down:400,140",
+        "wait:50",
+        "drag:40,12",
+        "wait:180",
+        "up:40,12",
+        "wait:300",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "49aeb35bcbb329c252c8a79e0da0dcb429b6b3ff30e24dcc6632e31d3615e1c2",
+      "surfaces": {
+        "native": {
+          "unique": 17,
+          "sequenceSha256": "860dbfdef24a429404d17910504a08d6ffe25fc6561a39559caacf3c343a587a",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            14,
+            16,
+            18,
+            22,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            35
+          ]
+        },
+        "web": {
+          "unique": 17,
+          "sequenceSha256": "3938adc1c8e820f8d70e0c7865ce1fefcd203888349e3569cb16ec30c929ada6",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            14,
+            16,
+            18,
+            22,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            35
+          ]
+        },
+        "hero": {
+          "unique": 19,
+          "sequenceSha256": "7ade4960dfd0390c826ac982e62c0dfd42c6567d1f5cdd948aae4516ad7ac6f5",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 3221105,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 799,
+            "maxChannelError": 195,
+            "absoluteError": 54229,
+            "bounds": [
+              743,
+              268,
+              857,
+              291
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 121306488,
+          "peakFrame": 22,
+          "peak": {
+            "changedPixels": 31730,
+            "maxChannelError": 240,
+            "absoluteError": 2578451,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 123243307,
+          "peakFrame": 22,
+          "peak": {
+            "changedPixels": 31870,
+            "maxChannelError": 240,
+            "absoluteError": 2598027,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "button/usage/pointer-full-120": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/button/basic.tsx",
+        "sha256": "6d95755efe9c17402dd45030b470c09890ac3613a578390996020c0d12788257"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 127,
+      "fps": 120,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "13b599a9ae02e6eccfd1f2ae800e703062e66e112b1e63e4074baa12e28a5d51",
+      "surfaces": {
+        "native": {
+          "unique": 29,
+          "sequenceSha256": "783a54b9ae184d09e8321ed628b558fa0a3cc0aa4ecfda40f41a6e55d14acb62",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            23,
+            27,
+            28,
+            31,
+            39,
+            54,
+            58,
+            59,
+            61,
+            67,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105
+          ]
+        },
+        "web": {
+          "unique": 29,
+          "sequenceSha256": "7709df1ffa669f9521467d98a32a88cb1c7d2ed1b2c88c627f876a03c933d0ea",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            23,
+            27,
+            28,
+            31,
+            39,
+            54,
+            58,
+            59,
+            61,
+            67,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105
+          ]
+        },
+        "hero": {
+          "unique": 85,
+          "sequenceSha256": "cc7f946677fa3fc1338e04ce42bd37375cfdbea3bed08db46b1e8cdbde4da59b",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 6012828,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 799,
+            "maxChannelError": 195,
+            "absoluteError": 54229,
+            "bounds": [
+              743,
+              268,
+              857,
+              291
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 183725634,
+          "peakFrame": 59,
+          "peak": {
+            "changedPixels": 21838,
+            "maxChannelError": 199,
+            "absoluteError": 1528395,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 187063514,
+          "peakFrame": 59,
+          "peak": {
+            "changedPixels": 21864,
+            "maxChannelError": 199,
+            "absoluteError": 1545931,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "button/usage/pointer-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/button/basic.tsx",
+        "sha256": "6d95755efe9c17402dd45030b470c09890ac3613a578390996020c0d12788257"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 17,
+          "sequenceSha256": "3d0b9bda2378bece66fcadd03de595ea0145bc8945681369504a93f8545c52a9",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            13,
+            15,
+            17,
+            21,
+            29,
+            31,
+            32,
+            35,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "web": {
+          "unique": 17,
+          "sequenceSha256": "4391803c51ee02c140e6b9a5935d8e68b81985999476e1b8516cd02078f17dc6",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            13,
+            15,
+            17,
+            21,
+            29,
+            31,
+            32,
+            35,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "hero": {
+          "unique": 45,
+          "sequenceSha256": "5c5cff0ef365a8f11733e5608f3537d6f5806d631f60a1a8fb4229f7c2e4aa49",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 3177806,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 799,
+            "maxChannelError": 195,
+            "absoluteError": 54229,
+            "bounds": [
+              743,
+              268,
+              857,
+              291
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 96903079,
+          "peakFrame": 31,
+          "peak": {
+            "changedPixels": 21838,
+            "maxChannelError": 199,
+            "absoluteError": 1528395,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 98675571,
+          "peakFrame": 31,
+          "peak": {
+            "changedPixels": 21864,
+            "maxChannelError": 199,
+            "absoluteError": 1545931,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "button/usage/pointer-reduce-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/button/basic.tsx",
+        "sha256": "6d95755efe9c17402dd45030b470c09890ac3613a578390996020c0d12788257"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "reduce",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 3,
+          "sequenceSha256": "e94dc835fecaf4c11dd489276dc2620a5c4fd5de9ef74f1bee71a99d512856d1",
+          "changes": [
+            1,
+            10,
+            27,
+            49
+          ]
+        },
+        "web": {
+          "unique": 3,
+          "sequenceSha256": "e21620da8019cba5e4d76c9001a91b035cfbc0dd8a0a20598a7ec6a10830db84",
+          "changes": [
+            1,
+            10,
+            27,
+            49
+          ]
+        },
+        "hero": {
+          "unique": 5,
+          "sequenceSha256": "455413bb2020ad813162ac00eae5a65ae0c44257b9f9d2023003edc22f85d8cb",
+          "changes": [
+            1,
+            10,
+            27,
+            49
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 3183919,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 799,
+            "maxChannelError": 195,
+            "absoluteError": 54229,
+            "bounds": [
+              743,
+              268,
+              857,
+              291
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 96331871,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 22363,
+            "maxChannelError": 199,
+            "absoluteError": 1513256,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 98161316,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 22374,
+            "maxChannelError": 199,
+            "absoluteError": 1528746,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "checkbox/usage/pointer-full-120": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/checkbox/basic.tsx",
+        "sha256": "3c3b615dadeb7848c9391e1e7477e830dcbbcbf8ebbc0fa773affb9c3c00b38d"
+      },
+      "downTargets": [
+        "LABEL"
+      ],
+      "frames": 127,
+      "fps": 120,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "13b599a9ae02e6eccfd1f2ae800e703062e66e112b1e63e4074baa12e28a5d51",
+      "surfaces": {
+        "native": {
+          "unique": 25,
+          "sequenceSha256": "8bf52cad0d7dad3af1954ad64f040fa4c9e19589d36b6d286b3abe04f05c8799",
+          "changes": [
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75
+          ]
+        },
+        "web": {
+          "unique": 25,
+          "sequenceSha256": "6b70a6ca4c72118972127ffd291af0e5d1bbbb2abd56e3f8f2e6210d3f2eb12b",
+          "changes": [
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75
+          ]
+        },
+        "hero": {
+          "unique": 49,
+          "sequenceSha256": "2c630db0bbb81e04fdf26359b91f9d1babbf9552f9823fff359d72f850717785",
+          "changes": [
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 41055419,
+          "peakFrame": 61,
+          "peak": {
+            "changedPixels": 2513,
+            "maxChannelError": 177,
+            "absoluteError": 323272,
+            "bounds": [
+              595,
+              268,
+              1019,
+              296
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 268090672,
+          "peakFrame": 75,
+          "peak": {
+            "changedPixels": 26066,
+            "maxChannelError": 248,
+            "absoluteError": 2158047,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 297498409,
+          "peakFrame": 75,
+          "peak": {
+            "changedPixels": 26435,
+            "maxChannelError": 248,
+            "absoluteError": 2389604,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "checkbox/usage/pointer-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/checkbox/basic.tsx",
+        "sha256": "3c3b615dadeb7848c9391e1e7477e830dcbbcbf8ebbc0fa773affb9c3c00b38d"
+      },
+      "downTargets": [
+        "LABEL"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 13,
+          "sequenceSha256": "aaec827dceb651af2893ed1f116df56e7703e8b6afac83cb79cd00bcad9d9d8d",
+          "changes": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ]
+        },
+        "web": {
+          "unique": 13,
+          "sequenceSha256": "e49b4fa0a2ba56890d00b9f2d0043c7c1ee5fdc3daf1c9f1919b5fb7100776ca",
+          "changes": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ]
+        },
+        "hero": {
+          "unique": 25,
+          "sequenceSha256": "9f888e65160321b77da5a3484e7095445c0a4f4c54a9aa26bb27bba7deac4c8b",
+          "changes": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 21659158,
+          "peakFrame": 32,
+          "peak": {
+            "changedPixels": 2513,
+            "maxChannelError": 177,
+            "absoluteError": 323272,
+            "bounds": [
+              595,
+              268,
+              1019,
+              296
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 141433099,
+          "peakFrame": 39,
+          "peak": {
+            "changedPixels": 26066,
+            "maxChannelError": 248,
+            "absoluteError": 2158047,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 156947417,
+          "peakFrame": 39,
+          "peak": {
+            "changedPixels": 26435,
+            "maxChannelError": 248,
+            "absoluteError": 2389604,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "checkbox/usage/pointer-rapid-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/checkbox/basic.tsx",
+        "sha256": "3c3b615dadeb7848c9391e1e7477e830dcbbcbf8ebbc0fa773affb9c3c00b38d"
+      },
+      "downTargets": [
+        "LABEL",
+        "LABEL"
+      ],
+      "frames": 60,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "dark",
+      "input": [
+        "move:400,140",
+        "wait:90",
+        "down:400,140",
+        "wait:50",
+        "up:400,140",
+        "wait:60",
+        "down:400,140",
+        "wait:40",
+        "up:400,140",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "7c3f9b76db2e060aeaabba6491f498e038f54b669643a74e1e65b47a88bd6060",
+      "surfaces": {
+        "native": {
+          "unique": 20,
+          "sequenceSha256": "2399fefde0bc8df13bebdd9745aef389bfedc8db8e14b37c76307a30ba61dab7",
+          "changes": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "web": {
+          "unique": 20,
+          "sequenceSha256": "550f29fa1218416c92c90857fc157036a9713571f6a5f6b5aa60a57a827ee1ce",
+          "changes": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "hero": {
+          "unique": 20,
+          "sequenceSha256": "562995f352343c8116bae68440c00f9c095ffb342dcd955d922fd0d36c62fe0f",
+          "changes": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 21527165,
+          "peakFrame": 24,
+          "peak": {
+            "changedPixels": 2714,
+            "maxChannelError": 209,
+            "absoluteError": 358788,
+            "bounds": [
+              598,
+              268,
+              1019,
+              296
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 148871967,
+          "peakFrame": 21,
+          "peak": {
+            "changedPixels": 24560,
+            "maxChannelError": 246,
+            "absoluteError": 2557397,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 163697968,
+          "peakFrame": 21,
+          "peak": {
+            "changedPixels": 24884,
+            "maxChannelError": 246,
+            "absoluteError": 2804496,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "checkbox/usage/pointer-reduce-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/checkbox/basic.tsx",
+        "sha256": "3c3b615dadeb7848c9391e1e7477e830dcbbcbf8ebbc0fa773affb9c3c00b38d"
+      },
+      "downTargets": [
+        "LABEL"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "reduce",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 2,
+          "sequenceSha256": "d0d3fa95351c6be992f729748002dc61dfb8ad198363b074ad3e1a4681c0e840",
+          "changes": [
+            27
+          ]
+        },
+        "web": {
+          "unique": 2,
+          "sequenceSha256": "7e910d9926d2082ef0f9d7af983c0c40f9148a46aee9a62851e9f27f4dd6f5e5",
+          "changes": [
+            27
+          ]
+        },
+        "hero": {
+          "unique": 13,
+          "sequenceSha256": "5282a426cbc82e0b11d152705a1c04fa3b314061260fdbd4664e438b2e320dd5",
+          "changes": [
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            49
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 21659157,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 2512,
+            "maxChannelError": 177,
+            "absoluteError": 323271,
+            "bounds": [
+              635,
+              268,
+              1019,
+              296
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 141798733,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 26096,
+            "maxChannelError": 229,
+            "absoluteError": 2167169,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 157313052,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 26465,
+            "maxChannelError": 229,
+            "absoluteError": 2398726,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "close-button/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/close-button/default.tsx",
+        "sha256": "b126470be2da0af85d88e92ffbb16bc902d13904185f37b7af9f78c751ddafb3"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 15,
+          "sequenceSha256": "b49e01af89ce0ce50d1afb00e98297df2a7799ac1f139ed480309a94b06cc11a",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            17,
+            28,
+            30,
+            31,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "web": {
+          "unique": 15,
+          "sequenceSha256": "9db9bf903746bad7f41816c31f65c02d738b5a7d772dc8e32949d52e243d5063",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            17,
+            28,
+            30,
+            31,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "hero": {
+          "unique": 42,
+          "sequenceSha256": "f81e9459d749546d7c4b994eaf80fe9ec3b9cb573f328ca3af0d7fd4145f3d3c",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 198116,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 132,
+            "maxChannelError": 14,
+            "absoluteError": 3212,
+            "bounds": [
+              790,
+              270,
+              810,
+              290
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 94573829,
+          "peakFrame": 20,
+          "peak": {
+            "changedPixels": 21294,
+            "maxChannelError": 77,
+            "absoluteError": 1418316,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 94734075,
+          "peakFrame": 20,
+          "peak": {
+            "changedPixels": 21294,
+            "maxChannelError": 77,
+            "absoluteError": 1419490,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "color-slider/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/color-slider/basic.tsx",
+        "sha256": "96bc3c2971f3f6fa547b7d7c2873740ba485508a09f5fedbe994403d61bc5c07"
+      },
+      "downTargets": [
+        "DIV"
+      ],
+      "frames": 69,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,152",
+        "wait:130",
+        "down:400,152",
+        "wait:90",
+        "drag:470,152",
+        "wait:170",
+        "up:470,152",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "8b3632a401567bda8477bb8d6bfc100c7499fb338735d30f73bc41b32a4bf18e",
+      "surfaces": {
+        "native": {
+          "unique": 3,
+          "sequenceSha256": "6a38e16f4a7ede8e3741ef50b12f35a50bc71024a94858347387ddd76c8dd10f",
+          "changes": [
+            10,
+            17
+          ]
+        },
+        "web": {
+          "unique": 3,
+          "sequenceSha256": "618648d7fa5f92a7384637608a8e27c8d1ad50d39e1780a2b78e63a6b61a74d4",
+          "changes": [
+            10,
+            17
+          ]
+        },
+        "hero": {
+          "unique": 3,
+          "sequenceSha256": "e379a16b775582968d8f20b1c1feb3c0133cc7bec74a2c6ec657631facb82424",
+          "changes": [
+            10,
+            17
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 6235529,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 747,
+            "maxChannelError": 195,
+            "absoluteError": 96779,
+            "bounds": [
+              482,
+              244,
+              1118,
+              267
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 106066055,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 44967,
+            "maxChannelError": 175,
+            "absoluteError": 1548689,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 110497142,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 45041,
+            "maxChannelError": 221,
+            "absoluteError": 1616914,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "disclosure/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/disclosure/basic.tsx",
+        "sha256": "7bc9e387c2cfc9f7df0a0d9e751dbba01a72de22b7f8ebba7987d23bb5b1b54e"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 180.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,18",
+        "wait:130",
+        "down:400,18",
+        "wait:260",
+        "up:400,18",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 26,
+          "sequenceSha256": "f497a44548763e635dc183503dfea25123172163d172b3a936b1ef10c077df68",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            13,
+            14,
+            15,
+            17,
+            20,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ]
+        },
+        "web": {
+          "unique": 26,
+          "sequenceSha256": "b2ae5a336896af4620fafe8b8a715f38b90a89224a84b36946a743f207f413a0",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            13,
+            14,
+            15,
+            17,
+            20,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ]
+        },
+        "hero": {
+          "unique": 38,
+          "sequenceSha256": "d1af84f4b3dde1d16c75f99c441ed76022988963c20f26aed4aefd5333f8b451",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 85542362,
+          "peakFrame": 29,
+          "peak": {
+            "changedPixels": 267795,
+            "maxChannelError": 221,
+            "absoluteError": 10781511,
+            "bounds": [
+              205,
+              37,
+              1395,
+              323
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 821172856,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 183952,
+            "maxChannelError": 251,
+            "absoluteError": 23558635,
+            "bounds": [
+              29,
+              0,
+              1570,
+              360
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 796594576,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 182038,
+            "maxChannelError": 251,
+            "absoluteError": 23176021,
+            "bounds": [
+              29,
+              0,
+              1570,
+              360
+            ]
+          }
+        }
+      }
+    },
+    "drawer/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/drawer/basic.tsx",
+        "sha256": "15b3151b1fcd11ca8e43fb3e0874b96926979689dee0bc037f18a6f5a9962c3f"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 27,
+          "sequenceSha256": "a3d04e6bbcd72183a921798586ff1fcef9d3e60086d09df630c86bc4ab6382c8",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            14,
+            15,
+            17,
+            22,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        },
+        "web": {
+          "unique": 27,
+          "sequenceSha256": "0ed327536a333e3cefaa22cf4f98653be7e37a7e332628979104eefb8663bda3",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            14,
+            15,
+            17,
+            22,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        },
+        "hero": {
+          "unique": 38,
+          "sequenceSha256": "77d62042ad8ffb16218dd4513a669c4f3e577db311b6d2adf8ab65c41fd353ad",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 42645600,
+          "peakFrame": 40,
+          "peak": {
+            "changedPixels": 15037,
+            "maxChannelError": 182,
+            "absoluteError": 1127411,
+            "bounds": [
+              712,
+              59,
+              1536,
+              487
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 424763591,
+          "peakFrame": 31,
+          "peak": {
+            "changedPixels": 420926,
+            "maxChannelError": 190,
+            "absoluteError": 45190083,
+            "bounds": [
+              29,
+              0,
+              1600,
+              560
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 442764607,
+          "peakFrame": 31,
+          "peak": {
+            "changedPixels": 421003,
+            "maxChannelError": 190,
+            "absoluteError": 45104446,
+            "bounds": [
+              29,
+              0,
+              1600,
+              560
+            ]
+          }
+        }
+      }
+    },
+    "drawer/usage/pointer-reduce-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/drawer/basic.tsx",
+        "sha256": "15b3151b1fcd11ca8e43fb3e0874b96926979689dee0bc037f18a6f5a9962c3f"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "reduce",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 4,
+          "sequenceSha256": "bef1d52d0dc98d9cbd9e9704456b012d8b2106b07dc607f924669cf0e92a4fd6",
+          "changes": [
+            1,
+            10,
+            27
+          ]
+        },
+        "web": {
+          "unique": 5,
+          "sequenceSha256": "ec1d734adeb44b283cd83c009b6cec391b84725589111d508c48f6578b3d053b",
+          "changes": [
+            1,
+            10,
+            27,
+            28
+          ]
+        },
+        "hero": {
+          "unique": 4,
+          "sequenceSha256": "b9b96f7fe62c23debc5b03d22620cf02b4e509350e578f36b9259461d641cd1f",
+          "changes": [
+            1,
+            10,
+            27
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 47131389,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 24208,
+            "maxChannelError": 183,
+            "absoluteError": 1260022,
+            "bounds": [
+              679,
+              59,
+              1535,
+              487
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 166938526,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 457298,
+            "maxChannelError": 251,
+            "absoluteError": 3067665,
+            "bounds": [
+              0,
+              0,
+              1552,
+              560
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 196445223,
+          "peakFrame": 28,
+          "peak": {
+            "changedPixels": 459142,
+            "maxChannelError": 251,
+            "absoluteError": 3782202,
+            "bounds": [
+              0,
+              0,
+              1552,
+              560
+            ]
+          }
+        }
+      }
+    },
+    "dropdown/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/dropdown/default.tsx",
+        "sha256": "bd37ddf0da16641596fd62c96909d62fe81748377073c7f901c702ad34ffbc83"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 26,
+          "sequenceSha256": "2d0829dfd8f315a9ddd027413611b4a87a01108db83af8d8caaa26876cd84f54",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            13,
+            15,
+            16,
+            17,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "web": {
+          "unique": 26,
+          "sequenceSha256": "30d0cad13f059b50f2062dfd1d3242384f0f44e45f40be97a938740a28b1c108",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            13,
+            15,
+            16,
+            17,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "hero": {
+          "unique": 23,
+          "sequenceSha256": "4548e1be1b4cee4e94795ddcb9791d65580b2da1f8a4da9ff991d8e2d87bee5c",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 13135928,
+          "peakFrame": 54,
+          "peak": {
+            "changedPixels": 2848,
+            "maxChannelError": 188,
+            "absoluteError": 325635,
+            "bounds": [
+              749,
+              268,
+              874,
+              540
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 221533667,
+          "peakFrame": 28,
+          "peak": {
+            "changedPixels": 154159,
+            "maxChannelError": 220,
+            "absoluteError": 6877414,
+            "bounds": [
+              29,
+              21,
+              1570,
+              560
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 229714811,
+          "peakFrame": 28,
+          "peak": {
+            "changedPixels": 154226,
+            "maxChannelError": 220,
+            "absoluteError": 6921670,
+            "bounds": [
+              29,
+              21,
+              1570,
+              560
+            ]
+          }
+        }
+      }
+    },
+    "input/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/input/basic.tsx",
+        "sha256": "3d19d3a980088e7a72f836d3c94adb06737c4ea7b014f133391af3d379faebd0"
+      },
+      "downTargets": [
+        "INPUT"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 22,
+          "sequenceSha256": "8e4c16acdb4d082988493df4882249cec4d22283c451974328785f081247cd11",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        "web": {
+          "unique": 22,
+          "sequenceSha256": "171d3d18d43bb8c719d393ed73615d8b2fc6150ff9e7177fbd1528fffcca2388",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ]
+        },
+        "hero": {
+          "unique": 20,
+          "sequenceSha256": "2f42a950057c80bfffd8555872ce5338d440d109b1a342bb00259b1aaf1c0617",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            29,
+            34,
+            39,
+            46,
+            50,
+            56,
+            61,
+            66
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 17969838,
+          "peakFrame": 22,
+          "peak": {
+            "changedPixels": 10751,
+            "maxChannelError": 118,
+            "absoluteError": 299537,
+            "bounds": [
+              536,
+              236,
+              1064,
+              324
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 129324159,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 70022,
+            "maxChannelError": 245,
+            "absoluteError": 3616511,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 139822645,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 70298,
+            "maxChannelError": 245,
+            "absoluteError": 3898664,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "link/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/link/basic.tsx",
+        "sha256": "30ab9cf2b6665bc63520e42bde0792b18d6f8ca7964448eb217698b6dd0103e5"
+      },
+      "downTargets": [
+        "A"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 3,
+          "sequenceSha256": "a6b1a66751e5a3e1bd80fbcd839bb1bd0da56a9747c2cb2eafba578067e42a67",
+          "changes": [
+            1,
+            10,
+            27,
+            49
+          ]
+        },
+        "web": {
+          "unique": 3,
+          "sequenceSha256": "95f5bafccb0afff94a8ae787c0aeab1615273030104a4f8ba7678eeb6536348c",
+          "changes": [
+            1,
+            10,
+            27,
+            49
+          ]
+        },
+        "hero": {
+          "unique": 21,
+          "sequenceSha256": "1a5c056f6c8dca965f486ac06861303b172b2e121c9c64830d1216b013e21025",
+          "changes": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            27,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 10641955,
+          "peakFrame": 1,
+          "peak": {
+            "changedPixels": 1685,
+            "maxChannelError": 174,
+            "absoluteError": 185761,
+            "bounds": [
+              700,
+              268,
+              898,
+              297
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 193336598,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 24749,
+            "maxChannelError": 221,
+            "absoluteError": 3117523,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 190067859,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 24753,
+            "maxChannelError": 221,
+            "absoluteError": 3091922,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "modal/usage/pointer-dismiss-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/modal/default.tsx",
+        "sha256": "1efecd9fab43ea190e4bbb577f1bac7c8a7fa85d99a13f3fafc4c1ee6e118d94"
+      },
+      "downTargets": [
+        "BUTTON",
+        "DIV"
+      ],
+      "frames": 79,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 480.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "dark",
+      "input": [
+        "move:400,240",
+        "wait:60",
+        "down:400,240",
+        "wait:50",
+        "up:400,240",
+        "wait:330",
+        "move:40,20",
+        "down:40,20",
+        "wait:60",
+        "up:40,20",
+        "wait:380",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "246f71a148bfd10f17d87118c0e0d1eda0e4b81eee6216fccba5f460a7f95976",
+      "surfaces": {
+        "native": {
+          "unique": 28,
+          "sequenceSha256": "b757821859ecd5de4abe394595e938aa8816202032c3f82f2dd192d0ecf852f7",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38
+          ]
+        },
+        "web": {
+          "unique": 24,
+          "sequenceSha256": "66e485103d1cd2dd6537dcfd30a80681f758699c5e6b835af33bcee6b7358d9f",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            33,
+            34
+          ]
+        },
+        "hero": {
+          "unique": 40,
+          "sequenceSha256": "47911ef8c84834d4770bae65c66b6de26ded0bc977f6c93d52af1d7f3ea90a42",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 72569229,
+          "peakFrame": 34,
+          "peak": {
+            "changedPixels": 1535977,
+            "maxChannelError": 165,
+            "absoluteError": 24828313,
+            "bounds": [
+              0,
+              0,
+              1600,
+              960
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 1120225293,
+          "peakFrame": 37,
+          "peak": {
+            "changedPixels": 1535909,
+            "maxChannelError": 245,
+            "absoluteError": 56059183,
+            "bounds": [
+              0,
+              0,
+              1600,
+              960
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 1128038958,
+          "peakFrame": 34,
+          "peak": {
+            "changedPixels": 1536000,
+            "maxChannelError": 246,
+            "absoluteError": 57569480,
+            "bounds": [
+              0,
+              0,
+              1600,
+              960
+            ]
+          }
+        }
+      }
+    },
+    "modal/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/modal/default.tsx",
+        "sha256": "1efecd9fab43ea190e4bbb577f1bac7c8a7fa85d99a13f3fafc4c1ee6e118d94"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 26,
+          "sequenceSha256": "f84268756a1cb3c4f7013ed4be00115d2cf76937401d1dd6ef7f621b16e4c85c",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            14,
+            15,
+            17,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        },
+        "web": {
+          "unique": 26,
+          "sequenceSha256": "dcc0ac76b751eb6553c02a86134b50c55d53765e479ac14c6f6b6f667b56022f",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            14,
+            15,
+            17,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        },
+        "hero": {
+          "unique": 38,
+          "sequenceSha256": "0a1b394e5b151ba1d0de7731dfe226c9e2931f99bd3d481a177f1b7549ced73a",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 16225576,
+          "peakFrame": 42,
+          "peak": {
+            "changedPixels": 4778,
+            "maxChannelError": 207,
+            "absoluteError": 419541,
+            "bounds": [
+              400,
+              126,
+              1202,
+              407
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 1345108424,
+          "peakFrame": 40,
+          "peak": {
+            "changedPixels": 798303,
+            "maxChannelError": 242,
+            "absoluteError": 36698953,
+            "bounds": [
+              0,
+              0,
+              1600,
+              560
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 1345436698,
+          "peakFrame": 40,
+          "peak": {
+            "changedPixels": 798402,
+            "maxChannelError": 242,
+            "absoluteError": 36687084,
+            "bounds": [
+              0,
+              0,
+              1600,
+              560
+            ]
+          }
+        }
+      }
+    },
+    "modal/usage/pointer-reduce-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/modal/default.tsx",
+        "sha256": "1efecd9fab43ea190e4bbb577f1bac7c8a7fa85d99a13f3fafc4c1ee6e118d94"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "reduce",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 4,
+          "sequenceSha256": "f838248f86001c525c64e0067927cb61031814b84d036d467f1fda054b3aa644",
+          "changes": [
+            1,
+            10,
+            27
+          ]
+        },
+        "web": {
+          "unique": 4,
+          "sequenceSha256": "d32e5d03f79c9e67789e3952ae15bd9e99f70a697e3000842858d987f47b74e0",
+          "changes": [
+            1,
+            10,
+            27
+          ]
+        },
+        "hero": {
+          "unique": 4,
+          "sequenceSha256": "f6ca3b5caef484950bbc2da2453c5c366cf4e2ec791e6d40456da19853aed6fb",
+          "changes": [
+            1,
+            10,
+            27
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 18516869,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 4778,
+            "maxChannelError": 207,
+            "absoluteError": 419541,
+            "bounds": [
+              400,
+              126,
+              1202,
+              407
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 1508226988,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 549846,
+            "maxChannelError": 251,
+            "absoluteError": 36596521,
+            "bounds": [
+              0,
+              0,
+              1600,
+              560
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 1508471865,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 549674,
+            "maxChannelError": 251,
+            "absoluteError": 36579760,
+            "bounds": [
+              0,
+              0,
+              1600,
+              560
+            ]
+          }
+        }
+      }
+    },
+    "popover/usage/pointer-dismiss-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/popover/basic.tsx",
+        "sha256": "f1f788417789b8b7af0b40e975f6fc0db1b4e603ed56d3fa2d7462c6979dfde2"
+      },
+      "downTargets": [
+        "BUTTON",
+        "BODY"
+      ],
+      "frames": 79,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 480.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "dark",
+      "input": [
+        "move:400,240",
+        "wait:60",
+        "down:400,240",
+        "wait:50",
+        "up:400,240",
+        "wait:330",
+        "move:40,20",
+        "down:40,20",
+        "wait:60",
+        "up:40,20",
+        "wait:380",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "246f71a148bfd10f17d87118c0e0d1eda0e4b81eee6216fccba5f460a7f95976",
+      "surfaces": {
+        "native": {
+          "unique": 22,
+          "sequenceSha256": "944abc7bc2e88455d34245102c6cb8a5ab446a4fe4790428ee4901d2dec4815b",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38
+          ]
+        },
+        "web": {
+          "unique": 21,
+          "sequenceSha256": "d50ba1bc5e6198cd715f92157b97e21809cdbc0cd367807e06e105508a7c905f",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37
+          ]
+        },
+        "hero": {
+          "unique": 37,
+          "sequenceSha256": "6956d02e01553a7b6a1ac5b1001e90661c4b2097eeefc8752c59f5430eecd172",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 22411635,
+          "peakFrame": 34,
+          "peak": {
+            "changedPixels": 109149,
+            "maxChannelError": 184,
+            "absoluteError": 4300476,
+            "bounds": [
+              548,
+              468,
+              1053,
+              750
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 428625604,
+          "peakFrame": 37,
+          "peak": {
+            "changedPixels": 145961,
+            "maxChannelError": 248,
+            "absoluteError": 12375259,
+            "bounds": [
+              29,
+              29,
+              1570,
+              930
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 427179985,
+          "peakFrame": 37,
+          "peak": {
+            "changedPixels": 145007,
+            "maxChannelError": 248,
+            "absoluteError": 12465219,
+            "bounds": [
+              29,
+              29,
+              1570,
+              930
+            ]
+          }
+        }
+      }
+    },
+    "popover/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/popover/basic.tsx",
+        "sha256": "f1f788417789b8b7af0b40e975f6fc0db1b4e603ed56d3fa2d7462c6979dfde2"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 26,
+          "sequenceSha256": "a6d5093075953a0dece2499440e0380beb6039d51a4f60db7c182ca0816650cc",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            13,
+            15,
+            17,
+            21,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "web": {
+          "unique": 26,
+          "sequenceSha256": "c834e1cd38676c0f03bae6dcc5aff97f51b50f5a5c0d466ddab6381b515dc2b7",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            13,
+            15,
+            17,
+            21,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "hero": {
+          "unique": 32,
+          "sequenceSha256": "e7b65449d27f2ce98c1982ada9a7606fe90ea1995552a888b3dfcd20f6cf7b57",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 22208936,
+          "peakFrame": 55,
+          "peak": {
+            "changedPixels": 6779,
+            "maxChannelError": 194,
+            "absoluteError": 578022,
+            "bounds": [
+              573,
+              268,
+              998,
+              512
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 374232313,
+          "peakFrame": 55,
+          "peak": {
+            "changedPixels": 137089,
+            "maxChannelError": 241,
+            "absoluteError": 9269807,
+            "bounds": [
+              29,
+              21,
+              1570,
+              560
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 366097079,
+          "peakFrame": 55,
+          "peak": {
+            "changedPixels": 135948,
+            "maxChannelError": 248,
+            "absoluteError": 9031371,
+            "bounds": [
+              29,
+              21,
+              1570,
+              560
+            ]
+          }
+        }
+      }
+    },
+    "select/usage/pointer-dark-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/select/default.tsx",
+        "sha256": "9dd1075a392bb4b3a5b88a7c359f3d77f9644efe5ac067a39d7e406043009e08"
+      },
+      "downTargets": [
+        "SPAN"
+      ],
+      "frames": 59,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 620.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "dark",
+      "input": [
+        "move:400,322",
+        "wait:120",
+        "down:400,322",
+        "wait:80",
+        "up:400,322",
+        "wait:390",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "bab4545179ccdb199b0bd561fd2d84a7bfa852dfcbf874517bbd548f0f6800e7",
+      "surfaces": {
+        "native": {
+          "unique": 18,
+          "sequenceSha256": "75fb5cb231b7d2f652929fd65371f681f6ae50c06cf7e4545a518a4bd231f1c1",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "web": {
+          "unique": 18,
+          "sequenceSha256": "1193d020e6afc59d946bf537dbd2e32112917b3e333de235f81e550f2be4aed0",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "hero": {
+          "unique": 18,
+          "sequenceSha256": "b972daaec8cd0ff3bb0da38ebed02df9c63dbb8fd4581dd6a41128e46c5caaaa",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 32911662,
+          "peakFrame": 25,
+          "peak": {
+            "changedPixels": 6969,
+            "maxChannelError": 200,
+            "absoluteError": 757958,
+            "bounds": [
+              545,
+              568,
+              1034,
+              1163
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 519885149,
+          "peakFrame": 16,
+          "peak": {
+            "changedPixels": 294381,
+            "maxChannelError": 228,
+            "absoluteError": 20012808,
+            "bounds": [
+              29,
+              9,
+              1570,
+              1230
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 515565325,
+          "peakFrame": 16,
+          "peak": {
+            "changedPixels": 294548,
+            "maxChannelError": 228,
+            "absoluteError": 20102412,
+            "bounds": [
+              29,
+              9,
+              1570,
+              1230
+            ]
+          }
+        }
+      }
+    },
+    "select/usage/pointer-light-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/select/default.tsx",
+        "sha256": "9dd1075a392bb4b3a5b88a7c359f3d77f9644efe5ac067a39d7e406043009e08"
+      },
+      "downTargets": [
+        "SPAN"
+      ],
+      "frames": 59,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 620.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,322",
+        "wait:120",
+        "down:400,322",
+        "wait:80",
+        "up:400,322",
+        "wait:390",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "bab4545179ccdb199b0bd561fd2d84a7bfa852dfcbf874517bbd548f0f6800e7",
+      "surfaces": {
+        "native": {
+          "unique": 18,
+          "sequenceSha256": "84d44dc21181297966b31f5aec35560dcab2d9281196a7d8a50305f194b605c1",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "web": {
+          "unique": 18,
+          "sequenceSha256": "9a93964a9611dec45b83c8bf3ffe6fc43c76ce3149b49ea01dfae2cb7a1d7ae5",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ]
+        },
+        "hero": {
+          "unique": 19,
+          "sequenceSha256": "9e3d3c07c367aec8c3e08c13470cf346109558b4ec9160a98b9fd00864ebadc7",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 32223796,
+          "peakFrame": 25,
+          "peak": {
+            "changedPixels": 6435,
+            "maxChannelError": 194,
+            "absoluteError": 752262,
+            "bounds": [
+              545,
+              569,
+              1034,
+              1161
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 333160426,
+          "peakFrame": 18,
+          "peak": {
+            "changedPixels": 409975,
+            "maxChannelError": 213,
+            "absoluteError": 17055481,
+            "bounds": [
+              29,
+              9,
+              1570,
+              1240
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 358906820,
+          "peakFrame": 18,
+          "peak": {
+            "changedPixels": 410259,
+            "maxChannelError": 215,
+            "absoluteError": 17156321,
+            "bounds": [
+              29,
+              9,
+              1570,
+              1240
+            ]
+          }
+        }
+      }
+    },
+    "sheet/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/sheet/basic.tsx",
+        "sha256": "8c3ccae39c5ff18c6e3fdebf0a2e2baacf6101e322ae579d9b457f3d24d6bf5d"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 37,
+          "sequenceSha256": "8f576f9de51b3a0205d7f3e729194de9a2b80a84f11436b90a732380aa1dbd28",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            15,
+            17,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            54
+          ]
+        },
+        "web": {
+          "unique": 36,
+          "sequenceSha256": "91973819c9d5459d8725f75f1ec451e866006a844a1372e25af041a7a15d7eab",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            12,
+            15,
+            17,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            54
+          ]
+        },
+        "hero": {
+          "unique": 27,
+          "sequenceSha256": "90b75deea0bc22ebe3bac2a6d703e2ae173e8e2744c5616edc257c8d55b44c2d",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            27,
+            28,
+            29,
+            30
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 42214973,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 129574,
+            "maxChannelError": 149,
+            "absoluteError": 1896776,
+            "bounds": [
+              0,
+              269,
+              1600,
+              560
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 5919447165,
+          "peakFrame": 29,
+          "peak": {
+            "changedPixels": 853870,
+            "maxChannelError": 228,
+            "absoluteError": 198981707,
+            "bounds": [
+              0,
+              0,
+              1600,
+              560
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 5925065460,
+          "peakFrame": 29,
+          "peak": {
+            "changedPixels": 853870,
+            "maxChannelError": 228,
+            "absoluteError": 199028454,
+            "bounds": [
+              0,
+              0,
+              1600,
+              560
+            ]
+          }
+        }
+      }
+    },
+    "slider/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/slider/default.tsx",
+        "sha256": "2cb34d2fba5da32521a69f97bf316b1db10a49fb4d652293eb4c75523a5941b8"
+      },
+      "downTargets": [
+        "DIV"
+      ],
+      "frames": 69,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,152",
+        "wait:130",
+        "down:400,152",
+        "wait:90",
+        "drag:470,152",
+        "wait:170",
+        "up:470,152",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "8b3632a401567bda8477bb8d6bfc100c7499fb338735d30f73bc41b32a4bf18e",
+      "surfaces": {
+        "native": {
+          "unique": 16,
+          "sequenceSha256": "be0e422d31ba666a96b996600eeb7a988b9a013459d07074319b5e4959415ffb",
+          "changes": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            16,
+            17,
+            21,
+            30,
+            31,
+            32,
+            33,
+            35,
+            37,
+            38
+          ]
+        },
+        "web": {
+          "unique": 16,
+          "sequenceSha256": "4d7e469e40311ffb15588f34ca81dc439caafbde43640c9800295db86da650bd",
+          "changes": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            16,
+            17,
+            21,
+            30,
+            31,
+            32,
+            33,
+            35,
+            37,
+            38
+          ]
+        },
+        "hero": {
+          "unique": 21,
+          "sequenceSha256": "1ce5014e8e9b6757ffc921487892ff35db4fe8ebb3619328d154bf2c84afd5ac",
+          "changes": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 5921287,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 891,
+            "maxChannelError": 131,
+            "absoluteError": 89338,
+            "bounds": [
+              480,
+              245,
+              1117,
+              267
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 103556977,
+          "peakFrame": 12,
+          "peak": {
+            "changedPixels": 23377,
+            "maxChannelError": 221,
+            "absoluteError": 1542863,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 107691012,
+          "peakFrame": 12,
+          "peak": {
+            "changedPixels": 23539,
+            "maxChannelError": 221,
+            "absoluteError": 1605536,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "switch/usage/pointer-full-120": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/switch/basic.tsx",
+        "sha256": "07627794f07ce69f31db656e5d29604b41de70a1c2c927f24f2e81b8f4c57b15"
+      },
+      "downTargets": [
+        "LABEL"
+      ],
+      "frames": 127,
+      "fps": 120,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "13b599a9ae02e6eccfd1f2ae800e703062e66e112b1e63e4074baa12e28a5d51",
+      "surfaces": {
+        "native": {
+          "unique": 87,
+          "sequenceSha256": "e52f8cdbc3ce2ff956dc7832f6415c8927219ee243431ffca7d39ee010887f49",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            28,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            122
+          ]
+        },
+        "web": {
+          "unique": 87,
+          "sequenceSha256": "567692d4eb3fba320692c7c0b46b0e7b64e56ab0466d9a518d01243382a7b7e2",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            28,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            122
+          ]
+        },
+        "hero": {
+          "unique": 78,
+          "sequenceSha256": "4ec63ef9178ef57b524b0bdd445116bb186fa2024e5bfcba6003881fc93ce8fe",
+          "changes": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            14,
+            15,
+            16,
+            18,
+            19,
+            20,
+            26,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109,
+            110,
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            122
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 30092269,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 1824,
+            "maxChannelError": 177,
+            "absoluteError": 236947,
+            "bounds": [
+              722,
+              268,
+              983,
+              291
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 186907512,
+          "peakFrame": 51,
+          "peak": {
+            "changedPixels": 24028,
+            "maxChannelError": 77,
+            "absoluteError": 1513126,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 213547667,
+          "peakFrame": 51,
+          "peak": {
+            "changedPixels": 24449,
+            "maxChannelError": 200,
+            "absoluteError": 1722891,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "switch/usage/pointer-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/switch/basic.tsx",
+        "sha256": "07627794f07ce69f31db656e5d29604b41de70a1c2c927f24f2e81b8f4c57b15"
+      },
+      "downTargets": [
+        "LABEL"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 46,
+          "sequenceSha256": "28eae14d550b34ef09a9d90c4453e7c969c2b280d6840baff987924ffd84a0e7",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64
+          ]
+        },
+        "web": {
+          "unique": 46,
+          "sequenceSha256": "bd7b2555d5ed69a521734217b8ddbd2044063eb859dd5fd467e257550da5072a",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64
+          ]
+        },
+        "hero": {
+          "unique": 43,
+          "sequenceSha256": "287ee64e5e00f526d629182d027f29fd1bb11c4357a708c181db5b2840487968",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            14,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 15875449,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 1824,
+            "maxChannelError": 177,
+            "absoluteError": 236947,
+            "bounds": [
+              722,
+              268,
+              983,
+              291
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 98581358,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 24028,
+            "maxChannelError": 77,
+            "absoluteError": 1513126,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 112635613,
+          "peakFrame": 27,
+          "peak": {
+            "changedPixels": 24449,
+            "maxChannelError": 200,
+            "absoluteError": 1722891,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "switch/usage/pointer-rapid-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/switch/basic.tsx",
+        "sha256": "07627794f07ce69f31db656e5d29604b41de70a1c2c927f24f2e81b8f4c57b15"
+      },
+      "downTargets": [
+        "LABEL",
+        "LABEL"
+      ],
+      "frames": 60,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "dark",
+      "input": [
+        "move:400,140",
+        "wait:90",
+        "down:400,140",
+        "wait:50",
+        "up:400,140",
+        "wait:60",
+        "down:400,140",
+        "wait:40",
+        "up:400,140",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "7c3f9b76db2e060aeaabba6491f498e038f54b669643a74e1e65b47a88bd6060",
+      "surfaces": {
+        "native": {
+          "unique": 47,
+          "sequenceSha256": "70ae2e4b4e1ef2af220d84b83db6a51c1f761aeb41beec91a18a904e143e03ee",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "web": {
+          "unique": 47,
+          "sequenceSha256": "7f5245a7a823c0869bbad8586fb8bc00c5c1f6f6a22db8fd1f4576cc12b204de",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "hero": {
+          "unique": 46,
+          "sequenceSha256": "7e6f39da6298995d4a78391c24b34c67a541e4e007bd40a229ea66c8d91ab2bd",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 15419940,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 1993,
+            "maxChannelError": 203,
+            "absoluteError": 256999,
+            "bounds": [
+              721,
+              268,
+              983,
+              291
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 110450975,
+          "peakFrame": 36,
+          "peak": {
+            "changedPixels": 24017,
+            "maxChannelError": 99,
+            "absoluteError": 1872602,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 121801835,
+          "peakFrame": 36,
+          "peak": {
+            "changedPixels": 24281,
+            "maxChannelError": 214,
+            "absoluteError": 2061783,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "switch/usage/pointer-reduce-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/switch/basic.tsx",
+        "sha256": "07627794f07ce69f31db656e5d29604b41de70a1c2c927f24f2e81b8f4c57b15"
+      },
+      "downTargets": [
+        "LABEL"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "reduce",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 4,
+          "sequenceSha256": "0f8fd5e41c5be94b02d6bde769f0a6748f29a1078d2361e66d976f5895c7b297",
+          "changes": [
+            1,
+            27,
+            49
+          ]
+        },
+        "web": {
+          "unique": 4,
+          "sequenceSha256": "f916a36564a745f45bfa4976a8d57a5e16f465e4807c14716bf91f527274bba9",
+          "changes": [
+            1,
+            27,
+            49
+          ]
+        },
+        "hero": {
+          "unique": 4,
+          "sequenceSha256": "297b9a7196ebe0f52ec7c8b1f8a853def8e9e82c129d42ef2c9ff157aff3ac7e",
+          "changes": [
+            1,
+            27,
+            49
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 15875449,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 1824,
+            "maxChannelError": 177,
+            "absoluteError": 236947,
+            "bounds": [
+              722,
+              268,
+              983,
+              291
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 98582962,
+          "peakFrame": 1,
+          "peak": {
+            "changedPixels": 24001,
+            "maxChannelError": 77,
+            "absoluteError": 1504135,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 112637217,
+          "peakFrame": 1,
+          "peak": {
+            "changedPixels": 24422,
+            "maxChannelError": 200,
+            "absoluteError": 1713900,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "toggle-button/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/toggle-button/basic.tsx",
+        "sha256": "f3957a567bfa71b2509026156a707ad0a02c4d8aa38af947ddf49b88f2806187"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 26,
+          "sequenceSha256": "f679bff2b4cf742baae5d72d963c11c66a9c89c35212fa3fa4a52edbf25e70e5",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            13,
+            15,
+            16,
+            17,
+            24,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            35,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "web": {
+          "unique": 26,
+          "sequenceSha256": "c0a6af514f4ddc43c55ed5c9516efd01a17c1ce80e82a614d6f07d2a2a7525b6",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            13,
+            15,
+            16,
+            17,
+            24,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            35,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        },
+        "hero": {
+          "unique": 45,
+          "sequenceSha256": "54cf083690ecf72462a90ffd832007e479e937f741d22ed5ddd0cb15b0e95449",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 1899844,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 503,
+            "maxChannelError": 169,
+            "absoluteError": 40235,
+            "bounds": [
+              749,
+              268,
+              850,
+              294
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 119933266,
+          "peakFrame": 23,
+          "peak": {
+            "changedPixels": 22815,
+            "maxChannelError": 201,
+            "absoluteError": 1898751,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 119515218,
+          "peakFrame": 23,
+          "peak": {
+            "changedPixels": 22791,
+            "maxChannelError": 201,
+            "absoluteError": 1889589,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "toggle-button/usage/pointer-rapid-full-60": {
+      "webInputsSha256": "36b2a4efba3d594c0080c05b792b5b9ae49b2240545adf6a76493eb3a5f3a9aa",
+      "source": {
+        "path": "apps/docs/src/demos/en/toggle-button/basic.tsx",
+        "sha256": "f3957a567bfa71b2509026156a707ad0a02c4d8aa38af947ddf49b88f2806187"
+      },
+      "downTargets": [
+        "BUTTON",
+        "BUTTON"
+      ],
+      "frames": 60,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "dark",
+      "input": [
+        "move:400,140",
+        "wait:90",
+        "down:400,140",
+        "wait:50",
+        "up:400,140",
+        "wait:60",
+        "down:400,140",
+        "wait:40",
+        "up:400,140",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "7c3f9b76db2e060aeaabba6491f498e038f54b669643a74e1e65b47a88bd6060",
+      "surfaces": {
+        "native": {
+          "unique": 25,
+          "sequenceSha256": "3e60664e3dbae08d00ee669d761f0e394b51c93661bf48538d5807f60fba4b2f",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48
+          ]
+        },
+        "web": {
+          "unique": 25,
+          "sequenceSha256": "f11c76acf7ec23922c01d309e3e86b91dfd50462462a9a5b37c2ef7cd5b59b4c",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48
+          ]
+        },
+        "hero": {
+          "unique": 33,
+          "sequenceSha256": "6eb43055f58033c87e80bfb6e384c9105d5e4c50a18b3d59d8a0175e8557d858",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 3053960,
+          "peakFrame": 21,
+          "peak": {
+            "changedPixels": 580,
+            "maxChannelError": 194,
+            "absoluteError": 56585,
+            "bounds": [
+              749,
+              268,
+              850,
+              294
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 132662376,
+          "peakFrame": 17,
+          "peak": {
+            "changedPixels": 31484,
+            "maxChannelError": 243,
+            "absoluteError": 2637224,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 132210242,
+          "peakFrame": 17,
+          "peak": {
+            "changedPixels": 31499,
+            "maxChannelError": 243,
+            "absoluteError": 2636991,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "toggle-button/usage/pointer-reduce-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/toggle-button/basic.tsx",
+        "sha256": "f3957a567bfa71b2509026156a707ad0a02c4d8aa38af947ddf49b88f2806187"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 67,
+      "fps": 60,
+      "motion": "reduce",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:130",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "e61a7c3472bab5e81bc5e2c4438bd533ebf294683ecb81d5ddb78b34812219c7",
+      "surfaces": {
+        "native": {
+          "unique": 5,
+          "sequenceSha256": "867fb295c9b4fbd2333f1d5bf9ccbfc84ab5fc9261732dfcce821fc7f624d296",
+          "changes": [
+            1,
+            10,
+            27,
+            49
+          ]
+        },
+        "web": {
+          "unique": 5,
+          "sequenceSha256": "4928a3e86865887d035b13145bc0888c6339dd7efc8c9cccab5e97cd04c91b23",
+          "changes": [
+            1,
+            10,
+            27,
+            49
+          ]
+        },
+        "hero": {
+          "unique": 5,
+          "sequenceSha256": "a4989791a8ba450b1657b982385dd88c83e8de5ea78331ff2f5335b4e945eec0",
+          "changes": [
+            1,
+            10,
+            27,
+            49
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 1894465,
+          "peakFrame": 0,
+          "peak": {
+            "changedPixels": 503,
+            "maxChannelError": 169,
+            "absoluteError": 40235,
+            "bounds": [
+              749,
+              268,
+              850,
+              294
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 120138579,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 22686,
+            "maxChannelError": 201,
+            "absoluteError": 1891625,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 119718282,
+          "peakFrame": 10,
+          "peak": {
+            "changedPixels": 22662,
+            "maxChannelError": 201,
+            "absoluteError": 1882559,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    },
+    "tooltip/usage/pointer-full-60": {
+      "webInputsSha256": "e549c8421a351b637645662fae3c9b2fa702d5bdb0e517272c68a92b3c78650f",
+      "source": {
+        "path": "apps/docs/src/demos/en/tooltip/basic.tsx",
+        "sha256": "65e9ddca3b1f23189c152cb76abf569693ec4dc04b07fdc62eabea7f8afc076a"
+      },
+      "downTargets": [
+        "BUTTON"
+      ],
+      "frames": 101,
+      "fps": 60,
+      "motion": "full",
+      "viewport": {
+        "width": 800.0,
+        "height": 280.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "theme": "light",
+      "input": [
+        "move:400,140",
+        "wait:700",
+        "down:400,140",
+        "wait:260",
+        "up:400,140",
+        "wait:340",
+        "move:-1,-1",
+        "exit"
+      ],
+      "clockSha256": "0bfda99ffcd753fb91a4c0997c2202f3b28af3223e2718ebf63af74c1a76f26f",
+      "surfaces": {
+        "native": {
+          "unique": 25,
+          "sequenceSha256": "c3399cf0ad61588c28a3c042d0e9f79b019bb59415ab68ab95054bc7d5093b13",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            53,
+            63,
+            65,
+            66,
+            69,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89
+          ]
+        },
+        "web": {
+          "unique": 21,
+          "sequenceSha256": "c70a9d3f439e48d796215e2993adf6e3c54ececf088ec6b6be9a09d7f0e9099f",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            45,
+            46,
+            47,
+            49,
+            51,
+            53,
+            63,
+            65,
+            66,
+            69,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89
+          ]
+        },
+        "hero": {
+          "unique": 45,
+          "sequenceSha256": "d94872cc2d14053df6ef849a0da49a1b49f330aa7d00137d920a98353d40a096",
+          "changes": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89
+          ]
+        }
+      },
+      "comparisons": {
+        "nativeWeb": {
+          "exact": 0,
+          "totalAbsoluteError": 11918550,
+          "peakFrame": 46,
+          "peak": {
+            "changedPixels": 48916,
+            "maxChannelError": 128,
+            "absoluteError": 585387,
+            "bounds": [
+              603,
+              126,
+              928,
+              342
+            ]
+          }
+        },
+        "nativeReference": {
+          "exact": 0,
+          "totalAbsoluteError": 225968038,
+          "peakFrame": 44,
+          "peak": {
+            "changedPixels": 94213,
+            "maxChannelError": 221,
+            "absoluteError": 3148533,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        },
+        "webReference": {
+          "exact": 0,
+          "totalAbsoluteError": 225137530,
+          "peakFrame": 44,
+          "peak": {
+            "changedPixels": 94216,
+            "maxChannelError": 221,
+            "absoluteError": 3094682,
+            "bounds": [
+              29,
+              21,
+              1570,
+              538
+            ]
+          }
+        }
+      }
+    }
+  },
+  "nativeBinarySha256": "661b837cda671580035dcf28f1f8089086139fc59d742dc9dcd9cedcfa0fbe7e",
+  "web": {
+    "artifactSha256": "32e270a2a1834719bc2d1ae6eeb243a70b5d4d9c98737bc0f4086d76362355af",
+    "glueSha256": "681885679a36cda062e12b3939b1f0b6eb81d05598d20293f796cd8138b34177"
+  },
+  "pins": {
+    "@heroui/react": "3.2.7",
+    "@heroui/styles": "3.2.7",
+    "react-aria": "3.53.1",
+    "react-aria-components": "1.22.1",
+    "react-stately": "3.51.0"
+  },
+  "nativeSettleMs": 260
+}
