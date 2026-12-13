@@ -688,6 +688,17 @@ The final removal retains the Team description on the empty group.
 The Chrome tree reports selected rows. macOS returned no AXSelected
 value for these rows. These checks do not establish VoiceOver speech.
 
+The `expandedTargets` recordings use 720 × 480 at 2×. At 60 Hz, press
+at (187, 193) and (187, 301), about nine points below the button centers.
+These points are outside the 12px glyphs and inside the 24px targets.
+The tagged browser delivered both pointer presses to buttons. In both
+themes all three final frames show Travel, Gaming and Shopping above
+Vue, Angular and Svelte. These recordings used GPUI window event
+dispatch and Metal capture. They do not exercise external macOS click
+injection. Their input key predates the new CI icon check. The rebuilt
+WASM and JavaScript glue have identical SHA-256 hashes, and the focused
+browser screenshots and accessibility tree were rechecked on the new key.
+
 ## Repeat captures
 
 [Gallery host checks](host.json) compare captures across the change to

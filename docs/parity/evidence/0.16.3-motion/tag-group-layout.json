@@ -16,7 +16,7 @@
   "after": {
     "nativeBinarySha256": "bdb252c52c963a738b57a4284cc31126bf6fc289c329984ffb4e073ec3adc2bb",
     "artifact": {
-      "inputsSha256": "ed1911287368dda97f569065e69fe66e7c75afae6c38ca0e2056fb8985c743ff",
+      "inputsSha256": "c41c021381dcc1cea24a6eb1f43ae94d381dc96b439f772ff283a683f0a7bdc1",
       "artifactSha256": "a72624d8af9568bf26a53fbd6c42b8a5417036cd42ff3d38b04126f5e9cb4896",
       "glueSha256": "3e67999bb74f5ce5501d88490a8468890b3848dae00ef75671048547d2ed213f",
       "commit": null,
@@ -3156,5 +3156,131 @@
       "selected": []
     }
   ],
-  "scope": "The web accessibility tree agrees with the recorded native group descriptions, row names, enabled states and button names. Selected rows are separately observed in Chrome. macOS AXSelected was unavailable. Local React compositions are outside the tagged demo set."
+  "scope": "The web accessibility tree agrees with the recorded native group descriptions, row names, enabled states and button names. Selected rows are separately observed in Chrome. macOS AXSelected was unavailable. Local React compositions are outside the tagged demo set.",
+  "expandedTargets": {
+    "light": {
+      "source": {
+        "path": "apps/docs/src/demos/en/tag-group/with-remove-button.tsx",
+        "sha256": "9ee5265737287394050951b7fffb36830ed601c0423a2ade06cd9d00628643c8"
+      },
+      "captureInputsSha256": "ed1911287368dda97f569065e69fe66e7c75afae6c38ca0e2056fb8985c743ff",
+      "viewport": {
+        "width": 720.0,
+        "height": 480.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "motion": "full",
+      "fps": 60,
+      "settleMs": 260,
+      "actions": [
+        "move:187,193",
+        "wait:130",
+        "down:187,193",
+        "wait:100",
+        "up:187,193",
+        "wait:180",
+        "move:187,301",
+        "wait:130",
+        "down:187,301",
+        "wait:100",
+        "up:187,301",
+        "wait:180",
+        "move:-1,-1",
+        "exit"
+      ],
+      "endpointImages": [
+        {
+          "native": "71722e6c4d37d4626ecb11eb554c5011f6053dfe5469fe85a3d467b19aa67473",
+          "web": "ba51a604ecf89000be9d5589031555643a8329e33a5628ac15bbe8c926d7514b",
+          "hero": "f01863e183e68cc3fe9c3610b4badc1d0e1246f4e2d86d14f82589bad8e78673"
+        },
+        {
+          "native": "55fe3d2e146d41c2044fca19f4f090dbcb6894be251eda6b586d785e9220dff4",
+          "web": "486d13a822614730b1d1fc8d1ac43d983be868f7cf76fe55ff579df4731e181c",
+          "hero": "380b4eeafa068bb1fa4b6f96496fe204a706a069633fdc89b70d56a4278fa1a1"
+        }
+      ],
+      "frameCount": 75,
+      "comparisons": {
+        "nativeReference": {
+          "exact": 0,
+          "absoluteError": 232533032,
+          "peakChannelError": 211
+        },
+        "webReference": {
+          "exact": 0,
+          "absoluteError": 282971007,
+          "peakChannelError": 211
+        },
+        "nativeWeb": {
+          "exact": 0,
+          "absoluteError": 94708919,
+          "peakChannelError": 198
+        }
+      }
+    },
+    "dark": {
+      "source": {
+        "path": "apps/docs/src/demos/en/tag-group/with-remove-button.tsx",
+        "sha256": "9ee5265737287394050951b7fffb36830ed601c0423a2ade06cd9d00628643c8"
+      },
+      "captureInputsSha256": "ed1911287368dda97f569065e69fe66e7c75afae6c38ca0e2056fb8985c743ff",
+      "viewport": {
+        "width": 720.0,
+        "height": 480.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "motion": "full",
+      "fps": 60,
+      "settleMs": 260,
+      "actions": [
+        "move:187,193",
+        "wait:130",
+        "down:187,193",
+        "wait:100",
+        "up:187,193",
+        "wait:180",
+        "move:187,301",
+        "wait:130",
+        "down:187,301",
+        "wait:100",
+        "up:187,301",
+        "wait:180",
+        "move:-1,-1",
+        "exit"
+      ],
+      "endpointImages": [
+        {
+          "native": "b7e99097ec4dcbf51291dfef5462dee9fb0f731d24aaad927d4b04de9d82fada",
+          "web": "787966b178c4957bb84128556ede903881b941e7f6cba9b50cb2392d35b7379c",
+          "hero": "f471b547a06778d3d4fb6c7c2f88ae5688c2c988abd7d66be1cf0eee2e255b90"
+        },
+        {
+          "native": "c45514dde3beacd0146c846eb7f4a5ad007dba1faa0d59716e110f52a2fee68f",
+          "web": "d4fcab19ec04333c931efd5495300327f2896add6d9f2ff3a5048c40402064d2",
+          "hero": "0783ad7c057acd33d748d40d5cdc095c5b1a2a835246c9165a063e1df27f9d2b"
+        }
+      ],
+      "frameCount": 75,
+      "comparisons": {
+        "nativeReference": {
+          "exact": 0,
+          "absoluteError": 255782530,
+          "peakChannelError": 213
+        },
+        "webReference": {
+          "exact": 0,
+          "absoluteError": 316421147,
+          "peakChannelError": 229
+        },
+        "nativeWeb": {
+          "exact": 0,
+          "absoluteError": 123160999,
+          "peakChannelError": 213
+        }
+      }
+    }
+  }
 }

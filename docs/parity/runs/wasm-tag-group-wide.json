@@ -3,7 +3,7 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "ed1911287368dda97f569065e69fe66e7c75afae6c38ca0e2056fb8985c743ff",
+    "inputsSha256": "c41c021381dcc1cea24a6eb1f43ae94d381dc96b439f772ff283a683f0a7bdc1",
     "artifactSha256": "a72624d8af9568bf26a53fbd6c42b8a5417036cd42ff3d38b04126f5e9cb4896",
     "glueSha256": "3e67999bb74f5ce5501d88490a8468890b3848dae00ef75671048547d2ed213f",
     "commit": null,
@@ -16,12 +16,12 @@
   "stage": "plain",
   "timeFieldLocalTime": "12:00:00",
   "viewport": "1024x681@2",
-  "boot_ms": 269,
+  "boot_ms": 273,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "269 ms"
+      "detail": "273 ms"
     },
     {
       "name": "blank-baseline",

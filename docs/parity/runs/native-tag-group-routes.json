@@ -2,7 +2,7 @@
   "kind": "native-route-smoke",
   "schema_version": 1,
   "recorded_on": "2026-12-13",
-  "source_sha256": "260000235fd30e1005d5849e42151ceb78b6d2526e00e813a925dab44c0dbd91",
+  "source_sha256": "851cf07e552a1dda77f5f7a09713bd35dc2aeaa04c197234fb6f4530cfa7cd7d",
   "native_binary_sha256": "bdb252c52c963a738b57a4284cc31126bf6fc289c329984ffb4e073ec3adc2bb",
   "platform": "macOS arm64",
   "route_list": ".shots/smoke.ps1",
