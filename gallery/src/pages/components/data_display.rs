@@ -604,134 +604,86 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    row(h::BadgeVariant::ALL
-                        .iter()
-                        .map(|v| {
+                    gpui::div().flex().flex_col().gap(px(32.))
+                        .children(h::BadgeVariant::ALL.into_iter().enumerate().map(|(index, variant)| {
                             specimen_body(
-                                &format!("badge-variant-{v:?}"),
-                                spec(
-                                    v.label(),
-                                    h::BadgeAnchor::new()
-                                        .child(avatar_box(("badge-anchor", 6usize), "Jane Doe"))
-                                        .child(
-                                            h::Badge::new()
-                                                .color(Color::Accent)
-                                                .variant(*v)
-                                                .child(h::BadgeLabel::new().child("5")),
-                                        ),
-                                    cx,
-                                ),
-                                cx,
+                                &format!("badge-variant-{variant:?}"),
+                                gpui::div().flex().flex_col().gap(px(16.))
+                                    .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                                        .text_color(cx.colors().muted).child(variant.label()))
+                                    .child(gpui::div().flex().items_center().gap(px(24.))
+                                        .children([Color::Accent, Color::Default, Color::Success,
+                                            Color::Warning, Color::Danger].into_iter().enumerate()
+                                            .map(|(i, color)| h::BadgeAnchor::new()
+                                                .child(avatar_box(("badge-variant", index * 5 + i), "Jane Doe"))
+                                                .child(h::Badge::new().color(color).size(Size::Sm)
+                                                    .variant(variant).child(h::BadgeLabel::new().child("5"))))))
+                                    .when(index + 1 < h::BadgeVariant::ALL.len(), |group| group.child(
+                                        h::Separator::new().id(("badge-divider", index)).sx(|el| el.mt(px(16.)))))
+                                    .into_any_element(), cx,
                             )
-                        })
-                        .collect()),
+                        })).into_any_element(),
                 ),
                 (
                     "Sizes",
-                    row(Size::ALL
-                        .iter()
-                        .map(|sz| {
+                    gpui::div().flex().items_center().gap(px(24.))
+                        .children(Size::ALL.into_iter().enumerate().map(|(i, size)| {
                             specimen_body(
-                                &format!("badge-size-{sz:?}"),
-                                spec(
-                                    sz.label(),
-                                    h::BadgeAnchor::new()
-                                        .child(avatar_box(("badge-anchor", 1usize), "Alex Brown"))
-                                        .child(
-                                            h::Badge::new()
-                                                .size(*sz)
-                                                .child(h::BadgeLabel::new().child("5")),
-                                        ),
-                                    cx,
-                                ),
-                                cx,
+                                &format!("badge-size-{size:?}"),
+                                h::BadgeAnchor::new()
+                                    .child(h::Avatar::new(("badge-size", i)).name("Jane Doe").size(size))
+                                    .child(h::Badge::new().size(size).color(Color::Danger)
+                                        .child(h::BadgeLabel::new().child("5")))
+                                    .into_any_element(), cx,
                             )
-                        })
-                        .collect()),
+                        })).into_any_element(),
                 ),
                 (
                     "Colors",
-                    row(Color::ALL
-                        .iter()
-                        .map(|c| {
+                    gpui::div().flex().items_center().gap(px(24.))
+                        .children(Color::ALL.into_iter().enumerate().map(|(i, color)| {
                             specimen_body(
-                                &format!("badge-color-{c:?}"),
-                                spec(
-                                    c.label(),
-                                    h::BadgeAnchor::new()
-                                        .child(avatar_box(("badge-anchor", 7usize), "Alex Brown"))
-                                        .child(
-                                            h::Badge::new()
-                                                .color(*c)
-                                                .child(h::BadgeLabel::new().child("5")),
-                                        ),
-                                    cx,
-                                ),
-                                cx,
+                                &format!("badge-color-{color:?}"),
+                                h::BadgeAnchor::new()
+                                    .child(avatar_box(("badge-color", i), "Jane Doe"))
+                                    .child(h::Badge::new().color(color).size(Size::Sm))
+                                    .into_any_element(), cx,
                             )
-                        })
-                        .collect()),
+                        })).into_any_element(),
                 ),
                 (
                     "Placements",
-                    specimen_body(
-                        "badge-placements",
-                        row(vec![
-                            // No children is v3's dot badge.
-                            h::BadgeAnchor::new()
-                                .child(avatar_box(("badge-anchor", 8usize), "Chris Davis"))
-                                .child(h::Badge::new().color(Color::Success))
-                                .into_any_element(),
-                            h::BadgeAnchor::new()
-                                .child(avatar_box(("badge-anchor", 9usize), "Jane Doe"))
-                                .child(
-                                    h::Badge::new()
-                                        .placement(h::BadgePlacement::BottomRight)
-                                        .child(h::BadgeLabel::new().child("9")),
-                                )
-                                .into_any_element(),
-                            h::BadgeAnchor::new()
-                                .child(avatar_box(("badge-anchor", 10usize), "Alex Brown"))
-                                .child(
-                                    h::Badge::new()
-                                        .placement(h::BadgePlacement::TopLeft)
-                                        .child(h::BadgeLabel::new().child("New")),
-                                )
-                                .into_any_element(),
-                            // A long label grows the badge past its min box,
-                            // and the corner overhang follows the grown box —
-                            // a quarter of it, per the pinned translate.
-                            h::BadgeAnchor::new()
-                                .child(avatar_box(("badge-anchor", 11usize), "Chris Davis"))
-                                .child(
-                                    h::Badge::new()
-                                        .placement(h::BadgePlacement::BottomLeft)
-                                        .child(h::BadgeLabel::new().child("999+")),
-                                )
-                                .into_any_element(),
-                        ]),
-                        cx
-                    ),
+                    specimen_body("badge-placements",
+                        gpui::div().flex().items_center().gap(px(32.)).children([
+                            (h::BadgePlacement::TopRight, "top-right"),
+                            (h::BadgePlacement::TopLeft, "top-left"),
+                            (h::BadgePlacement::BottomRight, "bottom-right"),
+                            (h::BadgePlacement::BottomLeft, "bottom-left"),
+                        ].into_iter().enumerate().map(|(i, (placement, label))| {
+                            gpui::div().flex().flex_col().items_center().gap(px(8.))
+                                .child(h::BadgeAnchor::new()
+                                    .child(avatar_box(("badge-placement", i), "Jane Doe"))
+                                    .child(h::Badge::new().color(Color::Accent).size(Size::Sm)
+                                        .placement(placement)))
+                                .child(gpui::div().text_size(px(12.)).line_height(px(16.))
+                                    .text_color(cx.colors().muted).child(label))
+                        })).into_any_element(), cx),
                 ),
                 (
                     "Dot Badge",
-                    row(Color::ALL
-                        .iter()
-                        .map(|c| {
-                            specimen_body(
-                                &format!("badge-dot-{c:?}"),
-                                spec(
-                                    c.label(),
-                                    // No children is v3's dot badge.
+                    gpui::div().flex().items_center().gap(px(24.))
+                        .children([Color::Accent, Color::Success, Color::Warning, Color::Danger]
+                            .into_iter().enumerate().map(|(i, color)| {
+                                specimen_body(
+                                    &format!("badge-dot-{color:?}"),
                                     h::BadgeAnchor::new()
-                                        .child(avatar_box(("badge-anchor", 2usize), "Chris Davis"))
-                                        .child(h::Badge::new().color(*c)),
-                                    cx,
-                                ),
-                                cx,
-                            )
-                        })
-                        .collect()),
+                                        .child(avatar_box(("badge-dot", i), "Jane Doe"))
+                                        .child(h::Badge::new().color(color).size(Size::Sm)
+                                            .placement(h::BadgePlacement::BottomRight))
+                                        .into_any_element(), cx,
+                                )
+                            })).into_any_element(),
                 ),
                 (
                     "With Content",

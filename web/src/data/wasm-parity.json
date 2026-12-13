@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "aa3ab5cd2bc38aaca3ae10597532a657ddfc748487853cc2a38754058c5eaa34",
+  "inputsSha256": "ebbdbbaf114cae722073501878d88095ea353b07dbc19d228b87c6787551b5b4",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -239,7 +239,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "avatar/Colors": {
-      "codeSha256": "1d809d01a064dc79bfdc832b2848ad1cd455c19f8ed766bed8b01d59645d3567",
+      "codeSha256": "0a35f3cfa663a89cffc3fd85197fae68e86490089ce65cfc772d9c139213f901",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "avatar/Custom Image Component": {
@@ -251,7 +251,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "avatar/Sizes": {
-      "codeSha256": "bef13b60a3fd4cb9673dd9826326319eba1aa6bcc83dc79c28a5de3ed2f4ac45",
+      "codeSha256": "f19f2c051c4662638ba47a5365cf463927bf6b48c2404a99365b90cc0c3eb4cf",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "avatar/Styling Overrides": {
@@ -267,19 +267,19 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "badge/Colors": {
-      "codeSha256": "d1096ffa9ff55bf3be693ad7cfdd2cca8842fb576140ff603bde834f8da98a13",
+      "codeSha256": "e17b46d466f2a63b47d9a37ed67682b00eac1b1f6d8edc75e6c52961302f7a0b",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "badge/Dot Badge": {
-      "codeSha256": "c9c4919cd45ab81b5b3061f1c03cedda83a91f2ed7882835ae1a70759f61789a",
+      "codeSha256": "114a2c4cc61a1f7b0cddf02eef2408caa91305cf22699a479cd44d8b36645712",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "badge/Placements": {
-      "codeSha256": "d20e506c0d24b47821d0cee3cdec631c4da694d9a970fcbf29dd3c9c5c018203",
+      "codeSha256": "904d7fe4df5ce92aa87d27a20f2db71e7d004b90367a9a180a764c629c944126",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "badge/Sizes": {
-      "codeSha256": "8fc8beecb504d6f44e5cf0604addd328ae5cf515b81b99675b8cd8b990d54caa",
+      "codeSha256": "fe6549b39abf2ed4d846ef0af72e571ec32e84caa2b5efb8a6ff7203b61619dc",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "badge/Styling Overrides": {
@@ -291,7 +291,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "badge/Variants": {
-      "codeSha256": "ac89b8a3290ad44003a2f3a28654d9ede9427965bb03318054e14c5dcfa040c1",
+      "codeSha256": "54807610b16a47fb30c886d866d0d3f3f780b066809544ca630bac6b4e9d0f28",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "badge/With Content": {

@@ -37,29 +37,23 @@ impl Gallery {
                 ),
                 (
                     "Sizes",
-                    specimen_body("avatar-sizes", spec_row(
-                        Size::ALL
-                            .iter()
-                            .enumerate()
-                            .map(|(i, s)| {
-                                spec(
-                                    s.label(),
-                                    h::Avatar::new(("size-avatar", i))
-                                        .name("Ada Lovelace")
-                                        .size(*s),
-                                    cx,
-                                )
-                            })
-                            .collect()
-                    ), cx),
+                    specimen_body("avatar-sizes", gpui::div().flex().items_center().gap(px(16.))
+                        .children([(Size::Sm, "SM"), (Size::Md, "MD"), (Size::Lg, "LG")]
+                            .into_iter().enumerate().map(|(i, (size, initials))| {
+                                h::Avatar::new(("size-avatar", i)).size(size).fallback(initials)
+                            }))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Colors",
-                    specimen_body("avatar-colors", row(Color::ALL
-                        .iter()
-                        .enumerate()
-                        .map(|(i, c)| h::Avatar::new(("color-avatar", i)).name("HG").color(*c))
-                        .els()), cx),
+                    specimen_body("avatar-colors", gpui::div().flex().items_center().gap(px(16.))
+                        .children([
+                            (Color::Default, "DF"), (Color::Accent, "AC"), (Color::Success, "SC"),
+                            (Color::Warning, "WR"), (Color::Danger, "DG"),
+                        ].into_iter().enumerate().map(|(i, (color, initials))| {
+                            h::Avatar::new(("color-avatar", i)).color(color).fallback(initials)
+                        }))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Variants",
