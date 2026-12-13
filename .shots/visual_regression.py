@@ -46,7 +46,13 @@ def check(name, image):
     mask = ink(image)
     if name in BOUNDS:
         check_box(mask, BOUNDS[name])
-    if name == "tag-group/with-remove-button":
+    if name == "scroll-shadow/usage":
+        # The first Inter 16/24 line ends at y=515 (exclusive) on both
+        # renderers. The top differs by one pixel with antialiasing.
+        first = mask.crop((662, 475, 1370, 528)).getbbox()
+        if not first or first[3] != 40:
+            raise ValueError(f"unexpected body text baseline {first}")
+    elif name == "tag-group/with-remove-button":
         # Each custom remove target still responds when its SVG has no
         # explicit tint. Check the glyphs independently of the row labels.
         for x in (678, 800, 966, 1114):

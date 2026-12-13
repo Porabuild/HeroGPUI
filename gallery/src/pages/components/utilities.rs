@@ -35,17 +35,18 @@ impl Gallery {
                 "risus hendrerit venenatis. Pellentesque sit amet hendrerit risus, sed porttitor quam. ",
                 "Morbi accumsan cursus enim, sed ultricies sapien.",
             );
-            gpui::div()
-                .flex()
-                .flex_col()
-                .flex_none()
-                .gap(px(16.))
-                .px(px(16.))
-                .py(px(inset))
-                .font_family(crate::app::BODY_FONT)
-                .text_size(px(16.))
-                .line_height(px(24.))
-                .children((0..10usize).map(|i| h::a11y::static_text((id, i), text, cx).flex_none()))
+            BodyCopy(
+                gpui::div()
+                    .flex()
+                    .flex_col()
+                    .flex_none()
+                    .gap(px(16.))
+                    .px(px(16.))
+                    .py(px(inset))
+                    .children(
+                        (0..10usize).map(|i| h::a11y::static_text((id, i), text, cx).flex_none()),
+                    ),
+            )
         };
         let cards = |id: &'static str, cx: &gpui::App| {
             gpui::div()

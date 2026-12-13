@@ -291,6 +291,26 @@ pub(super) fn spec(label: &str, el: impl IntoElement, cx: &gpui::App) -> AnyElem
         .into_any_element()
 }
 
+/// Regular 16/24 Inter paragraphs. At 2x the pinned macOS and WASM
+/// line boxes place the baseline one physical pixel below the CSS text.
+/// Offset the text block without changing its flow or the scroll viewport.
+#[derive(gpui::IntoElement)]
+struct BodyCopy(gpui::Div);
+
+impl RenderOnce for BodyCopy {
+    fn render(self, window: &mut gpui::Window, _cx: &mut gpui::App) -> impl IntoElement {
+        self.0
+            .font_family(crate::app::BODY_FONT)
+            .text_size(px(16.))
+            .line_height(px(24.))
+            .when(
+                cfg!(any(target_os = "macos", target_arch = "wasm32"))
+                    && window.scale_factor() == 2.,
+                |el| el.relative().top(px(-0.5)),
+            )
+    }
+}
+
 /// Keeps one gallery example addressable without adding a driver-only prop to
 /// the public component. An unmatched key contributes an empty body, allowing
 /// the preview macro to continue looking in later sections.

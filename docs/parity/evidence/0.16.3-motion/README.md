@@ -1206,3 +1206,12 @@ every pixel. No run qualifies the other sections on its build.
   state. The browser smoke checks exercise dismissal, footer actions,
   navigation, password masking and keyboard submission. The resting
   captures do not establish open-panel or motion parity.
+
+Run 102 checks regular 16/24 body paragraphs in Scroll Shadow, Tabs and
+Separator against the preceding captures. In Scroll Shadow → Usage at
+1024×681 and 2×, the first line previously ended at physical y=516
+(exclusive). The reference and both new captures end at y=515.
+The top of the ink still varies by one pixel. Check the light and dark
+first-line crops with `.shots/visual_regression.py`. All three comparisons
+use the original images. The baseline correction improves both reference
+comparisons and leaves small native versus web differences in the fades.

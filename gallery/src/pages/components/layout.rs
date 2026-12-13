@@ -12,19 +12,19 @@ fn separator_links(id: &'static str) -> gpui::Div {
         .font_family(crate::app::BODY_FONT)
         .text_size(px(16.))
         .line_height(px(24.))
-        .child("Blog")
+        .child(BodyCopy(gpui::div().child("Blog")))
         .child(
             h::Separator::new()
                 .id((id, 0usize))
                 .orientation(Orientation::Vertical),
         )
-        .child("Docs")
+        .child(BodyCopy(gpui::div().child("Docs")))
         .child(
             h::Separator::new()
                 .id((id, 1usize))
                 .orientation(Orientation::Vertical),
         )
-        .child("Source")
+        .child(BodyCopy(gpui::div().child("Source")))
 }
 
 impl Gallery {
@@ -324,7 +324,7 @@ impl Gallery {
                         .child(gpui::div().flex().flex_col().gap(px(4.))
                             .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
                                 .child("HeroUI v3 Components"))
-                            .child("Beautiful, fast and modern React UI library."))
+                            .child(BodyCopy(gpui::div().child("Beautiful, fast and modern React UI library."))))
                         .child(h::Separator::new().id("separator-intro").my(px(16.)))
                         .child(separator_links("separator-links"))
                         .into_any_element(),
@@ -334,7 +334,7 @@ impl Gallery {
                     gpui::div().flex().flex_col().items_center().gap(px(12.))
                         .max_w(px(448.)).font_family(crate::app::BODY_FONT).text_size(px(16.)).line_height(px(24.))
                         .children(h::SeparatorVariant::ALL.iter().enumerate().flat_map(|(index, v)| [
-                            gpui::div().child(format!("{} Variant", v.label())).into_any_element(),
+                            BodyCopy(gpui::div().child(format!("{} Variant", v.label()))).into_any_element(),
                             h::Separator::new().id(("separator-variant", index)).variant(*v).into_any_element(),
                         ])).into_any_element(),
                 ),

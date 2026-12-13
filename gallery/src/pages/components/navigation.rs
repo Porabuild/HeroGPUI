@@ -213,14 +213,7 @@ fn disabled_accordions(cx: &gpui::App) -> AnyElement {
 // mt-4/ms-4 rules do not apply. The demo supplies pt-4 or px-4.
 fn horizontal_tabs(tabs: h::Tabs, width: f32) -> h::Tabs {
     tabs.sx(move |el| el.w(px(width)).max_w_full())
-        .panel_sx(|panel| {
-            panel
-                .mt(px(0.))
-                .pt(px(16.))
-                .font_family(crate::app::BODY_FONT)
-                .text_size(px(16.))
-                .line_height(px(24.))
-        })
+        .panel_sx(|panel| panel.mt(px(0.)).pt(px(16.)))
 }
 
 fn project_tabs(id: &'static str, separators: bool) -> h::Tabs {
@@ -244,7 +237,7 @@ fn project_tabs(id: &'static str, separators: bool) -> h::Tabs {
     .into_iter()
     .enumerate()
     .map(|(index, (key, label, description))| {
-        let item = h::TabItem::new(key, label).content(gpui::div().child(description));
+        let item = h::TabItem::new(key, label).content(BodyCopy(gpui::div().child(description)));
         if separators && index > 0 {
             item.separator()
         } else {
@@ -1162,7 +1155,7 @@ impl Gallery {
                             ("audience", "Audience"), ("acquisition", "Acquisition"),
                             ("retention", "Retention"), ("settings", "Settings"),
                         ].into_iter().map(|(id, label)| h::TabItem::new(id, label)
-                            .content(gpui::div().child(format!("{label} panel content.")))).collect(),
+                            .content(BodyCopy(gpui::div().child(format!("{label} panel content."))))).collect(),
                         "overview",
                     ).aria_label("Overflow options"), 400.).into_any_element(), cx),
                 ),
@@ -1171,10 +1164,10 @@ impl Gallery {
                     specimen_body("tabs-disabled", horizontal_tabs(h::Tabs::new(
                         "tabs-disabled",
                         vec![
-                            h::TabItem::new("active", "Active").content(gpui::div().child("This tab is active and can be selected.")),
+                            h::TabItem::new("active", "Active").content(BodyCopy(gpui::div().child("This tab is active and can be selected."))),
                             h::TabItem::new("disabled", "Disabled").is_disabled(true)
-                                .content(gpui::div().child("This content cannot be accessed.")),
-                            h::TabItem::new("available", "Available").content(gpui::div().child("This tab is also available for selection.")),
+                                .content(BodyCopy(gpui::div().child("This content cannot be accessed."))),
+                            h::TabItem::new("available", "Available").content(BodyCopy(gpui::div().child("This tab is also available for selection."))),
                         ],
                         "active",
                     ).aria_label("Tabs with disabled").full_width(true), 448.).into_any_element(), cx),
