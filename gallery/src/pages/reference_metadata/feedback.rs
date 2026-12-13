@@ -683,7 +683,7 @@ const ALERT_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Alert.Content",
         slot: "alert__content",
-        description: "`flex h-full grow flex-col items-start` column beside the indicator, with no gap of its own. The port folds it into the root's layout and draws the title and description directly inside it.",
+        description: "`flex h-full grow flex-col items-start` column beside the indicator, with no gap of its own. The port draws the title and description here. In Usage, Refresh and Retry follow the description below 640px and sit beside the content at larger widths.",
         rust_owner: "Alert",
         status: ImplementationStatus::Partial,
     },

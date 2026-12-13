@@ -38,6 +38,16 @@ test("render helpers keep their derives when extracted into Rust snippets", () =
   assert.equal(items.get("Cell"), "struct Cell(usize);");
 });
 
+test("render helpers include inherent methods used by their trait implementation", () => {
+  const blocks = [
+    "struct AlertRow { width: usize }",
+    "impl AlertRow { fn stacked(&self) -> bool { self.width < 640 } }",
+    "impl RenderOnce for AlertRow { fn render(self) -> bool { self.stacked() } }",
+  ];
+  const items = helperItems([...blocks, "impl Unrelated { fn unused() {} }"].join("\n"));
+  assert.equal(items.get("AlertRow"), blocks.join("\n"));
+});
+
 test("labels bound to field focus handles import the GPUI Focusable trait", () => {
   const imports = addImports(
     "use herogpui::prelude::Label;",

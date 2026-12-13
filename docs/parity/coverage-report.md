@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `7f1ebdc3ec6a92aa5ae49129cc7b53528da69617ea5cb93827c2c358d0573555`
+Inventory verification: `74845caef2ed7c819384c373e3c448453c3014c8f0a9d5e7a3afd176681c270c`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -48,20 +48,25 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | --- | --- | --- | --- | --- | --- | --- |
 | `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-13 | stale | 815 | 0 | 815 |
 | `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-13 | stale | 816 | 0 | 816 |
-| `docs/parity/runs/native-button-group-card-routes.json` | native-route-smoke | 2026-12-13 | yes | 0 | 0 | 0 |
+| `docs/parity/runs/native-alert-routes.json` | native-route-smoke | 2026-12-13 | yes | 0 | 0 | 0 |
+| `docs/parity/runs/native-button-group-card-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
 | `docs/parity/runs/native-ce7bd3af.json` | native-route-smoke | - | unknown | 0 | 0 | 0 |
 | `docs/parity/runs/native-faq-surface-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
 | `docs/parity/runs/native-route-smoke.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
 | `docs/parity/runs/native-tag-group-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
-| `docs/parity/runs/wasm-button-group-card-narrow.json` | wasm-smoke | 2026-12-13 | yes | 16 | 0 | 16 |
-| `docs/parity/runs/wasm-button-group-card-wide.json` | wasm-smoke | 2026-12-13 | yes | 16 | 0 | 16 |
+| `docs/parity/runs/wasm-alert-639.json` | wasm-smoke | 2026-12-13 | yes | 5 | 0 | 5 |
+| `docs/parity/runs/wasm-alert-640.json` | wasm-smoke | 2026-12-13 | yes | 5 | 0 | 5 |
+| `docs/parity/runs/wasm-alert-narrow.json` | wasm-smoke | 2026-12-13 | yes | 5 | 0 | 5 |
+| `docs/parity/runs/wasm-alert-wide.json` | wasm-smoke | 2026-12-13 | yes | 5 | 0 | 5 |
+| `docs/parity/runs/wasm-button-group-card-narrow.json` | wasm-smoke | 2026-12-13 | stale | 16 | 0 | 16 |
+| `docs/parity/runs/wasm-button-group-card-wide.json` | wasm-smoke | 2026-12-13 | stale | 16 | 0 | 16 |
 | `docs/parity/runs/wasm-faq-surface-narrow.json` | wasm-smoke | 2026-12-13 | stale | 14 | 0 | 14 |
 | `docs/parity/runs/wasm-faq-surface-wide.json` | wasm-smoke | 2026-12-13 | stale | 14 | 0 | 14 |
 | `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-13 | stale | 815 | 0 | 815 |
 | `docs/parity/runs/wasm-tag-group-narrow.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 | `docs/parity/runs/wasm-tag-group-wide.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 
-Gallery sections with a current passing run: **16** of 816. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
+Gallery sections with a current passing run: **5** of 816. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 
 ## Component queue
 

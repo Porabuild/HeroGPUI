@@ -28,6 +28,46 @@ impl RenderOnce for SkeletonAnimationGrid {
     }
 }
 
+/// The tagged example places its action under the description below
+/// Tailwind's sm breakpoint. Keep one button and one focus stop per alert.
+#[derive(gpui::IntoElement)]
+struct AlertWithAction {
+    alert: h::Alert,
+    details: Option<AnyElement>,
+    action: h::Button,
+}
+
+impl AlertWithAction {
+    fn stacked(width: gpui::Pixels) -> bool {
+        width < px(640.)
+    }
+}
+
+impl RenderOnce for AlertWithAction {
+    fn render(self, window: &mut gpui::Window, _cx: &mut gpui::App) -> impl IntoElement {
+        let Self {
+            mut alert,
+            details,
+            action,
+        } = self;
+        if Self::stacked(window.viewport_size().width) {
+            alert.description_content(
+                gpui::div()
+                    .flex()
+                    .flex_col()
+                    .items_start()
+                    .children(details)
+                    .child(gpui::div().mt(px(8.)).child(action)),
+            )
+        } else {
+            if let Some(details) = details {
+                alert = alert.description_content(details);
+            }
+            alert.child(action)
+        }
+    }
+}
+
 impl Gallery {
     // Feedback
     // -----------------------------------------------------------------------
@@ -43,84 +83,87 @@ impl Gallery {
                     // v3's alert wall: default, accent with an action, danger
                     // with steps, a title-only success with a close button, a
                     // custom spinner indicator and a warning.
-                    specimen_body("alert-main", wide_col(vec![
-                        h::Alert::new("New features available")
-                            .description(ALERT_USAGE_DESCRIPTION)
-                            .into_any_element(),
-                        h::Alert::new("Update available")
-                            .status(Color::Accent)
-                            .description(
-                                "A new version of the application is available. Please \
-                                 refresh to get the latest features and bug fixes.",
-                            )
-                            .child(
-                                h::Button::new("alert-refresh")
+                    specimen_body("alert-main", gpui::div()
+                        .id("alert-usage-scroll")
+                        .w_full().max_w(px(576.)).max_h_full().overflow_y_scroll()
+                        .child(wide_col(vec![
+                            h::Alert::new("New features available")
+                                .description(ALERT_USAGE_DESCRIPTION)
+                                .into_any_element(),
+                            AlertWithAction {
+                                alert: h::Alert::new("Update available")
+                                    .status(Color::Accent)
+                                    .description(
+                                        "A new version of the application is available. Please \
+                                         refresh to get the latest features and bug fixes.",
+                                    ),
+                                details: None,
+                                action: h::Button::new("alert-refresh")
                                     .label("Refresh")
                                     .size(Size::Sm)
                                     .variant(Variant::Primary),
-                            )
-                            .into_any_element(),
-                        h::Alert::new("Unable to connect to server")
-                            .status(Color::Danger)
-                            .description(
-                                "We're experiencing connection issues. Please try the \
-                                 following:",
-                            )
-                            // v3's `<ul class="mt-2 list-inside list-disc
-                            // space-y-1 text-sm">` inside `Alert.Description`;
-                            // gpui has no list-style, so each row draws its
-                            // own disc.
-                            .description_content({
-                                let muted = cx.colors().muted;
-                                let item = |text: &'static str| {
+                            }.into_any_element(),
+                            AlertWithAction {
+                                alert: h::Alert::new("Unable to connect to server")
+                                    .status(Color::Danger)
+                                    .description(
+                                        "We're experiencing connection issues. Please try the \
+                                         following:",
+                                    ),
+                                // v3's `<ul class="mt-2 list-inside list-disc
+                                // space-y-1 text-sm">` inside `Alert.Description`;
+                                // gpui has no list-style, so each row draws its
+                                // own disc.
+                                details: Some({
+                                    let muted = cx.colors().muted;
+                                    let item = |text: &'static str| {
+                                        gpui::div()
+                                            .flex()
+                                            .flex_row()
+                                            .child(gpui::div().flex_shrink_0().w(px(20.)).h(px(20.))
+                                                .flex().items_center()
+                                                .child(gpui::div().size(px(4.)).rounded_full().bg(muted)))
+                                            .child(gpui::div().child(text))
+                                            .into_any_element()
+                                    };
                                     gpui::div()
+                                        .mt(px(8.))
                                         .flex()
-                                        .flex_row()
+                                        .flex_col()
                                         .gap(px(4.))
-                                        .child(gpui::div().flex_shrink_0().child("•"))
-                                        .child(gpui::div().child(text))
+                                        .text_size(px(14.))
+                                        .line_height(px(20.))
+                                        .text_color(muted)
+                                        .child(item("Check your internet connection"))
+                                        .child(item("Refresh the page"))
+                                        .child(item("Clear your browser cache"))
                                         .into_any_element()
-                                };
-                                gpui::div()
-                                    .mt(px(8.))
-                                    .flex()
-                                    .flex_col()
-                                    .gap(px(4.))
-                                    .text_size(px(14.))
-                                    .line_height(px(20.))
-                                    .text_color(muted)
-                                    .child(item("Check your internet connection"))
-                                    .child(item("Refresh the page"))
-                                    .child(item("Clear your browser cache"))
-                                    .into_any_element()
-                            })
-                            .child(
-                                h::Button::new("alert-retry")
+                                }),
+                                action: h::Button::new("alert-retry")
                                     .label("Retry")
                                     .size(Size::Sm)
                                     .variant(Variant::Danger),
-                            )
-                            .into_any_element(),
-                        h::Alert::new("Profile updated successfully")
-                            .status(Color::Success)
-                            .child(h::CloseButton::new("alert-success-close"))
-                            .into_any_element(),
-                        h::Alert::new("Processing your request")
-                            .status(Color::Accent)
-                            .description(
-                                "Please wait while we sync your data. This may take a few \
-                                 moments.",
-                            )
-                            .indicator(h::Spinner::new("alert-spinner").size(h::SpinnerSize::Sm))
-                            .into_any_element(),
-                        h::Alert::new("Scheduled maintenance")
-                            .status(Color::Warning)
-                            .description(
-                                "Our services will be unavailable on Sunday, March 15th \
-                                 from 2:00 AM to 6:00 AM UTC for scheduled maintenance.",
-                            )
-                            .into_any_element(),
-                    ]), cx),
+                            }.into_any_element(),
+                            h::Alert::new("Profile updated successfully")
+                                .status(Color::Success)
+                                .child(h::CloseButton::new("alert-success-close"))
+                                .into_any_element(),
+                            h::Alert::new("Processing your request")
+                                .status(Color::Accent)
+                                .description(
+                                    "Please wait while we sync your data. This may take a few \
+                                     moments.",
+                                )
+                                .indicator(h::Spinner::new("alert-spinner").size(h::SpinnerSize::Sm))
+                                .into_any_element(),
+                            h::Alert::new("Scheduled maintenance")
+                                .status(Color::Warning)
+                                .description(
+                                    "Our services will be unavailable on Sunday, March 15th \
+                                     from 2:00 AM to 6:00 AM UTC for scheduled maintenance.",
+                                )
+                                .into_any_element(),
+                        ])).into_any_element(), cx),
                 ),
                 (
                     "Colors",
@@ -847,6 +890,16 @@ impl Gallery {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn alert_actions_stack_only_below_sm() {
+        for width in [360., 639.] {
+            assert!(AlertWithAction::stacked(px(width)));
+        }
+        for width in [640., 1024.] {
+            assert!(!AlertWithAction::stacked(px(width)));
+        }
+    }
 
     #[test]
     fn skeleton_grid_follows_the_tagged_breakpoints() {

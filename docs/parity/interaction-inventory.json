@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "f801c7c5be03228481e0ea2941941552482847cd79839026ded4fe7f8aa2bb53"
+    "sha256": "632663a0317e39a946e02e16072f98f0910735985cd3500c9b505d4876e721e9"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -2443,8 +2443,8 @@
     "alert": [
       {
         "heading": "Usage",
-        "code_sha256": "d0269bf59c634af42e9e852104e22a2448eaaa14c35ae8a482d50f1b97c07423",
-        "content_sha256": "444e98544f51b9222f7edf2c72411601ce9d7120b2fad28f9845fb2c083bb898",
+        "code_sha256": "013e0c91423669153c5b0116b30b0668bbeefa3a41067a5f7065b5567f920423",
+        "content_sha256": "78cc1c534546b329249f041921c95919bff9c60ac1566f4df81cd7839b3e17f6",
         "status": "unreviewed",
         "history": [
           {
@@ -2468,6 +2468,12 @@
             "heading": "Usage",
             "code_sha256": "ba28565e61604c881228e560ff4b752e805c9a26c0d8c0000590c35a676b1cc1",
             "content_sha256": "632c654a01eb1c3a35c5a01f2a237de66ebc905189f1112c2f90049681da21c2",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Usage",
+            "code_sha256": "d0269bf59c634af42e9e852104e22a2448eaaa14c35ae8a482d50f1b97c07423",
+            "content_sha256": "444e98544f51b9222f7edf2c72411601ce9d7120b2fad28f9845fb2c083bb898",
             "status": "unreviewed"
           }
         ]
@@ -27084,14 +27090,14 @@
   ],
   "reference_source": {
     "path": "web/src/data/reference.json",
-    "sha256": "f038fe72ca63b19ba278f3506e366aafa3113887a003a54ba613c8fb6aa7b60a"
+    "sha256": "f382c1fb1fd6c088c0e73c6c6c5222874962017d76cb95e87462b33e5a57db9b"
   },
   "catalog_source": {
     "path": "web/src/data/catalog.json",
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "c39b2d91c70be60ed2903769321952f39f8b6a0f84d0d45f7c7ec6df6d2949d7",
+    "sha256": "7df53adaf8eeb26dd02e19ece3d395bdb21e67f5b42ee2b7f4279990734b4f03",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -27735,7 +27741,7 @@
       "gallery/src/pages/components/controls.rs": "71aedd38f1954b083d8d348fd445baae23c3ee7a8d76eedbe6818e4b55e2e205",
       "gallery/src/pages/components/data_display.rs": "abe604afae109568e06af79c68bda64d513d464ad7a4cab95c6298c4c5b323ad",
       "gallery/src/pages/components/date_and_time.rs": "4021cfeefb81eb0c57fcb7ed23097e4e6b0fc1dd2a76b4d7bfdc4d99f8a8245b",
-      "gallery/src/pages/components/feedback.rs": "cffae5fef4777ab927767bbca825bb126b79ec7fc64b3eb53aab5a293615e1fb",
+      "gallery/src/pages/components/feedback.rs": "9231bffd691b5223645d68ca5aae1bc1c7eb1ddc1ab93f741a5898bef6bd33f5",
       "gallery/src/pages/components/forms.rs": "e434aaf1705eebc80d9dfbce7698f69b122f773dc4e3d1a564e0db0c20b4bcc7",
       "gallery/src/pages/components/layout.rs": "fe300f78aed7331d75f3d9d76765d5efd22d83a220756e564eb143c59b7e9dfb",
       "gallery/src/pages/components/media.rs": "4890d054aa376134457ea37692558235c246946a1a7472609a0dd12f5d68c2c4",
@@ -27757,12 +27763,12 @@
       "gallery/src/pages/reference_metadata/controls.rs": "03419edae46a952ca3efd9e9c733a18c0216280f96d1c21f043602f7ea3e66de",
       "gallery/src/pages/reference_metadata/data_display.rs": "f0c5e976c2a2be511d623b2cdcc01073eceefb0923e03465afc6eb92bdf88a92",
       "gallery/src/pages/reference_metadata/date_and_time.rs": "a4bed55cb6081c1110d3faec336de8d19e560697cb2d6a9c47ca1d2257ad3eea",
-      "gallery/src/pages/reference_metadata/feedback.rs": "0a66a3fce172abaac2a5c0f4a58a6c70dfa68762ef1400a3cf41652268cfda70",
+      "gallery/src/pages/reference_metadata/feedback.rs": "0da5a8a2c5d8c24de629c879811f494b08383c27fa6d980d7bd2e7415a18b253",
       "gallery/src/pages/reference_metadata/forms.rs": "9e8f3e9074ea5dddfc3760ec953adc79861eb54a0e18f613db1e2d9b4c1d7ec1",
       "gallery/src/pages/reference_metadata/layout.rs": "c24ce989facdfb7b8ab438768b84f570cab7f82c94544a82f0955d1c923041f5",
       "gallery/src/pages/reference_metadata/media.rs": "5a92a27ba03a939e2b5be83c567f7b8e5317b2d24e68892db2e88f3629857bd9",
       "gallery/src/pages/reference_metadata/mod.rs": "ea48126d4d02bbad6f1e2abf530cb56b689c9527bd45b491ea744c7dbdcc70b1",
-      "gallery/src/pages/reference_metadata/navigation.rs": "4a5ca47806c0554ded56fb512e9df3ef00c89fca1cee92efe9f222cedf075661",
+      "gallery/src/pages/reference_metadata/navigation.rs": "34f61cf27a366e0b68d3f05592134751776622b3cb615d6c4b9ba68148bc93a0",
       "gallery/src/pages/reference_metadata/overlays.rs": "91f49c25bb2becd202cf3d50cb0ea60d4e2610e273f74311911238ef9f6492a8",
       "gallery/src/pages/reference_metadata/pickers.rs": "ff7970f0569ee1587e5e169b03c8ed371cb75466ba60e373563bebe55460b77f",
       "gallery/src/pages/reference_metadata/sheet.rs": "1f9eaa873991ebc666e44c4377d0a84a1258f5e73d8cfbf121f16c2862371296",
@@ -27785,7 +27791,7 @@
       "web/scripts/extract-reference.mjs": "03939ac66a80688ae926157e6c05e071408627050d705c38e92f7d2e5ce2e9de",
       "web/scripts/extract-releases.mjs": "05ed51ef12b6384cc305c782a78782159787cef1adfdfaaf6ee5e8747a82ffe4",
       "web/scripts/extract-rust-examples.mjs": "f181de40a22f337069f7c6fddaec271d777e4e88903ecad37206a1866e6119d9",
-      "web/scripts/extract-rust-examples.test.mjs": "3516b64b9fd9eb8b71b80ec2093bac51464ec6b2031664fde79ba0ef32944cf9",
+      "web/scripts/extract-rust-examples.test.mjs": "48c8c2016d5404764e6a1a1af0a7b928cfc6c7f49a9009dab752bc92f655538c",
       "web/scripts/extract-wasm-sections.mjs": "4f4dbd98aa2227ad5162ddaf2808bced1ed560a26fbd33464005e3aaab8d5182",
       "web/scripts/gallery-artifact.mjs": "480a9da62b3e324e584878efe154cc1d7f1beea09cdc5176d8fae1f4cbdb1241",
       "web/scripts/gallery-artifact.test.mjs": "46b156b09112e593d8087c7a85ce33bc0d744c5dec2622d5bb47ca91ca21af4b",
@@ -27798,7 +27804,7 @@
       "web/scripts/lib/gallery-source.mjs": "f4de2cbdd32183909b93e0bc56ddbfae9688135c74f58223f50c35698f47f56f",
       "web/scripts/lib/imports.mjs": "0ab1c90e5e39ad8d029e706adffd6edf568508ed3eb4ef77045f597fbae71ecd",
       "web/scripts/lib/rust.mjs": "d6ee4ac9d682b506303acd5551146ac62d8dfe3679e829a63b76833401ba753a",
-      "web/scripts/lib/snippet-context.mjs": "67890196fae9b57f6af618dd44fb3448f768a9d095ea507e7d0a5083141a5cae",
+      "web/scripts/lib/snippet-context.mjs": "b3df6c2b326b397de62e37f304f2d2a59f5485710f4256dda769b4fbf6058297",
       "web/scripts/lib/workspace-versions.mjs": "c7b1fc77d4bf7144f9b790237ae129fca0c89aa91fb02ee3e83acb3abc3560be",
       "web/scripts/source-links.test.mjs": "5c013d3c8c7e5e26f760146df0391f27a7dc782bec7a1c876e7e3132de11d724",
       "web/scripts/sync-porabuild-brand.mjs": "55b7b12751bf357ee7dd4376cf63bf07dce00450d2992e58af21dee0c999a2e6",
@@ -27879,10 +27885,10 @@
       "web/src/data/catalog.json": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96",
       "web/src/data/extensions.json": "375d5fd6d08d1415ce837de7ca33895199d80945c1a63470589b276a99fc82b9",
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
-      "web/src/data/reference.json": "f038fe72ca63b19ba278f3506e366aafa3113887a003a54ba613c8fb6aa7b60a",
+      "web/src/data/reference.json": "f382c1fb1fd6c088c0e73c6c6c5222874962017d76cb95e87462b33e5a57db9b",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "f801c7c5be03228481e0ea2941941552482847cd79839026ded4fe7f8aa2bb53",
-      "web/src/data/wasm-parity.json": "824d8b3560fa5772323e115de58bba5ded9f12370ee5e5fbca612070052eaccd",
+      "web/src/data/rust-examples.json": "632663a0317e39a946e02e16072f98f0910735985cd3500c9b505d4876e721e9",
+      "web/src/data/wasm-parity.json": "8998d307f3c5bc122d636c88de8f17eb411739e8cd8b5e3ea3cd95a5b08cfd43",
       "web/src/data/wasm-sections.json": "440151f01d11921f31dd4ea0a8d114c47534a6a967347f2d24f46cf6846aaca5",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -43525,8 +43531,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "d0269bf59c634af42e9e852104e22a2448eaaa14c35ae8a482d50f1b97c07423",
-        "contentSha256": "444e98544f51b9222f7edf2c72411601ce9d7120b2fad28f9845fb2c083bb898",
+        "codeSha256": "013e0c91423669153c5b0116b30b0668bbeefa3a41067a5f7065b5567f920423",
+        "contentSha256": "78cc1c534546b329249f041921c95919bff9c60ac1566f4df81cd7839b3e17f6",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/alert.mdx"
       },
       "history": [
@@ -43675,6 +43681,43 @@
             "reference": "web/src/data/reference.json",
             "codeSha256": "ba28565e61604c881228e560ff4b752e805c9a26c0d8c0000590c35a676b1cc1",
             "contentSha256": "632c654a01eb1c3a35c5a01f2a237de66ebc905189f1112c2f90049681da21c2",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/alert.mdx"
+          }
+        },
+        {
+          "id": "gallery/alert/usage",
+          "component": "Alert",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Usage"
+          },
+          "port": {
+            "module": "alert",
+            "galleryPage": "Alert",
+            "gallerySection": "Usage",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "d0269bf59c634af42e9e852104e22a2448eaaa14c35ae8a482d50f1b97c07423",
+            "contentSha256": "444e98544f51b9222f7edf2c72411601ce9d7120b2fad28f9845fb2c083bb898",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/alert.mdx"
           }
         }
@@ -175467,7 +175510,7 @@
       ]
     }
   ],
-  "verification_sha256": "7f1ebdc3ec6a92aa5ae49129cc7b53528da69617ea5cb93827c2c358d0573555",
+  "verification_sha256": "74845caef2ed7c819384c373e3c448453c3014c8f0a9d5e7a3afd176681c270c",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -178921,6 +178964,23 @@
       "failing_ids": []
     },
     {
+      "path": "docs/parity/runs/native-alert-routes.json",
+      "sha256": "e78e1b17c7230fd90505dd4fc9c89f4856d8351f53b515635939321a98b74726",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "identity": {
+        "source_sha256": "7df53adaf8eeb26dd02e19ece3d395bdb21e67f5b42ee2b7f4279990734b4f03"
+      },
+      "current": true,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "passing_ids": [],
+      "failing_ids": []
+    },
+    {
       "path": "docs/parity/runs/native-button-group-card-routes.json",
       "sha256": "8b5cefdb0aded4cf9d58e20719be4d903e01f98bf9e01c501cbe49ec0367a281",
       "kind": "native-route-smoke",
@@ -178928,7 +178988,7 @@
       "identity": {
         "source_sha256": "c39b2d91c70be60ed2903769321952f39f8b6a0f84d0d45f7c7ec6df6d2949d7"
       },
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 0,
         "fail": 0,
@@ -179004,6 +179064,98 @@
       "failing_ids": []
     },
     {
+      "path": "docs/parity/runs/wasm-alert-639.json",
+      "sha256": "2fba49914a88dfe9353dc0bef1fe0bace932ede8e1edf35a9eb293a6a6fe0688",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "identity": {
+        "inputs_sha256": "20afb9e63b2e4c6eecf5bd2f7d789acee602058cf06f0aa1a4debbd01e9732b8"
+      },
+      "current": true,
+      "counts": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "passing_ids": [
+        "gallery/alert/closable",
+        "gallery/alert/colors",
+        "gallery/alert/custom-indicator",
+        "gallery/alert/styling-overrides",
+        "gallery/alert/usage"
+      ],
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-alert-640.json",
+      "sha256": "21c55e49327acd51a3ebb2a3956f12dc7e87e37720f6ba3a8696726ae0714cef",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "identity": {
+        "inputs_sha256": "20afb9e63b2e4c6eecf5bd2f7d789acee602058cf06f0aa1a4debbd01e9732b8"
+      },
+      "current": true,
+      "counts": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "passing_ids": [
+        "gallery/alert/closable",
+        "gallery/alert/colors",
+        "gallery/alert/custom-indicator",
+        "gallery/alert/styling-overrides",
+        "gallery/alert/usage"
+      ],
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-alert-narrow.json",
+      "sha256": "68780c82fb0a443e22a59b983b2c7a4f4050825e32196145f822f5ca9d4dcbb0",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "identity": {
+        "inputs_sha256": "20afb9e63b2e4c6eecf5bd2f7d789acee602058cf06f0aa1a4debbd01e9732b8"
+      },
+      "current": true,
+      "counts": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "passing_ids": [
+        "gallery/alert/closable",
+        "gallery/alert/colors",
+        "gallery/alert/custom-indicator",
+        "gallery/alert/styling-overrides",
+        "gallery/alert/usage"
+      ],
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-alert-wide.json",
+      "sha256": "4964bc9a166de500a666255bce6ccee933a7bc2338077e277c569f5ecf627f45",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "identity": {
+        "inputs_sha256": "20afb9e63b2e4c6eecf5bd2f7d789acee602058cf06f0aa1a4debbd01e9732b8"
+      },
+      "current": true,
+      "counts": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "passing_ids": [
+        "gallery/alert/closable",
+        "gallery/alert/colors",
+        "gallery/alert/custom-indicator",
+        "gallery/alert/styling-overrides",
+        "gallery/alert/usage"
+      ],
+      "failing_ids": []
+    },
+    {
       "path": "docs/parity/runs/wasm-button-group-card-narrow.json",
       "sha256": "6f11ea7d60b0ee0420c7f4971fadef8e6eb0dace4b3248d1b0543262ce1d683e",
       "kind": "wasm-smoke",
@@ -179011,7 +179163,7 @@
       "identity": {
         "inputs_sha256": "bb69d3d9fdd3491bdfb5a1b3e90fb53829a441cc50c73f045de63c1b91fec9ca"
       },
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 16,
         "fail": 0,
@@ -179045,7 +179197,7 @@
       "identity": {
         "inputs_sha256": "bb69d3d9fdd3491bdfb5a1b3e90fb53829a441cc50c73f045de63c1b91fec9ca"
       },
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 16,
         "fail": 0,

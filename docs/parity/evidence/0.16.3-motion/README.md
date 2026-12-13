@@ -789,3 +789,25 @@ ports and (249, 249, 249) in the tagged capture. In dark mode the values
 are (129, 161, 190) and (129, 129, 129). GPUI multiplies opacity for
 individual paint operations, leaving part of the accent fill visible
 through the text. CSS applies opacity to the composited button.
+
+## Alert action placement
+
+[Alert Usage](alert-responsive.json) compares the archived 3787c33e layout
+with the responsive version and the tagged HeroUI 3.2.7 demo. The two
+additional widths straddle the 640px breakpoint and cover the new build
+only. Below that breakpoint Refresh and Retry follow the description and
+its list. At larger widths the action occupies the trailing slot. Each alert
+renders one action button.
+
+Action bounds measure the high-chroma button interiors in physical pixels.
+In the plain 2× captures, select blue minus red over 120 for Refresh and
+red minus blue over 100 for Retry. Take the longest consecutive run of
+rows with over 70 matching pixels, then columns with over 25 matches in
+that run. The upper bounds are exclusive. These measurements match between
+ports and differ by at most one pixel from HeroUI. Text, icons and shadow
+edges still differ in the full-frame comparison.
+
+At 360 × 640 in light mode, scroll down 1000 points at (180, 310). Both
+ports stop at 304 physical pixels of travel. Compare the first 976 rows
+of the bottom view to the last 976 rows of the top view on each renderer.
+Both overlaps are exact. Scrolling back up restored the original web frame.

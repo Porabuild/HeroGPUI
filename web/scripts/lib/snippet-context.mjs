@@ -192,8 +192,8 @@ export function helperItems(src) {
       if (!items.has(name[1])) items.set(name[1], text);
     }
   }
-  // Gallery-private types a helper relies on (`struct X(usize);`), with every
-  // `impl Trait for X` block attached to the struct's own definition.
+  // Keep both inherent and trait implementations with their local type.
+  // A render implementation can call an inherent method through Self.
   const structs = new Map();
   // A RenderOnce helper can derive IntoElement. The derive belongs to the
   // exported snippet too, while gallery-only visibility does not.
@@ -206,7 +206,7 @@ export function helperItems(src) {
     }
   }
   for (const m of src.matchAll(
-    /^impl(?:<[^>]*>)?\s+[A-Za-z_][\w:]*(?:<[^>]*>)?\s+for\s+([A-Za-z_][A-Za-z0-9_]*)[^{;]*\{/gm,
+    /^impl(?:<[^>]*>)?\s+(?:[A-Za-z_][\w:]*(?:<[^>]*>)?\s+for\s+)?([A-Za-z_][A-Za-z0-9_]*)\b(?:<[^;{]*>)?\s*(?:where\s+[^{;]+)?\{/gm,
   )) {
     if (!structs.has(m[1])) continue;
     const end = statementEnd(src, m.index, src.length, true);

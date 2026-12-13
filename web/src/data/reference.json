@@ -22794,7 +22794,7 @@
       },
       {
         "token": ".accordion__panel",
-        "description": "A toggled panel starts clipped while measuring its body. Height and opacity animate for 200ms, including exit. Initially expanded panels and reduced motion show the endpoint immediately.",
+        "description": "A toggled panel stays clipped until its body height is measured. Height and opacity animate for 200ms, including exit. Initially expanded panels and reduced motion show the endpoint immediately.",
         "rust": "anim::collapsible_panel + panel_phase + keyed Tween<Pixels/f32>",
         "status": "implemented"
       },
@@ -23181,7 +23181,7 @@
       },
       {
         "token": ".disclosure__content",
-        "description": "A toggled panel measures inside a zero-height clip. Height and opacity animate for 200ms with the closing body mounted until exit. Reduced motion snaps to the endpoint.",
+        "description": "A toggled panel is measured inside a zero-height clip. Height and opacity animate for 200ms with the closing body mounted until exit. Reduced motion snaps to the endpoint.",
         "rust": "anim::collapsible_panel + panel_phase + keyed Tween<Pixels/f32>",
         "status": "implemented"
       },
@@ -25300,7 +25300,7 @@
       {
         "name": "Alert.Content",
         "slot": "alert__content",
-        "description": "`flex h-full grow flex-col items-start` column beside the indicator, with no gap of its own. The port folds it into the root's layout and draws the title and description directly inside it.",
+        "description": "`flex h-full grow flex-col items-start` column beside the indicator, with no gap of its own. The port draws the title and description here. In Usage, Refresh and Retry follow the description below 640px and sit beside the content at larger widths.",
         "rustOwner": "Alert",
         "status": "partial"
       },

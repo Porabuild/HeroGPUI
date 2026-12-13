@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "kind": "wasm-smoke",
+  "recorded_on": "2026-12-13",
+  "artifact": {
+    "inputsSha256": "20afb9e63b2e4c6eecf5bd2f7d789acee602058cf06f0aa1a4debbd01e9732b8",
+    "artifactSha256": "bfe69e319b296a0703255f5eedd00bb647eca097cfeece36729f63a5ac142876",
+    "glueSha256": "0d344c17bcb52f946aacf732c09af2ca1490e59bea43d71b53aac27b2454f438",
+    "commit": null,
+    "source": "local"
+  },
+  "browser": "Chrome/159.0.8154.59",
+  "requestedAngleBackend": "metal",
+  "platform": "darwin-arm64",
+  "stillMotion": "reduce",
+  "stage": "plain",
+  "timeFieldLocalTime": "12:00:00",
+  "viewport": "360x640@2",
+  "boot_ms": 273,
+  "checks": [
+    {
+      "name": "boot",
+      "result": "pass",
+      "detail": "273 ms"
+    },
+    {
+      "name": "blank-baseline",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "motion:button/Loading",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "pointer-exit:button/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "accessibility:live-controls",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:input/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:text-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:text-area/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:search-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:number-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:table-horizontal",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:scroll-shadow-horizontal",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:scroll-shadow-shift",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:table-shift",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:page-vertical",
+      "result": "pass",
+      "detail": null
+    }
+  ],
+  "examples": [
+    {
+      "id": "gallery/alert/usage",
+      "story": "alert",
+      "section": "Usage",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "f74ef0efc89d7e37403c9cacaea2d424624d7fac8afaf5450239de6e02bf53d6",
+      "detail": null
+    },
+    {
+      "id": "gallery/alert/colors",
+      "story": "alert",
+      "section": "Colors",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "e4b6f55c3dc2ff7b759fbadbb9cf9cc761fff0b348fbbd1e006b871c11f74699",
+      "detail": null
+    },
+    {
+      "id": "gallery/alert/custom-indicator",
+      "story": "alert",
+      "section": "Custom Indicator",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "f91baf7739a32d0cae48024508034768ed925b455fed89f8e9063da804733ac9",
+      "detail": null
+    },
+    {
+      "id": "gallery/alert/closable",
+      "story": "alert",
+      "section": "Closable",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "80724ca4abf53ae6489e866f46feb1c8672c539c7e8254a630b5b942344e6c8b",
+      "detail": null
+    },
+    {
+      "id": "gallery/alert/styling-overrides",
+      "story": "alert",
+      "section": "Styling Overrides",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "1c68ac66c9e38c717381dbd6d306e8eadfa133ddeb2572fc99c1edf1854e6277",
+      "detail": null
+    }
+  ],
+  "allowlist": {},
+  "summary": {
+    "examples": 5,
+    "passed": 5,
+    "failed": 0,
+    "checks_failed": 0
+  }
+}
