@@ -40,6 +40,18 @@ labels, icons or controls. The numbers include all background pixels and
 cannot establish equivalent layout by themselves. Repeat both captures
 without `--plain-stage` for the dotted `productionStage` measurements.
 
+[Reference review](reference-review.json) repeats the tagged captures
+with image-load observations and measures the [supplemental examples](../../fixtures.md#supplemental-gallery-compositions)
+separately. Each comparison reuses the same solid-stage captures at the
+matching width. All previously paired tagged PNG hashes repeated. The
+image review lists the affected gallery section, demo and theme. For
+example, Disclosure Usage displays the QR image fallback in the offline
+reference. Its screenshot cannot establish parity with a loaded QR code.
+The supplemental count covers initial compositions only. It excludes
+unpaired sections and does not change any tagged result. The fixture digest
+is SHA-256 over Python's `json.dumps(manifest["demos"], sort_keys=True)`
+encoded as UTF-8.
+
 [Typography Scale](scale.json) compares the solid stage at 360 × 640
 before and after preserving the metadata column and accounting for trailing
 whitespace when wrapping headings. The first three H1 lines and first two

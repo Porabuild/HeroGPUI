@@ -1,4 +1,4 @@
-// Offline compilation. Only the pinned demo archive supplies executable examples.
+// Offline compilation. Keep local compositions out of the pinned reference bundle.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,7 +13,7 @@ const webRequire = createRequire(join(web, "package.json"));
 const postcss = createRequire(webRequire.resolve("@tailwindcss/postcss"))("postcss");
 const digest = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
-export async function compile(dir, groups) {
+export async function compile(dir, groups, { supplemental = false } = {}) {
   // Resolve Stately from React Aria Components. The demo-only async list
   // adapter has a loose transitive range, which can install a different copy.
   const aria = createRequire(webRequire.resolve("react-aria-components"));
@@ -30,8 +30,10 @@ export async function compile(dir, groups) {
     if (JSON.parse(readFileSync(join(dir, "package.json"))).version !== version)
       throw Error("Unexpected version of " + name);
   }
+  const args = [join(import.meta.dirname, "sources.py")];
+  if (supplemental) args.push("--supplemental");
   const all = JSON.parse(
-    execFileSync(process.env.PYTHON || "python3", [join(import.meta.dirname, "sources.py")], {
+    execFileSync(process.env.PYTHON || "python3", args, {
       maxBuffer: 32 << 20,
     }),
   );
@@ -46,6 +48,7 @@ export async function compile(dir, groups) {
   mkdirSync(out);
   mkdirSync(src);
   const manifest = {
+    corpus: supplemental ? "supplemental" : "tagged",
     version: "3.2.7",
     pins,
     lock: digest(join(web, "pnpm-lock.yaml")),

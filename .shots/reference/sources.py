@@ -1,4 +1,5 @@
-"""Read only digest-matched, inventoried TSX sources from the checked-in demo archive."""
+"""Keep pinned demo sources separate from local supplemental compositions."""
+import argparse
 import hashlib
 import json
 import re
@@ -45,6 +46,35 @@ def collect(inventory, archive):
     return demos
 
 
+def supplemental(inventory, directory, candidates):
+    """Local, resting-state review leads only. Never shadow a tagged pairing."""
+    sections = {s['id'].removeprefix('gallery/'): s for s in inventory['specimens']
+                if s['scope'] == 'gallery-section'}
+    fixtures = {}
+    for path in sorted(directory.rglob('*.tsx')):
+        key = path.relative_to(directory).with_suffix('').as_posix()
+        if (not re.fullmatch('[a-z0-9-]+/[a-z0-9-]+', key) or key not in sections
+                or key in candidates or path.is_symlink() or not path.resolve().is_relative_to(directory.resolve())):
+            raise ValueError(f'invalid or already paired supplemental fixture: {key}')
+        data = path.read_bytes()
+        if not data.strip():
+            raise ValueError(f'empty supplemental fixture: {key}')
+        fixtures[key] = dict(source=data.decode('utf8'), sourceSHA256=hashlib.sha256(data).hexdigest(),
+                             heading=sections[key]['port']['gallerySection'],
+                             fixture='supplemental', path=f'supplemental/{key}.tsx')
+    if not fixtures:
+        raise ValueError('no supplemental fixtures')
+    return fixtures
+
+
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--supplemental', action='store_true')
+    args = parser.parse_args()
     inventory = json.loads((ROOT / 'docs/parity/interaction-inventory.json').read_text(encoding='utf8'))
-    print(json.dumps(collect(inventory, ROOT / '.shots' / f'heroui-demos-{TAG}.tar.gz')))
+    if args.supplemental:
+        here = Path(__file__).resolve().parent
+        print(json.dumps(supplemental(inventory, here / 'supplemental',
+                                      json.loads((here / 'candidates.json').read_text(encoding='utf8')))))
+    else:
+        print(json.dumps(collect(inventory, ROOT / '.shots' / f'heroui-demos-{TAG}.tar.gz')))

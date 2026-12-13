@@ -184,8 +184,12 @@ the reference clock before reviewing them. Timed effects settle at
 their end time, looping effects pause at zero and scroll timelines follow the
 actual scroll offset. Two consecutive PNGs must agree. This checks stillness
 within a mount. A separate run is needed to detect varying dates, data and
-initial states. Network images and remote data are blocked. Inspect affected
-demos for fallbacks before comparing content.
+initial states. Network images and remote data are blocked. Each still
+records visible image elements, image error events and blocked image
+requests, including detached avatar preloads. A stable fallback is useful
+for inspecting loading behavior. It gives no evidence for a successful
+image load. Inspect `referenceImages` in the comparison before judging
+content. Older runs without this instrumentation report `unobserved`.
 
 [Candidate pairs](../../.shots/reference/candidates.json) link section IDs to
 tagged sources for review. Check labels, controls, content, geometry and state
@@ -198,6 +202,27 @@ rejects missing, blank, mis-sized or unstable inputs and checks paired upstream
 PNG hashes. It records the port hashes for subsequent review. Success means
 the measurements were collected. It leaves every review open and supplies
 no evidence about transition paths or frames outside the viewport.
+
+## Supplemental gallery compositions
+
+Run the [local React examples](../../.shots/reference/supplemental) separately
+against the same native and WASM frames. Each file mirrors the gallery
+section named by its relative path and uses the pinned packages. These
+are resting-state comparisons for sections without a direct candidate.
+Check each example's content and state before drawing conclusions.
+
+```sh
+node .shots/reference/capture.mjs target/comparison/local 1024x681@2 --supplemental
+python3 .shots/reference/compare.py target/comparison/local \
+  target/comparison/native target/comparison/web target/comparison/local.json --supplemental
+```
+
+The capture and comparison must use the same corpus. The supplemental
+reader rejects unknown gallery sections, empty files and duplicate
+coverage of a direct candidate. It records the TSX digest and the
+gallery section title. A new direct pairing requires retiring the
+corresponding local example. Keep supplemental measurements separate
+from tagged counts and from interactive or keyboard evidence.
 
 ## Replay pointer transitions
 

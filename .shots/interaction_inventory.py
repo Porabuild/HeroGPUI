@@ -83,6 +83,7 @@ def source_snapshot(root):
     # Only capture sources and locks, never their installed dependency trees.
     files.update(p for p in (root / '.shots/reference').glob('*')
                  if p.is_file() and p.suffix in ('.mjs', '.json', '.py'))
+    files.update(p for p in (root / '.shots/reference/supplemental').rglob('*.tsx') if p.is_file())
     for directory in ('crates', 'gallery/src'):
         files.update(p for p in (root / directory).rglob('*.rs') if p.is_file())
         files.update(p for p in (root / directory).rglob('Cargo.toml') if p.is_file())

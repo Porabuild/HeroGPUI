@@ -161,6 +161,7 @@ class InventoryTests(unittest.TestCase):
                  'gallery/assets/icon.svg', 'crates/herogpui-web/fonts/font.ttf',
                  'gallery/Cargo.toml', '.shots/control.ps1', '.shots/run-tests.sh',
                  '.shots/parity_report.py', '.shots/ax_dump.swift', '.shots/reference/capture.mjs',
+                 '.shots/reference/supplemental/button/press-handler.tsx',
                  '.shots/reference/candidates.json', '.shots/reference/sources.py')
         for name in paths:
             path = self.root / name

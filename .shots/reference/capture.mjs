@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { stop } from "esbuild";
 import {
   evaluate,
   launchChrome,
@@ -14,9 +15,13 @@ import {
 import { compile } from "./build.mjs";
 
 const [destination, size, ...groups] = process.argv.slice(2);
+const supplemental = groups[0] === "--supplemental";
+if (supplemental) groups.shift();
 const match = /^(\d+)x(\d+)@([12])$/.exec(size);
 if (!destination || !match || !+match[1] || !+match[2])
-  throw Error("usage: node .shots/reference/capture.mjs OUTPUT WIDTHxHEIGHT@DPR [groups...]");
+  throw Error(
+    "usage: node .shots/reference/capture.mjs OUTPUT WIDTHxHEIGHT@DPR [--supplemental] [groups...]",
+  );
 const viewport = {
   width: +match[1],
   height: +match[2],
@@ -25,7 +30,8 @@ const viewport = {
 };
 const dir = resolve(destination);
 await mkdir(dir);
-const manifest = await compile(dir, groups.length ? groups : null);
+const manifest = await compile(dir, groups.length ? groups : null, { supplemental });
+await stop();
 // Pin civil time for today() and now() without stopping the browser's frame clock.
 manifest.utc = new Date(process.env.REFERENCE_UTC || "2026-12-13T12:00:00Z").toISOString();
 const { server, port } = await serveGallery(join(dir, "site"));
@@ -52,6 +58,17 @@ async function worker(entries) {
     });
     await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `{
+        // An Avatar can remove its failed image from the DOM before the still.
+        window.failedImages = [];
+        window.blockedImages = 0;
+        // A detached Image used to preload an avatar never bubbles an
+        // error through the document. The policy also covers CSS images.
+        document.addEventListener('securitypolicyviolation', event => {
+          if (event.effectiveDirective === 'img-src') window.blockedImages++;
+        });
+        document.addEventListener('error', ({target}) => {
+          if (target instanceof HTMLImageElement) window.failedImages.push(target.alt);
+        }, true);
         const RealDate = Date;
         const time = ${Date.parse(manifest.utc)};
         window.Date = new Proxy(RealDate, {
@@ -73,6 +90,7 @@ async function worker(entries) {
         const row = { id, theme };
         results.push(row);
         try {
+          await evaluate(cdp, "window.failedImages.length = window.blockedImages = 0");
           await evaluate(
             cdp,
             "window.showDemo(" + JSON.stringify(id) + ", " + JSON.stringify(theme) + ")",
@@ -108,7 +126,11 @@ async function worker(entries) {
               const {x,y,width,height}=el.getBoundingClientRect();
               return {x,y,width,height};
             });
-            return {text:stage.innerText,boxes,background:getComputedStyle(document.body).backgroundColor,
+            const images=[...stage.querySelectorAll("img")].map(img=>({
+              alt:img.alt, state:!img.complete?"pending":img.naturalWidth?"loaded":"failed"
+            }));
+            return {text:stage.innerText,boxes,images,failedImages:window.failedImages,blockedImages:window.blockedImages,
+              background:getComputedStyle(document.body).backgroundColor,
               scrollWidth:stage.scrollWidth,scrollHeight:stage.scrollHeight};
           })()`,
           );
@@ -134,6 +156,7 @@ async function worker(entries) {
   } finally {
     cdp.close();
     proc.kill();
+    proc.stderr.destroy();
     await Promise.race([new Promise((resolve) => proc.once("exit", resolve)), sleep(3000)]);
     await rm(profile, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
   }
@@ -147,6 +170,7 @@ try {
   for (const job of jobs) if (job.status === "rejected") throw job.reason;
 } finally {
   server.close();
+  server.closeAllConnections();
   results.sort((a, b) => a.id.localeCompare(b.id) || a.theme.localeCompare(b.theme));
   await writeFile(
     join(dir, "manifest.json"),

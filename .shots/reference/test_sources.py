@@ -7,10 +7,31 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sources import ROOT, TAG, collect
+from sources import ROOT, TAG, collect, supplemental
 
 
 class DemoSourceTests(unittest.TestCase):
+    def test_supplemental_must_be_distinct_and_belong_to_gallery(self):
+        inventory = dict(specimens=[dict(id='gallery/button/flex-fill', scope='gallery-section',
+                                         port=dict(gallerySection='Flex Fill'))])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(ValueError, 'no supplemental'):
+                supplemental(inventory, root, {})
+            path = root / 'button/flex-fill.tsx'
+            path.parent.mkdir()
+            path.write_bytes(b'export default function Fixture() {}')
+            row = supplemental(inventory, root, {})['button/flex-fill']
+            self.assertEqual(row['sourceSHA256'], hashlib.sha256(path.read_bytes()).hexdigest())
+            self.assertEqual(row['heading'], 'Flex Fill')
+            with self.assertRaisesRegex(ValueError, 'already paired'):
+                supplemental(inventory, root, {'button/flex-fill': 'button/basic'})
+            with self.assertRaisesRegex(ValueError, 'invalid'):
+                supplemental(dict(specimens=[]), root, {})
+            path.write_bytes(b' ')
+            with self.assertRaisesRegex(ValueError, 'empty supplemental'):
+                supplemental(inventory, root, {})
+
     def test_repository(self):
         inventory = json.loads((ROOT / 'docs/parity/interaction-inventory.json').read_text())
         demos = collect(inventory, ROOT / '.shots' / f'heroui-demos-{TAG}.tar.gz')
