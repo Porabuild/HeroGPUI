@@ -139,6 +139,12 @@ impl TextArea {
         self
     }
 
+    /// Set to false for `resize-none`. The editor can still grow with its text.
+    pub fn resizable(mut self, enabled: bool) -> Self {
+        self.inner.textarea_resizable = enabled;
+        self
+    }
+
     /// A pixel height floor, in place of the `rows`-derived one — the
     /// spelling for v3's `h-*`/`min-h-*` classes on the field box.
     ///

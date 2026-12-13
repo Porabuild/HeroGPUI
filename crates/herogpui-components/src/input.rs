@@ -1405,6 +1405,7 @@ pub struct Input {
     sx: Option<Box<gpui::StyleRefinement>>,
     recipes: Vec<SharedString>,
     use_textarea_theme: bool,
+    pub(crate) textarea_resizable: bool,
 }
 
 impl Input {
@@ -1525,6 +1526,7 @@ impl Input {
             sx: None,
             recipes: Vec::new(),
             use_textarea_theme: false,
+            textarea_resizable: true,
         }
     }
 
@@ -2116,7 +2118,7 @@ impl RenderOnce for Input {
             window.use_keyed_state(element_id::scoped(&base_id, "paragraphs"), cx, |_, _| {
                 Vec::<gpui::Bounds<Pixels>>::new()
             });
-        let resize = self.use_textarea_theme.then(|| {
+        let resize = (self.use_textarea_theme && self.textarea_resizable).then(|| {
             window.use_keyed_state(
                 element_id::scoped(&base_id, "textarea-resize"),
                 cx,

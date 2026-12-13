@@ -149,6 +149,160 @@ fn number_pair(
         )
 }
 
+fn prompt_group(gallery: &mut Gallery, cx: &mut Context<'_, Gallery>) -> PromptGroup {
+    let state = gallery.demo_text("ig-area", "", cx);
+    let empty = state.read(cx).value().trim().is_empty();
+    let pending = gallery.prompt_submission.is_some();
+    let owner = cx.entity().downgrade();
+    let send = h::Button::new("ig-send")
+        .aria_label("Send prompt")
+        .is_icon_only(true)
+        .is_disabled(empty)
+        .is_pending(pending)
+        .when(pending, |button| {
+            button.child(
+                h::Spinner::new("ig-send-spinner")
+                    .size(Size::Sm)
+                    .current_color(cx.colors().accent.foreground),
+            )
+        })
+        .when(!pending, |button| {
+            button.child(gpui::svg().path("herogpui/icons/prompt-arrow-up.svg"))
+        })
+        .on_press(cx.listener(|this, _, _, cx| {
+            if this.prompt_submission.is_some()
+                || this.demo_text["ig-area"].read(cx).value().trim().is_empty()
+            {
+                return;
+            }
+            this.prompt_submission = Some(cx.spawn(async move |this, cx| {
+                cx.background_executor()
+                    .timer(std::time::Duration::from_secs(1))
+                    .await;
+                let _ = this.update(cx, |gallery, cx| {
+                    gallery.prompt_submission = None;
+                    gallery.demo_text["ig-area"].update(cx, |editor, cx| {
+                        editor.set_value("");
+                        cx.notify();
+                    });
+                    cx.notify();
+                });
+            }));
+            cx.notify();
+        }));
+    let muted = cx.colors().muted;
+    let tool =
+        |id: &'static str, label: &'static str, tip: &'static str, path: &'static str, variant| {
+            h::Tooltip::new(tip).delay(0).child(
+                h::Button::new(id)
+                    .aria_label(label)
+                    .is_icon_only(true)
+                    .size(Size::Sm)
+                    .variant(variant)
+                    .when(variant == Variant::Tertiary, |b| {
+                        b.sx(|el| el.text_color(muted))
+                    })
+                    .child(gpui::svg().path(path)),
+            )
+        };
+    let actions = gpui::div()
+        .flex()
+        .w_full()
+        .items_center()
+        .gap(px(6.))
+        .child(tool(
+            "ig-attach",
+            "Attach file",
+            "Add a files and more",
+            "herogpui/icons/plus.svg",
+            Variant::Tertiary,
+        ))
+        .child(tool(
+            "ig-connect",
+            "Connect Apps",
+            "Connect apps",
+            "herogpui/icons/prompt-plug-connection.svg",
+            Variant::Tertiary,
+        ))
+        .child(
+            gpui::div()
+                .ml_auto()
+                .flex()
+                .items_center()
+                .gap(px(6.))
+                .child(tool(
+                    "ig-voice",
+                    "Voice input",
+                    "Voice input",
+                    "herogpui/icons/prompt-microphone.svg",
+                    Variant::Ghost,
+                ))
+                .child(
+                    gpui::div().debug_selector(|| "prompt-send".into()).child(
+                        h::Tooltip::new("Send")
+                            .delay(0)
+                            .body(|_, _| {
+                                gpui::div()
+                                    .flex()
+                                    .items_center()
+                                    .gap(px(4.))
+                                    .text_size(px(12.))
+                                    .child("Send")
+                                    .child(
+                                        h::Kbd::new()
+                                            .radius(px(4.))
+                                            .sx(|el| el.h(px(16.)).px(px(4.)))
+                                            .child(h::KbdAbbr::new(h::KbdKey::Enter)),
+                                    )
+                                    .into_any_element()
+                            })
+                            .child(send),
+                    ),
+                ),
+        );
+    PromptGroup {
+        editor: h::TextArea::new(state)
+            .name("prompt")
+            .aria_label("Prompt input")
+            .placeholder("Assign tasks or ask anything...")
+            .resizable(false)
+            .on_change(move |_, _, cx| {
+                let _ = owner.update(cx, |_, cx| cx.notify());
+            }),
+        actions,
+    }
+}
+
+#[derive(gpui::IntoElement)]
+struct PromptGroup {
+    editor: h::TextArea,
+    actions: gpui::Div,
+}
+
+impl RenderOnce for PromptGroup {
+    fn render(self, window: &mut gpui::Window, _: &mut gpui::App) -> impl IntoElement {
+        let narrow = window.viewport_size().width < px(640.);
+        let (width, line, small, medium) = if narrow {
+            (384., 24., 36., 40.)
+        } else {
+            (512., 20., 32., 36.)
+        };
+        // Five rows size the outer box. In the tagged flex column the two
+        // h-full slots split the remaining space around a 38px editor.
+        let minimum = 38.;
+        let toolbar = px((5. * line + small + medium - minimum) / 2.);
+        gpui::div().w(px(width)).max_w_full().debug_selector(|| "prompt-editor".into())
+            .child(h::InputGroup::new().full_width(true).stacked(true).radius(px(24.)).padding_x(px(14.))
+                .prefix(gpui::div().min_h(toolbar).child(
+                    h::Button::new("ig-context").aria_label("Add context")
+                        .size(Size::Sm).variant(Variant::Outline)
+                        .child(gpui::svg().path("herogpui/icons/prompt-at.svg")).child("Add Context")))
+                // The editor's two 8px insets supply the gaps between slots.
+                .text_area(self.editor.height(px(minimum + 16.)))
+                .suffix(self.actions.min_h(toolbar)))
+    }
+}
+
 fn addon_icon(path: &'static str, cx: &gpui::App) -> gpui::Svg {
     gpui::svg()
         .size(px(16.))
@@ -1685,21 +1839,7 @@ impl Gallery {
                 ),
                 (
                     "With TextArea",
-                    specimen_body("ig-text-area", field_col(vec![h::InputGroup::new()
-                        .label("Note")
-                        .prefix(
-                            // The group's `:has(textarea)` rule owns the 8px
-                            // addon top padding; only the addon's horizontal
-                            // inset is spelled here, as on every bare-icon
-                            // addon slot.
-                            gpui::div().pl(px(12.)).child(icon(h::icons::COPY, cx)),
-                        )
-                        .text_area(
-                            h::TextArea::new(self.demo_text("ig-area", "", cx))
-                                .placeholder("Assign tasks or ask anything...")
-                                .rows(3),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("ig-text-area", prompt_group(self, cx).into_any_element(), cx),
                 ),
                 (
                     "Usage Example",

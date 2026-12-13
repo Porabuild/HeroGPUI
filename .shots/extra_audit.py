@@ -1049,6 +1049,7 @@ EXTRA_OK_SCOPED = {
     'SearchField.text_size': 'no-classname',
     'TextArea.padding_x': 'no-classname',
     'TextArea.font_family': 'no-classname',
+    'TextArea.resizable': 'no-classname',
     'TextArea.height': 'no-classname',
     # A bare field is the chrome-less treatment `InputGroup.Input` already
     # gives an embedded field, for a caller painting the box around it. gpui
@@ -1118,6 +1119,7 @@ EXTRA_OK_SCOPED = {
     'ListBox.row_padding_x': 'no-classname',
     'ListBox.row_padding_y': 'no-classname',
     'InputGroup.height': 'no-classname',
+    'InputGroup.stacked': 'no-classname',
     'InputGroup.padding_x': 'no-classname',
     'InputGroup.is_bare': 'no-context-propagation',
     # Select intrinsic panel sizing (v3 uses CSS min-w-(--trigger-width) / utility classes).

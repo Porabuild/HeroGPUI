@@ -190,6 +190,7 @@ pub struct Gallery {
     pub(crate) color_submission: Option<gpui::Task<()>>,
     pub(crate) appointment_submission: Option<gpui::Task<()>>,
     pub(crate) trip_submission: Option<gpui::Task<()>>,
+    pub(crate) prompt_submission: Option<gpui::Task<()>>,
     pub(crate) search_submission: Option<gpui::Task<()>>,
     pub search_state: Entity<h::InputState>,
     /// The Icons page's name filter.
@@ -616,6 +617,7 @@ impl Gallery {
             color_submission: None,
             appointment_submission: None,
             trip_submission: None,
+            prompt_submission: None,
             search_submission: None,
             search_state,
             icons_search,

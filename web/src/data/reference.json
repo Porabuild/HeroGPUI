@@ -9461,10 +9461,10 @@
         "prop": "className",
         "type": "string",
         "default": "—",
-        "description": "Tailwind class merging has no GPUI analogue.",
+        "description": "Disable the vertical drag grip with resizable(false). Arbitrary classes are unavailable.",
         "rustOwner": "TextArea",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "resizable(bool)",
+        "status": "partial"
       },
       {
         "owner": "TextArea",
@@ -10667,10 +10667,10 @@
         "prop": "className",
         "type": "string | (values: GroupRenderProps) => string",
         "default": "—",
-        "description": "Browser classes are unavailable.",
+        "description": "The stacked layout places toolbars above and below a textarea. Arbitrary browser classes are unavailable.",
         "rustOwner": "InputGroup",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "stacked(bool)",
+        "status": "partial"
       },
       {
         "owner": "InputGroup",
@@ -11151,7 +11151,7 @@
       },
       {
         "token": ".input-group__input[data-slot=\"input-group-textarea\"]",
-        "description": "Drag the bottom right grip to resize vertically. The minimum is 38px and the field grows with its content.",
+        "description": "Drag the bottom right grip to resize vertically or hide it with resizable(false). The minimum is 38px and the field grows with its content.",
         "rust": "TextArea::rows and resize_grip",
         "status": "partial"
       },

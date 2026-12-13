@@ -125,6 +125,7 @@ pub fn switch_preview(gallery: &mut Gallery, page: Option<Page>, section: &str, 
         gallery.order_submission = None;
         gallery.color_submission = None;
         gallery.search_submission = None;
+        gallery.prompt_submission = None;
         gallery.table_load = None;
         gallery.table_batches = 1;
         herogpui_components::clear_toasts(cx);
@@ -917,6 +918,7 @@ pub(crate) fn apply(
                 gallery.order_submission = None;
                 gallery.color_submission = None;
                 gallery.search_submission = None;
+                gallery.prompt_submission = None;
                 gallery.table_load = None;
                 Gallery::reset_shared_demo_state(cx);
                 window.replace_root(cx, |_, cx| {
@@ -2146,6 +2148,45 @@ mod tests {
                 assert_eq!((range.start, range.end), (None, None));
             })
             .unwrap();
+    }
+
+    #[gpui::test]
+    fn prompt_submission_ignores_blank_text_and_clears_after_one_second(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, Some(Page::InputGroup), "With TextArea", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        let check = |vcx: &mut gpui::VisualTestContext, pending: bool, text: &str| {
+            window
+                .update(vcx, |g, _, cx| {
+                    assert_eq!(g.prompt_submission.is_some(), pending);
+                    assert_eq!(g.demo_text["ig-area"].read(cx).value(), text);
+                })
+                .unwrap();
+        };
+        let button = vcx.debug_bounds("prompt-send").unwrap();
+        let editor = vcx.debug_bounds("prompt-editor").unwrap();
+        for (value, pending) in [("  ", false), ("hello", true)] {
+            vcx.simulate_click(editor.center(), gpui::Modifiers::none());
+            vcx.run_until_parked();
+            vcx.simulate_input(value);
+            vcx.run_until_parked();
+            check(&mut vcx, false, if pending { "  hello" } else { "  " });
+            vcx.simulate_click(button.center(), gpui::Modifiers::none());
+            vcx.run_until_parked();
+            check(&mut vcx, pending, if pending { "  hello" } else { "  " });
+        }
+        vcx.executor().advance_clock(Duration::from_millis(900));
+        vcx.run_until_parked();
+        check(&mut vcx, true, "  hello");
+        vcx.executor().advance_clock(Duration::from_millis(100));
+        vcx.run_until_parked();
+        check(&mut vcx, false, "");
     }
 
     #[gpui::test]

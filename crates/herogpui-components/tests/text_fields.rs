@@ -1780,6 +1780,35 @@ fn input_group_full_width_stretches_the_outer_wrapper(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn input_group_stacked_textarea_reserves_both_toolbar_rows(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| InputState::new(cx));
+    let entity = state.entity_id().as_u64();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(400.))
+            .child(
+                InputGroup::new()
+                    .stacked(true)
+                    .full_width(true)
+                    .prefix(gpui::div().size(px(32.)))
+                    .text_area(TextArea::new(state.clone()).rows(5))
+                    .suffix(gpui::div().size(px(36.))),
+            )
+            .into_any_element()
+    });
+    flush_frame(cx);
+    let mut bounds = |part| cx.debug_bounds(input_group_probe(entity, part)).unwrap();
+    let group = bounds("group");
+    let prefix = bounds("prefix");
+    let suffix = bounds("suffix");
+    assert_eq!(prefix.size.width, group.size.width);
+    assert_eq!(suffix.size.width, group.size.width);
+    assert_eq!(prefix.top() - group.top(), px(8.));
+    assert_eq!(suffix.top() - prefix.bottom(), px(116.));
+    assert_eq!(group.bottom() - suffix.bottom(), px(8.));
+}
+
+#[gpui::test]
 // The geometry assertions below compare whole-pixel sums — 20px lines and the
 // pinned 8px slot padding laid out by taffy — so the exact comparisons are on
 // purpose.
@@ -2645,14 +2674,14 @@ fn textarea_drag_resizes_only_the_gripped_field_without_editing(cx: &mut TestApp
             .child(
                 gpui::div()
                     .debug_selector(|| "neighbor".into())
-                    .child(TextArea::new(&second).full_width().rows(3)),
+                    .child(TextArea::new(&second).full_width().rows(3).resizable(false)),
             )
             .into_any_element()
     });
     cx.simulate_resize(gpui::size(px(960.), px(600.)));
     flush_frame(cx);
-    let drag = |cx: &mut VisualTestContext, dy: f32| {
-        let from = box_bounds(cx, "resizable").bottom_right() - point(px(6.), px(6.));
+    let drag = |cx: &mut VisualTestContext, target: &'static str, dy: f32| {
+        let from = box_bounds(cx, target).bottom_right() - point(px(6.), px(6.));
         let to = from + point(px(0.), px(dy));
         cx.simulate_mouse_move(from, None, Modifiers::none());
         cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
@@ -2660,10 +2689,12 @@ fn textarea_drag_resizes_only_the_gripped_field_without_editing(cx: &mut TestApp
         cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
         flush_frame(cx);
     };
-    drag(cx, 70.);
+    drag(cx, "neighbor", 70.);
+    assert_eq!(box_bounds(cx, "neighbor").size.height, px(76.));
+    drag(cx, "resizable", 70.);
     assert_eq!(box_bounds(cx, "resizable").size.height, px(146.));
     assert_eq!(box_bounds(cx, "neighbor").size.height, px(76.));
-    drag(cx, -130.);
+    drag(cx, "resizable", -130.);
     assert_eq!(box_bounds(cx, "resizable").size.height, px(38.));
     first.read_with(cx, |state, _| assert_eq!(state.value(), "unchanged"));
 }

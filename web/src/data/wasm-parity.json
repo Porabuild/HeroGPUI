@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "d25756be0a1d69fe0e9b06ad9de2632e009739fd25031494ba90445029cffe8b",
+  "inputsSha256": "5ba89c1962b0aef47c1823756a309b552ca34427380686c7b86f786f2a61226a",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -1503,7 +1503,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "input-group/With TextArea": {
-      "codeSha256": "51e6d83318105acd7d9d3b2efd77ccea5c73ec01bbdcec68da4c1abe6ce06e5b",
+      "codeSha256": "c200f57f318b5af820f61a676057b883733eb5f8506ddbb5ccd5c28ed82750e4",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "input-group/With a trailing action": {

@@ -96,6 +96,7 @@ pub struct InputGroup {
     /// rules: top alignment, auto height, 8px addon top padding — and the
     /// `querySelector("input")` exception to root-click focusing.
     is_textarea: bool,
+    stacked: bool,
     children: Vec<AnyElement>,
     id: Option<ElementId>,
     /// The `sx` slot, refined over the root style at the end of render.
@@ -122,6 +123,7 @@ impl InputGroup {
             suffix: None,
             input: None,
             is_textarea: false,
+            stacked: false,
             children: Vec::new(),
             id: None,
             sx: None,
@@ -268,6 +270,13 @@ impl InputGroup {
         self
     }
 
+    /// Arrange a textarea's prefix above the editor and its suffix below.
+    /// Each toolbar spans the group width. Single-line inputs stay horizontal.
+    pub fn stacked(mut self, stacked: bool) -> Self {
+        self.stacked = stacked;
+        self
+    }
+
     /// `InputGroup.TextArea` — a multi-line field in the same shared chrome.
     pub fn text_area(mut self, text_area: crate::textarea::TextArea) -> Self {
         self.input = Some(text_area.into_group_input());
@@ -315,6 +324,7 @@ impl RenderOnce for InputGroup {
         let colors = cx.colors().clone();
         let layout = cx.layout().clone();
         let is_invalid = self.is_invalid || self.error_message.is_some();
+        let stacked = self.stacked && self.is_textarea;
         let (is_disabled, is_textarea) = (self.is_disabled, self.is_textarea);
         let field_box = self.field;
         // Resolve the radius passed to the group's shared field chrome.
@@ -345,7 +355,13 @@ impl RenderOnce for InputGroup {
             .flex()
             .flex_row()
             .map(|g| {
-                if is_textarea {
+                if stacked {
+                    // The textarea's py-2 supplies the gap between editor and
+                    // toolbar. Only add outer padding where a toolbar exists.
+                    g.flex_col()
+                        .when(self.prefix.is_some(), |g| g.pt(px(8.)))
+                        .when(self.suffix.is_some(), |g| g.pb(px(8.)))
+                } else if is_textarea {
                     g.items_start()
                 } else {
                     g.items_center()
@@ -506,18 +522,20 @@ impl RenderOnce for InputGroup {
                 .justify_center()
                 .px(px(12.))
                 .text_color(colors.field.placeholder)
-                .when(name == "prefix", |slot| {
+                .when(!stacked && name == "prefix", |slot| {
                     slot.border_r(layout.field_border_width)
                         .border_color(colors.field.border)
                 })
-                .when(name == "suffix", |slot| {
+                .when(!stacked && name == "suffix", |slot| {
                     slot.border_l(layout.field_border_width)
                         .border_color(colors.field.border)
                 });
             // `:has([data-slot="input-group-textarea"])` top-aligns the
             // addons and gives each `padding-top: 0.5rem`, so addon text starts
             // level with the textarea's first line.
-            if is_textarea {
+            if stacked {
+                slot = slot.w_full().justify_start();
+            } else if is_textarea {
                 slot = slot.items_start().pt(px(8.));
             }
             if let Some(entity) = entity {
@@ -535,7 +553,11 @@ impl RenderOnce for InputGroup {
             } else {
                 input
             };
-            let input = input.in_group(has_prefix, has_suffix);
+            let input = if stacked {
+                input.in_group(false, false).sx(|field| field.flex_none())
+            } else {
+                input.in_group(has_prefix, has_suffix)
+            };
             let input = match explicit_height {
                 Some(height) => input.height(height),
                 None => input,
