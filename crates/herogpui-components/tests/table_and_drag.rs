@@ -13,7 +13,7 @@
 //!   a table is `w_full` and a sortable header flexes, so without the wrapper
 //!   the columns stretch to the host window. Resizable columns do not flex --
 //!   `default_width(px(160.))` pins each column at exactly 160px -- and the
-//!   selection tables get `w(204)` (44px checkbox column + 160px data) so the
+//!   selection tables get `w(204)` (40px checkbox column + 4px inset + 160px data) so the
 //!   checkbox geometry can never stretch either.
 //! - A table header cell is `py-2.5` (10px) around a 12px text line: about
 //!   37px tall. Every click at `y = 18` targets the header; the exact line
@@ -28,7 +28,7 @@
 //!   cell's `px-4`), column 0 after a 40px drag (content ends at 184).
 //! - Selection rows are made exactly 105px tall by putting an `h(80)` filler
 //!   in every data cell (80 + `py-3` 12px each side + 1px row border). The
-//!   44px checkbox column is `py-2.5` around a 16px (`size-4`) checkbox, so
+//!   40px checkbox column is `py-2.5` around a 16px (`size-4`) checkbox, so
 //!   each row's checkbox centre sits 52px below the row top: row i's centre
 //!   is y = 52 + 105i below the header, which the fixed click points 90/195/
 //!   300 hit for any header height in 30..46px.
@@ -255,7 +255,7 @@ fn table_row_selection_reports_keys(cx: &mut TestAppContext) {
     let cx = open_host(cx, move || {
         let recorded = for_view.clone();
         let held_view = held_for_view.clone();
-        // Selection column is 44px wide (`size-8` checkbox + `py-2.5`), data
+        // Selection column is 40px wide (16px start padding), data
         // column 160px: the whole table is 204px. The 80px filler makes each
         // row 105px tall, so row i's checkbox centre is y = 52 + 105i below
         // the ~37px header: 90, 195, 300.
@@ -276,8 +276,8 @@ fn table_row_selection_reports_keys(cx: &mut TestAppContext) {
             recorded.borrow_mut().push(joined);
             *held_view.borrow_mut() = keys.to_vec();
         });
-        // The 204px wrapper fixes the table at selection column (44) + data
-        // column (160), so the checkbox column can never flex to the host
+        // The 204px wrapper fixes the table at selection column (40) + data
+        // column (160) + 4px inset, so the checkbox column can never flex to the host
         // window width.
         gpui::div()
             .w(px(204.))
@@ -285,9 +285,8 @@ fn table_row_selection_reports_keys(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    // Row alpha at (22, 90) -- the 16px checkbox sits centred in the 44px
-    // column.
-    click(cx, 22., 90.);
+    // Row alpha at (28, 90) -- 4px inset + 16px padding + half the checkbox.
+    click(cx, 28., 90.);
     flush_frame(cx);
     assert_eq!(
         recorded.borrow().as_slice(),
@@ -296,7 +295,7 @@ fn table_row_selection_reports_keys(cx: &mut TestAppContext) {
     );
 
     // Row beta joins it, appended in click order (`selection::next_selection`).
-    click(cx, 22., 195.);
+    click(cx, 28., 195.);
     flush_frame(cx);
     assert_eq!(
         recorded.borrow().as_slice(),
@@ -306,7 +305,7 @@ fn table_row_selection_reports_keys(cx: &mut TestAppContext) {
 
     // Re-clicking alpha toggles it off -- only reachable if the reported set
     // was fed back and the row knew it was already selected.
-    click(cx, 22., 90.);
+    click(cx, 28., 90.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["alpha", "alpha,beta", "beta"],
@@ -341,8 +340,8 @@ fn table_select_all_checkbox_toggles_every_row(cx: &mut TestAppContext) {
             recorded.borrow_mut().push(joined);
             *held_view.borrow_mut() = keys.to_vec();
         });
-        // The 204px wrapper fixes the table at selection column (44) + data
-        // column (160), so the checkbox column can never flex to the host
+        // The 204px wrapper fixes the table at selection column (40) + data
+        // column (160) + 4px inset, so the checkbox column can never flex to the host
         // window width.
         gpui::div()
             .w(px(204.))
@@ -351,9 +350,9 @@ fn table_select_all_checkbox_toggles_every_row(cx: &mut TestAppContext) {
     });
 
     // The header checkbox is a 16px box centred in a `py-2.5` cell at the top
-    // of the 44px selection column: x 22, y 18. This was a real bug once -- a
+    // of the 40px selection column: x 28, y 18. This was a real bug once -- a
     // dead "select all" that never reported.
-    click(cx, 22., 18.);
+    click(cx, 28., 18.);
     flush_frame(cx);
     assert_eq!(
         recorded.borrow().as_slice(),
@@ -362,7 +361,7 @@ fn table_select_all_checkbox_toggles_every_row(cx: &mut TestAppContext) {
     );
 
     // Second click: with every row selected the same checkbox must clear all.
-    click(cx, 22., 18.);
+    click(cx, 28., 18.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["alpha,beta,gamma", ""],

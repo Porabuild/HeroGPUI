@@ -14,7 +14,7 @@ reset/state/ack semantics, and it owns the macOS half of the protocol:
    staleness oracle; a fresh build is a no-op) and resolve the image from
    `gallery/Cargo.toml`'s `[[bin]]` plus `cargo metadata`'s target directory
    -- never from an assumed path.
-2. Launch the gallery detached with `HEROGPUI_UNFOCUSED=1` and a per-run
+2. Launch detached (unfocused unless --foreground) with a per-run
    `HEROGPUI_CONTROL` file, without touching the caller's environment.
 3. Publish complete UTF-8 requests by atomic replacement -- the exact
    semantics of `.shots/control.ps1` -- and wait for the case-sensitive
@@ -620,7 +620,7 @@ def collect_frames(control, output, fps=None, input_steps=None, settle_ms=0):
     return meta
 
 
-def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None, frames=False, fps=None, plain_stage=False):
+def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None, frames=False, fps=None, plain_stage=False, *, foreground=False):
     """Start the gallery detached; its environment overrides are the child's own.
 
     Every HEROGPUI_* variable of the caller is stripped first, so a stray
@@ -639,7 +639,10 @@ def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms
             environment["HEROGPUI_CAPTURE_FRAMES"] = "1"
             if fps is not None:
                 environment["HEROGPUI_CAPTURE_FPS"] = str(fps)
-    environment["HEROGPUI_UNFOCUSED"] = "1"
+    if foreground and capture_ms is not None:
+        raise DriverError("a hidden Metal window cannot take foreground focus")
+    if not foreground:
+        environment["HEROGPUI_UNFOCUSED"] = "1"
     if window_size:
         environment["HEROGPUI_WINDOW_SIZE"] = window_size
     return subprocess.Popen(
@@ -707,6 +710,43 @@ def capture_plan(args, repo=ROOT):
     return plan
 
 
+def read_focus(helper, pid):
+    import ax_tree
+    try:
+        return ax_tree.ax_json(helper, "active", pid)
+    except (RuntimeError, subprocess.TimeoutExpired, ValueError) as exc:
+        raise DriverError(f"cannot read gallery keyboard focus: {exc}") from exc
+
+
+def wait_for_focus(helper, pid, expected, timeout_s=3):
+    """Read the child app's focused AX element without sending it a focus action."""
+    import ax_tree
+    deadline = time.monotonic() + timeout_s
+    while True:
+        state = read_focus(helper, pid)
+        actual = [[node.get("role"), ax_tree.node_name(node)] for node in state.get("matches", [])]
+        if state.get("frontmost") is True and actual == [list(expected)]:
+            return {"role": actual[0][0], "name": actual[0][1],
+                    "app_role": state.get("appRole")}
+        if time.monotonic() >= deadline:
+            raise DriverError(f"expected foreground focus {expected}, got {actual} "
+                              f"(frontmost={state.get('frontmost')}, app={state.get('appRole')})")
+        time.sleep(0.05)
+
+
+def capture_focused_window(window, out_path, helper, expected):
+    """Only publish the screenshot if focus survives the capture."""
+    staging = out_path.with_name(f"{out_path.stem}.{uuid.uuid4().hex}.png")
+    try:
+        wait_for_focus(helper, window["pid"], expected)
+        captured = capture_window(window, staging)
+        verified = wait_for_focus(helper, window["pid"], expected, timeout_s=0)
+        staging.replace(out_path)
+        return captured, verified
+    finally:
+        staging.unlink(missing_ok=True)
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="macOS native-surface gallery capture driver",
@@ -717,6 +757,10 @@ def parse_args(argv=None):
                         help="capture every isolated preview using web gallery shot paths")
     parser.add_argument("--method", choices=("metal", "window"), default="metal",
                         help="hidden Metal scene (default) or macOS window backing store")
+    parser.add_argument("--foreground", action="store_true",
+                        help="activate the visible gallery for keyboard testing (interrupts typing)")
+    parser.add_argument("--expect-focus", nargs=2, metavar=("AX_ROLE", "NAME"),
+                        help="require this macOS accessibility focus during window capture")
     parser.add_argument("--frames", action="store_true",
                         help="save every driver-drawn Metal frame and its timestamp alongside the PNG")
     parser.add_argument("--fps", type=int, help="step GPUI time at 1–240 fps (requires --frames)")
@@ -747,6 +791,10 @@ def parse_args(argv=None):
     parser.add_argument("--skip-build", action="store_true",
                         help="launch the existing image without invoking Cargo")
     args = parser.parse_args(argv)
+    if args.foreground and args.method != "window":
+        parser.error("--foreground requires --method window")
+    if args.expect_focus and not args.foreground:
+        parser.error("--expect-focus requires --foreground")
     if args.fps is not None and (not args.frames or not 1 <= args.fps <= 240):
         parser.error("--fps requires --frames and a rate between 1 and 240")
     if args.frames and args.method != "metal":
@@ -789,6 +837,12 @@ def main(argv=None):
         # Both branches below shell out to cargo against the published
         # `gpui` / `gpui_platform` 0.3.0 crates directly -- no setup step needed.
         plan = capture_plan(args)
+        if args.expect_focus:
+            import ax_tree
+            try:
+                helper = ax_tree.compile_helper()
+            except RuntimeError as exc:
+                raise DriverError(str(exc)) from exc
         if args.frames:
             for *_, output in plan:
                 if output.with_suffix(".frames").exists():
@@ -812,10 +866,13 @@ def main(argv=None):
         with log_path.open("w", encoding="utf-8") as log_file:
             child = launch_gallery(binary, ROOT, control, args.window_size, log_file,
                                    args.settle_ms if metal else None, frames=args.frames, fps=args.fps,
-                                   plain_stage=args.plain_stage)
+                                   plain_stage=args.plain_stage, foreground=args.foreground)
             started = True
             if not metal:
                 wait_for_window(child.pid)
+                if args.expect_focus:
+                    # Activate AccessKit before sending the first keystroke.
+                    read_focus(helper, child.pid)
 
             git_info = git_state()
             host = {
@@ -846,10 +903,18 @@ def main(argv=None):
                     window = choose_window(onscreen_windows(), child.pid)
                     if window is None:
                         raise DriverError(f"gallery window vanished before capture {n}")
-                    captured = capture_window(window, out_path)
+                    if args.expect_focus:
+                        captured, verified = capture_focused_window(
+                            window, out_path, helper, args.expect_focus)
+                    else:
+                        captured = capture_window(window, out_path)
                 record = provenance(lines, window, captured, binary_sha256, binary, profile,
                                     host, git_info)
                 record["capture"]["settle_ms"] = args.settle_ms
+                if args.foreground:
+                    record["capture"]["foreground_requested"] = True
+                if args.expect_focus:
+                    record["capture"]["verified_focus"] = verified
                 if args.preview == "component":
                     record["capture"]["stage"] = "plain" if args.plain_stage else "dotted"
                 if args.frames:

@@ -3,21 +3,87 @@
 
 use super::*;
 
-/// Both tagged variants share their content and column sizing.
+/// The tagged roster examples share their column sizing and row identities.
 #[derive(gpui::IntoElement)]
 struct TeamTable {
-    id: &'static str,
-    variant: h::TableVariant,
+    table: h::Table,
+    rows: Vec<[&'static str; 4]>,
+    sortable: bool,
+    selection: bool,
+}
+
+impl TeamTable {
+    const HEADINGS: [&'static str; 4] = ["Name", "Role", "Status", "Email"];
+    const PEOPLE: [[&'static str; 4]; 5] = [
+        ["Kate Moore", "CEO", "Active", "kate@acme.com"],
+        ["John Smith", "CTO", "Active", "john@acme.com"],
+        ["Sara Johnson", "CMO", "On Leave", "sara@acme.com"],
+        ["Michael Brown", "CFO", "Active", "michael@acme.com"],
+        [
+            "Emily Davis",
+            "Product Manager",
+            "Inactive",
+            "emily@acme.com",
+        ],
+    ];
+
+    fn new(table: h::Table) -> Self {
+        Self {
+            table,
+            rows: Self::PEOPLE[..4].to_vec(),
+            sortable: false,
+            selection: false,
+        }
+    }
+
+    fn empty(mut self) -> Self {
+        self.rows.clear();
+        self
+    }
+
+    fn selection(mut self) -> Self {
+        self.selection = true;
+        self.table = self.table.selection_mode(SelectionMode::Multiple);
+        self
+    }
+
+    fn sorted(mut self, sort: h::SortDescriptor) -> Self {
+        let column = Self::HEADINGS
+            .iter()
+            .position(|heading| *heading == sort.column.as_ref())
+            .unwrap_or(0);
+        self.rows = Self::PEOPLE.to_vec();
+        self.rows.sort_by(|left, right| match sort.direction {
+            h::SortDirection::Ascending => left[column].cmp(right[column]),
+            h::SortDirection::Descending => right[column].cmp(left[column]),
+        });
+        self.sortable = true;
+        self.table = self.table.sort_descriptor(sort);
+        self
+    }
+
+    fn selection_text(keys: &[SharedString]) -> String {
+        if keys.is_empty() {
+            "None".into()
+        } else if keys.len() == Self::PEOPLE.len() - 1 {
+            "All".into()
+        } else {
+            keys.iter()
+                .map(SharedString::as_ref)
+                .collect::<Vec<&str>>()
+                .join(", ")
+        }
+    }
 }
 
 impl RenderOnce for TeamTable {
     fn render(self, window: &mut gpui::Window, _cx: &mut gpui::App) -> impl IntoElement {
-        let rows = [
-            ["Kate Moore", "CEO", "Active", "kate@acme.com"],
-            ["John Smith", "CTO", "Active", "john@acme.com"],
-            ["Sara Johnson", "CMO", "On Leave", "sara@acme.com"],
-            ["Michael Brown", "CFO", "Active", "michael@acme.com"],
-        ];
+        let Self {
+            mut table,
+            rows,
+            sortable,
+            selection,
+        } = self;
         // For these single-line cells the browser distributes space in
         // proportion to each column's widest padded text. Shape whole strings
         // before layout so the web canvas never feeds stretched bounds back.
@@ -31,17 +97,15 @@ impl RenderOnce for TeamTable {
                 .shape_line(copy.into(), px(size), &[run], None);
             f32::from(line.width) + 32.
         };
-        let headings = ["Name", "Role", "Status", "Email"];
+        let headings = Self::HEADINGS;
         let widths: [f32; 4] = std::array::from_fn(|i| {
             rows.iter()
                 .map(|row| measure(row[i], 14., false))
                 .fold(measure(headings[i], 12., true), f32::max)
         });
-        let scale = (600. / widths.iter().sum::<f32>()).max(1.);
-        let mut table = h::Table::new(vec![])
-            .id(self.id)
-            .aria_label("Team members")
-            .variant(self.variant);
+        // The selection checkbox occupies the leading 40px track.
+        let minimum = if selection { 560. } else { 600. };
+        let scale = (minimum / widths.iter().sum::<f32>()).max(1.);
         // Keep the sum of the minimum widths at exactly the content floor.
         // Independent round-up of fractional tracks adds scrollable pixels.
         let mut previous = 0.;
@@ -52,13 +116,23 @@ impl RenderOnce for TeamTable {
             table = table.column(
                 h::TableColumn::new(heading)
                     .is_row_header(i == 0)
+                    .allows_sorting(sortable)
                     .default_width_fr(widths[i])
                     .min_width(px(edge - previous)),
             );
             previous = edge;
         }
         for row in rows {
-            table = table.tree_row(h::TableRow::from_text(row).text_value(row[0]));
+            let id = Self::PEOPLE
+                .iter()
+                .position(|person| person == &row)
+                .expect("roster row")
+                + 1;
+            table = table.tree_row(
+                h::TableRow::from_text(row)
+                    .key(id.to_string())
+                    .text_value(row[0]),
+            );
         }
         table
     }
@@ -539,20 +613,17 @@ impl Gallery {
                 (
                     "Usage",
                     "The columns share the available space and scroll together below the 600px content minimum.",
-                    stretch_col(vec![TeamTable {
-                        id: "tbl-usage",
-                        variant: h::TableVariant::Primary,
-                    }.into_any_element()]),
+                    stretch_col(vec![TeamTable::new(h::Table::new(vec![])
+                        .id("tbl-usage").aria_label("Team members")).into_any_element()]),
                 ),
                 (
                     "Secondary Variant",
                     "The flat variant keeps a surface-filled rounded header, tertiary separators on every body cell, and no tray background.",
                     stretch_col(vec![specimen_body(
                         "tbl-secondary-variant",
-                        TeamTable {
-                            id: "tbl-secondary-variant",
-                            variant: h::TableVariant::Secondary,
-                        }.into_any_element(),
+                        TeamTable::new(h::Table::new(vec![])
+                            .id("tbl-secondary-variant").aria_label("Team members")
+                            .variant(h::TableVariant::Secondary)).into_any_element(),
                         cx,
                     )]),
                 ),
@@ -570,66 +641,42 @@ impl Gallery {
                 (
                     "Sorting",
                     "PageUp moves from the body to the first header — from the top of a virtual body; mid-body it pages by viewport. Enter sorts a sortable header; Down or PageDown returns to the first or last enabled row.",
-                    stretch_col(vec![
-                        {
-                            let mut rows = [
-                                ["Tony Reichert", "CEO", "Active"],
-                                ["Zoey Lang", "Tech Lead", "Paused"],
-                            ];
-                            if let Some(sort) = &self.table_sort {
-                                let column = usize::from(sort.column.as_ref() == "Role");
-                                rows.sort_by(|a, b| match sort.direction {
-                                    h::SortDirection::Ascending => a[column].cmp(b[column]),
-                                    h::SortDirection::Descending => b[column].cmp(a[column]),
-                                });
-                            }
-                            let mut sortable = h::Table::new(vec![])
-                                .id("tbl-sorting").aria_label("Sortable table")
-                                .column(
-                                    h::TableColumn::new("Name")
-                                        .allows_sorting(true)
-                                        .is_row_header(true),
-                                )
-                                .column(h::TableColumn::new("Role").allows_sorting(true))
-                                .column("Status")
-                                .on_sort_change(cx.listener(
-                                    |this, d: &h::SortDescriptor, _, cx| {
-                                        this.table_sort = Some(d.clone());
-                                        cx.notify();
-                                    },
-                                ));
-                            for row in rows {
-                                sortable = sortable.tree_row(h::TableRow::from_text(row));
-                            }
-                            if let Some(d) = self.table_sort.clone() {
-                                sortable = sortable.sort_descriptor(d);
-                            }
-                            sortable.into_any_element()
-                        },
-                        para(
-                            &match &self.table_sort {
-                                Some(d) => format!("Sorted by {} {:?}", d.column, d.direction),
-                                None => "Unsorted".to_owned(),
-                            },
-                            cx,
-                        ),
-                    ]),
+                    stretch_col(vec![TeamTable::new(
+                        h::Table::new(vec![])
+                            .id("tbl-sorting")
+                            .aria_label("Sortable table")
+                            .on_sort_change(cx.listener(
+                                |this, sort: &h::SortDescriptor, _, cx| {
+                                    this.table_sort = Some(sort.clone());
+                                    cx.notify();
+                                },
+                            )),
+                    )
+                    .sorted(self.table_sort.clone().unwrap_or_else(||
+                        h::SortDescriptor::new("Name", h::SortDirection::Ascending)))
+                    .into_any_element()]),
                 ),
                 (
                     "Selection",
-                    stretch_col(vec![
-                        build("tbl-selection").aria_label("Table with selection")
-                            .selection_mode(SelectionMode::Multiple)
-                            .selected_keys(self.table_selection.clone())
-                            .on_selection_change(cx.listener(
-                                |this, keys: &[SharedString], _, cx| {
-                                    this.table_selection = keys.to_vec();
-                                    cx.notify();
-                                },
-                            ))
+                    gpui::div().w_full().max_w(px(608.)).child(stretch_col(vec![
+                        TeamTable::new(
+                            h::Table::new(vec![]).id("tbl-selection")
+                                .aria_label("Table with selection")
+                                .selected_keys(self.table_selection.clone())
+                                .on_selection_change(cx.listener(
+                                    |this, keys: &[SharedString], _, cx| {
+                                        this.table_selection = keys.to_vec();
+                                        cx.notify();
+                                    },
+                                )),
+                        ).selection().into_any_element(),
+                        gpui::div().flex().gap(px(4.)).text_size(px(14.)).line_height(px(20.))
+                            .text_color(cx.colors().muted)
+                            .child("Selected:")
+                            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
+                                .child(TeamTable::selection_text(&self.table_selection)))
                             .into_any_element(),
-                        para(&format!("{} selected", self.table_selection.len()), cx),
-                    ]),
+                    ])).into_any_element(),
                 ),
                 (
                     "Expandable Rows", "A row's children are nested under it, and `expandedKeys` decides which parents show theirs. The chevron sits in the tree column; Right expands the focused parent, and Left collapses it or returns the row cursor to its parent.",
@@ -782,10 +829,16 @@ impl Gallery {
                 (
                     "Empty State", "An empty collection renders the empty message in place of rows.",
                     stretch_col(vec![
-                        h::Table::new(vec!["Name".into(), "Role".into()])
+                        TeamTable::new(h::Table::new(vec![])
                             .id("tbl-empty-state").aria_label("Empty table")
-                            .empty_state("No results found")
-                            .into_any_element(),
+                            .empty_state(
+                                // 160px body less the two 28px empty-row insets.
+                                gpui::div().h(px(104.)).flex().flex_col().items_center()
+                                    .justify_center().gap(px(16.)).text_color(cx.colors().muted)
+                                    .child(gpui::svg().path("herogpui/icons/tray.svg")
+                                        .size(px(24.)).text_color(cx.colors().muted))
+                                    .child("No results found"),
+                            )).empty().into_any_element(),
                     ]),
                 ),
                 (
@@ -1092,4 +1145,51 @@ impl Gallery {
     }
 
     // -----------------------------------------------------------------------
+}
+
+#[cfg(test)]
+mod team_table_tests {
+    use super::*;
+
+    #[test]
+    fn team_table_sorting_preserves_equal_status_order() {
+        let team = |column, direction| {
+            TeamTable::new(h::Table::new(vec![]))
+                .sorted(h::SortDescriptor::new(column, direction))
+                .rows
+        };
+        assert_eq!(
+            team("Name", h::SortDirection::Ascending)[0][0],
+            "Emily Davis"
+        );
+        assert_eq!(
+            team("Role", h::SortDirection::Descending)[0][0],
+            "Emily Davis"
+        );
+        assert_eq!(
+            team("Email", h::SortDirection::Descending)[0][0],
+            "Sara Johnson"
+        );
+        let status = team("Status", h::SortDirection::Ascending);
+        assert_eq!(
+            status.iter().map(|row| row[0]).collect::<Vec<_>>(),
+            [
+                "Kate Moore",
+                "John Smith",
+                "Michael Brown",
+                "Emily Davis",
+                "Sara Johnson"
+            ]
+        );
+    }
+
+    #[test]
+    fn team_table_reports_selection_in_callback_order() {
+        assert_eq!(TeamTable::selection_text(&[]), "None");
+        assert_eq!(TeamTable::selection_text(&["3".into(), "1".into()]), "3, 1");
+        assert_eq!(
+            TeamTable::selection_text(&["1".into(), "2".into(), "3".into(), "4".into()]),
+            "All"
+        );
+    }
 }

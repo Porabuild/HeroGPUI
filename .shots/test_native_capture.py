@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 import zlib
 
 import native_capture as driver
@@ -28,6 +29,57 @@ def write_png(path, width, height, rows, color_type=6):
     path.write_bytes(
         b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", ihdr)
         + png_chunk(b"IDAT", zlib.compress(raw)) + png_chunk(b"IEND", b""))
+
+
+class ForegroundTests(unittest.TestCase):
+    def test_focus_requires_explicit_visible_window_opt_in(self):
+        self.assertFalse(driver.parse_args(["--method", "window"]).foreground)
+        for args in [["--foreground"], ["--method", "window", "--expect-focus", "AXRow", "Kate"]]:
+            with self.assertRaises(SystemExit):
+                driver.parse_args(args)
+        args = driver.parse_args(["--method", "window", "--foreground", "--expect-focus",
+                                  "AXRow", "Kate Moore"])
+        self.assertEqual(args.expect_focus, ["AXRow", "Kate Moore"])
+
+    def test_window_launch_does_not_inherit_focus_settings(self):
+        with patch.dict(driver.os.environ, HEROGPUI_UNFOCUSED="1"), \
+                patch.object(driver.subprocess, "Popen") as spawn:
+            for active in (True, False):
+                driver.launch_gallery("app", ".", "control", None, None, foreground=active)
+                env = spawn.call_args.kwargs["env"]
+                self.assertEqual(env.get("HEROGPUI_UNFOCUSED"), None if active else "1")
+            self.assertEqual(driver.os.environ["HEROGPUI_UNFOCUSED"], "1")
+            with self.assertRaises(driver.DriverError):
+                driver.launch_gallery("app", ".", "control", None, None, 0, foreground=True)
+
+    def test_lost_focus_preserves_the_previous_capture(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder) / "row.png"
+            dest.write_bytes(b"previous")
+            with patch.object(driver, "wait_for_focus",
+                              side_effect=[{}, driver.DriverError("focus left")]), \
+                    patch.object(driver, "capture_window",
+                                 side_effect=lambda _, path: path.write_bytes(b"new")):
+                with self.assertRaisesRegex(driver.DriverError, "focus left"):
+                    driver.capture_focused_window({"pid": 17}, dest, "helper", ["AXRow", "Kate"])
+            self.assertEqual(dest.read_bytes(), b"previous")
+            self.assertEqual(list(Path(folder).iterdir()), [dest])
+
+    def test_background_stale_and_missing_focus_fail(self):
+        expected = ["AXRow", "Kate"]
+        node = {"role": "AXRow", "title": "Kate"}
+        row = {"matches": [node], "frontmost": True, "appRole": "AXWindow"}
+        with patch("ax_tree.ax_json") as read:
+            for state in [{}, dict(row, frontmost=False), dict(row, matches=[node, node]),
+                          dict(row, matches=[dict(node, title="John")]),
+                          dict(row, matches=[dict(node, role="AXCell")])]:
+                read.return_value = state
+                with self.assertRaises(driver.DriverError):
+                    driver.wait_for_focus("helper", 17, expected, timeout_s=0)
+            read.return_value = row
+            self.assertEqual(driver.wait_for_focus("helper", 17, expected, timeout_s=0),
+                             {"role": "AXRow", "name": "Kate", "app_role": "AXWindow"})
+            read.assert_called_with("helper", "active", 17)
 
 
 class MetalTests(unittest.TestCase):

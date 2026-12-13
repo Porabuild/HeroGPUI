@@ -153,6 +153,8 @@ fn table_names_belong_to_the_grid_and_tree_grid(cx: &mut TestAppContext) {
         for (role, label) in [
             ("Grid", "Team members"),
             ("TreeGrid", "Project files"),
+            ("Row", "Kate Moore"),
+            ("Row", "John Smith"),
             ("RowHeader", "Kate Moore"),
             ("GridCell", "CEO"),
             ("RowHeader", "John Smith"),
@@ -165,9 +167,9 @@ fn table_names_belong_to_the_grid_and_tree_grid(cx: &mut TestAppContext) {
                 .as_object()
                 .unwrap()
                 .values()
-                .filter(|node| node["aria"]["label"] == label);
-            assert_eq!(matching.next().expect("named node")["aria"]["role"], role);
-            assert!(matching.next().is_none(), "duplicate label {label}");
+                .filter(|node| node["aria"]["label"] == label && node["aria"]["role"] == role);
+            assert!(matching.next().is_some(), "missing {role} named {label}");
+            assert!(matching.next().is_none(), "duplicate {role} named {label}");
         }
     });
 }
@@ -190,12 +192,22 @@ fn table_observer_retains_offscreen_column_names_and_grid_indices(cx: &mut TestA
                 Table::new(vec![])
                     .id("overflow")
                     .aria_label("People")
+                    .sort_descriptor(SortDescriptor::new(
+                        "Name",
+                        herogpui_components::SortDirection::Ascending,
+                    ))
+                    .on_sort_change(|_, _, _| {})
                     .column(
                         TableColumn::new("Name")
+                            .allows_sorting(true)
                             .is_row_header(true)
                             .min_width(px(200.)),
                     )
-                    .column(TableColumn::new("Role").min_width(px(200.)))
+                    .column(
+                        TableColumn::new("Role")
+                            .allows_sorting(true)
+                            .min_width(px(200.)),
+                    )
                     .tree_row(TableRow::from_text(["Kate", "CEO"])),
             )
             .child(
@@ -250,9 +262,17 @@ fn table_observer_retains_offscreen_column_names_and_grid_indices(cx: &mut TestA
         ] {
             let entry = controls
                 .iter()
-                .find(|c| c.node.label() == Some(label))
+                .find(|c| c.node.label() == Some(label) && c.node.role() == role)
                 .unwrap_or_else(|| panic!("missing {label}"));
             assert_eq!(entry.node.role(), role);
+            if role == Role::ColumnHeader {
+                assert!(entry.focus.as_ref().and_then(|f| f.upgrade()).is_some());
+                assert!(entry.node.supports_action(gpui::accesskit::Action::Click));
+                assert_eq!(
+                    entry.node.sort_direction(),
+                    (label == "Name").then_some(gpui::accesskit::SortDirection::Ascending)
+                );
+            }
             assert_eq!(entry.node.column_index(), Some(index));
             assert_eq!(
                 entry.bounds.size.width > px(0.),
@@ -264,6 +284,114 @@ fn table_observer_retains_offscreen_column_names_and_grid_indices(cx: &mut TestA
             );
         }
     }
+}
+
+#[gpui::test]
+fn table_keyboard_exposes_the_active_row_and_returns_to_the_header(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Table::new(vec![])
+            .id("row-focus")
+            .aria_label("Team")
+            .column(
+                TableColumn::new("Name")
+                    .is_row_header(true)
+                    .allows_sorting(true),
+            )
+            .column(TableColumn::new("Role").is_row_header(true))
+            .column("Email")
+            .on_sort_change(|_, _, _| {})
+            .tree_row(TableRow::from_text(["Kate", "CEO", "kate@example.com"]))
+            .tree_row(TableRow::from_text(["John", "CTO", "john@example.com"]))
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    frame(cx);
+    let header = cx.debug_bounds("table-header-track-0").unwrap().center();
+    cx.simulate_click(header, Modifiers::none());
+    for (key, label) in [
+        ("down", Some("Kate CEO")),
+        ("down", Some("John CTO")),
+        ("pageup", None),
+    ] {
+        press(cx, key);
+        cx.update(|window, cx| {
+            window.draw(cx).clear(cx);
+            let tree: serde_json::Value =
+                serde_json::from_str(&window.debug_a11y_tree_json().unwrap()).unwrap();
+            let focused = &tree["nodes"][tree["gpui_focus"].as_str().expect("named focus")]["aria"];
+            let active = &tree["active_descendant_focus"];
+            if let Some(label) = label {
+                assert_eq!(focused["role"], "Grid");
+                let row = &tree["nodes"][active.as_str().expect("active row")]["aria"];
+                assert_eq!(row["role"], "Row");
+                assert_eq!(row["label"], label);
+            } else {
+                assert!(active.is_null());
+                assert_eq!(focused["role"], "ColumnHeader");
+                assert_eq!(focused["label"], "Name");
+            }
+        });
+    }
+}
+
+#[gpui::test]
+fn table_empty_state_has_no_data_cell_surface(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Table::new(vec!["Name".into()])
+            .id("empty-roster")
+            .empty_state(
+                gpui::div()
+                    .size(px(24.))
+                    .debug_selector(|| "empty-label".into()),
+            )
+            .into_any_element()
+    });
+    frame(cx);
+    let center = cx.debug_bounds("empty-label").unwrap().center();
+    let scene = harness::painted(cx);
+    let backgrounds = scene
+        .quads
+        .iter()
+        .filter(|quad| scene.bounds(quad).contains(&center))
+        .count();
+    assert_eq!(
+        backgrounds, 1,
+        "only the primary tray should paint behind an empty state"
+    );
+}
+
+#[gpui::test]
+fn table_selection_track_aligns_header_and_body(cx: &mut TestAppContext) {
+    still();
+    let changes = Rc::new(RefCell::new(Vec::new()));
+    let observed = changes.clone();
+    let cx = open_host(cx, move || {
+        let observed = observed.clone();
+        Table::new(vec![])
+            .id("select-roster")
+            .selection_mode(SelectionMode::Multiple)
+            .column("Name")
+            .tree_row(TableRow::from_text(["Kate"]).key("kate"))
+            .on_selection_change(move |keys, _, _| observed.borrow_mut().push(keys.to_vec()))
+            .into_any_element()
+    });
+    frame(cx);
+    for selector in ["table-row-track-0-0", "table-header-track-0"] {
+        let track = cx.debug_bounds(selector).unwrap();
+        assert_eq!(track.left(), px(4. + 40.));
+        // The indicator starts 16px inside the selection track.
+        cx.simulate_click(
+            point(px(4. + 16. + 8.), track.center().y),
+            Modifiers::none(),
+        );
+        frame(cx);
+    }
+    let changes = changes.borrow();
+    assert_eq!(changes.len(), 2);
+    assert_eq!(changes[0], [gpui::SharedString::from("kate")]);
+    assert!(changes[1].is_empty());
 }
 
 #[gpui::test]
@@ -572,8 +700,8 @@ fn virtual_rows_follow_the_column_order(cx: &mut TestAppContext) {
 // ---- frozen columns (`TableColumn::frozen`) --------------------------------
 
 /// Five 200px columns, the first frozen, in a 600px box: the frozen part is
-/// the 44px selection column and the first column, and the other four scroll
-/// through the 348px left of the box.
+/// the 40px selection column and the first column, and the other four scroll
+/// through the 352px left of the box.
 const FROZEN: [&str; 5] = ["Name", "A", "B", "C", "D"];
 
 #[derive(Clone, Copy, Default, PartialEq)]

@@ -838,7 +838,7 @@ Changes remain at the rounded edges. The right endpoint is also compared
 directly with the tagged frame. The browser returned to its original
 pixels after the reverse wheel gesture.
 
-The accessibility record compares a foreground macOS AX traversal with
+The accessibility record compares a macOS AX tree traversal with
 Chrome's accessibility tree at desktop width. It retains direct cell
 names separately from names taken from a child checkbox. Chrome derives
 the container name from the checkbox, while macOS reports it on the child.
@@ -847,10 +847,37 @@ multiset of names including nested checkbox labels matches for every
 example. Web positions are DOM ARIA properties. None of these checks
 measures screen reader speech.
 
+A separate foreground sequence compares Sorting and Selection. Start in
+light mode at 1024 × 681 with reduced motion. Click Name, press Enter,
+Down and PageUp. Name takes focus, the order reverses, Enter restores
+ascending order, Down focuses Emily Davis and PageUp returns to Name on
+all three surfaces. A native regression test also covers multiple row
+headers. Chrome reports the live sort direction through `aria-sort`.
+GPUI lacks a native sort-direction builder.
+
+Reproduce the window check with the [foreground capture command](../../../../.shots/native_capture.md#check-keyboard-focus-in-the-foreground).
+The title bar adds 32 points to the captured window. The foreground
+gallery reported one AXFocused row named Emily Davis, with the application
+reporting AXWindow for AXFocusedUIElement. The window hash and both roles
+are under `foregroundCapture`. Only the plain-stage Metal frames enter
+the pixel comparison.
+
+Click the first checkbox in the body, then click the header checkbox
+twice. Row selections match through single, all and cleared. The web
+header reports mixed after selecting one row, matching HeroUI. macOS
+reports true at that step. The pinned accesskit_macos 0.26.3 adapter
+converts every toggled value except False to a boolean true in
+`src/node.rs`. The first checkbox also has a repeated row name in the
+tagged demo and the header differs in capitalization. Keep these
+differences visible in `keyboardAndSelection`.
+
 Across the full Table set, summed web-to-native absolute RGB error fell
-50.56%. No full frame matched exactly. Relative to the tagged demos, the
-aggregate improved but both ports still have larger errors in Async
-Loading, Column Resizing, Custom Cells, Empty State, Expandable Rows and
-Selection. Content, row counts, custom controls and text rendering differ.
-The supplemental Loading and Selection Behavior comparisons also worsened
-on both ports, and Variants worsened on macOS. Keep these cases open.
+46.58% from the archive. No full frame matched exactly. Against the tagged
+demos, error fell 34.12% on macOS and 33.03% on web. Empty State improved
+98.13% and 97.45%, Sorting improved 96.15% and 93.23%, and Selection
+improved 88.88% and 87.89% respectively. Sorting and Empty State have
+larger web-to-native errors than in the archive. The two ports still
+have larger errors against the reference in Async Loading, Column
+Resizing, Custom Cells and Expandable Rows. The supplemental Loading
+comparison also worsened on both ports, and Variants worsened on macOS.
+Content, row counts, custom controls and text rendering still differ.

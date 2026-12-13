@@ -68,7 +68,7 @@
 //! | `role="presentation"` | `useMenuSection`'s heading | No gpui builder, and none is needed: an element with no role already produces no node (`window/a11y.rs`), which is what `presentation` asks for. |
 //! | `role="separator"` | `useSeparator` | AccessKit 0.24 has no `Role::Separator`. `Role::Splitter` is a pane splitter, not a rule (it is what [`crate::resizable::ResizablePanelGroup`]'s handles report). [`crate::separator::Separator`] uses an optional `.id()` for the web gallery observer. Native support stays `PENDING`. |
 //! | `aria-multiselectable` | `useListBox`, `useGridList`, `useGrid` — `selectionMode === 'multiple' ? 'true' : undefined` | The collection flag still needs a mapping. Each row's [`A11y::a11y_selected`] still reports its own state. |
-//! | `aria-sort` | `useTableColumnHeader` — `isSortedColumn ? sortDirection : 'none'` on a sortable column | No gpui builder. Upstream itself drops it on Android Talkback (`!isAndroid()`) and puts the sort order into `aria-describedby` instead, which is the half [`Name`] can carry. |
+//! | `aria-sort` | `useTableColumnHeader` — `isSortedColumn ? sortDirection : 'none'` on a sortable column | The web observer reports sort direction. Native GPUI has no sort builder. |
 //! | `aria-autocomplete="list"` | `useComboBox`, `useAutocomplete` | No gpui builder. |
 //! | `aria-live` / `aria-atomic` / `aria-relevant` | `useTagGroup`'s grid (`'aria-live': isFocusWithin ? 'polite' : 'off'`) | gpui exposes no live-region builder at all, the same reason the toast's inner `role="alert"` node is omitted. |
 //! | `aria-colspan` | `useGridCell` | No gpui builder; this port's table has no spanning cells to describe either. |
@@ -200,6 +200,17 @@ fn record(f: impl FnOnce(&mut gpui::accesskit::Node)) {
     observer::write(f);
     #[cfg(not(feature = "gallery-source"))]
     let _ = f;
+}
+
+/// GPUI has no native sort builder. Keep the browser proxy actionable even
+/// on an unsorted column, for which React Aria supplies aria-sort="none".
+pub(crate) fn record_sort_header(direction: Option<gpui::accesskit::SortDirection>) {
+    record(|node| {
+        node.add_action(Action::Click);
+        if let Some(direction) = direction {
+            node.set_sort_direction(direction);
+        }
+    });
 }
 
 /// A control's accessible name and description.

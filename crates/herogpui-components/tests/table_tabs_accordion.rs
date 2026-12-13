@@ -16,7 +16,7 @@
 //!
 //! - Table rows are made exactly 105px tall (`tall_cell`: an `h(80)` filler
 //!   plus `py-3` twice and a 1px border), the header spans 30..46px (12px
-//!   text in a `py-2.5` cell), and the 44px checkbox column puts row *i*'s
+//!   text in a `py-2.5` cell), and the 40px checkbox column puts row *i*'s
 //!   checkbox centre at y = 52 + 105i below the header.
 //! - A sortable header is `py-2.5` around a 12px line; the 320px wrapper in
 //!   the sort test pins the two flexing headers to 156px each.
@@ -557,8 +557,8 @@ fn table_disabled_keys_skip_keyboard_and_pointer_selection(cx: &mut TestAppConte
         let recorded = for_view.clone();
         let held_view = held_for_view.clone();
         // Selection is controlled; rows report the whole next set and the
-        // caller feeds it back. The 204px wrapper fixes the table at the 44px
-        // selection column + a 160px data column.
+        // caller feeds it back. The 204px wrapper fixes the table at the 40px
+        // selection column + a 160px data column + 4px inset.
         let mut table = Table::new(vec![])
             .id("tbl-disabled-keys")
             .columns(vec![TableColumn::new("Name").default_width(px(160.))])
@@ -596,10 +596,10 @@ fn table_disabled_keys_skip_keyboard_and_pointer_selection(cx: &mut TestAppConte
         "the roving cursor must skip the disabled row"
     );
 
-    // The 44px selection column centres its checkbox at x = 22; Beta is the
+    // The 40px selection column centres its checkbox at x = 28; Beta is the
     // second 105px row below the ~37px header, centred near y = 195. A click
     // on that disabled checkbox must not report or mutate the controlled set.
-    click(cx, 22., 195.);
+    click(cx, 28., 195.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["alpha", "alpha,gamma"],

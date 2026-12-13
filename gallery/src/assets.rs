@@ -43,6 +43,7 @@ macro_rules! assets {
 }
 
 assets! {
+    "herogpui/icons/tray.svg" => "herogpui/icons/tray.svg",
     "herogpui/icons/check.svg" => "herogpui/icons/check.svg",
     "herogpui/icons/calendar.svg" => "herogpui/icons/calendar.svg",
     "herogpui/icons/chevron_down.svg" => "herogpui/icons/chevron_down.svg",

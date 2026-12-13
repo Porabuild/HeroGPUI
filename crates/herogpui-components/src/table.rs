@@ -209,6 +209,7 @@ impl TableColumn {
     /// `isRowHeader` — this column names the row.
     ///
     /// The column's cells expose the row header role with ordinary body typography.
+    /// Text and labeled cells in these columns also name the accessible row.
     pub fn is_row_header(mut self, v: bool) -> Self {
         self.is_row_header = v;
         self
@@ -1116,7 +1117,9 @@ impl Table {
         self
     }
 
-    /// `selectionMode` — adds the selection column when not `None`.
+    /// `selectionMode` — adds a 40px leading track when enabled.
+    /// Rows use secondary checkboxes. Multiple selection adds a primary
+    /// select-all checkbox in the header.
     pub fn selection_mode(mut self, mode: SelectionMode) -> Self {
         self.selection_mode = mode;
         self
@@ -1279,7 +1282,7 @@ impl Table {
         self
     }
 
-    /// `renderEmptyState` — shown in place of rows when there are none.
+    /// `renderEmptyState` — shown directly on the tray when there are no rows.
     pub fn empty_state(mut self, content: impl IntoElement) -> Self {
         self.empty_state = Some(content.into_any_element());
         self
@@ -1550,7 +1553,7 @@ impl RenderOnce for Table {
         let (selectable_collection_keys, load_more_collection) =
             self.selection_collections(&virtual_body);
 
-        let mut wrapper = self.wrapper_tray(&state.table_focus, &colors, secondary, cx);
+        let mut wrapper = self.wrapper_tray(&colors, secondary, cx);
 
         // `useTable`'s `state.treeColumn != null` means the collection was
         // built as a tree, not merely that a column index was named:
@@ -1561,6 +1564,9 @@ impl RenderOnce for Table {
             || self.rows.iter().any(|row| !row.children.is_empty());
         let mut table = self
             .grid_element(&base_id, selectable, is_tree, &virtual_body, cx)
+            // An anonymous wrapper has no AccessKit node. Give the actual grid
+            // the roving focus handle so it can identify its active row.
+            .track_focus(&state.table_focus)
             .when(frozen.is_some(), |grid| grid.w_full());
 
         // ---- header ------------------------------------------------------
@@ -1609,7 +1615,6 @@ impl RenderOnce for Table {
             .w_full();
         if !secondary {
             body = body
-                .bg(colors.surface.background)
                 .rounded(cx.layout().radius_2xl().min(px(32.)))
                 .overflow_hidden();
         }
@@ -1713,6 +1718,11 @@ impl RenderOnce for Table {
             .projection
             .map_or_default(|projection| std::sync::Arc::clone(&projection.visible));
 
+        // HeroUI paints the surface on data cells. An empty body has
+        // no such cells and its placeholder sits directly on the tray.
+        if !secondary && row_count > 0 {
+            body = body.bg(colors.surface.background);
+        }
         body = self.body_rows(
             body,
             BodyRows {
@@ -2041,11 +2051,9 @@ impl Table {
         (selectable_collection_keys, load_more_collection)
     }
 
-    /// The table's root: the body's focus stop, and on the primary variant
-    /// the `.table-root--primary` tray.
+    /// The table's root, including the primary variant's tray.
     fn wrapper_tray(
         &self,
-        table_focus: &gpui::FocusHandle,
         colors: &herogpui_theme::ThemeColors,
         secondary: bool,
         cx: &App,
@@ -2054,7 +2062,6 @@ impl Table {
             .w_full()
             .flex()
             .flex_col()
-            .track_focus(table_focus)
             .overflow_hidden()
             .rounded(
                 self.radius
@@ -3646,9 +3653,9 @@ impl Table {
             .a11y_column_index(0)))
             .flex()
             .items_center()
-            .justify_center()
+            .pl(px(16.))
             .relative()
-            .w(px(44.))
+            .w(px(40.)).flex_shrink_0()
             .py(px(10.));
         if secondary {
             let radius = cx.layout().radius_2xl().min(px(32.));
@@ -3758,11 +3765,7 @@ impl Table {
             .line_height(px(16.))
             .font_weight(gpui::FontWeight::MEDIUM)
             .when(column.allows_sorting, |c| c.w_full().justify_between())
-            .text_color(if sorted.is_some() {
-                colors.foreground
-            } else {
-                colors.muted
-            })
+            .text_color(colors.muted)
             .relative();
         if !column.allows_resizing {
             let measurements = measured_widths.clone();
@@ -3802,6 +3805,10 @@ impl Table {
             }
         }
 
+        // Share the hover group between the label and the SVG. Sorting
+        // alone does not change the column's muted rest colour.
+        let sort_group =
+            || -> SharedString { format!("{}-sort-hover-{}", self.id, column.label).into() };
         if let Some(descriptor) = sorted {
             if self.show_indicator {
                 // `indicator` is v3's render prop on
@@ -3822,7 +3829,8 @@ impl Table {
                                 .size(px(12.))
                                 .path(icons::CHEVRON_UP)
                                 // svg() never inherits text colour.
-                                .text_color(colors.foreground),
+                                .text_color(colors.muted)
+                                .group_hover(sort_group(), |s| s.text_color(colors.foreground)),
                             100,
                             window,
                             cx,
@@ -3853,11 +3861,7 @@ impl Table {
                     SortDescriptor::next(self.sort_descriptor.as_ref(), column.label.clone());
                 // `.table__column[data-allows-sorting]:hover` recolours the
                 // header text to `--foreground`; it paints no background.
-                // A group name is a plain string, not an `ElementId`, so it
-                // cannot carry structure -- but it still has to start from
-                // this table's own id, or two tables share the group.
-                let sort_group: SharedString =
-                    format!("{}-sort-hover-{}", self.id, column.label).into();
+                let sort_group = sort_group();
                 let header_cell = gpui::div()
                     .id(element_id::scoped(
                         &element_id::scoped(base_id, "sort"),
@@ -3865,16 +3869,20 @@ impl Table {
                     ))
                     // `useTableColumnHeader.mjs` is `role: 'columnheader'`
                     // with `'aria-colindex'` from the grid cell props
-                    // underneath it and `'aria-sort'` on a sortable
-                    // column. The sort direction has no gpui builder —
-                    // upstream itself drops it on Android Talkback and
-                    // duplicates it into `aria-describedby` instead — so
-                    // it is a recorded omission in `crate::a11y`.
-                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
-                        a11y::Role::ColumnHeader,
-                        &a11y::Name::labelled(column.label.clone()),
-                    )
-                    .a11y_column_index(column_index + usize::from(selectable))))
+                    // underneath it and `'aria-sort'` on a sortable column.
+                    .map(|el| {
+                        a11y::observe(el, cx, Some(&header_focus[column_index]), |el| {
+                            a11y::record_sort_header(sorted.map(|sort| match sort.direction {
+                                SortDirection::Ascending => gpui::accesskit::SortDirection::Ascending,
+                                SortDirection::Descending => gpui::accesskit::SortDirection::Descending,
+                            }));
+                            el.a11y_named(
+                                a11y::Role::ColumnHeader,
+                                &a11y::Name::labelled(column.label.clone()),
+                            )
+                            .a11y_column_index(column_index + usize::from(selectable))
+                        })
+                    })
                     .group(sort_group.clone())
                     // The wrapper owns the column's track, so it reads the
                     // same triple the body cell read: a fixed width when
@@ -3919,7 +3927,7 @@ impl Table {
                 // The same `role: 'columnheader'`; a column that does not
                 // sort simply has no `aria-sort` upstream either
                 // (`ariaSort` stays `undefined` unless `allowsSorting`).
-                .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
+                .map(|el| a11y::observe(el, cx, Some(&header_focus[column_index]), |el| el.a11y_named(
                     a11y::Role::ColumnHeader,
                     &a11y::Name::labelled(column.label.clone()),
                 )
@@ -4904,6 +4912,25 @@ impl RowCtx {
         let row_focused = self.cursor == Some(i);
         let row_anchor = self.cursor_own.read(cx).as_ref() == Some(tree_key);
 
+        // React Aria getRowLabelledBy joins the row-header cells. A column
+        // reorder moves the header flags and cell contents together.
+        let mut labels = row_data
+            .cells
+            .iter()
+            .zip(&self.row_header_columns)
+            .filter_map(|(cell, is_header)| {
+                if *is_header {
+                    cell.label.as_ref()
+                } else {
+                    None
+                }
+            })
+            .filter(|label| !label.is_empty());
+        let row_name = labels.next().map(|first| {
+            labels.fold(first.clone(), |name, label| {
+                format!("{name} {label}").into()
+            })
+        });
         let mut row = gpui::div()
             .id(element_id::indexed(&self.id, "row", i))
             // `useTableRow.mjs` delegates to `.../grid/useGridRow.mjs`:
@@ -4920,8 +4947,9 @@ impl RowCtx {
             // plus this row's own depth. The sibling count at that depth is
             // not derivable from it, and a guess is worse than silence.
             .map(|el| {
-                a11y::observe(el, cx, None, |row| {
-                    row.a11y(a11y::Role::Row)
+                a11y::observe(el, cx, row_anchor.then_some(&self.focus), |row| {
+                    row.a11y_named(a11y::Role::Row, &a11y::Name::maybe(row_name))
+                        .when(row_anchor, |row| row.a11y_active_descendant())
                         .when(self.selection_mode != SelectionMode::None, |row| {
                             row.a11y_selected(is_selected)
                         })
@@ -5082,9 +5110,9 @@ impl RowCtx {
             .a11y_column_index(0)))
             .flex()
             .items_center()
-            .justify_center()
+            .pl(px(16.))
             .relative()
-            .w(px(44.))
+            .w(px(40.)).flex_shrink_0()
             .py(px(10.))
             .when(!self.virtualized || self.secondary, |e| {
                 e.border_b_1().border_color(cx.colors().separator_tertiary().alpha(0.5))
@@ -5108,6 +5136,7 @@ impl RowCtx {
             None => select,
         };
         let mut box_el = Checkbox::new(element_id::indexed(&self.id, "select", i))
+            .variant(herogpui_core::FieldVariant::Secondary)
             .is_selected(is_selected)
             .is_disabled(is_disabled)
             .aria_label(label);

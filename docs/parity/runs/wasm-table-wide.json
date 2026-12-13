@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "ce45a29054589a83c130fb9946885e56e1c731aa3d71641523c46a6e7ebd5bcd",
-    "artifactSha256": "e4ef045f662aa5d7561189d8a14adf3c5d0505eca026817ae02d0cbb99c9e2af",
-    "glueSha256": "a9cbec45d755f364b58e0ed85b0d58b8eaa4106a339a195c25f4aaaae85b37cf",
+    "inputsSha256": "57070823bc010fdfc085eced7fea9b1adb222a3cf0d6eeb5ba8d43ec09a5349a",
+    "artifactSha256": "6b32d6c68c6999c9b4773cf3103e9687fad422290bab6cd02be6229f5474380b",
+    "glueSha256": "19119095432902d82027aa26fee70fe64062743df25b273823f34b7f8a73e6c7",
     "commit": null,
     "source": "local"
   },
@@ -128,7 +128,7 @@
       "section": "Sorting",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "e6423fcef677c5c7788ceb7fa31ecab4b3960d70e0e7dad4c60635c06575c22b",
+      "screenshot_sha256": "e5277212c2ed46297e9f6cb2d87178c337e2bfa828a133a07b6d4ce3112ee9c4",
       "detail": null
     },
     {
@@ -137,7 +137,7 @@
       "section": "Selection",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "7c9541fe67a03b72e92ab201f9d04341147a8ddc53a5d5eb1969dab14b3f7d90",
+      "screenshot_sha256": "ba92fc9f5ea7618c5f5c932764b2d62e11f298df478cd23eaab9121dc491b0ba",
       "detail": null
     },
     {
@@ -173,7 +173,7 @@
       "section": "Empty State",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "8e0f0bf4d10679617146761fa290088c4b26221fecae7ef268e27a32b0b31c88",
+      "screenshot_sha256": "776df3c868ff74a15a3a94a8ce8eed550ab8a90768cac7b6e6feb5b2af85825c",
       "detail": null
     },
     {
@@ -209,7 +209,7 @@
       "section": "Row Hover",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "126187cb0b202b5c4b9bb1b2144275223dbe43208ee1f1a94304960bdd85349a",
+      "screenshot_sha256": "0650e3691364d03d143415c04b3bdf67e49417ee9b6335fa1d0c8ddb09e7a18b",
       "detail": null
     },
     {
@@ -227,7 +227,7 @@
       "section": "Custom sort indicator",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "9477af95d62e6208b03171ef7dcdd9a3d2aa33a0abf825c91af3efe0116a16d2",
+      "screenshot_sha256": "72b4768f5dc2fe77317450ff01610c5b3213c9174f716637022487f476254e60",
       "detail": null
     },
     {
@@ -236,7 +236,7 @@
       "section": "Selection Behavior",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "c14665c7e06defe8fdc221564c78f2c29a0f04c9d91f6aa5f59448fd29bb7e66",
+      "screenshot_sha256": "7b198b56d15533aa07c1b36e149522cb50f45b8efffb35a26b03c545990d9547",
       "detail": null
     },
     {
@@ -281,7 +281,7 @@
       "section": "Frozen Columns",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "0ac8cae61eceef019931d8bd10c732e3ac46ee6f0f0cb7b218c578041c9aeb1f",
+      "screenshot_sha256": "ea145687b941e1d8cb30b80e4993ae298db2d5fa104632b95d6bb042cda5ffd8",
       "detail": null
     }
   ],

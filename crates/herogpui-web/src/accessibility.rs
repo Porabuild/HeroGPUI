@@ -64,6 +64,9 @@ fn publish(controls: Vec<PaintedControl>, window: &Window) {
             "toggled": n.toggled().map(|v| format!("{v:?}").to_lowercase()),
             "haspopup": n.has_popup().map(|v| format!("{v:?}").to_lowercase()),
             "current": n.aria_current().map(|v| format!("{v:?}").to_lowercase()),
+            "sort": (n.role() == gpui::accesskit::Role::ColumnHeader
+                && n.supports_action(gpui::accesskit::Action::Click))
+                .then(|| n.sort_direction().map_or_else(|| "none".to_owned(), |v| format!("{v:?}").to_lowercase())),
             "orientation": n.orientation().map(|v| format!("{v:?}").to_lowercase()),
             "level": n.level(), "posinset": n.position_in_set(), "setsize": n.size_of_set(),
             "rowindex": n.row_index(), "colindex": n.column_index(),

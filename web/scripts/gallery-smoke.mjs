@@ -1187,8 +1187,26 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
         + ' [role="row"][aria-rowindex="1"] [role="gridcell"][aria-colindex="2"]')`,
     );
     if (!hasPositions) throw Error("Virtual table lost its collection size or cell positions");
+    await show("table", "Sorting");
+    const sortState = () =>
+      evaluate(
+        cdp,
+        `Array.from(document.querySelectorAll('[role="columnheader"]'),el=>el.getAttribute("aria-sort")).join(",")`,
+      );
+    if ((await sortState()) !== "ascending,none,none,none")
+      throw Error("Sortable headers lost their initial directions");
+    await evaluate(cdp, 'document.querySelector("[role=columnheader]").focus()');
+    await expectNode("columnheader", "Name", { focused: true });
+    await pressKey(cdp, "Enter", "Enter", 13);
+    await nextFrames(cdp);
+    if ((await sortState()) !== "descending,none,none,none")
+      throw Error("Enter did not update the accessible sort direction");
+    await pressKey(cdp, "ArrowDown", "ArrowDown", 40);
+    await expectNode("row", "Sara Johnson", { focused: true });
+    await pressKey(cdp, "PageUp", "PageUp", 33);
+    await expectNode("columnheader", "Name", { focused: true });
     await show("table", "Selection");
-    const member = "Select Tony Reichert";
+    const member = "Select Kate Moore";
     const widths = () =>
       evaluate(
         cdp,
@@ -1202,6 +1220,9 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
         `document.querySelector('[role="checkbox"][aria-label="${member}"]').click()`,
       );
       await expectNode("checkbox", member, { checked });
+      await expectNode("checkbox", "Select All", {
+        checked: checked === "true" ? "mixed" : "false",
+      });
       if (JSON.stringify(await widths()) !== JSON.stringify(before))
         throw Error("Selecting a row changed the table column widths");
     }

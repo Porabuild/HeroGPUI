@@ -34,11 +34,31 @@ input and frame traces keep their requested sequence.
   the PNG and scale beside its private control file before acknowledging.
   This method requires no Screen Recording permission. It exercises the
   actual application renderer but cannot verify compositor effects.
-- `--method window` requests the visible, unfocused window by child PID with
+- `--method window` requests the visible window (unfocused by default) by child PID with
   CGWindowList and runs `screencapture -l<id> -x -o`. Use this to inspect
   window chrome. This method needs Screen Recording permission on the host
   terminal or app and a presenting window. The driver checks the aspect
   ratio against the window bounds. An occluded window may stop acknowledging.
+
+### Check keyboard focus in the foreground
+
+Use `--foreground` only with permission to interrupt typing. Add
+`--expect-focus AX_ROLE NAME` to require the foreground app and the
+unique descendant reporting `AXFocused` with that role and name both
+before and after the window capture. The driver
+uses the AX client to read focus without moving it. This requires
+Accessibility permission as well as window capture permission. The JSON
+records the observed role and name plus the application-level
+`AXFocusedUIElement` role, which may be `AXWindow`. A foreground request alone supplies
+no proof that focus arrived.
+
+```sh
+python3 .shots/native_capture.py --method window --foreground \
+    --page Table --section Sorting --preview component --plain-stage \
+    --window-size 1024x681 --motion reduce --reset 1 \
+    --input 'wait:300 click:127,226 wait:200 key:enter wait:200 key:down wait:300 move:-1,-1 exit' --expect-focus AXRow 'Emily Davis' \
+    --out-template target/table-row.png
+```
 
 ### Trace a transition
 

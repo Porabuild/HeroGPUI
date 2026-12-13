@@ -269,14 +269,15 @@
           el.id = row.id;
           el.style.position = 'fixed';
           el.setAttribute('role', role);
-          if (clickable.has(role) || ['slider', 'menu', 'dialog', 'alertdialog', 'tabpanel'].includes(role)) {
+          if (clickable.has(role) || ['slider', 'menu', 'dialog', 'alertdialog', 'tabpanel', 'columnheader', 'row'].includes(role)) {
             el.tabIndex = -1;
             el.addEventListener('focus', () => {
               if (!syncing) action(el.id, false);
             });
             el.addEventListener('click', (event) => {
               event.stopPropagation();
-              if (clickable.has(role) && el.getAttribute('aria-disabled') !== 'true') {
+              const sortable = role === 'columnheader' && el.hasAttribute('aria-sort');
+              if ((clickable.has(role) || sortable) && el.getAttribute('aria-disabled') !== 'true') {
                 action(el.id, true);
               }
             });
@@ -319,7 +320,7 @@
             Object.assign(el.style, { left: x+'px', top: y+'px', width: width+'px', height: height+'px' });
             for (const attr of ['label', 'description', 'placeholder', 'expanded', 'selected',
                                 'haspopup', 'current', 'orientation', 'valuemin', 'valuemax', 'valuenow',
-                                'level', 'posinset', 'setsize', 'rowindex', 'colindex', 'rowcount', 'colcount']) {
+                                'sort', 'level', 'posinset', 'setsize', 'rowindex', 'colindex', 'rowcount', 'colcount']) {
               set(el, 'aria-' + attr, row[attr]);
             }
             for (const attr of ['disabled', 'invalid', 'required', 'readonly']) {

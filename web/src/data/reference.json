@@ -21205,7 +21205,7 @@
         "prop": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "default": "\"none\"",
-        "description": "Adds the selection column and row-activation behaviour when not none.",
+        "description": "Enables row selection and a 40px leading track with secondary checkboxes. Multiple selection adds a primary select-all checkbox in the header.",
         "rustOwner": "Table",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -21245,7 +21245,7 @@
         "prop": "sortDescriptor",
         "type": "SortDescriptor",
         "default": "—",
-        "description": "Current sort column and direction, shown in the header. The table does not reorder its own rows.",
+        "description": "The header shows the current direction and the web gallery exposes aria-sort. The table does not reorder its own rows.",
         "rustOwner": "Table",
         "rust": "sort_descriptor(descriptor)",
         "status": "implemented"
@@ -21435,7 +21435,7 @@
         "prop": "isRowHeader",
         "type": "boolean",
         "default": "false",
-        "description": "Marks cells as row headers while retaining ordinary cell typography. Row naming still depends on the accessibility adapter.",
+        "description": "Marks cells as row headers while retaining ordinary cell typography. Text and labeled header cells name the row. Opaque child elements need explicit cell labels.",
         "rustOwner": "TableColumn",
         "rust": "is_row_header(bool)",
         "status": "partial"
@@ -22181,7 +22181,7 @@
       {
         "state": "Empty",
         "selector": "[data-empty] / renderEmptyState",
-        "description": "Caller empty-state content is centered in the body when there are no rows.",
+        "description": "With no rows, the placeholder is centered on the tray without a data-cell background.",
         "rust": "empty_state",
         "status": "implemented"
       },
