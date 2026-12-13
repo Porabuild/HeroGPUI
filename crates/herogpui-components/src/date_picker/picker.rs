@@ -1,6 +1,7 @@
 //! DatePicker.
 
 use super::*;
+use crate::a11y::ControlA11y as _;
 
 /// The complete state passed to [`DatePicker::content`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -738,6 +739,9 @@ impl RenderOnce for DatePicker {
         // `useDatePicker` derives the trigger from `useOverlayTrigger`, so
         // it is a button with `aria-expanded`. `aria-haspopup` has no gpui
         // builder (see `crate::a11y`).
+        if self.is_disabled {
+            trigger = trigger.opacity(cx.layout().disabled_opacity);
+        }
         trigger = trigger.map(|el| {
             a11y::observe(el, cx, Some(&trigger_focus), |el| {
                 el.a11y_named(
@@ -747,7 +751,10 @@ impl RenderOnce for DatePicker {
                         cx,
                     )),
                 )
-                .a11y_expanded(is_open)
+                .a11y_expanded(open)
+                .a11y_state(a11y::ControlState::disabled(
+                    self.is_disabled || self.is_read_only,
+                ))
             })
         });
         if !self.is_disabled && !self.is_read_only {

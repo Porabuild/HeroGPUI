@@ -169,6 +169,8 @@ pub struct Gallery {
     pub swatch_selected: h::PickerColor,
     pub(crate) order_submission: Option<gpui::Task<()>>,
     pub(crate) color_submission: Option<gpui::Task<()>>,
+    pub(crate) appointment_submission: Option<gpui::Task<()>>,
+    pub(crate) trip_submission: Option<gpui::Task<()>>,
     pub(crate) search_submission: Option<gpui::Task<()>>,
     pub search_state: Entity<h::InputState>,
     /// The Icons page's name filter.
@@ -584,6 +586,8 @@ impl Gallery {
             swatch_selected: h::PickerColor::from_hex("#0085F5").unwrap_or_default(),
             order_submission: None,
             color_submission: None,
+            appointment_submission: None,
+            trip_submission: None,
             search_submission: None,
             search_state,
             icons_search,

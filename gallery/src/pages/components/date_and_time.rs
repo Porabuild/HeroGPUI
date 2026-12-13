@@ -1,7 +1,96 @@
 //! Date and time gallery pages.
 #![allow(clippy::redundant_clone)]
 
+use super::forms::pending_submit;
 use super::*;
+
+fn appointment_invalid(date: h::Date, today: h::Date) -> bool {
+    h::days_from_civil(&date) < h::days_from_civil(&today)
+}
+
+fn set_appointment(
+    state: &gpui::Entity<h::CalendarState>,
+    value: Option<h::Date>,
+    cx: &mut gpui::App,
+) {
+    state.update(cx, |calendar, cx| {
+        calendar.selected = value;
+        calendar.selected_dates = value.into_iter().collect();
+        if let Some(date) = value {
+            calendar.set_anchor(date);
+        }
+        cx.notify();
+    });
+}
+
+fn submit_appointment(
+    gallery: &mut Gallery,
+    data: &h::FormData,
+    _: &mut gpui::Window,
+    cx: &mut Context<'_, Gallery>,
+) {
+    let state = gallery.demo_calendar["dp-form"].clone();
+    let Some(date) = state.read(cx).selected else {
+        return;
+    };
+    if gallery.appointment_submission.is_some()
+        || appointment_invalid(date, h::Date::today())
+        || data.text("appointmentDate").as_deref() != Some(date.format_iso().as_str())
+    {
+        return;
+    }
+    gallery.appointment_submission = Some(cx.spawn(async move |this, cx| {
+        cx.background_executor()
+            .timer(std::time::Duration::from_millis(1200))
+            .await;
+        let _ = this.update(cx, |gallery, cx| {
+            gallery.appointment_submission = None;
+            set_appointment(&state, None, cx);
+            cx.notify();
+        });
+    }));
+    cx.notify();
+}
+
+fn trip_invalid(start: h::Date, end: h::Date, today: h::Date) -> bool {
+    appointment_invalid(start, today) || h::days_from_civil(&end) < h::days_from_civil(&start)
+}
+
+fn submit_trip(
+    gallery: &mut Gallery,
+    data: &h::FormData,
+    _: &mut gpui::Window,
+    cx: &mut Context<'_, Gallery>,
+) {
+    let state = gallery.demo_range["drp-form"].clone();
+    let range = state.read(cx);
+    let Some((start, end)) = range.start.zip(range.end) else {
+        return;
+    };
+    if gallery.trip_submission.is_some()
+        || trip_invalid(start, end, h::Date::today())
+        || data.text("tripStartDate").as_deref() != Some(start.format_iso().as_str())
+        || data.text("tripEndDate").as_deref() != Some(end.format_iso().as_str())
+    {
+        return;
+    }
+    gallery.trip_submission = Some(cx.spawn(async move |this, cx| {
+        cx.background_executor()
+            .timer(std::time::Duration::from_millis(1200))
+            .await;
+        let _ = this.update(cx, |gallery, cx| {
+            gallery.trip_submission = None;
+            state.update(cx, |range, cx| {
+                range.start = None;
+                range.end = None;
+                range.hovered = None;
+                cx.notify();
+            });
+            cx.notify();
+        });
+    }));
+    cx.notify();
+}
 
 impl Gallery {
     // Date and time
@@ -782,46 +871,51 @@ impl Gallery {
                 ),
                 (
                     "Disabled",
-                    specimen_body("dp-disabled", field_col(vec![h::DatePicker::new(
-                        self.demo_calendar("dp-disabled", cx),
-                    )
-                    .label("Date")
-                    .is_disabled(true)
-                    .into_any_element()]), cx),
+                    specimen_body("dp-disabled", fixed_demo(288.,
+                        gpui::div().flex().flex_col().gap(px(4.))
+                            .child(h::DatePicker::new(self.demo_calendar("dp-disabled", cx))
+                                .name("date").label("Date").value(Some(h::Date::today())).is_disabled(true))
+                            .child(h::Description::new("This date picker is disabled."))), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("dp-controlled", col(vec![
-                        h::DatePicker::new(self.demo_calendar("dp-controlled", cx))
-                            .label("Date")
-                            .on_change(cx.listener(
-                                |this, d: &Option<h::Date>, _, cx| {
-                                    this.cal_picked = *d;
-                                    cx.notify();
-                                },
-                            ))
-                            .into_any_element(),
-                        para(
-                            &match self.cal_picked {
-                                Some(d) => format!("Value: {}", d.format_iso()),
-                                None => "No value".to_owned(),
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("dp-controlled", {
+                        let state = self.demo_calendar.entry("dp-controlled").or_insert_with(|| {
+                            cx.new(|cx| h::CalendarState::with_selected(cx, h::Date::today()))
+                        }).clone();
+                        let selected = state.read(cx).selected;
+                        let value = selected.map_or_else(|| "(empty)".to_owned(), |d| d.format_iso());
+                        let today = state.clone();
+                        fixed_demo(288., gpui::div().flex().flex_col().gap(px(16.))
+                            .child(h::DatePicker::new(state.clone()).name("date").label("Date")
+                                .value(selected).on_change(cx.listener(|_, _, _, cx| cx.notify())))
+                            .child(h::Description::new(format!("Current value: {value}")))
+                            .child(gpui::div().flex().gap(px(8.))
+                                .child(h::Button::new("dp-today").label("Set today").variant(Variant::Tertiary)
+                                    .on_press(cx.listener(move |_, _, _, cx| {
+                                        set_appointment(&today, Some(h::Date::today()), cx);
+                                        cx.notify();
+                                    })))
+                                .child(h::Button::new("dp-clear").label("Clear").variant(Variant::Tertiary)
+                                    .on_press(cx.listener(move |_, _, _, cx| {
+                                        set_appointment(&state, None, cx);
+                                        cx.notify();
+                                    })))))
+                    }, cx),
                 ),
                 (
                     "Validation",
-                    specimen_body("dp-invalid", field_col(vec![h::DatePicker::new(
-                        self.demo_calendar("dp-invalid", cx),
-                    )
-                    .label("Date")
-                    // `minValue`/`maxValue` bound the calendar: everything
-                    // outside the range is unselectable.
-                    .min_value(h::Date::new(2025, 12, 1))
-                    .max_value(h::Date::new(2026, 6, 30))
-                    .is_invalid(true)
-                    .into_any_element()]), cx),
+                    specimen_body("dp-invalid", {
+                        let state = self.demo_calendar("dp-invalid", cx);
+                        let today = h::Date::today();
+                        let invalid = state.read(cx).selected.is_some_and(|day| appointment_invalid(day, today));
+                        fixed_demo(288., gpui::div().flex().flex_col().gap(px(4.))
+                            .child(h::DatePicker::new(state).name("date").label("Appointment date")
+                                .is_required(true).min_value(today).is_invalid(invalid)
+                                .on_change(cx.listener(|_, _, _, cx| cx.notify())))
+                            .when(invalid, |el| el.child(h::FieldError::new().is_invalid(true)
+                                .message("Date must be today or in the future."))))
+                    }, cx),
                 ),
                 (
                     "Format Options", "The trigger follows the operating system's regional date order, separators, and numeric padding. Its state and submitted value stay ISO-formatted.",
@@ -835,22 +929,35 @@ impl Gallery {
                 ),
                 (
                     "Form Example",
-                    specimen_body("dp-form", col(vec![h::Form::new()
-                        .child(
-                            h::DatePicker::new(self.demo_calendar("dp-form", cx))
-                                .label("Start date"),
-                        )
-                        .child(h::Button::new("dp-form-submit").label("Save"))
-                        .into_any_element()]), cx),
+                    specimen_body("dp-form", {
+                        let state = self.demo_calendar("dp-form", cx);
+                        let today = h::Date::today();
+                        let date = state.read(cx).selected;
+                        let invalid = date.is_some_and(|day| appointment_invalid(day, today));
+                        let picker = h::DatePicker::new(state).name("appointmentDate")
+                            .label("Appointment date").min_value(today).is_required(true)
+                            .is_invalid(invalid).on_change(cx.listener(|_, _, _, cx| cx.notify()));
+                        let form = h::Form::new().field(picker.form_field(cx).expect("named appointment date"))
+                            .on_submit(cx.listener(submit_appointment));
+                        let submit = form.submit_handler();
+                        fixed_demo(288., form.child(gpui::div().flex().flex_col().gap(px(12.))
+                            .child(gpui::div().flex().flex_col().gap(px(4.)).child(picker)
+                                .when(invalid, |el| el.child(h::FieldError::new().is_invalid(true)
+                                    .message("Date must be today or in the future.")))
+                                .when(!invalid, |el| el.child(h::Description::new("Choose a valid appointment date."))))
+                            .child(gpui::div().debug_selector(|| "appointment-submit".into())
+                                .child(pending_submit("dp-form-submit", "Submit", "Submitting...", self.appointment_submission.is_some(), cx)
+                                    .is_disabled(date.is_none() || invalid).on_press(move |_, w, cx| submit(w, cx))))))
+                    }, cx),
                 ),
                 (
-                    "Custom Indicator", "A custom indicator replaces the default calendar glyph; this example uses a check without changing the trigger behavior.",
-                    specimen_body("dp-indicator", col(vec![
-                        h::DatePicker::new(self.demo_calendar("dp-indicator", cx))
-                            .label("Date")
-                            .trigger_indicator(icon(h::icons::CHECK, cx))
-                            .into_any_element(),
-                    ]), cx),
+                    "Custom Indicator", "The chevron replaces the default calendar glyph and keeps the calendar trigger behavior.",
+                    specimen_body("dp-indicator", fixed_demo(288., gpui::div().flex().flex_col().gap(px(4.))
+                        .child(h::DatePicker::new(self.demo_calendar("dp-indicator", cx))
+                            .name("date").label("Date")
+                            .trigger_indicator(gpui::svg().path("herogpui/icons/accordion-chevron-down.svg")
+                                .size(px(16.)).text_color(cx.colors().field.placeholder)))
+                        .child(h::Description::new("Replace the default calendar icon by passing custom children."))), cx),
                 ),
                 (
                     "Render Function",
@@ -921,6 +1028,14 @@ impl Gallery {
     }
 
     pub fn page_date_range_picker(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
+        let today = h::Date::today();
+        let owner = cx.entity().downgrade();
+        let range_change = || {
+            let gallery = owner.clone();
+            move |_: &mut gpui::Window, cx: &mut gpui::App| {
+                let _ = gallery.update(cx, |_, cx| cx.notify());
+            }
+        };
         let is_open = self.range_open;
         let render_props_gallery = cx.entity().downgrade();
         component_doc_page!(
@@ -962,70 +1077,66 @@ impl Gallery {
                 ),
                 (
                     "Disabled",
-                    specimen_body("drp-disabled", col(vec![fixed_demo(
-                        320.,
-                        h::DateRangePicker::new(
-                            self.demo_range("drp-disabled", cx),
-                        )
-                        .label("Stay")
-                        .is_disabled(true),
-                    )]), cx),
+                    specimen_body("drp-disabled", fixed_demo(320.,
+                        gpui::div().flex().flex_col().gap(px(4.))
+                            .child(h::DateRangePicker::new(self.demo_range("drp-disabled", cx))
+                                .label("Trip dates").start_name("startDate").end_name("endDate")
+                                .value(Some(today), Some(h::add_days(&today, 4))).is_disabled(true))
+                            .child(h::Description::new("This date range picker is disabled."))), cx),
                 ),
                 (
                     "Controlled", "The range lives in the state entity the caller owns.",
-                    specimen_body("drp-controlled", col(vec![
-                        {
-                            // `value` seeds the caller's copy in, and
-                            // `on_change` is how the caller gets one: a range
-                            // picker reports the change with no arguments, so
-                            // the range is read out of the state entity.
-                            let state = self.demo_range("drp-controlled", cx);
-                            let held = cx.entity().downgrade();
-                            let (start, end) = {
-                                let range = state.read(cx);
-                                (range.start, range.end)
-                            };
-                            h::DateRangePicker::new(state.clone())
-                                .label("Stay")
-                                .value(start, end)
-                                .on_change(move |_, cx| {
-                                    let (start, end) = {
-                                        let range = state.read(cx);
-                                        (range.start, range.end)
-                                    };
-                                    if let Some(gallery) = held.upgrade() {
-                                        gallery.update(cx, |gallery, cx| {
-                                            gallery.set_demo_text_value(
-                                                "drp-controlled",
-                                                match (start, end) {
-                                                    (Some(a), Some(b)) => format!(
-                                                        "{} to {}",
-                                                        a.format_iso(),
-                                                        b.format_iso()
-                                                    ),
-                                                    _ => String::new(),
-                                                },
-                                            );
+                    specimen_body("drp-controlled", {
+                        let state = self.demo_range.entry("drp-controlled").or_insert_with(|| {
+                            cx.new(|cx| h::DateRangeState::with_range(cx, Some(today), Some(h::add_days(&today, 4))))
+                        }).clone();
+                        let (start, end) = (state.read(cx).start, state.read(cx).end);
+                        let value = start.zip(end).map_or_else(|| "(empty)".to_owned(), |(a,b)| {
+                            format!("{} -> {}", a.format_iso(), b.format_iso())
+                        });
+                        let week = state.clone();
+                        fixed_demo(320., gpui::div().flex().flex_col().gap(px(16.))
+                            .child(h::DateRangePicker::new(state.clone()).label("Trip dates")
+                                .start_name("startDate").end_name("endDate")
+                                .value(start, end).on_change(range_change()))
+                            .child(h::Description::new(format!("Current value: {value}")))
+                            .child(gpui::div().flex().gap(px(8.))
+                                .child(h::Button::new("drp-week").label("Set week").variant(Variant::Tertiary)
+                                    .on_press(cx.listener(move |_, _, _, cx| {
+                                        let start = h::Date::today();
+                                        week.update(cx, |range, cx| {
+                                            range.start = Some(start);
+                                            range.end = Some(h::add_days(&start, 6));
+                                            range.hovered = None;
                                             cx.notify();
                                         });
-                                    }
-                                })
-                                .into_any_element()
-                        },
-                    ]), cx),
+                                        cx.notify();
+                                    })))
+                                .child(h::Button::new("drp-clear").label("Clear").variant(Variant::Tertiary)
+                                    .on_press(cx.listener(move |_, _, _, cx| {
+                                        state.update(cx, |range, cx| {
+                                            range.start = None;
+                                            range.end = None;
+                                            range.hovered = None;
+                                            cx.notify();
+                                        });
+                                        cx.notify();
+                                    })))))
+                    }, cx),
                 ),
                 (
                     "Validation",
-                    specimen_body("drp-invalid", col(vec![fixed_demo(
-                        320.,
-                        h::DateRangePicker::new(
-                            self.demo_range("drp-invalid", cx),
-                        )
-                        .label("Stay")
-                        // v3's `minValue={currentDate}`.
-                        .min_value(h::Date::today())
-                        .is_invalid(true),
-                    )]), cx),
+                    specimen_body("drp-invalid", {
+                        let state = self.demo_range("drp-invalid", cx);
+                        let range = state.read(cx);
+                        let invalid = range.start.zip(range.end).is_some_and(|(a,b)| trip_invalid(a,b,today));
+                        fixed_demo(320., gpui::div().flex().flex_col().gap(px(4.))
+                            .child(h::DateRangePicker::new(state).label("Booking period")
+                                .start_name("startDate").end_name("endDate")
+                                .min_value(today).is_required(true).is_invalid(invalid).on_change(range_change()))
+                            .when(invalid, |el| el.child(h::FieldError::new().is_invalid(true)
+                                .message("Select a valid range starting today or later."))))
+                    }, cx),
                 ),
                 (
                     "Format Options", "Both ends follow the operating system's regional date order, separators, and numeric padding. Their state and submitted values stay ISO-formatted.",
@@ -1039,28 +1150,35 @@ impl Gallery {
                 ),
                 (
                     "Form Example",
-                    specimen_body("drp-form", col(vec![h::Form::new()
-                        .child(
-                            h::DateRangePicker::new(self.demo_range("drp-form", cx))
-                                .label("Stay")
-                                // v3 submits a range as two named fields and
-                                // bounds it at `minValue={currentDate}`.
-                                .start_name("check_in")
-                                .end_name("check_out")
-                                .min_value(h::Date::today()),
-                        )
-                        .child(h::Button::new("drp-form-submit").label("Book"))
-                        .into_any_element()]), cx),
+                    specimen_body("drp-form", {
+                        let state = self.demo_range("drp-form", cx);
+                        let range = state.read(cx);
+                        let value = range.start.zip(range.end);
+                        let invalid = value.is_some_and(|(a,b)| trip_invalid(a,b,today));
+                        let picker = h::DateRangePicker::new(state).label("Trip dates")
+                            .start_name("tripStartDate").end_name("tripEndDate")
+                            .min_value(today).is_required(true).is_invalid(invalid).on_change(range_change());
+                        let form = picker.form_fields(cx).into_iter()
+                            .fold(h::Form::new(), |form, field| form.field(field))
+                            .on_submit(cx.listener(submit_trip));
+                        let submit = form.submit_handler();
+                        fixed_demo(320., form.child(gpui::div().flex().flex_col().gap(px(12.))
+                            .child(gpui::div().flex().flex_col().gap(px(4.)).child(picker)
+                                .when(invalid, |el| el.child(h::FieldError::new().is_invalid(true)
+                                    .message("Please choose a valid range in the future.")))
+                                .when(!invalid, |el| el.child(h::Description::new("Select your check-in and check-out dates."))))
+                            .child(gpui::div().debug_selector(|| "trip-submit".into()).child(pending_submit("drp-form-submit", "Submit", "Submitting...", self.trip_submission.is_some(), cx)
+                                .is_disabled(value.is_none() || invalid).on_press(move |_, w, cx| submit(w, cx))))))
+                    }, cx),
                 ),
                 (
                     "Custom Indicator", "The separator follows the start date. In narrow fields, tab between dates to bring each one into view while the calendar trigger stays in place.",
-                    specimen_body("drp-indicator", col(vec![
-                        h::DateRangePicker::new(self.demo_range("drp-indicator", cx))
-                            .label("Stay")
-                            .trigger_indicator(icon(h::icons::CHECK, cx))
-                            .range_separator(gpui::div().child("to"))
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("drp-indicator", fixed_demo(320., gpui::div().flex().flex_col().gap(px(4.))
+                        .child(h::DateRangePicker::new(self.demo_range("drp-indicator", cx))
+                            .label("Trip dates").start_name("startDate").end_name("endDate")
+                            .trigger_indicator(gpui::svg().path("herogpui/icons/accordion-chevron-down.svg")
+                                .size(px(16.)).text_color(cx.colors().muted)))
+                        .child(h::Description::new("Replace the default calendar icon by passing custom children."))), cx),
                 ),
                 (
                     "Render Function",

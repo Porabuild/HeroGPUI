@@ -1249,3 +1249,19 @@ The Tabs slide still settles one frame earlier on both ports (31 versus
 The two browser runs produced matching reference image hashes at each
 timestamp. The new regression tests check focus transfer, ring lifetime
 and panel timing separately.
+
+### Date controls and forms
+
+Runs 106 and 107 in [the comparison data](navigation-and-layout.json)
+cover Disabled, Controlled, Validation, Form Example and Custom Indicator
+in Date Picker and Date Range Picker. Both themes at 360×640 and 1024×681,
+plain stage at 2×, use 2026-12-13 as the local date. These replace the
+earlier empty disabled specimens. Across 40 views the absolute RGB error
+against the tagged references fell from 295,752,995 to 59,574,485 on Mac
+and from 291,863,293 to 67,649,659 on WASM. Direct Mac–WASM error rose
+from 7,328,812 to 20,624,824. Narrow segment size, trigger rendering and
+foreground opacity over a disabled button still differ in these captures.
+
+The two gallery submission tests exercise validation and delayed reset.
+Chrome's checkDateExamples checks the disabled Calendar and Submit states
+and changes the controlled month segments with Clear and Set today or Set week.

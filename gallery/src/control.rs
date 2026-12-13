@@ -1958,6 +1958,113 @@ mod tests {
     }
 
     #[gpui::test]
+    fn appointment_form_submits_today_and_resets_the_calendar(cx: &mut TestAppContext) {
+        use herogpui_components::{add_days, Date};
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, Some(Page::DatePicker), "Form Example", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        let today = Date::today();
+        for date in [None, Some(add_days(&today, -1)), Some(today)] {
+            window
+                .update(&mut vcx, |gallery, _, cx| {
+                    gallery.demo_calendar["dp-form"].update(cx, |calendar, cx| {
+                        calendar.selected = date;
+                        calendar.selected_dates = date.into_iter().collect();
+                        cx.notify();
+                    });
+                    cx.notify();
+                })
+                .unwrap();
+            vcx.run_until_parked();
+            let submit = vcx.debug_bounds("appointment-submit").unwrap();
+            vcx.simulate_click(submit.center(), gpui::Modifiers::none());
+            vcx.run_until_parked();
+            window
+                .update(&mut vcx, |gallery, _, _| {
+                    assert_eq!(
+                        gallery.appointment_submission.is_some(),
+                        date == Some(today)
+                    );
+                })
+                .unwrap();
+        }
+        vcx.executor().advance_clock(Duration::from_millis(1200));
+        vcx.run_until_parked();
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                assert!(gallery.appointment_submission.is_none());
+                let calendar = gallery.demo_calendar["dp-form"].read(cx);
+                assert!(calendar.selected.is_none() && calendar.selected_dates.is_empty());
+            })
+            .unwrap();
+    }
+
+    #[gpui::test]
+    fn trip_form_checks_both_dates_and_clears_after_submission(cx: &mut TestAppContext) {
+        use herogpui_components::{add_days, Date};
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, Some(Page::DateRangePicker), "Form Example", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        let today = Date::today();
+        let state = window
+            .update(&mut vcx, |g, _, _| g.demo_range["drp-form"].clone())
+            .unwrap();
+        let pending = |vcx: &mut gpui::VisualTestContext| {
+            window
+                .update(vcx, |g, _, _| g.trip_submission.is_some())
+                .unwrap()
+        };
+        for (start, end, valid) in [
+            (0, None, false),
+            (-1, Some(1), false),
+            (2, Some(1), false),
+            (0, Some(4), true),
+        ] {
+            window
+                .update(&mut vcx, |_, _, cx| {
+                    state.update(cx, |range, cx| {
+                        range.start = Some(add_days(&today, start));
+                        range.end = end.map(|n| add_days(&today, n));
+                        cx.notify();
+                    });
+                    cx.notify();
+                })
+                .unwrap();
+            vcx.run_until_parked();
+            let submit = vcx.debug_bounds("trip-submit").unwrap();
+            vcx.simulate_click(submit.center(), gpui::Modifiers::none());
+            vcx.run_until_parked();
+            assert_eq!(pending(&mut vcx), valid, "range {start}..{end:?}");
+        }
+        vcx.executor().advance_clock(Duration::from_millis(1000));
+        let submit = vcx.debug_bounds("trip-submit").unwrap();
+        vcx.simulate_click(submit.center(), gpui::Modifiers::none());
+        vcx.run_until_parked();
+        assert!(pending(&mut vcx));
+        vcx.executor().advance_clock(Duration::from_millis(200));
+        vcx.run_until_parked();
+        assert!(!pending(&mut vcx));
+        window
+            .update(&mut vcx, |_, _, cx| {
+                let range = state.read(cx);
+                assert_eq!((range.start, range.end), (None, None));
+            })
+            .unwrap();
+    }
+
+    #[gpui::test]
     fn search_form_submits_once_and_resets_the_live_editor(cx: &mut TestAppContext) {
         let window = open_gallery(cx);
         let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);

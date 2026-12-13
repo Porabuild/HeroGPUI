@@ -1248,6 +1248,30 @@ export async function checkDismissalExamples(cdp, show) {
   }
 }
 
+export async function checkDateExamples(cdp, show) {
+  for (const [story, action, count] of [
+    ["date-picker", "Set today", 1],
+    ["date-range-picker", "Set week", 2],
+  ]) {
+    await show(story, "Disabled");
+    await expectAccessibleNode(cdp, "button", "Calendar", { disabled: true, expanded: false });
+    await show(story, "Controlled");
+    for (const label of ["Clear", action]) {
+      await evaluate(cdp, `document.querySelector('[role=button][aria-label="${label}"]').click()`);
+      await settleShot(cdp);
+      const months = await evaluate(
+        cdp,
+        `Array.from(document.querySelectorAll('[role=textbox][aria-label="month"]'), el => el.textContent)`,
+      );
+      const expected = label === "Clear" ? /^mm$/ : /^\d{1,2}$/;
+      if (months.length !== count || !months.every((month) => expected.test(month)))
+        throw Error(`${story} after ${label} expected ${count} months matching ${expected}, got ${months}`);
+    }
+    await show(story, "Form Example");
+    await expectAccessibleNode(cdp, "button", "Submit", { disabled: true });
+  }
+}
+
 /** Read Chrome's accessibility tree, including focused and mixed states. */
 async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
   const name = "accessibility:live-controls";
@@ -1279,6 +1303,7 @@ async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
     await evaluate(cdp, 'document.querySelector("[role=checkbox]").click()');
     await expectNode("checkbox", "Premium Feature", disabled);
     await checkDismissalExamples(cdp, show);
+    await checkDateExamples(cdp, show);
     await checkNavigationExamples(cdp, show);
     await checkListBoxNavigation(cdp, show);
     await show("select");

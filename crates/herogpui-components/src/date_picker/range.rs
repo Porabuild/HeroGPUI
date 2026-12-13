@@ -1,6 +1,7 @@
 //! DateRangePicker.
 
 use super::*;
+use crate::a11y::ControlA11y as _;
 use crate::time_field::{HourCycle, Time, TimeField, TimeGranularity, TimeState};
 
 #[derive(Clone)]
@@ -1328,6 +1329,10 @@ impl RenderOnce for DateRangePicker {
                     }
                 });
         }
+        if self.is_disabled {
+            // The trigger has its own status-disabled inside the dimmed group.
+            trigger = trigger.opacity(cx.layout().disabled_opacity);
+        }
         trigger = trigger.map(|el| {
             a11y::observe(el, cx, Some(&trigger_focus), |el| {
                 el.a11y_named(
@@ -1337,7 +1342,10 @@ impl RenderOnce for DateRangePicker {
                         cx,
                     )),
                 )
-                .a11y_expanded(is_open)
+                .a11y_expanded(open)
+                .a11y_state(a11y::ControlState::disabled(
+                    self.is_disabled || self.is_read_only,
+                ))
             })
         });
         let separator_color = colors.field.placeholder;

@@ -1726,7 +1726,9 @@ impl RenderOnce for DateField {
             group = crate::util::record_focus_bounds(group, &focus_handle, window, cx);
         }
 
-        if self.is_disabled {
+        // Both bare range endpoints share one disabled group. Its root
+        // owns the group opacity, and the individual segments retain theirs.
+        if self.is_disabled && !self.bare {
             group = group.opacity(cx.layout().disabled_opacity);
         }
         if self.embedded {

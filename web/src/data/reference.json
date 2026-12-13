@@ -12945,7 +12945,7 @@
         "prop": "isDisabled",
         "type": "boolean",
         "default": "false",
-        "description": "Removes the field and trigger from interaction and form submission.",
+        "description": "Removes the field and trigger from interaction and form submission. The calendar button reports disabled and collapsed.",
         "rustOwner": "DatePicker",
         "rust": "is_disabled(bool)",
         "status": "implemented"
@@ -13377,7 +13377,7 @@
         "prop": "isDisabled",
         "type": "boolean",
         "default": "false",
-        "description": "Removes both fields and the trigger from interaction and form submission.",
+        "description": "Removes both fields and the trigger from interaction and form submission. The calendar button reports disabled and collapsed.",
         "rustOwner": "DateRangePicker",
         "rust": "is_disabled(bool)",
         "status": "implemented"
