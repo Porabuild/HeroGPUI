@@ -1472,7 +1472,7 @@ mod example_quality {
         assert!(members.contains(".on_remove(") && members.contains(".on_selection_change("));
         assert!(members.contains("!keys.contains(*key)"));
         assert!(!section_body(page, "Selection Modes").contains(".default_selected_keys("));
-        assert!(section_body(page, "With Error Message").contains(".p(px(4.))"));
+        assert!(section_body(page, "With Error Message").contains(".error_message("));
     }
 
     #[test]

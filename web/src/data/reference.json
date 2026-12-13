@@ -1374,10 +1374,10 @@
         "prop": "errorMessage",
         "type": "ReactNode",
         "default": "—",
-        "description": "The example composes ErrorMessage beside TagGroup. The group has no built-in validation slot.",
+        "description": "Text errors follow the description and are announced with it. Arbitrary React nodes are unsupported.",
         "rustOwner": "TagGroup",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "error_message",
+        "status": "partial"
       },
       {
         "owner": "TagGroup",
@@ -1599,9 +1599,9 @@
       },
       {
         "token": ".tag-group description / errorMessage",
-        "description": "Description inset matches; TagGroup has no error-message slot.",
-        "rust": "description p(4)",
-        "status": "partial"
+        "description": "Description and error text each have a four-pixel inset.",
+        "rust": "description / error_message p(4)",
+        "status": "implemented"
       },
       {
         "token": ".tag",

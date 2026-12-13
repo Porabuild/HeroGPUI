@@ -199,12 +199,23 @@ fn tag_label_description_and_empty_state_own_their_line_boxes(cx: &mut TestAppCo
                             .description("Description"),
                     ),
             )
+            .child(
+                gpui::div().debug_selector(|| "tag-error".to_owned()).child(
+                    TagGroup::new("error", vec![Tag::new("one", "Tag")])
+                        .label("Label")
+                        .description("Description")
+                        .error_message("Required"),
+                ),
+            )
             .into_any_element()
     });
     cx.run_until_parked();
     // Label 20 + gaps 8 + medium tag 24 + description 16 with p-1 = 76.
     let labelled = cx.debug_bounds("tag-labelled").unwrap();
     assert_eq!(labelled.size.height, px(76.));
+    // A separate 4px gap, two 4px insets and a 16px message.
+    let error = cx.debug_bounds("tag-error").unwrap();
+    assert_eq!(error.size.height, labelled.size.height + px(28.));
     // Label 20 + gap 4 + empty-state 20 with p-2 = 60.
     let empty = cx.debug_bounds("tag-empty").unwrap();
     assert_eq!(empty.size.height, px(60.));

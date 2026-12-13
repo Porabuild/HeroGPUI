@@ -195,6 +195,7 @@ pub struct TagGroup {
     label: Option<SharedString>,
     aria_label: Option<SharedString>,
     description: Option<SharedString>,
+    error_message: Option<SharedString>,
     selection_mode: SelectionMode,
     selected_keys: HashSet<SharedString>,
     default_selected_keys: HashSet<SharedString>,
@@ -237,6 +238,7 @@ impl TagGroup {
             label: None,
             aria_label: None,
             description: None,
+            error_message: None,
             selection_mode: SelectionMode::None,
             selected_keys: HashSet::new(),
             default_selected_keys: HashSet::new(),
@@ -274,6 +276,14 @@ impl TagGroup {
     /// Sets the visible and accessible description, including for an empty list.
     pub fn description(mut self, text: impl Into<SharedString>) -> Self {
         self.description = Some(text.into());
+        self
+    }
+
+    /// Displays an error after the description and includes it in the accessible description.
+    /// Omit the message when the selection is valid.
+    pub fn error_message(mut self, text: impl Into<SharedString>) -> Self {
+        let text = text.into();
+        self.error_message = (!text.is_empty()).then_some(text);
         self
     }
 
@@ -562,18 +572,21 @@ impl RenderOnce for TagGroup {
             );
         }
 
+        let details = match (&self.description, &self.error_message) {
+            (Some(description), Some(error)) => Some(format!("{description} {error}").into()),
+            _ => self
+                .description
+                .clone()
+                .or_else(|| self.error_message.clone()),
+        };
         let name = a11y::Name::maybe(self.aria_label.clone().or_else(|| self.label.clone()))
-            .described(self.description.clone());
+            .described(details);
         let with_description = |root: gpui::Div| {
             root.when_some(self.description.clone(), |root, description| {
-                root.child(
-                    div()
-                        .p(px(4.))
-                        .text_size(px(12.))
-                        .line_height(px(16.))
-                        .text_color(colors.muted)
-                        .child(description.to_string()),
-                )
+                root.child(div().p(px(4.)).child(crate::Description::new(description)))
+            })
+            .when_some(self.error_message.clone(), |root, message| {
+                root.child(div().p(px(4.)).child(crate::ErrorMessage::new(message)))
             })
         };
 
@@ -745,7 +758,23 @@ impl RenderOnce for TagGroup {
                         },
                     ))
                 }
-                None => chip.child(tag.label.to_string()),
+                None => {
+                    // Keep the shaped advance instead of rounding each tag up.
+                    // Only the label needs the 12px baseline adjustment, never
+                    // its icon, remove target or caller-supplied content.
+                    let mut font = window.text_style().font();
+                    font.weight = gpui::FontWeight::MEDIUM;
+                    let width = crate::util::shape_multiline_max_width(
+                        &tag.label, &font, text_size, window,
+                    );
+                    chip.child(
+                        div()
+                            .relative()
+                            .top(crate::util::field_text_offset(window, text_size))
+                            .w(width)
+                            .child(tag.label.clone()),
+                    )
+                }
             };
             if !disabled {
                 if let Some(slot) = interaction.get(index) {

@@ -1289,13 +1289,13 @@ impl Gallery {
                         "tg-usage",
                         vec![
                             h::Tag::new("default-news", "News")
-                                .icon(h::IconName::FileText.path()),
+                                .icon("herogpui/icons/tag-square-article.svg"),
                             h::Tag::new("default-travel", "Travel")
-                                .icon(h::IconName::Globe.path()),
+                                .icon("herogpui/icons/accordion-planet-earth.svg"),
                             h::Tag::new("default-gaming", "Gaming")
-                                .icon(h::IconName::Rocket.path()),
+                                .icon("herogpui/icons/tag-rocket.svg"),
                             h::Tag::new("default-shopping", "Shopping")
-                                .icon(h::IconName::ShoppingBag.path()),
+                                .icon("herogpui/icons/accordion-shopping-bag.svg"),
                         ],
                     )
                     .aria_label("Tags")
@@ -1380,8 +1380,7 @@ impl Gallery {
                 ),
                 (
                     "With Error Message",
-                    specimen_body("tg-error", gpui::div().flex().flex_col().gap(px(4.))
-                        .child(h::TagGroup::new("tg-error", vec![
+                    specimen_body("tg-error", h::TagGroup::new("tg-error", vec![
                             h::Tag::new("laundry", "Laundry"),
                             h::Tag::new("fitness", "Fitness center"),
                             h::Tag::new("parking", "Parking"),
@@ -1403,10 +1402,10 @@ impl Gallery {
                                 this.set_demo_selection("tg-error", next);
                                 cx.notify();
                             }
-                        })))
-                        .when(amenities.is_empty(), |el| el.child(
-                            gpui::div().p(px(4.)).child(h::ErrorMessage::new("Please select at least one category"))
-                        ))
+                        }))
+                        .when(amenities.is_empty(), |group| {
+                            group.error_message("Please select at least one category")
+                        })
                         .into_any_element(), cx),
                 ),
                 (
@@ -1465,10 +1464,10 @@ impl Gallery {
                     "With Prefix",
                     specimen_body("tg-prefix", gpui::div().flex().flex_col().gap(px(32.))
                         .child(h::TagGroup::new("tg-prefix", vec![
-                            h::Tag::new("news", "News").icon(h::IconName::FileText.path()),
-                            h::Tag::new("travel", "Travel").icon(h::IconName::Globe.path()),
-                            h::Tag::new("gaming", "Gaming").icon(h::IconName::Rocket.path()),
-                            h::Tag::new("shopping", "Shopping").icon(h::IconName::ShoppingBag.path()),
+                            h::Tag::new("news", "News").icon("herogpui/icons/tag-square-article.svg"),
+                            h::Tag::new("travel", "Travel").icon("herogpui/icons/accordion-planet-earth.svg"),
+                            h::Tag::new("gaming", "Gaming").icon("herogpui/icons/tag-rocket.svg"),
+                            h::Tag::new("shopping", "Shopping").icon("herogpui/icons/accordion-shopping-bag.svg"),
                         ])
                         .selection_mode(SelectionMode::Single)
                         .label("With Icons")
@@ -1511,7 +1510,7 @@ impl Gallery {
                                         .remove_content(move || gpui::svg()
                                             .size(px(12.))
                                             .text_color(ink)
-                                            .data(br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1ZM6 5 5 6l2 2-2 2 1 1 2-2 2 2 1-1-2-2 2-2-1-1-2 2Z"/></svg>"#)
+                                            .path("herogpui/icons/tag-circle-xmark-fill.svg")
                                             .into_any_element())
                                 })
                                 .filter(|tag| !removed_frameworks.contains(tag.key()))

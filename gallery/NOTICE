@@ -19,7 +19,7 @@ crates/herogpui-components/assets/lucide/LICENSE.
 The gallery bundles Inter, JetBrains Mono and Noto font subsets under the
 SIL Open Font License 1.1. See assets/fonts/OFL.txt for attribution and terms.
 
-The gallery includes Globe, Plus, Envelope, TrashBin, Gear, Ellipsis,
+The gallery includes SquareArticle, Rocket, CircleXmarkFill, Globe, Plus, Envelope, TrashBin, Gear, Ellipsis,
 ShoppingBag, Receipt, CreditCard, Box, PlanetEarth, ArrowsRotateLeft,
 CircleChevronDown, ChevronsDown, ChevronDown, ChevronUp, Minus,
 Heart, HeartFill, Bookmark, Bell, Person, Bold, Italic, Underline, Strikethrough,
