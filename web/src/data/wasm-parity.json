@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "a482b8a60c336681c0eebf8a7f660507af57165228c8d9aaa9389c613d9c28f4",
+  "inputsSha256": "7022c7cf1dfd9b308cdac9755cd36a7f4ac4c81f982aa8544cea69492c5cdecd",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -359,15 +359,15 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button/Adding custom variants": {
-      "codeSha256": "e31a806f4d53ba933f1df08776a2735d638518951e3f8d0d8472a2fe197e58f1",
-      "descriptionSha256": "6ad7246a80be7ee1055c7f588bc7b6d22608d8de021b65935f7900e2770f6f2a"
+      "codeSha256": "3a82ae687a613be56aa120f94957d8cf7b3f72f4a4a95d93dfb042645071430c",
+      "descriptionSha256": "72bee2770c0c2fcb6ad836ba74e46d8b2676326f1cf3a8573511283cac6d83c0"
     },
     "button/Custom hover fill": {
       "codeSha256": "b23646473b7c485ce16a7281c4e7b514540621ffbf9d5920f9dcb7ca8c54a937",
       "descriptionSha256": "48e0c5a8bbaa24723e0c8b45abc9420f879ba6419e9465dda7bddefc976228b4"
     },
     "button/Disabled State": {
-      "codeSha256": "c3f485fa727401c252b3b3a2959456dbd0d7f20edbd0afb4e0d55b760d830137",
+      "codeSha256": "b14c3caa15e035167528f37ccc305ea9d290168fa5eea37e4e0b94b314f6d039",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button/Flex Fill": {
@@ -387,7 +387,7 @@
       "descriptionSha256": "c87c92c98c23aefa2728df1ce524ffd62b3b3eea8d301e6dd2820b2f3d932927"
     },
     "button/Loading State": {
-      "codeSha256": "b8ac48de61622d9df977d32112fba16397c0ea53f5ec5679c984629e8d135c64",
+      "codeSha256": "58809bd1daff8fd8b6d1d4b83d34756a3d1c6fffdbf8ec8638148f0a6a427c7f",
       "descriptionSha256": "cc0128530f389948bc007eac34ea318d0ff83d930397ca833553711fcb803b74"
     },
     "button/Outline Variant": {
@@ -407,8 +407,8 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button/Social Buttons": {
-      "codeSha256": "268fde21a70364bf5bad3eac9ad4265d3cf5a76af93af09fec1c31a7aa8999a9",
-      "descriptionSha256": "db842c1737f5e6882a71d76061bd0e44b947b674a44c50b1743c1507a0e82f1a"
+      "codeSha256": "98dfc233c3ae83b4e49748fe14280f1a88f9b26637b466f63b9cae549ef967f0",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button/Styling Overrides": {
       "codeSha256": "f13a9d98b21dbad9926b3e14747e4df13d5070c21aae29f5a56cfe73db8add59",

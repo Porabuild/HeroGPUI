@@ -48,6 +48,12 @@ test("render helpers include inherent methods used by their trait implementation
   assert.equal(items.get("AlertRow"), blocks.join("\n"));
 });
 
+test("dark-mode presets import ActiveTheme without another theme lookup", () => {
+  const code = "let dark = cx.is_dark_theme();";
+  assert.match(addImports("", code, []), /use herogpui::prelude::ActiveTheme;/);
+  assert.doesNotMatch(addImports("use herogpui::prelude::*;", code, []), /ActiveTheme/);
+});
+
 test("labels bound to field focus handles import the GPUI Focusable trait", () => {
   const imports = addImports(
     "use herogpui::prelude::Label;",

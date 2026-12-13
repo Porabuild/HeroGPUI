@@ -1042,7 +1042,7 @@ function resolveImportPaths(canonical, code, aliases) {
   for (const name of importNamesFromCode(code, aliases)) {
     if (!path.has(name)) path.set(name, "herogpui::prelude");
   }
-  // Rule: `cx.colors()`/`cx.layout()`/`cx.role()`/`cx.theme()` are
+  // Theme queries such as `cx.colors()` and `cx.is_dark_theme()` are
   // `ActiveTheme` trait methods — the call site never names the trait, so a
   // snippet can need it in scope with no path-shaped token to detect. The
   // prelude re-exports the trait by name, so bind it like any other import
@@ -1052,7 +1052,7 @@ function resolveImportPaths(canonical, code, aliases) {
   if (
     !path.has("ActiveTheme") &&
     !globs.includes("herogpui::prelude") &&
-    /\b(?:cx|window|app)\.(?:colors|layout|role|theme)\(\)?/.test(code)
+    /\b(?:cx|window|app)\.(?:colors|layout|role|theme|is_dark_theme)\(\)?/.test(code)
   ) {
     path.set("ActiveTheme", "herogpui::prelude");
   }

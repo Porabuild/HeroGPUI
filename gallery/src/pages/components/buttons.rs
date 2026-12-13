@@ -273,6 +273,20 @@ fn group_actions() -> AnyElement {
         .into_any_element()
 }
 
+/// The multicolor mark needs an image, since GPUI's Svg is a tint mask.
+#[derive(gpui::IntoElement)]
+struct GoogleMark;
+
+impl RenderOnce for GoogleMark {
+    fn render(self, window: &mut gpui::Window, _: &mut gpui::App) -> impl IntoElement {
+        let narrow = window.viewport_size().width < px(640.);
+        gpui::img("herogpui/icons/social-google.svg")
+            .size(px(if narrow { 20. } else { 16. }))
+            .mx(px(-2.))
+            .flex_shrink_0()
+    }
+}
+
 impl Gallery {
     // ---------------------------------------------------------------------------
     // Buttons
@@ -441,27 +455,20 @@ impl Gallery {
                 ),
                 (
                     "Loading State", "The caller owns the pending window: pressing starts an upload and the state resets itself after two seconds.",
-                    specimen_body("btn-loading-state", row(vec![h::Button::new("btn-loading-state").aria_label("Upload File")
+                    specimen_body("btn-loading-state", row(vec![h::Button::new("btn-loading-state")
+                        .aria_label(if self.button_upload_pending { "Uploading..." } else { "Upload File" })
                         .is_pending(self.button_upload_pending)
                         .content(move |state| {
-                            gpui::div()
-                                .flex()
-                                .items_center()
-                                .gap(px(8.))
-                                .when(state.is_pending, |content| {
-                                    content.child(
-                                        h::Spinner::new("btn-loading-state-spinner")
-                                            .size(h::SpinnerSize::Sm)
-                                            .current_color(pending_foreground),
-                                    )
-                                })
-                                .child(if state.is_pending {
-                                    "Uploading..."
-                                } else {
-                                    "Upload File"
-                                })
-                                .into_any_element()
+                            if state.is_pending {
+                                h::Spinner::new("btn-loading-state-spinner")
+                                    .size(h::SpinnerSize::Sm)
+                                    .current_color(pending_foreground)
+                                    .into_any_element()
+                            } else {
+                                gpui::svg().path("herogpui/icons/paperclip.svg").into_any_element()
+                            }
                         })
+                        .child(if self.button_upload_pending { "Uploading..." } else { "Upload File" })
                         .on_press({
                             let gallery = cx.entity().downgrade();
                             move |_, window, cx: &mut gpui::App| {
@@ -517,8 +524,9 @@ impl Gallery {
                 ),
                 (
                     "Disabled State",
-                    row(Variant::ALL
+                    button_row(Variant::ALL
                         .iter()
+                        .filter(|v| **v != Variant::DangerSoft)
                         .filter_map(|v| {
                             let key = format!("btn-d-{v:?}");
                             crate::control::specimen_wanted(&key, cx).then(|| {
@@ -531,54 +539,47 @@ impl Gallery {
                         .els()),
                 ),
                 (
-                    "Social Buttons", "Full-width tertiary buttons behind a leading brand mark. The marks are trademarks, so this example shows the same layout with its own glyphs.",
-                    col(vec![
-                        gpui::div()
-                            .flex()
-                            .flex_col()
-                            .w(px(280.))
-                            .gap(px(12.))
-                            .child(
-                                h::Button::new("btn-soc-1").aria_label("Sign in with Email")
-                                    .variant(Variant::Tertiary)
-                                    .full_width(true)
-                                    .child(icon(h::icons::MAIL, cx))
-                                    .child("Sign in with Email"),
-                            )
-                            .child(
-                                h::Button::new("btn-soc-2").aria_label("Sign in with a passkey")
-                                    .variant(Variant::Tertiary)
-                                    .full_width(true)
-                                    .child(icon(h::icons::KEY, cx))
-                                    .child("Sign in with a passkey"),
-                            )
-                            .child(
-                                h::Button::new("btn-soc-3").aria_label("Single sign-on")
-                                    .variant(Variant::Tertiary)
-                                    .full_width(true)
-                                    .child(icon(h::icons::GLOBE, cx))
-                                    .child("Single sign-on"),
-                            )
-                            .into_any_element(),
-                    ]),
+                    "Social Buttons",
+                    gpui::div().flex().flex_col().w_full().max_w(px(320.)).gap(px(12.))
+                        .child(h::Button::new("btn-soc-1").aria_label("Sign in with Google")
+                            .variant(Variant::Tertiary).full_width(true)
+                            .child(GoogleMark).child("Sign in with Google"))
+                        .child(h::Button::new("btn-soc-2").aria_label("Sign in with GitHub")
+                            .variant(Variant::Tertiary).full_width(true)
+                            .child(gpui::svg().path("herogpui/icons/social-github.svg"))
+                            .child("Sign in with GitHub"))
+                        .child(h::Button::new("btn-soc-3").aria_label("Sign in with Apple")
+                            .variant(Variant::Tertiary).full_width(true)
+                            .child(gpui::svg().path("herogpui/icons/social-logo-apple.svg"))
+                            .child("Sign in with Apple"))
+                        .into_any_element(),
                 ),
                 (
-                    "Adding custom variants", "Fix a preset in place: a constructor layers its own radius and emphasis on top of the base, and callers keep the plain `Button` API.",
-                    row({
-                        let custom_button = |id: &'static str, label: &'static str| {
-                            h::Button::new(id)
-                                .label(label)
-                                .variant(Variant::Secondary)
-                                .size(Size::Lg)
-                                .sx(|el| el.rounded_full())
-                        };
-                        vec![
-                            custom_button("btn-custom-primary", "Custom Button")
-                                .into_any_element(),
-                            custom_button("btn-custom-secondary", "Another Preset")
-                                .into_any_element(),
-                        ]
-                    }),
+                    "Adding custom variants",
+                    "A custom primary preset with semibold text, a pill radius and a dark-theme hover fill.",
+                    {
+                        let dark = cx.is_dark_theme();
+                        let button = h::Button::new("btn-custom-primary")
+                            .label("Custom Button")
+                            .height(px(44.)).padding_x(px(24.))
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .sx(|el| el.rounded_full().text_color(gpui::white())
+                                .when(dark, |el| el.bg(gpui::white().alpha(0.10)))
+                                .shadow(vec![
+                                    gpui::BoxShadow {
+                                        color: gpui::black().alpha(0.10),
+                                        offset: gpui::point(px(0.), px(4.)),
+                                        blur_radius: px(6.), spread_radius: px(-1.), inset: false,
+                                    },
+                                    gpui::BoxShadow {
+                                        color: gpui::black().alpha(0.10),
+                                        offset: gpui::point(px(0.), px(2.)),
+                                        blur_radius: px(4.), spread_radius: px(-2.), inset: false,
+                                    },
+                                ]));
+                        if dark { button.hover_bg(gpui::white().alpha(0.15)) } else { button }
+                            .into_any_element()
+                    },
                 ),
                 (
                     "Pixel Geometry", "`width`, `min_width`, `height` and `padding_x` set the box in place of the size ladder. An explicit pixel `width` beats `full_width`, and the pressed skin keeps the fixed box.",
