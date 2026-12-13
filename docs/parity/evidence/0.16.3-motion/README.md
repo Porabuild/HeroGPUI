@@ -8,8 +8,7 @@ These samples span at least one cycle and all three surfaces changed.
 This alone does not establish matching phases or easing.
 The names describe the intended action. For example, a dismissal attempt
 does not establish that the popup actually closed. These pointer traces include
-the Tag Group focus and Date Range Picker layout fixes. The foreground check
-below predates the layout change. The input coordinates are logical points.
+the Tag Group focus and Date Range Picker layout fixes. The historical foreground check in foreground.json predates the layout change. The input coordinates are logical points.
 Image bounds are physical pixels.
 
 Use the [pointer replay instructions](../../fixtures.md#replay-pointer-transitions)
@@ -83,6 +82,69 @@ textarea in Chrome and invoke AXPress in the native tree. The foreground
 800-point macOS run also verified that Search retained focus through the
 action. The background runs check values and actions only. This exercise
 does not test screen-reader speech.
+
+## TextArea height, resize and focus
+
+[TextArea measurements](textarea-resize.json) compare the responsive
+input build above with the build using the tagged field layouts and the
+resize grip. Every changed plain 2× frame is listed, including those
+without a direct reference. Each error pair is in chronological order.
+For increases, the report includes the physical rectangle containing all
+changed gallery pixels between builds, with exclusive right and bottom
+edges. The figures include the entire frame.
+
+To reproduce, open Text Area Full Width on a fresh light stage at height
+640. Test widths 360, 639, 640, 641 and 1024. Drag from six points inside
+the bottom right corner down 50 points, release, then click the field and
+type `Test`. Check the initial, dragged and edited heights in both
+accessibility trees. The input stays empty during the drag and holds the
+new value afterward. An omitted row count gives two lines in the pinned
+browser implementation. The original port reserved 76 points even at a
+width of 639, where the reference uses 64. The tagged field itself is 400 points
+wide even at 360. Its grip falls beyond the viewport and the same pointer
+input leaves it at 64 points. The port caps the width to the viewport so
+the grip stays reachable. This mobile layout difference is open for
+release review. At the other four widths the tagged drag also adds 50
+points. The tagged wrapper measures 6.5 points taller than the textarea,
+which accounts for the vertical offset when centering this fixture.
+
+For the 60 Hz resize replay, use the recorded 800 × 360 viewport. The old
+driver set the pressed button mask but reported no button on drag. Blink
+left the textarea at 56 points. Sending the left button on drag moves all
+three surfaces from 56 to 66, 86 and 106 points on frames 9, 13 and 17.
+Measure the continuous field fill through physical x = 920, taking the
+pixel at y = 360 as the fill sample. The reference starts six physical
+pixels higher. Both port surfaces still expand with long content and do
+not provide the browser's inner scrollbar.
+
+All five wide increases against HeroUI are confined to the new 16 × 16
+physical pixel grip marks. Input Group With TextArea uses a different
+composition and its tagged prompt disables resizing. Text Field TextArea
+has a different label and description. Text Area Usage in dark mode still
+has a grip position and color difference. At the narrow size, Text Field
+TextArea also has a larger native versus browser difference. These cases
+remain open.
+
+[Active window checks](active-window.json) repeat Tab, arrows, Space and
+Enter on Tag Group and List Box and record the focused native element.
+For Rows and Resizing, click the Short feedback label, type `Notes`,
+then Tab and type `Details`. The tree exposes each value on the intended
+field. The Sheet check follows focus from Open Sheet to Sheet Title and
+back after Escape. Date Range Picker and Card record a press and release
+without a crash. Empty focus results are observations only. The 1600 × 1304
+window images include the title bar above the 800 × 620 point client.
+The observations do not establish speech or rotor behavior.
+
+## Tabs hit targets
+
+The 1024 × 501 Usage trace presses at (432, 220). That point is on
+Overview in HeroUI and Analytics in both port surfaces. The tagged image
+does not change. This is evidence of different hit targets and cannot
+establish animation parity. The two Analytics traces use 800 × 360 and
+select Analytics at (348, 150), then Overview at (238, 150). Compare
+frames 35 and 88. The tagged triggers divide the available strip equally
+and the port leaves room to the right of Reports. The target and panel
+geometry still differ with reduced motion enabled.
 
 ## Still images
 

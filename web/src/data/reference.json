@@ -9428,8 +9428,8 @@
         "owner": "TextArea",
         "prop": "rows",
         "type": "number",
-        "default": "3",
-        "description": "Sets the visible height from the requested line count and field padding.",
+        "default": "2",
+        "description": "The tagged implementation forwards rows to the browser. The rendered default is two lines plus padding.",
         "rustOwner": "TextArea",
         "rust": "rows(u32)",
         "status": "implemented"
@@ -9656,8 +9656,8 @@
       },
       {
         "token": ".textarea min-height",
-        "description": "Rows use one 20px line each plus 16px vertical padding and keep HeroUI's 38px minimum floor for rows(0) and rows(1); the documented three-row default is 76px.",
-        "rust": "rows_height(rows) = max(rows * 20px + 16px, 38px)",
+        "description": "Rows use 24px below a 640px viewport and 20px at larger widths, plus 16px vertical padding. The default height is 64px or 56px. Drag the bottom right grip to adjust the height.",
+        "rust": "rows_height(rows, line_height).max(px(38.))",
         "status": "implemented"
       },
       {
@@ -10875,7 +10875,7 @@
         "prop": "rows",
         "type": "number",
         "default": "—",
-        "description": "Visible line count; three 20px lines plus 16px vertical padding per the field's own rows math.",
+        "description": "Each row uses the current 24px or 20px line height. Vertical padding adds 16px.",
         "rustOwner": "InputGroup",
         "rust": "text_area(TextArea) + TextArea::rows",
         "status": "implemented"
@@ -11109,8 +11109,8 @@
       },
       {
         "token": ".input-group__input[data-slot=\"input-group-textarea\"]",
-        "description": "The rows math keeps one 20px line over 16px of vertical padding and enforces HeroUI's 38px one-row floor. Browser resizing has no analogue.",
-        "rust": "multiline min_h rows_height(line * 20px + 16px).max(38px)",
+        "description": "Drag the bottom right grip to resize vertically. The minimum is 38px and the field grows with its content.",
+        "rust": "TextArea::rows and resize_grip",
         "status": "partial"
       },
       {

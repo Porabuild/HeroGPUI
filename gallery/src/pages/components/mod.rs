@@ -1063,10 +1063,30 @@ mod example_quality {
     }
 
     #[test]
+    fn textarea_examples_match_tagged_widths_and_keep_labels_clickable() {
+        let page = page_fn(SRC, "text_area");
+        for (section, width) in [
+            ("Variants", 280),
+            ("Full Width", 400),
+            ("Controlled", 384),
+            ("Rows and Resizing", 384),
+        ] {
+            let body = section_body(page, section);
+            assert!(
+                body.contains(&format!(".w(px({width}.)).max_w_full()")),
+                "{section}"
+            );
+        }
+        let rows = section_body(page, "Rows and Resizing");
+        assert_eq!(rows.matches(".label_for(").count(), 2);
+        assert!(rows.contains(".rows(3)") && rows.contains(".rows(6)"));
+        assert!(section_body(page, "In Surface").contains(".w_full()"));
+    }
+
+    #[test]
     fn field_examples_use_demo_width_column() {
         for name in [
             "input",
-            "text_area",
             "text_field",
             "search_field",
             "input_group",

@@ -3465,39 +3465,37 @@
       "description": "Platform edits support composed text and paste. Enter confirms active composition before inserting a newline.",
       "imports": "use herogpui::prelude::TextArea;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![gpui::div()\n                 .w(px(384.))\n                 .child(TextArea::new(self.demo_text(\"ta-usage\", \"\", cx))\n                         .placeholder(\"Share a quick project update...\")\n                         .full_width()\n                         .height(px(128.)))\n                 .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![gpui::div()\n                 .w(px(384.))\n                 .child(TextArea::new(self.demo_text(\"ta-usage\", \"\", cx))\n                         .aria_label(\"Quick project update\")\n                         .placeholder(\"Share a quick project update...\")\n                         .full_width()\n                         .height(px(128.)))\n                 .into_any_element()])"
     },
     {
       "heading": "Variants",
-      "description": "Labels use 14px text with 20px lines; helper and error text use 12px text with 16px lines.",
       "imports": "use herogpui::prelude::{FieldVariant, TextArea};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![\n        TextArea::new(self.demo_text(\"ta-primary\", \"\", cx))\n            .label(\"Primary\")\n            .placeholder(\"Primary textarea\")\n            .rows(3)\n            .into_any_element(),\n        TextArea::new(self.demo_text(\"ta-secondary\", \"\", cx))\n            .label(\"Secondary\")\n            .placeholder(\"Secondary textarea\")\n            .variant(FieldVariant::Secondary)\n            .rows(3)\n            .into_any_element(),\n    ])"
+      "code": "gpui::div().flex().flex_col().gap(px(8.)).w(px(280.)).max_w_full()\n    .child(TextArea::new(self.demo_text(\"ta-primary\", \"\", cx))\n               .aria_label(\"Primary textarea\")\n               .placeholder(\"Primary textarea\")\n               .full_width()\n               .into_any_element())\n    .child(TextArea::new(self.demo_text(\"ta-secondary\", \"\", cx))\n               .aria_label(\"Secondary textarea\")\n               .placeholder(\"Secondary textarea\")\n               .variant(FieldVariant::Secondary)\n               .full_width()\n               .into_any_element())"
     },
     {
       "heading": "In Surface",
-      "imports": "use herogpui::prelude::{FieldVariant, Surface, TextArea};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{FieldVariant, Surface, TextArea};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![Surface::new()\n        .padding(px(24.))\n        .gap(px(16.))\n        .child(\n            TextArea::new(self.demo_text(\"ta-surface\", \"\", cx))\n                .label(\"Notes\")\n                .placeholder(\"Describe your product\")\n                .variant(FieldVariant::Secondary)\n                .rows(3),\n        )\n        .into_any_element()])"
+      "code": "Surface::new()\n    .padding(px(24.))\n    .sx(|el| el.w_full().rounded(px(24.)))\n    .child(\n        TextArea::new(self.demo_text(\"ta-surface\", \"\", cx))\n            .aria_label(\"Describe your product\")\n            .placeholder(\"Describe your product\")\n            .variant(FieldVariant::Secondary)\n            .full_width(),\n    )"
     },
     {
       "heading": "Full Width",
       "imports": "use herogpui::prelude::TextArea;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![gpui::div()\n                 .w(px(400.))\n                 .child(TextArea::new(self.demo_text(\"ta-full\", \"\", cx))\n                         .label(\"Notes\")\n                         .placeholder(\"Full width textarea\")\n                         .rows(3)\n                         .full_width())\n                 .into_any_element()])"
+      "code": "gpui::div().w(px(400.)).max_w_full()\n    .child(TextArea::new(self.demo_text(\"ta-full\", \"\", cx))\n        .aria_label(\"Full width textarea\")\n        .placeholder(\"Full width textarea\")\n        .full_width())"
     },
     {
       "heading": "Controlled",
-      "imports": "use herogpui::prelude::{ActiveTheme, TextArea};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{App, px};\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Description, TextArea};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "let ta_controlled = self\n    .demo_text(\"ta-controlled\", \"\", cx)\n    .read(cx)\n    .value()\n    .to_owned();\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        gpui::div()\n            .w(px(256.))\n            .flex()\n            .flex_col()\n            .child(TextArea::new(self.demo_text(\"ta-controlled\", \"\", cx))\n                        .label(\"Notes\")\n                        .placeholder(\"Compose an announcement...\")\n                        .rows(3)\n                        .on_change(|_, _, _| {}))\n            .into_any_element(),\n        para(&format!(\"{} characters\", ta_controlled.chars().count()), cx),\n    ])",
-      "helpers": "fn para(text: &str, cx: &App) -> gpui::AnyElement {\n    let colors = cx.colors();\n    gpui::div()\n        .text_size(px(14.5))\n        .line_height(px(24.))\n        .text_color(colors.foreground)\n        .max_w(px(720.))\n        .child(text.to_owned())\n        .into_any_element()\n}"
+      "code": "let ta_controlled = self\n    .demo_text(\"ta-controlled\", \"\", cx)\n    .read(cx)\n    .value()\n    .to_owned();\n\ngpui::div()\n    .flex().flex_col().w(px(384.)).max_w_full().gap(px(8.))\n    .child(TextArea::new(self.demo_text(\"ta-controlled\", \"\", cx))\n        .aria_label(\"Announcement\")\n        .placeholder(\"Compose an announcement...\")\n        .full_width()\n        .on_change(cx.listener(|_, _: &str, _, cx| cx.notify())))\n    .child(Description::new(format!(\n        \"Characters: {} / 280\",\n        ta_controlled.encode_utf16().count()\n    )))"
     },
     {
       "heading": "Rows and Resizing",
-      "imports": "use herogpui::prelude::TextArea;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Label, TextArea};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{Focusable, px};\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![\n        TextArea::new(self.demo_text(\"ta-one-row-floor\", \"\", cx))\n            .label(\"One row (38px minimum)\")\n            .placeholder(\"A compact note\")\n            .rows(1)\n            .into_any_element(),\n        TextArea::new(self.input_bio.clone())\n            .label(\"Six rows\")\n            .placeholder(\"Write out the full meeting notes...\")\n            .rows(6)\n            .into_any_element(),\n    ])"
+      "code": "let feedback = self.demo_text(\"ta-feedback\", \"\", cx);\nlet notes = self.demo_text(\"ta-rows-resizing\", \"\", cx);\n\ngpui::div().flex().flex_col().w(px(384.)).max_w_full().gap(px(16.))\n    .child(gpui::div().flex().flex_col().gap(px(8.))\n               .child(Label::new(\"Short feedback\")\n                   .label_for(\"ta-feedback-label\", feedback.read(cx).focus_handle(cx)))\n               .child(TextArea::new(feedback.clone())\n                   .aria_label(\"Short feedback\")\n                   .placeholder(\"This week's highlights...\")\n                   .rows(3)\n                   .full_width())\n               .into_any_element())\n    .child(gpui::div().flex().flex_col().gap(px(8.))\n               .child(Label::new(\"Detailed notes\")\n                   .label_for(\"ta-notes-label\", notes.read(cx).focus_handle(cx)))\n               .child(TextArea::new(notes.clone())\n                   .aria_label(\"Detailed notes\")\n                   .placeholder(\"Write out the full meeting notes...\")\n                   .rows(6)\n                   .full_width())\n               .into_any_element())"
     }
   ],
   "text-field": [
@@ -3686,7 +3684,7 @@
       "heading": "With Form Components",
       "imports": "use herogpui::prelude::{FieldVariant, Input, Surface, TextArea};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;",
       "context": "view",
-      "code": "Surface::new()\n    // Same as the variants panel: upstream adds its\n    // `p-6` + `gap-4` through className; these explicit\n    // paddings/gaps exercise the port's own layout\n    // knobs, and no radius/border is re-added here.\n    .padding(px(24.))\n    .gap(px(16.))\n    .child(\n        Input::new(self.input_name.clone())\n            .placeholder(\"Secondary input\")\n            .variant(FieldVariant::Secondary),\n    )\n    .child(\n        TextArea::new(self.input_bio.clone())\n            .placeholder(\"Secondary text area\")\n            .variant(FieldVariant::Secondary)\n            .full_width()\n            .rows(3),\n    )"
+      "code": "Surface::new()\n    .sx(|el| el.w(px(320.)).max_w_full().rounded(px(24.)))\n    .padding(px(24.))\n    .gap(px(16.))\n    .child(\n        Input::new(self.input_name.clone())\n            .aria_label(\"Input with secondary variant\")\n            .placeholder(\"Input with secondary variant\")\n            .variant(FieldVariant::Secondary)\n            .full_width(),\n    )\n    .child(\n        TextArea::new(self.input_bio.clone())\n            .aria_label(\"TextArea with secondary variant\")\n            .placeholder(\"TextArea with secondary variant\")\n            .variant(FieldVariant::Secondary)\n            .full_width(),\n    )"
     }
   ],
   "toolbar": [

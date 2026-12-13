@@ -19,10 +19,86 @@ pub struct TextArea {
     sx: Option<Box<gpui::StyleRefinement>>,
 }
 
-/// `rows` as a height: one 20px line each, over `.textarea`'s `py-2`, with
-/// HeroUI's 38px minimum floor for even a one-row textarea.
-fn rows_height(rows: u32) -> gpui::Pixels {
-    px((rows.max(1) as f32 * 20.0 + 16.0).max(38.0))
+/// Content and `py-2` padding. The inner field applies the 38px CSS minimum.
+pub(crate) fn rows_height(rows: u32, line_height: gpui::Pixels) -> gpui::Pixels {
+    line_height * rows.max(1) as f32 + px(16.)
+}
+
+/// Per-mounted-field state. Drag from the measured height so wrapped text,
+/// a custom floor and a second drag all start at the visible bottom edge.
+#[derive(Default)]
+pub(crate) struct Resize {
+    measured: gpui::Pixels,
+    drag: Option<(gpui::Pixels, gpui::Pixels)>,
+    pub(crate) height: Option<gpui::Pixels>,
+}
+
+pub(crate) fn resize_grip(state: Entity<Resize>, color: gpui::Hsla) -> impl IntoElement {
+    let measure = state.clone();
+    let events = state.clone();
+    gpui::div()
+        .absolute()
+        .inset_0()
+        .child(
+            gpui::canvas(
+                move |bounds, _, cx| {
+                    measure.update(cx, |s, _| s.measured = bounds.size.height);
+                },
+                move |bounds, _, window, _| {
+                    let corner = bounds.bottom_right() - gpui::point(px(2.), px(2.));
+                    for length in [4., 7.] {
+                        let mut stroke = gpui::PathBuilder::stroke(px(1.));
+                        stroke.move_to(corner - gpui::point(px(length), px(0.)));
+                        stroke.line_to(corner - gpui::point(px(0.), px(length)));
+                        if let Ok(path) = stroke.build() {
+                            window.paint_path(path, color);
+                        }
+                    }
+                    // A fast drag leaves the grip before the next layout.
+                    let moving = events.clone();
+                    window.on_mouse_event(move |event: &gpui::MouseMoveEvent, phase, _, cx| {
+                        if phase != gpui::DispatchPhase::Capture {
+                            return;
+                        }
+                        let Some((y, height)) = moving.read(cx).drag else {
+                            return;
+                        };
+                        moving.update(cx, |s, cx| {
+                            if event.pressed_button == Some(gpui::MouseButton::Left) {
+                                s.height = Some(height + (event.position.y - y));
+                                cx.notify();
+                            } else {
+                                s.drag = None;
+                            }
+                        });
+                        cx.stop_propagation();
+                    });
+                    let up = events;
+                    window.on_mouse_event(move |event: &gpui::MouseUpEvent, phase, _, cx| {
+                        if phase == gpui::DispatchPhase::Capture
+                            && event.button == gpui::MouseButton::Left
+                            && up.read(cx).drag.is_some()
+                        {
+                            up.update(cx, |s, _| s.drag = None);
+                        }
+                    });
+                },
+            )
+            .size_full(),
+        )
+        .child(
+            gpui::div()
+                .absolute()
+                .bottom_0()
+                .right_0()
+                .size(px(12.))
+                .cursor(gpui::CursorStyle::ResizeUpDown)
+                .on_mouse_down(gpui::MouseButton::Left, move |event, window, cx| {
+                    state.update(cx, |s, _| s.drag = Some((event.position.y, s.measured)));
+                    window.prevent_default();
+                    cx.stop_propagation();
+                }),
+        )
 }
 
 impl TextArea {
@@ -57,9 +133,9 @@ impl TextArea {
     }
 
     /// `rows` — the visible line count, at one line height per row plus the
-    /// field's vertical padding.
+    /// field's vertical padding. Defaults to two rows.
     pub fn rows(mut self, rows: u32) -> Self {
-        self.inner = self.inner.min_h(rows_height(rows));
+        self.inner = self.inner.rows(rows);
         self
     }
 
@@ -206,10 +282,11 @@ impl TextArea {
     /// [`crate::input::Input::new`].
     pub fn new(state: impl std::borrow::Borrow<Entity<InputState>>) -> Self {
         Self {
-            // v3 documents `rows` as defaulting to 3.
+            // The tagged component forwards rows to the HTML textarea.
+            // With the attribute omitted, Chrome renders two rows.
             inner: Input::new(state)
                 .multiline(true)
-                .min_h(rows_height(3))
+                .rows(2)
                 .textarea_theme(true),
             min_w: None,
             sx: None,
@@ -275,10 +352,10 @@ mod tests {
     use gpui::px;
 
     #[test]
-    fn rows_keep_the_pinned_textarea_minimum() {
-        assert_eq!(rows_height(0), px(38.));
-        assert_eq!(rows_height(1), px(38.));
-        assert_eq!(rows_height(3), px(76.));
+    fn rows_use_the_actual_line_height_before_the_css_floor() {
+        assert_eq!(rows_height(0, px(20.)), px(36.));
+        assert_eq!(rows_height(1, px(24.)), px(40.));
+        assert_eq!(rows_height(3, px(20.)), px(76.));
     }
 }
 

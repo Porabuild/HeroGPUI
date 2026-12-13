@@ -1,0 +1,1274 @@
+{
+  "status": "measured-gap",
+  "stage": "plain",
+  "before": {
+    "nativeBinarySha256": "504b3c50407d4595a04a5273489616c8dbf11a40383e5205dda83cff087d1bd2",
+    "artifact": {
+      "inputsSha256": "299b9909299519162e64900f5d1e8eaa83ecc8a7af9a6beb1e1389a56dcd6114",
+      "artifactSha256": "92191aa4652822ed2f951e4f65b7f3cf9b3640e7f23dd09f4edf6caa3be4c79f",
+      "glueSha256": "da57eaeae98b6371761767f58d6a72e20914429aab40f9d25bab5d6db3588523",
+      "commit": null,
+      "source": "local"
+    }
+  },
+  "after": {
+    "nativeBinarySha256": "76b4ea1c3cbd85f0f8be21647e17b467c9cd8a110dc425973beec36b413a286a",
+    "artifact": {
+      "inputsSha256": "36b9ba4511c177b3210362f7bdc1fb7e9a44d433c062928ac690dd2811fb956c",
+      "artifactSha256": "70d8f1a831b622987516ff43346ad3435a57ce7358b355c459f1d1c07f40b515",
+      "glueSha256": "98c2bf9e74072ebd607ee650731a1c28d74110b5bb51a19188eeec7e107377ff",
+      "commit": null,
+      "source": "local"
+    }
+  },
+  "resize": {
+    "section": "text-area/full-width",
+    "nativeAndWasm": [
+      {
+        "viewportWidth": 360,
+        "fieldWidth": 360,
+        "heights": [
+          64,
+          114,
+          114
+        ],
+        "values": [
+          "",
+          "",
+          "Test"
+        ]
+      },
+      {
+        "viewportWidth": 639,
+        "fieldWidth": 400,
+        "heights": [
+          64,
+          114,
+          114
+        ],
+        "values": [
+          "",
+          "",
+          "Test"
+        ]
+      },
+      {
+        "viewportWidth": 640,
+        "fieldWidth": 400,
+        "heights": [
+          56,
+          106,
+          106
+        ],
+        "values": [
+          "",
+          "",
+          "Test"
+        ]
+      },
+      {
+        "viewportWidth": 641,
+        "fieldWidth": 400,
+        "heights": [
+          56,
+          106,
+          106
+        ],
+        "values": [
+          "",
+          "",
+          "Test"
+        ]
+      },
+      {
+        "viewportWidth": 1024,
+        "fieldWidth": 400,
+        "heights": [
+          56,
+          106,
+          106
+        ],
+        "values": [
+          "",
+          "",
+          "Test"
+        ]
+      }
+    ],
+    "trace": {
+      "viewport": {
+        "width": 800.0,
+        "height": 360.0,
+        "deviceScaleFactor": 2.0,
+        "mobile": false
+      },
+      "actions": [
+        "move:594,202",
+        "wait:100",
+        "down:594,202",
+        "drag:594,212",
+        "wait:50",
+        "drag:594,232",
+        "wait:50",
+        "drag:594,252",
+        "wait:80",
+        "up:594,252",
+        "move:-1,-1",
+        "exit",
+        "wait:180"
+      ],
+      "frames": 53,
+      "physicalX": 920,
+      "frameAndVerticalBounds": {
+        "hero": [
+          [
+            0,
+            [
+              298,
+              410
+            ]
+          ],
+          [
+            9,
+            [
+              288,
+              420
+            ]
+          ],
+          [
+            13,
+            [
+              268,
+              440
+            ]
+          ],
+          [
+            17,
+            [
+              248,
+              460
+            ]
+          ]
+        ],
+        "native": [
+          [
+            0,
+            [
+              304,
+              416
+            ]
+          ],
+          [
+            9,
+            [
+              294,
+              426
+            ]
+          ],
+          [
+            13,
+            [
+              274,
+              446
+            ]
+          ],
+          [
+            17,
+            [
+              254,
+              466
+            ]
+          ]
+        ],
+        "web": [
+          [
+            0,
+            [
+              304,
+              416
+            ]
+          ],
+          [
+            9,
+            [
+              294,
+              426
+            ]
+          ],
+          [
+            13,
+            [
+              274,
+              446
+            ]
+          ],
+          [
+            17,
+            [
+              254,
+              466
+            ]
+          ]
+        ]
+      }
+    },
+    "taggedFullWidth": [
+      {
+        "viewportWidth": 360,
+        "x": 0,
+        "y": 284.75,
+        "containerHeight": 70.5,
+        "width": 400,
+        "height": 64,
+        "rows": 2,
+        "declared": null,
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "resize": "vertical",
+        "value": "",
+        "heightAfterDrag": 64,
+        "editedValue": "Test"
+      },
+      {
+        "viewportWidth": 639,
+        "x": 119.5,
+        "y": 284.75,
+        "containerHeight": 70.5,
+        "width": 400,
+        "height": 64,
+        "rows": 2,
+        "declared": null,
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "resize": "vertical",
+        "value": "",
+        "heightAfterDrag": 114,
+        "editedValue": "Test"
+      },
+      {
+        "viewportWidth": 640,
+        "x": 120,
+        "y": 288.75,
+        "containerHeight": 62.5,
+        "width": 400,
+        "height": 56,
+        "rows": 2,
+        "declared": null,
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "resize": "vertical",
+        "value": "",
+        "heightAfterDrag": 106,
+        "editedValue": "Test"
+      },
+      {
+        "viewportWidth": 641,
+        "x": 120.5,
+        "y": 288.75,
+        "containerHeight": 62.5,
+        "width": 400,
+        "height": 56,
+        "rows": 2,
+        "declared": null,
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "resize": "vertical",
+        "value": "",
+        "heightAfterDrag": 106,
+        "editedValue": "Test"
+      },
+      {
+        "viewportWidth": 1024,
+        "x": 312,
+        "y": 288.75,
+        "containerHeight": 62.5,
+        "width": 400,
+        "height": 56,
+        "rows": 2,
+        "declared": null,
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "resize": "vertical",
+        "value": "",
+        "heightAfterDrag": 106,
+        "editedValue": "Test"
+      }
+    ]
+  },
+  "screens": [
+    {
+      "viewport": {
+        "width": 360,
+        "height": 640,
+        "deviceScaleFactor": 2,
+        "mobile": false
+      },
+      "changedFrames": 20,
+      "allChanges": {
+        "nativeReference": {
+          "compared": 18,
+          "lower": 18,
+          "higher": 0,
+          "equal": 0,
+          "absoluteErrorDelta": -158472633
+        },
+        "webReference": {
+          "compared": 18,
+          "lower": 18,
+          "higher": 0,
+          "equal": 0,
+          "absoluteErrorDelta": -141187788
+        },
+        "nativeWeb": {
+          "compared": 20,
+          "lower": 12,
+          "higher": 2,
+          "equal": 6,
+          "absoluteErrorDelta": -21461509
+        }
+      },
+      "frames": [
+        {
+          "section": "fieldset/usage",
+          "theme": "dark",
+          "candidate": "fieldset/basic",
+          "referenceSHA256": "5803d0c2081b196ea3b0f660b22d1577e8166b8cdcefb0d609d8a67a5ffb9850",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              20689650,
+              18582490
+            ],
+            "webReference": [
+              19945358,
+              17890980
+            ],
+            "nativeWeb": [
+              2195448,
+              2195448
+            ]
+          }
+        },
+        {
+          "section": "fieldset/usage",
+          "theme": "light",
+          "candidate": "fieldset/basic",
+          "referenceSHA256": "6908186a76a6fceb8ca11e96cf7517d6247eb11e0a589f53fd42a9166917a7e3",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              18886082,
+              17178196
+            ],
+            "webReference": [
+              18289378,
+              16641010
+            ],
+            "nativeWeb": [
+              2009122,
+              2009122
+            ]
+          }
+        },
+        {
+          "section": "input-group/textarea-usage-example",
+          "theme": "dark",
+          "candidate": null,
+          "referenceSHA256": null,
+          "absoluteErrorBeforeAfter": {
+            "nativeWeb": [
+              1448358,
+              1448358
+            ]
+          }
+        },
+        {
+          "section": "input-group/textarea-usage-example",
+          "theme": "light",
+          "candidate": null,
+          "referenceSHA256": null,
+          "absoluteErrorBeforeAfter": {
+            "nativeWeb": [
+              1369976,
+              1369976
+            ]
+          }
+        },
+        {
+          "section": "input-group/with-textarea",
+          "theme": "dark",
+          "candidate": "input-group/with-textarea",
+          "referenceSHA256": "843b242ca17ca31e7c98705502b0f6cf939a1664cb650b86cd987eb7fe920b40",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              19105232,
+              18635904
+            ],
+            "webReference": [
+              18986500,
+              18500600
+            ],
+            "nativeWeb": [
+              704360,
+              704360
+            ]
+          }
+        },
+        {
+          "section": "input-group/with-textarea",
+          "theme": "light",
+          "candidate": "input-group/with-textarea",
+          "referenceSHA256": "dbaf8201850a5b0a69cadffe6e7493b2796b251e51d60594562d3569af775ca3",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              12227293,
+              12100318
+            ],
+            "webReference": [
+              12107583,
+              11966736
+            ],
+            "nativeWeb": [
+              682146,
+              682146
+            ]
+          }
+        },
+        {
+          "section": "surface/with-form-components",
+          "theme": "dark",
+          "candidate": "surface/with-form-components",
+          "referenceSHA256": "f7c7461bbefcb7ab0c2ad89767bb6b85f60321cf9ea09f1cc624683144f32567",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              27288511,
+              776533
+            ],
+            "webReference": [
+              26129315,
+              2317955
+            ],
+            "nativeWeb": [
+              5968970,
+              2099022
+            ]
+          }
+        },
+        {
+          "section": "surface/with-form-components",
+          "theme": "light",
+          "candidate": "surface/with-form-components",
+          "referenceSHA256": "91d55a82dadcc7a68a78a4595d31e9efa752570c39240561dad5a36299c446c0",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              19889238,
+              753550
+            ],
+            "webReference": [
+              18825029,
+              2215755
+            ],
+            "nativeWeb": [
+              5951123,
+              2034451
+            ]
+          }
+        },
+        {
+          "section": "text-area/controlled",
+          "theme": "dark",
+          "candidate": "textarea/controlled",
+          "referenceSHA256": "446725f59b9ca650c1e6d4cc088b6caf02d03ed66792062248ed4d8f68b3eedd",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              6277085,
+              689499
+            ],
+            "webReference": [
+              6134406,
+              1395610
+            ],
+            "nativeWeb": [
+              1157851,
+              1053563
+            ]
+          }
+        },
+        {
+          "section": "text-area/controlled",
+          "theme": "light",
+          "candidate": "textarea/controlled",
+          "referenceSHA256": "ab76bad338b436eb4732c4773942955e03d46c51a31883b5b75d1d601b72a64c",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              5148433,
+              790923
+            ],
+            "webReference": [
+              5084177,
+              1447154
+            ],
+            "nativeWeb": [
+              1133948,
+              1003333
+            ]
+          }
+        },
+        {
+          "section": "text-area/full-width",
+          "theme": "dark",
+          "candidate": "textarea/full-width",
+          "referenceSHA256": "17b4bbdfdc43dc20533b8470b585b11285fc9afa1b9606a907188e31ddb9a077",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              4471868,
+              1531102
+            ],
+            "webReference": [
+              4324444,
+              1589633
+            ],
+            "nativeWeb": [
+              499164,
+              470255
+            ]
+          }
+        },
+        {
+          "section": "text-area/full-width",
+          "theme": "light",
+          "candidate": "textarea/full-width",
+          "referenceSHA256": "c084015edaefc711ea3205f9e95b4d36c835286b75fd7a42cc6739a6ccfb4e31",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              3762635,
+              1739848
+            ],
+            "webReference": [
+              3643397,
+              1802299
+            ],
+            "nativeWeb": [
+              500906,
+              473779
+            ]
+          }
+        },
+        {
+          "section": "text-area/in-surface",
+          "theme": "dark",
+          "candidate": "textarea/on-surface",
+          "referenceSHA256": "9329ec563b8a7b4d17d04fb1e3001a45afe4c8e169453c9acde0436258ac1af5",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              9181501,
+              2120385
+            ],
+            "webReference": [
+              8979927,
+              2227978
+            ],
+            "nativeWeb": [
+              740290,
+              649721
+            ]
+          }
+        },
+        {
+          "section": "text-area/in-surface",
+          "theme": "light",
+          "candidate": "textarea/on-surface",
+          "referenceSHA256": "5e57fdc98c08075d950308c8b6d9c48d09be78e23176bc8e7a362422d46f55d1",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              6943566,
+              1921362
+            ],
+            "webReference": [
+              6775783,
+              2032012
+            ],
+            "nativeWeb": [
+              729857,
+              628910
+            ]
+          }
+        },
+        {
+          "section": "text-area/rows-and-resizing",
+          "theme": "dark",
+          "candidate": "textarea/rows",
+          "referenceSHA256": "12aa8f1074f6386c884affdc6115d3016d64092596f92538f770ffa04b45d752",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              31164978,
+              959632
+            ],
+            "webReference": [
+              29671623,
+              2734541
+            ],
+            "nativeWeb": [
+              8918959,
+              2498813
+            ]
+          }
+        },
+        {
+          "section": "text-area/rows-and-resizing",
+          "theme": "light",
+          "candidate": "textarea/rows",
+          "referenceSHA256": "91b349d02801841882b6fb8d5d4a8aa5352a4458990bec12b4ed14bd4fcadbc9",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              24204716,
+              1121212
+            ],
+            "webReference": [
+              22860598,
+              2915755
+            ],
+            "nativeWeb": [
+              8831378,
+              2479017
+            ]
+          }
+        },
+        {
+          "section": "text-area/variants",
+          "theme": "dark",
+          "candidate": "textarea/variants",
+          "referenceSHA256": "489771f93c42231fdadfe1d79afb0120c9f40f3a305830054425b9a7f0565ea9",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              14315767,
+              610627
+            ],
+            "webReference": [
+              13902874,
+              1055529
+            ],
+            "nativeWeb": [
+              1067643,
+              788596
+            ]
+          }
+        },
+        {
+          "section": "text-area/variants",
+          "theme": "light",
+          "candidate": "textarea/variants",
+          "referenceSHA256": "5c7ce74fac0a04cc889c2ccbe68d3f95e8b212d8aa0b44d64809a21e6612a940",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              8161219,
+              686079
+            ],
+            "webReference": [
+              7829968,
+              1100102
+            ],
+            "nativeWeb": [
+              1019767,
+              772155
+            ]
+          }
+        },
+        {
+          "section": "text-field/textarea",
+          "theme": "dark",
+          "candidate": "textfield/textarea",
+          "referenceSHA256": "7ba07b8aeb480a0495a4faf679d02947deeb1a930578c3c5e1617018201d180a",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              7078403,
+              3371547
+            ],
+            "webReference": [
+              6650453,
+              3701137
+            ],
+            "nativeWeb": [
+              1149470,
+              1201790
+            ]
+          },
+          "changedRegionBeforeAfter": {
+            "narrow": [
+              104,
+              492,
+              554,
+              794
+            ],
+            "narrowweb": [
+              104,
+              492,
+              558,
+              794
+            ]
+          }
+        },
+        {
+          "section": "text-field/textarea",
+          "theme": "light",
+          "candidate": "textfield/textarea",
+          "referenceSHA256": "7d68826018e177fff324fe3f7c244b2772e7c73acc7997ede8f237530a2d2858",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              6028060,
+              2782397
+            ],
+            "webReference": [
+              5745100,
+              3163339
+            ],
+            "nativeWeb": [
+              1095828,
+              1150240
+            ]
+          },
+          "changedRegionBeforeAfter": {
+            "narrow": [
+              91,
+              492,
+              567,
+              794
+            ],
+            "narrowweb": [
+              91,
+              492,
+              571,
+              794
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 681,
+        "deviceScaleFactor": 2,
+        "mobile": false
+      },
+      "changedFrames": 22,
+      "allChanges": {
+        "nativeReference": {
+          "compared": 20,
+          "lower": 15,
+          "higher": 5,
+          "equal": 0,
+          "absoluteErrorDelta": -177243183
+        },
+        "webReference": {
+          "compared": 20,
+          "lower": 15,
+          "higher": 5,
+          "equal": 0,
+          "absoluteErrorDelta": -168624456
+        },
+        "nativeWeb": {
+          "compared": 22,
+          "lower": 12,
+          "higher": 0,
+          "equal": 10,
+          "absoluteErrorDelta": -5118167
+        }
+      },
+      "frames": [
+        {
+          "section": "fieldset/usage",
+          "theme": "dark",
+          "candidate": "fieldset/basic",
+          "referenceSHA256": "0ba1743d88d61ed69c5f46823abfe2888627a6327e5944f01456f7a7c84fc934",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              24768103,
+              16256621
+            ],
+            "webReference": [
+              23845514,
+              15638398
+            ],
+            "nativeWeb": [
+              1413463,
+              1413463
+            ]
+          }
+        },
+        {
+          "section": "fieldset/usage",
+          "theme": "light",
+          "candidate": "fieldset/basic",
+          "referenceSHA256": "e1c1820c99695c66a0390652192eb8d55ee37fec27fd9b34b6f7c1ce39a7bc48",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              21810585,
+              15160846
+            ],
+            "webReference": [
+              21186966,
+              14699357
+            ],
+            "nativeWeb": [
+              1158329,
+              1158329
+            ]
+          }
+        },
+        {
+          "section": "input-group/textarea-usage-example",
+          "theme": "dark",
+          "candidate": null,
+          "referenceSHA256": null,
+          "absoluteErrorBeforeAfter": {
+            "nativeWeb": [
+              548693,
+              548693
+            ]
+          }
+        },
+        {
+          "section": "input-group/textarea-usage-example",
+          "theme": "light",
+          "candidate": null,
+          "referenceSHA256": null,
+          "absoluteErrorBeforeAfter": {
+            "nativeWeb": [
+              440684,
+              440684
+            ]
+          }
+        },
+        {
+          "section": "input-group/with-textarea",
+          "theme": "dark",
+          "candidate": "input-group/with-textarea",
+          "referenceSHA256": "fbab1e3678180703926add4874be6fdbfbda65bcc40497b956d2b48be0433ecb",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              23569885,
+              23595391
+            ],
+            "webReference": [
+              23405012,
+              23430518
+            ],
+            "nativeWeb": [
+              275903,
+              275903
+            ]
+          },
+          "changedRegionBeforeAfter": {
+            "mac": [
+              1261,
+              762,
+              1277,
+              778
+            ],
+            "web": [
+              1261,
+              762,
+              1277,
+              778
+            ]
+          }
+        },
+        {
+          "section": "input-group/with-textarea",
+          "theme": "light",
+          "candidate": "input-group/with-textarea",
+          "referenceSHA256": "4fbf591be3bd1756333f0a0a8e0898676fae037e116ae27a34677bcfdd4287a5",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              14744450,
+              14770347
+            ],
+            "webReference": [
+              14612475,
+              14638372
+            ],
+            "nativeWeb": [
+              229967,
+              229967
+            ]
+          },
+          "changedRegionBeforeAfter": {
+            "mac": [
+              1261,
+              762,
+              1277,
+              778
+            ],
+            "web": [
+              1261,
+              762,
+              1277,
+              778
+            ]
+          }
+        },
+        {
+          "section": "surface/with-form-components",
+          "theme": "dark",
+          "candidate": "surface/with-form-components",
+          "referenceSHA256": "f66fab555f56ef41015d55d3f6d19e5c08f7eceddbbc0cb94cfa625abe12dd9f",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              22489352,
+              166770
+            ],
+            "webReference": [
+              21441510,
+              398373
+            ],
+            "nativeWeb": [
+              1358426,
+              386721
+            ]
+          }
+        },
+        {
+          "section": "surface/with-form-components",
+          "theme": "light",
+          "candidate": "surface/with-form-components",
+          "referenceSHA256": "c8df4144c6e104ab66cf9d3606fbdf0eb7aedcbf870ce45e32934f4dadbb1dce",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              16525808,
+              89289
+            ],
+            "webReference": [
+              15744950,
+              345053
+            ],
+            "nativeWeb": [
+              1331406,
+              330652
+            ]
+          }
+        },
+        {
+          "section": "text-area/controlled",
+          "theme": "dark",
+          "candidate": "textarea/controlled",
+          "referenceSHA256": "4fa46e133658ac5c54a50c39d26cd16d76f027715254d1a9fdffe41d86902fd2",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              6964037,
+              354687
+            ],
+            "webReference": [
+              6627577,
+              589515
+            ],
+            "nativeWeb": [
+              446356,
+              376116
+            ]
+          }
+        },
+        {
+          "section": "text-area/controlled",
+          "theme": "light",
+          "candidate": "textarea/controlled",
+          "referenceSHA256": "12debe8eaaa5955e50b009238ffbe5291a6ae381fb475e6ad59aa23b9d54b173",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              5509776,
+              419080
+            ],
+            "webReference": [
+              5277584,
+              640959
+            ],
+            "nativeWeb": [
+              373682,
+              303409
+            ]
+          }
+        },
+        {
+          "section": "text-area/full-width",
+          "theme": "dark",
+          "candidate": "textarea/full-width",
+          "referenceSHA256": "704233e0ab527d9a88a29a5072d916a466c49ba31783e2c7d74bd91d2581f59a",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              4324738,
+              1375324
+            ],
+            "webReference": [
+              4197726,
+              1345991
+            ],
+            "nativeWeb": [
+              200896,
+              132335
+            ]
+          }
+        },
+        {
+          "section": "text-area/full-width",
+          "theme": "light",
+          "candidate": "textarea/full-width",
+          "referenceSHA256": "6a401862b1a1784493392fb9460c7e45801ed3899b0c19ad3589c84357d5599e",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              3526232,
+              1610051
+            ],
+            "webReference": [
+              3437342,
+              1593368
+            ],
+            "nativeWeb": [
+              178972,
+              116783
+            ]
+          }
+        },
+        {
+          "section": "text-area/in-surface",
+          "theme": "dark",
+          "candidate": "textarea/on-surface",
+          "referenceSHA256": "77ba4fc3b14a61391c8cda869f6505fb7f70be9527068a222b4f8bdde82a6479",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              32128332,
+              3540140
+            ],
+            "webReference": [
+              31943839,
+              3483242
+            ],
+            "nativeWeb": [
+              200867,
+              137658
+            ]
+          }
+        },
+        {
+          "section": "text-area/in-surface",
+          "theme": "light",
+          "candidate": "textarea/on-surface",
+          "referenceSHA256": "4d61ed8276a05271979202baeb58d46cc51728622298a84afb4187e8b2018c4c",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              15365913,
+              3113563
+            ],
+            "webReference": [
+              15238449,
+              3071910
+            ],
+            "nativeWeb": [
+              174858,
+              109783
+            ]
+          }
+        },
+        {
+          "section": "text-area/rows-and-resizing",
+          "theme": "dark",
+          "candidate": "textarea/rows",
+          "referenceSHA256": "b7484035689d424375d84d63a10c9aa658e728709658bae67158e029bfd43b55",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              25987702,
+              341905
+            ],
+            "webReference": [
+              24580543,
+              818272
+            ],
+            "nativeWeb": [
+              1904123,
+              766281
+            ]
+          }
+        },
+        {
+          "section": "text-area/rows-and-resizing",
+          "theme": "light",
+          "candidate": "textarea/rows",
+          "referenceSHA256": "cea2ef3bf697fb6b035605290a960fd35e151818490f1a4bf53a7d5134eaa9d4",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              20272696,
+              478942
+            ],
+            "webReference": [
+              19201813,
+              1024061
+            ],
+            "nativeWeb": [
+              1853755,
+              680259
+            ]
+          }
+        },
+        {
+          "section": "text-area/usage",
+          "theme": "dark",
+          "candidate": "textarea/basic",
+          "referenceSHA256": "beb046ec8dba325e8e11d2aebd29319bdf32a036fa737c54bb2a315c3c05468f",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              93333,
+              112081
+            ],
+            "webReference": [
+              228545,
+              247293
+            ],
+            "nativeWeb": [
+              223278,
+              223278
+            ]
+          },
+          "changedRegionBeforeAfter": {
+            "mac": [
+              1389,
+              790,
+              1405,
+              806
+            ],
+            "web": [
+              1389,
+              790,
+              1405,
+              806
+            ]
+          }
+        },
+        {
+          "section": "text-area/usage",
+          "theme": "light",
+          "candidate": "textarea/basic",
+          "referenceSHA256": "bf3b41b968175eddfb9bab03f75f29f402b49eb0af8b62240b37f995d6157dc9",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              247653,
+              235920
+            ],
+            "webReference": [
+              400403,
+              388670
+            ],
+            "nativeWeb": [
+              197754,
+              197754
+            ]
+          }
+        },
+        {
+          "section": "text-area/variants",
+          "theme": "dark",
+          "candidate": "textarea/variants",
+          "referenceSHA256": "748487c47a951e50e04ad1daec5016a9a7ecf19b0e9e6a3d6197d8588fd9f3f0",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              13674501,
+              163313
+            ],
+            "webReference": [
+              13318960,
+              320381
+            ],
+            "nativeWeb": [
+              489683,
+              258364
+            ]
+          }
+        },
+        {
+          "section": "text-area/variants",
+          "theme": "light",
+          "candidate": "textarea/variants",
+          "referenceSHA256": "51e90237e7cae53f67aa5a12f3e1b72a31d821059a9d550e2b2692c6ed5b8b1f",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              7263526,
+              187766
+            ],
+            "webReference": [
+              7026369,
+              365985
+            ],
+            "nativeWeb": [
+              430597,
+              227093
+            ]
+          }
+        },
+        {
+          "section": "text-field/textarea",
+          "theme": "dark",
+          "candidate": "textfield/textarea",
+          "referenceSHA256": "57d20255e2c262660779092740e1e77ca6b140154ec668fe653b421bce8f8092",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              3175727,
+              3201233
+            ],
+            "webReference": [
+              3189864,
+              3215370
+            ],
+            "nativeWeb": [
+              527869,
+              527869
+            ]
+          },
+          "changedRegionBeforeAfter": {
+            "mac": [
+              1175,
+              762,
+              1191,
+              778
+            ],
+            "web": [
+              1175,
+              762,
+              1191,
+              778
+            ]
+          }
+        },
+        {
+          "section": "text-field/textarea",
+          "theme": "light",
+          "candidate": "textfield/textarea",
+          "referenceSHA256": "38d37cf48109e1589a30223075c98dc009cac943e1d47ffdf93b348853208b8d",
+          "absoluteErrorBeforeAfter": {
+            "nativeReference": [
+              2466762,
+              2492659
+            ],
+            "webReference": [
+              2539145,
+              2565042
+            ],
+            "nativeWeb": [
+              413011,
+              413011
+            ]
+          },
+          "changedRegionBeforeAfter": {
+            "mac": [
+              1175,
+              762,
+              1191,
+              778
+            ],
+            "web": [
+              1175,
+              762,
+              1191,
+              778
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

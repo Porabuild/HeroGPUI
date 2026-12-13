@@ -1325,10 +1325,10 @@ pub struct Input {
     pattern: Option<std::sync::Arc<dyn Fn(&str) -> bool + 'static>>,
     start_content: Option<gpui::AnyElement>,
     end_content: Option<gpui::AnyElement>,
-    /// Stretch beyond the 320px default demo width.
-    /// Multi-line only: the height `rows` asks for. `None` leaves v3's
-    /// `min-height: 38px`.
+    /// Multi-line height is either an explicit pixel floor or a row count.
+    /// Keep rows unresolved until the viewport's line height is known.
     min_h: Option<Pixels>,
+    rows: Option<u32>,
     /// [`Input::height`] — the single-line box height. `None` keeps
     /// `util::FIELD_HEIGHT`; the multi-line path ignores it (see the builder).
     height: Option<Pixels>,
@@ -1491,6 +1491,7 @@ impl Input {
             start_content: None,
             end_content: None,
             min_h: None,
+            rows: None,
             height: None,
             padding_x: None,
             group_padding_x: None,
@@ -1546,8 +1547,14 @@ impl Input {
         self
     }
 
-    /// Multi-line only: the height `TextArea::rows` asks for.
+    pub(crate) fn rows(mut self, rows: u32) -> Self {
+        self.rows = Some(rows);
+        self.min_h = None;
+        self
+    }
+
     pub(crate) fn min_h(mut self, h: Pixels) -> Self {
+        self.rows = None;
         self.min_h = Some(h);
         self
     }
@@ -2109,6 +2116,13 @@ impl RenderOnce for Input {
             window.use_keyed_state(element_id::scoped(&base_id, "paragraphs"), cx, |_, _| {
                 Vec::<gpui::Bounds<Pixels>>::new()
             });
+        let resize = self.use_textarea_theme.then(|| {
+            window.use_keyed_state(
+                element_id::scoped(&base_id, "textarea-resize"),
+                cx,
+                |_, _| crate::textarea::Resize::default(),
+            )
+        });
         // The font the field draws with, captured here: at event time the text
         // style stack is empty and the shaping would use the wrong face.
         // A `font_family` refinement on the box below is pushed onto the
@@ -2265,6 +2279,15 @@ impl RenderOnce for Input {
         // that floor. Without this the field ignored `rows`, so every
         // TextArea came out one line tall inside a taller wrapper.
         let multiline_h = self.min_h.unwrap_or(px(38.));
+        let multiline_h = resize
+            .as_ref()
+            .and_then(|state| state.read(cx).height)
+            .or_else(|| {
+                self.rows
+                    .map(|rows| crate::textarea::rows_height(rows, line_height))
+            })
+            .unwrap_or(multiline_h)
+            .max(multiline_h);
         // The field box is the `<input>` (or `<textarea>`) upstream renders:
         // its role follows `type`, except that a multi-line field is a
         // `<textarea>`, whose role is the multiline one. The name and the
@@ -2903,6 +2926,11 @@ impl RenderOnce for Input {
             field = field.child(clear);
         }
         field = field.children(self.end_content);
+        if let Some(resize) = resize.filter(|_| !self.is_disabled) {
+            field = field
+                .relative()
+                .child(crate::textarea::resize_grip(resize, colors.muted));
+        }
 
         // -- editing ----------------------------------------------------------
         let state_entity = self.state.clone();

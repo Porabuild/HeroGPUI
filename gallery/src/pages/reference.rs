@@ -2410,14 +2410,13 @@ mod tests {
                 && entry.rust.contains("default.hover()")
                 && !entry.rust.contains("soft_hover")
         }));
-        // The textarea rows math is proven; browser resizing remains the only
-        // partial portion because GPUI has no browser resize affordance.
+        // The grip changes the floor. A long value still grows the field.
         assert!(metadata.styling.iter().any(|entry| {
             entry.class_or_token.contains("input-group-textarea")
                 && entry.value.contains("38px")
-                && entry
-                    .description
-                    .contains("Browser resizing has no analogue")
+                && entry.value.contains("resize: vertical")
+                && entry.rust.contains("resize_grip")
+                && entry.description.contains("grows with its content")
         }));
         // The documented `InputGroup.TextArea.variant`, shadowed by the
         // group's shared chrome.

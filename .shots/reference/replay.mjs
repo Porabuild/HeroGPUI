@@ -233,7 +233,9 @@ async function record(kind) {
               type: move ? "mouseMoved" : event === "down" ? "mousePressed" : "mouseReleased",
               x,
               y,
-              button: move ? "none" : "left",
+              // Blink's native textarea resizer checks button as well as
+              // buttons during mouseMoved. Only an unpressed move uses none.
+              button: event === "move" ? "none" : "left",
               buttons: event === "down" || event === "drag" ? 1 : 0,
               clickCount: move ? 0 : 1,
             });

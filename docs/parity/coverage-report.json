@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "13ba56d0290ff75939723e711167ea383678b144739531854e4a478651ede4a0",
-  "source_snapshot_sha256": "eec3e38d33a3b358576000201ab914e78a080c96d8d6a336062b7c7c12d8f7b3",
+  "inventory_verification_sha256": "7a322fa0b5408289679f9f84a0ac2437cae3a059e241e1b398232f4b05bc2d93",
+  "source_snapshot_sha256": "7643c09e75aba3229cfc7c952d53260b995c73ace67b75de56b20ced34ec55c5",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 879,
+    "specimens": 882,
     "verified": 0,
-    "outstanding": 879,
+    "outstanding": 882,
     "unobserved": 822,
     "components": 69,
     "gallery_sections": 815
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 57,
+    "measured-gap": 60,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 61,
+    "component-state": 64,
     "cross-component": 1,
     "gallery-section": 815,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 62,
+      "specimens_with_evidence": 65,
       "specimens_missing_evidence": 817
     },
     "native": {
-      "specimens_with_evidence": 58,
+      "specimens_with_evidence": 61,
       "specimens_missing_evidence": 821
     },
     "wasm": {
-      "specimens_with_evidence": 58,
+      "specimens_with_evidence": 61,
       "specimens_missing_evidence": 821
     },
     "tests": {
-      "specimens_with_evidence": 62,
+      "specimens_with_evidence": 65,
       "specimens_missing_evidence": 817
     },
     "all_surfaces": {
-      "specimens_with_evidence": 58,
+      "specimens_with_evidence": 61,
       "specimens_missing_evidence": 821
     }
   },
@@ -403,6 +403,20 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "tabs/usage/pointer-analytics-full-60",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tabs/usage/pointer-analytics-reduce-60",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "tabs/usage/pointer-full-60",
       "component": "Tabs",
       "scope": "component-state",
@@ -419,6 +433,13 @@
     {
       "id": "tag-group/usage/pointer-full-60",
       "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "text-area/full-width/pointer-resize-full-60",
+      "component": "Text Area",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -6546,6 +6567,20 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "tabs/usage/pointer-analytics-full-60",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tabs/usage/pointer-analytics-reduce-60",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "tabs/usage/pointer-full-60",
       "component": "Tabs",
       "scope": "component-state",
@@ -6569,6 +6604,13 @@
     {
       "id": "tag-group/usage/pointer-full-60",
       "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "text-area/full-width/pointer-resize-full-60",
+      "component": "Text Area",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -8426,11 +8468,11 @@
     },
     {
       "component": "Tabs",
-      "specimens": 19,
+      "specimens": 21,
       "statuses": {
         "implemented-unverified": 1,
         "intentional-deviation": 0,
-        "measured-gap": 1,
+        "measured-gap": 3,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8438,7 +8480,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 19,
+      "outstanding": 21,
       "unresolved_ids": [
         "gallery/tabs/alignment",
         "gallery/tabs/disabled-tab",
@@ -8457,6 +8499,8 @@
         "gallery/tabs/vertical-tab-width",
         "gallery/tabs/with-separator",
         "gallery/tabs/wrapping-labels",
+        "tabs/usage/pointer-analytics-full-60",
+        "tabs/usage/pointer-analytics-reduce-60",
         "tabs/usage/pointer-full-60",
         "tabs/vertical/wrapping"
       ]
@@ -8501,11 +8545,11 @@
     },
     {
       "component": "Text Area",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8513,14 +8557,15 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
         "gallery/text-area/controlled",
         "gallery/text-area/full-width",
         "gallery/text-area/in-surface",
         "gallery/text-area/rows-and-resizing",
         "gallery/text-area/usage",
-        "gallery/text-area/variants"
+        "gallery/text-area/variants",
+        "text-area/full-width/pointer-resize-full-60"
       ]
     },
     {

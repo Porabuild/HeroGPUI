@@ -23,6 +23,16 @@ import {
 } from "./extract-wasm-sections.mjs";
 import { readGalleryComponentSource } from "./lib/gallery-source.mjs";
 
+test("labels bound to field focus handles import the GPUI Focusable trait", () => {
+  const imports = addImports(
+    "use herogpui::prelude::Label;",
+    'Label::new("Notes").label_for("notes", state.read(cx).focus_handle(cx))',
+    [],
+  );
+  assert.match(imports, /use herogpui::gpui::Focusable;/);
+  assert.doesNotMatch(addImports("", "state.clear_focus_handle()", []), /Focusable/);
+});
+
 test("corner styling in sx brings the GPUI Styled trait into generated snippets", () => {
   for (const corner of ["tl", "tr", "bl", "br"]) {
     const imports = addImports(

@@ -504,26 +504,25 @@ impl Gallery {
                 ),
                 (
                     "With Form Components",
-                    field_col(vec![h::Surface::new()
-                        // Same as the variants panel: upstream adds its
-                        // `p-6` + `gap-4` through className; these explicit
-                        // paddings/gaps exercise the port's own layout
-                        // knobs, and no radius/border is re-added here.
+                    h::Surface::new()
+                        .sx(|el| el.w(px(320.)).max_w_full().rounded(px(24.)))
                         .padding(px(24.))
                         .gap(px(16.))
                         .child(
                             h::Input::new(self.input_name.clone())
-                                .placeholder("Secondary input")
-                                .variant(FieldVariant::Secondary),
+                                .aria_label("Input with secondary variant")
+                                .placeholder("Input with secondary variant")
+                                .variant(FieldVariant::Secondary)
+                                .full_width(),
                         )
                         .child(
                             h::TextArea::new(self.input_bio.clone())
-                                .placeholder("Secondary text area")
+                                .aria_label("TextArea with secondary variant")
+                                .placeholder("TextArea with secondary variant")
                                 .variant(FieldVariant::Secondary)
-                                .full_width()
-                                .rows(3),
+                                .full_width(),
                         )
-                        .into_any_element()]),
+                        .into_any_element(),
                 ),
             ],
             cx,

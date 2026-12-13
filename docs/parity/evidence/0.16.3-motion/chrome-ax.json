@@ -1,6 +1,6 @@
 {
-  "webInputsSha256": "299b9909299519162e64900f5d1e8eaa83ecc8a7af9a6beb1e1389a56dcd6114",
-  "webBinarySha256": "92191aa4652822ed2f951e4f65b7f3cf9b3640e7f23dd09f4edf6caa3be4c79f",
+  "webInputsSha256": "36b9ba4511c177b3210362f7bdc1fb7e9a44d433c062928ac690dd2811fb956c",
+  "webBinarySha256": "70d8f1a831b622987516ff43346ad3435a57ce7358b355c459f1d1c07f40b515",
   "status": "measured-gap",
   "observations": [
     {
@@ -1910,7 +1910,7 @@
     {
       "story": "fieldset",
       "section": "Usage",
-      "sha256": "b16347a80b9ef0d9b31a81ae39863c05874ba1aaf54b9892cd4523a8874f46d1",
+      "sha256": "aa81039004a4183e79faae4b903f6dacd6e832f4494c592622cb4763a04b962a",
       "tree": [
         [
           "RootWebArea",
@@ -2285,7 +2285,7 @@
     {
       "story": "text-area",
       "section": "Usage",
-      "sha256": "09e95d9962179a1ac4c8771fa6065d330ad40441fafd76e5bcc2315b889f512a",
+      "sha256": "7ef03e1eff293410edfbc22ad0d3ede1bbed72ab2cdfaaa717c50aaed8779609",
       "tree": [
         [
           "RootWebArea",
@@ -2309,7 +2309,7 @@
         ],
         [
           "textbox",
-          "Share a quick project update..."
+          "Quick project update"
         ],
         [
           "generic",

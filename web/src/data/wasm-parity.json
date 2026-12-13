@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "299b9909299519162e64900f5d1e8eaa83ecc8a7af9a6beb1e1389a56dcd6114",
+  "inputsSha256": "36b9ba4511c177b3210362f7bdc1fb7e9a44d433c062928ac690dd2811fb956c",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -2619,7 +2619,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "surface/With Form Components": {
-      "codeSha256": "52ef76c8ba3cab9e9dfc458a1ab82ae4cfeffd461afeedb23e334683e0e0e46c",
+      "codeSha256": "8ef99e03adbc6dfbafec8edab1d04c1ba2cd748f48c55ef6f6db0bcf80bc3ff3",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "switch/Controlled": {
@@ -2903,28 +2903,28 @@
       "descriptionSha256": "80e2c133f1a5906f0f99cfa0ca05b4353fa2dacd97593f31a6835bb2d4fee116"
     },
     "text-area/Controlled": {
-      "codeSha256": "8e61b3400c4621998aaba86eede8edadb9ec7364acb0a2a45966582e98d673fc",
+      "codeSha256": "756d228f6ed438e03d24d944663079808df93100d280daf66f1b3b93c19ef063",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "text-area/Full Width": {
-      "codeSha256": "72738711f5a3438cd08e982912d7478889b6b8070dc03ed12216c8e80e837431",
+      "codeSha256": "56c33b98f517f6c3c53bb0b1cfa0dcf02156d288f7cca1e5a36e938f46e5ab01",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "text-area/In Surface": {
-      "codeSha256": "215d48661d6fe7d6be0b94bafd3c212b1578fb4a7ffa2a33a568b9d72ed975af",
+      "codeSha256": "1f378fb53d9f5ced587c12a162541272eeb9573e73d00afd0de1cb47bb68ef1d",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "text-area/Rows and Resizing": {
-      "codeSha256": "d04c107003ffe874153555d87e1765d561af2c1f23df9fe03a60b9eeb8e51db2",
+      "codeSha256": "19e8c4d4b84314b1ef13c5b13a630291c40ac9f4c73e7035993cbb48bee6c3a9",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "text-area/Usage": {
-      "codeSha256": "01b6d290aae5fdd0b9da96df1a5d10fa120568d2f7c7a1ab9760c0b961aaf571",
+      "codeSha256": "b8164b98b90540f37cbaffb7535787d18bbb6404b7ddd01e0b6b74eaccd54c42",
       "descriptionSha256": "6fa837fb19557f20395c9ebb067b621485d0b282d8acbd2f9f9104beca46fc8e"
     },
     "text-area/Variants": {
-      "codeSha256": "caf211095d8a72dff5cbb64e6d820124771861be07bb595b69083d719221dc08",
-      "descriptionSha256": "8bd65330270ec379dadaae794f4bf1f858e36856730513c4f632948be95ea0cd"
+      "codeSha256": "bb606babe662e75115b81af1cbe940c75a61b54828f0945dd9fa19ec366d3421",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "text-field/Controlled": {
       "codeSha256": "176a976d4f528e3f98c884d81577f772181ecbf40666beff9ac4e3a078cb5c1f",

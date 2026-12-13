@@ -429,14 +429,7 @@ impl Gallery {
         register_theme_presets(cx);
         let name = cx.new(|cx| h::InputState::new(cx));
         let email = cx.new(|cx| h::InputState::new(cx));
-        // Seeded with newlines so the multi-line surface is visible at rest.
-        let bio = cx.new(|cx| {
-            h::InputState::with_value(
-                cx,
-                "Built with HeroGPUI.
-Enter inserts a newline here, and a long paragraph wraps inside the field instead of running off the edge.",
-            )
-        });
+        let bio = cx.new(|cx| h::InputState::new(cx));
         let ac = cx.new(|cx| h::InputState::new(cx));
         let number = cx.new(|cx| {
             let mut n = h::NumberState::new(cx, 5.0);

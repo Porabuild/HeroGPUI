@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "299b9909299519162e64900f5d1e8eaa83ecc8a7af9a6beb1e1389a56dcd6114",
-    "artifactSha256": "92191aa4652822ed2f951e4f65b7f3cf9b3640e7f23dd09f4edf6caa3be4c79f",
-    "glueSha256": "da57eaeae98b6371761767f58d6a72e20914429aab40f9d25bab5d6db3588523",
+    "inputsSha256": "36b9ba4511c177b3210362f7bdc1fb7e9a44d433c062928ac690dd2811fb956c",
+    "artifactSha256": "70d8f1a831b622987516ff43346ad3435a57ce7358b355c459f1d1c07f40b515",
+    "glueSha256": "98c2bf9e74072ebd607ee650731a1c28d74110b5bb51a19188eeec7e107377ff",
     "commit": null,
     "source": "local"
   },
@@ -16,12 +16,12 @@
   "stage": "plain",
   "timeFieldLocalTime": "12:00:00",
   "viewport": "1024x681@2",
-  "boot_ms": 291,
+  "boot_ms": 289,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "291 ms"
+      "detail": "289 ms"
     },
     {
       "name": "blank-baseline",
@@ -3764,7 +3764,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "2134b6cec748a4e50089f189df1b532072b70e701b31beac83b6f2471745fe55",
+      "screenshot_sha256": "f3b66a2c6aa7ae3ec8df63a1118cc16d573339c210cddb9a3fa6496957d376fa",
       "detail": null
     },
     {
@@ -4169,7 +4169,7 @@
       "section": "With TextArea",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "41e283ca15f932a7daaa2fbaf220afc1ef8cc5b98450558711621067f6788cc6",
+      "screenshot_sha256": "320a443c17b44648f922f88f779ed0e9ec2d5f8d727c59fcc5e1afb53566bc3d",
       "detail": null
     },
     {
@@ -4187,7 +4187,7 @@
       "section": "TextArea Usage Example",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "cb00897380c3c9200cf514c750b7bfac8d32eed2877577f30e66491dec3aa53a",
+      "screenshot_sha256": "95db381f1e71e1b183bb421108fa50fbcddd3e6f84afa365a55ac9467a925496",
       "detail": null
     },
     {
@@ -4754,7 +4754,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "c04aab1d4e87599c7ba55883f1b69eea6fef03f5c5de581a53e9bb87e0504e7a",
+      "screenshot_sha256": "48f42628bd4cbb8bd6673b38434961b5580fcafaa565e34f0cdf8ea67e3a08d2",
       "detail": null
     },
     {
@@ -4763,7 +4763,7 @@
       "section": "Variants",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "24baca39ef22aca27913a4b7a9f2d14d87bfa44799dc9bcddb85bd3f461f42e7",
+      "screenshot_sha256": "d628d7436de0fb5bbb1d113c1aae68908e935bce19ae0b350e57ec1d31a285ca",
       "detail": null
     },
     {
@@ -4772,7 +4772,7 @@
       "section": "In Surface",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "736622e61318b4b8848c62a6ba0506c2d51ebed9ed364d7443a13d787344550d",
+      "screenshot_sha256": "91f4671983a99c98b05d90c4f10ac1933a3bfe0c3ca41b73068e87a6ee949751",
       "detail": null
     },
     {
@@ -4781,7 +4781,7 @@
       "section": "Full Width",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "0221e0693df0d21fe1b51357a362cb5560bb519f3fefb400756e021c5a317814",
+      "screenshot_sha256": "228ad38b55a325ffdfd69a395acc226f4aa064293ff0aa1dca0e01ca5a6b17e8",
       "detail": null
     },
     {
@@ -4790,7 +4790,7 @@
       "section": "Controlled",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "caf1fb9d63f107863e073e620f0d8e09651717b6d718215b46c32694cfe8e4c5",
+      "screenshot_sha256": "fefc065662d31014efda25c77966c0a0eb2c3a994c4d48f054d49cdfa701fb90",
       "detail": null
     },
     {
@@ -4799,7 +4799,7 @@
       "section": "Rows and Resizing",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "68307c611afadcaf10fe7a18901a9deae8d03e92132281de5fdd20ac7c9234cd",
+      "screenshot_sha256": "21079d2b5a6e78163d2b94fb687fe88b2e7a924cb5e11acaaec64355657b7843",
       "detail": null
     },
     {
@@ -4889,7 +4889,7 @@
       "section": "TextArea",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "66aa6d34724260cdc33e441d15ed9295d00a40a6f0901863d72c5d871bafd361",
+      "screenshot_sha256": "a8e6c8fbc8dc230678831e80b3b5fd64043d20a7e61b69f534ed92974da2c908",
       "detail": null
     },
     {
@@ -5060,7 +5060,7 @@
       "section": "With Form Components",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "c3233d82d8ea4062b1cdc1fb99c356aa9ac10b30815a3eeb8e161c227ca646bd",
+      "screenshot_sha256": "e7ea9d8f1f9cc82e746bd67ba70dc8aa1cd67ff182b2ed07b978702daad76feb",
       "detail": null
     },
     {

@@ -2517,6 +2517,10 @@ impl Gallery {
     }
 
     pub fn page_text_area(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
+        use gpui::Focusable;
+
+        let feedback = self.demo_text("ta-feedback", "", cx);
+        let notes = self.demo_text("ta-rows-resizing", "", cx);
         let ta_controlled = self
             .demo_text("ta-controlled", "", cx)
             .read(cx)
@@ -2534,6 +2538,7 @@ impl Gallery {
                     specimen_body("ta-main", col(vec![fixed_demo(
                         384.,
                         h::TextArea::new(self.demo_text("ta-usage", "", cx))
+                            .aria_label("Quick project update")
                             .placeholder("Share a quick project update...")
                             .full_width()
                             .height(px(128.)),
@@ -2541,89 +2546,96 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    "Labels use 14px text with 20px lines; helper and error text use 12px text with 16px lines.",
-                    field_col(vec![
-                        specimen_body(
+                    gpui::div().flex().flex_col().gap(px(8.)).w(px(280.)).max_w_full()
+                        .child(specimen_body(
                             "ta-variant-Primary",
                             h::TextArea::new(self.demo_text("ta-primary", "", cx))
-                                .label("Primary")
+                                .aria_label("Primary textarea")
                                 .placeholder("Primary textarea")
-                                .rows(3)
+                                .full_width()
                                 .into_any_element(),
                             cx,
-                        ),
-                        specimen_body(
+                        ))
+                        .child(specimen_body(
                             "ta-variant-Secondary",
                             h::TextArea::new(self.demo_text("ta-secondary", "", cx))
-                                .label("Secondary")
+                                .aria_label("Secondary textarea")
                                 .placeholder("Secondary textarea")
                                 .variant(FieldVariant::Secondary)
-                                .rows(3)
+                                .full_width()
                                 .into_any_element(),
                             cx,
-                        ),
-                    ]),
+                        ))
+                        .into_any_element(),
                 ),
                 (
                     "In Surface",
-                    specimen_body("ta-in-surface", field_col(vec![h::Surface::new()
+                    specimen_body("ta-in-surface", h::Surface::new()
                         .padding(px(24.))
-                        .gap(px(16.))
+                        .sx(|el| el.w_full().rounded(px(24.)))
                         .child(
                             h::TextArea::new(self.demo_text("ta-surface", "", cx))
-                                .label("Notes")
+                                .aria_label("Describe your product")
                                 .placeholder("Describe your product")
                                 .variant(FieldVariant::Secondary)
-                                .rows(3),
+                                .full_width(),
                         )
-                        .into_any_element()]), cx),
+                        .into_any_element(), cx),
                 ),
                 (
                     "Full Width",
-                    specimen_body("ta-full-width", col(vec![fixed_demo(
-                        400.,
-                        h::TextArea::new(self.demo_text("ta-full", "", cx))
-                            .label("Notes")
+                    specimen_body("ta-full-width", gpui::div().w(px(400.)).max_w_full()
+                        .child(h::TextArea::new(self.demo_text("ta-full", "", cx))
+                            .aria_label("Full width textarea")
                             .placeholder("Full width textarea")
-                            .rows(3)
-                            .full_width(),
-                    )]), cx),
+                            .full_width())
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("ta-controlled", col(vec![
-                        demo_field(
-                            h::TextArea::new(self.demo_text("ta-controlled", "", cx))
-                                .label("Notes")
-                                .placeholder("Compose an announcement...")
-                                .rows(3)
-                                .on_change(|_, _, _| {}),
-                        ),
-                        para(&format!("{} characters", ta_controlled.chars().count()), cx),
-                    ]), cx),
+                    specimen_body("ta-controlled", gpui::div()
+                        .flex().flex_col().w(px(384.)).max_w_full().gap(px(8.))
+                        .child(h::TextArea::new(self.demo_text("ta-controlled", "", cx))
+                            .aria_label("Announcement")
+                            .placeholder("Compose an announcement...")
+                            .full_width()
+                            .on_change(cx.listener(|_, _: &str, _, cx| cx.notify())))
+                        .child(h::Description::new(format!(
+                            "Characters: {} / 280",
+                            ta_controlled.encode_utf16().count()
+                        )))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Rows and Resizing",
-                    field_col(vec![
-                        specimen_body(
-                            "ta-one-row-floor",
-                            h::TextArea::new(self.demo_text("ta-one-row-floor", "", cx))
-                                .label("One row (38px minimum)")
-                                .placeholder("A compact note")
-                                .rows(1)
+                    gpui::div().flex().flex_col().w(px(384.)).max_w_full().gap(px(16.))
+                        .child(specimen_body(
+                            "ta-feedback",
+                            gpui::div().flex().flex_col().gap(px(8.))
+                                .child(h::Label::new("Short feedback")
+                                    .label_for("ta-feedback-label", feedback.read(cx).focus_handle(cx)))
+                                .child(h::TextArea::new(feedback.clone())
+                                    .aria_label("Short feedback")
+                                    .placeholder("This week's highlights...")
+                                    .rows(3)
+                                    .full_width())
                                 .into_any_element(),
                             cx,
-                        ),
-                        specimen_body(
+                        ))
+                        .child(specimen_body(
                             "ta-rows-resizing",
-                            h::TextArea::new(self.input_bio.clone())
-                                .label("Six rows")
-                                .placeholder("Write out the full meeting notes...")
-                                .rows(6)
+                            gpui::div().flex().flex_col().gap(px(8.))
+                                .child(h::Label::new("Detailed notes")
+                                    .label_for("ta-notes-label", notes.read(cx).focus_handle(cx)))
+                                .child(h::TextArea::new(notes.clone())
+                                    .aria_label("Detailed notes")
+                                    .placeholder("Write out the full meeting notes...")
+                                    .rows(6)
+                                    .full_width())
                                 .into_any_element(),
                             cx,
-                        ),
-                    ]),
+                        ))
+                        .into_any_element(),
                 ),
             ],
             cx,

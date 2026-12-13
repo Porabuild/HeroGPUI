@@ -2430,6 +2430,86 @@ fn responsive_input_height_tracks_the_viewport_and_preserves_overrides(cx: &mut 
     }
 }
 
+#[gpui::test]
+fn textarea_drag_resizes_only_the_gripped_field_without_editing(cx: &mut TestAppContext) {
+    let first = cx.new(|cx| InputState::with_value(cx, "unchanged"));
+    let second = cx.new(|cx| InputState::new(cx));
+    let view = first.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .w(px(260.))
+            .child(
+                gpui::div()
+                    .debug_selector(|| "resizable".into())
+                    .child(TextArea::new(&view).full_width().rows(3)),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "neighbor".into())
+                    .child(TextArea::new(&second).full_width().rows(3)),
+            )
+            .into_any_element()
+    });
+    cx.simulate_resize(gpui::size(px(960.), px(600.)));
+    flush_frame(cx);
+    let drag = |cx: &mut VisualTestContext, dy: f32| {
+        let from = box_bounds(cx, "resizable").bottom_right() - point(px(6.), px(6.));
+        let to = from + point(px(0.), px(dy));
+        cx.simulate_mouse_move(from, None, Modifiers::none());
+        cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::none());
+        cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+        flush_frame(cx);
+    };
+    drag(cx, 70.);
+    assert_eq!(box_bounds(cx, "resizable").size.height, px(146.));
+    assert_eq!(box_bounds(cx, "neighbor").size.height, px(76.));
+    drag(cx, -130.);
+    assert_eq!(box_bounds(cx, "resizable").size.height, px(38.));
+    first.read_with(cx, |state, _| assert_eq!(state.value(), "unchanged"));
+}
+
+#[gpui::test]
+fn textarea_resolves_rows_at_render_and_last_height_builder_wins(cx: &mut TestAppContext) {
+    let states = (0..4)
+        .map(|_| cx.new(|cx| InputState::new(cx)))
+        .collect::<Vec<_>>();
+    let cx = open_host(cx, move || {
+        let sample = |id: &'static str, area: TextArea| {
+            gpui::div()
+                .debug_selector(move || id.to_owned())
+                .child(area)
+        };
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(sample("default", TextArea::new(&states[0])))
+            .child(sample("one", TextArea::new(&states[1]).rows(1)))
+            .child(sample(
+                "rows",
+                TextArea::new(&states[2]).height(px(128.)).rows(3),
+            ))
+            .child(sample(
+                "fixed",
+                TextArea::new(&states[3]).rows(6).height(px(128.)),
+            ))
+            .into_any_element()
+    });
+    for (width, line) in [(639., 24.), (640., 20.), (360., 24.), (1024., 20.)] {
+        cx.simulate_resize(gpui::size(px(width), px(600.)));
+        flush_frame(cx);
+        assert_eq!(box_bounds(cx, "default").size.height, px(line * 2. + 16.));
+        assert_eq!(
+            box_bounds(cx, "one").size.height,
+            px(line + 16.).max(px(38.))
+        );
+        assert_eq!(box_bounds(cx, "rows").size.height, px(line * 3. + 16.));
+        assert_eq!(box_bounds(cx, "fixed").size.height, px(128.));
+    }
+}
+
 /// The default box is v3's 36px `.input`, and `height` replaces that one
 /// value. Both boxes are measured; the assertion is that the default equals
 /// the component's own constant and that the override differs from it by the

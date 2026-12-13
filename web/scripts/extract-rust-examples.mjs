@@ -1093,6 +1093,11 @@ export function addImports(canonical, code, aliases) {
   const gpuiNames = GPUI_NAMES.filter(
     (name) => !path.has(name) && new RegExp(`(?<![\\w:.])${name}\\b(?!\\s*!)`).test(code),
   );
+  // Focusable supplies focus_handle on the field state behind a Label.
+  // GPUI's prelude does not bring this trait into scope.
+  if (!path.has("Focusable") && /\.focus_handle\s*\(/.test(code)) {
+    gpuiNames.push("Focusable");
+  }
   if (gpuiNames.length) {
     gpuiLines.push(
       gpuiNames.length > 1
