@@ -2,8 +2,8 @@
  "schema_version": 1,
  "kind": "native-a11y",
  "recorded_on": "2026-12-13",
- "native_binary_sha256": "7b54f3f790916b495ab349c5e8e57064fec39d49b6e2f615f0775b0d1e1fa734",
- "source_sha256": "b4f61fb4a2f40f89cbf9aa6e068f4cb8b15cfd82091486e420fdc4ba3565d12d",
+ "native_binary_sha256": "2a4962cbb873d08be64a252b644f6526b9a3fc3ee6c54b30afacd96a080de44f",
+ "source_sha256": "733cd436e06fdf11fda18cdd5ecb2e9493624b8941b9d3be6d29ca88b2b71fa1",
  "platform": "macOS 27.2 arm64",
  "window_size": "1280x6000",
  "pages": [
@@ -146,7 +146,7 @@
   },
   {
    "page": "Color Area",
-   "nodes": 48,
+   "nodes": 49,
    "interactive": 17,
    "unnamed": [],
    "state_violations": [],

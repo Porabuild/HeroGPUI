@@ -592,7 +592,7 @@ impl RenderOnce for Sheet {
         // Detached content rounds every corner; nesting keeps the ancestor scrim.
         let measured_for_panel = measured;
         let mut panel = gpui::div()
-            .id(element_id::scoped(&self.id, "dialog"))
+            .id(element_id::scoped(&self.id, "dialog")).when(open, |el| el.track_focus(&focus))
             .map(|el| a11y::observe(el, cx, Some(&focus), |el| el.a11y_named(
                 self.role,
                 &a11y::Name::maybe(self.aria_label.or(self.title.clone())),
@@ -751,7 +751,7 @@ impl RenderOnce for Sheet {
         // `.sheet__overlay` covers the viewport and contains modal focus only while open.
         let mut overlay = gpui::div().absolute().inset_0();
         if open {
-            overlay = util::trap_tab(overlay.track_focus(&focus), &focus);
+            overlay = util::trap_tab(overlay, &focus);
             if self.is_dismissible {
                 let close = dismiss.clone();
                 overlay = util::dismiss_on_escape_with_token(overlay, token, move |window, cx| {

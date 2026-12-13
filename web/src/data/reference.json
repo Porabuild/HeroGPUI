@@ -2110,7 +2110,7 @@
         "prop": "isDisabled",
         "type": "boolean",
         "default": "false",
-        "description": "Composites both color axes before dimming the gradient and removes focus, pointer, and keyboard interaction.",
+        "description": "Dims the composed gradient with edge colors preserved and removes focus, pointer, and keyboard interaction.",
         "rustOwner": "ColorArea",
         "rust": "is_disabled(bool)",
         "status": "implemented"
@@ -15799,7 +15799,7 @@
       {
         "name": "Drawer.Dialog",
         "slot": "drawer-dialog",
-        "description": "The sheet itself: overlay surface, 24px inset, drag and scroll surfaces.",
+        "description": "The dialog receives initial focus and contains the drag and scroll surfaces with a 24px inset.",
         "rustOwner": "Drawer",
         "status": "implemented"
       },
@@ -16487,7 +16487,7 @@
       {
         "name": "Sheet.Dialog",
         "slot": "sheet-dialog",
-        "description": "Native composition through aria_label.",
+        "description": "The dialog receives initial focus and takes its accessible name from aria_label or the title.",
         "rustOwner": "Sheet",
         "status": "partial"
       },
@@ -16964,7 +16964,7 @@
       {
         "name": "Modal.Dialog",
         "slot": "modal-dialog",
-        "description": "The panel itself: overlay surface, 24px inset, viewport cap for Inside scroll.",
+        "description": "The dialog receives initial focus and has a 24px inset and a viewport cap for Inside scroll.",
         "rustOwner": "Modal",
         "status": "implemented"
       },
@@ -23890,7 +23890,7 @@
       {
         "name": "AlertDialog.Dialog",
         "slot": "alert-dialog-dialog",
-        "description": "The panel itself: overlay surface, 24px inset, max-height cap and the overflow clip that keeps the footer pinned.",
+        "description": "The alert dialog receives initial focus. It has a 24px inset and clips overflow at its height limit to keep the footer pinned.",
         "rustOwner": "AlertDialog",
         "status": "implemented"
       },

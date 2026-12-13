@@ -89,7 +89,7 @@ const SHEET_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Sheet.Dialog",
         slot: "sheet-dialog",
-        description: "Native composition through aria_label.",
+        description: "The dialog receives initial focus and takes its accessible name from aria_label or the title.",
         rust_owner: "Sheet",
         status: ImplementationStatus::Partial,
     },

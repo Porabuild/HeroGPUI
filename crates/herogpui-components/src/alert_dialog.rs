@@ -454,7 +454,7 @@ impl RenderOnce for AlertDialog {
             // description upstream — `useDialog` points `aria-describedby` at
             // the content id only `when role === 'alertdialog'` — so the
             // description text joins the name here rather than being a node.
-            .id(element_id::scoped(&self.id, "dialog"))
+            .id(element_id::scoped(&self.id, "dialog")).track_focus(&focus_handle)
             .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(
                 a11y::Role::AlertDialog,
                 &a11y::Name::labelled(self.title.clone()).described(self.description.clone()),
@@ -720,8 +720,7 @@ impl RenderOnce for AlertDialog {
                 .inset_0()
                 .flex()
                 // `.alert-dialog__container` is `p-4 sm:p-10`.
-                .p(px(40.))
-                .track_focus(&focus_handle),
+                .p(px(40.)),
             &focus_handle,
         )
         .when(

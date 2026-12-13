@@ -35,11 +35,14 @@ at each size. The comparison digest identifies the local output of
 labels, icons or controls. The numbers include all background pixels and
 cannot establish equivalent layout by themselves.
 
-Disabled Color Area differs along a single physical column. At 1024 × 681,
-x = 800 and y = 481 through 880 differ between macOS and Chrome in both
-themes. At 360 × 640 the light example differs at x = 136, y = 440 through
-839. The dark example at that width matched in this run, having differed
-at the same edge previously. See Repeat captures below.
+[Disabled Color Area](gradient.json) previously differed along one physical
+column between macOS and Chrome. At 1024 × 681 the column was x = 800,
+y = 481 through 880 in both themes. At 360 × 640 it was x = 136, y = 440
+through 839 in light mode. The gradient now repeats its edge texels outside
+the visible tile so bilinear filtering stays inside the image. The four
+new native and web image pairs match exactly. This check covers only those
+two renderers. See the regression test
+`disabled_gradient_keeps_filter_samples_inside_its_tile`.
 
 ## Findings
 
@@ -117,10 +120,17 @@ unreachable by keyboard. The [active-window probe](keyboard.json) records the cu
 single-selection menu and Tag Group. For each page and section, reset the
 preview once, then apply its inputs in order. Compare the AXFocused nodes
 at the end of each sequence. Both dropdown examples and the popover
-reported focus on their panels and restored the trigger. The native Modal
-and Alert Dialog panels had actionable children but no reported focused
-node on opening. Their buttons did regain focus on close. A complete
-screen-reader pass remains open.
+reported focus on their panels and restored the trigger. The earlier Modal
+and Alert Dialog panels exposed actionable children without a focused node
+on opening.
+
+The [panel retest](panel-focus.json) follows the same procedure with focus
+attached to the named dialog itself. Tab and Enter opened Modal, Alert Dialog,
+Drawer and Sheet. macOS reported a focused AXWindow named Settings, Delete
+this item?, Drawer Title and Sheet Title respectively. Escape restored the
+trigger except in Alert Dialog, where Escape kept the panel focused and
+Tab then Enter activated Cancel. The image hashes are for post-input
+observations only. These results do not establish VoiceOver output.
 
 ## Responsive controls
 
@@ -169,7 +179,6 @@ files have individual entries. The full list of image pairs stays local.
 
 The normal gallery uses local time. Hidden macOS captures and browser
 previews with `referenceTime=1` use noon in the TimeField examples, matching
-the pinned fixture. Both themes repeated exactly for this field. The dark
-disabled Color Area changed between browser runs on the same left edge
-described above, with maximum channel error 12. The second browser capture
-matched the native one. No tolerance is applied.
+the pinned fixture. Both native and browser runs now repeat exactly,
+including Time Field and the formerly unstable left edge of the disabled
+Color Area. No tolerance is applied.

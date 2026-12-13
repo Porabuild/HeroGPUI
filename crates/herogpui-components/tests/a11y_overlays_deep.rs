@@ -1,9 +1,7 @@
 //! What wave 2 of the accessibility contract changed, and what can be checked.
 //!
-//! Read `a11y_deep.rs` first: it pins the fact that the AccessKit tree itself
-//! is *not* observable from the headless platform, and that test still holds
-//! for everything here. So these tests assert the other half — the half a role
-//! change can actually break.
+//! Headless AccessKit activation lets us check the named node that receives
+//! initial focus. The interaction tests also check the keyboard contracts.
 //!
 //! # Why an overlay is the sharp case
 //!
@@ -434,4 +432,65 @@ fn two_stacked_toasts_close_one_at_a_time(cx: &mut TestAppContext) {
         [] as [&str; 0],
         "neither action handler may have run"
     );
+}
+fn assert_dialog_focus(cx: &mut gpui::VisualTestContext, role: &str) {
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let tree: serde_json::Value =
+            serde_json::from_str(&window.debug_a11y_tree_json().unwrap()).unwrap();
+        let focused = &tree["nodes"][tree["gpui_focus"].as_str().expect("focused dialog")]["aria"];
+        assert_eq!(focused["role"], role);
+        assert_eq!(focused["label"], "Settings");
+    });
+}
+
+#[gpui::test]
+fn modal_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        herogpui_components::Modal::new()
+            .id("settings")
+            .title("Settings")
+            .is_open(true)
+            .into_any_element()
+    });
+    assert_dialog_focus(cx, "Dialog");
+}
+
+#[gpui::test]
+fn alert_dialog_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        herogpui_components::AlertDialog::new("Settings")
+            .id("settings")
+            .is_open(true)
+            .into_any_element()
+    });
+    assert_dialog_focus(cx, "AlertDialog");
+}
+
+#[gpui::test]
+fn drawer_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        herogpui_components::Drawer::new()
+            .id("settings")
+            .title("Settings")
+            .is_open(true)
+            .into_any_element()
+    });
+    assert_dialog_focus(cx, "Dialog");
+}
+
+#[gpui::test]
+fn sheet_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        herogpui_components::Sheet::new("settings")
+            .title("Settings")
+            .is_open(true)
+            .into_any_element()
+    });
+    assert_dialog_focus(cx, "Dialog");
 }

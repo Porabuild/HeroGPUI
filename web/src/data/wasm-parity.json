@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "bd65b67bcf3195f5e49d43dcb620abeb347bc2cdfe416efcd1393ef44e97bb88",
+  "inputsSha256": "f942a24c14e3521c7f67e922a59f40d80c456f33333e960d8a9bff663b184eda",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -375,7 +375,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button/Icon Only": {
-      "codeSha256": "0164cd62b601b9c0b9c211992a692af3674ca6c6c740b6033b206538a49331b8",
+      "codeSha256": "d2aa270b1c712eb502c05e793623b75a9c727338886cf975922a1fed682b111f",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button/Loading": {
@@ -423,7 +423,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button/With Icons": {
-      "codeSha256": "f375061f4a66a2537a893b6ec4f38332e1eb89909357384ecc331cc4b99634d3",
+      "codeSha256": "fd170c27b3311d680e3b34f6bbf0e7f9e6b24d15cc164e6da41ad0fe14676cb8",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Cell Indicators": {
@@ -2027,7 +2027,7 @@
       "descriptionSha256": "2273899e8b67f9ee076b23b1951cb3698402c2f5434cabeacae128839f4d9cc5"
     },
     "progress-circle/With Label": {
-      "codeSha256": "4ee5fa5c47a57bd3fdaf884d87a8cd83c5bf9b5953c14aae4af6461d201a3d26",
+      "codeSha256": "9204774d4f8892570ce02010362241afbb73d6fa7cb782280c752564457e6dc6",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "radio-group/Controlled": {

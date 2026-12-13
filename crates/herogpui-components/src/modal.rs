@@ -798,11 +798,14 @@ impl RenderOnce for Modal {
         // `.id(..).a11y_named(..)` wedged in there makes that metric
         // unreadable. Widening another audit's reader to fit this call would
         // be the wrong repair.
-        let panel = panel.id(element_id::scoped(&self.id, "dialog")).map(|el| {
-            a11y::observe(el, cx, Some(&focus_handle), |el| {
-                el.a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))
-            })
-        });
+        let panel = panel
+            .id(element_id::scoped(&self.id, "dialog"))
+            .track_focus(&focus_handle)
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    el.a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))
+                })
+            });
 
         // `.modal__footer` is `flex-row items-center justify-end gap-2` with no
         // border: the separator this used to draw is not in v3's sheet.
@@ -871,7 +874,7 @@ impl RenderOnce for Modal {
                 // `overflow_y_scroll` needs a stateful element, so the id is set
                 // unconditionally and only the overflow is conditional.
                 .id(element_id::scoped(&self.id, "scroll"))
-                .track_focus(&focus_handle),
+                ,
             &focus_handle,
         )
         .absolute()

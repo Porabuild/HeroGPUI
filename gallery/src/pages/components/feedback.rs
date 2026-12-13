@@ -398,7 +398,7 @@ impl Gallery {
                         .flex()
                         .items_center()
                         .gap(px(12.))
-                        .child(h::ProgressCircle::new().id("progress-circle-label").aria_label("Complete").value(75.))
+                        .child(h::ProgressCircle::new().id("progress-circle-label").aria_label("Loading").value(75.))
                         .child(gpui::div().text_size(px(14.)).child("75% Complete"))
                         .into_any_element()]), cx),
                 ),

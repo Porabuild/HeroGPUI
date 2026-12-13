@@ -2,7 +2,6 @@
 
 use super::*;
 use crate::a11y::{ControlA11y as _, ControlState};
-use gpui::StyledImage;
 
 // ColorArea
 // ---------------------------------------------------------------------------
@@ -365,13 +364,29 @@ impl RenderOnce for ColorArea {
                     cx.drop_image(old.image, Some(window));
                 });
             }
+            let image = cached.read(cx).image.clone();
             layers.child(
-                gpui::img(cached.read(cx).image.clone())
-                    .absolute()
-                    .inset_0()
-                    .size_full()
-                    .object_fit(gpui::ObjectFit::Fill)
-                    .rounded(radius),
+                gpui::canvas(
+                    |_, _, _| (),
+                    move |bounds, (), window, _| {
+                        // Keep the visible rounded rect unchanged. GPUI maps the
+                        // intersection to the interior 256 x 256 atlas sub-tile.
+                        let full_image = DisabledPlane::image_bounds(bounds);
+                        if let Err(error) = window.paint_image(
+                            bounds,
+                            full_image,
+                            gpui::Corners::all(radius),
+                            image,
+                            0,
+                            false,
+                        ) {
+                            eprintln!("Failed to paint disabled color area: {error}");
+                        }
+                    },
+                )
+                .absolute()
+                .inset_0()
+                .size_full(),
             )
         } else if self.x_channel == ColorChannel::Hue || self.y_channel == ColorChannel::Hue {
             layers.child(color_area_hue_layers(
@@ -877,16 +892,29 @@ impl DisabledPlane {
         }
     }
 
+    const SIDE: u32 = 256;
+
+    fn image_bounds(bounds: Bounds<Pixels>) -> Bounds<Pixels> {
+        let guard = bounds.size / Self::SIDE as f32;
+        Bounds::new(
+            bounds.origin - gpui::point(guard.width, guard.height),
+            bounds.size + guard + guard,
+        )
+    }
+
     fn image(self) -> Arc<gpui::RenderImage> {
-        // Match the 8-bit colour channels without allocating at arbitrary
-        // user-supplied sizes. GPUI's RenderImage expects BGRA byte order.
-        const SIDE: u32 = 256;
+        // Linear filtering a magnified atlas tile samples past its outer
+        // texel centres. Repeat each edge once so neighbouring allocations
+        // cannot tint the first or last physical pixel of the gradient.
+        const SIDE: u32 = DisabledPlane::SIDE;
         let sample = |axis: ColorChannel, index: u32| {
             let (min, max) = axis.range();
             min + (max - min) * (index as f32 + 0.5) / SIDE as f32
         };
         let value = self.value.with_alpha(1.);
-        let bytes = image::RgbaImage::from_fn(SIDE, SIDE, |x, y| {
+        let bytes = image::RgbaImage::from_fn(SIDE + 2, SIDE + 2, |x, y| {
+            let x = x.clamp(1, SIDE) - 1;
+            let y = y.clamp(1, SIDE) - 1;
             let color = value
                 .with_channel_in(self.x, self.space, sample(self.x, x))
                 .with_channel_in(self.y, self.space, sample(self.y, SIDE - 1 - y));
@@ -1407,10 +1435,42 @@ mod disabled_plane_tests {
         // Top-left is red in BGRA. Along the bottom, every hue converges
         // on half lightness without leaking any of the base hue band.
         assert!(pixels[0] < 4 && pixels[1] < 5 && pixels[2] > 250);
-        for pixel in pixels[pixels.len() - 256 * 4..].as_chunks::<4>().0 {
+        for pixel in pixels[pixels.len() - (DisabledPlane::SIDE as usize + 2) * 4..]
+            .as_chunks::<4>()
+            .0
+        {
             assert!(pixel[..3].iter().all(|v| (126..=129).contains(v)));
             assert_eq!(pixel[3], 255);
         }
+    }
+
+    #[test]
+    fn disabled_gradient_keeps_filter_samples_inside_its_tile() {
+        let image = DisabledPlane {
+            value: PickerColor::hsb(200., 1., 1.),
+            space: ColorSpace::Hsl,
+            x: ColorChannel::Hue,
+            y: ColorChannel::Saturation,
+        }
+        .image();
+        let pixels = image.as_bytes(0).unwrap().as_chunks::<4>().0;
+        let size = DisabledPlane::SIDE as usize + 2;
+        assert_eq!(pixels.len(), size * size);
+        for i in 0..size {
+            let last = size - 1;
+            let row = i * size;
+            assert_eq!(pixels[row], pixels[row + 1]);
+            assert_eq!(pixels[row + last], pixels[row + last - 1]);
+            assert_eq!(pixels[i], pixels[i + size]);
+            assert_eq!(pixels[i + last * size], pixels[i + (last - 1) * size]);
+        }
+        let bounds = Bounds::new(
+            gpui::point(px(400.), px(228.)),
+            gpui::size(px(224.), px(128.)),
+        );
+        let full = DisabledPlane::image_bounds(bounds);
+        assert_eq!(full.origin, gpui::point(px(399.125), px(227.5)));
+        assert_eq!(full.size, gpui::size(px(225.75), px(129.)));
     }
 
     #[test]

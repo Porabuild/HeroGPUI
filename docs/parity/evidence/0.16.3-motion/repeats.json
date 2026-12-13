@@ -1,10 +1,10 @@
 {
   "status": "unreviewed",
-  "nativeBinarySha256": "7b54f3f790916b495ab349c5e8e57064fec39d49b6e2f615f0775b0d1e1fa734",
+  "nativeBinarySha256": "2a4962cbb873d08be64a252b644f6526b9a3fc3ee6c54b30afacd96a080de44f",
   "artifact": {
-    "inputsSha256": "bd65b67bcf3195f5e49d43dcb620abeb347bc2cdfe416efcd1393ef44e97bb88",
-    "artifactSha256": "dda86dfc35748b32c62cfd6064d61746b84582bbbbeff0a486f66ea90796269f",
-    "glueSha256": "11aceba406b3b5c73c126e063b3eec4ad75b883ddba165111683595e1bf26b82",
+    "inputsSha256": "f942a24c14e3521c7f67e922a59f40d80c456f33333e960d8a9bff663b184eda",
+    "artifactSha256": "1db26cbe890310982acbeef5148bb4d3ff9a2ef6404c68cf890737f10285e9a1",
+    "glueSha256": "6d098057f9ffc196e415a50f9d1c085fa39c1e4f326f25c3a809d61dfcb422e9",
     "commit": null,
     "source": "local"
   },
@@ -14,21 +14,6 @@
   },
   "web": {
     "captures": 1630,
-    "differences": [
-      {
-        "file": "color-area/disabled-dark.png",
-        "firstSha256": "3429e011f93a477e930e41e40fe66fef84c2ad922c0da204b4a7e239b4819a25",
-        "secondSha256": "7cde6ea5cffcf578fc3a15fb0f9ecfe38c924476b3bcc1f2911c2c29e582183c",
-        "changedPixels": 400,
-        "maxChannelError": 12,
-        "absoluteError": 7701,
-        "bounds": [
-          800,
-          481,
-          801,
-          881
-        ]
-      }
-    ]
+    "differences": []
   }
 }

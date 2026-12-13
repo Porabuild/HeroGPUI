@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "f8908c905767ebce1003c083f7e231df157bcb962ca726c8588204d5592aa200"
+    "sha256": "58e71b584b824af386b0e6e3cf254bf16a99ff3dd7e4618fc0e66873a20ac52e"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -4128,8 +4128,8 @@
       },
       {
         "heading": "With Icons",
-        "code_sha256": "720582fd8fcd96b6968a864a77137daad235fa71a0d0d382a2af5c4eab75fca2",
-        "content_sha256": "60527e2a48dee086498584c00ca1cf5f369dcbe2ffaed122a891b2a3daf81869",
+        "code_sha256": "25649c980f77d9f030a31b0e7a623cab85e7e3df29594b8ff238dc9b35a641e1",
+        "content_sha256": "b96b2512fb3662446b10a7806ba494059adaad362b38a6ee1ce4dbc86a2176ce",
         "status": "unreviewed",
         "history": [
           {
@@ -4148,13 +4148,19 @@
             "code_sha256": "2edbd5da761948c544222ccaf696033cf1faf69c033b47c58612298b8f21f433",
             "content_sha256": "c98238b0ee7f08e8ed40bab3a8e0ce1f88da09488ddf0dc5c3d7be2e5eae7377",
             "status": "unreviewed"
+          },
+          {
+            "heading": "With Icons",
+            "code_sha256": "720582fd8fcd96b6968a864a77137daad235fa71a0d0d382a2af5c4eab75fca2",
+            "content_sha256": "60527e2a48dee086498584c00ca1cf5f369dcbe2ffaed122a891b2a3daf81869",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Icon Only",
-        "code_sha256": "829cc2c6044c84c27d849316ab2d0700ecb1cba1e4660355539218930f1abf68",
-        "content_sha256": "8325458397f955d85f4b5e467492977ef25c9207e312b2959b2d0c10fed47472",
+        "code_sha256": "2530e13f1b34cc0a928b70280bd27de7d7f2ef1ba63912abf2d23e932ba56dcd",
+        "content_sha256": "f44ca4f455b33c5632873cd33a84b98740a26392332ee6cfd1114e7fe44e7cf8",
         "status": "unreviewed",
         "history": [
           {
@@ -4172,6 +4178,12 @@
             "heading": "Icon Only",
             "code_sha256": "5507e3a5783569df572df9387268e6ec1d2557087fd49325011b75ccc21e1358",
             "content_sha256": "d99f063ab760703a1d5dabb0ee1c8987548e538d9baa4f1bddaaad0a88e1ba65",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Icon Only",
+            "code_sha256": "829cc2c6044c84c27d849316ab2d0700ecb1cba1e4660355539218930f1abf68",
+            "content_sha256": "8325458397f955d85f4b5e467492977ef25c9207e312b2959b2d0c10fed47472",
             "status": "unreviewed"
           }
         ]
@@ -15112,8 +15124,8 @@
       },
       {
         "heading": "With Label",
-        "code_sha256": "92f7b14a6d25e8e758f7d1c4da397242a0486040e8b6f8a4412230c9322f3c15",
-        "content_sha256": "4f5f72b353ab310a22f87df47bfd4484b95dfcea04f2547cb7c12d08b8894328",
+        "code_sha256": "ef4a4dd01eddcfa19da84ac5d54c9f3023529ec1ecf3555459d75e799f5020af",
+        "content_sha256": "d39b5ba5f7a5069d297072bb198a11006cde06ebb414a3dab1c63615441230a7",
         "status": "unreviewed",
         "history": [
           {
@@ -15137,6 +15149,12 @@
             "heading": "With Label",
             "code_sha256": "c27047621aaf9c633bf9f28a65f14044afe08170829c7b6bb5af6949dad9c5a2",
             "content_sha256": "90ecb3a35de53a47f58714eb3acd7bbe215132f861363f6d779bcfe8826fc538",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "With Label",
+            "code_sha256": "92f7b14a6d25e8e758f7d1c4da397242a0486040e8b6f8a4412230c9322f3c15",
+            "content_sha256": "4f5f72b353ab310a22f87df47bfd4484b95dfcea04f2547cb7c12d08b8894328",
             "status": "unreviewed"
           }
         ]
@@ -26116,14 +26134,14 @@
   ],
   "reference_source": {
     "path": "web/src/data/reference.json",
-    "sha256": "bafeb20d04cad87aafa9c9958d25fa7e07e796278c665ed3db64c90cf3b96aac"
+    "sha256": "0e6d63f69682efebd772e6327a68e3405afa6b9f2cf572e302129d7e09e35a6b"
   },
   "catalog_source": {
     "path": "web/src/data/catalog.json",
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "b4f61fb4a2f40f89cbf9aa6e068f4cb8b15cfd82091486e420fdc4ba3565d12d",
+    "sha256": "733cd436e06fdf11fda18cdd5ecb2e9493624b8941b9d3be6d29ca88b2b71fa1",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "9749d621fdc24de27872f94036e399a5f679240c43ce06799a0f87f95b31b518",
@@ -26161,7 +26179,7 @@
       ".shots/lint.ps1": "ad66ad63e65e871a52c10e1ca0d12d6fda7d9eff436ed82f14cad6cd1c14930a",
       ".shots/lint.sh": "f848af4e9648669efb9052ef6e99f9925c79d9907743b550893ff81e366e5fae",
       ".shots/native_capture.py": "21210f6c6c36e9592613b24da7729813327e6be5520fefa519aded9ca71dce9e",
-      ".shots/package_audit.py": "8aa3ecb237bd0e72e9026fb8c6c0339ac604b58a1c1ad409702f01cc4a582a05",
+      ".shots/package_audit.py": "424a4a637e5dbc8799920b65c842351a2fffc50bf3c5547fac44dda10d177e94",
       ".shots/parity_report.py": "81930ab0d9a1fa52ddafe4cdf37cb155a9b967b0e8829484c174eead53ee4e4a",
       ".shots/part_audit.py": "5e1809e6e323e827809536b91d9e4843a741ef0f94c49b315d25f717d2d8a8ac",
       ".shots/publish-gallery.sh": "96619cb6b47bb860f90758930598826144f333398b1a33f6396cfb41fa648b35",
@@ -26213,7 +26231,7 @@
       "crates/herogpui-components/src/a11y.rs": "e3c1b8c46615459d5457bcb8605b61e0839c9cdaa5ab1854071ee80f8897ff22",
       "crates/herogpui-components/src/accordion.rs": "9429467e46ffed24e6e1af4db8b743158171ba4d8fdbaf1b466689a1b763d60f",
       "crates/herogpui-components/src/alert.rs": "7aa4779e4c3b436ac9089f4d7893879bf6ef27273bf204d8c3f7c44822b7e126",
-      "crates/herogpui-components/src/alert_dialog.rs": "7eeb6e00e9c737440d9ff54cb3bbf467b9343798d7a07a693bcee98f9e3bf227",
+      "crates/herogpui-components/src/alert_dialog.rs": "e22f9c83a0977c87e189de9527f4449f65aba7f5316b0f0ee2ff919f6d705179",
       "crates/herogpui-components/src/anim.rs": "fe9bdb4af5abfcc6d5923adbd6a07bca900e67a515e925f0ab57b3f8fb6ee6d5",
       "crates/herogpui-components/src/assets.rs": "7f1dd4eae2b3e0575fb970e9ee7d630e3137944e059ff4ca0a25327fd62477a8",
       "crates/herogpui-components/src/autocomplete.rs": "269f6de566179fc57ad181fd58ba59783c49f7b7b32744a3c778658bd1f22ae4",
@@ -26231,7 +26249,7 @@
       "crates/herogpui-components/src/checkbox.rs": "a44051b647f7dec5580c6deee044cb77f4bfc09d633ac4657de25c4e01fef8ad",
       "crates/herogpui-components/src/chip.rs": "f8f28e919f5a8851f867ed63fdc727c416e6d4e9c34eb57f5a1a1726895d805e",
       "crates/herogpui-components/src/close_button.rs": "5d4b46e6b991eff5cae97583d056fe597fffa2e772e8e416950defb5e5b7f509",
-      "crates/herogpui-components/src/color_picker/area.rs": "d17c1492ef83c5d318dea9c746889397f8050417b271e252e6ef730ef5757ac1",
+      "crates/herogpui-components/src/color_picker/area.rs": "5e1335865746adab1d50db8b046fccc44fbe0e3f973b49d5ea50b49fbdaa95e0",
       "crates/herogpui-components/src/color_picker/field.rs": "2f6eb5b5487a03b754eb251879ea33dbc026d76aa2c5377b755bdbab84ea8c58",
       "crates/herogpui-components/src/color_picker/mod.rs": "00a6111e087e3d26b7dc2cde51739dae137e2085cc9058bcc751a61714f4270f",
       "crates/herogpui-components/src/color_picker/picker.rs": "9a1e67c7f78bcc859e8d293227ff9749e96a64db1c7385ccc5ed8dce2323c75c",
@@ -26247,7 +26265,7 @@
       "crates/herogpui-components/src/date_picker/picker.rs": "43c5360f22c535719d108b128e389d1f91488bdb9cbb9a3cb629ed7330eeea75",
       "crates/herogpui-components/src/date_picker/range.rs": "0d9fb9d38951684b26ce696ed2b2dc0a22c378e864f0dbc55d2afeded244e716",
       "crates/herogpui-components/src/disclosure.rs": "21c97d287c1f651d5f175f7c849fb6387a03eec51e66f99a226590097b30fbb2",
-      "crates/herogpui-components/src/drawer.rs": "f926f022a848f53019c664d8a350ed486a94f2c28f2805b0f4954a58e0d4a522",
+      "crates/herogpui-components/src/drawer.rs": "9a4b39b4109e107453b444f889a49de8ce581d2cf7938a489169de42684c3db4",
       "crates/herogpui-components/src/dropdown.rs": "e50487e9c3b6b83d77fa93bd7aba446f6bba00070431c1ff55c57d0b435e83c4",
       "crates/herogpui-components/src/field.rs": "6444f09126d5ff44b8cb21745cf98198bafe18b03a06a26b8fcd7f5cddd6d557",
       "crates/herogpui-components/src/filter.rs": "384f1f46bc12de229b8e2f2fd7fc9206b01302e5fa1cf31178ebdd20ef3465bb",
@@ -26269,7 +26287,7 @@
       "crates/herogpui-components/src/matches.rs": "89a2d028aa846d3f7fe4a24a567e16e08a6816f9b558e6d1d88e6d44e992c83d",
       "crates/herogpui-components/src/menu_bar.rs": "04aa9161ceab208d7299919f471df5417319dd0a7da942f5e828a6ef586a597c",
       "crates/herogpui-components/src/meter.rs": "060c63a4e58a0dccb235c02e7d5ae0fa864ecd424a1c1da03e13e4e28de1b05a",
-      "crates/herogpui-components/src/modal.rs": "a882db7a49ad4db5220eeb42bbb61e4d631139a9da7d39f5434255148b7113f0",
+      "crates/herogpui-components/src/modal.rs": "bb211317fe8682d523df3709047c37a897b2d00d2dd12e3d9b454e3c964a0dfc",
       "crates/herogpui-components/src/number_field.rs": "80a6055f27fbcfeb10996bf30bc9ada6d73f07bdca579971f4bc65a9905dfe0b",
       "crates/herogpui-components/src/pagination.rs": "14970c1637cf51ac9067ffa34fcbb79f8f5080bbf774fc4e6201fbb5ce493285",
       "crates/herogpui-components/src/picker_item.rs": "c9ba3e9f9ecf8305432c1498680233a6690682bd7445607e129c8d549a8b4834",
@@ -26283,7 +26301,7 @@
       "crates/herogpui-components/src/select.rs": "acd6b95114ccb766708ff1e393fcc3000ee5d4d0806521668c666cbd9f0a4a3f",
       "crates/herogpui-components/src/selection.rs": "5cb1b59aa951da376a769c69fbf710999bf48b8751fd89cd0ce2b04196fcdf7d",
       "crates/herogpui-components/src/separator.rs": "231a2e9d5594435b835968ba953c52c6c04944ce3b1d06fc3e439f2fbf1f6ec7",
-      "crates/herogpui-components/src/sheet.rs": "1fc3af40b4f1567368ef69e8a183350662b7760a9fbc76519c7f725f2de204fd",
+      "crates/herogpui-components/src/sheet.rs": "47428657a3cead2519ec9d6287c9bcdcdf88f2fbdd3a41f577f1803a6c910e13",
       "crates/herogpui-components/src/sidebar.rs": "46417b30be82aa26209cf0cd3bc2ba2a9a8c8e5e12d06502744647c079d63e4c",
       "crates/herogpui-components/src/skeleton.rs": "c484b28bfdeb116b1a78e17284a1f55622a49204fd42d3ff66c511dc1979e69a",
       "crates/herogpui-components/src/slider.rs": "1603d8f507d0b75c53888baa9c87974866c40c6a7690f85cacf5ee9f5ddb572f",
@@ -26310,7 +26328,7 @@
       "crates/herogpui-components/tests/a11y_actions_deep.rs": "7e7f88342a1777d1d10a85bfcc64726b286b01a8b0182200b67677a84f7479ed",
       "crates/herogpui-components/tests/a11y_collections_deep.rs": "a2af1330b4979675dfcead1f285c55d738dd7c1be30bb7f8ddd6d30af019007b",
       "crates/herogpui-components/tests/a11y_deep.rs": "5e47297b2de9b5aa3466864c7cc6ce7c3825cb4c698841df0403c12eab9574b1",
-      "crates/herogpui-components/tests/a11y_overlays_deep.rs": "99102e5cd60837e1d44886757b66cc44a5e1fff88c9bb717cec478264aa64989",
+      "crates/herogpui-components/tests/a11y_overlays_deep.rs": "60d8d2ec544165e757542e11a15e86ff2e1ddb3cb8343e47ac3e9470ae4d9f12",
       "crates/herogpui-components/tests/a11y_pickers_deep.rs": "4b8dd1a209240501c57acf4063ba14917a86da0562ddf7797e4750a7a644e689",
       "crates/herogpui-components/tests/alert_deep.rs": "f171d3a994a8ffbf8564fee3fcd955c8e0d6e42dce810c997fb894188509ff48",
       "crates/herogpui-components/tests/allocation_axes.rs": "aaa325d000d6b9e73624f0a14aa077616d4eb7708c9fc6d054e8a984949be6db",
@@ -26472,7 +26490,7 @@
       "crates/herogpui-web/index.html": "0c0d17cca3fa7fdebe65ed29a2d1738760c83a1fda1267c27805c5e8a553de10",
       "crates/herogpui-web/src/accessibility.rs": "ecca9f034a884fc287de52d0e00f350d9ebd0b8e3cb695e2dc8e2e7dac55f183",
       "crates/herogpui-web/src/lib.rs": "71bf21b64d98778eb5fbf298af8296b79cdf3a06cd01c12b41fb6b7e8b6b8892",
-      "gallery/Cargo.toml": "a6a196788756f6e8bc38083783c1d675e767a53d81f2b595ca9e18789c1ae1e0",
+      "gallery/Cargo.toml": "3321648732f1e78680db882641c9d93482cf473bb24b006eb72abd0e4f5aff25",
       "gallery/assets/fonts/Inter-Body.ttf": "7054adc4ab218daded1ee88eafe3f2732416be092e393219ca3bfcc3a8767510",
       "gallery/assets/fonts/Inter-Bold.ttf": "32c798143fd47bd0eef7701dab99a243b74a168ccf86b418692fca362ad3fc07",
       "gallery/assets/fonts/Inter-Medium.ttf": "c9fec71b1ebb7e7d5161c84929f273c28e26d73372b5cb46012c47345dbcc8a5",
@@ -26499,44 +26517,44 @@
       "gallery/assets/herogpui/icons/close_circle.svg": "9a8586b0151d0949cda1ef52f1440ad1d8cfa5194b97af4fafa80b517d545c45",
       "gallery/assets/herogpui/icons/copy.svg": "aa1bc0f422a9b451943c3db6df34c0a88157766a9435d275efca3cb28b37d7ea",
       "gallery/assets/herogpui/icons/dots_vertical.svg": "71d0814d78dac01894373b797eadaa86f9b3325df3bdf732abd5f950a093d845",
-      "gallery/assets/herogpui/icons/ellipsis.svg": "fcf04e7e372cb1c531275d6feac26b21a3614082e50e4ff2e0301b8948a25eea",
+      "gallery/assets/herogpui/icons/ellipsis.svg": "04fdab6c5023bc77bb0fed7c60d413f9600d7caa7873baffbe34f3842376cf7f",
       "gallery/assets/herogpui/icons/external_link.svg": "82fec62d1ff55699fae3548f163770ebe1300e311a3f68b65f7afa16e0116674",
       "gallery/assets/herogpui/icons/eye.svg": "c25d2bb6e443243e5d4d57f79acde917b5f130eaca1221949c2afcbbb524286b",
       "gallery/assets/herogpui/icons/eye_off.svg": "eea790d8a5e795ade8ad79eae18023ad2be4510976069f50427d75928052ebd8",
-      "gallery/assets/herogpui/icons/gear.svg": "5d789680494596cdc4fe0c82e7ecf25c847cac8db04eb48f6ad724e39f56f813",
-      "gallery/assets/herogpui/icons/globe.svg": "d2b65a9fe2a7de3babc8be5d5ca300d9113780f599bf88fd02b66f9cc70ca9a8",
+      "gallery/assets/herogpui/icons/gear.svg": "3a1ad6a0f4f1e0b62ed655c739c56e30c2bc40c4eb4d2c6c53f986f27968a9c8",
+      "gallery/assets/herogpui/icons/globe.svg": "ea545c199403122888722efd0159a17cdf50a16fdd37b5408d80919fa5d34d58",
       "gallery/assets/herogpui/icons/heart.svg": "3345e83669e9375ded207e34f6c3b69b9ccbfd0032f7c1315569798c9c3b5d5e",
       "gallery/assets/herogpui/icons/heart_fill.svg": "dea2d7f763dab4d5e645f49702ce8e33a0897a10034ffddc5cb995f3a0737d44",
       "gallery/assets/herogpui/icons/info_circle.svg": "3c4febbb7a3ecd48355094225a7f74e7df0fbd54058a0be380dea8e3d9e3606b",
       "gallery/assets/herogpui/icons/key.svg": "c7b89edd373e9a8d22e02d86e1e60d2e28d2c7b9e185c19efaad772918572f73",
       "gallery/assets/herogpui/icons/loader_2.svg": "a2132eaa21d920e386f3009c2b2e23711e70aedff16a5934d1073bdf3b3972bc",
-      "gallery/assets/herogpui/icons/mail.svg": "4f0539e1108beb94d74f84ab86e6d2abcf1b6df578e10646b46bd5c1a771c4cf",
+      "gallery/assets/herogpui/icons/mail.svg": "8dba479deb766776d4e18ed922fc3b8ce087aa198dbf8c6bd98cc608e1c5dfcd",
       "gallery/assets/herogpui/icons/minus.svg": "658b3d833eb6e39cdaa75f22b5e5a89e2362c1ca9239b02215772780bb818a01",
       "gallery/assets/herogpui/icons/moon.svg": "b461e69304bfe74139ee5b042117cd6c9ce9db568a10af0dba6a41688de460fe",
-      "gallery/assets/herogpui/icons/plus.svg": "a3f2a45e3e936c2dcfaff51acf8d2307b8a6115e8059d6b05463e236ae75b970",
+      "gallery/assets/herogpui/icons/plus.svg": "3bede2b5bf066e6c1cb1257050e2b46b2c3d40d73e11be01fe6742d88ad03067",
       "gallery/assets/herogpui/icons/search.svg": "8b937c91d72ac25f462647474c8e805cf4959c07320e273aaf445c58c11c607c",
       "gallery/assets/herogpui/icons/spinner.svg": "57c5e0c54f16514372c1f0de1eb7f19dc837e360994521e3e8ec82e98a4ebe0f",
       "gallery/assets/herogpui/icons/sun.svg": "6df25b37243b1b8420f9f9a840623b67217f0cb61aa24061a0b661a980353826",
       "gallery/assets/herogpui/icons/tooltip_arrow.svg": "531ff848aa5f1bad52ac690f03fe03abbe18a40b55146692a03b5f75f1a366b8",
-      "gallery/assets/herogpui/icons/trash.svg": "00b5ba0ab53210b684fae0ebd63f1aeaed7e0f66d35cb197ac242f889f0a5ce6",
+      "gallery/assets/herogpui/icons/trash.svg": "d847bba5cf17b04b62a4eb09a9aa4343b2319d462dfd48a42a39c00edff9e554",
       "gallery/assets/herogpui/icons/warning_triangle.svg": "51423a127427513571cfabf2fb3428ecb1ecb10f7a4061b150b3c3642b0f5c82",
       "gallery/assets/herogpui/sample.png": "da6e1a7c304f5dcfb62ddf211e1a1b56df50399aa6c9b47c940e2d3b92788a32",
       "gallery/src/app.rs": "3b0921eabd21e6a92bb3095463b5c1cfb1c881e234619f457751e3a1c6a70dbe",
       "gallery/src/assets.rs": "162796f0a083d45c8488639d7d86c145bdebd3a7320074c69e6afd1bc07c9d3d",
       "gallery/src/control/fixed_clock.rs": "9096c2139e9510c5121a6cb8027f8be6c543815bb9429614770c52e1d39a0ca6",
-      "gallery/src/control.rs": "d5b7e3a5bb7c7c0b3577ac74b7555ce881bfd2c389ab8456a39941328e37790e",
+      "gallery/src/control.rs": "0a481f3de865f5d19aff475be5a6755ee8efcbc20d2c1b301ba02430e8bfd728",
       "gallery/src/highlight.rs": "5a82b332c8dc67b0278f38b4fa7330a28be7fd21c64088edc2afbee7cfc5102b",
       "gallery/src/interaction_sweep/mod.rs": "15f7b9cd2a31cefaf172ce25f5449e1acbef0243a4c58ea3f6eca31670a503c4",
       "gallery/src/interaction_sweep/scene.rs": "c9cdc0087f1ca05a59b6d2ab8bee198ca2576e91112cace863f440a077741b9d",
       "gallery/src/lib.rs": "5636fd35241cec82112d019b8bbde9d23d2092c1926324a3a80d608ce9659c28",
       "gallery/src/main.rs": "8cb6ad93c0ac12a7e04711cc497a7578ca01a7401ec299ed4ca4207f64411198",
-      "gallery/src/pages/components/buttons.rs": "3721900b5a57849bad42e6313ea6620176465bd8fa62dd01de1c248b2cbed14b",
+      "gallery/src/pages/components/buttons.rs": "dcf0eb52cfedc105839befbbd9eb22b7d7e1f6caa2f1c837e8d0004cc0390c8d",
       "gallery/src/pages/components/collections.rs": "faa6800f50422562302fc1153cb864ce3844f99a7c94950b474a43df8ff9d4bd",
       "gallery/src/pages/components/colors.rs": "f8a17ee5324d9807833a32df8cb503a25e5ed3b0df5b96f3cf839ed317d752e3",
       "gallery/src/pages/components/controls.rs": "71aedd38f1954b083d8d348fd445baae23c3ee7a8d76eedbe6818e4b55e2e205",
       "gallery/src/pages/components/data_display.rs": "abe604afae109568e06af79c68bda64d513d464ad7a4cab95c6298c4c5b323ad",
       "gallery/src/pages/components/date_and_time.rs": "4021cfeefb81eb0c57fcb7ed23097e4e6b0fc1dd2a76b4d7bfdc4d99f8a8245b",
-      "gallery/src/pages/components/feedback.rs": "e85b0ca7d13a7aacc56f5a11b915b859f4122b035d0c0d92ac39af299cd313bf",
+      "gallery/src/pages/components/feedback.rs": "9ae7f85e926a6ff285f88d731c06b653bd69a39c7f567ce55a448497e0bae217",
       "gallery/src/pages/components/forms.rs": "2b4d4091661fa748a4dbf26019f7aa5aab88d447a408d95e4f5a85227f8a77f2",
       "gallery/src/pages/components/layout.rs": "f0982bc6bcae3b1be0f99a407820949e176a23565e5e5e4e8fed9cbcf78aa25b",
       "gallery/src/pages/components/media.rs": "4890d054aa376134457ea37692558235c246946a1a7472609a0dd12f5d68c2c4",
@@ -26554,7 +26572,7 @@
       "gallery/src/pages/reference.rs": "5771b2cc3e9ddd26fed918bd889291f19df80126312bc2fd7277f55de4672877",
       "gallery/src/pages/reference_metadata/buttons.rs": "53f83f263f793e82aa549c65dfcdfa0d2949aea04f98ef2c7b6045a43464ee76",
       "gallery/src/pages/reference_metadata/collections.rs": "e62e4b6ea6ade1504743615e3554d281da9d994261e7f6a7f8e1b00529816d69",
-      "gallery/src/pages/reference_metadata/colors.rs": "39fd372bd5d2b04fd27e73970835b805268e8afc44c3b82bb57a3bdcaced201e",
+      "gallery/src/pages/reference_metadata/colors.rs": "3066bb87068e47426320b13368899afab15339507370aecf2271d58f09002062",
       "gallery/src/pages/reference_metadata/controls.rs": "03419edae46a952ca3efd9e9c733a18c0216280f96d1c21f043602f7ea3e66de",
       "gallery/src/pages/reference_metadata/data_display.rs": "f0c5e976c2a2be511d623b2cdcc01073eceefb0923e03465afc6eb92bdf88a92",
       "gallery/src/pages/reference_metadata/date_and_time.rs": "a4bed55cb6081c1110d3faec336de8d19e560697cb2d6a9c47ca1d2257ad3eea",
@@ -26564,9 +26582,9 @@
       "gallery/src/pages/reference_metadata/media.rs": "5a92a27ba03a939e2b5be83c567f7b8e5317b2d24e68892db2e88f3629857bd9",
       "gallery/src/pages/reference_metadata/mod.rs": "ea48126d4d02bbad6f1e2abf530cb56b689c9527bd45b491ea744c7dbdcc70b1",
       "gallery/src/pages/reference_metadata/navigation.rs": "2dfe407bcc9e7eb94c47d78bcf29af07c88791bb4b15816418ed40f59ab065f9",
-      "gallery/src/pages/reference_metadata/overlays.rs": "4c82e63a0a704ee738c6991effa62caf6a39ced4fc1f248cbf39adb64498a349",
+      "gallery/src/pages/reference_metadata/overlays.rs": "cb8ddd9aa13600dd2793aa947c84261948d5e15e58fa24f42f4466303138413d",
       "gallery/src/pages/reference_metadata/pickers.rs": "ff7970f0569ee1587e5e169b03c8ed371cb75466ba60e373563bebe55460b77f",
-      "gallery/src/pages/reference_metadata/sheet.rs": "b35616f2cef16fc6341f02472bb676ef6e73ade670b052954c7cc4cb263aba17",
+      "gallery/src/pages/reference_metadata/sheet.rs": "1f9eaa873991ebc666e44c4377d0a84a1258f5e73d8cfbf121f16c2862371296",
       "gallery/src/pages/reference_metadata/typography.rs": "4ac02246f30af38c7808aca49b2cf01b0b1cf75554bb3381819993cce1163cab",
       "gallery/src/pages/reference_metadata/utilities.rs": "ae5ac958d63ebd30f8537ca0c7044c927a649891648fa8bcfbb14a01002c9ce2",
       "gallery/src/pages/releases.rs": "2c568d77dd6757ebd039d972c1d114731960c833b1afa8a1057bb35861cf327f",
@@ -26680,10 +26698,10 @@
       "web/src/data/catalog.json": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96",
       "web/src/data/extensions.json": "375d5fd6d08d1415ce837de7ca33895199d80945c1a63470589b276a99fc82b9",
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
-      "web/src/data/reference.json": "bafeb20d04cad87aafa9c9958d25fa7e07e796278c665ed3db64c90cf3b96aac",
+      "web/src/data/reference.json": "0e6d63f69682efebd772e6327a68e3405afa6b9f2cf572e302129d7e09e35a6b",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "f8908c905767ebce1003c083f7e231df157bcb962ca726c8588204d5592aa200",
-      "web/src/data/wasm-parity.json": "7d1a6bac05f1bf10725c4b8de85e5eedfa164f0f96af3f202f6b5f6b6731cdbd",
+      "web/src/data/rust-examples.json": "58e71b584b824af386b0e6e3cf254bf16a99ff3dd7e4618fc0e66873a20ac52e",
+      "web/src/data/wasm-parity.json": "151b531793d23661851305fd0b0db10ca68556442336a5c0a3e02b34e22f06b3",
       "web/src/data/wasm-sections.json": "970d9515eaff8a9c8f2cb344938ec47fad13a0c4d5278a2e7c60cf891faa2917",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -27505,21 +27523,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "alert-dialog/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "alert-dialog/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "alert-dialog/usage/pointer-full-60"
           }
         ],
@@ -27588,21 +27606,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-cancel-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-cancel-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-cancel-full-60"
           }
         ],
@@ -27669,21 +27687,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-full-120"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-full-120"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-full-120"
           }
         ],
@@ -27750,21 +27768,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-full-60"
           }
         ],
@@ -27831,21 +27849,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "button/usage/pointer-reduce-60"
           }
         ],
@@ -27912,21 +27930,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-full-120"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-full-120"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-full-120"
           }
         ],
@@ -27993,21 +28011,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-full-60"
           }
         ],
@@ -28078,21 +28096,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-rapid-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-rapid-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-rapid-full-60"
           }
         ],
@@ -28159,21 +28177,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "checkbox/usage/pointer-reduce-60"
           }
         ],
@@ -28240,21 +28258,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "close-button/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "close-button/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "close-button/usage/pointer-full-60"
           }
         ],
@@ -28323,21 +28341,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "color-slider/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "color-slider/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "color-slider/usage/pointer-full-60"
           }
         ],
@@ -28404,21 +28422,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "disclosure/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "disclosure/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "disclosure/usage/pointer-full-60"
           }
         ],
@@ -28485,21 +28503,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "drawer/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "drawer/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "drawer/usage/pointer-full-60"
           }
         ],
@@ -28566,21 +28584,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "drawer/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "drawer/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "drawer/usage/pointer-reduce-60"
           }
         ],
@@ -28647,21 +28665,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "dropdown/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "dropdown/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "dropdown/usage/pointer-full-60"
           }
         ],
@@ -28728,21 +28746,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "input/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "input/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "input/usage/pointer-full-60"
           }
         ],
@@ -28809,21 +28827,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "link/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "link/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "link/usage/pointer-full-60"
           }
         ],
@@ -28895,21 +28913,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "modal/usage/pointer-dismiss-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "modal/usage/pointer-dismiss-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "modal/usage/pointer-dismiss-full-60"
           }
         ],
@@ -28976,21 +28994,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "modal/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "modal/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "modal/usage/pointer-full-60"
           }
         ],
@@ -29057,21 +29075,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "modal/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "modal/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "modal/usage/pointer-reduce-60"
           }
         ],
@@ -29143,21 +29161,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "popover/usage/pointer-dismiss-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "popover/usage/pointer-dismiss-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "popover/usage/pointer-dismiss-full-60"
           }
         ],
@@ -29224,21 +29242,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "popover/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "popover/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "popover/usage/pointer-full-60"
           }
         ],
@@ -29305,21 +29323,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "select/usage/pointer-dark-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "select/usage/pointer-dark-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "select/usage/pointer-dark-full-60"
           }
         ],
@@ -29386,21 +29404,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "select/usage/pointer-light-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "select/usage/pointer-light-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "select/usage/pointer-light-full-60"
           }
         ],
@@ -29467,21 +29485,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "sheet/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "sheet/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "sheet/usage/pointer-full-60"
           }
         ],
@@ -29550,21 +29568,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "slider/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "slider/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "slider/usage/pointer-full-60"
           }
         ],
@@ -29631,21 +29649,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-full-120"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-full-120"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-full-120"
           }
         ],
@@ -29712,21 +29730,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-full-60"
           }
         ],
@@ -29797,21 +29815,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-rapid-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-rapid-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-rapid-full-60"
           }
         ],
@@ -29878,21 +29896,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "switch/usage/pointer-reduce-60"
           }
         ],
@@ -29959,21 +29977,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "toggle-button/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "toggle-button/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "toggle-button/usage/pointer-full-60"
           }
         ],
@@ -30044,21 +30062,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "toggle-button/usage/pointer-rapid-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "toggle-button/usage/pointer-rapid-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "toggle-button/usage/pointer-rapid-full-60"
           }
         ],
@@ -30125,21 +30143,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "toggle-button/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "toggle-button/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "toggle-button/usage/pointer-reduce-60"
           }
         ],
@@ -30206,21 +30224,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "tooltip/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "tooltip/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "tooltip/usage/pointer-full-60"
           }
         ],
@@ -30287,21 +30305,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "date-range-picker/usage/pointer-dark-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "date-range-picker/usage/pointer-dark-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "date-range-picker/usage/pointer-dark-full-60"
           }
         ],
@@ -30368,21 +30386,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "date-range-picker/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "date-range-picker/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "date-range-picker/usage/pointer-full-60"
           }
         ],
@@ -30449,21 +30467,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "list-box/usage/pointer-dark-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "list-box/usage/pointer-dark-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "list-box/usage/pointer-dark-full-60"
           }
         ],
@@ -30530,21 +30548,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "list-box/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "list-box/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "list-box/usage/pointer-full-60"
           }
         ],
@@ -30611,21 +30629,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "tag-group/usage/pointer-dark-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "tag-group/usage/pointer-dark-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "tag-group/usage/pointer-dark-full-60"
           }
         ],
@@ -30692,21 +30710,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "tag-group/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "tag-group/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "845e006ee48f46d793a46baa7ba312d686058dd80c1b953eb184089f689d89c0",
+            "sha256": "fcb1857afbc87710629e7b7f52ce45159ee4ecce47ce87b4fdb81bda0f25b94b",
             "run": "tag-group/usage/pointer-full-60"
           }
         ],
@@ -43344,8 +43362,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "720582fd8fcd96b6968a864a77137daad235fa71a0d0d382a2af5c4eab75fca2",
-        "contentSha256": "60527e2a48dee086498584c00ca1cf5f369dcbe2ffaed122a891b2a3daf81869",
+        "codeSha256": "25649c980f77d9f030a31b0e7a623cab85e7e3df29594b8ff238dc9b35a641e1",
+        "contentSha256": "b96b2512fb3662446b10a7806ba494059adaad362b38a6ee1ce4dbc86a2176ce",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(buttons)/button.mdx"
       },
       "history": [
@@ -43496,6 +43514,43 @@
             "contentSha256": "c98238b0ee7f08e8ed40bab3a8e0ce1f88da09488ddf0dc5c3d7be2e5eae7377",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(buttons)/button.mdx"
           }
+        },
+        {
+          "id": "gallery/button/with-icons",
+          "component": "Button",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "With Icons"
+          },
+          "port": {
+            "module": "button",
+            "galleryPage": "Button",
+            "gallerySection": "With Icons",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "720582fd8fcd96b6968a864a77137daad235fa71a0d0d382a2af5c4eab75fca2",
+            "contentSha256": "60527e2a48dee086498584c00ca1cf5f369dcbe2ffaed122a891b2a3daf81869",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(buttons)/button.mdx"
+          }
         }
       ]
     },
@@ -43531,8 +43586,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "829cc2c6044c84c27d849316ab2d0700ecb1cba1e4660355539218930f1abf68",
-        "contentSha256": "8325458397f955d85f4b5e467492977ef25c9207e312b2959b2d0c10fed47472",
+        "codeSha256": "2530e13f1b34cc0a928b70280bd27de7d7f2ef1ba63912abf2d23e932ba56dcd",
+        "contentSha256": "f44ca4f455b33c5632873cd33a84b98740a26392332ee6cfd1114e7fe44e7cf8",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(buttons)/button.mdx"
       },
       "history": [
@@ -43681,6 +43736,43 @@
             "reference": "web/src/data/reference.json",
             "codeSha256": "5507e3a5783569df572df9387268e6ec1d2557087fd49325011b75ccc21e1358",
             "contentSha256": "d99f063ab760703a1d5dabb0ee1c8987548e538d9baa4f1bddaaad0a88e1ba65",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(buttons)/button.mdx"
+          }
+        },
+        {
+          "id": "gallery/button/icon-only",
+          "component": "Button",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Icon Only"
+          },
+          "port": {
+            "module": "button",
+            "galleryPage": "Button",
+            "gallerySection": "Icon Only",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "829cc2c6044c84c27d849316ab2d0700ecb1cba1e4660355539218930f1abf68",
+            "contentSha256": "8325458397f955d85f4b5e467492977ef25c9207e312b2959b2d0c10fed47472",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(buttons)/button.mdx"
           }
         }
@@ -112020,8 +112112,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "92f7b14a6d25e8e758f7d1c4da397242a0486040e8b6f8a4412230c9322f3c15",
-        "contentSha256": "4f5f72b353ab310a22f87df47bfd4484b95dfcea04f2547cb7c12d08b8894328",
+        "codeSha256": "ef4a4dd01eddcfa19da84ac5d54c9f3023529ec1ecf3555459d75e799f5020af",
+        "contentSha256": "d39b5ba5f7a5069d297072bb198a11006cde06ebb414a3dab1c63615441230a7",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/progress-circle.mdx"
       },
       "history": [
@@ -112170,6 +112262,43 @@
             "reference": "web/src/data/reference.json",
             "codeSha256": "c27047621aaf9c633bf9f28a65f14044afe08170829c7b6bb5af6949dad9c5a2",
             "contentSha256": "90ecb3a35de53a47f58714eb3acd7bbe215132f861363f6d779bcfe8826fc538",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/progress-circle.mdx"
+          }
+        },
+        {
+          "id": "gallery/progress-circle/with-label",
+          "component": "Progress Circle",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "With Label"
+          },
+          "port": {
+            "module": "progress-circle",
+            "galleryPage": "Progress Circle",
+            "gallerySection": "With Label",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "92f7b14a6d25e8e758f7d1c4da397242a0486040e8b6f8a4412230c9322f3c15",
+            "contentSha256": "4f5f72b353ab310a22f87df47bfd4484b95dfcea04f2547cb7c12d08b8894328",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/progress-circle.mdx"
           }
         }
@@ -158537,7 +158666,7 @@
       ]
     }
   ],
-  "verification_sha256": "eecf2aab881aace57bcdd4ae19abd1473e89b886235278e6122936fb0efb8078",
+  "verification_sha256": "59cfe218f98295be23ebd9c5e79434b09b928980940b6ae8bb16a645acde17e2",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -160325,11 +160454,11 @@
   "scripted_runs": [
     {
       "path": "docs/parity/runs/interaction-sweep.json",
-      "sha256": "c420643887849e2cb684ccec198dbaf08c8db4e766bd7784f0d72848fa67dd54",
+      "sha256": "1f8b3ce9c14fb1ab8b505fd273e0634fddc66cf325fc9036176dd6ecaa043dd5",
       "kind": "interaction-sweep",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "b4f61fb4a2f40f89cbf9aa6e068f4cb8b15cfd82091486e420fdc4ba3565d12d"
+        "source_sha256": "733cd436e06fdf11fda18cdd5ecb2e9493624b8941b9d3be6d29ca88b2b71fa1"
       },
       "current": true,
       "counts": {
@@ -161158,11 +161287,11 @@
     },
     {
       "path": "docs/parity/runs/native-a11y.json",
-      "sha256": "b92de9159cfa6076a0e69671d95fe59e286504fbaabf01e27e6e6f36ee9ef7de",
+      "sha256": "4eb4d1f180fa1502451eaf17344b2562a6a5ab6b6a23c1c0916049440ffe5080",
       "kind": "native-a11y",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "b4f61fb4a2f40f89cbf9aa6e068f4cb8b15cfd82091486e420fdc4ba3565d12d"
+        "source_sha256": "733cd436e06fdf11fda18cdd5ecb2e9493624b8941b9d3be6d29ca88b2b71fa1"
       },
       "current": true,
       "counts": {
@@ -162006,11 +162135,11 @@
     },
     {
       "path": "docs/parity/runs/native-route-smoke.json",
-      "sha256": "a5d6f0475076d39f7178668c642582d3f9521dcb2aa53b1fafbd0c4eda1bb5d4",
+      "sha256": "aaf8329061b7e90b39950d0c0a241f85227fa67d6f9e5d4010f50d4e480e48c6",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "b4f61fb4a2f40f89cbf9aa6e068f4cb8b15cfd82091486e420fdc4ba3565d12d"
+        "source_sha256": "733cd436e06fdf11fda18cdd5ecb2e9493624b8941b9d3be6d29ca88b2b71fa1"
       },
       "current": true,
       "counts": {
@@ -162023,11 +162152,11 @@
     },
     {
       "path": "docs/parity/runs/wasm-smoke.json",
-      "sha256": "86754e145a2b4a545c1f314a4b644712d14c395b78d5a58de355912f117af813",
+      "sha256": "8df7058105f65556d551dcbf743e6b4b67a0c9c10cb9459d337cefacaa1c0010",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "inputs_sha256": "bd65b67bcf3195f5e49d43dcb620abeb347bc2cdfe416efcd1393ef44e97bb88"
+        "inputs_sha256": "f942a24c14e3521c7f67e922a59f40d80c456f33333e960d8a9bff663b184eda"
       },
       "current": true,
       "counts": {

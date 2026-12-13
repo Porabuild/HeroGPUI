@@ -571,11 +571,12 @@ fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
         NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
     ));
     let temporary = PathBuf::from(name);
-    let mut file = std::fs::File::create_new(&temporary)?;
-    let result = file
-        .write_all(text.as_bytes())
-        .and_then(|()| file.sync_all());
-    drop(file);
+    // Close the temporary file before renaming it, including on Windows.
+    let result = {
+        let mut file = std::fs::File::create_new(&temporary)?;
+        file.write_all(text.as_bytes())
+            .and_then(|()| file.sync_all())
+    };
     let result = result.and_then(|()| std::fs::rename(&temporary, path));
     if result.is_err() {
         let _ = std::fs::remove_file(&temporary);

@@ -514,7 +514,7 @@ impl RenderOnce for Drawer {
             // `Modal`/`ModalOverlay` around a `Dialog`, so
             // `react-aria/.../dialog/useDialog.js` gives it the same
             // `role="dialog"` named by the composed `Heading`.
-            .id(element_id::scoped(&self.id, "dialog"))
+            .id(element_id::scoped(&self.id, "dialog")).track_focus(&focus_handle)
             .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))))
             .relative()
             .flex()
@@ -738,10 +738,7 @@ impl RenderOnce for Drawer {
         };
 
         // `Tab` cycles the drawer's own controls; see `util::trap_tab`.
-        let mut overlay = crate::util::trap_tab(
-            gpui::div().absolute().inset_0().track_focus(&focus_handle),
-            &focus_handle,
-        );
+        let mut overlay = crate::util::trap_tab(gpui::div().absolute().inset_0(), &focus_handle);
         if let Some(on_escape) = keyboard_dismiss {
             overlay = crate::util::dismiss_on_escape_with_token(
                 overlay,

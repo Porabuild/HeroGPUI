@@ -55,7 +55,7 @@ impl Gallery {
                     "With Icons",
                     row(vec![
                         h::Button::new("btn-i-1").aria_label("Search")
-                            .child(icon(h::icons::GLOBE, cx))
+                            .child(gpui::svg().size(px(16.)).path(h::icons::GLOBE).text_color(cx.colors().accent.foreground))
                             .child("Search")
                             .into_any_element(),
                         h::Button::new("btn-i-2").aria_label("Add Member")
@@ -70,7 +70,7 @@ impl Gallery {
                             .into_any_element(),
                         h::Button::new("btn-i-4").aria_label("Delete")
                             .variant(Variant::Danger)
-                            .child(icon(h::icons::TRASH, cx))
+                            .child(gpui::svg().size(px(16.)).path(h::icons::TRASH).text_color(cx.colors().danger.foreground))
                             .child("Delete")
                             .into_any_element(),
                     ]),
@@ -78,7 +78,7 @@ impl Gallery {
                 (
                     "Icon Only",
                     row(vec![
-                        h::Button::new("btn-io-1").aria_label("More")
+                        h::Button::new("btn-io-1").aria_label("More options")
                             .is_icon_only(true)
                             .variant(Variant::Tertiary)
                             .child(icon(h::icons::ELLIPSIS, cx))
@@ -91,7 +91,7 @@ impl Gallery {
                         h::Button::new("btn-io-3").aria_label("Delete")
                             .is_icon_only(true)
                             .variant(Variant::Danger)
-                            .child(icon(h::icons::TRASH, cx))
+                            .child(gpui::svg().size(px(16.)).path(h::icons::TRASH).text_color(cx.colors().danger.foreground))
                             .into_any_element(),
                     ]),
                 ),

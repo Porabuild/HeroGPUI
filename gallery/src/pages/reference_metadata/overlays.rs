@@ -331,7 +331,7 @@ const DRAWER_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Drawer.Dialog",
         slot: "drawer-dialog",
-        description: "The sheet itself: overlay surface, 24px inset, drag and scroll surfaces.",
+        description: "The dialog receives initial focus and contains the drag and scroll surfaces with a 24px inset.",
         rust_owner: "Drawer",
         status: ImplementationStatus::Implemented,
     },
@@ -945,7 +945,7 @@ const MODAL_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Modal.Dialog",
         slot: "modal-dialog",
-        description: "The panel itself: overlay surface, 24px inset, viewport cap for Inside scroll.",
+        description: "The dialog receives initial focus and has a 24px inset and a viewport cap for Inside scroll.",
         rust_owner: "Modal",
         status: ImplementationStatus::Implemented,
     },
@@ -1948,7 +1948,7 @@ const ALERT_DIALOG_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "AlertDialog.Dialog",
         slot: "alert-dialog-dialog",
-        description: "The panel itself: overlay surface, 24px inset, max-height cap and the overflow clip that keeps the footer pinned.",
+        description: "The alert dialog receives initial focus. It has a 24px inset and clips overflow at its height limit to keep the footer pinned.",
         rust_owner: "AlertDialog",
         status: ImplementationStatus::Implemented,
     },
