@@ -2,8 +2,8 @@
  "schema_version": 1,
  "kind": "native-a11y",
  "recorded_on": "2026-12-13",
- "native_binary_sha256": "0191cf786c6e6ced710bfb83ac84a04c0aac4bc9917fa3cb23eab5618cffb541",
- "source_sha256": "e6c3667340232bc1f445cc08a64e5ff5e5bc19e51350a2c6e3f69c9fcadd6543",
+ "native_binary_sha256": "0ddc2ba783d1b688ca4a90916e50ba96723b3721cf7229c4fc8adc6e08b24192",
+ "source_sha256": "5bf156ddd4dc6c3a05e835a2d048bb1ead68d7e44b9ccac28d8cfd09f5760ac8",
  "platform": "macOS 27.2 arm64",
  "window_size": "1280x6000",
  "pages": [
@@ -128,7 +128,7 @@
   },
   {
    "page": "Tag Group",
-   "nodes": 172,
+   "nodes": 166,
    "interactive": 16,
    "unnamed": [],
    "state_violations": [],
@@ -314,7 +314,7 @@
   },
   {
    "page": "Chip",
-   "nodes": 25,
+   "nodes": 26,
    "interactive": 0,
    "unnamed": [],
    "state_violations": [],
@@ -635,7 +635,7 @@
   },
   {
    "page": "Form",
-   "nodes": 24,
+   "nodes": 25,
    "interactive": 9,
    "unnamed": [],
    "state_violations": [],

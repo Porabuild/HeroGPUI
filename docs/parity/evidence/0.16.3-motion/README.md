@@ -11,8 +11,8 @@ does not establish that the popup actually closed. These pointer traces include
 the Tag Group focus and Date Range Picker layout fixes. The historical foreground check in foreground.json predates the layout change. The input coordinates are logical points.
 Image bounds are physical pixels.
 
-The 95 sequences cover 68 gallery families and 6,205 frames per surface.
-They include 85 pointer probes, six editing sequences and four loops.
+See the sequence keys and frame counts in the replay file. The collection
+includes pointer probes, text editing and continuous loops.
 The additional 28 pointer probes use Usage in light mode at 60 Hz.
 Thirteen stayed static on all three surfaces, including Typography and
 Avatar. Label & Messages and Table changed only in the tagged demo.
@@ -620,6 +620,38 @@ There is still a distinction between per-node and application-level focus.
 The Button and Select targets reported AXFocused, but the application-level
 AXFocusedUIElement returned the window. The strict target identity check
 therefore remains open. No speech or rotor test is inferred from these results.
+
+## Popover and Tag Group
+
+[Panel and resting measurements](popover-layout.json) compare two stages
+of the fix. The resting baseline is the preceding gallery build. The motion
+baseline already has the centered triggers and the four-button grid. It
+still adds an extra 12 points for the arrow and uses the default panel
+width for Placement. Left and Right both flipped to the wrong side at
+800 × 480. React Aria 3.53.1 uses the offset to place the panel edge and
+the arrow size to constrain cross-axis alignment. The port now follows
+that offset rule. The gallery uses the short labels' measured widths.
+
+Replay the recorded actions in light mode at 60 Hz, viewport 800 × 480
+at 2×. Frame 25 is the open sample and frame 78 follows the outside press.
+The white panel detector and its thresholds are described in the JSON.
+The last frame of each recording has no detected panel. Open body bounds
+agree between native and WASM and differ from Chrome's HeroUI reference
+by up to four physical pixels at the measured edges. The full-frame
+comparison still counts the shadow, arrow, glyphs and background. The
+corrected side placements uncover text in the middle of the grid, so
+absolute native versus web error rose in those traces even though both
+moved closer to HeroUI.
+
+For the resting rows, use the light and dark plain-stage captures at
+both widths, 2× and reduced motion. The numeric pair values are the
+sums of absolute RGB channel differences. The frame hashes refer to
+unaltered PNG files. Tag Group Disabled now has individual disabled tags
+and a disabled key present in its list. The controlled selection and
+validation example have separate state. The full-page macOS name checks
+are distinct from isolated tree sampling. Button Disabled State required
+a second isolated observation with a longer settle window. Its nodes were
+identical on retry.
 
 ## Repeat captures
 

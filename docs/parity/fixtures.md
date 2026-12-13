@@ -224,6 +224,16 @@ gallery section title. A new direct pairing requires retiring the
 corresponding local example. Keep supplemental measurements separate
 from tagged counts and from interactive or keyboard evidence.
 
+Some local examples exercise compositions that have no HeroUI counterpart.
+For example, the tree examples use the pinned React Aria tree, Sidebar uses
+HeroUI list sections, and the panel layouts use separators. These can show
+differences in the initial arrangement. They cannot establish equivalent
+resizing, native window behavior, virtualization, or focus management.
+Compare toast and overlay triggers separately from their open states.
+Toast Setup displays Rust installation code and a copy action. Keep that
+recipe out of the React image corpus and test its code and copy action in
+the gallery.
+
 ## Replay pointer transitions
 
 Install the same dependencies and build the local WASM gallery as above.

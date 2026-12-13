@@ -24,6 +24,10 @@ def ink(image):
 BOUNDS = {
     "button/usage": (934, 645, 1114, 717),
     "checkbox/usage": (859, 669, 1242, 697),
+    "popover/custom-styles": (980, 669, 1068, 692),
+    "popover/placement": (794, 566, 1264, 796),
+    "popover/render-function": (934, 645, 1114, 717),
+    "popover/with-arrow": (897, 669, 1160, 692),
     "scroll-shadow/usage": (673, 484, 1354, 884),
     "typography/usage": (449, 356, 1572, 1008),
 }

@@ -234,7 +234,10 @@ test("humanizeGalleryIds preserves multiline constructor indentation", () => {
 });
 
 test("humanizeGalleryIds preserves collection keys and their selected values", () => {
-  for (const item of ["ListBoxItem", "MenuItem"]) {
+  for (const item of [
+    "AccordionItem", "CheckboxOption", "CommandItem", "ListBoxItem", "MenuBarMenu",
+    "MenuItem", "PickerItem", "SidebarGroup", "SidebarItem", "TabItem", "Tag", "TreeItem",
+  ]) {
     const source = `${item}::new("new-file", "New file");
 h::${item}::new("edit-file", "Edit file");
 ${item}::new(
@@ -246,6 +249,16 @@ list.selected_keys(["new-file", "edit-file"]);`;
       changed: false,
     });
   }
+});
+
+test("tree item keys keep matching expanded keys while the tree id is rewritten", () => {
+  const source = `TreeView::new("lb-tree-large", (0..50).map(|group| {
+    TreeItem::new(format!("group-{group}"), format!("Folder {group}"))
+}).collect()).default_expanded_keys((0..50).map(|group| format!("group-{group}").into()))`;
+  assert.equal(
+    humanizeGalleryIds(source, "list-box").code,
+    source.replace("lb-tree-large", "list-box-tree-large"),
+  );
 });
 
 test("separateExampleDescription lifts direct static gallery copy", () => {

@@ -1312,11 +1312,11 @@ impl Gallery {
                         .child(
                             h::Popover::new(h::Button::new("po-trigger").label("Click me"))
                             .is_open(is_open)
+                            .panel_width(px(256.))
                             .title("Popover Title")
                             .placement(h::PopoverPlacement::Bottom)
                             .child(
                                 gpui::div()
-                                    .mt(px(8.))
                                     .max_w(px(256.))
                                     .text_color(colors.muted)
                                     .child(
@@ -1336,15 +1336,14 @@ impl Gallery {
                         .into_any_element()]),
                 ),
                 (
-                    "With Arrow", "`PopoverArrow::new()` composes the arrow part: the built-in 12px curve follows the resolved side when the panel flips and preserves the configured offset. A custom child element takes the resolved position but no rotation: the placement transform is not reproducible on an arbitrary element (only `svg()` transforms at construction).",
+                    "With Arrow", "Both panels point to their trigger. The second uses a 10px offset.",
                     col(vec![
                         gpui::div()
                             .relative()
                             .flex()
                             .flex_wrap()
                             .items_start()
-                            .gap(px(24.))
-                            .pl(px(48.))
+                            .gap(px(16.))
                             .child(
                                 gpui::div()
                                         .relative()
@@ -1354,7 +1353,7 @@ impl Gallery {
                                 .child(
                                 h::Popover::new(
                                     h::Button::new("po-arrow-trigger")
-                                        .label("Offset by 12px")
+                                        .label("With Arrow")
                                         .variant(Variant::Secondary),
                                 )
                                 .id("po-arrow")
@@ -1368,9 +1367,14 @@ impl Gallery {
                                     );
                                     cx.notify();
                                 }))
-                                .offset(px(12.))
-                                .title("Anchored")
-                                .child(gpui::div().child("Twelve pixels clear of the trigger."))
+                                .panel_width(px(256.))
+                                .title("Popover with Arrow")
+                                .child(
+                                    gpui::div()
+                                        .text_size(px(14.))
+                                        .text_color(colors.muted)
+                                        .child("The arrow shows which element triggered the popover."),
+                                )
                                 .child(h::PopoverArrow::new()),
                             )
                             )
@@ -1383,8 +1387,10 @@ impl Gallery {
                                 .child(
                                     h::Popover::new(
                                         h::Button::new("po-arrow-custom-trigger")
-                                            .label("Custom arrow")
-                                            .variant(Variant::Secondary),
+                                            .aria_label("More options")
+                                            .is_icon_only(true)
+                                            .variant(Variant::Tertiary)
+                                            .child(gpui::svg().size(px(16.)).path(h::icons::ELLIPSIS).text_color(colors.foreground)),
                                     )
                                     .id("po-arrow-custom")
                                     .is_open(po_arrow_custom_open)
@@ -1397,17 +1403,16 @@ impl Gallery {
                                         );
                                         cx.notify();
                                     }))
-                                    .offset(px(12.))
-                                    .title("Custom arrow")
-                                    .child(gpui::div().child("A caller-drawn element, not the curve."))
+                                    .offset(px(10.))
+                                    .panel_width(px(256.))
+                                    .title("Popover with Arrow")
                                     .child(
-                                        h::PopoverArrow::new().child(
-                                            gpui::svg()
-                                                .size(px(12.))
-                                                .path(h::icons::TOOLTIP_ARROW)
-                                                .text_color(cx.colors().accent.foreground),
-                                        ),
-                                    ),
+                                        gpui::div()
+                                            .text_size(px(14.))
+                                            .text_color(colors.muted)
+                                            .child("The arrow shows which element triggered the popover."),
+                                    )
+                                    .child(h::PopoverArrow::new()),
                                 )
                             )
                             .into_any_element(),
@@ -1482,23 +1487,39 @@ impl Gallery {
                     "Placement",
                     col(vec![gpui::div()
                             .relative()
-                            .flex()
-                            .flex_wrap()
-                            .gap(px(24.))
+                            .grid()
+                            .grid_cols(3)
+                            .gap(px(16.))
+                            .child(
+                                gpui::div()
+                                    .col_start(2)
+                                    .row_start(2)
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .text_size(px(14.))
+                                    .line_height(px(20.))
+                                    .text_color(colors.muted)
+                                    .child("Click buttons"),
+                            )
                         .children(
                             [
-                                ("po-pl-top", "Top", h::PopoverPlacement::Top),
-                                ("po-pl-bottom", "Bottom", h::PopoverPlacement::Bottom),
-                                ("po-pl-left", "Left", h::PopoverPlacement::Left),
-                                ("po-pl-right", "Right", h::PopoverPlacement::Right),
+                                // v3 sizes these panels to the 14px label plus two 16px insets.
+                                ("po-pl-top", "Top", h::PopoverPlacement::Top, 130.),
+                                ("po-pl-left", "Left", h::PopoverPlacement::Left, 131.),
+                                ("po-pl-right", "Right", h::PopoverPlacement::Right, 139.),
+                                ("po-pl-bottom", "Bottom", h::PopoverPlacement::Bottom, 153.),
                             ]
                             .into_iter()
-                            .map(|(id, label, placement)| {
+                            .zip([(2, 1), (1, 2), (3, 2), (2, 3)])
+                            .map(|((id, label, placement, width), (column, row))| {
                                 let open = self.demo_overlay(id);
                                 // The panel is a deferred overlay like v3's
                                 // portal: it must not pad the slot open or the
                                 // trigger jumps when the popover opens.
                                 let placement_slot = gpui::div()
+                                    .col_start(column)
+                                    .row_start(row)
                                     .relative()
                                     .flex()
                                     .flex_col()
@@ -1510,8 +1531,9 @@ impl Gallery {
                                             h::Popover::new(
                                                 h::Button::new(el_id(format!("{id}-trigger")))
                                                     .label(label)
-                                                    .variant(Variant::Secondary)
-                                                    .size(Size::Sm),
+                                                    .variant(Variant::Tertiary)
+                                                    // Width of the center label in the three equal columns.
+                                                    .width(px(87.)),
                                             )
                                             .id(id)
                                             .is_open(open)
@@ -1527,8 +1549,10 @@ impl Gallery {
                                                 },
                                             ))
                                             .placement(placement)
-                                            .title(label)
-                                            .child(gpui::div().child("Anchored to its trigger.")),
+                                            .panel_width(px(width))
+                                            .aria_label(label)
+                                            .child(h::PopoverArrow::new())
+                                            .child(gpui::div().text_size(px(14.)).whitespace_nowrap().child(format!("{label} placement"))),
                                         )
                                         .into_any_element(),
                                     cx,
@@ -1547,15 +1571,10 @@ impl Gallery {
                                 .items_start()
                         .child(
                             h::Popover::new(
-                                gpui::div()
-                                    .pr(px(96.))
-                                    .child(
-                                        h::Button::new("po-render-function-trigger")
-                                            .label("Click me")
-                                            .variant(Variant::Secondary),
-                                    ),
+                                h::Button::new("po-render-function-trigger").label("Click me"),
                             )
                             .id("po-render-function")
+                            .panel_width(px(256.))
                             .is_open(po_render_open)
                             .on_open_change(cx.listener(
                                 |this, open: &bool, _, cx| {
@@ -1590,7 +1609,7 @@ impl Gallery {
                     ]),
                 ),
                 (
-                    "Custom Styles", "The pinned DOM styling is expressed here with public GPUI builders: `w`, `overflow_hidden`, `rounded`, `border_color`, `bg`, `shadow`, spacing, and `font_family`, using the active theme tokens. GPUI 0.2.2 has no DOM class, ring, gradient, or backdrop-blur hooks, so the styling belongs to the composed content element.",
+                    "Custom Styles", "The panel uses a 224px width, a 12px corner radius and a themed border. Its tinted header approximates the gradient in the tagged example. It omits the backdrop blur.",
                     col(vec![
                         gpui::div()
                                 .relative()
@@ -1599,16 +1618,11 @@ impl Gallery {
                                 .items_start()
                         .child(
                             h::Popover::new(
-                                gpui::div()
-                                    .pr(px(96.))
-                                    .child(
-                                        h::Button::new("po-custom-styles-trigger")
-                                            .label("Details")
-                                            .variant(Variant::Secondary),
-                                    ),
+                                h::Button::new("po-custom-styles-trigger").label("Details").variant(Variant::Secondary),
                             )
                             .id("po-custom-styles")
-                            .panel_width(px(256.))
+                            // Heading width plus two 16px insets and the border, below max-w-56.
+                            .panel_width(px(166.))
                             .radius(px(12.))
                             .padding(px(0.))
                             .aria_label("Details")

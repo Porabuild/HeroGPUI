@@ -1216,7 +1216,24 @@ impl Gallery {
                 .collect()
         };
         let selection = self.tag_selection.clone();
-        let tag_selection = selection.clone();
+        let categories = || {
+            vec![
+                h::Tag::new("news", "News"),
+                h::Tag::new("travel", "Travel"),
+                h::Tag::new("gaming", "Gaming"),
+            ]
+        };
+        let all_categories = || {
+            let mut items = categories();
+            items.push(h::Tag::new("shopping", "Shopping"));
+            items
+        };
+        let selected = self
+            .demo_selections
+            .get("tg-controlled")
+            .cloned()
+            .unwrap_or_else(|| vec!["news".into(), "travel".into()]);
+        let amenities = self.demo_selection("tg-error");
         component_doc_page!(
             "Tag Group",
             crate::pages::Page::TagGroup.description(),
@@ -1245,81 +1262,109 @@ impl Gallery {
                 (
                     "Sizes",
                     "Small and medium tags use 16px line boxes; large tags use 20px, independent of inherited text styles.",
-                    specimen_body("tg-sizes", col(vec![
-                        h::TagGroup::new("tg-sm", tags())
-                            .size(Size::Sm)
-                            .into_any_element(),
-                        h::TagGroup::new("tg-md", tags())
-                            .size(Size::Md)
-                            .into_any_element(),
-                        h::TagGroup::new("tg-lg", tags())
-                            .size(Size::Lg)
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("tg-sizes", gpui::div().flex().flex_col().gap(px(24.))
+                        .child(h::TagGroup::new("tg-sm", categories())
+                            .selection_mode(SelectionMode::Single).label("Small").size(Size::Sm))
+                        .child(h::TagGroup::new("tg-md", categories())
+                            .selection_mode(SelectionMode::Single).label("Medium").size(Size::Md))
+                        .child(h::TagGroup::new("tg-lg", categories())
+                            .selection_mode(SelectionMode::Single).label("Large").size(Size::Lg))
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Variants", "The default variant draws each tag as its own bordered pill; the surface variant tints the tag group so it reads inside a panel.",
-                    specimen_body("tg-variants", col(vec![
-                        h::TagGroup::new("tg-default", tags()).into_any_element(),
-                        h::TagGroup::new("tg-surface", tags())
-                            .variant(h::TagVariant::Surface)
-                            .into_any_element(),
-                    ]), cx),
+                    "Variants", "The default variant draws each tag as its own bordered pill. The surface variant tints the tag group.",
+                    specimen_body("tg-variants", gpui::div().flex().flex_col().gap(px(32.))
+                        .child(h::TagGroup::new("tg-default", categories())
+                            .selection_mode(SelectionMode::Single).label("Default"))
+                        .child(h::TagGroup::new("tg-surface", categories())
+                            .selection_mode(SelectionMode::Single).label("Surface")
+                            .variant(h::TagVariant::Surface))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Disabled",
-                    specimen_body("tg-disabled", col(vec![
-                        h::TagGroup::new("tg-disabled", tags())
-                            .label("Skills")
-                            .is_disabled(true)
-                            .into_any_element(),
-                        h::TagGroup::new("tg-disabled-keys", tags())
-                            .label("Some disabled")
-                            // `disabledKeys` disables individual tags rather
-                            // than the whole group.
-                            .disabled_keys([SharedString::from("rust")])
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("tg-disabled", gpui::div().flex().flex_col().gap(px(16.))
+                        .child(h::TagGroup::new("tg-disabled", vec![
+                            h::Tag::new("news", "News").is_disabled(true),
+                            h::Tag::new("travel", "Travel"),
+                            h::Tag::new("gaming", "Gaming").is_disabled(true),
+                        ])
+                            .selection_mode(SelectionMode::Single)
+                            .label("Disabled Tags")
+                            .description("Some tags are disabled"))
+                        .child(h::TagGroup::new("tg-disabled-keys", categories())
+                            .selection_mode(SelectionMode::Single)
+                            .label("Disabled Keys")
+                            .description("Tags disabled via disabledKeys prop")
+                            .disabled_keys([SharedString::from("travel")]))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Selection Modes",
-                    specimen_body("tg-selection-modes", col(vec![
-                        spec(
-                            "Single",
-                            h::TagGroup::new("tg-single", tags())
-                                .selection_mode(SelectionMode::Single),
-                            cx,
-                        ),
-                        spec(
-                            "Multiple",
-                            h::TagGroup::new("tg-multiple", tags())
-                                .selection_mode(SelectionMode::Multiple),
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("tg-selection-modes", gpui::div().flex().flex_col().gap(px(32.))
+                        .child(h::TagGroup::new("tg-single", all_categories())
+                            .label("Single Selection")
+                            .selection_mode(SelectionMode::Single)
+                            .default_selected_keys([SharedString::from("news")])
+                            .description("Choose one category"))
+                        .child(h::TagGroup::new("tg-multiple", all_categories())
+                            .label("Multiple Selection")
+                            .selection_mode(SelectionMode::Multiple)
+                            .default_selected_keys([SharedString::from("news"), SharedString::from("travel")])
+                            .description("Choose multiple categories"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("tg-controlled", col(vec![
-                        h::TagGroup::new("tg-controlled", tags())
-                            .selection_mode(SelectionMode::Multiple)
-                            .selected_keys(tag_selection.iter().cloned())
-                            .on_selection_change(cx.listener(
-                                |this, keys: &HashSet<SharedString>, _, cx| {
-                                    this.tag_selection = keys.clone();
-                                    cx.notify();
-                                },
-                            ))
-                            .into_any_element(),
-                        para(&format!("{} selected", tag_selection.len()), cx),
-                    ]), cx),
+                    specimen_body("tg-controlled", h::TagGroup::new("tg-controlled", all_categories())
+                        .label("Categories (controlled)")
+                        .selection_mode(SelectionMode::Multiple)
+                        .selected_keys(selected.iter().cloned())
+                        .description(format!("Selected: {}", if selected.is_empty() {
+                            "None".to_owned()
+                        } else {
+                            selected.iter().map(SharedString::as_ref).collect::<Vec<_>>().join(", ")
+                        }))
+                        .on_selection_change(cx.listener(
+                            |this, keys: &HashSet<SharedString>, _, cx| {
+                                let mut next: Vec<_> = keys.iter().cloned().collect();
+                                next.sort();
+                                this.set_demo_selection("tg-controlled", next);
+                                cx.notify();
+                            },
+                        ))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Error Message",
-                    specimen_body("tg-error", col(vec![h::TagGroup::new("tg-error", tags())
-                        .label("Skills")
-                        .description("Pick at least one")
-                        .into_any_element()]), cx),
+                    specimen_body("tg-error", gpui::div().flex().flex_col()
+                        .child(h::TagGroup::new("tg-error", vec![
+                            h::Tag::new("laundry", "Laundry"),
+                            h::Tag::new("fitness", "Fitness center"),
+                            h::Tag::new("parking", "Parking"),
+                            h::Tag::new("pool", "Swimming pool"),
+                            h::Tag::new("breakfast", "Breakfast"),
+                        ])
+                            .label("Amenities")
+                            .selection_mode(SelectionMode::Multiple)
+                            .selected_keys(amenities.iter().cloned())
+                            .description(if amenities.is_empty() {
+                                "Select at least one category".to_owned()
+                            } else {
+                                format!("Selected: {}", amenities.iter().map(SharedString::as_ref).collect::<Vec<_>>().join(", "))
+                            })
+                            .on_selection_change(cx.listener(
+                                |this, keys: &HashSet<SharedString>, _, cx| {
+                                    let mut next: Vec<_> = keys.iter().cloned().collect();
+                                    next.sort();
+                                    this.set_demo_selection("tg-error", next);
+                                    cx.notify();
+                                },
+                            )))
+                        .when(amenities.is_empty(), |el| el.child(
+                            h::ErrorMessage::new("Please select at least one category")
+                        ))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With List Data",
@@ -1411,7 +1456,7 @@ impl Gallery {
                         h::TagGroup::new("tg-transitions", tags())
                             .label("Hover or select a skill")
                             .selection_mode(SelectionMode::Single)
-                            .default_selected_keys([SharedString::from("rust")])
+                            .default_selected_keys([SharedString::from("design")])
                             .into_any_element(),
                     ]), cx),
                 ),
@@ -1457,6 +1502,7 @@ impl Gallery {
                 (
                     "Selectable",
                     specimen_body("tg-selectable", col(vec![h::TagGroup::new("tg-select", tags())
+                        .aria_label("Team")
                         .selection_mode(SelectionMode::Multiple)
                         .selected_keys(selection.iter().cloned())
                         .on_selection_change(cx.listener(

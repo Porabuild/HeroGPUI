@@ -1368,7 +1368,7 @@
         "prop": "errorMessage",
         "type": "ReactNode",
         "default": "—",
-        "description": "The port has no validation or error-message slot on TagGroup.",
+        "description": "The example composes ErrorMessage beside TagGroup. The group has no built-in validation slot.",
         "rustOwner": "TagGroup",
         "rust": "—",
         "status": "unavailable"
@@ -20552,7 +20552,7 @@
         "prop": "offset",
         "type": "number",
         "default": "8",
-        "description": "Distance between trigger and panel.",
+        "description": "Distance from the trigger to the panel edge. The arrow occupies this gap.",
         "rustOwner": "Popover",
         "rust": "offset(Pixels)",
         "status": "implemented"
@@ -20632,7 +20632,7 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "The built-in 12px curve renders by default and a custom element composes through ParentElement at the resolved arrow position. Upstream stamps the single child with data-slot=popover-overlay-arrow so the .popover placement CSS rotates it too; gpui-pre 0.3.3 transforms only svg elements, so a custom child takes the position without the rotation.",
+        "description": "The built-in curve rotates with the resolved placement. Custom children retain their own orientation at the arrow position.",
         "rustOwner": "PopoverArrow",
         "rust": "new() + ParentElement children",
         "status": "partial"
@@ -20676,14 +20676,14 @@
       {
         "name": "Popover.Content",
         "slot": "popover",
-        "description": "Placement-aware surface with true orientation flipping and pinned motion; gpui-pre 0.3.3 cannot nest deferred portal draws, so the panel remains in its ancestor clipping context.",
+        "description": "The panel flips when necessary and uses GPUI deferred painting above siblings. It remains in the layout tree.",
         "rustOwner": "Popover",
         "status": "partial"
       },
       {
         "name": "Popover.Arrow",
         "slot": "popover-overlay-arrow",
-        "description": "Composed part drawing the built-in 12px curved arrow centred on the trigger and rotated for the resolved side, or a caller-supplied child element at the resolved position. Upstream rotates the single custom child through its data-slot placement CSS; gpui-pre 0.3.3's svg-only transformation cannot reproduce that for an arbitrary element.",
+        "description": "PopoverArrow rotates the built-in curve to point at the trigger. A custom child is positioned without automatic rotation.",
         "rustOwner": "PopoverArrow",
         "status": "partial"
       },
@@ -20765,7 +20765,7 @@
       },
       {
         "token": ".popover [data-slot=popover-overlay-arrow]",
-        "description": "Size, built-in curve, fill and flip-aware rotation match. Upstream applies the same placement rotation to a custom child through its data-slot selector, which gpui-pre 0.3.3 cannot do for an arbitrary div element; the port places a custom child unrotated.",
+        "description": "The built-in curve follows the resolved side. Custom children keep their original orientation.",
         "rust": "PopoverArrow svg child + PopoverSide::arrow_rotation + arrow_origin",
         "status": "partial"
       },

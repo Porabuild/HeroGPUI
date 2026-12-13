@@ -1247,6 +1247,24 @@ mod example_quality {
     }
 
     #[test]
+    fn tag_group_demos_use_keys_from_their_own_collections() {
+        let page = page_fn(SRC, "tag_group");
+        let disabled = section_body(page, "Disabled");
+        assert_eq!(disabled.matches(".is_disabled(true)").count(), 2);
+        assert!(disabled.contains(r#".disabled_keys([SharedString::from("travel")])"#));
+        assert!(section_body(page, "Transitions").contains(r#"SharedString::from("design")"#));
+        for (heading, id) in [
+            ("Controlled", "tg-controlled"),
+            ("With Error Message", "tg-error"),
+        ] {
+            let body = section_body(page, heading);
+            assert!(body.contains(".selected_keys("));
+            assert!(body.contains(&format!(r#"set_demo_selection("{id}","#)));
+        }
+        assert!(section_body(page, "With Error Message").contains(".when(amenities.is_empty()"));
+    }
+
+    #[test]
     fn tag_group_remove_example_includes_default_and_custom_content() {
         let body = section_body(page_fn(SRC, "tag_group"), "With Remove Button");
         assert!(body.contains("Default remove button"));
@@ -1674,7 +1692,7 @@ mod example_quality {
 
         let custom = section_body(popover, "Custom Styles");
         for builder in [
-            ".panel_width(px(256.))",
+            ".panel_width(px(166.))",
             ".padding(px(0.))",
             ".radius(px(12.))",
             ".aria_label(\"Details\")",
@@ -1697,6 +1715,23 @@ mod example_quality {
     #[test]
     fn popover_controls_have_unique_ids_and_stable_triggers() {
         let popover = page_fn(SRC, "popover");
+        for title in ["Render Function", "Custom Styles"] {
+            let demo = section_body(popover, title);
+            assert!(
+                !demo.contains(".pr("),
+                "extra padding moves the {title} anchor"
+            );
+        }
+        let placement = section_body(popover, "Placement");
+        assert!(placement.contains(".grid_cols(3)"));
+        assert!(placement.contains("Click buttons"));
+        assert!(placement.contains(".panel_width(px(width))"));
+        assert!(placement.contains(".whitespace_nowrap()"));
+        assert!(placement.contains(".child(h::PopoverArrow::new())"));
+        let arrows = section_body(popover, "With Arrow");
+        assert!(arrows.contains(".aria_label(\"More options\")"));
+        assert!(arrows.contains(".offset(px(10.))"));
+        assert!(!arrows.contains(".mt("), "the panel owns the heading gap");
         let owner_ids = [
             "po-arrow",
             "po-arrow-custom",

@@ -780,13 +780,15 @@ function rewriteIdExpression(expr, pageSlug) {
   return expr.slice(0, bodyStart) + next + expr.slice(literal.end - 1);
 }
 
+// The first argument is a data key. Rewriting it would disconnect the item
+// from selection, expansion, and callback values elsewhere in the snippet.
+const KEYED_CONSTRUCTOR =
+  /\b(?:AccordionItem|CheckboxOption|CommandItem|ListBoxItem|MenuBarMenu|MenuItem|PickerItem|SidebarGroup|SidebarItem|TabItem|Tag|TreeItem)\s*::\s*$/;
+
 export function humanizeGalleryIds(code, pageSlug) {
   const edits = namedCalls(code, new Set(["id", "new"]))
-    // Collection item keys are values reported to callers, not gallery element ids.
     .filter(
-      (call) =>
-        call.name !== "new" ||
-        !/\b(?:ListBoxItem|MenuItem)\s*::\s*$/.test(code.slice(0, call.start)),
+      (call) => call.name !== "new" || !KEYED_CONSTRUCTOR.test(code.slice(0, call.start)),
     )
     .map((call) => callArgs(code, call)[0])
     .filter(Boolean)

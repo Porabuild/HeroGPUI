@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
-    "artifactSha256": "6fcef2bae1b4e40631b334a71d9b8aaf002e38c134377c5ca2c55aa94a0d990b",
-    "glueSha256": "95fa984b31245b0bffac8114c20f1dc9008aa5ef1a0fcf1cd968d6b992779d0f",
+    "inputsSha256": "be26e1d1653159a9ff1683459b197ad202e9b4c4de196af57b696ac5ef26c88d",
+    "artifactSha256": "bf58345ca7803e454382972f919d329ce52a1458fddbad940389708b854f601f",
+    "glueSha256": "df75da5754d6032d5807bddfa53117cf8084a5166b0a466b1b1b39e07f61d876",
     "commit": null,
     "source": "local"
   },
@@ -16,12 +16,12 @@
   "stage": "plain",
   "timeFieldLocalTime": "12:00:00",
   "viewport": "1024x681@2",
-  "boot_ms": 460,
+  "boot_ms": 284,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "460 ms"
+      "detail": "284 ms"
     },
     {
       "name": "blank-baseline",
@@ -965,7 +965,7 @@
       "section": "Sizes",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "48784e870449ed67741b3b9572c30b1dd7ff516b298325c6b659e907407be7af",
+      "screenshot_sha256": "e8e86e6d14747ad6e20eeea54e32a920b1c573ff1f7ead5aa5b6ac7b28803b01",
       "detail": null
     },
     {
@@ -974,7 +974,7 @@
       "section": "Variants",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "18f6211ed747e1f62da6aeb979f84e687ea1f31c2f8a042cd8abf5c77b8ef30e",
+      "screenshot_sha256": "ae05b1fb679761404baee7b1eee658338a73352796256ec3a812e69a0358c353",
       "detail": null
     },
     {
@@ -983,7 +983,7 @@
       "section": "Disabled",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "3d89b9c729a97eb0076e324e1073456ab543e7b1c05ec6f8be5accdd8bfffd86",
+      "screenshot_sha256": "7e0d13312e221304e9e35bb2afaa0a7e2a2cf65a99e69144434d7ad4a5a138a2",
       "detail": null
     },
     {
@@ -992,7 +992,7 @@
       "section": "Selection Modes",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "f66c0402b41ddced1845e2146b8d954ad3375423e91eb4ca55dac06cd380b961",
+      "screenshot_sha256": "9cb4323ce3634c8958459383104b36f81ad6c43958dadf4f1ed6f85c5e327bd6",
       "detail": null
     },
     {
@@ -1001,7 +1001,7 @@
       "section": "Controlled",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "63b056a0d33999ba91525f2c93ce0c315f8fcfd45a92efab900fa83d40d43adf",
+      "screenshot_sha256": "e3678c4289455a0766b89caf947969873c126a765a9a145b0407971b13adb86f",
       "detail": null
     },
     {
@@ -1010,7 +1010,7 @@
       "section": "With Error Message",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "dc0a0689bade77cd1014444da144ed4f38db4e9c98a037cc56dcda26dca9baf4",
+      "screenshot_sha256": "0840fa2c6ebb85c03a49ed9a02379885ff4851e4afcf280054e865f3544798d0",
       "detail": null
     },
     {
@@ -1055,7 +1055,7 @@
       "section": "Transitions",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "44c48918c96441978efd562a125ea5b188d8080549123096e58a777c263091f8",
+      "screenshot_sha256": "2faee596f83283b06a82692cb932112684d20a75134892bb29f1bc7efc1599f4",
       "detail": null
     },
     {
@@ -6086,7 +6086,7 @@
       "section": "With Arrow",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "4305ba48518c1f6497472e1d7b671f7d453f95eb07cc8cceead03ab585c514e2",
+      "screenshot_sha256": "68952f27941dc41e1b6c95556b97faad3e993e2a62b68466aae02d9f51c5460c",
       "detail": null
     },
     {
@@ -6104,7 +6104,7 @@
       "section": "Placement",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "29e1c5fcc9785023cb2d0c683a49e9e4dca8e61858c99f6aebc2f5c075eb308a",
+      "screenshot_sha256": "3ef15f9fdc1a98c0da654628f75936c7693d13808de86c98aa9d1d7a69f150a1",
       "detail": null
     },
     {
@@ -6113,7 +6113,7 @@
       "section": "Render Function",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "5fc884dfa05b8c5e9c111a4807eb04a0580dd1cccd883f5257da03dd5f68cb8f",
+      "screenshot_sha256": "df2860b9741f12947dbd1343d3afb7981a25b78db0680fe64a6f8daa388f13b1",
       "detail": null
     },
     {
@@ -6122,7 +6122,7 @@
       "section": "Custom Styles",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "a1286614be1b59da7b5c0360a6852fc54dcb72032abe7ef1ef3a8f4e9555b1bb",
+      "screenshot_sha256": "9c4b2afb5a753d84bdf57d8219810bd27be3efa9c9306a040adfd6a3a173edd4",
       "detail": null
     },
     {

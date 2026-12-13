@@ -36,6 +36,15 @@ class DemoSourceTests(unittest.TestCase):
         inventory = json.loads((ROOT / 'docs/parity/interaction-inventory.json').read_text())
         demos = collect(inventory, ROOT / '.shots' / f'heroui-demos-{TAG}.tar.gz')
         self.assertEqual(len(demos), sum(map(len, inventory['upstream_demos'].values())))
+        here = Path(__file__).resolve().parent
+        candidates = json.loads((here / 'candidates.json').read_text())
+        gallery = {s['id'].removeprefix('gallery/') for s in inventory['specimens']
+                   if s['scope'] == 'gallery-section'}
+        self.assertLessEqual(set(candidates), gallery)
+        self.assertLessEqual(set(candidates.values()), set(demos))
+        self.assertEqual(len(set(candidates.values())), len(candidates))
+        local = supplemental(inventory, here / 'supplemental', candidates)
+        self.assertTrue(set(local).isdisjoint(candidates))
         self.assertIn('Typography', demos['typography/typography-scale']['source'])
         for group in ('date-picker', 'date-range-picker'):
             self.assertEqual(demos[group + '/format-options-no-ssr']['clientAlias'],
