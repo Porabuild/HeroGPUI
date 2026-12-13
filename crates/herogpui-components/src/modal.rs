@@ -799,7 +799,7 @@ impl RenderOnce for Modal {
         // unreadable. Widening another audit's reader to fit this call would
         // be the wrong repair.
         let panel = panel.id(element_id::scoped(&self.id, "dialog")).map(|el| {
-            a11y::observe(el, cx, None, |el| {
+            a11y::observe(el, cx, Some(&focus_handle), |el| {
                 el.a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))
             })
         });

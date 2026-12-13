@@ -593,7 +593,7 @@ impl RenderOnce for Sheet {
         let measured_for_panel = measured;
         let mut panel = gpui::div()
             .id(element_id::scoped(&self.id, "dialog"))
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
+            .map(|el| a11y::observe(el, cx, Some(&focus), |el| el.a11y_named(
                 self.role,
                 &a11y::Name::maybe(self.aria_label.or(self.title.clone())),
             )))

@@ -455,7 +455,7 @@ impl RenderOnce for AlertDialog {
             // the content id only `when role === 'alertdialog'` — so the
             // description text joins the name here rather than being a node.
             .id(element_id::scoped(&self.id, "dialog"))
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
+            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(
                 a11y::Role::AlertDialog,
                 &a11y::Name::labelled(self.title.clone()).described(self.description.clone()),
             )))

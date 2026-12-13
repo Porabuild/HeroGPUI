@@ -9,7 +9,7 @@ use gpui::{
 use herogpui_core::{element_id, SelectionMode};
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::{self, A11y as _};
+use crate::a11y::{self, A11y as _, ControlA11y as _};
 use crate::icons;
 
 /// One entry of a dropdown menu.
@@ -227,12 +227,8 @@ pub struct Menu {
     animate_entry: bool,
     animate_entry_is_set: bool,
     focus_handle: Option<gpui::FocusHandle>,
-    /// Set by `Dropdown`: the menu panel is where Escape and an outside press
-    /// land, and the open state belongs to the wrapper. The `bool` says
-    /// whether the trigger should take the focus back: Escape, an outside
-    /// press and a mouse pick can, because no key-up follows them; an Enter
-    /// pick cannot, because gpui activates a focused element on key up and the
-    /// trigger's click listener would reopen the menu it just closed.
+    /// The standalone callback retains its original refocus hint. A keyboard
+    /// pick passes false because the activation key has not been released yet.
     on_dismiss: Option<OnDismiss>,
     overlay_token: Option<crate::util::OverlayToken>,
     dropdown_composition: bool,
@@ -987,7 +983,8 @@ impl RenderOnce for Menu {
         // `aria-labelledby` pointing at the trigger and warns when neither
         // `aria-label` nor `aria-labelledby` is supplied; the port has no id
         // graph and `Menu` has no label prop in v3's API, so it is unnamed.
-        panel = panel.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Menu)));
+        panel = panel
+            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y(a11y::Role::Menu)));
         if dropdown_composition || !self.deferred {
             // The surface already carries the positioner's bound; the panel
             // stretches to the surface's resolved height. A percentage `max_h`
@@ -1151,12 +1148,9 @@ impl RenderOnce for Menu {
                         if let Some(cb) = &on_action {
                             cb(&item_key, window, cx);
                         }
-                        // React Aria always closes for Enter. Space stays open
-                        // only in multiple mode, so another item can be ticked.
-                        // The focus is deliberately not sent back to the
-                        // trigger from a key: gpui activates a focused element
-                        // on key up, which would reopen the menu.
-                        if key == "enter" || mode != SelectionMode::Multiple {
+                        // useMenuItem closes on Enter in all modes. Space
+                        // keeps both radio and checkbox menus open for selection.
+                        if key == "enter" || mode == SelectionMode::None {
                             if let Some(cb) = &dismiss {
                                 cb(&false, window, cx);
                             }
@@ -1551,19 +1545,21 @@ impl RenderOnce for Menu {
 
                     row = row.map(|el| {
                         a11y::observe(el, cx, None, |el| {
-                            el.a11y_named(
-                                item_role,
-                                &a11y::Name::labelled(label).described(described),
-                            )
+                            let el = el
+                                .a11y_named(
+                                    item_role,
+                                    &a11y::Name::labelled(label).described(described),
+                                )
+                                .a11y_state(a11y::ControlState::disabled(is_item_disabled));
+                            if has_submenu {
+                                el.a11y_expanded(submenu_open.as_ref() == Some(&open_key))
+                            } else if self.selection_mode != SelectionMode::None {
+                                el.a11y_checked(is_selected, false)
+                            } else {
+                                el
+                            }
                         })
                     });
-                    if has_submenu {
-                        let open_key =
-                            element_id::scoped(&element_id::scoped(&base_id, "sub"), key.clone());
-                        row = row.a11y_expanded(submenu_open.as_ref() == Some(&open_key));
-                    } else if self.selection_mode != SelectionMode::None {
-                        row = row.a11y_checked(is_selected, false);
-                    }
 
                     if !is_item_disabled && !has_submenu && !row_is_interactive {
                         let on_action = self.on_action.clone();
@@ -1602,8 +1598,6 @@ impl RenderOnce for Menu {
                                 cb(&key2, window, cx);
                             }
                             // A pointer pick stays open only in multiple mode.
-                            // The trigger gets focus back from a click; only a
-                            // keyboard key-up cannot safely refocus it.
                             if mode != SelectionMode::Multiple {
                                 if let Some(cb) = &dismiss {
                                     cb(&true, window, cx);
@@ -2213,17 +2207,29 @@ impl RenderOnce for Dropdown {
                 false
             });
 
-        // Where the focus goes when the menu closes. React Aria hands it back
-        // to the trigger, and the trigger element is the caller's, so the
-        // wrapper holds the handle. It is deliberately *not* a tab stop: gpui
-        // keeps any tracked handle in the tab order, so Tab carries on from here
-        // instead of starting the page over.
+        // Keep a non-tab-stop fallback for custom triggers with no focusable child.
         let trigger_focus = window.use_keyed_state(
             element_id::scoped(&wrap_base_id, "trigger-focus"),
             cx,
             |_, cx| cx.focus_handle(),
         );
         let trigger_handle = trigger_focus.read(cx).clone();
+        // Capture the actual opening button before Menu takes focus. Focusing
+        // only its wrapper loses the button's focus ring and accessible focus.
+        // Never borrow an unrelated control on a programmatic open.
+        let opener =
+            window.use_keyed_state(element_id::scoped(&wrap_base_id, "opener"), cx, |_, _| {
+                None::<gpui::WeakFocusHandle>
+            });
+        if !is_open {
+            if opener.read(cx).is_some() {
+                opener.update(cx, |saved, _| *saved = None);
+            }
+        } else if trigger_handle.contains_focused(window, cx) {
+            if let Some(child) = window.focused(cx).filter(|child| child.tab_stop) {
+                opener.update(cx, |saved, _| *saved = Some(child.downgrade()));
+            }
+        }
         let anchor_bounds = window
             .use_keyed_state(
                 element_id::scoped(&wrap_base_id, "anchor-bounds"),
@@ -2461,11 +2467,16 @@ impl RenderOnce for Dropdown {
                     if let Some(cb) = &dismiss_cb {
                         cb(&false, window, cx);
                     }
-                    // The menu held the focus for its arrows; hand it back.
-                    // An Enter pick runs this inside the key event, where gpui
-                    // would activate the trigger on key up and reopen the menu
-                    // -- the keyboard path asks for no refocus for that reason.
-                    if *refocus {
+                    // GPUI 0.3.0 only synthesizes a click when key-down and
+                    // key-up share a focus generation. Returning from the menu
+                    // to the opening button cannot activate that button again.
+                    let child = opener
+                        .read(cx)
+                        .as_ref()
+                        .and_then(gpui::WeakFocusHandle::upgrade);
+                    if let Some(child) = child {
+                        window.focus(&child, cx);
+                    } else if *refocus {
                         window.focus(&back_to_trigger, cx);
                     }
                 });

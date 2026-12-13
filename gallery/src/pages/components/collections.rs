@@ -344,12 +344,20 @@ impl Gallery {
                     "Custom Trigger",
                     col(vec![h::Dropdown::uncontrolled(
                         "Jane Doe-dd",
-                        h::Avatar::new("dd-trigger-avatar").name("Jane Doe"),
+                        h::Button::new("dd-avatar-trigger")
+                            .aria_label("Jane Doe")
+                            .variant(Variant::Ghost)
+                            .is_icon_only(true)
+                            .width(px(40.))
+                            .height(px(40.))
+                            .radius(px(20.))
+                            .child(h::Avatar::new("dd-trigger-avatar").name("Jane Doe")),
                         vec![
+                            h::MenuItem::new("dashboard", "Dashboard"),
                             h::MenuItem::new("profile", "Profile"),
-                            h::MenuItem::new("settings", "Settings"),
-                            h::MenuItem::Separator,
-                            h::MenuItem::new("logout", "Log out").danger(),
+                            h::MenuItem::new("settings", "Settings").icon(h::icons::GEAR),
+                            h::MenuItem::new("new-project", "Create Team"),
+                            h::MenuItem::new("logout", "Log Out").danger(),
                         ],
                     )
                     .id("Jane Doe-dd")

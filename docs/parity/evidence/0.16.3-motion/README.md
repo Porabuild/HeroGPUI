@@ -35,11 +35,11 @@ at each size. The comparison digest identifies the local output of
 labels, icons or controls. The numbers include all background pixels and
 cannot establish equivalent layout by themselves.
 
-The dark disabled Color Area differs between web and macOS at 360 × 640.
-In physical pixels the affected column is x = 136, y = 440 through 839.
-The maximum channel error is 12. Three additional Chrome sessions with
-`--only color-area --viewport 360x640@2 --all-dark --metal` produced the
-same web PNG as the full run. The discrepancy remains open.
+Disabled Color Area differs along a single physical column. At 1024 × 681,
+x = 800 and y = 481 through 880 differ between macOS and Chrome in both
+themes. At 360 × 640 the light example differs at x = 136, y = 440 through
+839. The dark example at that width matched in this run, having differed
+at the same edge previously. See Repeat captures below.
 
 ## Findings
 
@@ -103,14 +103,24 @@ Run `node web/scripts/gallery-smoke.mjs --only checkbox --metal` on macOS
 against the rebuilt artifact. Its `accessibility:live-controls` check reads
 Chrome's tree, verifies focused and mixed checkboxes, checks that a disabled
 click leaves the value unchanged, opens Select by keyboard and closes it
-through a semantic action. It checks the password mirror and tree after
-text insertion. The first-example report retains each observed tree and
+through a semantic action. It checks progress values on separate rings,
+including the absence of a value during indeterminate progress. It opens
+the custom triggers by keyboard, asserts dialog or menu focus, dismisses
+the overlay and checks that focus returns. Alert Dialog intentionally
+requires an explicit Cancel. In Dropdown, Space retains the open menu
+for either selection mode and Enter commits and closes. The test also
+checks the password mirror and tree after text insertion. The first-example report retains each observed tree and
 its screenshot digest.
 
 The browser check is partial. A node can have a name while remaining
-unreachable by keyboard. Some roles and focus handles are missing. In
-particular, inspect Dropdown, Modal and Alert Dialog Custom Trigger, and
-Popover Interactive Content. A complete screen-reader pass remains open.
+unreachable by keyboard. The [active-window probe](keyboard.json) records the custom triggers,
+single-selection menu and Tag Group. For each page and section, reset the
+preview once, then apply its inputs in order. Compare the AXFocused nodes
+at the end of each sequence. Both dropdown examples and the popover
+reported focus on their panels and restored the trigger. The native Modal
+and Alert Dialog panels had actionable children but no reported focused
+node on opening. Their buttons did regain focus on close. A complete
+screen-reader pass remains open.
 
 ## Responsive controls
 
@@ -157,7 +167,9 @@ the full gallery. Both measurements
 compare the original PNGs on the same platform and build. Only changed
 files have individual entries. The full list of image pairs stays local.
 
-Disabled Time Field uses `jiff::Zoned::now()` in the gallery. Its displayed
-value changed between captures on both platforms. Every other example
-repeated exactly in this run. This does not establish a general tolerance
-for native versus web differences.
+The normal gallery uses local time. Hidden macOS captures and browser
+previews with `referenceTime=1` use noon in the TimeField examples, matching
+the pinned fixture. Both themes repeated exactly for this field. The dark
+disabled Color Area changed between browser runs on the same left edge
+described above, with maximum channel error 12. The second browser capture
+matched the native one. No tolerance is applied.

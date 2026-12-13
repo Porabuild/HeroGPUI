@@ -327,6 +327,14 @@ impl Gallery {
         state
     }
 
+    pub fn demo_now(&self, cx: &App) -> h::Time {
+        if let Some(time) = cx.try_global::<crate::control::CaptureTime>() {
+            return time.0;
+        }
+        let now = jiff::Zoned::now();
+        h::Time::new(now.hour() as u32, now.minute() as u32).with_second(now.second() as u32)
+    }
+
     /// The time state for one demo, created on first use.
     pub fn demo_time(&mut self, key: &'static str, cx: &mut App) -> Entity<h::TimeState> {
         if let Some(state) = self.demo_time.get(key) {

@@ -108,6 +108,42 @@ fn screen_reader_activation_reports_independent_checkbox_nodes(cx: &mut TestAppC
 // The ids the roles needed
 // ---------------------------------------------------------------------------
 
+#[gpui::test]
+fn rings_with_the_same_label_keep_separate_progress_nodes(cx: &mut TestAppContext) {
+    use herogpui_components::ProgressCircle;
+    let cx = open_host(cx, || {
+        side_by_side(
+            ProgressCircle::new()
+                .id("first")
+                .aria_label("Loading")
+                .value(60.)
+                .into_any_element(),
+            ProgressCircle::new()
+                .id("second")
+                .aria_label("Loading")
+                .is_indeterminate(true)
+                .into_any_element(),
+        )
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        let tree: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let rings: Vec<_> = tree["nodes"]
+            .as_object()
+            .unwrap()
+            .values()
+            .filter(|node| node["aria"]["role"] == "ProgressIndicator")
+            .collect();
+        assert_eq!(rings.len(), 2, "{json}");
+        assert_ne!(rings[0]["accesskit_id"], rings[1]["accesskit_id"]);
+        assert!(rings.iter().all(|node| node["aria"]["label"] == "Loading"));
+    });
+}
+
 /// `CheckboxGroup`'s root took an id so the group can report `role="group"`.
 /// Its options' ids already derived from the same group id, so they are now one
 /// segment deeper — and two groups that collided would tick together.

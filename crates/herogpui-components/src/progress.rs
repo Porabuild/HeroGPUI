@@ -552,6 +552,7 @@ pub struct ProgressCircle {
     /// `formatOptions` — how the generated value label is written.
     format: Option<herogpui_core::NumberFormat>,
     id: Option<gpui::ElementId>,
+    aria_label: Option<SharedString>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
 }
@@ -570,6 +571,7 @@ impl ProgressCircle {
             value_content: None,
             format: None,
             id: None,
+            aria_label: None,
             sx: None,
         }
     }
@@ -579,6 +581,13 @@ impl ProgressCircle {
     /// into one.
     pub fn id(mut self, id: impl Into<gpui::ElementId>) -> Self {
         self.id = Some(id.into());
+        self
+    }
+
+    /// Sets the accessible name of a ring with an [`id`](Self::id).
+    /// Use distinct ids even when several rings have the same name.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
         self
     }
 
@@ -912,8 +921,11 @@ impl RenderOnce for ProgressCircle {
                 el.id(id)
                     .map(|el| {
                         crate::a11y::observe(el, cx, None, |el| {
-                            el.a11y(crate::a11y::Role::ProgressIndicator)
-                                .a11y_range(&range)
+                            el.a11y_named(
+                                crate::a11y::Role::ProgressIndicator,
+                                &crate::a11y::Name::maybe(self.aria_label),
+                            )
+                            .a11y_range(&range)
                         })
                     })
                     .into_any_element()

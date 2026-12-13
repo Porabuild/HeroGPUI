@@ -564,7 +564,7 @@ const DROPDOWN_STATES: &[StateDoc] = &[
     StateDoc {
         state: "Selected",
         selector: "[data-selected=\"true\"] / aria-selected",
-        description: "Item is selected in single or multiple mode.",
+        description: "Space selects an item in single or multiple mode and leaves the menu open. Enter selects and closes.",
         rust: "selected_keys + selection_mode",
         status: ImplementationStatus::Implemented,
     },
@@ -596,7 +596,7 @@ const DROPDOWN_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".dropdown__trigger",
         value: "inline-block; outline-none; cursor-interactive",
-        description: "Trigger base, cursor and focus surface.",
+        description: "Trigger base and cursor. Enter and Escape restore keyboard focus to the opening control when available.",
         rust: "Dropdown::render trigger_wrap + cursor_pointer",
         status: ImplementationStatus::Partial,
     },

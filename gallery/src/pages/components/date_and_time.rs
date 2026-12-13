@@ -1357,10 +1357,7 @@ impl Gallery {
                             .full_width(true)
                             .is_disabled(true)
                             .description("This time field is disabled")
-                            .default_value({
-                                let now = jiff::Zoned::now();
-                                h::Time::new(now.hour() as u32, now.minute() as u32).with_second(now.second() as u32)
-                            }))
+                            .default_value(self.demo_now(cx)))
                         .child(h::TimeField::new(self.demo_time("tmf-dis-empty", cx))
                             .label("Time")
                             .hide_steppers(true)
@@ -1428,13 +1425,9 @@ impl Gallery {
                                     let state = state.clone();
                                     h::Button::new(id).label(label)
                             .variant(Variant::Tertiary)
-                                        .on_press(cx.listener(move |_, _, _, cx| {
+                                        .on_press(cx.listener(move |this, _, _, cx| {
                                             state.update(cx, |state, cx| {
-                                                state.value = set_now.then(|| {
-                                                    let now = jiff::Zoned::now();
-                                                    h::Time::new(now.hour() as u32, now.minute() as u32)
-                                                        .with_second(now.second() as u32)
-                                                });
+                                                state.value = set_now.then(|| this.demo_now(cx));
                                                 cx.notify();
                                             });
                                             cx.notify();

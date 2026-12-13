@@ -515,7 +515,7 @@ impl RenderOnce for Drawer {
             // `react-aria/.../dialog/useDialog.js` gives it the same
             // `role="dialog"` named by the composed `Heading`.
             .id(element_id::scoped(&self.id, "dialog"))
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))))
+            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))))
             .relative()
             .flex()
             .flex_col()

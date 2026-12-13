@@ -263,7 +263,7 @@
           el.id = row.id;
           el.style.position = 'fixed';
           el.setAttribute('role', role);
-          if (clickable.has(role) || role === 'slider') {
+          if (clickable.has(role) || ['slider', 'menu', 'dialog', 'alertdialog'].includes(role)) {
             el.tabIndex = -1;
             el.addEventListener('focus', () => {
               if (!syncing) action(el.id, false);

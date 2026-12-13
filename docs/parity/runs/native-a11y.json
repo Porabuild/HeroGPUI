@@ -2,8 +2,8 @@
  "schema_version": 1,
  "kind": "native-a11y",
  "recorded_on": "2026-12-13",
- "native_binary_sha256": "6426ea07125cb05a92fa60bd90f2b7ccc204e785cef25e7d902c4696f71ca6d9",
- "source_sha256": "6cdbb74cc8b334b4bf6bbbf9e4302cdd8aa6d6e05f09041d9c0ead3070b514b6",
+ "native_binary_sha256": "7b54f3f790916b495ab349c5e8e57064fec39d49b6e2f615f0775b0d1e1fa734",
+ "source_sha256": "b4f61fb4a2f40f89cbf9aa6e068f4cb8b15cfd82091486e420fdc4ba3565d12d",
  "platform": "macOS 27.2 arm64",
  "window_size": "1280x6000",
  "pages": [
@@ -92,8 +92,8 @@
   },
   {
    "page": "Dropdown",
-   "nodes": 94,
-   "interactive": 29,
+   "nodes": 95,
+   "interactive": 30,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -146,7 +146,7 @@
   },
   {
    "page": "Color Area",
-   "nodes": 49,
+   "nodes": 48,
    "interactive": 17,
    "unnamed": [],
    "state_violations": [],
@@ -503,7 +503,7 @@
   },
   {
    "page": "Progress Circle",
-   "nodes": 28,
+   "nodes": 42,
    "interactive": 1,
    "unnamed": [],
    "state_violations": [],
@@ -1004,8 +1004,8 @@
   },
   {
    "page": "Alert Dialog",
-   "nodes": 64,
-   "interactive": 26,
+   "nodes": 65,
+   "interactive": 27,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1058,8 +1058,8 @@
   },
   {
    "page": "Modal",
-   "nodes": 61,
-   "interactive": 23,
+   "nodes": 62,
+   "interactive": 24,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1076,15 +1076,15 @@
   },
   {
    "page": "Popover",
-   "nodes": 33,
-   "interactive": 9,
+   "nodes": 34,
+   "interactive": 10,
    "unnamed": [],
    "state_violations": [],
    "focus": {
-    "tried": 9,
+    "tried": 10,
     "landed": 0,
     "results": {
-     "0": 9
+     "0": 10
     }
    },
    "press": null,

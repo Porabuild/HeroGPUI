@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "ba2fd2afdb46db0d26dcb25a11a1157c5210301ee0e1a19d48495a5385396d32",
-    "artifactSha256": "a0d1976c06e9d561ec740ea9ae205b363616fb87b5657d26340ed8a7863353e2",
-    "glueSha256": "44766f0596f45f0450354bac3935845fe68f56ccbb22bee03c6c4a69a3ec57e3",
+    "inputsSha256": "bd65b67bcf3195f5e49d43dcb620abeb347bc2cdfe416efcd1393ef44e97bb88",
+    "artifactSha256": "dda86dfc35748b32c62cfd6064d61746b84582bbbbeff0a486f66ea90796269f",
+    "glueSha256": "11aceba406b3b5c73c126e063b3eec4ad75b883ddba165111683595e1bf26b82",
     "commit": null,
     "source": "local"
   },
@@ -13,13 +13,14 @@
   "requestedAngleBackend": "metal",
   "platform": "darwin-arm64",
   "stillMotion": "reduce",
+  "timeFieldLocalTime": "12:00:00",
   "viewport": "1024x681@2",
-  "boot_ms": 271,
+  "boot_ms": 356,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "271 ms"
+      "detail": "356 ms"
     },
     {
       "name": "blank-baseline",
@@ -3069,7 +3070,7 @@
       "section": "Disabled State",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "55d8fe2dc271cd2915edda8abf912cac4f46ff906a2601f60caf3154cee6dfe3",
+      "screenshot_sha256": "7af3e59adc9220c97337cdd5bebcc2b3669e15e4a321bbe9fabec9ab9df4cc62",
       "detail": null
     },
     {
@@ -3339,7 +3340,7 @@
       "section": "Sizes",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "919faa00613c83bab5bfd0d788fb4a9e732f8582dab68dfcb2abc127e8df7cef",
+      "screenshot_sha256": "37fd35d546a136ef7e79944e9b70f72a4f6d8ec8def88d2fe4941c0b44b23e2a",
       "detail": null
     },
     {
@@ -3348,7 +3349,7 @@
       "section": "Colors",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "42d1d1340130d03e8d15ef0bc2d91fc8324bbe0c94f22243e3f47c4c00d3f06e",
+      "screenshot_sha256": "574f599f6c9e4e78e510317e88a99b8c5096f0551bca12f60f776250efe09396",
       "detail": null
     },
     {
@@ -5823,7 +5824,7 @@
       "section": "Custom Trigger",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "1efdef60bea8babfd3fdab50b34faaaec3c377790092844ed3722ce7d9683511",
+      "screenshot_sha256": "366e5872221f92c30288a30f044d003d63f9db4f6b150e160b2c47dddba56c62",
       "detail": null
     },
     {
@@ -6012,7 +6013,7 @@
       "section": "Custom Trigger",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "0b54efe50b5848e5c6096cc7e4194baf375e50e83d308c2f8654bfc59995cc33",
+      "screenshot_sha256": "c3861ba56889780fc4f22d7a757c9c9a17ad6c198953ed089c647c1247cce2a9",
       "detail": null
     },
     {
@@ -6093,7 +6094,7 @@
       "section": "Interactive Content",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "27f0ab91cfe674bba7943b370433d617905151570d49cfa13ca386a61b7fa62d",
+      "screenshot_sha256": "8942322fb8e5e5b80c91835b4be4b567722c7ea1512e2057928c5e105b55ec9b",
       "detail": null
     },
     {

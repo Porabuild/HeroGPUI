@@ -240,6 +240,9 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
         cx.set_text_rendering_mode(gpui::TextRenderingMode::Grayscale);
         follow_reduced_motion(cx);
         accessibility::install(cx);
+        if preview_only && query_param("referenceTime").as_deref() == Some("1") {
+            control::use_reference_time(cx);
+        }
         control::init_section_filter(cx);
         control::set_section_filter(&section, cx);
         control::set_specimen_filter(specimen.as_deref(), cx);

@@ -3,6 +3,81 @@
 
 use super::*;
 
+// The custom cards are operable triggers even though they have no standard
+// button label. Keep their title and description together for assistive input.
+fn dialog_trigger_card(
+    id: &'static str,
+    title: &'static str,
+    detail: &'static str,
+    icon: &'static str,
+    tone: Color,
+    cx: &gpui::App,
+) -> h::Button {
+    let colors = cx.colors();
+    let role = colors.role(tone);
+    h::Button::new(id)
+        .aria_label(format!("{title} {detail}"))
+        .variant(Variant::Ghost)
+        .height(px(80.))
+        .padding_x(px(16.))
+        .radius(px(16.))
+        .sx(|el| {
+            el.bg(colors.surface.background)
+                .text_color(colors.foreground)
+                .shadow(vec![gpui::BoxShadow {
+                    color: gpui::black().alpha(0.05),
+                    offset: gpui::point(px(0.), px(1.)),
+                    blur_radius: px(2.),
+                    spread_radius: px(0.),
+                    inset: false,
+                }])
+        })
+        .hover_bg(colors.surface_secondary)
+        .child(
+            gpui::div()
+                .flex()
+                .items_center()
+                .gap(px(12.))
+                .child(
+                    gpui::div()
+                        .flex()
+                        .flex_shrink_0()
+                        .items_center()
+                        .justify_center()
+                        .size(px(48.))
+                        .rounded(px(12.))
+                        .bg(role.soft())
+                        .child(
+                            gpui::svg()
+                                .path(icon)
+                                .size(px(24.))
+                                .text_color(role.soft_foreground(colors.foreground)),
+                        ),
+                )
+                .child(
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(2.))
+                        .child(
+                            gpui::div()
+                                .text_size(px(14.))
+                                .line_height(px(20.))
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child(title),
+                        )
+                        .child(
+                            gpui::div()
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .font_weight(gpui::FontWeight::NORMAL)
+                                .text_color(colors.muted)
+                                .child(detail),
+                        ),
+                ),
+        )
+}
+
 impl Gallery {
     // Overlays
     // -----------------------------------------------------------------------
@@ -225,23 +300,19 @@ impl Gallery {
                             .items_center()
                             .w_full()
                             .child(
-                            gpui::div()
-                                .id("ad-custom-trigger")
-                                .cursor_pointer()
-                                .child(
-                                    h::Chip::new()
-                                        .color(Color::Danger)
-                                        .variant(h::ChipVariant::Soft)
-                                        .child(h::ChipLabel::new().child("Delete account")),
-                                )
-                                .on_click(cx.listener(|this, _, _, cx| {
+                            dialog_trigger_card(
+                                "ad-custom-trigger", "Delete Item", "Permanently remove this item",
+                                h::icons::TRASH, Color::Danger, cx,
+                            )
+                                .on_press(cx.listener(|this, _, _, cx| {
                                     this.set_demo_flag("ad-custom", true);
                                     cx.notify();
                                 })),
                         )
                         .child(
-                            h::AlertDialog::new("Delete this account?").id("ad-custom")
-                                .description("Any element can open an alert dialog; a composed CloseTrigger draws the corner X and a composed footer owns the danger confirm.")
+                            h::AlertDialog::new("Delete this item?").id("ad-custom")
+                                .status(Color::Danger)
+                                .description("Use AlertDialog.Trigger to create custom trigger elements beyond standard buttons. This example shows a card-style trigger with icons and descriptive text.")
                                 .is_open(open)
                                 .child(h::AlertDialogCloseTrigger::new())
                                 .footer_child(
@@ -255,7 +326,7 @@ impl Gallery {
                                 )
                                 .footer_child(
                                     h::Button::new("ad-custom-confirm")
-                                        .label("Delete account")
+                                        .label("Delete Item")
                                         .variant(Variant::Danger)
                                         .on_press(cx.listener(|this, _, _, cx| {
                                             this.set_demo_flag("ad-custom", false);
@@ -1001,11 +1072,11 @@ impl Gallery {
                         .items_center()
                         .w_full()
                         .child(
-                            gpui::div()
-                                .id("md-custom-trigger")
-                                .cursor_pointer()
-                                .child(h::Avatar::new("md-custom-avatar").name("Jane Doe"))
-                                .on_click(cx.listener(|this, _, _, cx| {
+                            dialog_trigger_card(
+                                "md-custom-trigger", "Settings", "Manage your preferences",
+                                h::icons::GEAR, Color::Accent, cx,
+                            )
+                                .on_press(cx.listener(|this, _, _, cx| {
                                     this.set_demo_flag("md-custom", true);
                                     cx.notify();
                                 })),
@@ -1013,13 +1084,27 @@ impl Gallery {
                         .child(
                             h::Modal::new()
                                 .id("md-custom")
-                                .panel_width(px(560.))
-                                .padding(px(20.))
+                                .panel_width(px(360.))
                                 .is_open(md_custom)
-                                .title("Jane Doe")
+                                .icon(h::icons::GEAR)
+                                .icon_color(Color::Accent)
+                                .title("Settings")
                                 .is_dismissible(true)
                                 .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().child("Any element can open a modal."))
+                                .child(gpui::div().child("Use Modal.Trigger to create custom trigger elements beyond standard buttons. This example shows a card-style trigger with icons and descriptive text."))
+                                .footer_child(h::Button::new("md-custom-cancel")
+                                    .label("Cancel")
+                                    .variant(Variant::Secondary)
+                                    .on_press(cx.listener(|this, _, _, cx| {
+                                        this.set_demo_flag("md-custom", false);
+                                        cx.notify();
+                                    })))
+                                .footer_child(h::Button::new("md-custom-save")
+                                    .label("Save")
+                                    .on_press(cx.listener(|this, _, _, cx| {
+                                        this.set_demo_flag("md-custom", false);
+                                        cx.notify();
+                                    })))
                                 .on_open_change(cx.listener(|this, v: &bool, _, cx| {
                                     this.set_demo_flag("md-custom", *v);
                                     cx.notify();
@@ -1339,15 +1424,22 @@ impl Gallery {
                         interactive_slot
                         .child(
                             h::Popover::new(
-                                gpui::div()
-                                    .flex()
-                                    .items_center()
-                                    .gap(px(8.))
-                                    .pr(px(96.))
-                                    .child(h::Avatar::new("po-avatar").name("Sarah Johnson").size(Size::Sm))
-                                    .child(gpui::div().child("Sarah Johnson")),
+                                h::Button::new("po-profile-trigger")
+                                    .aria_label("User profile")
+                                    .variant(Variant::Ghost)
+                                    .padding_x(px(0.))
+                                    .height(px(36.))
+                                    .sx(|el| el.bg(gpui::transparent_black()))
+                                    .child(gpui::div().flex().items_center().gap(px(8.))
+                                        .child(h::Avatar::new("po-avatar").name("Sarah Johnson").size(Size::Sm))
+                                        .child(gpui::div().flex().flex_col()
+                                            .child(gpui::div().text_size(px(14.)).line_height(px(20.)).child("Sarah Johnson"))
+                                            .child(gpui::div().text_size(px(12.)).line_height(px(16.))
+                                                .font_weight(gpui::FontWeight::NORMAL).text_color(colors.muted).child("@sarahj")))),
                             )
+                            .panel_width(px(320.))
                             .id("po-interactive")
+                            .aria_label("Sarah Johnson")
                             .is_open(po_interactive_open)
                             .on_open_change(cx.listener(|this, open: &bool, _, cx| {
                                 set_popover_open(
@@ -1358,32 +1450,30 @@ impl Gallery {
                                 );
                                 cx.notify();
                             }))
-                            .title("Sarah Johnson")
-                            .child(
-                                gpui::div()
-                                    .flex()
-                                    .flex_col()
-                                    .gap(px(10.))
-                                    .child(gpui::div().child("Design lead, Berlin"))
-                                    .child(
-                                        h::Button::new("po-follow")
-                                            .label(if po_following {
-                                                "Following"
-                                            } else {
-                                                "Follow"
-                                            })
-                                            .size(Size::Sm)
-                                            .variant(if po_following {
-                                                Variant::Secondary
-                                            } else {
-                                                Variant::Primary
-                                            })
-                                            .on_press(cx.listener(move |this, _, _, cx| {
-                                                this.set_demo_flag("po-following", !po_following);
-                                                cx.notify();
-                                            })),
-                                    ),
-                            ),
+                            .child(gpui::div().flex().flex_col().gap(px(12.))
+                                .child(gpui::div().flex().items_center().justify_between()
+                                    .child(gpui::div().flex().items_center().gap(px(12.))
+                                        .child(h::Avatar::new("po-profile-avatar").name("Sarah Johnson"))
+                                        .child(gpui::div().flex().flex_col()
+                                            .child(gpui::div().font_weight(gpui::FontWeight::SEMIBOLD).child("Sarah Johnson"))
+                                            .child(gpui::div().text_size(px(14.)).text_color(colors.muted).child("@sarahj"))))
+                                    .child(h::Button::new("po-follow")
+                                        .label(if po_following { "Following" } else { "Follow" })
+                                        .size(Size::Sm)
+                                        .variant(if po_following { Variant::Tertiary } else { Variant::Primary })
+                                        .on_press(cx.listener(move |this, _, _, cx| {
+                                            this.set_demo_flag("po-following", !po_following);
+                                            cx.notify();
+                                        }))))
+                                .child(gpui::div().text_size(px(14.)).line_height(px(20.)).text_color(colors.muted)
+                                    .child("Product designer and creative director. Building beautiful experiences that matter."))
+                                .child(gpui::div().flex().gap(px(16.)).children(
+                                    [("892", "Following"), ("12.5K", "Followers")].map(|(count, label)| {
+                                        gpui::div().flex().items_center().gap(px(4.))
+                                            .child(gpui::div().font_weight(gpui::FontWeight::SEMIBOLD).child(count))
+                                            .child(gpui::div().text_size(px(14.)).text_color(colors.muted).child(label))
+                                    })
+                                ))),
                         )
                         .into_any_element()
                     }]),

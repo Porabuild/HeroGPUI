@@ -126,6 +126,9 @@ fn setup(cx: &mut App, theme: herogpui_theme::Theme, reduce_motion: bool) -> (f3
     if reduce_motion {
         herogpui_theme::set_reduce_motion(true, cx);
     }
+    if control::capture_ms().is_some() {
+        control::use_reference_time(cx);
+    }
     control::init_section_filter(cx);
     control::init_specimen_filter(cx);
     control::set_preview_only(

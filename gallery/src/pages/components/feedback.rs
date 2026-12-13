@@ -354,44 +354,41 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    specimen_body("progress-circle-main", row(vec![h::ProgressCircle::new().value(60.).into_any_element()]), cx),
+                    specimen_body("progress-circle-main", row(vec![h::ProgressCircle::new().id("progress-circle-main").aria_label("Loading").value(60.).into_any_element()]), cx),
                 ),
                 (
                     "Sizes",
-                    row(vec![
-                        specimen_body("progress-circle-size-Sm", h::ProgressCircle::new()
-                            .value(70.0)
-                            .size(Size::Sm)
-                            .into_any_element(), cx),
-                        specimen_body("progress-circle-size-Md", h::ProgressCircle::new()
-                            .value(70.0)
-                            .size(Size::Md)
-                            .into_any_element(), cx),
-                        specimen_body("progress-circle-size-Lg", h::ProgressCircle::new()
-                            .value(70.0)
-                            .size(Size::Lg)
-                            .into_any_element(), cx),
-                    ]),
+                    gpui::div().flex().items_center().gap(px(24.)).children(
+                        [(Size::Sm, 40.), (Size::Md, 60.), (Size::Lg, 80.)]
+                            .map(|(size, value)| {
+                                let key = format!("progress-circle-size-{size:?}");
+                                specimen_body(&key, h::ProgressCircle::new()
+                                    .id(SharedString::from(key.clone()))
+                                    .aria_label("Loading")
+                                    .value(value)
+                                    .size(size)
+                                    .into_any_element(), cx)
+                            })
+                    ).into_any_element(),
                 ),
                 (
                     "Colors",
-                    row(Color::ALL
-                        .iter()
-                        .map(|c| {
-                                {
-                                    let key = format!("progress-circle-color-{c:?}");
-                                    specimen_body(&key, spec(
-                                        c.label(),
-                                        h::ProgressCircle::new().value(70.0).color(*c),
-                                        cx,
-                                    ), cx)
-                                }
+                    gpui::div().flex().items_center().gap(px(24.)).children(
+                        Color::ALL.iter().map(|c| {
+                            let key = format!("progress-circle-color-{c:?}");
+                            specimen_body(&key, h::ProgressCircle::new()
+                                .id(SharedString::from(key.clone()))
+                                .aria_label(c.label())
+                                .value(60.)
+                                .color(*c)
+                                .into_any_element(), cx)
                         })
-                        .collect()),
+                    ).into_any_element(),
                 ),
                 (
                     "Indeterminate",
                     specimen_body("progress-circle-indeterminate", row(vec![h::ProgressCircle::new()
+                        .id("progress-circle-indeterminate").aria_label("Loading")
                         .is_indeterminate(true)
                         .into_any_element()]), cx),
                 ),
@@ -401,7 +398,7 @@ impl Gallery {
                         .flex()
                         .items_center()
                         .gap(px(12.))
-                        .child(h::ProgressCircle::new().value(75.))
+                        .child(h::ProgressCircle::new().id("progress-circle-label").aria_label("Complete").value(75.))
                         .child(gpui::div().text_size(px(14.)).child("75% Complete"))
                         .into_any_element()]), cx),
                 ),
@@ -415,7 +412,7 @@ impl Gallery {
                                     let key = format!("progress-circle-size-{sz:?}");
                                     specimen_body(&key, spec(
                                         sz.label(),
-                                        h::ProgressCircle::new().value(60.).size(*sz),
+                                        h::ProgressCircle::new().id(SharedString::from(format!("progress-svg-{sz:?}"))).aria_label(sz.label()).value(60.).size(*sz),
                                         cx,
                                     ), cx)
                                 }
@@ -428,7 +425,7 @@ impl Gallery {
                     "Determinate value changes interpolate the retained arc over HeroUI's 300ms ease-out stroke transition; reduced motion settles directly.",
                     specimen_body("progress-circle-transition", row(vec![
                         h::ProgressCircle::new()
-                            .id("progress-circle-transition-ring")
+                            .id("progress-circle-transition-ring").aria_label("Loading")
                             .value(circle_value)
                             .into_any_element(),
                         h::Button::new("progress-circle-transition-toggle")

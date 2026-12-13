@@ -774,7 +774,7 @@ async function runWorker({
     setStep("blank");
     const blankMark = errors.length;
     await cdp.send("Page.navigate", {
-      url: `${base}/index.html?preview=component&story=button&section=__smoke_blank__`,
+      url: `${base}/index.html?preview=component&referenceTime=1&story=button&section=__smoke_blank__`,
     });
     const blankReady = await waitReady(cdp);
     const blankErrors = failIfErrors(blankMark);
@@ -960,6 +960,7 @@ async function run(opts) {
     ...(opts.metal ? { requestedAngleBackend: "metal" } : {}),
     platform: `${process.platform}-${process.arch}`,
     stillMotion: "reduce",
+    timeFieldLocalTime: "12:00:00",
     viewport: opts.viewport
       ? `${opts.viewport.width}x${opts.viewport.height}@${opts.viewport.deviceScaleFactor}`
       : "1024x768@1",
@@ -1150,6 +1151,71 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
     await expectNode("listbox", "State");
     await evaluate(cdp, 'document.querySelector("[role=button]").click()');
     await expectNode("button", "State", { expanded: false });
+    await show("progress-circle");
+    await expectNode("progressbar", "Loading");
+    for (const [section, expected] of [
+      ["Usage", [60]],
+      ["Sizes", [40, 60, 80]],
+      ["Indeterminate", [null]],
+    ]) {
+      await show("progress-circle", section);
+      const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+      const values = nodes
+        .filter((n) => !n.ignored && n.role?.value === "progressbar" && n.name?.value === "Loading")
+        .map((n) => n.value?.value ?? null);
+      if (JSON.stringify(values) !== JSON.stringify(expected))
+        throw Error(`ProgressCircle ${section} values ${JSON.stringify(values)}`);
+    }
+    const openTrigger = async (story, section, label) => {
+      await show(story, section);
+      await expectNode("button", label);
+      await evaluate(cdp, 'document.querySelector("[role=button]").focus()');
+      await expectNode("button", label, { focused: true });
+      await pressKey(cdp, "Enter", "Enter", 13);
+    };
+    for (const [story, label, role, title] of [
+      [
+        "alert-dialog",
+        "Delete Item Permanently remove this item",
+        "alertdialog",
+        "Delete this item?",
+      ],
+      ["modal", "Settings Manage your preferences", "dialog", "Settings"],
+      ["popover", "User profile", "dialog", "Sarah Johnson"],
+      ["dropdown", "Jane Doe", "menu", ""],
+    ]) {
+      await openTrigger(
+        story,
+        story === "popover" ? "Interactive Content" : "Custom Trigger",
+        label,
+      );
+      await expectNode(role, title, { focused: true });
+      await pressKey(cdp, "Escape", "Escape", 27);
+      if (story === "alert-dialog") {
+        // The tagged alert dialog disables keyboard dismissal by default.
+        await settleShot(cdp);
+        await expectNode(role, title, { focused: true });
+        await evaluate(
+          cdp,
+          `document.querySelector('[role="button"][aria-label="Cancel"]').click()`,
+        );
+      }
+      await expectNode("button", label, { focused: true });
+    }
+    await openTrigger("dropdown", "With Multiple Selection", "Columns");
+    await expectNode("menuitemcheckbox", "Status", { disabled: true, checked: "false" });
+    await expectNode("menuitemcheckbox", "Name", { checked: "false" });
+    await pressKey(cdp, " ", "Space", 32);
+    await expectNode("menuitemcheckbox", "Name", { checked: "true" });
+    await pressKey(cdp, "Escape", "Escape", 27);
+    await expectNode("button", "Columns", { focused: true });
+    await openTrigger("dropdown", "With Single Selection", "Sort by");
+    await expectNode("menuitemradio", "Date", { checked: "true" });
+    await pressKey(cdp, "ArrowDown", "ArrowDown", 40);
+    await pressKey(cdp, " ", "Space", 32);
+    await expectNode("menuitemradio", "Size", { checked: "true" });
+    await pressKey(cdp, "Enter", "Enter", 13);
+    await expectNode("button", "Sort by", { focused: true });
     await show("label-messages", "Basic Validation");
     await evaluate(cdp, 'document.querySelector("[role=textbox]").click()');
     await expectNode("textbox", "Password", { focused: true });

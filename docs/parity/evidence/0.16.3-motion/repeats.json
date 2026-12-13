@@ -1,75 +1,32 @@
 {
   "status": "unreviewed",
-  "nativeBinarySha256": "6426ea07125cb05a92fa60bd90f2b7ccc204e785cef25e7d902c4696f71ca6d9",
+  "nativeBinarySha256": "7b54f3f790916b495ab349c5e8e57064fec39d49b6e2f615f0775b0d1e1fa734",
   "artifact": {
-    "inputsSha256": "ba2fd2afdb46db0d26dcb25a11a1157c5210301ee0e1a19d48495a5385396d32",
-    "artifactSha256": "a0d1976c06e9d561ec740ea9ae205b363616fb87b5657d26340ed8a7863353e2",
-    "glueSha256": "44766f0596f45f0450354bac3935845fe68f56ccbb22bee03c6c4a69a3ec57e3",
+    "inputsSha256": "bd65b67bcf3195f5e49d43dcb620abeb347bc2cdfe416efcd1393ef44e97bb88",
+    "artifactSha256": "dda86dfc35748b32c62cfd6064d61746b84582bbbbeff0a486f66ea90796269f",
+    "glueSha256": "11aceba406b3b5c73c126e063b3eec4ad75b883ddba165111683595e1bf26b82",
     "commit": null,
     "source": "local"
   },
   "native": {
     "captures": 1630,
-    "differences": [
-      {
-        "file": "time-field/disabled-state-dark.png",
-        "firstSha256": "3fc98f26d1392b9f9dcf596807672ee3d2d7e62b2c59f1d15e792c1d2f3b41ec",
-        "secondSha256": "c3aea581f4f5c4ae0840c8f823a8d97d1308cc6e1c26e5cc35470ba13506cc92",
-        "changedPixels": 1123,
-        "maxChannelError": 59,
-        "absoluteError": 131219,
-        "bounds": [
-          841,
-          577,
-          934,
-          600
-        ]
-      },
-      {
-        "file": "time-field/disabled-state-light.png",
-        "firstSha256": "5e990762ca728c8e1c05ced489a9cf3fe02a835b9d6ef6a00fe072bbd9fe96fe",
-        "secondSha256": "ac7c7246c54a931796eeccd3004ee5587566e349ed7121ff380155d3d031df0c",
-        "changedPixels": 1069,
-        "maxChannelError": 54,
-        "absoluteError": 111423,
-        "bounds": [
-          841,
-          578,
-          934,
-          600
-        ]
-      }
-    ]
+    "differences": []
   },
   "web": {
     "captures": 1630,
     "differences": [
       {
-        "file": "time-field/disabled-state-dark.png",
-        "firstSha256": "2c97199f799b569212c367aa5c117506b6c8ab24df05adc0668302faeeb586d3",
-        "secondSha256": "6c5bc50b574e9f8e8a74cdaf7e5bc9429847f6861c62fe61c13a64afe3b8bb4e",
-        "changedPixels": 263,
-        "maxChannelError": 59,
-        "absoluteError": 14391,
+        "file": "color-area/disabled-dark.png",
+        "firstSha256": "3429e011f93a477e930e41e40fe66fef84c2ad922c0da204b4a7e239b4819a25",
+        "secondSha256": "7cde6ea5cffcf578fc3a15fb0f9ecfe38c924476b3bcc1f2911c2c29e582183c",
+        "changedPixels": 400,
+        "maxChannelError": 12,
+        "absoluteError": 7701,
         "bounds": [
-          841,
-          578,
-          873,
-          599
-        ]
-      },
-      {
-        "file": "time-field/disabled-state-light.png",
-        "firstSha256": "55d8fe2dc271cd2915edda8abf912cac4f46ff906a2601f60caf3154cee6dfe3",
-        "secondSha256": "2fc13f6ecba9ff8801d59ff0605c1eca5ac472dcdcbf26f753d4a172a0a0be02",
-        "changedPixels": 260,
-        "maxChannelError": 54,
-        "absoluteError": 13012,
-        "bounds": [
-          841,
-          578,
-          873,
-          599
+          800,
+          481,
+          801,
+          881
         ]
       }
     ]

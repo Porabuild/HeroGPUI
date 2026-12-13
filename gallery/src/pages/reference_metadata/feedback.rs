@@ -285,6 +285,16 @@ const PROGRESS_CIRCLE_API: &[ApiDoc] = &[
     },
     ApiDoc {
         owner: "ProgressCircle",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Accessible name for a ring with a unique element id.",
+        rust_owner: "ProgressCircle",
+        rust: "aria_label(text) + id(ElementId)",
+        status: ImplementationStatus::Implemented,
+    },
+    ApiDoc {
+        owner: "ProgressCircle",
         prop: "value",
         ty: "number",
         default: "0",

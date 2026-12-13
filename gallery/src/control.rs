@@ -46,6 +46,15 @@ use crate::pages::Page;
 #[cfg(all(target_os = "macos", feature = "native-capture"))]
 pub mod fixed_clock;
 
+/// Use the same local time as the pinned HeroUI fixture for recorded
+/// TimeField examples. This never advances or freezes the animation clock.
+pub(crate) struct CaptureTime(pub herogpui_components::Time);
+impl Global for CaptureTime {}
+
+pub fn use_reference_time(cx: &mut App) {
+    cx.set_global(CaptureTime(herogpui_components::Time::new(12, 0)));
+}
+
 /// The section filter and the matches observed while rendering it.
 #[derive(Default)]
 pub struct SectionFilter {
@@ -916,6 +925,22 @@ mod tests {
             gallery.set_initial_page(Page::Button);
             gallery
         })
+    }
+
+    #[gpui::test]
+    fn reference_time_survives_gallery_replacement(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        cx.update(|cx| {
+            assert!(cx.try_global::<CaptureTime>().is_none());
+            use_reference_time(cx);
+            let request =
+                Request::parse("seq=clock\npage=Time Field\nsection=Disabled State\nreset=1")
+                    .unwrap();
+            assert!(apply(request, window, FrameAck::default(), cx));
+            window.entity(cx).unwrap().read_with(cx, |gallery, cx| {
+                assert_eq!(gallery.demo_now(cx), herogpui_components::Time::new(12, 0));
+            });
+        });
     }
 
     #[test]

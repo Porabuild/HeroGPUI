@@ -563,7 +563,7 @@
       {
         "state": "Selected",
         "selector": "[data-selected=\"true\"] / aria-selected",
-        "description": "Item is selected in single or multiple mode.",
+        "description": "Space selects an item in single or multiple mode and leaves the menu open. Enter selects and closes.",
         "rust": "selected_keys + selection_mode",
         "status": "implemented"
       },
@@ -597,7 +597,7 @@
       },
       {
         "token": ".dropdown__trigger",
-        "description": "Trigger base, cursor and focus surface.",
+        "description": "Trigger base and cursor. Enter and Escape restore keyboard focus to the opening control when available.",
         "rust": "Dropdown::render trigger_wrap + cursor_pointer",
         "status": "partial"
       },
@@ -19025,6 +19025,16 @@
         "description": "Optional GPUI identity. A named ring reports role=progressbar with the same value range as ProgressBar.",
         "rustOwner": "ProgressCircle",
         "rust": "id(ElementId)",
+        "status": "implemented"
+      },
+      {
+        "owner": "ProgressCircle",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Accessible name for a ring with a unique element id.",
+        "rustOwner": "ProgressCircle",
+        "rust": "aria_label(text) + id(ElementId)",
         "status": "implemented"
       },
       {
