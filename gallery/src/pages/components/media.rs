@@ -292,7 +292,7 @@ impl Gallery {
                         .into_any_element()]), cx),
                 ),
                 (
-                    "Overlap", "`ring` is a solid 2px outline in the background color. v3's default `clip` cuts a transparent crescent, which gpui cannot mask; the port paints that crescent in the background color, so both read the same on a solid background.",
+                    "Overlap", "Clip reveals the stripes through the seam between fallback fills. Ring paints a 2px outline in the page background color. Images and custom geometry can still require a solid seam.",
                     specimen_body("avatar-group-overlap",
                         gpui::div().flex().flex_col().items_start().gap(px(24.))
                             .children([

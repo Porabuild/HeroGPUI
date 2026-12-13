@@ -1,4 +1,4 @@
-//! AvatarGroup — port of `@heroui/react` v3.2.6 `AvatarGroup` and
+//! AvatarGroup — port of `@heroui/react` v3.2.7 `AvatarGroup` and
 //! `AvatarGroup.Count` (`avatar-group/avatar-group.tsx`,
 //! `styles/components/avatar-group.css`).
 //!
@@ -12,21 +12,14 @@
 //! gap and no overlap. Stacked siblings overlap by
 //! `--avatar-group-overlap` (8px). The group authors no `role`, like v3.
 //!
-//! # Platform limitation: `overlap="clip"`
+//! # Stacked seams
 //!
-//! v3's default clip mode cuts a transparent crescent out of every avatar
-//! except the last with a CSS `mask-image: radial-gradient(...)`. The pinned
-//! `gpui-pre` 0.3.11 has no alpha or shape mask: `ContentMask` is a
-//! rectangle (`window.rs`, `pub struct ContentMask { bounds }`) and the scene
-//! offers only quads, shadows, paths and sprites. The port therefore paints
-//! the crescent instead of cutting it: every stacked avatar after the first
-//! carries a `--avatar-group-seam` (2px) ring in the theme's `--background`
-//! colour, which covers exactly the region the mask would remove from its
-//! predecessor, plus v3's `padding-inline-end: overlap * .35` fallback nudge
-//! on every avatar except the last. On a solid `--background` surface the
-//! result matches; over an image, gradient or any other colour the seam is
-//! that solid colour, not transparent. `Ring` is v3's own
-//! `box-shadow: 0 0 0 2px var(--background)` on every stacked child.
+//! Clip draws the fallback fill with the next rounded outline removed.
+//! GPUI 0.3.0 only provides rectangular content masks. Portraits, delayed
+//! fallbacks, custom root styles, mismatched geometry and large overlaps
+//! retain a background-colored seam. Custom content inside a fallback is
+//! still clipped to the rectangular avatar bounds. Ring always paints a
+//! background-colored shadow on each stacked child.
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
@@ -42,8 +35,7 @@ use crate::avatar::{Avatar, AvatarVariant, GroupDecor};
 /// [`AvatarGroup::is_grid`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AvatarGroupOverlap {
-    /// `.avatar-group--clip`: v3's transparent crescent seam, approximated
-    /// with a `--background` seam (see the module docs).
+    /// Transparent cut in supported fallback fills (see the module docs).
     #[default]
     Clip,
     /// `.avatar-group--ring`: a solid 2px `--background` ring.
@@ -328,19 +320,26 @@ impl RenderOnce for AvatarGroup {
         let stacked = !self.is_grid;
         let last = items.len().saturating_sub(1);
         let mut prev_is_avatar = false;
+        let mut prev_cut = false;
         let mut children: Vec<AnyElement> = Vec::with_capacity(items.len());
-        for (i, item) in items.into_iter().enumerate() {
+        let mut members = items.into_iter().enumerate().peekable();
+        while let Some((i, item)) = members.next() {
             match item {
                 Member::Avatar(avatar) => {
                     // `.avatar + .avatar` / `.avatar + .avatar-group__count`.
                     let follows = stacked && prev_is_avatar;
+                    let cut = stacked
+                        && self.overlap == AvatarGroupOverlap::Clip
+                        && matches!(members.peek(), Some((_, Member::Avatar(next)))
+                            if avatar.can_cut_before(next, self.overlap_distance, self.seam));
                     let seam = match self.overlap {
                         AvatarGroupOverlap::Ring => stacked,
                         // Painted crescent: the seam around this avatar
                         // covers the cut v3 masks out of its predecessor.
-                        AvatarGroupOverlap::Clip => follows,
+                        AvatarGroupOverlap::Clip => follows && !prev_cut,
                     };
                     let decor = GroupDecor {
+                        cut: cut.then_some((self.overlap_distance, self.seam)),
                         margin_start: follows.then_some(self.overlap_distance),
                         seam: seam.then_some((self.seam, background)),
                         fallback_pad_end: (stacked
@@ -349,6 +348,7 @@ impl RenderOnce for AvatarGroup {
                             .then(|| self.overlap_distance * 0.35),
                     };
                     children.push(avatar.group_decor(decor).into_any_element());
+                    prev_cut = cut;
                     prev_is_avatar = true;
                 }
                 Member::Element(element) => {

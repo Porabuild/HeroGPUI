@@ -214,6 +214,34 @@ def check_range_segments(image):
     check_box(mask.crop((590, 560, 700, 620)), (29, 18, 55, 45), tolerance=2)
 
 
+def check_avatar_overlap(image):
+    """Clip exposes the striped backdrop while ring keeps the page color."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    rgb = image.convert("RGB")
+    # Scan through the first seam of each row. Both themes tint the
+    # backdrop red, with stronger stripes in clip mode and a neutral ring below.
+    def tint(y):
+        red, green, _ = rgb.getpixel((230, y))
+        return red - green
+
+    clip = [tint(y) for y in range(511, 530)]
+    ring = [tint(y) for y in range(807, 826)]
+    if min(clip) < 5 or max(clip) < 25 or max(map(abs, ring)) > 2:
+        raise ValueError(f"unexpected avatar seams: clip={clip}, ring={ring}")
+
+
+def check_avatar_count(image):
+    """Wide KW initials must stop before the seam on the small avatars."""
+    if image.size != (720, 1280):
+        raise ValueError(f"unexpected narrow capture dimensions {image.size}")
+    mask = ink(image.convert("RGB"))
+    if not mask.crop((308, 630, 348, 650)).getbbox():
+        raise ValueError("missing second avatar initials")
+    if mask.crop((349, 631, 351, 645)).getbbox():
+        raise ValueError("avatar initials extend through the seam")
+
+
 def check_avatar_sizes(image):
     """The small caption leads the three evenly spaced avatar groups."""
     if image.size != (720, 1280):
@@ -261,6 +289,8 @@ def main():
         for name, check_narrow in (("typography/scale", check_scale),
                                    ("accordion/faq-layout", check_faq),
                                    ("accordion/controlled", check_accordion_controls),
+                                   ("avatar-group/overlap", check_avatar_overlap),
+                                   ("avatar-group/with-count", check_avatar_count),
                                    ("avatar-group/sizes", check_avatar_sizes),
                                    ("badge/with-content", check_badge_content),
                                    ("button/with-icons", check_button_icons),

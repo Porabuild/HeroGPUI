@@ -337,7 +337,7 @@ const AVATAR_GROUP_API: &[ApiDoc] = &[
         prop: "overlap",
         ty: "'clip' | 'ring'",
         default: "'clip'",
-        description: "Stacked overlap style; ignored with `isGrid`. `ring` is the 2px `--background` outline. `clip` is v3's transparent crescent mask, which gpui cannot draw (no alpha masks): the port paints the same crescent as a 2px `--background` seam, identical on a solid background but not transparent over images or gradients.",
+        description: "Stacked overlap style, ignored in grid mode. Clip removes the next rounded outline from standard fallback fills. Ring paints a 2px background outline around every avatar.",
         rust_owner: "AvatarGroup",
         rust: "overlap(AvatarGroupOverlap)",
         status: ImplementationStatus::Partial,
@@ -465,9 +465,9 @@ const AVATAR_GROUP_STYLING: &[StyleDoc] = &[
     },
     StyleDoc {
         class_or_token: ".avatar-group--clip",
-        value: "mask-image: radial-gradient(circle at <next avatar center>, transparent <r + seam>, #000 ...) on every avatar except the last",
-        description: "Platform-limited: gpui-pre 0.3.11 has only rectangular content masks, so the transparent crescent cannot be cut. The port paints it instead — a 2px `--background` seam around each avatar that follows another — which matches on a solid background but is opaque over images or gradients.",
-        rust: "AvatarGroupOverlap::Clip => follows (BoxShadow seam in colors.background)",
+        value: "mask with exclude compositing against the next rounded rectangle grown by --avatar-group-seam",
+        description: "GPUI supports rectangular content masks. Matching fallback fills can expose the underlying surface with a path. Images, delayed fallbacks, custom root styles, mismatched geometry and large overlaps retain the solid seam. Custom fallback content still has rectangular clipping.",
+        rust: "Avatar::can_cut_before, clipped_fill and GroupDecor::seam",
         status: ImplementationStatus::Partial,
     },
     StyleDoc {

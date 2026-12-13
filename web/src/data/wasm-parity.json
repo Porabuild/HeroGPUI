@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "c4dee698cbc1a5b00a83e3f9bd45eb5a52ea55a50c169e5ad47f388f8bf86199",
+  "inputsSha256": "1c1d803a46f92e67cc769d9a0e3882726abeb44b52797f076adc7fd23b612a20",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -224,7 +224,7 @@
     },
     "avatar-group/Overlap": {
       "codeSha256": "3395440fa6f4ee15385bedede3e00d037fe7fe48e676afe1b2598997338139fe",
-      "descriptionSha256": "de7936e788e6510b497b6f3c4741de4b22b71a0f2afbf9b509c14d4993a7a850"
+      "descriptionSha256": "742016806b518f1dbf51cc77c88beeff75aa4f124807988903dfd2c608b18194"
     },
     "avatar-group/Sizes": {
       "codeSha256": "fe9f5527a2a87d91008d32e898b3acdbadfac78adc825816703ce342c0f35077",
