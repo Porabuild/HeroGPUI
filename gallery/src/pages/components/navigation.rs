@@ -392,6 +392,7 @@ impl Gallery {
                                 "disclosure-usage",
                                 "Preview HeroUI Native",
                             )
+                            .sx(|el| el.w_full().min_w(px(0.)).text_center())
                             .is_expanded(self.disclosure_usage_expanded)
                             .on_expanded_change(cx.listener(|this, v: &bool, _, cx| {
                                 this.disclosure_usage_expanded = *v;
@@ -399,6 +400,8 @@ impl Gallery {
                             }))
                             .child(
                                 gpui::div()
+                                    .w_full()
+                                    .min_w(px(0.))
                                     .flex()
                                     .flex_col()
                                     .items_center()

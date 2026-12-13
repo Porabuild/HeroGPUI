@@ -670,6 +670,55 @@ fn accordion_identical_item_keys_stay_independent_per_instance(cx: &mut TestAppC
 // reports the complete next set from both controlled and uncontrolled modes.
 
 #[gpui::test]
+fn disclosure_panel_does_not_enlarge_the_inline_trigger(cx: &mut TestAppContext) {
+    let changes = events();
+    let observed = changes.clone();
+    let cx = open_host(cx, move || {
+        let changes = changes.clone();
+        Disclosure::new("inline-trigger", "Details")
+            .sx(|el| el.w(px(400.)))
+            .default_expanded(true)
+            .on_expanded_change(move |expanded: &bool, _, _| {
+                changes.borrow_mut().push(expanded.to_string());
+            })
+            .child(gpui::div().w(px(360.)).h(px(36.)))
+            .into_any_element()
+    });
+
+    // Empty heading space is outside the inline Button, even beside a wide panel.
+    click(cx, 350., 18.);
+    assert!(observed.borrow().is_empty());
+    click(cx, 60., 18.);
+    flush_frame(cx);
+    settle_collapsible(cx);
+    click(cx, 350., 18.);
+    assert_eq!(observed.borrow().as_slice(), ["false"]);
+    click(cx, 60., 18.);
+    assert_eq!(observed.borrow().as_slice(), ["false", "true"]);
+}
+
+#[gpui::test]
+fn centered_disclosure_only_activates_inside_the_trigger(cx: &mut TestAppContext) {
+    let changes = events();
+    let observed = changes.clone();
+    let cx = open_host(cx, move || {
+        let changes = changes.clone();
+        Disclosure::new("centered-trigger", "Details")
+            .sx(|el| el.w(px(400.)).text_center())
+            .on_expanded_change(move |expanded: &bool, _, _| {
+                changes.borrow_mut().push(expanded.to_string());
+            })
+            .child("Content")
+            .into_any_element()
+    });
+    click(cx, 20., 18.);
+    click(cx, 380., 18.);
+    assert!(observed.borrow().is_empty());
+    click(cx, 200., 18.);
+    assert_eq!(observed.borrow().as_slice(), ["true"]);
+}
+
+#[gpui::test]
 fn disclosure_uncontrolled_press_opens_and_closes_its_body(cx: &mut TestAppContext) {
     let pressed = events();
     let probes = pressed.clone();

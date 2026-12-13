@@ -2,8 +2,8 @@
   "status": "measured-gap",
   "viewport": "360x640@2",
   "stage": "plain",
-  "nativeBinarySha256": "105db6d961aabee15d6f666cfc7ce391d52b368506c55769778f10ac733931e3",
-  "webArtifactSha256": "036b86c6623af31d0b3ecee3ccc6a0a8e03358878c4aac0914ea17feed3ce94e",
+  "nativeBinarySha256": "ed244d6ce768bb48902c95d7cbe4099bf1d26159b5f8832f3214becf705c5788",
+  "webArtifactSha256": "a5bebdfe2de3d9634cc9716e428a3d2cf589603074575ecfc066c372000f991c",
   "beforeNativeSha256": "815eaa37bf9880faea8053d038864ea0b62881c49d56cb5e560cb65fb9e3cd20",
   "beforeWebSha256": "2ec105c6c14270de2f15b0386165ecc726fee3f82a18e72511020af3c4d0fa9e",
   "measurements": [

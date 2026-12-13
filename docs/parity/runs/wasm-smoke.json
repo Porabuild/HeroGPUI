@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "84bdf61ed521e3b4dc6d7088222b9bed1a4aa0d99e985ab4cdd940b2a102e310",
-    "artifactSha256": "036b86c6623af31d0b3ecee3ccc6a0a8e03358878c4aac0914ea17feed3ce94e",
-    "glueSha256": "dcd1d8b088500693a8b4c784f599f176377e2a0e362f6bc298f2220be0692bf2",
+    "inputsSha256": "ca04c5229a074d68f8a25dc3c5634519f6644a8af81b6e55850587c3e40950e6",
+    "artifactSha256": "a5bebdfe2de3d9634cc9716e428a3d2cf589603074575ecfc066c372000f991c",
+    "glueSha256": "8f1bd52ddf7ca7e80bd67a150dc6597cb9a2fbdba3e937041dd40f8a49a6cd64",
     "commit": null,
     "source": "local"
   },
@@ -16,12 +16,12 @@
   "stage": "plain",
   "timeFieldLocalTime": "12:00:00",
   "viewport": "1024x681@2",
-  "boot_ms": 276,
+  "boot_ms": 277,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "276 ms"
+      "detail": "277 ms"
     },
     {
       "name": "blank-baseline",
@@ -5402,7 +5402,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "300894ca5ca2fbba862eacf5ebeaa4ff1989d46e09ca6648ab01c70b88cb4862",
+      "screenshot_sha256": "9a647c1a034a6bc9d303da3d146871bcf489fe88010389223ff11b7a9a37027c",
       "detail": null
     },
     {
@@ -5411,7 +5411,7 @@
       "section": "Controlled",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "7578ab6966f0df53b6b8af7a7049e69b572ec213994a9810a79fea26305b2e4c",
+      "screenshot_sha256": "e30a52f4831162ef919cac3a8946dc1064876bd265088e1ccf3d40279de3c3b2",
       "detail": null
     },
     {
@@ -5420,7 +5420,7 @@
       "section": "Render Function",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "d2744d07da36d0cbcde92a78e221b467a7b9a101886993e151270c051235252f",
+      "screenshot_sha256": "35ddee1f1b514d849b23f27bafaf452aa14c718a7caa7bcf69aac1f9baf36426",
       "detail": null
     },
     {
@@ -5429,7 +5429,7 @@
       "section": "Single",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "b0f4eeea7126d3b6ae03f1cb88e7077a70a1975c57f21fb1ffd1103cf373ba8d",
+      "screenshot_sha256": "5cb4bdbd7d52625b8b1deff036474b9d5cd3362cfa1566e0aea945e263f0926a",
       "detail": null
     },
     {
@@ -5438,7 +5438,7 @@
       "section": "Group",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "84d021a3fcbdf050fab6f8f2997dff00f8fa699195ff713348e6b24cf086b634",
+      "screenshot_sha256": "65867ae7dcedd2d604dd9a23fa574121585ea7b7d13b89c52b27601cddbdf613",
       "detail": null
     },
     {
@@ -5447,7 +5447,7 @@
       "section": "Disabled Group",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "fb3ba12886cede38f218e7d4b2e56cb1d6f5513a64b893384710ebac5b42beb9",
+      "screenshot_sha256": "2dcefbec9b1fa4284830f68fceed83afed140c42d68dc970246a16d78709cf9c",
       "detail": null
     },
     {

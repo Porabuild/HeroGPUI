@@ -206,6 +206,32 @@ resizes a live window across the breakpoint and checks explicit height too.
 
 ## Active macOS window
 
+[Disclosure focus](disclosure-focus.json) records Tab, Space and Enter in
+Usage with the light theme, reduced motion and an 800 × 620 point window.
+The window-only image includes the title bar. Take the bounding rectangle
+of pixels matching the sampled focus blue within the recorded strip.
+Opening the panel previously stretched the ring from 422 to 1,208 physical
+pixels. A click at x = 350 in a 400 point left-aligned heading also toggled
+the panel outside the button. The heading now positions an inline button.
+The ring stays 422 pixels wide in all three captures. AX reports the same
+206 point button width while the panel button disappears and reappears.
+The tests `disclosure_panel_does_not_enlarge_the_inline_trigger` and
+`centered_disclosure_only_activates_inside_the_trigger` exercise the
+click targets. The QR and icon composition and macOS expansion attribute
+remain separate issues.
+
+The corresponding Chrome probe sends a pointer click 15 points left of
+the trigger, then two clicks at its live center. At both widths, the
+outside click leaves the panel open. The first inside click closes it
+and the second opens it. The reported trigger stays 206 points wide.
+At 360 points in light mode, the new layout increases the macOS to Chrome
+absolute RGB error from 848,724 to 1,009,112. Four text regions account
+for 1,007,290 of the latter total. Their physical rectangles, using
+exclusive right and bottom coordinates, are (181, 440, 495, 488),
+(58, 549, 660, 636), (94, 659, 626, 705) and (190, 749, 530, 795).
+The two paragraphs now wrap identically. Keep the full-frame comparison
+open for the remaining letter and edge differences.
+
 [Foreground observations](foreground.json) record an 800 × 620 point
 gallery window with reduced motion. Each Usage example was mounted on a
 fresh root. Connect an AX client before sending the input tokens through the

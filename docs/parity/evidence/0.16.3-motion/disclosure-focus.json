@@ -1,0 +1,617 @@
+{
+  "status": "measured-gap",
+  "theme": "light",
+  "viewport": "800x620@2",
+  "motion": "reduce",
+  "section": "disclosure/usage",
+  "captureSize": [
+    1600,
+    1304
+  ],
+  "sampleBounds": [
+    0,
+    360,
+    1600,
+    760
+  ],
+  "focusRgb": [
+    61,
+    134,
+    239
+  ],
+  "measurements": [
+    {
+      "stage": "before",
+      "nativeBinarySha256": "105db6d961aabee15d6f666cfc7ce391d52b368506c55769778f10ac733931e3",
+      "states": [
+        {
+          "input": "key:tab",
+          "sha256": "efa4f62a9ab557ec2cc04b023d2dbf4aa0ba255062816a8ccd2b49a4eb5594a9",
+          "bounds": [
+            196,
+            487,
+            1404,
+            569
+          ],
+          "width": 1208,
+          "focus": "Preview HeroUI Native"
+        },
+        {
+          "input": "key:space",
+          "sha256": "9f97bbddb0647d2495da8deeb0cdaa87e30533cce5bff7b8ab3d7eeba70e2733",
+          "bounds": [
+            589,
+            643,
+            1011,
+            725
+          ],
+          "width": 422,
+          "focus": "Preview HeroUI Native"
+        },
+        {
+          "input": "key:enter",
+          "sha256": "efa4f62a9ab557ec2cc04b023d2dbf4aa0ba255062816a8ccd2b49a4eb5594a9",
+          "bounds": [
+            196,
+            487,
+            1404,
+            569
+          ],
+          "width": 1208,
+          "focus": "Preview HeroUI Native"
+        }
+      ]
+    },
+    {
+      "stage": "after",
+      "nativeBinarySha256": "ed244d6ce768bb48902c95d7cbe4099bf1d26159b5f8832f3214becf705c5788",
+      "states": [
+        {
+          "input": "key:tab",
+          "sha256": "7180a5334ff783698e5eb2de8f22e0f800c307294f0c1d0db0932a33ef22ea9f",
+          "bounds": [
+            589,
+            467,
+            1011,
+            549
+          ],
+          "width": 422,
+          "focus": "Preview HeroUI Native",
+          "focusedWidthPoints": 206,
+          "namedButtons": [
+            "Preview HeroUI Native",
+            "Download on App Store"
+          ]
+        },
+        {
+          "input": "key:space",
+          "sha256": "9f97bbddb0647d2495da8deeb0cdaa87e30533cce5bff7b8ab3d7eeba70e2733",
+          "bounds": [
+            589,
+            643,
+            1011,
+            725
+          ],
+          "width": 422,
+          "focus": "Preview HeroUI Native",
+          "focusedWidthPoints": 206,
+          "namedButtons": [
+            "Preview HeroUI Native"
+          ]
+        },
+        {
+          "input": "key:enter",
+          "sha256": "7180a5334ff783698e5eb2de8f22e0f800c307294f0c1d0db0932a33ef22ea9f",
+          "bounds": [
+            589,
+            467,
+            1011,
+            549
+          ],
+          "width": 422,
+          "focus": "Preview HeroUI Native",
+          "focusedWidthPoints": 206,
+          "namedButtons": [
+            "Preview HeroUI Native",
+            "Download on App Store"
+          ]
+        }
+      ]
+    }
+  ],
+  "browserClicks": {
+    "artifact": {
+      "inputsSha256": "ca04c5229a074d68f8a25dc3c5634519f6644a8af81b6e55850587c3e40950e6",
+      "artifactSha256": "a5bebdfe2de3d9634cc9716e428a3d2cf589603074575ecfc066c372000f991c",
+      "glueSha256": "8f1bd52ddf7ca7e80bd67a150dc6597cb9a2fbdba3e937041dd40f8a49a6cd64",
+      "commit": null,
+      "source": "local"
+    },
+    "observations": [
+      {
+        "width": 1024,
+        "before": [
+          {
+            "label": "Download on App Store",
+            "x": 417,
+            "y": 386.5,
+            "w": 190,
+            "h": 36,
+            "expanded": null
+          },
+          {
+            "label": "Preview HeroUI Native",
+            "x": 409,
+            "y": 234.5,
+            "w": 206,
+            "h": 36,
+            "expanded": "true"
+          }
+        ],
+        "outside": [
+          {
+            "label": "Download on App Store",
+            "x": 417,
+            "y": 386.5,
+            "w": 190,
+            "h": 36,
+            "expanded": null
+          },
+          {
+            "label": "Preview HeroUI Native",
+            "x": 409,
+            "y": 234.5,
+            "w": 206,
+            "h": 36,
+            "expanded": "true"
+          }
+        ],
+        "closed": [
+          {
+            "label": "Preview HeroUI Native",
+            "x": 409,
+            "y": 322.5,
+            "w": 206,
+            "h": 36,
+            "expanded": "false"
+          }
+        ],
+        "reopened": [
+          {
+            "label": "Preview HeroUI Native",
+            "x": 409,
+            "y": 234.5,
+            "w": 206,
+            "h": 36,
+            "expanded": "true"
+          },
+          {
+            "label": "Download on App Store",
+            "x": 417,
+            "y": 386.5,
+            "w": 190,
+            "h": 36,
+            "expanded": null
+          }
+        ]
+      },
+      {
+        "width": 360,
+        "before": [
+          {
+            "label": "Preview HeroUI Native",
+            "x": 77,
+            "y": 230.5,
+            "w": 206,
+            "h": 40,
+            "expanded": "true"
+          },
+          {
+            "label": "Download on App Store",
+            "x": 85,
+            "y": 386.5,
+            "w": 190,
+            "h": 40,
+            "expanded": null
+          }
+        ],
+        "outside": [
+          {
+            "label": "Preview HeroUI Native",
+            "x": 77,
+            "y": 230.5,
+            "w": 206,
+            "h": 40,
+            "expanded": "true"
+          },
+          {
+            "label": "Download on App Store",
+            "x": 85,
+            "y": 386.5,
+            "w": 190,
+            "h": 40,
+            "expanded": null
+          }
+        ],
+        "closed": [
+          {
+            "label": "Preview HeroUI Native",
+            "x": 77,
+            "y": 320.5,
+            "w": 206,
+            "h": 40,
+            "expanded": "false"
+          }
+        ],
+        "reopened": [
+          {
+            "label": "Preview HeroUI Native",
+            "x": 77,
+            "y": 230.5,
+            "w": 206,
+            "h": 40,
+            "expanded": "true"
+          },
+          {
+            "label": "Download on App Store",
+            "x": 85,
+            "y": 386.5,
+            "w": 190,
+            "h": 40,
+            "expanded": null
+          }
+        ]
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "size": "1024x681",
+      "theme": "light",
+      "before": {
+        "id": "disclosure/usage",
+        "theme": "light",
+        "candidate": "disclosure/basic",
+        "nativeSHA256": "5499f63f28422e5ec991ddadbc351fd3d1d46a8cc236adddd21a00f4966c4b65",
+        "webSHA256": "300894ca5ca2fbba862eacf5ebeaa4ff1989d46e09ca6648ab01c70b88cb4862",
+        "nativeWeb": {
+          "changedPixels": 14622,
+          "maxChannelError": 208,
+          "absoluteError": 1021038,
+          "bounds": [
+            474,
+            513,
+            1573,
+            805
+          ]
+        },
+        "referenceSHA256": "13993b2c739e0727d65ab59a0881dd87515814f35e4a8d5e64d1bbca35bfb500",
+        "nativeReference": {
+          "changedPixels": 545109,
+          "maxChannelError": 251,
+          "absoluteError": 44796329,
+          "bounds": [
+            428,
+            269,
+            1620,
+            1077
+          ]
+        },
+        "webReference": {
+          "changedPixels": 543114,
+          "maxChannelError": 251,
+          "absoluteError": 44384737,
+          "bounds": [
+            428,
+            269,
+            1620,
+            1077
+          ]
+        }
+      },
+      "after": {
+        "id": "disclosure/usage",
+        "theme": "light",
+        "candidate": "disclosure/basic",
+        "nativeSHA256": "cbe622450d39f0aa7af99338683d79281e7d20a2727872d15c8beafe71c52619",
+        "webSHA256": "9a647c1a034a6bc9d303da3d146871bcf489fe88010389223ff11b7a9a37027c",
+        "nativeWeb": {
+          "changedPixels": 14578,
+          "maxChannelError": 208,
+          "absoluteError": 999486,
+          "bounds": [
+            654,
+            493,
+            1386,
+            825
+          ]
+        },
+        "referenceSHA256": "13993b2c739e0727d65ab59a0881dd87515814f35e4a8d5e64d1bbca35bfb500",
+        "referenceImages": "failed",
+        "nativeReference": {
+          "changedPixels": 425287,
+          "maxChannelError": 251,
+          "absoluteError": 41053602,
+          "bounds": [
+            579,
+            269,
+            1469,
+            1077
+          ]
+        },
+        "webReference": {
+          "changedPixels": 422977,
+          "maxChannelError": 251,
+          "absoluteError": 40631766,
+          "bounds": [
+            579,
+            269,
+            1469,
+            1077
+          ]
+        }
+      }
+    },
+    {
+      "size": "1024x681",
+      "theme": "dark",
+      "before": {
+        "id": "disclosure/usage",
+        "theme": "dark",
+        "candidate": "disclosure/basic",
+        "nativeSHA256": "c144d73489c7d2b217931ad43c5639c7b7b45776d68d3ebd2090c7270ca55f32",
+        "webSHA256": "c4c527b1746cd6741225c1a96f28900d3d3b9d94d78cb861ee7ee4fefd7c28c8",
+        "nativeWeb": {
+          "changedPixels": 15237,
+          "maxChannelError": 208,
+          "absoluteError": 1129362,
+          "bounds": [
+            474,
+            513,
+            1573,
+            805
+          ]
+        },
+        "referenceSHA256": "fac0c523f6aa0343e2bcb71a2814a1da7be1f7826a453d57310905ca713d6ec3",
+        "nativeReference": {
+          "changedPixels": 531551,
+          "maxChannelError": 249,
+          "absoluteError": 61950600,
+          "bounds": [
+            441,
+            269,
+            1607,
+            1077
+          ]
+        },
+        "webReference": {
+          "changedPixels": 529067,
+          "maxChannelError": 249,
+          "absoluteError": 61035628,
+          "bounds": [
+            441,
+            269,
+            1607,
+            1077
+          ]
+        }
+      },
+      "after": {
+        "id": "disclosure/usage",
+        "theme": "dark",
+        "candidate": "disclosure/basic",
+        "nativeSHA256": "be539c87ce2ab5d7a2d1b8850e69e9ce5e98e6ee7530f63974ca81e37d336e4c",
+        "webSHA256": "99461176e224b4bf7c613aca660b53f220ef1affe1420e3d96826d347f178cd9",
+        "nativeWeb": {
+          "changedPixels": 15161,
+          "maxChannelError": 208,
+          "absoluteError": 1110601,
+          "bounds": [
+            654,
+            493,
+            1387,
+            825
+          ]
+        },
+        "referenceSHA256": "fac0c523f6aa0343e2bcb71a2814a1da7be1f7826a453d57310905ca713d6ec3",
+        "referenceImages": "failed",
+        "nativeReference": {
+          "changedPixels": 418762,
+          "maxChannelError": 249,
+          "absoluteError": 55111773,
+          "bounds": [
+            592,
+            269,
+            1456,
+            1077
+          ]
+        },
+        "webReference": {
+          "changedPixels": 415883,
+          "maxChannelError": 249,
+          "absoluteError": 54219728,
+          "bounds": [
+            592,
+            269,
+            1456,
+            1077
+          ]
+        }
+      }
+    },
+    {
+      "size": "360x640",
+      "theme": "light",
+      "before": {
+        "id": "disclosure/usage",
+        "theme": "light",
+        "candidate": "disclosure/basic",
+        "nativeSHA256": "5b0cf5bb9a586c5fbd4c3204d5aae6b117fbe1ebc96a31a116acc854469c3277",
+        "webSHA256": "d532ebb3010cdefed3b1e9248d66004d5894f397d2e689e0dad57fb41a1abf43",
+        "nativeWeb": {
+          "changedPixels": 12151,
+          "maxChannelError": 208,
+          "absoluteError": 848724,
+          "bounds": [
+            0,
+            468,
+            720,
+            768
+          ]
+        },
+        "referenceSHA256": "65d26136ded23cbd8d3123097cccdb1d2e72ba0a7414e371302b27793a5ca8ce",
+        "nativeReference": {
+          "changedPixels": 386761,
+          "maxChannelError": 251,
+          "absoluteError": 41529174,
+          "bounds": [
+            0,
+            220,
+            720,
+            1044
+          ]
+        },
+        "webReference": {
+          "changedPixels": 385005,
+          "maxChannelError": 251,
+          "absoluteError": 41221412,
+          "bounds": [
+            0,
+            220,
+            720,
+            1044
+          ]
+        }
+      },
+      "after": {
+        "id": "disclosure/usage",
+        "theme": "light",
+        "candidate": "disclosure/basic",
+        "nativeSHA256": "f18ae994bb1c794dc5e8b6f4ebf2d15c42d09ff55e59f6bc0f6a3bee3b8b90ce",
+        "webSHA256": "bdab1998d7d3f8e46fd92daacda1c042273a59c53d1d2f3b5a0d6ad3c3565de0",
+        "nativeWeb": {
+          "changedPixels": 14624,
+          "maxChannelError": 208,
+          "absoluteError": 1009112,
+          "bounds": [
+            71,
+            448,
+            641,
+            788
+          ]
+        },
+        "referenceSHA256": "65d26136ded23cbd8d3123097cccdb1d2e72ba0a7414e371302b27793a5ca8ce",
+        "referenceImages": "failed",
+        "nativeReference": {
+          "changedPixels": 362488,
+          "maxChannelError": 251,
+          "absoluteError": 41286849,
+          "bounds": [
+            3,
+            220,
+            717,
+            1044
+          ]
+        },
+        "webReference": {
+          "changedPixels": 360149,
+          "maxChannelError": 251,
+          "absoluteError": 40873651,
+          "bounds": [
+            3,
+            220,
+            717,
+            1044
+          ]
+        }
+      }
+    },
+    {
+      "size": "360x640",
+      "theme": "dark",
+      "before": {
+        "id": "disclosure/usage",
+        "theme": "dark",
+        "candidate": "disclosure/basic",
+        "nativeSHA256": "9f37525ec8ddcc361675ef08364e234f577cf351e5b994a9d34fcb24039043cd",
+        "webSHA256": "9f8d204a4a4a5a626828e9f7ddbec686942051e336c97fde5c690beb305592c1",
+        "nativeWeb": {
+          "changedPixels": 12606,
+          "maxChannelError": 208,
+          "absoluteError": 929384,
+          "bounds": [
+            0,
+            468,
+            720,
+            768
+          ]
+        },
+        "referenceSHA256": "297514d128980b86cf00c597b6524fddd3fafe5c73ec8d3f3c537529a05a6b28",
+        "nativeReference": {
+          "changedPixels": 386371,
+          "maxChannelError": 249,
+          "absoluteError": 55084124,
+          "bounds": [
+            0,
+            220,
+            720,
+            1044
+          ]
+        },
+        "webReference": {
+          "changedPixels": 384212,
+          "maxChannelError": 249,
+          "absoluteError": 54347538,
+          "bounds": [
+            0,
+            220,
+            720,
+            1044
+          ]
+        }
+      },
+      "after": {
+        "id": "disclosure/usage",
+        "theme": "dark",
+        "candidate": "disclosure/basic",
+        "nativeSHA256": "8e63f9f0c620a744fb1eb1becd04d35732f08e6f0bd70f11fe5fb4ebbc61bf8a",
+        "webSHA256": "f67cd9138fa5d68bc6bcad2913539f81aebaac3be02824478ddfc615259cacb5",
+        "nativeWeb": {
+          "changedPixels": 15169,
+          "maxChannelError": 208,
+          "absoluteError": 1115035,
+          "bounds": [
+            71,
+            448,
+            641,
+            788
+          ]
+        },
+        "referenceSHA256": "297514d128980b86cf00c597b6524fddd3fafe5c73ec8d3f3c537529a05a6b28",
+        "referenceImages": "failed",
+        "nativeReference": {
+          "changedPixels": 355747,
+          "maxChannelError": 249,
+          "absoluteError": 53808531,
+          "bounds": [
+            16,
+            220,
+            704,
+            1044
+          ]
+        },
+        "webReference": {
+          "changedPixels": 352857,
+          "maxChannelError": 249,
+          "absoluteError": 52928202,
+          "bounds": [
+            16,
+            220,
+            704,
+            1044
+          ]
+        }
+      }
+    }
+  ]
+}

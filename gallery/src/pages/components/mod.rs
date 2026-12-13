@@ -793,6 +793,9 @@ mod example_quality {
     #[test]
     fn disclosure_render_function_uses_live_component_state() {
         let page = page_fn(SRC, "disclosure");
+        let usage = section_body(page, "Usage");
+        assert!(usage.contains(".max_w(px(448.))"));
+        assert!(usage.contains(".sx(|el| el.w_full().min_w(px(0.)).text_center())"));
         assert_eq!(
             &section_titles(page)[..3],
             &["Usage", "Controlled", "Render Function"]

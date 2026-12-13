@@ -3,8 +3,8 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "936dca905585d993b4ca962e2fd7aa212681c5ae2ee56c2658539a2696f322d6",
-  "source_snapshot_sha256": "fbebc84410d4b65589ec963d6d9f5cbeb15f1bb19204d887ef5e2ef9c342ae09",
+  "inventory_verification_sha256": "6f343ea2873c80c809954b1c49519e5e6f8c01bde4a48e85225781ebe846d3d5",
+  "source_snapshot_sha256": "16f1c9ce93899f96f98797427d8e921c87cb858b18116b434f7913434dbdbfc9",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {

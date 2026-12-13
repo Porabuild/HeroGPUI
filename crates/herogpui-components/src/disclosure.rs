@@ -173,12 +173,25 @@ impl RenderOnce for Disclosure {
             }
         });
 
+        // The panel can be wider than its inline trigger. Stretch only the
+        // heading row, leaving the button's hit target and focus ring at its
+        // intrinsic width. Honor the same text alignment as an inline button.
+        let alignment = self
+            .sx
+            .as_ref()
+            .and_then(|style| style.text.text_align)
+            .unwrap_or_else(|| window.text_style().text_align);
+        let heading = gpui::div().flex().map(|row| match alignment {
+            gpui::TextAlign::Left => row.justify_start(),
+            gpui::TextAlign::Center => row.justify_center(),
+            gpui::TextAlign::Right => row.justify_end(),
+        });
         let mut el = gpui::div()
             .id(self.id.clone())
             .relative()
             .flex()
             .flex_col()
-            .child(trigger);
+            .child(heading.child(trigger));
         // v3 transitions measured height and opacity. The shared collapsible
         // helper retains the body for the 200ms closing phase and measures its
         // natural height before driving the clipped outer panel.

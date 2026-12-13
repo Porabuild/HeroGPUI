@@ -1139,14 +1139,14 @@ const DISCLOSURE_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Disclosure.Heading",
         slot: "disclosure-heading",
-        description: "Heading wrapper is built into the monolithic trigger row.",
+        description: "The built-in heading aligns the inline trigger with the root text alignment.",
         rust_owner: "Disclosure",
         status: ImplementationStatus::Partial,
     },
     PartDoc {
         name: "Disclosure.Trigger",
         slot: "disclosure-trigger",
-        description: "The built-in Button reports the current expanded state. Separate trigger composition is unavailable.",
+        description: "The built-in Button reports expansion and keeps its own focus and hit bounds when the panel grows. Separate trigger composition is unavailable.",
         rust_owner: "Disclosure",
         status: ImplementationStatus::Partial,
     },
