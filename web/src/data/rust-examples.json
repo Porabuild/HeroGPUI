@@ -3507,64 +3507,63 @@
     },
     {
       "heading": "In Surface",
-      "imports": "use herogpui::prelude::{FieldVariant, Surface, TextField};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{FieldVariant, InputType, Surface, TextArea, TextField};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![Surface::new()\n        .padding(px(24.))\n        .gap(px(16.))\n        .child(\n            TextField::new(self.demo_text(\"tf-surface\", \"\", cx))\n                .label(\"Full name\")\n                .placeholder(\"John\")\n                .variant(FieldVariant::Secondary)\n                .description(\"Use the secondary variant on a surface\"),\n        )\n        .into_any_element()])"
+      "code": "Surface::new()\n    .padding(px(24.))\n    .gap(px(16.))\n    .sx(|el| el.w_full().rounded(px(24.)))\n    .child(\n        TextField::new(self.demo_text(\"tf-surface\", \"\", cx))\n            .name(\"name\")\n            .label(\"Your name\")\n            .placeholder(\"John\")\n            .variant(FieldVariant::Secondary)\n            .description(\"We'll never share this with anyone else\")\n            .full_width()\n    )\n    .child(\n        TextField::new(self.demo_text(\"tf-surface-email\", \"\", cx))\n            .name(\"email\")\n            .input_type(InputType::Email)\n            .label(\"Email\")\n            .placeholder(\"john@example.com\")\n            .variant(FieldVariant::Secondary)\n            .full_width()\n    )\n    .child(\n        TextArea::new(self.demo_text(\"tf-surface-bio\", \"\", cx))\n            .name(\"bio\")\n            .label(\"Bio\")\n            .placeholder(\"Tell us about yourself...\")\n            .rows(4)\n            .variant(FieldVariant::Secondary)\n            .description(\"Minimum 4 rows\")\n            .full_width()\n    )"
     },
     {
       "heading": "With Description",
       "imports": "use herogpui::prelude::TextField;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![TextField::new(self.demo_text(\"tf-desc\", \"\", cx))\n        .label(\"Full name\")\n        .placeholder(\"Enter username\")\n        .description(\"As it appears on your ID.\")\n        .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![TextField::new(self.demo_text(\"tf-desc\", \"\", cx))\n        .name(\"username\")\n        .label(\"Username\")\n        .placeholder(\"Enter username\")\n        .description(\"Choose a unique username for your account\")\n        .into_any_element()])"
     },
     {
       "heading": "Required Field",
       "imports": "use herogpui::prelude::TextField;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![TextField::new(self.demo_text(\"tf-req\", \"\", cx))\n        .label(\"Full name\")\n        .placeholder(\"John Doe\")\n        .is_required(true)\n        .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![TextField::new(self.demo_text(\"tf-req\", \"\", cx))\n        .name(\"fullName\")\n        .label(\"Full Name\")\n        .placeholder(\"John Doe\")\n        .is_required(true)\n        .description(\"This field is required\")\n        .into_any_element()])"
     },
     {
       "heading": "Disabled State",
       "imports": "use herogpui::prelude::TextField;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![TextField::new(self.demo_text(\n        \"tf-dis\",\n        \"Ada Lovelace\",\n        cx,\n    ))\n    .label(\"Full name\")\n    .placeholder(\"Auto-generated\")\n    .is_disabled(true)\n    .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![TextField::new(self.demo_text(\n        \"tf-dis\",\n        \"USR-12345\",\n        cx\n    ))\n    .name(\"accountId\")\n    .label(\"Account ID\")\n    .placeholder(\"Auto-generated\")\n    .is_disabled(true)\n    .description(\"This field cannot be edited\")\n    .into_any_element()])"
     },
     {
       "heading": "Full Width",
-      "imports": "use herogpui::prelude::TextField;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{InputType, TextField};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![gpui::div()\n                 .w(px(400.))\n                 .child(TextField::new(self.demo_text(\"tf-full\", \"\", cx))\n                         .label(\"Full name\")\n                         .placeholder(\"John\")\n                         .full_width())\n                 .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(400.))\n    .max_w_full()\n    .gap(px(16.))\n    .child(\n        TextField::new(self.demo_text(\"tf-full\", \"\", cx))\n            .name(\"name\")\n            .label(\"Your name\")\n            .placeholder(\"John\")\n            .full_width()\n    )\n    .child(\n        TextField::new(self.demo_text(\"tf-full-password\", \"\", cx))\n            .name(\"password\")\n            .input_type(InputType::Password)\n            .label(\"Password\")\n            .is_required(true)\n            .is_invalid(true)\n            .error_message(\"Password must be longer than 8 characters\")\n            .full_width()\n    )"
     },
     {
       "heading": "Validation",
-      "imports": "use herogpui::prelude::TextField;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{TextArea, TextField};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![\n        TextField::new(self.demo_text(\"tf-validate\", \"\", cx,))\n            .label(\"Full name\")\n            .placeholder(\"jane_doe\")\n            .is_required(true)\n            .validate(|value| value\n                .trim()\n                .is_empty()\n                .then(|| \"Name is required\".into()))\n            .into_any_element(),\n        TextField::new(self.demo_text(\"tf-invalid\", \"\", cx))\n    .label(\"Full name\")\n    .placeholder(\"Ada Lovelace\")\n    // `isInvalid` marks it invalid from the outside, which is\n    // what a server-side error looks like.\n    .is_invalid(true)\n    .error_message(\"Name is required\")\n    .into_any_element()\n    ])"
+      "code": "let tf_username = self.demo_text(\"tf-validate\", \"\", cx);\nlet tf_validate_bio = self.demo_text(\"tf-validate-bio\", \"\", cx);\n\n{\n    let username_len = tf_username.read(cx).value().encode_utf16().count();\n    let bio_len = tf_validate_bio.read(cx).value().encode_utf16().count();\n    let username = TextField::new(&tf_username)\n        .name(\"username\")\n        .label(\"Username\")\n        .placeholder(\"jane_doe\")\n        .is_required(true)\n        .on_change(cx.listener(|_, _: &str, _, cx| cx.notify()));\n    let bio = TextArea::new(&tf_validate_bio)\n        .full_width()\n        .name(\"bio\")\n        .label(\"Bio\")\n        .placeholder(\"Tell us about yourself...\")\n        .is_required(true)\n        .on_change(cx.listener(|_, _: &str, _, cx| cx.notify()));\n    gpui::div()\n        .flex()\n        .flex_col()\n        .w_full()\n        .max_w(px(256.))\n        .gap(px(16.))\n        .child(if (1..3).contains(&username_len) {\n            username\n                .is_invalid(true)\n                .error_message(\"Username must be at least 3 characters.\")\n        } else {\n            username\n                .description(\"Choose a unique username for your profile.\")\n        })\n        .child(if (1..20).contains(&bio_len) {\n            bio.is_invalid(true)\n                .error_message(\"Bio must contain at least 20 characters.\")\n        } else {\n            bio.description(format!(\n                \"Minimum 20 characters ({bio_len}/20).\"\n            ))\n        })\n        .into_any_element()\n}"
     },
     {
       "heading": "Controlled",
-      "imports": "use herogpui::prelude::{ActiveTheme, TextField};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{App, px};\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{TextArea, TextField};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "let tf_controlled = self\n    .demo_text(\"tf-controlled\", \"\", cx)\n    .read(cx)\n    .value()\n    .to_owned();\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        gpui::div()\n            .w(px(256.))\n            .flex()\n            .flex_col()\n            .child(TextField::new(self.demo_text(\"tf-controlled\", \"\", cx))\n                        .label(\"Full name\")\n                        .placeholder(\"Jane\")\n                        .on_change(|_, _, _| {}))\n            .into_any_element(),\n        para(&format!(\"Value: {tf_controlled}\"), cx),\n    ])",
-      "helpers": "fn para(text: &str, cx: &App) -> gpui::AnyElement {\n    let colors = cx.colors();\n    gpui::div()\n        .text_size(px(14.5))\n        .line_height(px(24.))\n        .text_color(colors.foreground)\n        .max_w(px(720.))\n        .child(text.to_owned())\n        .into_any_element()\n}"
+      "code": "let tf_controlled = self.demo_text(\"tf-controlled\", \"\", cx);\nlet tf_bio = self.demo_text(\"tf-controlled-bio\", \"\", cx);\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .w_full()\n    .max_w(px(256.))\n    .gap(px(16.))\n    .child(\n        TextField::new(&tf_controlled)\n            .name(\"name\")\n            .label(\"Display name\")\n            .placeholder(\"Jane\")\n            .description(format!(\n                \"Characters: {}\",\n                tf_controlled.read(cx).value().encode_utf16().count()\n            ))\n            .on_change(cx.listener(|_, _: &str, _, cx| cx.notify()))\n    )\n    .child(\n        TextArea::new(&tf_bio)\n            .full_width()\n            .name(\"bio\")\n            .label(\"Bio\")\n            .placeholder(\"Tell us about yourself...\")\n            .description(format!(\n                \"Characters: {} / 200\",\n                tf_bio.read(cx).value().encode_utf16().count()\n            ))\n            .on_change(cx.listener(|_, _: &str, _, cx| cx.notify()))\n    )"
     },
     {
       "heading": "Error Message",
-      "imports": "use herogpui::prelude::TextField;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{InputType, TextField};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![TextField::new(self.demo_text(\"tf-error\", \"\", cx))\n        .label(\"Full name\")\n        .placeholder(\"Ada Lovelace\")\n        .is_required(true)\n        .error_message(\"This field is required.\")\n        .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![TextField::new(self.demo_text(\"tf-error\", \"\", cx))\n        .name(\"email\")\n        .input_type(InputType::Email)\n        .label(\"Email\")\n        .placeholder(\"user@example.com\")\n        .is_invalid(true)\n        .error_message(\"Please enter a valid email address\")\n        .into_any_element()])"
     },
     {
       "heading": "TextArea",
       "imports": "use herogpui::prelude::{TextArea, TextField};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![TextArea::new(self.demo_text(\"tf-area\", \"\", cx))\n        .label(\"Bio\")\n        .placeholder(\"Write your message here...\")\n        .rows(4)\n        .description(\"A `TextField` whose input is multi-line\")\n        .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![TextArea::new(self.demo_text(\"tf-area\", \"\", cx))\n        .full_width()\n        .name(\"message\")\n        .label(\"Message\")\n        .placeholder(\"Write your message here...\")\n        .rows(4)\n        .description(\"Maximum 500 characters\")\n        .into_any_element()])"
     },
     {
       "heading": "Input Types",
-      "imports": "use herogpui::prelude::{InputType, TextField};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Input, InputType, TextField};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![\n        TextField::new(self.demo_text(\"tf-pw\", \"\", cx))\n            .label(\"Password\")\n            .placeholder(\"••••••••\")\n            .input_type(InputType::Password)\n            .into_any_element(),\n        TextField::new(self.demo_text(\"tf-email\", \"\", cx))\n            .label(\"Email\")\n            .placeholder(\"user@example.com\")\n            .input_type(InputType::Email)\n            .into_any_element(),\n    ])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w_full()\n    .max_w(px(256.))\n    .gap(px(16.))\n    .child(\n        TextField::new(self.demo_text(\"tf-pw\", \"\", cx))\n            .name(\"password\")\n            .label(\"Password\")\n            .placeholder(\"••••••••\")\n            .input_type(InputType::Password)\n    )\n    .child(\n        Input::new(self.demo_text(\"tf-age\", \"\", cx))\n            .name(\"age\")\n            .label(\"Age\")\n            .placeholder(\"21\")\n            .input_type(InputType::Number)\n            .min(0.)\n            .max(150.)\n    )\n    .child(\n        TextField::new(self.demo_text(\"tf-email\", \"\", cx))\n            .name(\"email\")\n            .label(\"Email\")\n            .placeholder(\"user@example.com\")\n            .input_type(InputType::Email)\n    )\n    .child(\n        TextField::new(self.demo_text(\"tf-website\", \"\", cx))\n            .name(\"website\")\n            .label(\"Website\")\n            .placeholder(\"https://example.com\")\n            .input_type(InputType::Url)\n    )\n    .child(\n        TextField::new(self.demo_text(\"tf-phone\", \"\", cx))\n            .name(\"phone\")\n            .label(\"Phone\")\n            .placeholder(\"+1 (555) 000-0000\")\n            .input_type(InputType::Tel)\n    )"
     },
     {
       "heading": "Render Props",
@@ -4108,7 +4107,7 @@
       "description": "Tab labels use a 20px line height independently of surrounding text.",
       "imports": "use herogpui::prelude::{TabItem, Tabs};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .w(px(448.))\n    .child(Tabs::new(\n        \"tabs-usage\",\n        vec![\n            TabItem::new(\"overview\", \"Overview\").content(\n                gpui::div()\n                    .pt(px(16.))\n                    .child(\"View your project overview and recent activity.\"),\n            ),\n            TabItem::new(\"analytics\", \"Analytics\").content(\n                gpui::div()\n                    .pt(px(16.))\n                    .child(\"Track your metrics and analyze performance data.\"),\n            ),\n            TabItem::new(\"reports\", \"Reports\").content(\n                gpui::div()\n                    .pt(px(16.))\n                    .child(\"Generate and download detailed reports.\"),\n            ),\n        ],\n        \"overview\",\n    )\n    .into_any_element())"
+      "code": "gpui::div()\n    .w_full()\n    .max_w(px(448.))\n    .child(Tabs::new(\n        \"tabs-usage\",\n        vec![\n            TabItem::new(\"overview\", \"Overview\").content(\n                gpui::div().child(\"View your project overview and recent activity.\"),\n            ),\n            TabItem::new(\"analytics\", \"Analytics\").content(\n                gpui::div().child(\"Track your metrics and analyze performance data.\"),\n            ),\n            TabItem::new(\"reports\", \"Reports\").content(\n                gpui::div().child(\"Generate and download detailed reports.\"),\n            ),\n        ],\n        \"overview\",\n    )\n    .aria_label(\"Options\")\n    .full_width(true)\n    // The tagged panel has no data-orientation attribute,\n    // so the conditional mt-4 rule does not apply.\n    .panel_sx(|panel| panel.mt(px(0.)).pt(px(16.)).text_size(px(16.)).line_height(px(24.)))\n    .into_any_element())"
     },
     {
       "heading": "Vertical",

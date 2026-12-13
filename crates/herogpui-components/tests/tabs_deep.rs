@@ -1429,6 +1429,50 @@ fn tabs_alignment_preserves_indicator_geometry_and_keyboard_selection(cx: &mut T
     }
 }
 
+/// The tagged Basic example has a 448px list, three equal triggers and
+/// 16px top padding on a panel without a data-orientation margin.
+#[gpui::test]
+fn tabs_basic_hit_boundary_and_panel_spacing_follow_selection(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(448.))
+            .child(
+                Tabs::new(
+                    "tb-basic",
+                    vec![
+                        TabItem::new("overview", "Overview").content(
+                            gpui::div()
+                                .debug_selector(|| "overview-body".into())
+                                .child("One"),
+                        ),
+                        TabItem::new("analytics", "Analytics").content(
+                            gpui::div()
+                                .debug_selector(|| "analytics-body".into())
+                                .child("Two"),
+                        ),
+                        TabItem::new("reports", "Reports"),
+                    ],
+                    "overview",
+                )
+                .aria_label("Options")
+                .full_width(true)
+                .panel_sx(|panel| panel.mt(px(0.)))
+                .panel_sx(|panel| panel.pt(px(16.))),
+            )
+            .into_any_element()
+    });
+    // At x=432 in the centered 1024px reference, Overview is still active.
+    for (x, name) in [(144., "overview-body"), (152., "analytics-body")] {
+        click(cx, x, 20.);
+        flush_frame(cx);
+        let body = cx.debug_bounds(name).unwrap();
+        assert_eq!(body.left(), px(8.));
+        assert_eq!(body.top(), px(40. + 8. + 16.));
+        assert_eq!(body.size.width, px(432.));
+    }
+}
+
 /// `full_width` is v3's `<Tabs.List className="w-full">` with
 /// `<Tabs.Trigger className="flex-1">`: the list spans its parent and the tabs
 /// divide that width into equal shares.

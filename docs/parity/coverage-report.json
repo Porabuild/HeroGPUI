@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "7a322fa0b5408289679f9f84a0ac2437cae3a059e241e1b398232f4b05bc2d93",
-  "source_snapshot_sha256": "7643c09e75aba3229cfc7c952d53260b995c73ace67b75de56b20ced34ec55c5",
+  "inventory_verification_sha256": "4ffde8e022470ccf83831f2ebb46bbf6d1f55e14d275ad987a20fbfd300c4701",
+  "source_snapshot_sha256": "8f78d12f178f5bdb58d29cca73fff5de726bfdbad7ce2c0bbca40c086782486f",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 882,
+    "specimens": 886,
     "verified": 0,
-    "outstanding": 882,
+    "outstanding": 886,
     "unobserved": 822,
     "components": 69,
     "gallery_sections": 815
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 60,
+    "measured-gap": 64,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 64,
+    "component-state": 68,
     "cross-component": 1,
     "gallery-section": 815,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 65,
+      "specimens_with_evidence": 69,
       "specimens_missing_evidence": 817
     },
     "native": {
-      "specimens_with_evidence": 61,
+      "specimens_with_evidence": 65,
       "specimens_missing_evidence": 821
     },
     "wasm": {
-      "specimens_with_evidence": 61,
+      "specimens_with_evidence": 65,
       "specimens_missing_evidence": 821
     },
     "tests": {
-      "specimens_with_evidence": 65,
+      "specimens_with_evidence": 69,
       "specimens_missing_evidence": 817
     },
     "all_surfaces": {
-      "specimens_with_evidence": 61,
+      "specimens_with_evidence": 65,
       "specimens_missing_evidence": 821
     }
   },
@@ -445,11 +445,39 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "text-field/controlled/edit-controlled-full-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "text-field/controlled/edit-controlled-reduce-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
       "id": "text-field/usage/pointer-full-60",
       "component": "Text Field",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
+    },
+    {
+      "id": "text-field/validation/edit-validation-full-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "text-field/validation/edit-validation-reduce-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
     },
     {
       "id": "toggle-button/usage/pointer-full-60",
@@ -6616,11 +6644,39 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "text-field/controlled/edit-controlled-full-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "text-field/controlled/edit-controlled-reduce-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
       "id": "text-field/usage/pointer-full-60",
       "component": "Text Field",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
+    },
+    {
+      "id": "text-field/validation/edit-validation-full-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "text-field/validation/edit-validation-reduce-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
     },
     {
       "id": "toggle-button/usage/pointer-full-60",
@@ -8570,11 +8626,11 @@
     },
     {
       "component": "Text Field",
-      "specimens": 13,
+      "specimens": 17,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 1,
+        "measured-gap": 5,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8582,7 +8638,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 13,
+      "outstanding": 17,
       "unresolved_ids": [
         "gallery/text-field/controlled",
         "gallery/text-field/disabled-state",
@@ -8596,7 +8652,11 @@
         "gallery/text-field/usage",
         "gallery/text-field/validation",
         "gallery/text-field/with-description",
-        "text-field/usage/pointer-full-60"
+        "text-field/controlled/edit-controlled-full-60",
+        "text-field/controlled/edit-controlled-reduce-60",
+        "text-field/usage/pointer-full-60",
+        "text-field/validation/edit-validation-full-60",
+        "text-field/validation/edit-validation-reduce-60"
       ]
     },
     {

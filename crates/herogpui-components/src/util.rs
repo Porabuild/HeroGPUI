@@ -2077,7 +2077,7 @@ fn ring_overlay_radius(width: f32, height: f32, radius: f32) -> f32 {
 /// the checkerboard cells take). The document is built at paint time from
 /// the canvas bounds, so the ring fits any control size; the cache key
 /// carries size and radius, so distinct geometries never share a raster.
-fn ring_overlay_band(radius: Pixels, gap: Pixels, color: Hsla) -> Div {
+pub(crate) fn ring_overlay_band(radius: Pixels, gap: Pixels, color: Hsla) -> Div {
     let reach = RING_WIDTH + RING_BLUR_REACH;
     let corner = radius + gap;
     let canvas = gpui::canvas(

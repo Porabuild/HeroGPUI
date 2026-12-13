@@ -1,6 +1,6 @@
 {
   "status": "measured-gap",
-  "nativeBinarySha256": "76b4ea1c3cbd85f0f8be21647e17b467c9cd8a110dc425973beec36b413a286a",
+  "nativeBinarySha256": "bff6510f8a5324e522922d30e5860f04f4c49a64136f5c38728755ff6c7d9dfb",
   "theme": "light",
   "motion": "reduce",
   "viewport": "800x620@2",
@@ -310,6 +310,276 @@
       "input": "move:400,310 down:400,310 up:400,310",
       "focused": [],
       "image": "f6149ae2e056f41f46815f00d574518d1cc507eadbf94ab28c0c126f3a533922",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Validation",
+      "input": "click:300,222 type:ab",
+      "focused": [
+        [
+          "AXTextField",
+          "Username",
+          "ab",
+          null
+        ]
+      ],
+      "image": "00ac155217b23c5ecb13fb53fe12c4227214cf459684d0c80067808ed84955ea",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Validation",
+      "input": "type:c",
+      "focused": [
+        [
+          "AXTextField",
+          "Username",
+          "abc",
+          null
+        ]
+      ],
+      "image": "779e0c9f2b9cd789837b84ab5baf25b632db04c880612079ba90a43bbc057216",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Validation",
+      "input": "key:tab type:abc",
+      "focused": [
+        [
+          "AXTextArea",
+          "Bio",
+          "abc",
+          null
+        ]
+      ],
+      "image": "bd569c47fec7837edb187c48ffbdef14a1500e2bbe215193ebe77eb845bf0aed",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Validation",
+      "input": "type:defghijklmnopqrst",
+      "focused": [
+        [
+          "AXTextArea",
+          "Bio",
+          "abcdefghijklmnopqrst",
+          null
+        ]
+      ],
+      "image": "540a4d3d00c0ff087497adb2a7baa4b2bc52560625adf3644cb74fa6d986f2c2",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Controlled",
+      "input": "click:300,222 type:anna",
+      "focused": [
+        [
+          "AXTextField",
+          "Display name",
+          "anna",
+          null
+        ]
+      ],
+      "image": "236d94f6afd2a6530b383d07a674aa73c9243ac2f9852ed9e921c7913265b4a7",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Controlled",
+      "input": "key:tab type:hi_there",
+      "focused": [
+        [
+          "AXTextArea",
+          "Bio",
+          "hi there",
+          null
+        ]
+      ],
+      "image": "53bd368ddcb898251067a7296dcfa35e7d3456ac7264a14a32aec6540264e57b",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Input Types",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXTextField",
+          "Password",
+          "",
+          null
+        ]
+      ],
+      "image": "2fbc3247a2d01f98ceaad9deeb9a55b16959ae2f2564a7ccb41f3e0c2a753ac5",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Input Types",
+      "input": "key:tab type:21",
+      "focused": [
+        [
+          "AXTextField",
+          "Age",
+          "21",
+          null
+        ]
+      ],
+      "image": "187ccb6357c6491819a00923795f33436a3fcc5eae35e40a7f157f4737aa68d3",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Input Types",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXTextField",
+          "Email",
+          "",
+          null
+        ]
+      ],
+      "image": "9318ad18df05f94b33c6d243cb48284eaad5cb2d9b40969d89f89286dd91d4cc",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Input Types",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXTextField",
+          "Website",
+          "",
+          null
+        ]
+      ],
+      "image": "33e5d476af2b54911925f4af03ec1440fcb84d416b7aff8220baf09afda6ab9c",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Input Types",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXTextField",
+          "Phone",
+          "",
+          null
+        ]
+      ],
+      "image": "d3e32548fd5c4c3f72cedb5d22ef13667f1b4084ca2107a8e45d01be7c5bb719",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Tabs",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXRadioButton",
+          "Overview",
+          true,
+          null
+        ]
+      ],
+      "image": "4805940e86c6ba18d78ed94dfa3e4de26a29a72a14282a9742d1d7a3b484eeb9",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Tabs",
+      "section": "Usage",
+      "input": "key:right",
+      "focused": [
+        [
+          "AXRadioButton",
+          "Analytics",
+          true,
+          null
+        ]
+      ],
+      "image": "bc459ec496988ce775d9dcdb0ddccd47392df974c358a44a22f2cea423691858",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Tabs",
+      "section": "Usage",
+      "input": "key:left",
+      "focused": [
+        [
+          "AXRadioButton",
+          "Overview",
+          true,
+          null
+        ]
+      ],
+      "image": "4805940e86c6ba18d78ed94dfa3e4de26a29a72a14282a9742d1d7a3b484eeb9",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Tabs",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXGroup",
+          "Overview",
+          null,
+          null
+        ]
+      ],
+      "image": "480d67ab9eb1de8f74de3bc7958e7e37b94406de926f423e27af6222c7397308",
       "size": [
         1600,
         1304

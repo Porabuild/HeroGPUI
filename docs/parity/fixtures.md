@@ -248,6 +248,16 @@ Confirm the same point hits the same control in all three initial images.
 An unmatched label or control requires separate review even if its box
 has the expected dimensions.
 
+For editable fields, click the editor or its associated label before a
+`type:ab` step. Use lowercase ASCII letters, digits and underscores. An
+underscore enters a space. For example, `click:300,92 wait:80 type:ab
+wait:240 type:c wait:260` exercises the Username threshold in Text Field /
+Validation at 800 × 360. Each text step inserts its characters in order
+on one frame. The driver checks the input events on both browser surfaces.
+Inspect the native frames and the final values separately. This measures
+text insertion and the resulting transitions. Keyboard shortcuts, physical
+key events and IME composition require their own tests.
+
 The browser driver waits for boot and fonts before freezing the performance
 clock and queuing animation callbacks. A positive-delay timeout or interval
 registered after the lock runs at its scheduled deadline, even between two

@@ -488,6 +488,10 @@ EXTRA_OK_SCOPED = {
     'Select.aria_label': 'accessible-name-override',
     'Slider.aria_label': 'accessible-name-override',
     'Switch.aria_label': 'accessible-name-override',
+    # v3.2.7 tabs/basic.tsx names Tabs.List with aria-label="Options"
+    # and applies className="pt-4" to each Tabs.Panel.
+    'Tabs.aria_label': 'accessible-name-override',
+    'Tabs.panel_sx': 'no-classname',
     'TagGroup.aria_label': 'accessible-name-override',
     'TextArea.aria_label': 'accessible-name-override',
     'TextField.aria_label': 'accessible-name-override',

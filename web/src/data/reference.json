@@ -9302,10 +9302,10 @@
         "prop": "aria-label / aria-labelledby / aria-describedby / aria-details",
         "type": "string",
         "default": "—",
-        "description": "gpui-pre 0.3.3 exposes no accessibility attribute tree.",
+        "description": "The literal accessible name and field description are exposed directly. DOM ID references are unavailable.",
         "rustOwner": "TextField",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(text)",
+        "status": "partial"
       }
     ],
     "parts": [
@@ -9319,7 +9319,7 @@
       {
         "name": "Label",
         "slot": "label",
-        "description": "Optional label rendered before the editable control.",
+        "description": "Clicking the label focuses its enabled field. Required, invalid and disabled styles follow the field.",
         "rustOwner": "TextField",
         "status": "partial"
       },
@@ -11249,8 +11249,8 @@
         "default": "—",
         "description": "Accessible label for the tab list.",
         "rustOwner": "Tabs",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(label)",
+        "status": "implemented"
       },
       {
         "owner": "Tabs.List",
@@ -11337,10 +11337,10 @@
         "prop": "className",
         "type": "string",
         "default": "—",
-        "description": "Additional CSS classes on a panel.",
-        "rustOwner": "TabItem",
-        "rust": "—",
-        "status": "unavailable"
+        "description": "Styles the active panel. The Rust refinement applies across selections.",
+        "rustOwner": "Tabs",
+        "rust": "panel_sx(style)",
+        "status": "partial"
       },
       {
         "owner": "Tabs.Panel",

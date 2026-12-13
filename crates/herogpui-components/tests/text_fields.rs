@@ -94,6 +94,106 @@ fn near(value: Pixels, expected: f32) -> bool {
 // ---------------------------------------------------------------------------
 
 #[gpui::test]
+fn field_labels_focus_only_the_associated_enabled_control(cx: &mut TestAppContext) {
+    let first = cx.new(|cx| InputState::new(cx));
+    let second = cx.new(|cx| InputState::new(cx));
+    let disabled = cx.new(|cx| InputState::new(cx));
+    let states = (first.clone(), second.clone(), disabled.clone());
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(TextField::new(&states.0).label("Name").is_required(true))
+            .child(TextArea::new(&states.1).label("Bio").is_invalid(true))
+            .child(TextField::new(&states.2).label("ID").is_disabled(true))
+            .into_any_element()
+    });
+    click(cx, 8., 10.);
+    press(cx, "a");
+    click(cx, 8., 60. + 10.);
+    press(cx, "b");
+    click(cx, 8., 60. + 80. + 10.);
+    assert!(!cx.update(|window, app| disabled.read(app).focus_handle(app).is_focused(window)));
+    assert_eq!(first.read_with(cx, |s, _| s.value().to_owned()), "a");
+    assert_eq!(second.read_with(cx, |s, _| s.value().to_owned()), "b");
+}
+
+/// The tagged Validation example conditionally mounts either the helper
+/// or the error. A one-line swap must not shrink the field in mid-transition.
+#[gpui::test]
+fn conditional_field_messages_keep_their_slot_during_edits(cx: &mut TestAppContext) {
+    let invalid = std::rc::Rc::new(std::cell::Cell::new(false));
+    let flag = invalid.clone();
+    let state = cx.new(|cx| InputState::new(cx));
+    let cx = open_host(cx, move || {
+        let field = TextArea::new(&state).full_width().label("Bio");
+        gpui::div()
+            .w(px(256.))
+            .debug_selector(|| "message-swap".into())
+            .child(if flag.get() {
+                field.is_invalid(true).error_message("Too short")
+            } else {
+                field.description("Minimum 20 characters")
+            })
+            .into_any_element()
+    });
+    for show_error in [false, true, false, true, false] {
+        invalid.set(show_error);
+        flush_frame(cx);
+        let bounds = box_bounds(cx, "message-swap");
+        assert_eq!(bounds.size.height, px(20. + 4. + 56. + 4. + 16.));
+        let scene = harness::painted(cx);
+        let danger = cx.update(|_, cx| cx.colors().danger.color);
+        assert_eq!(
+            scene
+                .quads
+                .iter()
+                .any(|q| q.border_color == danger && scene.bounds(q).size.width == px(258.)),
+            show_error
+        );
+    }
+}
+
+/// After blur there is no caret timer. Only the 150ms box-shadow
+/// transition can keep requesting frames on an otherwise idle field.
+#[gpui::test]
+fn input_ring_fades_on_blur_and_snaps_with_reduced_motion(cx: &mut TestAppContext) {
+    use std::time::Duration;
+    for (multiline, reduce) in [(false, false), (true, false), (false, true), (true, true)] {
+        let state = cx.new(|cx| InputState::new(cx));
+        if reduce {
+            harness::still();
+        }
+        let cx = open_host(cx, move || {
+            if multiline {
+                TextArea::new(&state).full_width().into_any_element()
+            } else {
+                Input::new(&state).into_any_element()
+            }
+        });
+        let frame =
+            |cx: &mut VisualTestContext| cx.update(|window, cx| window.simulate_next_frame(cx));
+        press(cx, "tab");
+        flush_frame(cx);
+        cx.executor().advance_clock(Duration::from_millis(175));
+        frame(cx);
+        cx.update(|window, app| window.blur(app));
+        flush_frame(cx);
+        frame(cx);
+        cx.executor().advance_clock(Duration::from_millis(60));
+        assert_eq!(
+            frame(cx) > 0,
+            !reduce,
+            "multiline={multiline}, reduce={reduce}"
+        );
+        cx.executor().advance_clock(Duration::from_millis(120));
+        frame(cx);
+        flush_frame(cx);
+        assert_eq!(frame(cx), 0, "blur animation must settle");
+    }
+}
+
+#[gpui::test]
 fn text_field_accepts_platform_text_without_a_printable_key(cx: &mut TestAppContext) {
     let changes = events();
     let recorded = changes.clone();
@@ -2592,9 +2692,8 @@ fn input_padding_x_moves_the_content_origin_by_the_requested_delta(cx: &mut Test
     );
 }
 
-/// `is_bare(true)` drops the chrome the variant would paint. The measurable
-/// trace of that chrome is the invalid state's 1px border, which insets the
-/// content: a bare field carries none of it, and `is_bare(false)` keeps it.
+/// The pinned invalid outline sits outside the field. Bare fields drop
+/// the outline, while both fields keep their 12px content inset.
 #[gpui::test]
 fn is_bare_drops_the_chrome_the_variant_would_paint(cx: &mut TestAppContext) {
     let bare_state = cx.new(|cx| InputState::new(cx));
@@ -2622,12 +2721,18 @@ fn is_bare_drops_the_chrome_the_variant_would_paint(cx: &mut TestAppContext) {
 
     let bare = box_bounds(cx, "bare-probe");
     let chromed = box_bounds(cx, "chromed-probe");
-    assert!(
-        chromed.origin.x > bare.origin.x,
-        "the chromed invalid field must paint the danger border that insets \
-         its content; the bare one must paint no chrome at all: \
-         bare={bare:?} chromed={chromed:?}"
-    );
+    assert_eq!(chromed.origin.x, bare.origin.x);
+    let danger = cx.update(|_, cx| cx.colors().danger.color);
+    let scene = harness::painted(cx);
+    let outlines: Vec<_> = scene
+        .quads
+        .iter()
+        .filter(|q| q.border_color == danger && scene.borders(q).map(px) == [px(1.); 4])
+        .map(|q| scene.bounds(q))
+        .collect();
+    assert_eq!(outlines.len(), 1, "only the chromed field has an outline");
+    assert_eq!(outlines[0].top(), px(35.));
+    assert_eq!(outlines[0].size.height, px(38.));
     assert!(
         near(bare.origin.x, 12.),
         "a bare field must keep only its own padding, got {bare:?}"

@@ -562,6 +562,8 @@ pub struct Tabs {
     /// The tab labels' font size, in place of the size step's.
     text_size: Option<gpui::Pixels>,
     full_width: bool,
+    aria_label: Option<SharedString>,
+    panel_sx: Option<Box<gpui::StyleRefinement>>,
     orientation: Orientation,
     keyboard_activation: KeyboardActivation,
     on_selection_change: Option<OnChange>,
@@ -641,6 +643,8 @@ impl Tabs {
             align: TabsAlign::default(),
             is_disabled: false,
             full_width: false,
+            aria_label: None,
+            panel_sx: None,
             size: TabsSize::default(),
             text_size: None,
             orientation: Orientation::Horizontal,
@@ -809,7 +813,20 @@ impl Tabs {
         self
     }
 
-    /// The one slot for caller-owned low-level styling: GPUI's styling methods
+    /// Accessible name for the tab list, independent of the active tab and panel.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
+    /// Refine the active panel's style after its orientation and padding defaults.
+    /// The same refinements follow the selection without affecting the tab list.
+    pub fn panel_sx(mut self, style: impl FnOnce(gpui::Div) -> gpui::Div) -> Self {
+        crate::util::refine_sx(&mut self.panel_sx, style);
+        self
+    }
+
+    /// Caller-owned low-level styling: GPUI's styling methods
     /// (`bg`, `text_color`, `w`, `h`, `p`, `rounded`, `border_color`, …)
     /// applied to the tabs' root element after every value the variant and the
     /// active theme chose, so they win.
@@ -1072,7 +1089,7 @@ impl RenderOnce for Tabs {
         // with no `GlobalElementId` produces no node at all.
         let mut list = gpui::div()
             .id(element_id::scoped(&base, "tablist"))
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::TabList)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::TabList, &a11y::Name::maybe(self.aria_label))
             .a11y_orientation(self.orientation)))
             .relative()
             .flex()
@@ -1911,6 +1928,7 @@ impl RenderOnce for Tabs {
                         .when(vertical, |panel| panel.flex_auto().min_w(px(0.)))
                         .when(vertical, |panel| panel.ml(px(16.)))
                         .when(!vertical, |panel| panel.mt(px(16.)))
+                        .map(|panel| crate::util::apply_sx(panel, &self.panel_sx))
                         .track_focus(&panel_focus)
                         .on_key_down(move |event, window, cx| {
                             if event.keystroke.key != "tab" {

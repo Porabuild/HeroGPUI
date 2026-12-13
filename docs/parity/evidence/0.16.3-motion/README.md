@@ -1,7 +1,7 @@
 # 0.16.3 development motion review
 
 [Replays](replays.json) records measured differences. Each record is an
-individual pointer sequence or an animation loop in the named section.
+individual pointer sequence, editing sequence or animation loop in the named section.
 For Spinner, Skeleton and indeterminate Progress Circle, the final browser
 sample records the CSS animation name, elapsed time, duration and delay.
 These samples span at least one cycle and all three surfaces changed.
@@ -120,7 +120,8 @@ not provide the browser's inner scrollbar.
 All five wide increases against HeroUI are confined to the new 16 × 16
 physical pixel grip marks. Input Group With TextArea uses a different
 composition and its tagged prompt disables resizing. Text Field TextArea
-has a different label and description. Text Area Usage in dark mode still
+had a different label and description in this build. The next comparison
+uses the tagged copy. Text Area Usage in dark mode still
 has a grip position and color difference. At the narrow size, Text Field
 TextArea also has a larger native versus browser difference. These cases
 remain open.
@@ -135,16 +136,52 @@ without a crash. Empty focus results are observations only. The 1600 × 1304
 window images include the title bar above the 800 × 620 point client.
 The observations do not establish speech or rotor behavior.
 
-## Tabs hit targets
+## Tabs hit targets and focus
 
-The 1024 × 501 Usage trace presses at (432, 220). That point is on
-Overview in HeroUI and Analytics in both port surfaces. The tagged image
-does not change. This is evidence of different hit targets and cannot
-establish animation parity. The two Analytics traces use 800 × 360 and
-select Analytics at (348, 150), then Overview at (238, 150). Compare
-frames 35 and 88. The tagged triggers divide the available strip equally
-and the port leaves room to the right of Reports. The target and panel
-geometry still differ with reduced motion enabled.
+[Tabs and field measurements](tabs-and-fields.json) compare the TextArea
+build with the updated gallery. At each width, 54 plain 2× frames with
+tagged references changed across both themes. Against HeroUI, full-frame
+absolute RGB error decreased in 38 and stayed equal in 16 on each platform.
+Between the two port surfaces, error decreased in 12, stayed equal in 22
+and increased in 20. The counts refer to total error. The number of pixels
+that changed can increase even where total error falls.
+
+The original 1024 × 501 Usage trace pressed at (432, 220). That point was on
+Overview in HeroUI and Analytics in the port. The revised Usage example
+divides the strip into equal targets. All three surfaces now retain
+Overview at that coordinate. At 800 × 360, press Analytics at
+(348, 150) and Overview at (238, 150). Compare frames 35 and 88 with
+full and reduced motion. For the keyboard path, start at Overview, press
+Right, Left and Tab. The selected tab follows the arrows and focus lands
+in the Overview panel, exposed as AXGroup on macOS and tabpanel on web.
+The tab list is named Options. The glyphs and indicator still differ.
+
+## Field validation and editing
+
+Tab through Password, Age, Email, Website and Phone in Input Types.
+The foreground macOS and browser checks agree on the order. In Validation,
+click the Username label and type `ab`, then `c`. Tab to Bio and type
+`abc`, then `defghijklmnopqrst`. Chrome exposes invalid at two and three
+characters respectively and clears it at three and twenty. In Controlled,
+enter `anna` and `hi there`. The separate 60 Hz pointer and typing replays
+use the recorded coordinates and require the expected input events in
+both browsers. These replays cover simple text entry only.
+
+For the 800 × 360 validation replay at 2×, sample physical pixel (542, 248)
+for Username and (542, 460) for Bio. The intermediate build in
+`ringBaseline` jumped to the final ring color on frames 23 and 60. With
+the 150 ms transition, all three surfaces change on frames 24 through 32
+and 61 through 69. Reduced motion changes immediately on frames 23 and 60.
+The settled focus pixel is RGB (4, 133, 247) in HeroUI, (18, 139, 246) in
+macOS and (15, 138, 246) in WASM. The port animates the tint and opacity
+of a fixed-width band with a soft edge. Matching change frames does not
+establish matching spread or color.
+
+Both port surfaces reproduced every reduced-motion frame from the intermediate
+build across these two editing sequences. Repeating the tagged capture changed
+15 of 93 Validation frames and 12 of 57 Controlled frames. The reference
+caret blinks and a dotted underline is visible in only one of the two
+captures at Validation frame 71. The comparisons include these differences.
 
 ## Still images
 

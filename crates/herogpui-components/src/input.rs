@@ -2476,6 +2476,17 @@ impl RenderOnce for Input {
         // The multi-line field's ring, parked until its content is in place;
         // see the chrome call below.
         let mut carrier_ring = None;
+        // HeroUI's invalid-field-ring uses outline-1 outside the box until
+        // focus replaces it with the danger ring. A layout border would
+        // shift the text and increase a multi-line field's natural height.
+        let invalid_outline = || {
+            gpui::div()
+                .absolute()
+                .inset(-px(1.))
+                .rounded(radius + px(1.))
+                .border_1()
+                .border_color(colors.danger.color)
+        };
 
         // Inside an `InputGroup` the group is the field: v3's
         // `.input-group__input` is `rounded-none border-0 bg-transparent
@@ -2489,19 +2500,26 @@ impl RenderOnce for Input {
             // above) and would cut a child ring, so its ring hangs on the
             // non-clipping carrier added once the content is in place.
             let ring = crate::util::field_ring_color(is_invalid, focused, show_focus_ring, cx);
+            // Keep the invalid outline out of the layout border.
             field = crate::util::apply_field_chrome_ringless(
                 field,
                 self.variant,
-                is_invalid,
+                false,
                 focused,
                 show_focus_ring,
                 Some(radius),
                 cx,
             );
+            let transition = crate::anim::input_ring_transition(&base_id, ring, radius, window, cx);
+            let outlined = is_invalid && ring.is_none();
+            // During a transition the animated layer owns the entire ring.
+            let ring = ring.filter(|_| transition.is_none());
             if multiline {
-                carrier_ring = Some(ring);
+                carrier_ring = Some((ring, outlined, transition));
             } else {
-                field = crate::util::with_field_ring_overlay(field, ring, radius, cx);
+                field = crate::util::with_field_ring_overlay(field, ring, radius, cx)
+                    .when(outlined, |el| el.child(invalid_outline()))
+                    .children(transition);
             }
 
             if !self.is_disabled && !is_invalid && !focused && theme_background.is_none() {
@@ -3195,8 +3213,11 @@ impl RenderOnce for Input {
         // `util::field_ring_carrier`. The measured anchor bounds stay on the
         // field row inside it.
         let field_element: gpui::AnyElement = match carrier_ring {
-            Some(ring) => {
-                crate::util::field_ring_carrier(field_element, ring, radius, cx).into_any_element()
+            Some((ring, outlined, transition)) => {
+                crate::util::field_ring_carrier(field_element, ring, radius, cx)
+                    .when(outlined, |el| el.child(invalid_outline()))
+                    .children(transition)
+                    .into_any_element()
             }
             None => field_element,
         };
@@ -3217,34 +3238,21 @@ impl RenderOnce for Input {
             el = el.max_w(px(320.));
         }
         if let Some(label) = self.label {
-            let mut label_row = gpui::div()
-                .flex()
-                .items_center()
-                .gap(px(4.))
-                .text_size(px(14.))
-                .line_height(px(20.))
-                .font_weight(gpui::FontWeight::MEDIUM)
-                .text_color(colors.foreground)
-                .child(label.to_string());
-            if self.is_required {
-                label_row = label_row.child(
-                    gpui::div()
-                        .text_color(colors.danger.color)
-                        .child("*".to_owned()),
-                );
-            }
-            el = el.child(label_row);
+            el = el.child(
+                crate::field::Label::new(label)
+                    .is_required(self.is_required)
+                    .is_invalid(is_invalid)
+                    .is_disabled(self.is_disabled)
+                    .label_for(element_id::scoped(&base_id, "label"), focus_handle),
+            );
         }
         el = el.child(field_element);
-        // Every message, space-joined in upstream order — React Aria's
-        // `FieldError` default — not just the first. The shared helper keeps
-        // the last message mounted while the invalid row animates out, so a
-        // description cannot replace it halfway through the height tween.
+        // A conditional Description/FieldError swap unmounts the old
+        // component. Only a persistent error slot animates closed. Keeping
+        // its empty panel during a swap would displace the description.
         let error =
             (!display_validity.messages.is_empty()).then(|| display_validity.joined().into());
-        if let Some(error) = crate::anim::field_error_panel(&base_id, error, window, cx) {
-            el = el.child(error);
-        } else if let Some(desc) = self.description {
+        if let Some(desc) = self.description.filter(|_| error.is_none()) {
             el = el.child(
                 gpui::div()
                     .text_size(px(12.))
@@ -3252,6 +3260,8 @@ impl RenderOnce for Input {
                     .text_color(colors.muted)
                     .child(desc.to_string()),
             );
+        } else if let Some(error) = crate::anim::field_error_panel(&base_id, error, window, cx) {
+            el = el.child(error);
         }
 
         el = crate::util::apply_sx(el, &self.sx);

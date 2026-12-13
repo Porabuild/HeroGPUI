@@ -29,6 +29,17 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stage'):
             plan(self.native, self.csv)
 
+    def test_text_insertion_keeps_the_native_step_and_rejects_unknown_syntax(self):
+        self.fields[0:2] = ['page=Text Field', 'section=Validation']
+        self.fields[-1] = 'input=type:a_2 wait:32'
+        job = plan(self.native, self.csv)
+        self.assertEqual(job['demo'], 'textfield/validation')
+        self.assertEqual(job['actions'], ['type:a_2', 'wait:32'])
+        for token in ['type:', 'type:a:b', 'type:hello!', 'type:a+b']:
+            self.fields[-1] = f'input={token} wait:32'
+            with self.assertRaisesRegex(ValueError, 'unsupported input'):
+                plan(self.native, self.csv)
+
     def test_rejects_unsupported_steps_and_specimens(self):
         self.fields[-1] = 'input=key:tab wait:32'
         with self.assertRaisesRegex(ValueError, 'unsupported input'):

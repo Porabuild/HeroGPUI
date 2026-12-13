@@ -1373,7 +1373,7 @@ const TEXT_FIELD_API: &[ApiDoc] = &[
     ApiDoc { owner: "TextField", prop: "name", ty: "string", default: "—", description: "Submission name stored with the current field value.", rust_owner: "TextField", rust: "name(text)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TextField", prop: "autoFocus", ty: "boolean", default: "false", description: "Focuses the inner input on its first render.", rust_owner: "TextField", rust: "auto_focus(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TextField", prop: "focusRing", ty: "boolean", default: "true", description: "GPUI extension: hides only the inner input's visual focus ring while retaining focus and editing.", rust_owner: "TextField", rust: "focus_ring(bool)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "TextField", prop: "aria-label / aria-labelledby / aria-describedby / aria-details", ty: "string", default: "—", description: "gpui-pre 0.3.3 exposes no accessibility attribute tree.", rust_owner: "TextField", rust: "—", status: ImplementationStatus::Unavailable },
+    ApiDoc { owner: "TextField", prop: "aria-label / aria-labelledby / aria-describedby / aria-details", ty: "string", default: "—", description: "The literal accessible name and field description are exposed directly. DOM ID references are unavailable.", rust_owner: "TextField", rust: "aria_label(text)", status: ImplementationStatus::Partial },
 ];
 
 const TEXT_FIELD_PARTS: &[PartDoc] = &[
@@ -1387,7 +1387,7 @@ const TEXT_FIELD_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Label",
         slot: "label",
-        description: "Optional label rendered before the editable control.",
+        description: "Clicking the label focuses its enabled field. Required, invalid and disabled styles follow the field.",
         rust_owner: "TextField",
         status: ImplementationStatus::Partial,
     },

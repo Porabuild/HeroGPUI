@@ -2643,11 +2643,10 @@ impl Gallery {
     }
 
     pub fn page_text_field(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let tf_controlled = self
-            .demo_text("tf-controlled", "", cx)
-            .read(cx)
-            .value()
-            .to_owned();
+        let tf_controlled = self.demo_text("tf-controlled", "", cx);
+        let tf_bio = self.demo_text("tf-controlled-bio", "", cx);
+        let tf_username = self.demo_text("tf-validate", "", cx);
+        let tf_validate_bio = self.demo_text("tf-validate-bio", "", cx);
         let tf_render_props = self.demo_text("tf-render-props", "Ada", cx);
         component_doc_page!(
             "Text Field",
@@ -2673,17 +2672,39 @@ impl Gallery {
                     "In Surface",
                     specimen_body(
                         "tf-in-surface",
-                        field_col(vec![h::Surface::new()
+                        h::Surface::new()
                             .padding(px(24.))
                             .gap(px(16.))
+                            .sx(|el| el.w_full().rounded(px(24.)))
                             .child(
                                 h::TextField::new(self.demo_text("tf-surface", "", cx))
-                                    .label("Full name")
+                                    .name("name")
+                                    .label("Your name")
                                     .placeholder("John")
                                     .variant(FieldVariant::Secondary)
-                                    .description("Use the secondary variant on a surface"),
+                                    .description("We'll never share this with anyone else")
+                                    .full_width()
                             )
-                            .into_any_element()]),
+                            .child(
+                                h::TextField::new(self.demo_text("tf-surface-email", "", cx))
+                                    .name("email")
+                                    .input_type(h::InputType::Email)
+                                    .label("Email")
+                                    .placeholder("john@example.com")
+                                    .variant(FieldVariant::Secondary)
+                                    .full_width()
+                            )
+                            .child(
+                                h::TextArea::new(self.demo_text("tf-surface-bio", "", cx))
+                                    .name("bio")
+                                    .label("Bio")
+                                    .placeholder("Tell us about yourself...")
+                                    .rows(4)
+                                    .variant(FieldVariant::Secondary)
+                                    .description("Minimum 4 rows")
+                                    .full_width()
+                            )
+                            .into_any_element(),
                         cx
                     ),
                 ),
@@ -2692,9 +2713,10 @@ impl Gallery {
                     specimen_body(
                         "tf-description",
                         field_col(vec![h::TextField::new(self.demo_text("tf-desc", "", cx))
-                            .label("Full name")
+                            .name("username")
+                            .label("Username")
                             .placeholder("Enter username")
-                            .description("As it appears on your ID.")
+                            .description("Choose a unique username for your account")
                             .into_any_element()]),
                         cx
                     ),
@@ -2704,9 +2726,11 @@ impl Gallery {
                     specimen_body(
                         "tf-required",
                         field_col(vec![h::TextField::new(self.demo_text("tf-req", "", cx))
-                            .label("Full name")
+                            .name("fullName")
+                            .label("Full Name")
                             .placeholder("John Doe")
                             .is_required(true)
+                            .description("This field is required")
                             .into_any_element()]),
                         cx
                     ),
@@ -2717,12 +2741,14 @@ impl Gallery {
                         "tf-disabled",
                         field_col(vec![h::TextField::new(self.demo_text(
                             "tf-dis",
-                            "Ada Lovelace",
-                            cx,
+                            "USR-12345",
+                            cx
                         ))
-                        .label("Full name")
+                        .name("accountId")
+                        .label("Account ID")
                         .placeholder("Auto-generated")
                         .is_disabled(true)
+                        .description("This field cannot be edited")
                         .into_any_element()]),
                         cx
                     ),
@@ -2731,13 +2757,30 @@ impl Gallery {
                     "Full Width",
                     specimen_body(
                         "tf-full-width",
-                        col(vec![fixed_demo(
-                            400.,
-                            h::TextField::new(self.demo_text("tf-full", "", cx))
-                                .label("Full name")
-                                .placeholder("John")
-                                .full_width(),
-                        )]),
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .w(px(400.))
+                            .max_w_full()
+                            .gap(px(16.))
+                            .child(
+                                h::TextField::new(self.demo_text("tf-full", "", cx))
+                                    .name("name")
+                                    .label("Your name")
+                                    .placeholder("John")
+                                    .full_width()
+                            )
+                            .child(
+                                h::TextField::new(self.demo_text("tf-full-password", "", cx))
+                                    .name("password")
+                                    .input_type(h::InputType::Password)
+                                    .label("Password")
+                                    .is_required(true)
+                                    .is_invalid(true)
+                                    .error_message("Password must be longer than 8 characters")
+                                    .full_width()
+                            )
+                            .into_any_element(),
                         cx
                     ),
                 ),
@@ -2745,25 +2788,46 @@ impl Gallery {
                     "Validation",
                     specimen_body(
                         "tf-validation",
-                        field_col(vec![
-                            h::TextField::new(self.demo_text("tf-validate", "", cx,))
-                                .label("Full name")
+                        {
+                            let username_len = tf_username.read(cx).value().encode_utf16().count();
+                            let bio_len = tf_validate_bio.read(cx).value().encode_utf16().count();
+                            let username = h::TextField::new(&tf_username)
+                                .name("username")
+                                .label("Username")
                                 .placeholder("jane_doe")
                                 .is_required(true)
-                                .validate(|value| value
-                                    .trim()
-                                    .is_empty()
-                                    .then(|| "Name is required".into()))
-                                .into_any_element(),
-                            h::TextField::new(self.demo_text("tf-invalid", "", cx))
-                        .label("Full name")
-                        .placeholder("Ada Lovelace")
-                        // `isInvalid` marks it invalid from the outside, which is
-                        // what a server-side error looks like.
-                        .is_invalid(true)
-                        .error_message("Name is required")
-                        .into_any_element()
-                        ]),
+                                .on_change(cx.listener(|_, _: &str, _, cx| cx.notify()));
+                            let bio = h::TextArea::new(&tf_validate_bio)
+                                .full_width()
+                                .name("bio")
+                                .label("Bio")
+                                .placeholder("Tell us about yourself...")
+                                .is_required(true)
+                                .on_change(cx.listener(|_, _: &str, _, cx| cx.notify()));
+                            gpui::div()
+                                .flex()
+                                .flex_col()
+                                .w_full()
+                                .max_w(px(256.))
+                                .gap(px(16.))
+                                .child(if (1..3).contains(&username_len) {
+                                    username
+                                        .is_invalid(true)
+                                        .error_message("Username must be at least 3 characters.")
+                                } else {
+                                    username
+                                        .description("Choose a unique username for your profile.")
+                                })
+                                .child(if (1..20).contains(&bio_len) {
+                                    bio.is_invalid(true)
+                                        .error_message("Bio must contain at least 20 characters.")
+                                } else {
+                                    bio.description(format!(
+                                        "Minimum 20 characters ({bio_len}/20)."
+                                    ))
+                                })
+                                .into_any_element()
+                        },
                         cx
                     ),
                 ),
@@ -2771,15 +2835,36 @@ impl Gallery {
                     "Controlled",
                     specimen_body(
                         "tf-controlled",
-                        col(vec![
-                            demo_field(
-                                h::TextField::new(self.demo_text("tf-controlled", "", cx))
-                                    .label("Full name")
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .w_full()
+                            .max_w(px(256.))
+                            .gap(px(16.))
+                            .child(
+                                h::TextField::new(&tf_controlled)
+                                    .name("name")
+                                    .label("Display name")
                                     .placeholder("Jane")
-                                    .on_change(|_, _, _| {}),
-                            ),
-                            para(&format!("Value: {tf_controlled}"), cx),
-                        ]),
+                                    .description(format!(
+                                        "Characters: {}",
+                                        tf_controlled.read(cx).value().encode_utf16().count()
+                                    ))
+                                    .on_change(cx.listener(|_, _: &str, _, cx| cx.notify()))
+                            )
+                            .child(
+                                h::TextArea::new(&tf_bio)
+                                    .full_width()
+                                    .name("bio")
+                                    .label("Bio")
+                                    .placeholder("Tell us about yourself...")
+                                    .description(format!(
+                                        "Characters: {} / 200",
+                                        tf_bio.read(cx).value().encode_utf16().count()
+                                    ))
+                                    .on_change(cx.listener(|_, _: &str, _, cx| cx.notify()))
+                            )
+                            .into_any_element(),
                         cx
                     ),
                 ),
@@ -2788,10 +2873,12 @@ impl Gallery {
                     specimen_body(
                         "tf-error-message",
                         field_col(vec![h::TextField::new(self.demo_text("tf-error", "", cx))
-                            .label("Full name")
-                            .placeholder("Ada Lovelace")
-                            .is_required(true)
-                            .error_message("This field is required.")
+                            .name("email")
+                            .input_type(h::InputType::Email)
+                            .label("Email")
+                            .placeholder("user@example.com")
+                            .is_invalid(true)
+                            .error_message("Please enter a valid email address")
                             .into_any_element()]),
                         cx
                     ),
@@ -2801,10 +2888,12 @@ impl Gallery {
                     specimen_body(
                         "tf-text-area",
                         field_col(vec![h::TextArea::new(self.demo_text("tf-area", "", cx))
-                            .label("Bio")
+                            .full_width()
+                            .name("message")
+                            .label("Message")
                             .placeholder("Write your message here...")
                             .rows(4)
-                            .description("A `TextField` whose input is multi-line")
+                            .description("Maximum 500 characters")
                             .into_any_element()]),
                         cx
                     ),
@@ -2813,18 +2902,50 @@ impl Gallery {
                     "Input Types",
                     specimen_body(
                         "tf-input-types",
-                        field_col(vec![
-                            h::TextField::new(self.demo_text("tf-pw", "", cx))
-                                .label("Password")
-                                .placeholder("••••••••")
-                                .input_type(h::InputType::Password)
-                                .into_any_element(),
-                            h::TextField::new(self.demo_text("tf-email", "", cx))
-                                .label("Email")
-                                .placeholder("user@example.com")
-                                .input_type(h::InputType::Email)
-                                .into_any_element(),
-                        ]),
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .w_full()
+                            .max_w(px(256.))
+                            .gap(px(16.))
+                            .child(
+                                h::TextField::new(self.demo_text("tf-pw", "", cx))
+                                    .name("password")
+                                    .label("Password")
+                                    .placeholder("••••••••")
+                                    .input_type(h::InputType::Password)
+                            )
+                            .child(
+                                h::Input::new(self.demo_text("tf-age", "", cx))
+                                    .name("age")
+                                    .label("Age")
+                                    .placeholder("21")
+                                    .input_type(h::InputType::Number)
+                                    .min(0.)
+                                    .max(150.)
+                            )
+                            .child(
+                                h::TextField::new(self.demo_text("tf-email", "", cx))
+                                    .name("email")
+                                    .label("Email")
+                                    .placeholder("user@example.com")
+                                    .input_type(h::InputType::Email)
+                            )
+                            .child(
+                                h::TextField::new(self.demo_text("tf-website", "", cx))
+                                    .name("website")
+                                    .label("Website")
+                                    .placeholder("https://example.com")
+                                    .input_type(h::InputType::Url)
+                            )
+                            .child(
+                                h::TextField::new(self.demo_text("tf-phone", "", cx))
+                                    .name("phone")
+                                    .label("Phone")
+                                    .placeholder("+1 (555) 000-0000")
+                                    .input_type(h::InputType::Tel)
+                            )
+                            .into_any_element(),
                         cx
                     ),
                 ),

@@ -39,6 +39,10 @@ def plan(native, index):
     for i, action in enumerate(actions):
         if re.fullmatch(r'wait:\d+|(?:move|down|up|click|drag):-?\d+,-?\d+', action):
             continue
+        # Match Step::Type's single-frame character loop and underscore
+        # convention. This is text insertion, not keyboard shortcut replay.
+        if re.fullmatch(r'type:[a-z0-9_]+', action):
+            continue
         if action == 'exit' and i and actions[i - 1] == 'move:-1,-1':
             # CDP emits the leave together with the out-of-bounds move.
             continue

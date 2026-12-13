@@ -850,28 +850,28 @@ impl Gallery {
                     "Tab labels use a 20px line height independently of surrounding text.",
                     // v3's `w-full max-w-md` frame and `pt-4` panels.
                     specimen_body("tabs-main", gpui::div()
-                        .w(px(448.))
+                        .w_full()
+                        .max_w(px(448.))
                         .child(h::Tabs::new(
                             "tabs-usage",
                             vec![
                                 h::TabItem::new("overview", "Overview").content(
-                                    gpui::div()
-                                        .pt(px(16.))
-                                        .child("View your project overview and recent activity."),
+                                    gpui::div().child("View your project overview and recent activity."),
                                 ),
                                 h::TabItem::new("analytics", "Analytics").content(
-                                    gpui::div()
-                                        .pt(px(16.))
-                                        .child("Track your metrics and analyze performance data."),
+                                    gpui::div().child("Track your metrics and analyze performance data."),
                                 ),
                                 h::TabItem::new("reports", "Reports").content(
-                                    gpui::div()
-                                        .pt(px(16.))
-                                        .child("Generate and download detailed reports."),
+                                    gpui::div().child("Generate and download detailed reports."),
                                 ),
                             ],
                             "overview",
                         )
+                        .aria_label("Options")
+                        .full_width(true)
+                        // The tagged panel has no data-orientation attribute,
+                        // so the conditional mt-4 rule does not apply.
+                        .panel_sx(|panel| panel.mt(px(0.)).pt(px(16.)).text_size(px(16.)).line_height(px(24.)))
                         .into_any_element())
                         .into_any_element(), cx),
                 ),

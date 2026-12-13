@@ -294,5 +294,11 @@ for (const html of ["../public/gallery/index.html", "../../crates/herogpui-web/i
     );
     update([panel, field]);
     assert.equal(original.children.length, 1);
+    // The plain tab panel is a GPUI stop. It must accept programmatic
+    // focus without becoming a second browser-managed sequential stop.
+    const tabPanel = { ...panel, id: "content", role: "TabPanel" };
+    update([tabPanel]);
+    assert.equal(root.firstElementChild.getAttribute("role"), "tabpanel");
+    assert.equal(root.firstElementChild.tabIndex, -1);
   });
 }

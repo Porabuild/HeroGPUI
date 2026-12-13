@@ -1875,6 +1875,45 @@ pub(crate) const FIELD_CHROME_COLOR_CURVE: Curve = Curve::Smooth;
 pub(crate) const FIELD_CHROME_SHADOW_MS: u64 = 150;
 pub(crate) const FIELD_CHROME_SHADOW_CURVE: Curve = Curve::Out;
 
+/// Interpolate the text editor's flush ring without replacing the editor
+/// or its focus handle. An interrupted change starts at the last painted
+/// tint. A transparent endpoint fades the same hollow band on focus/blur.
+pub(crate) fn input_ring_transition(
+    id: &ElementId,
+    color: Option<gpui::Hsla>,
+    radius: gpui::Pixels,
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<AnyElement> {
+    let target = color.unwrap_or_else(|| gpui::hsla(0., 0., 0., 0.));
+    let mut tween = Tween::keyed(id, "input-ring", target, window, cx);
+    let reduce = ActiveTheme::reduce_motion(cx);
+    tween.snap_if_reduced(reduce);
+    if !tween.animates(reduce) {
+        return None;
+    }
+    let from = tween.from();
+    let value = tween.value();
+    Some(
+        gpui::div()
+            .with_animation(
+                element_id::indexed(id, "input-ring-animation", tween.generation()),
+                gpui::Animation::new(Duration::from_millis(FIELD_CHROME_SHADOW_MS))
+                    .with_easing(|t| FIELD_CHROME_SHADOW_CURVE.at(t)),
+                move |_, delta| {
+                    let next = if delta >= 1. {
+                        target
+                    } else {
+                        herogpui_core::mix_oklab(from, target, delta)
+                    };
+                    value.set(next);
+                    crate::util::ring_overlay_band(radius, px(0.), next)
+                },
+            )
+            .into_any_element(),
+    )
+}
+
 /// A state ring as the two shadows [`focus_ring_shadows`] paint: the ring
 /// itself and — for a theme with a `ring-offset` width — the
 /// background-coloured ring carving the gap.

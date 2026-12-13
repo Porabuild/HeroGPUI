@@ -75,6 +75,11 @@ function inject(installTimers) {
       (e) => events.push([type, e.target.tagName, e.clientX, e.clientY, e.pointerType]),
       true,
     );
+  document.addEventListener(
+    "input",
+    (e) => events.push(["input", e.target.tagName, e.data]),
+    true,
+  );
   window.lock = async () => {
     t0 = now();
     locked = true;
@@ -222,10 +227,15 @@ async function record(kind) {
     const report = [];
     for (const [file, step, us] of rows) {
       await ev("beforeFrame(" + us / 1000 + ")");
+      let typed;
       if (+step !== prev) {
         prev = +step;
         const [op, xy] = actions[prev - 1].split(":");
-        if (op !== "wait" && op !== "exit") {
+        if (op === "type") {
+          // Native Step::Type dispatches each character in the same step.
+          typed = xy.replaceAll("_", " ");
+          for (const text of typed) await cdp.send("Input.insertText", { text });
+        } else if (op !== "wait" && op !== "exit") {
           const [x, y] = xy.split(",").map(Number);
           for (const event of op === "click" ? ["move", "down", "up"] : [op]) {
             const move = event === "move" || event === "drag";
@@ -246,6 +256,10 @@ async function record(kind) {
         }
       }
       const meta = await ev("draw()");
+      if (typed !== undefined) {
+        const inserted = meta.events.filter(([kind]) => kind === "input").map((e) => e[2]).join("");
+        if (inserted !== typed) throw Error("Text insertion missed the editor at step " + step);
+      }
       const png = await screenshot(cdp);
       if (errors.length) throw Error(errors.join("\n"));
       if (Math.abs(meta.t - us / 1000) > 0.0001) throw Error("Unexpected application clock");
