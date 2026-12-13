@@ -3,13 +3,13 @@
  "kind": "native-a11y",
  "recorded_on": "2026-12-13",
  "native_binary_sha256": "ed244d6ce768bb48902c95d7cbe4099bf1d26159b5f8832f3214becf705c5788",
- "source_sha256": "16f1c9ce93899f96f98797427d8e921c87cb858b18116b434f7913434dbdbfc9",
+ "source_sha256": "875ddbd7e02bf9ae9c41af538134ca63ec8a9ebe88695571ae9f158cc68bfd22",
  "platform": "macOS 27.2 arm64",
  "window_size": "1280x6000",
  "pages": [
   {
    "page": "Button",
-   "nodes": 97,
+   "nodes": 98,
    "interactive": 49,
    "unnamed": [],
    "state_violations": [],

@@ -202,3 +202,83 @@ for (const html of ["../public/gallery/index.html", "../../crates/herogpui-web/i
     assert.deepEqual(events, ["launch", "window", "remove"]);
   });
 }
+
+for (const html of ["../public/gallery/index.html", "../../crates/herogpui-web/index.html"]) {
+  test(`${html} restores control order after a panel paints before its trigger`, () => {
+    const source = readFileSync(new URL(html, import.meta.url), "utf8");
+    const script = source.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(script);
+    class Element {
+      children = [];
+      style = {};
+      attrs = new Map();
+      get firstElementChild() {
+        return this.children[0] ?? null;
+      }
+      get nextElementSibling() {
+        const siblings = this.parentNode.children;
+        return siblings[siblings.indexOf(this) + 1] ?? null;
+      }
+      addEventListener() {}
+      setAttribute(k, v) {
+        this.attrs.set(k, v);
+      }
+      getAttribute(k) {
+        return this.attrs.get(k);
+      }
+      removeAttribute(k) {
+        this.attrs.delete(k);
+      }
+      contains() {
+        return false;
+      }
+      append(el) {
+        this.insertBefore(el, null);
+      }
+      insertBefore(el, before) {
+        if (el.parentNode) {
+          const siblings = el.parentNode.children;
+          siblings.splice(siblings.indexOf(el), 1);
+        }
+        el.parentNode = this;
+        this.children.splice(before ? this.children.indexOf(before) : this.children.length, 0, el);
+      }
+    }
+    const document = {
+      body: new Element(),
+      createElement: () => new Element(),
+      querySelector: () => null,
+    };
+    const connect = runInNewContext(script.replace(/boot\(\);\s*$/, "connectControls;"), {
+      document,
+      window: { addEventListener() {} },
+      queueMicrotask: (fn) => fn(),
+    });
+    let update;
+    connect(
+      (fn) => {
+        update = (rows) => fn(JSON.stringify(rows));
+      },
+      () => assert.fail("unexpected action"),
+    );
+    const root = document.body.firstElementChild;
+    const trigger = { id: "trigger", role: "Button", parents: [], bounds: [0, 0, 100, 36] };
+    const panel = { id: "panel", role: "Group", parents: [], bounds: [0, 36, 300, 120] };
+    const action = { ...trigger, id: "action", parents: ["panel"] };
+    update([panel]);
+    const original = root.firstElementChild;
+    update([trigger, panel, action]);
+    assert.deepEqual(
+      root.children.map((el) => el.id),
+      ["trigger", "panel"],
+    );
+    assert.equal(root.children[1], original);
+    assert.equal(original.firstElementChild.id, "action");
+    update([panel, action, trigger]);
+    assert.equal(root.firstElementChild, original);
+    assert.deepEqual(
+      root.children.map((el) => el.id),
+      ["panel", "trigger"],
+    );
+  });
+}

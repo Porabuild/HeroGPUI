@@ -11,6 +11,7 @@ import { mkdir, writeFile, rm, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { compile } from "./build.mjs";
+import { installReplayTimers } from "./replay-timers.mjs";
 
 const output = process.argv[2];
 const {
@@ -30,10 +31,11 @@ if (!source || source.clientAlias) throw Error("Expected an executable tagged de
 const dark = theme === "dark",
   reduced = motion === "reduce";
 
-// Leave the compositor running. Only application callbacks and the GPUI
-// performance clock advance on our ticks. The real RAF pair lets Chrome
-// present a frame without triggering another application update.
-function inject() {
+// Keep the compositor running while stepping application time. Otherwise
+// saving a screenshot can take longer than a stepper's auto-repeat delay.
+function inject(installTimers) {
+  const advance = installTimers(window, (time) => (t = time));
+  let timerCallbacks = 0;
   const now = performance.now.bind(performance),
     raf = window.requestAnimationFrame.bind(window),
     caf = window.cancelAnimationFrame.bind(window);
@@ -73,13 +75,14 @@ function inject() {
       (e) => events.push([type, e.target.tagName, e.clientX, e.clientY, e.pointerType]),
       true,
     );
-  window.lock = () => {
+  window.lock = async () => {
     t0 = now();
     locked = true;
+    await advance(0);
     return t0;
   };
-  window.beforeFrame = (ms) => {
-    t = ms;
+  window.beforeFrame = async (ms) => {
+    timerCallbacks = await advance(ms);
     for (const a of document.getAnimations()) {
       if (a.timeline !== document.timeline) continue;
       if (!start.has(a)) start.set(a, t);
@@ -124,6 +127,7 @@ function inject() {
     return {
       t,
       events: events.splice(0),
+      timerCallbacks,
       callbacks: keys.length,
       animations,
       scroll,
@@ -177,7 +181,7 @@ async function record(kind) {
       features: [{ name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }],
     });
     await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
-      source: "(" + inject.toString() + ")()",
+      source: "(" + inject.toString() + ")(" + installReplayTimers.toString() + ")",
     });
     await cdp.send("Page.navigate", {
       url:

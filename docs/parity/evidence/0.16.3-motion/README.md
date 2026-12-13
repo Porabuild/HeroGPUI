@@ -29,8 +29,32 @@ directory per sequence.
   solid stage. No antialiasing tolerance or text mask is applied.
 - All replays use the same local WASM and JS bytes. Each replay retains its
   input hash. The local build skipped wasm-opt.
+- Browser `timerCallbacksByFrame` entries give the zero-based frame index
+  and number of delivered callbacks. A wakeup can check a released control
+  without changing its value. Use the images to confirm actual changes.
+
+### Number Field repeat
+
+Capturing frames previously allowed real time to advance the repeat timer
+between screenshots. In one short-press replay the web field went from
+1024 to 1031 while the native field stopped at 1025. Both browser targets
+now advance delayed callbacks from their own deadlines. The web GPUI
+dispatcher also uses zero-delay wakeups to resume a waiting future.
+
+The two 60 Hz traces request 80 and 680 ms waits. Input events occupy
+frames too. The actual down and up frames are 8 and 14 for the short
+press and 8 and 50 for the hold, giving 100 and 700 ms between events.
+All three surfaces end at 1025 for the short press. For the hold, the
+captured values agree at frames 32, 36, 40, 43, 47 and 50, from 1026
+through 1031. The last frame still shows 1031 after release. HeroUI
+includes a thousands separator that both GPUI targets omit.
 
 ## Still images
+
+[Release example review](release-examples.json) records the two equivalent
+client imports and four distinct release compositions. The image hashes for
+the imports are those of the named client exports. The distinct examples
+have no direct gallery counterpart and remain outside paired comparisons.
 
 [Full-frame comparisons](stills.json) cover reduced motion in both themes
 at 1024 × 681 and 360 × 640 points at 2×. Follow the [capture instructions](../../fixtures.md)
@@ -255,6 +279,20 @@ AXFocusedUIElement returned the window. The strict target identity check
 therefore remains open. No speech or rotor test is inferred from these results.
 
 ## Repeat captures
+
+[Gallery host checks](host.json) compare captures across the change to
+accessibility node ordering. The WASM, JavaScript glue and native binary
+hashes stayed fixed. Each run hashes its sorted relative PNG paths in UTF-8,
+each followed by a zero byte and the binary SHA-256 digest of that file.
+The original and updated hosts produced identical PNGs in these still runs.
+The still-image metrics therefore apply to both builds.
+
+Opening Disclosure directly at 1024 points previously put the panel action
+before the trigger in DOM order. At 360 points the trigger already came
+first. The current host puts the trigger first at both widths and preserves
+it through collapse and expansion. Chrome's accessibility tree dump listed
+the trigger first in both builds. This checks DOM order separately from the
+tree dump and makes no claim about spoken order.
 
 [Repeat measurements](repeats.json) use the rebuilt gallery, light and dark
 themes, reduced motion and a 1024 × 681 viewport at 2×. Both reruns cover

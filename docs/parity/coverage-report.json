@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "6f343ea2873c80c809954b1c49519e5e6f8c01bde4a48e85225781ebe846d3d5",
-  "source_snapshot_sha256": "16f1c9ce93899f96f98797427d8e921c87cb858b18116b434f7913434dbdbfc9",
+  "inventory_verification_sha256": "9d755f4eebf5d038bba4ba770c9aedaeca7a9edbba18e5f70735763f61a574b7",
+  "source_snapshot_sha256": "875ddbd7e02bf9ae9c41af538134ca63ec8a9ebe88695571ae9f158cc68bfd22",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 878,
+    "specimens": 879,
     "verified": 0,
-    "outstanding": 878,
+    "outstanding": 879,
     "unobserved": 822,
     "components": 69,
     "gallery_sections": 815
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 56,
+    "measured-gap": 57,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 60,
+    "component-state": 61,
     "cross-component": 1,
     "gallery-section": 815,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 61,
+      "specimens_with_evidence": 62,
       "specimens_missing_evidence": 817
     },
     "native": {
-      "specimens_with_evidence": 57,
+      "specimens_with_evidence": 58,
       "specimens_missing_evidence": 821
     },
     "wasm": {
-      "specimens_with_evidence": 57,
+      "specimens_with_evidence": 58,
       "specimens_missing_evidence": 821
     },
     "tests": {
-      "specimens_with_evidence": 61,
+      "specimens_with_evidence": 62,
       "specimens_missing_evidence": 817
     },
     "all_surfaces": {
-      "specimens_with_evidence": 57,
+      "specimens_with_evidence": 58,
       "specimens_missing_evidence": 821
     }
   },
@@ -285,6 +285,13 @@
     },
     {
       "id": "number-field/usage/pointer-full-60",
+      "component": "Number Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "number-field/usage/pointer-hold-full-60",
       "component": "Number Field",
       "scope": "component-state",
       "status": "measured-gap",
@@ -6413,6 +6420,13 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "number-field/usage/pointer-hold-full-60",
+      "component": "Number Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "popover/usage/pointer-dismiss-full-60",
       "component": "Popover",
       "scope": "component-state",
@@ -7817,11 +7831,11 @@
     },
     {
       "component": "Number Field",
-      "specimens": 19,
+      "specimens": 20,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 1,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7829,7 +7843,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 19,
+      "outstanding": 20,
       "unresolved_ids": [
         "gallery/number-field/box-customisation",
         "gallery/number-field/controlled",
@@ -7849,7 +7863,8 @@
         "gallery/number-field/with-description",
         "gallery/number-field/with-validation",
         "gallery/number-field/without-steppers",
-        "number-field/usage/pointer-full-60"
+        "number-field/usage/pointer-full-60",
+        "number-field/usage/pointer-hold-full-60"
       ]
     },
     {

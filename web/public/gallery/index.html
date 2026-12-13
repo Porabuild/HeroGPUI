@@ -327,12 +327,22 @@
               if (el.textContent !== (row.value ?? '')) el.textContent = row.value ?? '';
             }
           }
-          // A parent may paint after its children. Resolve ancestry only
-          // after all current IDs exist, preserving nodes across updates.
+          // A panel can paint before its trigger on the first layout. Reconcile
+          // sibling order as well as ancestry, retaining the live control nodes.
+          const previous = new Map();
           for (const row of rows) {
             const el = nodes.get(row.id);
             const parent = nodes.get(row.parents.find((key) => nodes.has(key))) || root;
-            if (el.parentNode !== parent) parent.append(el);
+            const last = previous.get(parent);
+            const before = last ? last.nextElementSibling : parent.firstElementChild;
+            if (el !== before) {
+              if (el.isConnected && parent.isConnected && parent.moveBefore) {
+                parent.moveBefore(el, before);
+              } else {
+                parent.insertBefore(el, before);
+              }
+            }
+            previous.set(parent, el);
           }
           const target = focused && nodes.get(focused.id);
           const editing = target && editable.has(target.getAttribute('role'));

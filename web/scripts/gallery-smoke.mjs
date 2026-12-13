@@ -1173,13 +1173,24 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
     }
     await show("disclosure");
     const disclosure = "Preview HeroUI Native";
+    const expectTriggerFirst = async () => {
+      const buttons = await evaluate(
+        cdp,
+        `[...document.querySelectorAll('[id^="control-"][role="button"]')].map(el=>el.ariaLabel)`,
+      );
+      if (buttons[0] !== disclosure || buttons[1] !== "Download on App Store") {
+        throw Error("Disclosure trigger must precede the panel action");
+      }
+    };
     await expectNode("button", disclosure, { expanded: true });
+    await expectTriggerFirst();
     await evaluate(cdp, 'document.querySelector("[role=button]").focus()');
     await expectNode("button", disclosure, { focused: true });
     await pressKey(cdp, "Enter", "Enter", 13);
     await expectNode("button", disclosure, { expanded: false, focused: true });
     await pressKey(cdp, "Enter", "Enter", 13);
     await expectNode("button", disclosure, { expanded: true, focused: true });
+    await expectTriggerFirst();
     await show("progress-circle");
     await expectNode("progressbar", "Loading");
     for (const [section, expected] of [

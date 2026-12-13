@@ -121,7 +121,7 @@
   ],
   "browserClicks": {
     "artifact": {
-      "inputsSha256": "ca04c5229a074d68f8a25dc3c5634519f6644a8af81b6e55850587c3e40950e6",
+      "inputsSha256": "bbe70353c64d5fe95f57840e109b0e47fbb3e7a812ffb8790bdad2f732ede530",
       "artifactSha256": "a5bebdfe2de3d9634cc9716e428a3d2cf589603074575ecfc066c372000f991c",
       "glueSha256": "8f1bd52ddf7ca7e80bd67a150dc6597cb9a2fbdba3e937041dd40f8a49a6cd64",
       "commit": null,
@@ -132,38 +132,38 @@
         "width": 1024,
         "before": [
           {
-            "label": "Download on App Store",
-            "x": 417,
-            "y": 386.5,
-            "w": 190,
-            "h": 36,
-            "expanded": null
-          },
-          {
             "label": "Preview HeroUI Native",
             "x": 409,
             "y": 234.5,
             "w": 206,
             "h": 36,
             "expanded": "true"
+          },
+          {
+            "label": "Download on App Store",
+            "x": 417,
+            "y": 386.5,
+            "w": 190,
+            "h": 36,
+            "expanded": null
           }
         ],
         "outside": [
           {
-            "label": "Download on App Store",
-            "x": 417,
-            "y": 386.5,
-            "w": 190,
-            "h": 36,
-            "expanded": null
-          },
-          {
             "label": "Preview HeroUI Native",
             "x": 409,
             "y": 234.5,
             "w": 206,
             "h": 36,
             "expanded": "true"
+          },
+          {
+            "label": "Download on App Store",
+            "x": 417,
+            "y": 386.5,
+            "w": 190,
+            "h": 36,
+            "expanded": null
           }
         ],
         "closed": [
@@ -201,7 +201,7 @@
           {
             "label": "Preview HeroUI Native",
             "x": 77,
-            "y": 230.5,
+            "y": 232.5,
             "w": 206,
             "h": 40,
             "expanded": "true"
@@ -209,7 +209,7 @@
           {
             "label": "Download on App Store",
             "x": 85,
-            "y": 386.5,
+            "y": 388.5,
             "w": 190,
             "h": 40,
             "expanded": null

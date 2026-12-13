@@ -1,0 +1,91 @@
+{
+  "status": "measured-gap",
+  "tag": "v3.2.7",
+  "archiveSha256": "8a61490d2aee40f1433216003a2f5cedba1e975f2534675a4cd6f5973826931c",
+  "sources": {
+    "button/release-outline-variant": {
+      "path": "apps/docs/src/demos/en/button/release-outline-variant.tsx",
+      "sha256": "ce8e05f1c559455a9575c5fb14c8b442d22f36d3c7cf54d77163c40fc9747a98",
+      "classification": "distinct-unpaired",
+      "reason": "A standalone outline button and an outline ButtonGroup share one stage. The separate gallery variant matrices do not reproduce this combination.",
+      "mounted": "button/release-outline-variant",
+      "mountedSha256": "ce8e05f1c559455a9575c5fb14c8b442d22f36d3c7cf54d77163c40fc9747a98",
+      "stills": {
+        "1024x681@2/light": "1db7fdecd6931e4376192365b2a7b00c76c125980d8fed544a88765e0ad1c8fb",
+        "1024x681@2/dark": "ada960019875fdebf65c3a0a5a09c94fe4e285eb50791d3f7ee5159d8cb5599b",
+        "360x640@2/light": "c5c1dcc739e60d72750d20bcb5660613531c333398af52794cd3611478357e9c",
+        "360x640@2/dark": "40f4feef511310fdc78dbf256bae07e1345e459b50d11835d02d608996a05d15"
+      }
+    },
+    "chip/release-vibrant-palette": {
+      "path": "apps/docs/src/demos/en/chip/release-vibrant-palette.tsx",
+      "sha256": "96588011a307471a4dd20efece1b625bb3dc1dea6ef4f2b0fc4b8f9b50fd72d1",
+      "classification": "distinct-unpaired",
+      "reason": "Two palette grids compare default and vibrant colors across four variants and five colors. The gallery color and variant stories do not compare data-vibrant-palette scopes.",
+      "mounted": "chip/release-vibrant-palette",
+      "mountedSha256": "96588011a307471a4dd20efece1b625bb3dc1dea6ef4f2b0fc4b8f9b50fd72d1",
+      "stills": {
+        "1024x681@2/light": "1c21fbf944bb8c5fe90aa4592854843d1493565d62fa65b512421360e8c7f4e1",
+        "1024x681@2/dark": "a5344f6acdba3b7c689f6dfa6c981f19c296c70fe3c2c2489b9a7a73b11790ef",
+        "360x640@2/light": "9669f0c0e20640c78eec4ac254640dd580e8f778f112800c4f9897983abd7e3f",
+        "360x640@2/dark": "14bca0c4eac13c3ca8c537b5bcdde11b90df06a218ca7989728abba22197d741"
+      }
+    },
+    "date-picker/format-options-no-ssr": {
+      "path": "apps/docs/src/demos/en/date-picker/format-options-no-ssr.tsx",
+      "sha256": "5da8f7ca1a174a9295ae443af0e39e4cc6c7fc1a736a3d3341c659e5b03405f7",
+      "classification": "client-alias",
+      "reason": "The client wrapper imports the sibling format-options export with server rendering disabled. The browser fixture already mounts that export directly.",
+      "mounted": "date-picker/format-options",
+      "mountedSha256": "490996e9384abb580fe6228fcf1bcb3be666ca9ff21ac103eea51865cab8a89c",
+      "stills": {
+        "1024x681@2/light": "a30b39e165f551886588e4a5ea6b7ed90a4c63b918710bdfb18adf6529d9faa0",
+        "1024x681@2/dark": "542e40a7fa7007ff9cbafea24e98f038aa277c4a17779daf372e63bae4da0636",
+        "360x640@2/light": "486f16834aaaaf9c743ff5e0d8c61e6bfd6958b13bd871c0f2f2a06621712ed1",
+        "360x640@2/dark": "005fb46243aa50333470f4a7eadad76040ddc221f3295b9112821451e5b61213"
+      }
+    },
+    "date-range-picker/format-options-no-ssr": {
+      "path": "apps/docs/src/demos/en/date-range-picker/format-options-no-ssr.tsx",
+      "sha256": "5da8f7ca1a174a9295ae443af0e39e4cc6c7fc1a736a3d3341c659e5b03405f7",
+      "classification": "client-alias",
+      "reason": "The client wrapper imports the sibling format-options export with server rendering disabled. The browser fixture already mounts that export directly.",
+      "mounted": "date-range-picker/format-options",
+      "mountedSha256": "77ca1f9646cdab1a750fb5055737a93e9c602b9c3a399dd3b4abfd522edb656d",
+      "stills": {
+        "1024x681@2/light": "6338e8c6180c4750bf40991ca008e113ce839ff7e021a4bd7f3160d335158c8a",
+        "1024x681@2/dark": "35fa8f3c6e101e3e9bdeb8f81a487e2c297a4cea9726aa9a7e964c41cb7624fd",
+        "360x640@2/light": "1b151194477a22399f27eeec8ff0cda65a3c13dc5a6daf4240c7ef11c482b2aa",
+        "360x640@2/dark": "bf1e9f0518ec950567a1001ac3fc4b81683c132a04ab4db07ca781dbdb536162"
+      }
+    },
+    "date-range-picker/release-input-container": {
+      "path": "apps/docs/src/demos/en/date-range-picker/release-input-container.tsx",
+      "sha256": "2bd931809a1b4e3ccbd82fa42883ba8edd0a4220e658893d4a6b4499493cd69d",
+      "classification": "distinct-unpaired",
+      "reason": "The fixed UTC range runs from February 3 at 08:45 to February 10 at 18:45 in 2026. It uses 12-hour fields with seconds and two time inputs inside the popover. Format Options opens with minute granularity.",
+      "mounted": "date-range-picker/release-input-container",
+      "mountedSha256": "2bd931809a1b4e3ccbd82fa42883ba8edd0a4220e658893d4a6b4499493cd69d",
+      "stills": {
+        "1024x681@2/light": "bb9afac74827b1c94a9b577f3ab6928edf8bfeadb88656c96b75106069a3973a",
+        "1024x681@2/dark": "8cc571050f80fb32224d7b4d373eedf3bc4921cc71bf9b17525f744b619436cf",
+        "360x640@2/light": "c8a4fe20d7fb6931c16b55dbaf9613b340cb82d763aa6da98c6b8242e23f97eb",
+        "360x640@2/dark": "8b68c2b82452c2e74ac501be57532880f3a78325efbee0b8f21066a560cf74f5"
+      }
+    },
+    "list-box/release-scrollbar-modes": {
+      "path": "apps/docs/src/demos/en/list-box/release-scrollbar-modes.tsx",
+      "sha256": "933cdbe47c77c7fb6f91a869fa521e7bc7f000f086c31fda6228a3f796722427",
+      "classification": "distinct-unpaired",
+      "reason": "Three single-select lists repeat the same nineteen animals with thin, browser-default and hidden scrollbars. The gallery virtualization example does not present these modes together.",
+      "mounted": "list-box/release-scrollbar-modes",
+      "mountedSha256": "933cdbe47c77c7fb6f91a869fa521e7bc7f000f086c31fda6228a3f796722427",
+      "stills": {
+        "1024x681@2/light": "9a8d745ee2b09dad7ba79ee6362094295992e11a956df01735f7e1c20bb692eb",
+        "1024x681@2/dark": "c23ac92660b4229ee4c004af3556013a1e1cf47b894d13809f23a38a093c9e78",
+        "360x640@2/light": "d274fcef6153899827177d3173e8184e982537845e7b4752f3a08183d68c0352",
+        "360x640@2/dark": "0bc30a7851b515f582bd8f90ffd5746dc95939b9a7bbf3830cccf803bf00a904"
+      }
+    }
+  }
+}

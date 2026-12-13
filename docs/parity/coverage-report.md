@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `6f343ea2873c80c809954b1c49519e5e6f8c01bde4a48e85225781ebe846d3d5`
+Inventory verification: `9d755f4eebf5d038bba4ba770c9aedaeca7a9edbba18e5f70735763f61a574b7`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -12,9 +12,9 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Metric | Count |
 | --- | --- |
-| Specimens | 878 |
+| Specimens | 879 |
 | Verified | 0 |
-| Outstanding | 878 |
+| Outstanding | 879 |
 | Unobserved/unreviewed | 822 |
 | Components | 69 |
 | Gallery sections | 815 |
@@ -25,7 +25,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | --- | --- |
 | implemented-unverified | 7 |
 | intentional-deviation | 0 |
-| measured-gap | 56 |
+| measured-gap | 57 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
@@ -36,11 +36,11 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Surface | With evidence | Missing evidence |
 | --- | --- | --- |
-| upstream | 61 | 817 |
-| native | 57 | 821 |
-| wasm | 57 | 821 |
-| tests | 61 | 817 |
-| all_surfaces | 57 | 821 |
+| upstream | 62 | 817 |
+| native | 58 | 821 |
+| wasm | 58 | 821 |
+| tests | 62 | 817 |
+| all_surfaces | 58 | 821 |
 
 ## Scripted runs
 
@@ -98,7 +98,7 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | List Box | 20 | 0 | 20 |
 | Meter | 6 | 0 | 6 |
 | Modal | 17 | 0 | 17 |
-| Number Field | 19 | 0 | 19 |
+| Number Field | 20 | 0 | 20 |
 | Pagination | 12 | 0 | 12 |
 | Popover | 8 | 0 | 8 |
 | Progress Bar | 7 | 0 | 7 |
@@ -130,9 +130,9 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 
 ## Explicit gap queues
 
-- Measured gaps: **56**
+- Measured gaps: **57**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **878**
+- Unresolved specimen records: **879**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

@@ -249,17 +249,24 @@ An unmatched label or control requires separate review even if its box
 has the expected dimensions.
 
 The browser driver waits for boot and fonts before freezing the performance
-clock and queuing animation callbacks. At each indexed time it advances
-existing CSS transitions, dispatches any new input and steps the queued
-callbacks. Two real animation frames give the compositor time to present.
+clock and queuing animation callbacks. A positive-delay timeout or interval
+registered after the lock runs at its scheduled deadline, even between two
+recorded frames. The driver lets queued microtasks and zero-delay wakeups
+scheduled during timer delivery finish before advancing time again. Run
+`node --test .shots/reference/replay-timers.test.mjs` to check short presses,
+holds and cancellation. At each indexed time the driver delivers due timers,
+advances existing CSS transitions, dispatches any new input and steps the
+queued animation callbacks. Two real frames give the compositor time to present.
 The replay records request details in `plan.json`, browser events, transition
-times, callback counts and screenshot hashes in `browser.json`, and raw pixel
+times, callback counts (`callbacks` and `timerCallbacks`) and screenshot hashes
+in `browser.json`, and raw pixel
 differences for every pair in `comparison.json`. The latter includes the
 full stage. No resampling, alignment or pixel masks are applied.
 
 Repeat using `--motion reduce` and different frame rates or interruption
 points. This driver covers interactions following mount. It does not
-synchronize mount animations, independent timers, civil time, network
+synchronize mount animations, timers scheduled before lock, unrelated
+zero-delay tasks, browser caret blinking, civil time, network
 responses or scroll timelines. Real-time responsiveness, dropped presentation
 frames and accessibility focus require separate testing. The regular WASM
 smoke pass now uses reduced motion for stills and checks a loading spinner
