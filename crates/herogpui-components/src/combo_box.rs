@@ -2079,7 +2079,7 @@ impl ComboBox {
 
     /// The popover's scrolling `ListBox` surface: `bg-overlay`, the panel
     /// radius, the dark-mode hairline and the overlay shadow.
-    fn panel_surface(&self, frame: &ComboFrame, cx: &App) -> gpui::Stateful<gpui::Div> {
+    fn panel_surface(&self, frame: &ComboFrame) -> gpui::Stateful<gpui::Div> {
         let ComboFrame {
             entity_id,
             ref base_id,
@@ -2093,12 +2093,6 @@ impl ComboBox {
         let panel_selector = format!("combobox-panel-{entity_id}");
         div()
                 .id(element_id::scoped(base_id, "panel"))
-                // `useComboBox` hands `listBoxProps` to the popover's RAC
-                // `ListBox`, which is `useListBox`'s literal `role: 'listbox'`
-                // with `'aria-orientation'` defaulting to vertical. The rows
-                // are this panel's children, so the panel is that list.
-                .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::ListBox)
-                .a11y_orientation(herogpui_core::Orientation::Vertical)))
                 .debug_selector(move || panel_selector)
                 .w_full()
                 .flex()
@@ -2134,8 +2128,9 @@ impl ComboBox {
 
     /// The suggestion popover: surface, dismissal, empty state, rows and motion.
     fn popover(&mut self, frame: ComboFrame, cx: &mut App) -> gpui::Deferred {
-        let panel = self.panel_surface(&frame, cx);
+        let panel = self.panel_surface(&frame);
         let ComboFrame {
+            panel_scroll_now,
             entity_id,
             base_id,
             multiple,
@@ -2298,6 +2293,11 @@ impl ComboBox {
             }
         }
 
+        // The panel is the ListBox. Its observer must follow the indexed rows.
+        let panel = a11y::observe_viewport(panel, cx, None, Some(&panel_scroll_now), |el| {
+            el.a11y(a11y::Role::ListBox)
+                .a11y_orientation(herogpui_core::Orientation::Vertical)
+        });
         let (slide_x, slide_y) = crate::popover::placement_entry_offset(entry_placement);
         let zoom = crate::anim::ZoomBox::panel(px(4.), container_radius).padding_x(px(4.));
         let zoom = crate::anim::ZoomBox {

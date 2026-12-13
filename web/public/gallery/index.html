@@ -267,9 +267,10 @@
         function make(row, role) {
           const el = document.createElement('div');
           el.id = row.id;
+          el.gpuiFocusable = !!row.focusable;
           el.style.position = 'fixed';
           el.setAttribute('role', role);
-          if (clickable.has(role) || ['slider', 'menu', 'dialog', 'alertdialog', 'tabpanel', 'columnheader', 'row'].includes(role)) {
+          if (row.focusable || clickable.has(role) || ['slider', 'menu', 'dialog', 'alertdialog', 'tabpanel', 'columnheader', 'row'].includes(role)) {
             el.tabIndex = -1;
             el.addEventListener('focus', () => {
               if (!syncing) action(el.id, false);
@@ -311,7 +312,7 @@
           for (const row of rows) {
             const role = roles[row.role] || row.role.toLowerCase();
             let el = nodes.get(row.id);
-            if (el && el.getAttribute('role') !== role) {
+            if (el && (el.getAttribute('role') !== role || el.gpuiFocusable !== !!row.focusable)) {
               el.remove();
               el = null;
             }

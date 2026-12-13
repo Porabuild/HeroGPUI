@@ -504,6 +504,108 @@ fn estimated_height_list_box_arrow_keeps_a_visible_neighbor_in_place(cx: &mut Te
     );
 }
 
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn list_box_web_observer_keeps_row_indices_and_reports_the_revealed_option(
+    cx: &mut TestAppContext,
+) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer, PaintedControl},
+        Role,
+    };
+    thread_local! {
+        static FRAME: RefCell<Vec<PaintedControl>> = const {RefCell::new(Vec::new())};
+    }
+    let handle = gpui::ScrollHandle::new();
+    let tracked = handle.clone();
+    let cx = open_host(cx, move || {
+        let items = [
+            "Aardvark", "Alpaca", "Antelope", "Bear", "Cat", "Dog", "Fox", "Panda", "Wombat",
+            "Zebra",
+        ]
+        .map(|name| ListBoxItem::new(name, name));
+        ListBox::new("observed-options", items.into())
+            .max_h(px(208.))
+            .padding(px(8.))
+            .track_scroll(&tracked)
+            .selection_mode(SelectionMode::Single)
+            .into_any_element()
+    });
+    let draw = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+            observer::begin_frame(window, cx);
+            window.draw(cx).clear(cx);
+        });
+        FRAME.take()
+    };
+    let _ = draw(cx);
+    assert_eq!(
+        handle.bounds_for_item(0).expect("first option").size.height,
+        px(36.)
+    );
+    press(cx, "tab");
+    for _ in 0..6 {
+        press(cx, "down");
+    }
+    press(cx, "space");
+    let rows = draw(cx);
+    let fox = rows
+        .iter()
+        .find(|entry| entry.node.label() == Some("Fox"))
+        .expect("the selected option is visible");
+    assert_eq!(fox.node.role(), Role::ListBoxOption);
+    assert_eq!(fox.node.is_selected(), Some(true));
+    assert_eq!(fox.bounds.size.height, px(36.));
+    assert!(fox.focus.is_some());
+    press(cx, "z");
+    let rows = draw(cx);
+    let last = rows
+        .iter()
+        .find(|entry| entry.node.label() == Some("Zebra"))
+        .expect("typeahead reveals the last option");
+    assert_eq!(last.bounds.size.height, px(36.));
+    assert!(last.focus.is_some());
+    let list = rows
+        .iter()
+        .find(|entry| entry.node.role() == Role::ListBox)
+        .expect("the list must not disappear from the tree when scrolled");
+    assert_eq!(list.bounds.size.height, px(208.));
+}
+
+#[gpui::test]
+fn plain_scrollable_list_box_shares_keyboard_and_pointer_scroll(cx: &mut TestAppContext) {
+    let handle = gpui::ScrollHandle::new();
+    let tracked = handle.clone();
+    let actions = events();
+    let recorded = actions.clone();
+    let cx = open_host(cx, move || {
+        let recorded = recorded.clone();
+        let rows = (0..19)
+            .map(|i| ListBoxItem::new(format!("{i}"), format!("Item {i}")))
+            .collect();
+        ListBox::new("tracked-list", rows)
+            .max_h(px(208.))
+            .padding(px(8.))
+            .track_scroll(&tracked)
+            .on_action(move |key, _, _| recorded.borrow_mut().push(key.to_string()))
+            .into_any_element()
+    });
+    press(cx, "tab");
+    for _ in 0..7 {
+        press(cx, "down");
+    }
+    flush_frame(cx);
+    assert!(
+        handle.offset().y < px(0.),
+        "keyboard reveal must move the thumb"
+    );
+    handle.set_offset(point(px(0.), -px(400.)));
+    flush_frame(cx);
+    click(cx, 20., 24.);
+    assert_eq!(actions.borrow().as_slice(), ["10"]);
+}
+
 /// A plain scrollable ListBox has every row's real bounds. Its 36px options
 /// plus 4px flex gap form 40px starts, so the same 160px viewport pages row 2
 /// to row 6 and back. Without a layout-aware PageUp/PageDown path both keys
@@ -1645,11 +1747,7 @@ fn scroll_shadow_silent_when_content_fits(cx: &mut TestAppContext) {
 }
 
 /// Content that fits reports nothing; once it grows past the box, the first
-/// edge reported is the correct one. The resolution reads the offset and max
-/// the last prepaint left in the tracked handle, so the re-measured range
-/// (88 → 608px against the 160px box) is seen one frame after the layout
-/// that grew it — and it must arrive as `Bottom`, not as a stale `none` or a
-/// spurious leading edge.
+/// edge reported is the correct one in the layout frame that measured it.
 #[gpui::test]
 fn scroll_shadow_reports_first_edge_after_content_grows(cx: &mut TestAppContext) {
     let recorded = events();
@@ -1685,11 +1783,14 @@ fn scroll_shadow_reports_first_edge_after_content_grows(cx: &mut TestAppContext)
     );
 
     // Grow past the box: two 300px blocks plus the 8px gap make 608px of
-    // content in the 160px box, so `max_offset` becomes 448. The first flush
-    // re-measures during its prepaint but its render still read the old
-    // range, so the first edge is reported by the frame after it.
+    // content in the 160px box, so `max_offset` becomes 448.
     *child_h.borrow_mut() = 300.;
     flush_frame(cx);
+    assert_eq!(
+        recorded.borrow().as_slice(),
+        ["bottom"],
+        "stale first frame"
+    );
     assert!(
         cx.update(|window, cx| window.simulate_next_frame(cx)) > 0,
         "a changed scroll range must schedule its own redraw on an idle window"

@@ -14,7 +14,7 @@ use herogpui_core::element_id;
 use herogpui_theme::ActiveTheme;
 
 use crate::{
-    a11y::{self, A11y as _},
+    a11y::{self, A11y as _, ControlA11y as _},
     calendar::{add_days, days_from_civil, month_year_heading, Date},
     calendar_keys,
     calendar_view::{self, PageBehavior, SelectionAlignment, VisibleDuration},
@@ -625,11 +625,7 @@ impl RangeCalendar {
         cx: &App,
     ) -> gpui::AnyElement {
         let colors = cx.colors();
-        let accent = if self.is_invalid {
-            colors.danger
-        } else {
-            colors.accent
-        };
+        let accent = colors.accent;
         let serial = days_from_civil(&date);
         let start_day = frame.start.map(|d| days_from_civil(&d));
         let end_day = frame.preview_end.map(|d| days_from_civil(&d));
@@ -828,16 +824,12 @@ impl RangeCalendar {
             cx,
         );
 
-        if disabled || unavailable {
+        if outside_month {
+            cell = cell.text_color(colors.muted);
+        } else if disabled || unavailable {
             cell = cell
-                .text_color(colors.muted)
                 .cursor(gpui::CursorStyle::OperationNotAllowed)
-                // The root owns the dim when the whole range calendar is
-                // disabled, so cells do not compound that opacity.
-                .when(!self.is_disabled, |day| day.opacity(cx.layout().disabled_opacity));
-            if disabled && !outside_month {
-                cell = cell.line_through();
-            }
+                .when(disabled, |cell| cell.line_through());
         }
 
         if selectable {
@@ -931,6 +923,11 @@ impl RangeCalendar {
                     )),
                 )
                 .a11y_selected(is_selected)
+                .a11y_state(a11y::ControlState {
+                    disabled: disabled || unavailable || self.inert,
+                    invalid: self.is_invalid && is_selected,
+                    ..Default::default()
+                })
             })
         });
 
@@ -961,6 +958,9 @@ impl RangeCalendar {
 
         track
             .when(outside_month, |track| track.opacity(0.5))
+            .when(!outside_month && (disabled || unavailable), |track| {
+                track.opacity(cx.layout().disabled_opacity)
+            })
             .into_any_element()
     }
 
@@ -1112,11 +1112,7 @@ impl RangeCalendar {
         cx: &App,
     ) -> gpui::AnyElement {
         let colors = cx.colors();
-        let accent = if self.is_invalid {
-            colors.danger
-        } else {
-            colors.accent
-        };
+        let accent = colors.accent;
         let active_year = view.active_year;
         // The debug selectors keep the component id's Debug form, which is what
         // the headless tests read; the element ids above stay structured.
@@ -1213,10 +1209,18 @@ impl RangeCalendar {
                     );
                 }
                 cell = cell.map(|el| {
-                    a11y::observe(el, cx, None, |el| {
-                        el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(year.to_string()))
+                    a11y::observe(
+                        el,
+                        cx,
+                        (!self.is_disabled && !self.inert && is_active).then_some(year_focus),
+                        |el| {
+                            el.a11y_named(
+                                a11y::Role::Button,
+                                &a11y::Name::labelled(year.to_string()),
+                            )
                             .a11y_selected(is_active)
-                    })
+                        },
+                    )
                 });
                 row = row.child(cell.child(year.to_string()));
             }
@@ -1635,9 +1639,15 @@ impl RenderOnce for RangeCalendar {
                 util::ring_overlay_if_focused(button, focus, true, radius, Vec::new(), window, cx)
             };
             button.map(|el| {
-                a11y::observe(el, cx, None, |el| {
-                    el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(nav_name))
-                })
+                a11y::observe(
+                    el,
+                    cx,
+                    (!disabled && !inert && !year_picker_open).then_some(focus),
+                    |el| {
+                        el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(nav_name))
+                            .a11y_state(a11y::ControlState::disabled(disabled || inert))
+                    },
+                )
             })
         };
 
@@ -1660,12 +1670,18 @@ impl RenderOnce for RangeCalendar {
                 element_id::scoped(&self.id, format!("year-picker-indicator-{index}"));
             // Without the composed `YearPickerTrigger` the heading is a plain
             // label, whatever state or handler the picker props carry.
-            if !self.year_picker {
-                return label.into_any_element();
+            if !self.year_picker
+                || (self.on_year_picker_open_change.is_none() && year_picker_own.is_none())
+            {
+                return a11y::observe(label.id(ElementId::Name(key.into())), cx, None, |el| {
+                    el.a11y(a11y::Role::Label).a11y_text(&heading_name, None)
+                })
+                .into_any_element();
             }
+            let label = label.when(year_picker_open, |el| {
+                el.text_color(colors.accent.soft_foreground(colors.foreground))
+            });
             match &self.on_year_picker_open_change {
-                // No handler and no state of our own: a plain label.
-                None if year_picker_own.is_none() => label.into_any_element(),
                 None => {
                     let own = year_picker_own.clone();
                     let opener = year_trigger_index.clone();
@@ -1679,8 +1695,7 @@ impl RenderOnce for RangeCalendar {
                         // and hovers nothing: only focus and the open state
                         // recolour it.
                         .gap(px(4.))
-                        .px(px(6.))
-                        .py(px(2.))
+                        .when(columns == 1, |trigger| trigger.flex_1().min_w_0())
                         .rounded(util::key_radius(cx))
                         .when(!self.is_disabled && !self.inert, |trigger| {
                             trigger
@@ -1713,13 +1728,23 @@ impl RenderOnce for RangeCalendar {
                     };
                     trigger
                         .map(|el| {
-                            a11y::observe(el, cx, None, |el| {
-                                el.a11y_named(
-                                    a11y::Role::Button,
-                                    &a11y::Name::labelled(heading_name),
-                                )
-                                .a11y_expanded(open)
-                            })
+                            a11y::observe(
+                                el,
+                                cx,
+                                (!self.is_disabled && !self.inert).then_some(focus),
+                                |el| {
+                                    el.a11y_named(
+                                        a11y::Role::Button,
+                                        &a11y::Name::labelled(heading_name),
+                                    )
+                                    .a11y_expanded(open)
+                                    .a11y_state(
+                                        a11y::ControlState::disabled(
+                                            self.is_disabled || self.inert,
+                                        ),
+                                    )
+                                },
+                            )
                         })
                         .child(label)
                         .child(crate::anim::rotating_indicator_with_angle_ease_out(
@@ -1728,7 +1753,7 @@ impl RenderOnce for RangeCalendar {
                             gpui::svg()
                                 .size(px(12.))
                                 .path(icons::CHEVRON_DOWN)
-                                .text_color(colors.muted),
+                                .text_color(colors.accent.soft_foreground(colors.foreground)),
                             crate::anim::YEAR_PICKER_INDICATOR_MS,
                             crate::anim::YEAR_PICKER_INDICATOR_ANGLE,
                             window,
@@ -1750,8 +1775,7 @@ impl RenderOnce for RangeCalendar {
                         // and hovers nothing: only focus and the open state
                         // recolour it.
                         .gap(px(4.))
-                        .px(px(6.))
-                        .py(px(2.))
+                        .when(columns == 1, |trigger| trigger.flex_1().min_w_0())
                         .rounded(util::key_radius(cx))
                         .when(!self.is_disabled && !self.inert, |trigger| {
                             trigger
@@ -1787,13 +1811,23 @@ impl RenderOnce for RangeCalendar {
                     };
                     trigger
                         .map(|el| {
-                            a11y::observe(el, cx, None, |el| {
-                                el.a11y_named(
-                                    a11y::Role::Button,
-                                    &a11y::Name::labelled(heading_name),
-                                )
-                                .a11y_expanded(open)
-                            })
+                            a11y::observe(
+                                el,
+                                cx,
+                                (!self.is_disabled && !self.inert).then_some(focus),
+                                |el| {
+                                    el.a11y_named(
+                                        a11y::Role::Button,
+                                        &a11y::Name::labelled(heading_name),
+                                    )
+                                    .a11y_expanded(open)
+                                    .a11y_state(
+                                        a11y::ControlState::disabled(
+                                            self.is_disabled || self.inert,
+                                        ),
+                                    )
+                                },
+                            )
                         })
                         .child(label)
                         .child(crate::anim::rotating_indicator_with_angle_ease_out(
@@ -1802,7 +1836,7 @@ impl RenderOnce for RangeCalendar {
                             gpui::svg()
                                 .size(px(12.))
                                 .path(icons::CHEVRON_DOWN)
-                                .text_color(colors.muted),
+                                .text_color(colors.accent.soft_foreground(colors.foreground)),
                             crate::anim::YEAR_PICKER_INDICATOR_MS,
                             crate::anim::YEAR_PICKER_INDICATOR_ANGLE,
                             window,
@@ -2029,59 +2063,44 @@ impl RenderOnce for RangeCalendar {
                 let last = i + 1 == columns;
                 // First-body-row margin, separate from each cell's 2px margin.
                 let mut col = div().flex().flex_col().gap(px(4.)).w(column_width);
-                // Only the outer columns carry nav buttons; the rest keep a
-                // same-size spacer so every heading lines up.
-                // The same box as a nav button, so every heading lines up.
-                let spacer = || div().size(px(24.)).into_any_element();
+                let title = heading(
+                    self.month_heading_text(y, m),
+                    format!("{base}-heading{i}"),
+                    &heading_focuses[i],
+                    i,
+                    window,
+                    cx,
+                );
+                let previous = first.then(|| {
+                    nav_btn(
+                        icons::CHEVRON_LEFT,
+                        nav_target(-1),
+                        format!("{base}-prev"),
+                        &prev_focus,
+                        previous_disabled,
+                        self.inert,
+                        window,
+                        cx,
+                    )
+                    .into_any_element()
+                });
+                let next = last.then(|| {
+                    nav_btn(
+                        icons::CHEVRON_RIGHT,
+                        nav_target(1),
+                        format!("{base}-next"),
+                        &next_focus,
+                        next_disabled,
+                        self.inert,
+                        window,
+                        cx,
+                    )
+                    .into_any_element()
+                });
                 headings = headings.child(
-                    div().w(column_width).child(
-                        div()
-                        .flex()
-                        .flex_row()
-                        .items_center()
-                        .justify_between()
-                        .w_full()
-                        // `.range-calendar__header` is `px-0.5`.
-                        .px(px(2.))
-                        .child(if first {
-                            nav_btn(
-                                icons::CHEVRON_LEFT,
-                                nav_target(-1),
-                                format!("{base}-prev"),
-                                &prev_focus,
-                                previous_disabled,
-                                self.inert,
-                                window,
-                                cx,
-                            )
-                                .into_any_element()
-                        } else {
-                            spacer()
-                        })
-                        .child(heading(
-                            self.month_heading_text(y, m),
-                            format!("{base}-heading{i}"),
-                            &heading_focuses[i],
-                            i,
-                            window,
-                            cx,
-                        ))
-                        .child(if last {
-                            nav_btn(
-                                icons::CHEVRON_RIGHT,
-                                nav_target(1),
-                                format!("{base}-next"),
-                                &next_focus,
-                                next_disabled,
-                                self.inert,
-                                window,
-                                cx,
-                            )
-                                .into_any_element()
-                        } else {
-                            spacer()
-                        }),
-                    ),
+                    div()
+                        .w(column_width)
+                        .child(calendar_view::panel_header(title, previous, next)),
                 );
                 col = col.child(self.weekday_header(cx));
                 col = col.child(self.month_grid(y, m, &frame, cx));
@@ -2091,45 +2110,38 @@ impl RenderOnce for RangeCalendar {
             body = body.child(row);
         } else {
             root = root.w(crate::calendar::CALENDAR_WIDTH);
-            root = root.child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .items_center()
-                    .justify_between()
-                    .w_full()
-                    // `.range-calendar__header` is `px-0.5`.
-                    .px(px(2.))
-                    .pb(px(16.))
-                    .child(nav_btn(
-                        icons::CHEVRON_LEFT,
-                        nav_target(-1),
-                        format!("{base}-prev"),
-                        &prev_focus,
-                        previous_disabled,
-                        self.inert,
-                        window,
-                        cx,
-                    ))
-                    .child(heading(
-                        calendar_view::range_heading(&linear),
-                        format!("{base}-heading"),
-                        &heading_focuses[0],
-                        0,
-                        window,
-                        cx,
-                    ))
-                    .child(nav_btn(
-                        icons::CHEVRON_RIGHT,
-                        nav_target(1),
-                        format!("{base}-next"),
-                        &next_focus,
-                        next_disabled,
-                        self.inert,
-                        window,
-                        cx,
-                    )),
+            let title = heading(
+                calendar_view::range_heading(&linear),
+                format!("{base}-heading"),
+                &heading_focuses[0],
+                0,
+                window,
+                cx,
             );
+            let previous = nav_btn(
+                icons::CHEVRON_LEFT,
+                nav_target(-1),
+                format!("{base}-prev"),
+                &prev_focus,
+                previous_disabled,
+                self.inert,
+                window,
+                cx,
+            )
+            .into_any_element();
+            let next = nav_btn(
+                icons::CHEVRON_RIGHT,
+                nav_target(1),
+                format!("{base}-next"),
+                &next_focus,
+                next_disabled,
+                self.inert,
+                window,
+                cx,
+            )
+            .into_any_element();
+            root = root
+                .child(calendar_view::panel_header(title, Some(previous), Some(next)).pb(px(16.)));
             body = body.child(self.weekday_header(cx));
             // The linear `.range-calendar__grid-body` / `__grid-row` use the
             // same cell margins and seven columns as month_grid, including
@@ -2182,20 +2194,27 @@ impl RenderOnce for RangeCalendar {
         }
         root = root.child(viewport);
 
-        if self.is_disabled {
-            root = root.opacity(layout.disabled_opacity);
-        }
-
         root = util::apply_sx(root, &self.sx);
         let app_name = if let Some(&(year, month)) = months.first() {
             self.month_heading_text(year, month)
         } else {
-            String::new()
+            calendar_view::range_heading(&linear)
         };
         root = root.map(|el| {
-            a11y::observe(el, cx, None, |el| {
-                el.a11y_named(a11y::Role::Application, &a11y::Name::labelled(app_name))
-            })
+            a11y::observe(
+                el,
+                cx,
+                (!self.is_disabled && !self.inert && !year_picker_open).then_some(&grid_focus),
+                |el| {
+                    el.a11y_named(a11y::Role::Application, &a11y::Name::labelled(app_name))
+                        .a11y_state(a11y::ControlState {
+                            disabled: self.is_disabled || self.inert,
+                            read_only: self.is_read_only,
+                            invalid: self.is_invalid,
+                            ..Default::default()
+                        })
+                },
+            )
         });
         root = util::record_focus_bounds(root, &grid_focus, window, cx);
 

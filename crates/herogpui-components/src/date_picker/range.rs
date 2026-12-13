@@ -1,6 +1,56 @@
 //! DateRangePicker.
 
 use super::*;
+use crate::time_field::{HourCycle, Time, TimeField, TimeGranularity, TimeState};
+
+#[derive(Clone)]
+struct RangeClock {
+    times: [Entity<TimeState>; 2],
+    precision: TimeGranularity,
+    cycle: HourCycle,
+}
+
+struct ClockDefaults {
+    clock: RangeClock,
+    values: [Option<Time>; 2],
+}
+
+impl RangeClock {
+    fn granularity(&self) -> Granularity {
+        match self.precision {
+            TimeGranularity::Hour => Granularity::Hour,
+            TimeGranularity::Minute => Granularity::Minute,
+            TimeGranularity::Second => Granularity::Second,
+        }
+    }
+
+    // DateField writes the ISO value before invoking its change callback.
+    // Only the edited endpoint should replace its TimeField display.
+    fn accept_edit(&self, index: usize, input: &Entity<crate::input::InputState>, cx: &mut App) {
+        let (_, time) = parse_value(input.read(cx).value());
+        if time.is_some() && self.times[index].read(cx).value != time {
+            self.times[index].update(cx, |state, cx| {
+                state.set_uncontrolled_value(time);
+                cx.notify();
+            });
+        }
+    }
+}
+
+fn endpoint_text(date: Option<Date>, clock: Option<&RangeClock>, index: usize, cx: &App) -> String {
+    date.map_or_default(|date| match clock {
+        Some(clock) => {
+            let time = clock.times[index].read(cx).value;
+            // Leave a cleared time empty. format_value otherwise substitutes midnight.
+            if time.is_some() {
+                format_value(date, time, clock.granularity())
+            } else {
+                date.format_iso()
+            }
+        }
+        None => date.format_iso(),
+    })
+}
 
 // DateRangePicker
 // ---------------------------------------------------------------------------
@@ -141,6 +191,10 @@ pub struct DateRangePicker {
     label: Option<SharedString>,
     trigger_indicator: Option<gpui::AnyElement>,
     range_separator: Option<gpui::AnyElement>,
+    clock: Option<RangeClock>,
+    time_labels: Option<[SharedString; 2]>,
+    zone_label: Option<SharedString>,
+    force_zeros: bool,
     /// The fill the trigger takes on hover, in place of `--field-hover`.
     trigger_hover_bg: Option<gpui::Hsla>,
     is_disabled: bool,
@@ -157,6 +211,7 @@ pub struct DateRangePicker {
     start_form_state: Rc<RefCell<crate::form::LiveFormFieldState>>,
     end_form_state: Rc<RefCell<crate::form::LiveFormFieldState>>,
     form_is_disabled: Rc<Cell<bool>>,
+    form_clock: Rc<RefCell<Option<ClockDefaults>>>,
     form_default: Rc<RefCell<Option<(Date, Date)>>>,
     form_on_change: Rc<RefCell<Option<std::sync::Arc<dyn Fn(&mut Window, &mut App) + 'static>>>>,
     start_field_state: Rc<RefCell<Option<Entity<crate::input::InputState>>>>,
@@ -176,6 +231,48 @@ impl DateRangePicker {
         self
     }
 
+    /// Bind local, editable time segments to each date. Use distinct, persistent
+    /// states. Calendar changes retain the times. Forms submit local ISO values
+    /// at the requested precision. Date constraints still compare dates only.
+    pub fn time_range(
+        mut self,
+        start: Entity<TimeState>,
+        end: Entity<TimeState>,
+        precision: TimeGranularity,
+        cycle: HourCycle,
+    ) -> Self {
+        self.clock = Some(RangeClock {
+            times: [start, end],
+            precision,
+            cycle,
+        });
+        self
+    }
+
+    /// Add two labelled time editors below the calendar, sharing the inline
+    /// segments' values. Requires [`Self::time_range`].
+    pub fn time_labels(
+        mut self,
+        start: impl Into<SharedString>,
+        end: impl Into<SharedString>,
+    ) -> Self {
+        self.time_labels = Some([start.into(), end.into()]);
+        self
+    }
+
+    /// A display-only suffix on each timed endpoint. The caller supplies times
+    /// in the named zone. No offset conversion or zone serialization is done.
+    pub fn time_zone_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.zone_label = Some(label.into());
+        self
+    }
+
+    /// Zero-pad the month, day and hour in both endpoints and time editors.
+    pub fn should_force_leading_zeros(mut self, force: bool) -> Self {
+        self.force_zeros = force;
+        self
+    }
+
     /// Creates a date range picker bound to `state`.
     pub fn new(state: Entity<DateRangeState>) -> Self {
         let entity_id = state.entity_id().as_u64();
@@ -190,6 +287,8 @@ impl DateRangePicker {
         let restore_start = Rc::downgrade(&start_form_state);
         let restore_end = Rc::downgrade(&end_form_state);
         let restore_is_disabled = form_is_disabled.clone();
+        let form_clock = Rc::new(RefCell::new(None::<ClockDefaults>));
+        let restore_clock = form_clock.clone();
         let restore_default = form_default.clone();
         let restore_callback = form_on_change.clone();
         let restore_state = state.clone();
@@ -204,6 +303,15 @@ impl DateRangePicker {
                     .borrow()
                     .map(|range: (Date, Date)| (Some(range.0), Some(range.1)))
                     .unwrap_or((None, None));
+                let clock = restore_clock.borrow().as_ref().map(|defaults| {
+                    for (time, value) in defaults.clock.times.iter().zip(defaults.values) {
+                        time.update(cx, |state, cx| {
+                            state.set_uncontrolled_value(value);
+                            cx.notify();
+                        });
+                    }
+                    defaults.clock.clone()
+                });
                 restore_state.update(&mut *cx, |state, cx| {
                     state.start = start;
                     state.end = end;
@@ -215,14 +323,14 @@ impl DateRangePicker {
                     cx.notify();
                 });
                 if let Some(field_state) = restore_start_field.borrow().clone() {
-                    let text = start.map_or_default(|date| date.format_iso());
+                    let text = endpoint_text(start, clock.as_ref(), 0, cx);
                     field_state.update(cx, |state, cx| {
                         state.set_value(text);
                         cx.notify();
                     });
                 }
                 if let Some(field_state) = restore_end_field.borrow().clone() {
-                    let text = end.map_or_default(|date| date.format_iso());
+                    let text = endpoint_text(end, clock.as_ref(), 1, cx);
                     field_state.update(cx, |state, cx| {
                         state.set_value(text);
                         cx.notify();
@@ -231,7 +339,7 @@ impl DateRangePicker {
                 if let Some(state) = restore_start.upgrade() {
                     let mut state = state.borrow_mut();
                     state.value = crate::form::FormValue::Text(
-                        start.map_or_default(|date| date.format_iso()).into(),
+                        endpoint_text(start, clock.as_ref(), 0, cx).into(),
                     );
                     state.is_invalid = false;
                     state.is_successful = !restore_is_disabled.get();
@@ -239,7 +347,7 @@ impl DateRangePicker {
                 if let Some(state) = restore_end.upgrade() {
                     let mut state = state.borrow_mut();
                     state.value = crate::form::FormValue::Text(
-                        end.map_or_default(|date| date.format_iso()).into(),
+                        endpoint_text(end, clock.as_ref(), 1, cx).into(),
                     );
                     state.is_invalid = false;
                     state.is_successful = !restore_is_disabled.get();
@@ -248,7 +356,8 @@ impl DateRangePicker {
                     callback(window, cx);
                 }
             });
-        start_form_state.borrow_mut().restore = Some(restore.clone());
+        // Only form_fields registers a reset handler. Rebuilding an element
+        // must not replace a mounted form's initial dates and clock values.
         Self {
             locale: None,
             content: None,
@@ -264,6 +373,10 @@ impl DateRangePicker {
             label: None,
             trigger_indicator: None,
             range_separator: None,
+            clock: None,
+            time_labels: None,
+            zone_label: None,
+            force_zeros: false,
             trigger_hover_bg: None,
             is_disabled: false,
             is_read_only: false,
@@ -279,6 +392,7 @@ impl DateRangePicker {
             start_form_state,
             end_form_state,
             form_is_disabled,
+            form_clock,
             form_default,
             form_on_change,
             start_field_state,
@@ -304,6 +418,14 @@ impl DateRangePicker {
     /// each written ISO-8601.
     pub fn form_fields(&self, cx: &App) -> Vec<crate::form::FormField> {
         self.form_is_disabled.set(self.is_disabled);
+        if let Some(clock) = self.clock.as_ref() {
+            self.form_clock
+                .borrow_mut()
+                .get_or_insert_with(|| ClockDefaults {
+                    clock: clock.clone(),
+                    values: std::array::from_fn(|i| clock.times[i].read(cx).value),
+                });
+        }
         self.start_form_state.borrow_mut().restore =
             self.start_name.as_ref().map(|_| self.form_restore.clone());
         self.end_form_state.borrow_mut().restore = (self.start_name.is_none()
@@ -319,7 +441,7 @@ impl DateRangePicker {
         let custom_error = self.validate.as_ref().and_then(|validate| validate(&range));
         let mut out = Vec::new();
         if let Some(name) = self.start_name.clone() {
-            let text = state.start.map_or_default(|d| d.format_iso());
+            let text = endpoint_text(state.start, self.clock.as_ref(), 0, cx);
             let mut form_state = self.start_form_state.borrow_mut();
             form_state.value = crate::form::FormValue::Text(text.into());
             form_state.is_successful = !self.is_disabled;
@@ -341,7 +463,7 @@ impl DateRangePicker {
             );
         }
         if let Some(name) = self.end_name.clone() {
-            let text = state.end.map_or_default(|d| d.format_iso());
+            let text = endpoint_text(state.end, self.clock.as_ref(), 1, cx);
             let mut form_state = self.end_form_state.borrow_mut();
             form_state.value = crate::form::FormValue::Text(text.into());
             form_state.is_successful = !self.is_disabled;
@@ -624,8 +746,8 @@ impl RenderOnce for DateRangePicker {
             let st = self.state.read(cx);
             (st.start, st.end)
         };
-        let start_text = start.map_or_default(|date| date.format_iso());
-        let end_text = end.map_or_default(|date| date.format_iso());
+        let start_text = endpoint_text(start, self.clock.as_ref(), 0, cx);
+        let end_text = endpoint_text(end, self.clock.as_ref(), 1, cx);
         let start_initial = start_text.clone();
         let start_field_state = window
             .use_keyed_state(
@@ -973,8 +1095,24 @@ impl RenderOnce for DateRangePicker {
         let start_other_form_state = self.end_form_state.clone();
         let start_validate = self.validate.clone();
         let start_validation_errors = self.validation_errors.clone();
-        let start_field = DateField::new(start_field_state.clone())
+        let configure_field = |field: DateField| {
+            field
+                .should_force_leading_zeros(self.force_zeros)
+                .when_some(self.clock.as_ref(), |field, clock| {
+                    field
+                        .granularity(clock.granularity())
+                        .hour_cycle(clock.cycle)
+                        .when_some(self.zone_label.clone(), |field, zone| {
+                            field
+                                .suffix(gpui::div().text_color(colors.field.foreground).child(zone))
+                        })
+                })
+        };
+        let start_clock = self.clock.clone();
+        let start_input = start_field_state.clone();
+        let start_field = configure_field(DateField::new(start_field_state.clone()))
             .embedded(true)
+            .label(crate::i18n::ui_string(crate::i18n::UiString::StartDate, cx))
             // HeroUI's [slot=start] takes its intrinsic width. Only the end
             // date should receive spare space after the separator.
             .sx(|field| field.flex_none())
@@ -1021,8 +1159,11 @@ impl RenderOnce for DateRangePicker {
                     cx.notify();
                 });
                 if date.is_none() || valid_date.is_some() {
+                    if let Some(clock) = &start_clock {
+                        clock.accept_edit(0, &start_input, cx);
+                    }
                     start_form_state.borrow_mut().value = crate::form::FormValue::Text(
-                        valid_date.map_or_default(|date| date.format_iso()).into(),
+                        endpoint_text(valid_date, start_clock.as_ref(), 0, cx).into(),
                     );
                 }
                 if date.is_none() || valid_date.is_some() {
@@ -1040,8 +1181,11 @@ impl RenderOnce for DateRangePicker {
         let end_other_form_state = self.start_form_state.clone();
         let end_validate = self.validate.clone();
         let end_validation_errors = self.validation_errors.clone();
-        let end_field = DateField::new(end_field_state.clone())
+        let end_clock = self.clock.clone();
+        let end_input = end_field_state.clone();
+        let end_field = configure_field(DateField::new(end_field_state.clone()))
             .embedded(true)
+            .label(crate::i18n::ui_string(crate::i18n::UiString::EndDate, cx))
             .sx(|field| field.flex_auto().flex_shrink_0())
             .is_disabled(self.is_disabled)
             .is_required(self.is_required)
@@ -1083,8 +1227,11 @@ impl RenderOnce for DateRangePicker {
                     cx.notify();
                 });
                 if date.is_none() || valid_date.is_some() {
+                    if let Some(clock) = &end_clock {
+                        clock.accept_edit(1, &end_input, cx);
+                    }
                     end_form_state.borrow_mut().value = crate::form::FormValue::Text(
-                        valid_date.map_or_default(|date| date.format_iso()).into(),
+                        endpoint_text(valid_date, end_clock.as_ref(), 1, cx).into(),
                     );
                 }
                 if date.is_none() || valid_date.is_some() {
@@ -1311,6 +1458,7 @@ impl RenderOnce for DateRangePicker {
             // picker closes only once the range is complete: the first pick
             // leaves the panel open to choose the end, exactly as React Aria
             // does. RangeCalendar reports only that completed range.
+            let pick_clock = self.clock.clone();
             let pick_close = close.clone();
             let user_change = self.on_change.clone();
             let start_form_state = self.start_form_state.clone();
@@ -1358,7 +1506,7 @@ impl RenderOnce for DateRangePicker {
                     .and_then(|validate| validate(&range));
                 let mut start_form_state = start_form_state.borrow_mut();
                 start_form_state.value = crate::form::FormValue::Text(
-                    state.start.map_or_default(|date| date.format_iso()).into(),
+                    endpoint_text(state.start, pick_clock.as_ref(), 0, cx).into(),
                 );
                 start_form_state.is_invalid = crate::validation::resolve(
                     calendar_forced_invalid,
@@ -1370,7 +1518,7 @@ impl RenderOnce for DateRangePicker {
                 drop(start_form_state);
                 let mut end_form_state = end_form_state.borrow_mut();
                 end_form_state.value = crate::form::FormValue::Text(
-                    state.end.map_or_default(|date| date.format_iso()).into(),
+                    endpoint_text(state.end, pick_clock.as_ref(), 1, cx).into(),
                 );
                 end_form_state.is_invalid = crate::validation::resolve(
                     calendar_forced_invalid,
@@ -1403,7 +1551,33 @@ impl RenderOnce for DateRangePicker {
                     "date-range-picker-popover",
                     element_id::scoped(&base_id, "popover"),
                 )
-                .child(calendar),
+                .child(calendar)
+                .when_some(
+                    self.clock.zip(self.time_labels),
+                    |panel, (clock, labels)| {
+                        panel.flex().flex_col().gap(px(12.)).children(
+                            clock.times.into_iter().zip(labels).map(|(state, label)| {
+                                let notify = self.on_change.clone();
+                                TimeField::new(state)
+                                    .label(label)
+                                    .variant(herogpui_core::FieldVariant::Secondary)
+                                    .granularity(clock.precision)
+                                    .hour_cycle(clock.cycle)
+                                    .should_force_leading_zeros(self.force_zeros)
+                                    .is_disabled(!panel_open)
+                                    .is_read_only(self.is_read_only)
+                                    .sx(|el| {
+                                        el.flex_row().items_center().justify_between().flex_none()
+                                    })
+                                    .on_change(move |_, window, cx| {
+                                        if let Some(cb) = &notify {
+                                            cb(window, cx);
+                                        }
+                                    })
+                            }),
+                        )
+                    },
+                ),
                 dismissal_token,
                 move |window, cx| {
                     if !panel_open_for_dismissal {

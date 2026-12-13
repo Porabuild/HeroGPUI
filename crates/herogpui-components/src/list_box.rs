@@ -238,6 +238,7 @@ pub struct ListBox {
     /// Applies to every item unless the item overrides it.
     variant: ListBoxItemVariant,
     max_h: Option<gpui::Pixels>,
+    scroll_handle: Option<gpui::ScrollHandle>,
     /// `shouldFocusWrap` — whether arrow keys wrap at the ends.
     should_focus_wrap: bool,
     /// `ListLayout`'s `rowHeight`. Setting it virtualizes the list: a fixed row
@@ -307,6 +308,7 @@ impl ListBox {
             gap: px(4.),
             padding: px(4.),
             max_h: None,
+            scroll_handle: None,
             indicator: None,
             item_content: None,
             on_selection_change: None,
@@ -375,6 +377,14 @@ impl ListBox {
     /// Caps the list height and scrolls beyond it.
     pub fn max_h(mut self, h: impl Into<gpui::Pixels>) -> Self {
         self.max_h = Some(h.into());
+        self
+    }
+
+    /// Shares a plain, height-capped list's scroll position with an external
+    /// [`crate::Scrollbar`]. Keep the handle stable across renders. Virtual
+    /// lists own their scrolling and ignore this handle.
+    pub fn track_scroll(mut self, handle: &gpui::ScrollHandle) -> Self {
+        self.scroll_handle = Some(handle.clone());
         self
     }
 
@@ -577,7 +587,16 @@ impl RenderOnce for ListBox {
             None
         };
         let list_scroll_now = list_scroll.read(cx).clone();
-        let box_scroll_now = box_scroll.read(cx).clone();
+        let box_scroll_now = if self.max_h.is_some()
+            && self.row_height.is_none()
+            && self.estimated_row_height.is_none()
+        {
+            self.scroll_handle
+                .take()
+                .unwrap_or_else(|| box_scroll.read(cx).clone())
+        } else {
+            box_scroll.read(cx).clone()
+        };
         let list_handle_now = list_state.read(cx).clone();
         let list_state_now = list_handle_now.list_state().clone();
         // The letters typed so far. A search that reset every frame could only
@@ -609,15 +628,22 @@ impl RenderOnce for ListBox {
         // children, and nothing else: the popover around it paints the panel.
         // This used to draw its own surface, border and radius, which put a
         // second panel inside every picker.
+        // ScrollHandle indexes every layout child, including absolute
+        // accessibility markers. Attach the list observer after its rows
+        // so keyboard reveal and paging use the same indices on the web.
+        let list_name = a11y::Name::maybe(self.aria_label.clone());
+        let viewport = (self.max_h.is_some()
+            && self.row_height.is_none()
+            && self.estimated_row_height.is_none())
+        .then_some(&box_scroll_now);
+        let observe_list = |list: gpui::Stateful<gpui::Div>, cx: &App| {
+            a11y::observe_viewport(list, cx, Some(&focus_handle), viewport, |el| {
+                el.a11y_named(a11y::Role::ListBox, &list_name)
+                    .a11y_orientation(herogpui_core::Orientation::Vertical)
+            })
+        };
         let mut list = div()
             .id(self.id.clone())
-            // `react-aria/dist/private/listbox/useListBox.mjs` is one literal
-            // `role: 'listbox'` with `'aria-orientation': orientation`, which
-            // defaults to vertical and is the only axis this port's list
-            // lays out on. `aria-multiselectable` is the recorded omission in
-            // `crate::a11y`: gpui has no builder for it.
-            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y::Role::ListBox, &a11y::Name::maybe(self.aria_label.clone()))
-            .a11y_orientation(herogpui_core::Orientation::Vertical)))
             .relative()
             .w_full()
             .flex()
@@ -638,7 +664,8 @@ impl RenderOnce for ListBox {
         // A virtualized list scrolls inside its uniform `VirtualList`, which owns the
         // scroll offset it computes the visible range from; a second scroller
         // around it would move the rows without telling it.
-        if let (Some(max_h), None) = (self.max_h, self.row_height) {
+        if let (Some(max_h), None, None) = (self.max_h, self.row_height, self.estimated_row_height)
+        {
             list = list
                 .max_h(max_h)
                 .overflow_y_scroll()
@@ -720,7 +747,7 @@ impl RenderOnce for ListBox {
             let plain_rows = self.row_height.is_none() && self.estimated_row_height.is_none();
             let plain_scrollable = plain_rows && self.max_h.is_some();
             let key_list_scroll = list_scroll_now.clone();
-            let key_box_scroll = box_scroll_now;
+            let key_box_scroll = box_scroll_now.clone();
             let keys: Vec<SharedString> = self
                 .items
                 .iter()
@@ -1124,6 +1151,14 @@ impl RenderOnce for ListBox {
                                 *v = Some(found);
                                 cx.notify();
                             });
+                            if fixed_virtual {
+                                key_list_scroll
+                                    .scroll_to_item(found, crate::VirtualListScroll::Reveal);
+                            } else if let Some(state) = &variable_scroll {
+                                state.scroll_to_reveal_item(found);
+                            } else if plain_scrollable {
+                                key_box_scroll.scroll_to_item(found);
+                            }
                         }
                     }
                 }
@@ -1200,7 +1235,8 @@ impl RenderOnce for ListBox {
                         },
                     )
                     .height(height),
-                ),
+                )
+                .map(|list| observe_list(list, cx)),
                 &sx,
             )
             .into_any_element();
@@ -1243,7 +1279,8 @@ impl RenderOnce for ListBox {
                     })
                     .height(height)
                     .debug_selector(rows_selector),
-                ),
+                )
+                .map(|list| observe_list(list, cx)),
                 &sx,
             )
             .into_any_element();
@@ -1264,7 +1301,7 @@ impl RenderOnce for ListBox {
                 cx,
             ));
         }
-        util::apply_sx(list.children(items), &sx).into_any_element()
+        util::apply_sx(observe_list(list.children(items), cx), &sx).into_any_element()
     }
 }
 
@@ -1555,8 +1592,11 @@ impl ListBox {
                     }
                 }
 
+                let row_focus = (anchor_at == Some(index))
+                    .then(|| window.focused(cx))
+                    .flatten();
                 row = row
-                    .map(|el| a11y::observe(el, cx, None, |el| {
+                    .map(|el| a11y::observe(el, cx, row_focus.as_ref(), |el| {
                         el.a11y_named(a11y::Role::ListBoxOption, &row_name)
                             .a11y_state(ControlState::disabled(disabled))
                             .when(self.selection_mode != SelectionMode::None, |row| {
@@ -1703,9 +1743,7 @@ impl ListBox {
                         });
                 }
 
-                if anchor_at == Some(index)
-                    && let Some(focus) = window.focused(cx)
-                {
+                if let Some(focus) = row_focus {
                     row = util::record_focus_bounds(row, &focus, window, cx);
                 }
                 row.into_any_element()

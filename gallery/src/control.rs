@@ -1135,6 +1135,8 @@ mod tests {
 
         for (page, section, specimen, expected) in [
             ("Button", "Variants", "btn-v-DangerSoft", true),
+            ("Button", "Outline Variant", "btn-outline-variant", true),
+            ("Button", "Outline Variant", "btn-v-Outline", false),
             ("Button", "", "btn-v-DangerSoft", true),
             ("Button", "Variants", "btn-v-does-not-exist", false),
             ("Select", "Usage", "sel-main", true),

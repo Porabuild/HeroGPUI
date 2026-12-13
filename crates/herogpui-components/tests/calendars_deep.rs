@@ -847,7 +847,7 @@ fn calendar_nav_buttons_stop_at_min_and_max(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    click(cx, 14., 12.);
+    click(cx, 214., 12.);
     let previous = cx.update(|_, cx| {
         let state = state.read(cx);
         (state.view_year, state.view_month)
@@ -877,7 +877,7 @@ fn range_calendar_nav_buttons_stop_at_min_and_max(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    click(cx, 14., 12.);
+    click(cx, 214., 12.);
     let previous = cx.update(|_, cx| {
         let state = state.read(cx);
         (state.view_year, state.view_month)
@@ -908,7 +908,7 @@ fn calendar_implicit_bounds_stop_navigation(cx: &mut TestAppContext) {
         Calendar::new(state_for_view.clone()).into_any_element()
     });
 
-    click(cx, 14., 12.);
+    click(cx, 214., 12.);
     assert_eq!(
         cx.update(|_, cx| (state.read(cx).view_year, state.read(cx).view_month)),
         (1900, 1)
@@ -942,7 +942,7 @@ fn range_calendar_implicit_bounds_stop_navigation(cx: &mut TestAppContext) {
         RangeCalendar::new(state_for_view.clone()).into_any_element()
     });
 
-    click(cx, 14., 12.);
+    click(cx, 214., 12.);
     assert_eq!(
         cx.update(|_, cx| (state.read(cx).view_year, state.read(cx).view_month)),
         (1900, 1)
@@ -1005,7 +1005,7 @@ fn calendar_partial_bounds_read_only_and_unavailable_dates_keep_valid_paging(
         "readOnly must keep grid navigation but block selection"
     );
 
-    click(cx, 14., 12.);
+    click(cx, 214., 12.);
     let previous = cx.update(|_, cx| {
         let state = state.read(cx);
         (state.view_year, state.view_month)
@@ -1983,7 +1983,7 @@ fn calendar_year_picker_hides_month_navigation(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    click(cx, 14., 12.);
+    click(cx, 214., 12.);
     let previous = cx.update(|_, cx| {
         let state = state.read(cx);
         (state.view_year, state.view_month)
@@ -2025,7 +2025,7 @@ fn calendar_heading_is_a_plain_label_without_year_picker(cx: &mut TestAppContext
 }
 
 /// The heading is a real button in v3. In the standalone month layout the tab
-/// order is grid, previous, heading; Enter opens it and transfers focus to the
+/// order starts with the grid and heading. Enter opens the heading and transfers focus to the
 /// selected year without requiring another Tab.
 #[gpui::test]
 fn calendar_year_picker_trigger_opens_from_the_keyboard(cx: &mut TestAppContext) {
@@ -2044,7 +2044,6 @@ fn calendar_year_picker_trigger_opens_from_the_keyboard(cx: &mut TestAppContext)
             .into_any_element()
     });
 
-    press(cx, "tab");
     press(cx, "tab");
     press(cx, "tab");
     press(cx, "enter");
@@ -3441,12 +3440,8 @@ fn range_calendar_today_press_scales_the_inner_button_and_keeps_the_cell(cx: &mu
     );
 }
 
-/// `isInvalid` swaps the accent for danger everywhere, the pressed state
-/// included: a pressed cap recolours under the same 0.9 inner-button scale,
-/// and a pressed middle cell leaves the danger track -- its own and its
-/// neighbour's -- at the full 36px. The range derives from `Date::today()`
-/// at runtime, so no wall-clock date is hardcoded; days 10-14 always exist
-/// inside today's month.
+/// An invalid range keeps the regular selection and press colors. A
+/// pressed cap scales independently of the continuous track below it.
 #[gpui::test]
 fn range_calendar_invalid_press_scales_the_inner_button_and_keeps_the_track(
     cx: &mut TestAppContext,
@@ -3470,6 +3465,20 @@ fn range_calendar_invalid_press_scales_the_inner_button_and_keeps_the_track(
             })
             .into_any_element()
     });
+
+    let (accent, danger) = cx.update(|_, cx| {
+        use herogpui_theme::ActiveTheme;
+        (cx.colors().accent.color, cx.colors().danger.color)
+    });
+    let paints = harness::painted(cx).solids();
+    assert!(
+        paints.contains(&accent),
+        "invalid caps keep the accent color"
+    );
+    assert!(
+        !paints.contains(&danger),
+        "danger is reserved for the message"
+    );
 
     let month = Date::today();
     let (year, month) = (month.year, month.month);
@@ -3502,7 +3511,7 @@ fn range_calendar_invalid_press_scales_the_inner_button_and_keeps_the_track(
         "re-picking a cap starts a new anchor; no complete range is published yet"
     );
 
-    // Press an invalid middle cell: the danger track keeps its full 36px
+    // Press an invalid middle cell: the accent track keeps its full 36px
     // here and on the neighbour, the inner button still scales, and the
     // release completes the range through the unchanged handler.
     let (x, y) = range_day(year, month, 12);
@@ -3539,7 +3548,7 @@ fn range_calendar_invalid_press_scales_the_inner_button_and_keeps_the_track(
             Date::new(year, month, 10).format_iso(),
             Date::new(year, month, 12).format_iso()
         )],
-        "the release must complete the range through the danger tokens"
+        "the release must complete the invalid range"
     );
 }
 

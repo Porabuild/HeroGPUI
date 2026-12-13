@@ -144,14 +144,14 @@ const SCROLL_SHADOW_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".scroll-shadow",
         value: "overflow auto with mask-image",
-        description: "The port uses a tracked GPUI scroller with explicit gradient overlays.",
+        description: "Automatic fades follow the measured scroll distance in the current frame. The overlay reserves a 10px scrollbar lane unless hidden. Use fade_color for a solid card surface. A gradient background cannot be masked exactly.",
         rust: "track_scroll + overflow_x_scroll / overflow_y_scroll",
         status: ImplementationStatus::Partial,
     },
     StyleDoc {
         class_or_token: "--scroll-shadow-size",
         value: "40px",
-        description: "Fade depth follows the size builder.",
+        description: "The size sets full fade depth. Automatic edges grow linearly after the offset. Explicit edges remain fixed.",
         rust: "size(Pixels)",
         status: ImplementationStatus::Implemented,
     },

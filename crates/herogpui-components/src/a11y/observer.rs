@@ -88,6 +88,7 @@ pub(super) fn write(f: impl FnOnce(&mut Node)) {
 pub(super) fn observe<E: ParentElement>(
     element: E,
     focus: Option<&FocusHandle>,
+    viewport: Option<&gpui::ScrollHandle>,
     configure: impl FnOnce(E) -> E,
 ) -> E {
     let _restore = Restore(NODE.replace(Some(Node::new(super::Role::GenericContainer))));
@@ -95,6 +96,7 @@ pub(super) fn observe<E: ParentElement>(
     let node = NODE.take().expect("inside the control builder");
     element.child(Marker {
         entry: Some((node, focus.map(FocusHandle::downgrade))),
+        viewport: viewport.cloned(),
         is_separator: false,
     })
 }
@@ -110,11 +112,13 @@ pub(crate) fn separator<E: ParentElement>(
     });
     element.child(Marker {
         entry: Some((node, None)),
+        viewport: None,
         is_separator: true,
     })
 }
 
 struct Marker {
+    viewport: Option<gpui::ScrollHandle>,
     entry: Option<(Node, Option<WeakFocusHandle>)>,
     is_separator: bool,
 }
@@ -172,6 +176,10 @@ impl Element for Marker {
         };
         // Keep mounted row and column structure in reading order with
         // empty hit bounds. Interactive children still require visibility.
+        let bounds = self
+            .viewport
+            .as_ref()
+            .map_or(bounds, gpui::ScrollHandle::bounds);
         let mask = window.content_mask().bounds;
         let mounted = !mask.is_empty() && !bounds.is_empty();
         let column = node.column_index().is_some()

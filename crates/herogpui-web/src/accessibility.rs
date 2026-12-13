@@ -61,7 +61,7 @@ fn publish(controls: Vec<PaintedControl>, window: &Window) {
             "id": id(&control.path),
             "parents": (1..control.path.len()).rev().map(|i| id(&control.path[..i])).collect::<Vec<_>>(),
             "bounds": [f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height)],
-            "focused": focused == Some(index),
+            "focused": focused == Some(index), "focusable": control.focus.is_some(),
             "role": if control.is_separator { "separator".to_owned() } else { format!("{:?}", n.role()) },
             "label": n.label(), "description": n.description(), "placeholder": n.placeholder(),
             "disabled": n.is_disabled(), "readonly": n.is_read_only(), "required": n.is_required(),

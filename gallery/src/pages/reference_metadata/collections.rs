@@ -810,6 +810,7 @@ const LIST_BOX_STATES: &[StateDoc] = &[
 ];
 
 const LIST_BOX_STYLING: &[StyleDoc] = &[
+    StyleDoc { class_or_token: "[data-scrollbar] .scrollbar", value: "thin / default / none", description: "Keyboard and typeahead reveal the active option. A plain capped list can share its scroll position with a thin or standard GPUI scrollbar, or omit the overlay. GPUI uses platform auto-hide preferences and cannot draw a browser-native scrollbar.", rust: "ListBox::max_h + track_scroll(&handle) + optional Scrollbar::track", status: ImplementationStatus::Partial },
     StyleDoc { class_or_token: ".label / .description / .header / .kbd--light", value: "label text-sm font-medium; description/header text-xs; light Kbd shortcuts", description: "Built-in labels use 14px/20px medium text; descriptions and section headers use 12px/16px. Descriptions stack without a gap, and shortcuts reuse light Kbd.", rust: "ListBox built-in text styles + Kbd::new().variant(Light)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".list-box", value: "relative w-full overflow-clip p-1", description: "Full-width clipped list with four-pixel inset.", rust: "relative + w_full + overflow_hidden + padding 4px", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".list-box > * + *", value: "mt-1", description: "Four pixels between direct collection records without flex-shrinking virtual content.", rust: "gap 4px in row geometry", status: ImplementationStatus::Implemented },

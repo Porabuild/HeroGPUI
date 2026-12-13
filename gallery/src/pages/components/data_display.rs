@@ -884,6 +884,43 @@ impl Gallery {
                     }, cx),
                 ),
                 (
+                    "Vibrant Palette",
+                    specimen_body("chip-vibrant-palette", {
+                        let roles = [Color::Accent, Color::Default, Color::Success, Color::Warning, Color::Danger];
+                        let cell = || gpui::div().w(px(130.)).flex_none().flex().items_center().justify_center();
+                        let matrix = |vibrant: bool, title: &'static str| {
+                            gpui::div().flex().flex_col().flex_none().gap(px(16.)).w(px(806.))
+                                .text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted)
+                                .child(h::a11y::static_text(title, title, cx).font_weight(gpui::FontWeight::SEMIBOLD))
+                                .child(gpui::div().flex().gap(px(12.)).child(gpui::div().w(px(96.)).flex_none())
+                                    .children(roles.map(|role| cell().text_size(px(12.)).line_height(px(16.))
+                                        .child(h::a11y::static_text(el_id(format!("{title}-{role:?}")), role.label(), cx)))))
+                                .child(gpui::div().flex().flex_col().gap(px(12.))
+                                    .children(h::ChipVariant::ALL.map(|variant| {
+                                        gpui::div().flex().items_center().gap(px(12.))
+                                            .child(h::a11y::static_text(el_id(format!("{title}-{variant:?}")), variant.label(), cx)
+                                                .w(px(96.)).flex_none())
+                                            .children(roles.map(|role| {
+                                                let label = h::a11y::static_text(el_id(format!("{title}-{variant:?}-{role:?}")), role.label(), cx);
+                                                let chip = h::Chip::new().size(Size::Md).variant(variant).color(role)
+                                                    .child(h::ChipLabel::new().child(label));
+                                                // Scope the palette to this row without mutating the app theme.
+                                                cell().child(chip.when(variant != h::ChipVariant::Primary && role != Color::Default, |chip| {
+                                                    let ink = cx.colors().role(role).with_vibrant_palette(vibrant)
+                                                        .soft_foreground(cx.colors().foreground);
+                                                    chip.sx(|el| el.text_color(ink))
+                                                }))
+                                            }))
+                                    })))
+                        };
+                        gpui::div().id("chip-palette-matrix").w_full().min_w_0().min_h_0()
+                            .flex().flex_col().gap(px(32.)).overflow_scroll()
+                            .child(matrix(false, "Default palette"))
+                            .child(h::Separator::new().id("chip-palette-divider"))
+                            .child(matrix(true, "Vibrant palette")).into_any_element()
+                    }, cx),
+                ),
+                (
                     "Statuses",
                     specimen_body("chip-statuses", gpui::div().flex().flex_col().gap(px(16.)).max_w_full()
                         .child(gpui::div().flex().flex_wrap().gap(px(12.)).children([

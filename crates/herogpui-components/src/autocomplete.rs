@@ -2230,28 +2230,25 @@ impl Autocomplete {
             None => {
                 let list_selector = format!("{base}-list-scroll");
                 let mut list = gpui::div()
-                        .id(element_id::scoped(base_id, "list"))
-                        // `[data-slot="list-box"]` is RAC's `ListBox`, i.e.
-                        // `useListBox.mjs`'s literal `role: 'listbox'` with
-                        // `'aria-orientation'` defaulting to vertical. The
-                        // search field above it is outside the list upstream
-                        // too, which is why the role is here and not on the
-                        // popover panel.
-                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::ListBox)
-                        .a11y_orientation(herogpui_core::Orientation::Vertical)))
-                        .debug_selector(move || list_selector)
-                        .flex()
-                        .flex_col()
-                        .w_full()
-                        .p(px(6.))
-                        .max_h(px(320.))
-                        .min_h_0()
-                        .overflow_y_scroll()
-                        .track_scroll(panel_scroll_now);
+                    .id(element_id::scoped(base_id, "list"))
+                    .debug_selector(move || list_selector)
+                    .flex()
+                    .flex_col()
+                    .w_full()
+                    .p(px(6.))
+                    .max_h(px(320.))
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .track_scroll(panel_scroll_now);
                 for index in 0..matches_len {
                     list = list.child(rows.row(index, None, cx));
                 }
-                list.into_any_element()
+                // Keep the observer after all rows indexed by the scroll handle.
+                a11y::observe_viewport(list, cx, None, Some(panel_scroll_now), |el| {
+                    el.a11y(a11y::Role::ListBox)
+                        .a11y_orientation(herogpui_core::Orientation::Vertical)
+                })
+                .into_any_element()
             }
         }
     }

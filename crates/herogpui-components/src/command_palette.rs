@@ -569,14 +569,6 @@ impl RenderOnce for CommandPalette {
 
         let mut list = div()
             .id(element_id::scoped(&base, "list"))
-            .map(|el| {
-                a11y::observe(el, cx, None, |el| {
-                    el.a11y_named(
-                        a11y::Role::ListBox,
-                        &a11y::Name::labelled(self.label.clone()),
-                    )
-                })
-            })
             .track_scroll(&scroll)
             .overflow_y_scroll()
             .max_h(self.max_list_height)
@@ -715,6 +707,13 @@ impl RenderOnce for CommandPalette {
             }
         }
 
+        // Keep the semantic marker out of the command-line indices.
+        let list = a11y::observe_viewport(list, cx, None, Some(&scroll), |el| {
+            el.a11y_named(
+                a11y::Role::ListBox,
+                &a11y::Name::labelled(self.label.clone()),
+            )
+        });
         let keys_lines = Rc::new(lines);
         let keys_cursor = cursor.clone();
         let keys_scroll = scroll;

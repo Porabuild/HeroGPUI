@@ -11,6 +11,35 @@ use herogpui_core::element_id;
 use crate::calendar::{add_days, bump_month, days_from_civil, days_in_month, Date};
 use crate::date_constraints::Weekday;
 
+/// Single-panel demos put a flexible heading before both navigation buttons.
+/// Multiple months put the heading between two slots, with a spacer where
+/// the neighbouring month owns navigation. Keep visual and tab order together.
+pub(crate) fn panel_header(
+    heading: gpui::AnyElement,
+    previous: Option<gpui::AnyElement>,
+    next: Option<gpui::AnyElement>,
+) -> gpui::Div {
+    use gpui::{div, prelude::*, px};
+
+    let row = div()
+        .flex()
+        .items_center()
+        .justify_between()
+        .w_full()
+        .px(px(2.));
+    let spacer = || div().size(px(24.)).into_any_element();
+    match (previous, next) {
+        (Some(prev), Some(next)) => row
+            .child(div().flex().flex_1().min_w_0().child(heading))
+            .child(prev)
+            .child(next),
+        (prev, next) => row
+            .child(prev.unwrap_or_else(spacer))
+            .child(heading)
+            .child(next.unwrap_or_else(spacer)),
+    }
+}
+
 /// `visibleDuration` — how much time one calendar shows at once.
 ///
 /// React spells this `{months?: n, weeks?: n, days?: n}`; an enum makes the

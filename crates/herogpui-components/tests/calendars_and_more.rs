@@ -18,7 +18,7 @@
 //!   component. Only the weekday line height is a text metric, and the click
 //!   tolerates it the same way `date_picker_close.rs` does.
 //! - Nav buttons live in the header row: `.calendar__header` is `px-0.5`, the
-//!   buttons are `size-6`, so previous centres at (14, 12) and next at
+//!   buttons are `size-6`, so previous centres at (214, 12) and next at
 //!   (238, 12) inside the 252px-wide column.
 //! - Bare RangeCalendar: cells are 38px with no column gaps (row `flex_row`
 //!   with no gap), so column *c* centres at `19 + 38c`. The first row centres
@@ -167,6 +167,52 @@ fn flush_frame(cx: &mut VisualTestContext) {
 // ---------------------------------------------------------------------------
 // Calendar & RangeCalendar
 // ---------------------------------------------------------------------------
+
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn calendar_observer_follows_keyboard_focus_into_the_header(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer},
+        Role,
+    };
+    thread_local! {
+        static FOCUSED: RefCell<Vec<Role>> = const {RefCell::new(Vec::new())};
+    }
+    for range in [false, true] {
+        let single = cx.new(|cx| CalendarState::new(cx));
+        let pair = cx.new(|cx| DateRangeState::new(cx));
+        let cx = open_host(cx, move || {
+            if range {
+                RangeCalendar::new(pair.clone()).into_any_element()
+            } else {
+                Calendar::new(single.clone()).into_any_element()
+            }
+        });
+        for expected in [Role::Application, Role::Button, Role::Button] {
+            press(cx, "tab");
+            cx.update(|window, cx| {
+                cx.set_global(Observer(|controls, window| {
+                    FOCUSED.set(
+                        controls
+                            .into_iter()
+                            .filter(|control| {
+                                control
+                                    .focus
+                                    .as_ref()
+                                    .and_then(|f| f.upgrade())
+                                    .is_some_and(|f| f.is_focused(window))
+                            })
+                            .map(|control| control.node.role())
+                            .collect(),
+                    );
+                }));
+                observer::begin_frame(window, cx);
+                window.draw(cx).clear(cx);
+            });
+            assert_eq!(FOCUSED.take(), vec![expected], "range={range}");
+        }
+    }
+}
 
 #[gpui::test]
 fn calendar_selection_keys_consume_browser_defaults_and_ignore_repeats(cx: &mut TestAppContext) {
@@ -352,7 +398,7 @@ fn calendar_indian_locale_bounds_disable_both_month_controls(cx: &mut TestAppCon
             .max_value(Date::new(2026, 1, 20))
             .into_any_element()
     });
-    click(cx, 14., 12.);
+    click(cx, 214., 12.);
     assert_eq!(
         cx.update(|_, cx| state.read(cx).anchor()),
         Date::new(2026, 1, 15)
@@ -566,9 +612,9 @@ fn calendar_page_keys_change_month(cx: &mut TestAppContext) {
         "End must jump to the last day of the month"
     );
 
-    // The nav buttons move the visible month directly: previous at (14, 12)
+    // The nav buttons move the visible month directly: previous at (214, 12)
     // and next at (238, 12) inside the 252px header row.
-    click(cx, 14., 12.);
+    click(cx, 214., 12.);
     {
         let (year, month) =
             cx.update(|_, cx| (state.read(cx).view_year, state.read(cx).view_month));

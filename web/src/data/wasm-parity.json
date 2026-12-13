@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "eb814ca7c80aa366d72aea5b6450a0858332265c9697eb043a8e9469d270a2f7",
+  "inputsSha256": "361d4355b264cb97a4cdad9825089b559bb96031381dcbe14ef1ceec87780524",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -390,6 +390,10 @@
       "codeSha256": "b8ac48de61622d9df977d32112fba16397c0ea53f5ec5679c984629e8d135c64",
       "descriptionSha256": "cc0128530f389948bc007eac34ea318d0ff83d930397ca833553711fcb803b74"
     },
+    "button/Outline Variant": {
+      "codeSha256": "d3a66694f537a688c2d79018ee56c1da400b2c6c67e1cac20c3927d8c0d1cdce",
+      "descriptionSha256": "5487cc8ae89d55bee3aef7517de71e10c2807e215e12dcc6a7243d0cb2c077b7"
+    },
     "button/Pixel Geometry": {
       "codeSha256": "49abbae7a8a580f7ea7463fe1ceac57e1ca10e03086051f66ccccc0b0c9d4560",
       "descriptionSha256": "bb3ba4a44860cdfccc1ffc55a3d5a26f2f7518c164126701419c1cd468661f48"
@@ -451,11 +455,11 @@
       "descriptionSha256": "a9a0ed865c4bf8be6f3c1f42038c92ea465abe6b59391dbc3b355a9ab0fb4ac7"
     },
     "calendar/Default Value": {
-      "codeSha256": "7847812cc7e736119faa94bf7bda75e42309976c5254e43aea2fcecfbf665cbd",
+      "codeSha256": "45504fa65ce9fa07a35c2601c6ad157f268c827570c03fcdaaff269c60027c1d",
       "descriptionSha256": "d0c17d1039ac19bf084ec1d9bdb2a08503852ff4dcbc788f6f686678601b0ee0"
     },
     "calendar/Disabled": {
-      "codeSha256": "e43b021af2b900468130c94f01a6cdc11beff21ed92250d98d618e23fc4f8571",
+      "codeSha256": "fce8469575cfd8e29dbed257d93039870324380f8cf15ec17437123703774897",
       "descriptionSha256": "bad849df34c4d702c3366dd320f0fb73f443378ff717978670ced688644f98eb"
     },
     "calendar/First day of week": {
@@ -463,7 +467,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Focused Value": {
-      "codeSha256": "5de38d8c3de3101ae82cac1b2f7af152365bf8b48ebb5f20b2430f69cd974582",
+      "codeSha256": "df0ac3922aeabdb4ddf0fa4eab28118cb493e8523e48203d8e2aeb47e8325f40",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Heading Offset": {
@@ -475,7 +479,7 @@
       "descriptionSha256": "a7d8d77e3619363bad870671171af7c8aa4a4fcaebb77bcd58acdd4db569caf1"
     },
     "calendar/Min and Max Dates": {
-      "codeSha256": "60f01774b334d966fefe58e7a5ec9c16eef2eb804f5d302451dfb97278dcce02",
+      "codeSha256": "5beabd0d6c5f1d73eba7a01a9f09aab69813ca7a2de55e4756ec1c29c810a857",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Multiple Months": {
@@ -483,11 +487,11 @@
       "descriptionSha256": "bbc39243d6813c0454b8777ded9834021f9ed87e63669bfa33dd9f2d606c9ff9"
     },
     "calendar/Multiple Selection": {
-      "codeSha256": "b1d6c9b474bcdef5d55fe61f9ab89317f35f7ae21de4adbaeecbe9e6c34b6599",
+      "codeSha256": "36382bd7b6a056d8602495b002e19c95556c99d36e07b32bd6ba9e4e45270726",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Read Only": {
-      "codeSha256": "6c3f857dfc268b17a7e12ff457dd5375501cc8db9fe3942d9192dcbd209a0931",
+      "codeSha256": "277ecc7cc9dce4387cd7e054636d61b4ce4be8cd30e127899e476e4aec3648d4",
       "descriptionSha256": "467de2b2868f504b654334f92faf9ce775ed2804f881ee1a59b4e78ee1f3598c"
     },
     "calendar/Real-World Example": {
@@ -499,19 +503,19 @@
       "descriptionSha256": "a705a28ddfe2fce8a3bd46a95958a4718fcb529d9ffd6d9476abe4485b415057"
     },
     "calendar/Unavailable Dates": {
-      "codeSha256": "995ebd88a863f1fe005b75b77b92a372ff4e1a57aa2251dacd0886fa9846c017",
+      "codeSha256": "4c68055e57870639eca1ba70fe33d81a20ab65be4eedcf8b3962a4d4c67b2738",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Usage": {
       "codeSha256": "3bb0c3a6532e0b1905f9361e1e8b15c461467003af9049c9555f70ab805aac84",
-      "descriptionSha256": "d62c4028a3bce77114e970e6e1079b08b27825a4cee178078f3b772d69bd49d9"
+      "descriptionSha256": "c667c9777c7242bdb4f41ee60f7ba12f109ea927f8a409541a692863609236c6"
     },
     "calendar/Week View": {
-      "codeSha256": "ff980a7a43bed2c043efd50f625dfdbaea6df0673cd47702bf7aacc2dfbcdd70",
+      "codeSha256": "0e8bb6f01906b8b29306dad64e4cd7ed8588aa161c0ab6a00d0324fa48d684ff",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Weeks in Month": {
-      "codeSha256": "3d931d8bd9415d1622987bd4a8a7368bfaad83cee06a2228f57c9a977740f753",
+      "codeSha256": "5ee6d5ace86d48368a10d8bb0a59c6a3c79515870ce6b3e89f9893b5fd69d240",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Year Picker": {
@@ -672,6 +676,10 @@
     },
     "chip/Variants": {
       "codeSha256": "3f6182786cd0bed03ff4d6c88984187548e2513de7b6908617f09435bccd3ca2",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "chip/Vibrant Palette": {
+      "codeSha256": "42222389a30b28235388b9ece46a3cd1e315304110804a302a70dcc93479d894",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "chip/With Icons": {
@@ -1197,6 +1205,10 @@
     "date-range-picker/Format Options": {
       "codeSha256": "31a6e12e1904b1fb922ef9f11a6541cf6e35ad1c7bffe3160f642027ed1e1642",
       "descriptionSha256": "ae8f71201c0fd7cc4fed1278d4a0a8ce455358e7627c4ae2e2a2a46bd7036087"
+    },
+    "date-range-picker/Input Container": {
+      "codeSha256": "271cc54e323dfdea7d49c28d9710d4c237516a30fb20ef90f22863575a513aa8",
+      "descriptionSha256": "b5dc731b7e89bd83f0334d26eea1a39b3d7b92c66d5b5427dd9cd4603fbd2db3"
     },
     "date-range-picker/International Calendar": {
       "codeSha256": "2044dc10745c3463a6aec461f628ef73b5119650127c9c2d1abbb3d1f4ffec34",
@@ -1730,6 +1742,10 @@
       "codeSha256": "b7f57ab6348a603bb6122080577a007c577ae60772364c1962497c5b80def557",
       "descriptionSha256": "d985420e0bfb60f97f509663df43458ac4e186f782242567f0a7f3bc809d728a"
     },
+    "list-box/Scrollbar Modes": {
+      "codeSha256": "39168690db68c23b699a071e1496a74a3efd3be6386cc4ffd5922a5d1fd6ce43",
+      "descriptionSha256": "9fccbdbdd8bb0a0df8650e67fe652d09fa3cdf7f408e90649b6ce931fad1d841"
+    },
     "list-box/Single selection": {
       "codeSha256": "8f986399285834cb2b6350720b5af6de021db6e56d97b6992747ee0ba3c2ca03",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -2087,12 +2103,12 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Allows Non-Contiguous Ranges": {
-      "codeSha256": "06ea0c6ee383255e128594883abd06fbbbcf9d5e844bea97dba3362103f0706e",
+      "codeSha256": "2881d39952a881153b8a1789ddfdc13da6864423139643a047e91456974073ff",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Anchor-Based Unavailable Dates": {
-      "codeSha256": "7d7fee3c851400c9b3523d67af4d31f03cf057b3b69a0c79fca14ef1dd340224",
-      "descriptionSha256": "f9bf1c7eadbb2b31c8aa59fcb656a4d7a7fc99b816ba2ca604a0db264243048c"
+      "codeSha256": "628c7651754bcc86b93e75abf90f0d9c9cb2a0bd0d8397e48e4e019afe2d45f4",
+      "descriptionSha256": "02808b4dd5f4a52f947260d2150306c0b7d0bf181c4e6031fe490b97c1a8938d"
     },
     "range-calendar/Cell Indicators": {
       "codeSha256": "898e7db808b618a2b907c7bf07b8de57f297afd491f585b321687261eecdc7ae",
@@ -2107,15 +2123,15 @@
       "descriptionSha256": "a9a0ed865c4bf8be6f3c1f42038c92ea465abe6b59391dbc3b355a9ab0fb4ac7"
     },
     "range-calendar/Default Value": {
-      "codeSha256": "1f6d6cb428bfa06129fcb00839e467d4bb9b635403e774a58112862d36f26e34",
+      "codeSha256": "7e2b4ebc9285413447c1ed70872f286156c0de37e3d506c1bbeb8c7bf0752cd0",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Disabled": {
-      "codeSha256": "f75d0c8901d5e0cc406ae52eaa84d2c48cd92fc9ebc813fc8e7bc1a00adb0be0",
+      "codeSha256": "18bede7421f5d22ef0b43a92f9a52a53cd40989b1aac3e48a22537e64437a41a",
       "descriptionSha256": "26d18c806b77a2fc2e179ad0e84a6a7115be9e422cb088390575af44a43858e8"
     },
     "range-calendar/Focused Value": {
-      "codeSha256": "8157f95c7bb9efa0eae23b9e0f205d71c8876da67d2c010d4039ca1a5c46c98a",
+      "codeSha256": "8a25ef2c53a2fecac6d24643428a8668af97098d04e4138dc3bf64e242ac8512",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Heading Offset": {
@@ -2127,11 +2143,11 @@
       "descriptionSha256": "1df3e00e3c282f32000df3599b1df21e3fadc3baf2ed57b3475dbd12f7d19a89"
     },
     "range-calendar/Invalid": {
-      "codeSha256": "db1565cb569fbd1896e4fba4c43f5e683e7946921c8ce2bdbaf467d03838e6ad",
+      "codeSha256": "21e22cd025a2ca03d26cc40f1ca6e90f87e69b62f5789edfbf03503da1a615f5",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Min and Max Dates": {
-      "codeSha256": "31746a91213299bf38bafdf188ac8a6f80c6da12eec50096dcf7b40b167a05a5",
+      "codeSha256": "be18f6c97fc40e505a2ec3bdea4873d3a112c77ed0d3f9b9357cc3a844776363",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Multiple Months": {
@@ -2139,7 +2155,7 @@
       "descriptionSha256": "bbc39243d6813c0454b8777ded9834021f9ed87e63669bfa33dd9f2d606c9ff9"
     },
     "range-calendar/Read Only": {
-      "codeSha256": "a805eb72f336279f565041a652250e4c9a7f4acd9be62161b74adc082854947d",
+      "codeSha256": "7044b50244bf847c8d45caf99bb68fca2369a56956508647e93bef8646dd9923",
       "descriptionSha256": "3fb71b42050da10fb5a305e3018f3ce67a65cde81d92db9ff2615cc9fcbdd335"
     },
     "range-calendar/Real-World Example": {
@@ -2151,39 +2167,47 @@
       "descriptionSha256": "c843172580bc4097f36215bf9c637e997b14f4a10463b8451fde49e25d6cba92"
     },
     "range-calendar/Unavailable Dates": {
-      "codeSha256": "b76c860b0b111ee23c058684847f4d9081f01e27acbe01de2c02ad2b65af46d4",
+      "codeSha256": "2c7a597f22dfb1d9e51e4cfc70fdbf577d8cd3203976963d9b5a6249e5cf10a0",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Usage": {
       "codeSha256": "ce82a6d99140022a80b9c398b123c62a4a2b45a47309febb2aaf5addd884cfea",
-      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "descriptionSha256": "e155529a8dd8835161d187ace9136a10e3b4dc2415ef87ba647d1a740eb55501"
     },
     "range-calendar/Week View": {
-      "codeSha256": "2b161fe1e269bdd54bf8c9aa515250bb7bf18968b8f87634033662794df4fb23",
+      "codeSha256": "0984ff46301c0f52072185f26c7704571b1aac6824f95a2c7295c837b6c76b38",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Weeks in Month": {
-      "codeSha256": "97da5612380bcb15d2db0d04aa2a8670f3709aaa5ba269e625571ed072fe83d0",
+      "codeSha256": "2776e91abb5f171b50a6087f85b4ae750b11183beba3103e87927f193d72b92e",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Year Picker": {
-      "codeSha256": "7465c0f3cb9e93ce51e1d0aa999b8ffca7da955c80a71566ce3c97c8340ee710",
+      "codeSha256": "0e67f06151b4aab8289de0973b4469317b6da10d5903476fe381ab69eb7d69fc",
       "descriptionSha256": "1334ce47870a4aeb2f5b2c753b185011ecb2021ed21f997c8f450680df40274f"
     },
+    "scroll-shadow/Custom Styles": {
+      "codeSha256": "f27c6bb868440b637c7355412d3498efc734b4865c2f95a0ff63b3eff6e659b7",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scroll-shadow/Fixed Visibility": {
+      "codeSha256": "cbaa20c5d7467bb78374edfb03a1ee7be43fa2a1bc2c1312e1a0eac50b760cf8",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
     "scroll-shadow/Hide Scroll Bar": {
-      "codeSha256": "b8475a907d9bef9ea93831e661df88cfa781faf2593074ed61beeb087041f67d",
-      "descriptionSha256": "d8d5762b9f6a3395d69b2efeb12888b7b466a1a185c1fa69059369d0a6a381ef"
+      "codeSha256": "4d704b48b9e5ad2449d20d6db21a82845789809e46d397a2bbf6ff59d78883bd",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "scroll-shadow/Horizontal": {
       "codeSha256": "9b6e9bd27f4490722838f0ab379bf15ec4d346a74b50e91e9ad4231bd0656c7a",
       "descriptionSha256": "0d0920ec29197460ad545bf6e9268f198a7e134b1fd9618205b3bdabe8186f53"
     },
     "scroll-shadow/Orientation": {
-      "codeSha256": "0f5d0732d76076656e453edd08a989f2b17a8748e867905d522213bb344bd291",
+      "codeSha256": "945c0dbdf50e17f88dde8544835cd2855d9b77ad6f689ce5af68d8108c52f37f",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "scroll-shadow/Shadow Size": {
-      "codeSha256": "6dc99e120cfae9623a52d1abee53e7c5f4aedf212b9cb477bed8c15802cbcf44",
+      "codeSha256": "ff99bd8973a553aa38d8ce8b77dea1467606ee55be1c3698b7937f6fa722d14c",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "scroll-shadow/Shadows disabled": {
@@ -2191,7 +2215,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "scroll-shadow/Usage": {
-      "codeSha256": "3e2018f4de88a89b125b3ba9a7c34f65b50ecc139fbd37744dceeaa44d7d4574",
+      "codeSha256": "e5df6eeafe4e0fb991914c94d8f4396d55530ca176a90f6117e1b9f4e4121e97",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "scroll-shadow/Vertical": {
@@ -2199,11 +2223,11 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "scroll-shadow/Visibility Change": {
-      "codeSha256": "267a8eb5e14d31441c10118ef9aead1df490176490274e1ddd45dbf46ab69d6f",
+      "codeSha256": "f5089602c57bb8db9733246993692612dde2ff8609ac0fbddeb46400fc57dabd",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "scroll-shadow/With Card": {
-      "codeSha256": "df3c10d4684af307173032c1dab1f9c0c8236de439906b97ad5cfe9dee6412d2",
+      "codeSha256": "12523f8bf689ed0b047eb29a0f98adbb7231b42aac1dceed7cecfe6ef272e90a",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "search-field/Box Customisation": {

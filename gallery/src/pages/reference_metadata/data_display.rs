@@ -520,6 +520,13 @@ const CHIP_STATES: &[StateDoc] = &[];
 
 const CHIP_STYLING: &[StyleDoc] = &[
     StyleDoc {
+        class_or_token: "[data-vibrant-palette=true]",
+        value: "accent, success, warning and danger soft foregrounds",
+        description: "The palette example scopes the theme's vibrant soft foregrounds to the second matrix. Primary and default labels keep their original foregrounds.",
+        rust: "RoleColor::with_vibrant_palette + soft_foreground + Chip::sx",
+        status: ImplementationStatus::Implemented,
+    },
+    StyleDoc {
         class_or_token: ".chip",
         value: "inline-flex w-fit shrink-0 items-center gap-0.5 rounded-2xl px-2 py-0.5 text-xs leading-5 font-medium",
         description: "8px/2px padding around one 12px medium line, 16px soft radius, 2px gap, and no border. The base `leading-5` holds at every size: compiled Tailwind 4 lowers it to the `--tw-leading` custom property that every `text-*` utility consumes, so the size rules' re-applied `text-xs`/`text-sm` keep the 20px line. `inline-flex` and `w-fit` are not portable: the port is a block-level flex that hugs content only inside a flex parent (kept `shrink-0`).",

@@ -201,11 +201,24 @@ pub(crate) fn observe<E: gpui::ParentElement>(
     focus: Option<&gpui::FocusHandle>,
     configure: impl FnOnce(E) -> E,
 ) -> E {
+    observe_viewport(element, cx, focus, None, configure)
+}
+
+/// Attach after the indexed children of a scrolling element. A marker is
+/// itself a layout child and scrolls with the content, but the accessible
+/// container must retain its viewport bounds.
+pub(crate) fn observe_viewport<E: gpui::ParentElement>(
+    element: E,
+    cx: &gpui::App,
+    focus: Option<&gpui::FocusHandle>,
+    viewport: Option<&gpui::ScrollHandle>,
+    configure: impl FnOnce(E) -> E,
+) -> E {
     #[cfg(feature = "gallery-source")]
     if cx.has_global::<observer::Observer>() {
-        return observer::observe(element, focus, configure);
+        return observer::observe(element, focus, viewport, configure);
     }
-    let _ = (cx, focus);
+    let _ = (cx, focus, viewport);
     configure(element)
 }
 

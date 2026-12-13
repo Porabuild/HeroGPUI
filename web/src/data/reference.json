@@ -1128,6 +1128,12 @@
     ],
     "styling": [
       {
+        "token": "[data-scrollbar] .scrollbar",
+        "description": "Keyboard and typeahead reveal the active option. A plain capped list can share its scroll position with a thin or standard GPUI scrollbar, or omit the overlay. GPUI uses platform auto-hide preferences and cannot draw a browser-native scrollbar.",
+        "rust": "ListBox::max_h + track_scroll(&handle) + optional Scrollbar::track",
+        "status": "partial"
+      },
+      {
         "token": ".label / .description / .header / .kbd--light",
         "description": "Built-in labels use 14px/20px medium text; descriptions and section headers use 12px/16px. Descriptions stack without a gap, and shortcuts reuse light Kbd.",
         "rust": "ListBox built-in text styles + Kbd::new().variant(Light)",
@@ -1967,6 +1973,12 @@
     ],
     "states": [],
     "styling": [
+      {
+        "token": "[data-vibrant-palette=true]",
+        "description": "The palette example scopes the theme's vibrant soft foregrounds to the second matrix. Primary and default labels keep their original foregrounds.",
+        "rust": "RoleColor::with_vibrant_palette + soft_foreground + Chip::sx",
+        "status": "implemented"
+      },
       {
         "token": ".chip",
         "description": "8px/2px padding around one 12px medium line, 16px soft radius, 2px gap, and no border. The base `leading-5` holds at every size: compiled Tailwind 4 lowers it to the `--tw-leading` custom property that every `text-*` utility consumes, so the size rules' re-applied `text-xs`/`text-sm` keep the 20px line. `inline-flex` and `w-fit` are not portable: the port is a block-level flex that hugs content only inside a flex parent (kept `shrink-0`).",
@@ -5536,7 +5548,7 @@
       },
       {
         "token": ".button--outline",
-        "description": "Outlined variant with the pinned translucent hover fill.",
+        "description": "The outline uses a translucent hover fill. In the Outline Variant example, the standalone button keeps its full border and the three ButtonGroup members share one outer border.",
         "rust": "Variant::Outline + colors.default.color.alpha(0.6) + colors.border",
         "status": "implemented"
       },
@@ -11800,7 +11812,7 @@
         "prop": "isInvalid",
         "type": "boolean",
         "default": "false",
-        "description": "Marks selected and today treatments with an invalid accent, without v3's browser validation surface.",
+        "description": "Exposes invalidity on the calendar and selected dates. The selection keeps its accent color. Compose the error message separately.",
         "rustOwner": "Calendar",
         "rust": "is_invalid(bool)",
         "status": "partial"
@@ -12068,7 +12080,7 @@
       {
         "state": "Unavailable",
         "selector": ".calendar__cell[data-unavailable=\"true\"]",
-        "description": "Keyboard-focusable but pointer-inert date with muted, dimmed status-disabled styling and an operation-not-allowed cursor.",
+        "description": "Keyboard-focusable but pointer-inert date with dimmed status-disabled styling and an operation-not-allowed cursor.",
         "rust": "is_unavailable + disabled_opacity + OperationNotAllowed + selectable gate",
         "status": "implemented"
       },
@@ -12150,7 +12162,7 @@
       },
       {
         "token": ".calendar__header",
-        "description": "The header aligns its controls with a 2px horizontal inset and 16px bottom padding.",
+        "description": "The heading precedes the paired navigation buttons. Multiple months keep centered headings and navigation at the outer edges.",
         "rust": "items_center + justify_between + px(2px) + pb(16px)",
         "status": "implemented"
       },
@@ -12234,13 +12246,13 @@
       },
       {
         "token": ".calendar__cell[data-unavailable=\"true\"]",
-        "description": "Unavailable cells retain keyboard focus while using muted text, disabled opacity, an operation-not-allowed cursor and no line-through.",
-        "rust": "unavailable muted + disabled_opacity + OperationNotAllowed + selectable gate",
+        "description": "Unavailable cells retain keyboard focus while using disabled opacity, an operation-not-allowed cursor and no line-through.",
+        "rust": "unavailable + disabled_opacity + OperationNotAllowed + selectable gate",
         "status": "implemented"
       },
       {
         "token": ".calendar__cell[data-disabled=\"true\"]",
-        "description": "Out-of-range dates use muted text, disabled opacity, an operation-not-allowed cursor and an in-month line-through; unavailable dates keep the same status skin without the line-through.",
+        "description": "Out-of-range dates use disabled opacity, an operation-not-allowed cursor and an in-month line-through; unavailable dates keep the same status skin without the line-through.",
         "rust": "disabled/unavailable + disabled_opacity + OperationNotAllowed + conditional line_through",
         "status": "implemented"
       },
@@ -12252,13 +12264,13 @@
       },
       {
         "token": ".calendar-year-picker__trigger",
-        "description": "The trigger is composed and focusable, with extra GPUI padding and hover fill.",
-        "rust": "gap(4px) + key_radius + px(6px) py(2px)",
+        "description": "The focusable trigger fills the space before the navigation buttons in a single panel.",
+        "rust": "flex_1 + gap(4px) + key_radius",
         "status": "partial"
       },
       {
         "token": ".calendar-year-picker__trigger-heading",
-        "description": "The 14px/20px medium text matches; open color and transition do not.",
+        "description": "The 14px medium heading uses the accent foreground while open. Its color changes immediately.",
         "rust": "text_size(14px) + line_height(20px) + MEDIUM",
         "status": "partial"
       },
@@ -13260,6 +13272,46 @@
       "DateRangePicker.Popover"
     ],
     "api": [
+      {
+        "owner": "DateRangePicker",
+        "prop": "granularity",
+        "type": "'day' | 'hour' | 'minute' | 'second'",
+        "default": "'day'",
+        "description": "Bind two persistent TimeState entities for local clock precision. The inline start and end groups have distinct localized names. Inline edits, popover editors and form values share the same times. Constraints and validation compare the dates only. Calendar changes preserve both times.",
+        "rustOwner": "DateRangePicker",
+        "rust": "time_range(start, end, TimeGranularity, HourCycle)",
+        "status": "partial"
+      },
+      {
+        "owner": "DateRangePicker",
+        "prop": "hourCycle",
+        "type": "12 | 24",
+        "default": "locale",
+        "description": "Pass H12 or H24 with the time states. Optional labels add two secondary time fields to the popover.",
+        "rustOwner": "DateRangePicker",
+        "rust": "time_range(start, end, precision, cycle) + time_labels(start, end)",
+        "status": "implemented"
+      },
+      {
+        "owner": "DateRangePicker",
+        "prop": "shouldForceLeadingZeros",
+        "type": "boolean",
+        "default": "false",
+        "description": "Pads the month, day and hour of each endpoint, including the popover time fields.",
+        "rustOwner": "DateRangePicker",
+        "rust": "should_force_leading_zeros(bool)",
+        "status": "implemented"
+      },
+      {
+        "owner": "DateRangePicker",
+        "prop": "hideTimeZone",
+        "type": "boolean",
+        "default": "false",
+        "description": "A supplied time zone suffix is purely visual. Callers own the zone and offset conversion. The form serializes local ISO values.",
+        "rustOwner": "DateRangePicker",
+        "rust": "time_zone_label(label)",
+        "status": "partial"
+      },
       {
         "owner": "DateRangePicker",
         "prop": "value",
@@ -14979,7 +15031,7 @@
         "prop": "isInvalid",
         "type": "boolean",
         "default": "false",
-        "description": "Applies danger accents, without v3's automatic invalid-range and validation surface.",
+        "description": "Exposes invalidity on the calendar and selected dates. The selection keeps its accent color. Compose the error message separately.",
         "rustOwner": "RangeCalendar",
         "rust": "is_invalid(bool)",
         "status": "partial"
@@ -15288,7 +15340,7 @@
       {
         "state": "Unavailable",
         "selector": "[data-unavailable=\"true\"]",
-        "description": "Focusable but pointer-inert date with muted, dimmed status-disabled styling and an operation-not-allowed cursor.",
+        "description": "Focusable but pointer-inert date with dimmed status-disabled styling and an operation-not-allowed cursor.",
         "rust": "is_unavailable + disabled_opacity + OperationNotAllowed + selectable gate",
         "status": "implemented"
       },
@@ -15357,7 +15409,7 @@
       },
       {
         "token": ".range-calendar__header",
-        "description": "Header alignment, 2px horizontal inset and 16px bottom padding match.",
+        "description": "The heading precedes the paired navigation buttons. Multiple months keep centered headings and navigation at the outer edges.",
         "rust": "items_center + justify_between + px(2px) + pb(16px)",
         "status": "implemented"
       },
@@ -15447,8 +15499,8 @@
       },
       {
         "token": ".range-calendar__cell[data-unavailable=\"true\"]",
-        "description": "Unavailable cells retain keyboard focus while using muted text, disabled opacity, an operation-not-allowed cursor and no line-through.",
-        "rust": "unavailable muted + disabled_opacity + OperationNotAllowed + selectable gate",
+        "description": "Unavailable cells retain keyboard focus while using disabled opacity, an operation-not-allowed cursor and no line-through.",
+        "rust": "unavailable + disabled_opacity + OperationNotAllowed + selectable gate",
         "status": "implemented"
       },
       {
@@ -15465,8 +15517,8 @@
       },
       {
         "token": ".calendar-year-picker__trigger",
-        "description": "Composed and focusable, with extra padding and hover fill.",
-        "rust": "gap(4px) + key_radius + padding",
+        "description": "The focusable trigger fills the space before the navigation buttons in a single panel.",
+        "rust": "flex_1 + gap(4px) + key_radius",
         "status": "partial"
       },
       {
@@ -26176,13 +26228,13 @@
     "styling": [
       {
         "token": ".scroll-shadow",
-        "description": "The port uses a tracked GPUI scroller with explicit gradient overlays.",
+        "description": "Automatic fades follow the measured scroll distance in the current frame. The overlay reserves a 10px scrollbar lane unless hidden. Use fade_color for a solid card surface. A gradient background cannot be masked exactly.",
         "rust": "track_scroll + overflow_x_scroll / overflow_y_scroll",
         "status": "partial"
       },
       {
         "token": "--scroll-shadow-size",
-        "description": "Fade depth follows the size builder.",
+        "description": "The size sets full fade depth. Automatic edges grow linearly after the offset. Explicit edges remain fixed.",
         "rust": "size(Pixels)",
         "status": "implemented"
       },

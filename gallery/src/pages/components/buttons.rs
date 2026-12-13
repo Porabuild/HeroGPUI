@@ -38,6 +38,59 @@ impl Gallery {
                         .els()),
                 ),
                 (
+                    "Outline Variant",
+                    "Compare a standalone outline with the shared border of three grouped buttons.",
+                    specimen_body(
+                        "btn-outline-variant",
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .items_start()
+                            .gap(px(24.))
+                            .child(
+                                gpui::div()
+                                    .flex()
+                                    .flex_col()
+                                    .items_start()
+                                    .gap(px(8.))
+                                    .child(
+                                        h::a11y::static_text("outline-button-caption", "Button", cx)
+                                            .text_size(px(14.))
+                                            .line_height(px(20.))
+                                            .text_color(cx.colors().muted),
+                                    )
+                                    .child(
+                                        h::Button::new("outline-button")
+                                            .variant(Variant::Outline)
+                                            .label("Outline"),
+                                    ),
+                            )
+                            .child(
+                                gpui::div()
+                                    .flex()
+                                    .flex_col()
+                                    .items_start()
+                                    .gap(px(8.))
+                                    .child(
+                                        h::a11y::static_text("outline-group-caption", "ButtonGroup", cx)
+                                            .text_size(px(14.))
+                                            .line_height(px(20.))
+                                            .text_color(cx.colors().muted),
+                                    )
+                                    .child(
+                                        h::ButtonGroup::new()
+                                            .id("outline-group")
+                                            .variant(Variant::Outline)
+                                            .button(h::Button::new("outline-first").label("First"))
+                                            .button(h::Button::new("outline-second").label("Second"))
+                                            .button(h::Button::new("outline-third").label("Third")),
+                                    ),
+                            )
+                            .into_any_element(),
+                        cx
+                    ),
+                ),
+                (
                     "Sizes",
                     row(Size::ALL
                         .iter()

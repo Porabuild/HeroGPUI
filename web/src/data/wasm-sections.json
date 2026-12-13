@@ -2,6 +2,7 @@
   "button": [
     "Usage",
     "Variants",
+    "Outline Variant",
     "Sizes",
     "With Icons",
     "Icon Only",
@@ -93,6 +94,7 @@
     "With Sections",
     "Multi Select",
     "Controlled",
+    "Scrollbar Modes",
     "Virtualization",
     "Custom Check Icon",
     "Row Padding",
@@ -253,6 +255,7 @@
   "chip": [
     "Usage",
     "Variants",
+    "Vibrant Palette",
     "Statuses",
     "With Icons",
     "Colors",
@@ -338,6 +341,7 @@
   ],
   "date-range-picker": [
     "Usage",
+    "Input Container",
     "Disabled",
     "Controlled",
     "Validation",
@@ -947,6 +951,8 @@
     "With Card",
     "Hide Scroll Bar",
     "Visibility Change",
+    "Custom Styles",
+    "Fixed Visibility",
     "Vertical",
     "Horizontal",
     "Shadows disabled"

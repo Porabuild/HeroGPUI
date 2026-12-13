@@ -859,15 +859,44 @@ mod example_quality {
     fn range_calendar_unavailable_dates_uses_explicit_pinned_ranges() {
         let page = page_fn(SRC, "range_calendar");
         let unavailable = section_body(page, "Unavailable Dates");
-        for offset in [2, 5, 6, 9, 12, 13] {
-            assert!(
-                unavailable.contains(&format!("h::add_days(&today, {offset})")),
-                "missing pinned relative date offset {offset}"
+        for (title, start) in [
+            ("Unavailable Dates", 6),
+            ("Allows Non-Contiguous Ranges", 1),
+        ] {
+            let example = section_body(page, title);
+            assert!(example.contains("h::days_from_civil(&date) - h::days_from_civil(&today)"));
+            assert!(example.contains("matches!(offset, 2..=5 | 12..=13)"));
+            assert!(example.contains(&format!("h::add_days(&today, {start})")));
+            assert!(example.contains("h::add_days(&today, 9)"));
+            assert_eq!(
+                example.contains(".allows_non_contiguous_ranges(true)"),
+                start == 1
             );
         }
         assert!(unavailable.contains(".first_day_of_week(h::Weekday::Mon)"));
         assert!(unavailable.contains("Some days are unavailable"));
         assert!(!unavailable.contains("weekday_index"));
+    }
+
+    #[test]
+    fn calendar_examples_match_the_pinned_dates_and_anchor_limit() {
+        let single = page_fn(SRC, "calendar");
+        let range = page_fn(SRC, "range_calendar");
+        assert!(section_body(single, "Default Value").contains("h::Date::new(2025, 2, 14)"));
+        let default = section_body(range, "Default Value");
+        assert!(default.contains("h::Date::new(2025, 2, 3)"));
+        assert!(default.contains("h::Date::new(2025, 2, 12)"));
+        assert!(default.contains(".first_day_of_week(h::Weekday::Mon)"));
+        let anchor = section_body(range, "Anchor-Based Unavailable Dates");
+        assert!(anchor.contains(".min_value(today)"));
+        assert!(
+            anchor.contains("(h::days_from_civil(&date) - h::days_from_civil(&start)).abs() > 7")
+        );
+        for page in [single, range] {
+            assert!(section_body(page, "Week View").contains("VisibleDuration::Weeks(1)"));
+            assert!(section_body(page, "Min and Max Dates")
+                .contains("add_months(today.year, today.month, 3)"));
+        }
     }
 
     #[test]
@@ -890,8 +919,8 @@ mod example_quality {
             ("popover", 6),
             ("number_field", 18),
             ("text_area", 6),
-            ("date_range_picker", 10),
-            ("list_box", 18),
+            ("date_range_picker", 11),
+            ("list_box", 19),
             ("tag_group", 17),
             ("meter", 6),
             ("progress_bar", 7),
@@ -1122,6 +1151,19 @@ mod example_quality {
     }
 
     #[test]
+    fn scroll_shadow_examples_show_the_pinned_size_and_both_axes() {
+        let page = page_fn(SRC, "scroll_shadow");
+        assert!(section_body(page, "Shadow Size").contains(".size(px(80.))"));
+        assert!(section_body(page, "With Card").contains(".max_h(px(300.))"));
+        let status = section_body(page, "Visibility Change");
+        assert!(status.contains(".on_visibility_change("));
+        for axis in ["Vertical", "Horizontal"] {
+            assert!(status.contains(axis));
+        }
+        assert!(section_body(page, "Custom Styles").contains(".size(px(48.))"));
+    }
+
+    #[test]
     fn chip_matrix_includes_every_size_and_keeps_narrow_cells_reachable() {
         let chip = page_fn(SRC, "chip");
         let matrix = section_body(chip, "Variants");
@@ -1134,6 +1176,10 @@ mod example_quality {
         assert!(matrix.contains("ChipVariant::ALL"));
         assert!(matrix.contains(".overflow_scroll()"));
         assert!(matrix.contains(".max_w_full()"));
+        let palette = section_body(chip, "Vibrant Palette");
+        assert!(palette.contains("with_vibrant_palette(vibrant)"));
+        assert!(palette.contains("ChipVariant::ALL"));
+        assert!(palette.contains(".overflow_scroll()"));
         assert!(section_body(chip, "Statuses").contains("Deprecated"));
         assert!(section_body(chip, "With Icons").contains("ChevronDown"));
     }
@@ -1237,6 +1283,13 @@ mod example_quality {
     #[test]
     fn list_box_selection_modes_match_pinned_examples() {
         let page = page_fn(SRC, "list_box");
+        let modes = section_body(page, "Scrollbar Modes");
+        for name in ["HeroUI thin", "Browser default", "Hidden", "Zebra"] {
+            assert!(modes.contains(name));
+        }
+        assert!(modes.contains(".overflow_y_scroll()"));
+        assert!(modes.contains(".track_scroll(handle)"));
+        assert!(modes.contains(".max_h(px(208.))"));
         assert!(section_body(page, "With Disabled Items")
             .contains(".selection_mode(SelectionMode::None)"));
         assert!(
@@ -1607,6 +1660,7 @@ mod example_quality {
 
         let date_range_picker = page_fn(SRC, "date_range_picker");
         for key in [
+            "drp-input-container",
             "drp-indian",
             "drp-disabled",
             "drp-controlled",

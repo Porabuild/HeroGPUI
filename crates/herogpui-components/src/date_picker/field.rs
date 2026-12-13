@@ -1253,7 +1253,7 @@ impl RenderOnce for DateField {
         let mut group = gpui::div()
             .id(base_id.clone())
             .map(|el| {
-                a11y::observe(el, cx, None, |el| {
+                a11y::observe(el, cx, navigable.then_some(&focus_handle), |el| {
                     el.a11y_named(
                         a11y::Role::Group,
                         &a11y::Name::field(self.label.as_ref(), self.description.as_ref(), &shown),

@@ -156,6 +156,7 @@ pub struct Gallery {
 
     // -- v3 additions --------------------------------------------------------
     pub close_button_presses: u32,
+    pub animal_scroll: [gpui::ScrollHandle; 3],
     pub list_selection: HashSet<SharedString>,
     /// Remaining tag keys, so the remove demo can actually remove.
     pub tags: Vec<SharedString>,
@@ -192,6 +193,7 @@ pub struct Gallery {
     // demos it actually shows.
     pub demo_text: HashMap<&'static str, Entity<h::InputState>>,
     pub demo_number: HashMap<&'static str, Entity<h::NumberState>>,
+    pub trip_times: [Entity<h::TimeState>; 2],
     pub demo_time: HashMap<&'static str, Entity<h::TimeState>>,
     pub demo_otp: HashMap<&'static str, Entity<h::OtpState>>,
     pub demo_calendar: HashMap<&'static str, Entity<h::CalendarState>>,
@@ -518,8 +520,8 @@ impl Gallery {
             number,
             price,
             cal_picked: None,
-            calendar_focus: h::Date::today(),
-            range_calendar_focus: h::Date::today(),
+            calendar_focus: h::Date::new(2025, 6, 15),
+            range_calendar_focus: h::Date::new(2025, 6, 15),
             date_picker_open: false,
             range_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             date_iso: None,
@@ -534,6 +536,7 @@ impl Gallery {
             meter_value: 60.0,
 
             close_button_presses: 0,
+            animal_scroll: std::array::from_fn(|_| gpui::ScrollHandle::new()),
             list_selection: HashSet::from([SharedString::from("inbox")]),
             tags: ["design", "engineering", "product", "research"]
                 .into_iter()
@@ -566,6 +569,8 @@ impl Gallery {
             dropdown_multi: Vec::new(),
             demo_text: HashMap::new(),
             demo_number: HashMap::new(),
+            trip_times: [8, 18]
+                .map(|hour| cx.new(|cx| h::TimeState::with_value(cx, h::Time::new(hour, 45)))),
             demo_time: HashMap::new(),
             demo_otp: HashMap::new(),
             demo_calendar: HashMap::new(),

@@ -886,6 +886,39 @@ impl Gallery {
                     ]), cx),
                 ),
                 (
+                    "Scrollbar Modes", "The two visible modes use GPUI overlays and follow the platform auto-hide setting. Hidden keeps wheel and keyboard scrolling.",
+                    specimen_body("lb-scrollbar-modes", {
+                        let animals = [
+                            "Aardvark", "Alpaca", "Antelope", "Bear", "Cat", "Dog", "Fox",
+                            "Giraffe", "Kangaroo", "Koala", "Lemur", "Otter", "Panda",
+                            "Penguin", "Rabbit", "Snake", "Turtle", "Wombat", "Zebra",
+                        ];
+                        let modes = [("heroui", "HeroUI thin", Some(6.)), ("browser", "Browser default", Some(8.)), ("hidden", "Hidden", None)];
+                        gpui::div().id("animal-lists").w_full().min_h_0().max_h_full().overflow_y_scroll()
+                            .child(gpui::div().w_full().flex().flex_wrap().justify_center().gap(px(16.))
+                            .children(modes.into_iter().enumerate().map(|(index, (mode, title, thickness))| {
+                                let handle = &self.animal_scroll[index];
+                                let animals = animals.map(|name| {
+                                    h::ListBoxItem::new(format!("{mode}-{}", name.to_ascii_lowercase()), name)
+                                });
+                                gpui::div().flex().flex_col().flex_none().w(px(260.)).gap(px(8.))
+                                    .child(h::a11y::static_text(("animal-title", index), title, cx)
+                                        .px(px(4.)).text_size(px(14.)).line_height(px(20.))
+                                        .font_weight(gpui::FontWeight::SEMIBOLD).text_color(cx.colors().muted))
+                                    .child(h::Surface::new().padding(px(0.)).gap(px(0.))
+                                        .sx(|el| el.relative().rounded(px(24.)).overflow_hidden()
+                                            .shadow(cx.layout().surface_shadow.clone()))
+                                        .child(h::ListBox::new(("animal-list", index), animals.into())
+                                            .aria_label(format!("{title} animals"))
+                                            .selection_mode(SelectionMode::Single)
+                                            .max_h(px(208.)).padding(px(8.)).track_scroll(handle))
+                                        .when_some(thickness, |surface, width| surface.child(
+                                            h::Scrollbar::new(("animal-scroll", index), handle.clone()).track(px(width))
+                                        )))
+                            }))).into_any_element()
+                    }, cx),
+                ),
+                (
                     "Virtualization", "`row_height` makes the list geometry computable instead of laid out, so a uniform `VirtualList` builds only the rows in view — one thousand users, fifty pixels each. The fixed-row list caps at `max_h`, shrinks below it in a bounded parent, and PageUp/PageDown move by the visible viewport, including after resize, while skipping disabled stops.",
                     specimen_body("lb-virtualization", col(vec![
                         gpui::div()

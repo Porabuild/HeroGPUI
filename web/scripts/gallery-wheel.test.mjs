@@ -300,5 +300,19 @@ for (const html of ["../public/gallery/index.html", "../../crates/herogpui-web/i
     update([tabPanel]);
     assert.equal(root.firstElementChild.getAttribute("role"), "tabpanel");
     assert.equal(root.firstElementChild.tabIndex, -1);
+    // A segmented date or time field owns a GPUI focus handle. A plain
+    // labelled group must not gain a stop from sharing the same role.
+    update([{ ...panel, id: "date-start", focusable: true }, panel]);
+    assert.equal(root.firstElementChild.getAttribute("role"), "group");
+    assert.notEqual(root.children[1].tabIndex, -1);
+    assert.equal(root.firstElementChild.tabIndex, -1);
+    // The calendar keeps its identity while disabled or in year mode.
+    const grid = { ...panel, role: "Application" };
+    update([grid]);
+    assert.notEqual(root.firstElementChild.tabIndex, -1);
+    update([{ ...grid, focusable: true }]);
+    assert.equal(root.firstElementChild.tabIndex, -1);
+    update([grid]);
+    assert.notEqual(root.firstElementChild.tabIndex, -1);
   });
 }

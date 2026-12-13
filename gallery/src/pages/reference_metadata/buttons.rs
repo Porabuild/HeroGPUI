@@ -245,7 +245,7 @@ const BUTTON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".button--outline",
         value: "transparent / 60% default hover / default-foreground / border-border",
-        description: "Outlined variant with the pinned translucent hover fill.",
+        description: "The outline uses a translucent hover fill. In the Outline Variant example, the standalone button keeps its full border and the three ButtonGroup members share one outer border.",
         rust: "Variant::Outline + colors.default.color.alpha(0.6) + colors.border",
         status: ImplementationStatus::Implemented,
     },

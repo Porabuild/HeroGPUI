@@ -602,7 +602,7 @@ impl TimeState {
             .any(|segment| self.cleared.contains(segment))
     }
 
-    fn set_uncontrolled_value(&mut self, value: Option<Time>) {
+    pub(crate) fn set_uncontrolled_value(&mut self, value: Option<Time>) {
         self.value = value;
         self.display_value = value;
         self.cleared.clear();
@@ -1464,7 +1464,7 @@ impl RenderOnce for TimeField {
         let mut group = div()
             .id(base_id.clone())
             .map(|el| {
-                a11y::observe(el, cx, None, |el| {
+                a11y::observe(el, cx, navigable.then_some(&focus_handle), |el| {
                     el.a11y_named(
                         a11y::Role::Group,
                         &a11y::Name::field(

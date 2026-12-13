@@ -937,6 +937,16 @@ EXTRA_OK_SCOPED = {
     # exposes the same replacement seams as typed builders.
     'DateRangePicker.trigger_indicator': 'composition',
     'DateRangePicker.range_separator': 'composition',
+    # release-input-container.tsx shares timeRange with two labelled
+    # TimeFields. GPUI exposes wall times and an optional display suffix.
+    'DateRangePicker.time_range': 'state-entity',
+    'DateRangePicker.time_labels': 'composition',
+    'DateRangePicker.time_zone_label': 'composition',
+    # release-scrollbar-modes.tsx composes the thumb on an outer scroller.
+    # The GPUI overlay needs the list's actual keyboard scroll handle.
+    'ListBox.track_scroll': 'composition',
+    # The GPU gradient needs the underlying surface that CSS masks reveal.
+    'ScrollShadow.fade_color': 'no-classname',
     # React Aria's inherited close policy is forwarded by HeroUI's root.
     'DateRangePicker.should_close_on_select': 'react-aria-inherited',
     # `Checkbox.Indicator` takes children (the closure receives CheckboxState),

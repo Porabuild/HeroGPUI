@@ -18,7 +18,7 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    "Day, month and year labels use 14px/20px medium text; weekday labels use 12px/16px medium text. Enabled navigation hover fills ease over the pinned 100ms curve while the deep press scale stays on the button.",
+                    "The heading comes first. Use the two buttons on the right to change months. Weekday labels use 12px medium text and dates use 14px medium text.",
                     specimen_body("cal-usage", col(vec![
                         h::Calendar::new(self.demo_calendar("cal-usage", cx))
                             .on_change(cx.listener(
@@ -32,22 +32,52 @@ impl Gallery {
                 ),
                 (
                     "Disabled", "A disabled calendar keeps the current month readable but rejects presses, arrows, and leaves the tab order.",
-                    specimen_body("cal-disabled", col(vec![h::Calendar::new(self.demo_calendar("cal-disabled", cx))
-                        .is_disabled(true)
-                        .into_any_element()]), cx),
+                    specimen_body("cal-disabled", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::Calendar::new(self.demo_calendar("cal-disabled", cx))
+                                .default_value(today)
+                                .is_disabled(true),
+                        )
+                        .child(
+                            h::a11y::static_text("cal-disabled-caption", "Calendar is disabled", cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Read Only", "A read-only calendar stays focusable and navigable but rejects mutations.",
-                    specimen_body("cal-readonly", col(vec![h::Calendar::new(self.demo_calendar("cal-readonly", cx))
-                        .is_read_only(true)
-                        .into_any_element()]), cx),
+                    specimen_body("cal-readonly", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::Calendar::new(self.demo_calendar("cal-readonly", cx))
+                                .default_value(today)
+                                .is_read_only(true),
+                        )
+                        .child(
+                            h::a11y::static_text("cal-readonly-caption", "Calendar is read-only", cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Default Value",
                     "The seven 36px day columns align with the weekday headings without horizontal gaps.",
-                    specimen_body("cal-default", col(vec![h::Calendar::new(self.demo_calendar("cal-default", cx))
-                        .default_value(h::Date::new(2025, 12, 25))
-                        .into_any_element()]), cx),
+                    specimen_body("cal-default", h::Calendar::new(self.demo_calendar("cal-default", cx))
+                        .default_value(h::Date::new(2025, 2, 14))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Year Picker",
@@ -87,31 +117,73 @@ impl Gallery {
                 ),
                 (
                     "Min and Max Dates",
-                    specimen_body("cal-minmax", col(vec![h::Calendar::new(self.demo_calendar("cal-minmax", cx))
-                        .min_value(h::Date::new(today.year, today.month, 5))
-                        .max_value(h::Date::new(today.year, today.month, 20))
-                        .into_any_element()]), cx),
+                    specimen_body("cal-minmax", {
+                        let (year, month) = h::calendar::add_months(today.year, today.month, 3);
+                        let max_date = h::Date::new(year, month, today.day.min(h::calendar::days_in_month(year, month)));
+                        gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::Calendar::new(self.demo_calendar("cal-minmax", cx))
+                                .min_value(today)
+                                .max_value(max_date),
+                        )
+                        .child(
+                            h::a11y::static_text("cal-minmax-caption", format!("Select a date between today and {}", max_date.format_iso()), cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Unavailable Dates",
-                    specimen_body("cal-unavailable", col(vec![h::Calendar::new(self.demo_calendar("cal-unavailable", cx))
-                        // Weekends are struck through, which is v3's own example.
-                        .is_date_unavailable(|date| {
-                            let weekday = h::weekday_index(date);
-                            weekday == 0 || weekday == 6
-                        })
-                        .into_any_element()]), cx),
+                    specimen_body("cal-unavailable", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::Calendar::new(self.demo_calendar("cal-unavailable", cx))
+                                .is_date_unavailable(|date| matches!(h::weekday_index(date), 0 | 6)),
+                        )
+                        .child(
+                            h::a11y::static_text("cal-unavailable-caption", "Weekends are unavailable", cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Weeks in Month",
-                    specimen_body("cal-weeks", col(vec![h::Calendar::new(self.demo_calendar("cal-weeks", cx))
-                        .weeks_in_month(6)
-                        .into_any_element()]), cx),
+                    specimen_body("cal-weeks", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::Calendar::new(self.demo_calendar("cal-weeks", cx))
+                                .weeks_in_month(6),
+                        )
+                        .child(
+                            h::a11y::static_text("cal-weeks-caption", "Always shows 6 weeks per month to avoid layout shift when navigating", cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Week View",
                     specimen_body("cal-week-view", col(vec![h::Calendar::new(self.demo_calendar("cal-week-view", cx))
-                        .visible_duration(h::VisibleDuration::Weeks(2))
+                        .visible_duration(h::VisibleDuration::Weeks(1))
                         .page_behavior(h::PageBehavior::Single)
                         .into_any_element()]), cx),
                 ),
@@ -124,7 +196,7 @@ impl Gallery {
                 ),
                 (
                     "Multiple Selection",
-                    specimen_body("cal-multiple", col({
+                    specimen_body("cal-multiple", {
                         let cal = self.demo_calendar("cal-multiple", cx);
                         // v3's `onChange` carries the whole selection in
                         // multiple mode; the summary below re-reads the state,
@@ -132,37 +204,70 @@ impl Gallery {
                         // the new frame visible.
                         let dates = cal.read(cx).selected_dates().to_vec();
                         let summary = if dates.is_empty() {
-                            "No dates selected".to_owned()
+                            "Select multiple dates".to_owned()
                         } else {
-                            format!(
-                                "Selected: {}",
-                                dates
-                                    .iter()
-                                    .map(|d| d.format_iso())
-                                    .collect::<Vec<_>>()
-                                    .join(", ")
-                            )
+                            format!("{} date(s) selected", dates.len())
                         };
-                        vec![
-                            h::Calendar::new(cal)
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .items_center()
+                            .gap(px(16.))
+                            .child(h::Calendar::new(cal)
                                 .selection_mode(SelectionMode::Multiple)
                                 .on_change_all(|_, window, _| window.refresh())
-                                .into_any_element(),
-                            para(&summary, cx),
-                        ]
-                    }), cx),
+                            )
+                            .child(h::a11y::static_text("cal-multiple-caption", summary, cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted))
+                            .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Focused Value",
-                    specimen_body("cal-focused", col(vec![h::Calendar::new(self.demo_calendar("cal-focused", cx))
-                        .focused_value(focused)
-                        .on_focus_change(cx.listener(
-                            |this, date: &h::Date, _, cx| {
-                                this.calendar_focus = *date;
-                                cx.notify();
-                            },
-                        ))
-                        .into_any_element()]), cx),
+                    specimen_body("cal-focused", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::Calendar::new(self.demo_calendar("cal-focused", cx))
+                                .focused_value(focused)
+                                .on_focus_change(cx.listener(|this, date: &h::Date, _, cx| {
+                                    this.calendar_focus = *date;
+                                    cx.notify();
+                                })),
+                        )
+                        .child(
+                            h::a11y::static_text("cal-focused-caption", format!("Focused: {}", focused.format_iso()), cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .child(
+                            gpui::div()
+                                .flex()
+                                .flex_wrap()
+                                .justify_center()
+                                .gap(px(8.))
+                                .children([
+                                    ("cal-jan", "Go to Jan", h::Date::new(2025, 1, 1)),
+                                    ("cal-jun", "Go to Jun", h::Date::new(2025, 6, 15)),
+                                    ("cal-dec", "Go to Christmas", h::Date::new(2025, 12, 25)),
+                                ].into_iter().map(|(id, label, date)| {
+                                    h::Button::new(id)
+                                        .label(label)
+                                        .size(Size::Sm)
+                                        .variant(Variant::Secondary)
+                                        .on_press(cx.listener(move |this, _, _, cx| {
+                                            this.calendar_focus = date;
+                                            cx.notify();
+                                        }))
+                                })),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Cell Indicators", "The marked days are the ones with events.",
@@ -842,6 +947,20 @@ impl Gallery {
                         cx),
                 ),
                 (
+                    "Input Container", "These UTC wall times share editable seconds with the popover. The calendar trigger stays visible as the input scrolls.",
+                    specimen_body("drp-input-container", gpui::div().w(px(320.))
+                        .child(h::DateRangePicker::new(self.demo_range("drp-input-container", cx))
+                            .label("Date range")
+                            .locale("en-US")
+                            .default_value((h::Date::new(2026, 2, 3), h::Date::new(2026, 2, 10)))
+                            .time_range(self.trip_times[0].clone(), self.trip_times[1].clone(),
+                                h::TimeGranularity::Second, h::HourCycle::H12)
+                            .should_force_leading_zeros(true)
+                            .time_zone_label("UTC")
+                            .time_labels("Start Time", "End Time"))
+                        .into_any_element(), cx),
+                ),
+                (
                     "Disabled",
                     specimen_body("drp-disabled", col(vec![fixed_demo(
                         320.,
@@ -1031,6 +1150,7 @@ impl Gallery {
             vec![
                 (
                     "Usage",
+                    "Use the paired buttons after the heading to change months. Choose a start date and then an end date.",
                     specimen_body("rc-usage", col(vec![h::RangeCalendar::new(self.demo_range("rc-usage", cx))
                         // v3's Usage sets `firstDayOfWeek="mon"`.
                         .first_day_of_week(h::Weekday::Mon)
@@ -1040,28 +1160,37 @@ impl Gallery {
                 (
                     "Disabled",
                     "Disabled day cells retain the same 14px/20px medium typography as selectable and selected dates.",
-                    specimen_body("rc-disabled", col(vec![h::RangeCalendar::new(
-                        self.demo_range("rc-disabled", cx),
-                    )
-                    .is_disabled(true)
-                    .into_any_element()]), cx),
+                    specimen_body("rc-disabled", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::RangeCalendar::new(self.demo_range("rc-disabled", cx))
+                                .is_disabled(true),
+                        )
+                        .child(
+                            h::a11y::static_text("rc-disabled-caption", "Range calendar is disabled", cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Year Picker",
                     "Years scroll within the day-grid area. Opening and keyboard navigation reveal the focused year without expanding the calendar.",
-                    specimen_body("rc-year", col(vec![h::RangeCalendar::new(self.demo_range("rc-year", cx))
-                        .default_year_picker_open(true)
-                        // `firstDayOfWeek` reorders the seven columns.
-                        .first_day_of_week(h::Weekday::Mon)
-                        .into_any_element()]), cx),
+                    specimen_body("rc-year", h::RangeCalendar::new(self.demo_range("rc-year", cx))
+                        .default_year_picker_open(false)
+                        .into_any_element(), cx),
                 ),
                 (
                     "Default Value",
-                    specimen_body("rc-default", col(vec![h::RangeCalendar::new(
-                        self.demo_range("rc-default", cx),
-                    )
-                    .default_value((h::Date::new(2025, 12, 8), h::Date::new(2025, 12, 14)))
-                    .into_any_element()]), cx),
+                    specimen_body("rc-default", h::RangeCalendar::new(self.demo_range("rc-default", cx))
+                        .default_value((h::Date::new(2025, 2, 3), h::Date::new(2025, 2, 12)))
+                        .first_day_of_week(h::Weekday::Mon)
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled", "The range lives in the state entity the caller owns.",
@@ -1077,63 +1206,105 @@ impl Gallery {
                 ),
                 (
                     "Min and Max Dates",
-                    specimen_body("rc-minmax", col(vec![h::RangeCalendar::new(
-                        self.demo_range("rc-minmax", cx),
-                    )
-                    .min_value(h::Date::new(today.year, today.month, 5))
-                    .max_value(h::Date::new(today.year, today.month, 24))
-                    .into_any_element()]), cx),
+                    specimen_body("rc-minmax", {
+                        let (year, month) = h::calendar::add_months(today.year, today.month, 3);
+                        let max_date = h::Date::new(year, month, today.day.min(h::calendar::days_in_month(year, month)));
+                        gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::RangeCalendar::new(self.demo_range("rc-minmax", cx))
+                                .min_value(today)
+                                .max_value(max_date),
+                        )
+                        .child(
+                            h::a11y::static_text("rc-minmax-caption", format!("Select dates between today and {}", max_date.format_iso()), cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Unavailable Dates",
-                    specimen_body("rc-unavailable", col({
-                        let blocked_ranges = [
-                            (h::add_days(&today, 2), h::add_days(&today, 5)),
-                            (h::add_days(&today, 12), h::add_days(&today, 13)),
-                        ];
-                        vec![
+                    specimen_body("rc-unavailable", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
                             h::RangeCalendar::new(self.demo_range("rc-unavailable", cx))
                                 .default_value((h::add_days(&today, 6), h::add_days(&today, 9)))
                                 .first_day_of_week(h::Weekday::Mon)
                                 .is_date_unavailable(move |date, _| {
-                                    let date = h::days_from_civil(&date);
-                                    blocked_ranges.iter().any(|(start, end)| {
-                                        date >= h::days_from_civil(start)
-                                            && date <= h::days_from_civil(end)
-                                    })
-                                })
-                                .into_any_element(),
-                            gpui::div()
-                                .child("Some days are unavailable")
-                                .into_any_element(),
-                        ]
-                    }), cx),
+                                    let offset = h::days_from_civil(&date) - h::days_from_civil(&today);
+                                    matches!(offset, 2..=5 | 12..=13)
+                                }),
+                        )
+                        .child(
+                            h::a11y::static_text("rc-unavailable-caption", "Some days are unavailable", cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Anchor-Based Unavailable Dates", "After the first date is selected, earlier dates become unavailable because the predicate receives that active anchor.",
-                    specimen_body("rc-anchor", col(vec![
-                        h::RangeCalendar::new(self.demo_range("rc-anchor", cx))
-                            .is_date_unavailable(|date, anchor| {
-                                anchor.is_some_and(|anchor| {
-                                    (date.year, date.month, date.day)
-                                        < (anchor.year, anchor.month, anchor.day)
-                                })
-                            })
-                            .into_any_element(),
-                    ]), cx),
+                    "Anchor-Based Unavailable Dates", "The first selection limits the other endpoint to a seven-day window in either direction.",
+                    specimen_body("rc-anchor", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::RangeCalendar::new(self.demo_range("rc-anchor", cx))
+                                .min_value(today)
+                                .is_date_unavailable(|date, anchor| {
+                                    anchor.is_some_and(|start| {
+                                        (h::days_from_civil(&date) - h::days_from_civil(&start)).abs() > 7
+                                    })
+                                }),
+                        )
+                        .child(
+                            h::a11y::static_text("rc-anchor-caption", "After selecting a start date, only dates within 7 days are available", cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Weeks in Month",
-                    specimen_body("rc-weeks", col(vec![h::RangeCalendar::new(self.demo_range("rc-weeks", cx))
-                        .weeks_in_month(6)
-                        .into_any_element()]), cx),
+                    specimen_body("rc-weeks", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::RangeCalendar::new(self.demo_range("rc-weeks", cx))
+                                .weeks_in_month(6),
+                        )
+                        .child(
+                            h::a11y::static_text("rc-weeks-caption", "Always shows 6 weeks per month to avoid layout shift when navigating", cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Week View",
                     specimen_body("rc-week-view", col(vec![h::RangeCalendar::new(
                         self.demo_range("rc-week-view", cx),
                     )
-                    .visible_duration(h::VisibleDuration::Weeks(2))
+                    .visible_duration(h::VisibleDuration::Weeks(1))
                     .into_any_element()]), cx),
                 ),
                 (
@@ -1147,43 +1318,131 @@ impl Gallery {
                 ),
                 (
                     "Allows Non-Contiguous Ranges",
-                    specimen_body("rc-noncontig", col(vec![h::RangeCalendar::new(
-                        self.demo_range("rc-noncontig", cx),
-                    )
-                    .is_date_unavailable(|date, _| date.day == 15)
-                    .allows_non_contiguous_ranges(true)
-                    .into_any_element()]), cx),
+                    specimen_body("rc-noncontig", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::RangeCalendar::new(self.demo_range("rc-noncontig", cx))
+                                .default_value((h::add_days(&today, 1), h::add_days(&today, 9)))
+                                .first_day_of_week(h::Weekday::Mon)
+                                .allows_non_contiguous_ranges(true)
+                                .is_date_unavailable(move |date, _| {
+                                    let offset = h::days_from_civil(&date) - h::days_from_civil(&today);
+                                    matches!(offset, 2..=5 | 12..=13)
+                                }),
+                        )
+                        .child(
+                            h::a11y::static_text("rc-noncontig-caption", "Non-contiguous ranges are allowed across unavailable dates", cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Read Only",
                     "Browse dates without changing the supplied range.",
-                    specimen_body("rc-readonly", col(vec![h::RangeCalendar::new(
-                        self.demo_range("rc-readonly", cx),
-                    )
-                    .value(Some(h::Date::new(2025, 12, 8)), Some(h::Date::new(2025, 12, 14)))
-                    .is_read_only(true)
-                    .into_any_element()]), cx),
+                    specimen_body("rc-readonly", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::RangeCalendar::new(self.demo_range("rc-readonly", cx))
+                                .default_value((today, h::add_days(&today, 4)))
+                                .is_read_only(true),
+                        )
+                        .child(
+                            h::a11y::static_text("rc-readonly-caption", "Range calendar is read-only", cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Invalid",
-                    specimen_body("rc-invalid", col(vec![h::RangeCalendar::new(
-                        self.demo_range("rc-invalid", cx),
-                    )
-                    .default_value((h::Date::new(2025, 12, 8), h::Date::new(2025, 12, 14)))
-                    .is_invalid(true)
-                    .into_any_element()]), cx),
+                    specimen_body("rc-invalid", {
+                        let state = self.demo_range("rc-invalid", cx);
+                        let initial = (h::add_days(&today, 6), h::add_days(&today, 14));
+                        let range = state.read(cx);
+                        let (start, end) = range.start.zip(range.end).unwrap_or(initial);
+                        let invalid = h::days_from_civil(&end) - h::days_from_civil(&start) > 7;
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .items_center()
+                            .gap(px(16.))
+                            .child(
+                                h::RangeCalendar::new(state)
+                                    .default_value(initial)
+                                    .first_day_of_week(h::Weekday::Mon)
+                                    .is_invalid(invalid)
+                                    .on_change(|_, _, window, _| window.refresh()),
+                            )
+                            .child(if invalid {
+                                h::a11y::static_text("rc-invalid-message", "Maximum stay duration is 1 week", cx)
+                                    .text_size(px(14.))
+                                    .line_height(px(20.))
+                                    .text_color(cx.colors().danger.color)
+                            } else {
+                                h::a11y::static_text("rc-invalid-message", "Select a stay of up to 7 days", cx)
+                                    .text_size(px(12.))
+                                    .line_height(px(16.))
+                                    .text_color(cx.colors().muted)
+                            })
+                            .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Focused Value",
-                    specimen_body("rc-focused", col(vec![h::RangeCalendar::new(
-                        self.demo_range("rc-focused", cx),
-                    )
-                    .focused_value(focused)
-                    .on_focus_change(cx.listener(|this, date: &h::Date, _, cx| {
-                        this.range_calendar_focus = *date;
-                        cx.notify();
-                    },))
-                    .into_any_element()]), cx),
+                    specimen_body("rc-focused", gpui::div()
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::RangeCalendar::new(self.demo_range("rc-focused", cx))
+                                .first_day_of_week(h::Weekday::Mon)
+                                .focused_value(focused)
+                                .on_focus_change(cx.listener(|this, date: &h::Date, _, cx| {
+                                    this.range_calendar_focus = *date;
+                                    cx.notify();
+                                })),
+                        )
+                        .child(
+                            h::a11y::static_text("rc-focused-caption", format!("Focused: {}", focused.format_iso()), cx)
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(cx.colors().muted)
+                                .text_center(),
+                        )
+                        .child(
+                            gpui::div()
+                                .flex()
+                                .flex_wrap()
+                                .justify_center()
+                                .gap(px(8.))
+                                .children([
+                                    ("rc-jan", "Go to Jan", h::Date::new(2025, 1, 1)),
+                                    ("rc-jun", "Go to Jun", h::Date::new(2025, 6, 15)),
+                                    ("rc-dec", "Go to Christmas", h::Date::new(2025, 12, 25)),
+                                ].into_iter().map(|(id, label, date)| {
+                                    h::Button::new(id)
+                                        .label(label)
+                                        .size(Size::Sm)
+                                        .variant(Variant::Secondary)
+                                        .on_press(cx.listener(move |this, _, _, cx| {
+                                            this.range_calendar_focus = date;
+                                            cx.notify();
+                                        }))
+                                })),
+                        )
+                        .into_any_element(), cx),
                 ),
                 (
                     "Cell Indicators",

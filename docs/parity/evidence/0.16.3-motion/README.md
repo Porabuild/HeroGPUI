@@ -444,8 +444,28 @@ but in light mode 26 edge pixels per capture still differ from HeroUI.
 
 [Release example review](release-examples.json) records the two equivalent
 client imports and four distinct release compositions. The image hashes for
-the imports are those of the named client exports. The distinct examples
-have no direct gallery counterpart and remain outside paired comparisons.
+the imports are those of the named client exports. The initial comparison lacked
+counterparts for the four distinct examples.
+
+[Release compositions and scrolling](release-and-scroll.json) adds paired
+captures for Button Outline Variant, Chip Vibrant Palette, List Box Scrollbar
+Modes and Date Range Picker Input Container. It also covers changes to
+Calendar, Range Calendar and Scroll Shadow. The three successive builds
+record 24, 56 and 8 full-frame comparisons across 77 unique combinations.
+When a key repeats, the later run supersedes the earlier one. Each `before`
+is the original tagged comparison if one existed. All measurements use the
+solid stage, reduced motion and 2× pixels. The runs predate the keyboard
+fixes. They retain discrepancies, including text and image fallbacks.
+
+The interaction records use the light theme at 1024 × 681. Tab, Shift+Tab
+and Space followed the same Outline Variant sequence on all three surfaces.
+On macOS, editing the start hour left the end hour unchanged. Escape returned
+from the calendar to End Date. The native list exposed unnamed static text
+for focus in this sample. On web the subsequent build exposed Fox as selected
+and focused, preserved separate start and end groups, and updated both scroll
+captions without an extra wheel event. Its open calendar still reported the
+keyboard proxy. A later focused Rust regression covers the calendar grid and
+header focus handles. The browser recording predates that correction.
 
 [Full-frame comparisons](stills.json) cover reduced motion in both themes
 at 1024 × 681 and 360 × 640 points at 2×. Follow the [capture instructions](../../fixtures.md)

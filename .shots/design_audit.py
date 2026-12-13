@@ -467,6 +467,11 @@ INPUT_GROUP_SLOT_PX = (
     r'\.justify_center\(\)\s*\.px\(px\((\d+(?:\.\d*)?)\.\)\)\s*'
     r'\.text_color\(colors\.field\.placeholder\)')
 
+CALENDAR_HEADER_PX = (
+    r'pub\(crate\) fn panel_header\([^{}]*\) -> gpui::Div \{\s*(?:use gpui::[^;]+;\s*)?'
+    r'let row = div\(\)\s*\.flex\(\)\s*\.items_center\(\)\s*\.justify_between\(\)'
+    r'\s*\.w_full\(\)\s*\.px\(px\((\d+(?:\.\d*)?)\.\)\);')
+
 # (css file, rule selector, metric, our label, our file, regex, transform)
 #
 # The regex must capture our value in group 1, or the transform turns the match
@@ -498,8 +503,7 @@ CHECKS = [
      SRC + 'button_group.rs',
      r'let separator_radius = util::(\w+_radius)', helper_px),
     ('calendar', '.calendar__header', 'px', 'Calendar header px',
-     SRC + 'calendar.rs',
-     r'`\.calendar__header` is `px-0\.5`\.[\s\S]{0,60}?\.px\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     SRC + 'calendar_view.rs', CALENDAR_HEADER_PX, None),
     ('accordion', '.accordion__body-inner', 'px', 'Accordion body px',
      SRC + 'accordion.rs',
      r'px\(px\((\d+(?:\.\d*)?)\.\)\)', None),
@@ -1945,8 +1949,7 @@ CHECKS = [
      r'`\.calendar__cell-indicator` is `size-\[3px\]`[\s\S]{0,300}?'
      r'\.rounded\(px\((\d+(?:\.\d*)?)\.\)\)', None),
     ('range-calendar', '.range-calendar__header', 'px', 'RangeCalendar header px',
-     SRC + 'range_calendar.rs',
-     r'`\.range-calendar__header` is `px-0\.5`\.\s*\.px\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     SRC + 'calendar_view.rs', CALENDAR_HEADER_PX, None),
     ('range-calendar', '.range-calendar__cell', 'radius',
      'RangeCalendar cell -> control_radius', SRC + 'range_calendar.rs',
      r'\.rounded\(util::(control_radius)\(cx\)\)', helper_px),
@@ -4002,6 +4005,11 @@ def self_test():
     expect('radius' not in measure('border-radius: min(32px, calc(var(--unknown-2xl) + var(--spacing) * 1.5));'), 'unknown radius must remain unreadable')
     expect(measure('min-width: min(calc(var(--spacing) * 55), 100%, calc(100svw - 2rem));').get('min_w') == 220., 'viewport minimum')
     expect(measure('@apply gap-x-1.5 sm:gap-y-0;').get('gap_x') == 6., 'horizontal toast gap')
+
+    header = read_path(SRC + 'calendar_view.rs')
+    expect(re.search(CALENDAR_HEADER_PX, header) is not None, 'shared calendar panel inset')
+    expect(re.search(CALENDAR_HEADER_PX, header.replace('.px(px(', '.py(px(') + '\nother.px(px(2.));') is None,
+           'a vertical inset and unrelated padding cannot satisfy the calendar header')
 
     dropdown_min = next(row[5] for row in CHECKS if row[3] == 'Dropdown menu min width')
     dropdown_source = read_path(SRC + 'dropdown.rs')
