@@ -1373,7 +1373,7 @@ impl Gallery {
 
     pub fn page_input(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let input_controlled = self
-            .demo_text("in-controlled", "", cx)
+            .demo_text("in-controlled", "heroui.com", cx)
             .read(cx)
             .value()
             .to_owned();
@@ -1386,16 +1386,17 @@ impl Gallery {
                     "Usage",
                     "Text adornments inherit the field’s type size and line height. The defaults are 16px/24px below 640px and 14px/20px at larger widths. Platform text replacement, composition updates, and paste use the same editable state as keyboard input.",
                     specimen_body("in-main", field_col(vec![h::Input::new(self.demo_text("in-usage", "", cx))
+                        .aria_label("Name")
                         .placeholder("Enter your name")
                         .into_any_element()]), cx),
                 ),
                 (
                     "Variants",
-                    field_col(vec![
+                    gpui::div().flex().flex_col().w(px(240.)).gap(px(8.)).children(vec![
                         specimen_body(
                             "in-variant-Primary",
                             h::Input::new(self.demo_text("in-variant-primary", "", cx))
-                                .label(FieldVariant::Primary.label())
+                                .full_width()
                                 .placeholder("Primary input")
                                 .variant(FieldVariant::Primary)
                                 .into_any_element(),
@@ -1404,83 +1405,73 @@ impl Gallery {
                         specimen_body(
                             "in-variant-Secondary",
                             h::Input::new(self.demo_text("in-variant-secondary", "", cx))
-                                .label(FieldVariant::Secondary.label())
+                                .full_width()
                                 .placeholder("Secondary input")
                                 .variant(FieldVariant::Secondary)
                                 .into_any_element(),
                             cx,
                         ),
-                    ]),
+                    ]).into_any_element(),
                 ),
                 (
                     "In Surface",
-                    specimen_body("in-in-surface", field_col(vec![h::Surface::new()
-                        .padding(px(24.))
-                        .gap(px(16.))
+                    specimen_body("in-in-surface", h::Surface::new()
+                        .padding(px(16.))
+                        .sx(|el| el.w(px(280.)).h(px(180.)).rounded(px(24.)).justify_center())
                         .child(
                             h::Input::new(self.demo_text("in-surface", "", cx))
-                                .label("Name")
+                                .aria_label("Name")
                                 .placeholder("Your name")
-                                .variant(FieldVariant::Secondary)
-                                .description("The lower-emphasis variant, for use on a surface"),
+                                .full_width()
+                                .variant(FieldVariant::Secondary),
                         )
-                        .into_any_element()]), cx),
+                        .into_any_element(), cx),
                 ),
                 (
                     "Full Width",
-                    specimen_body("in-full-width", col(vec![fixed_demo(
-                        400.,
-                        h::Input::new(self.demo_text("in-full", "", cx))
-                            .label("Name")
+                    specimen_body("in-full-width", gpui::div()
+                        .w(px(400.)).max_w_full()
+                        .child(h::Input::new(self.demo_text("in-full", "", cx))
+                            .aria_label("Name")
                             .placeholder("Full width input")
-                            .full_width(),
-                    )]), cx),
+                            .full_width())
+                        .into_any_element(), cx),
                 ),
                 (
                     "Input Types",
-                    specimen_body("in-input-types", field_col(vec![
-                        h::Input::new(self.demo_text("in-pw", "", cx))
-                            .label("Password")
-                            .input_type(h::InputType::Password)
-                            .placeholder("Secret")
-                            .into_any_element(),
-                        h::Input::new(self.demo_text("in-num", "", cx))
-                            .label("Age")
-                            .input_type(h::InputType::Number)
-                            // `min`/`max` bound a numeric input, which is what
-                            // its validity is checked against.
-                            .min(18.)
-                            .max(120.)
-                            .placeholder("21")
-                            .into_any_element(),
-                        h::Input::new(self.demo_text("in-email", "", cx))
+                    specimen_body("in-input-types", gpui::div()
+                        .flex().flex_col().w(px(320.)).max_w_full().gap(px(16.))
+                        .child(h::Input::new(self.demo_text("in-email", "", cx))
                             .label("Email")
                             .input_type(h::InputType::Email)
-                            .placeholder("user@example.com")
-                            .into_any_element(),
-                        h::Input::new(self.demo_text("in-url", "", cx))
-                            .label("Website")
-                            .input_type(h::InputType::Url)
-                            .placeholder("https://example.com")
-                            .into_any_element(),
-                        h::Input::new(self.demo_text("in-tel", "", cx))
-                            .label("Phone")
-                            .input_type(h::InputType::Tel)
-                            .placeholder("+1 (555) 000-0000")
-                            .into_any_element(),
-                    ]), cx),
+                            .placeholder("jane@example.com"))
+                        .child(h::Input::new(self.demo_text("in-num", "", cx))
+                            .label("Age")
+                            .input_type(h::InputType::Number)
+                            .min(0.)
+                            .placeholder("30"))
+                        .child(h::Input::new(self.demo_text("in-pw", "", cx))
+                            .label("Password")
+                            .input_type(h::InputType::Password)
+                            .placeholder("••••••••"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("in-controlled", col(vec![
-                        demo_field(
-                            h::Input::new(self.demo_text("in-controlled", "", cx))
-                                .label("Name")
-                                .placeholder("Enter your name")
-                                .on_change(|_, _, _| {}),
-                        ),
-                        para(&format!("Value: {input_controlled}"), cx),
-                    ]), cx),
+                    specimen_body("in-controlled", gpui::div()
+                        .flex().flex_col().w(px(320.)).max_w_full().gap(px(8.))
+                        .child(h::Input::new(self.demo_text("in-controlled", "heroui.com", cx))
+                            .aria_label("Domain")
+                            .placeholder("domain")
+                            .on_change(|_, window, _| window.refresh()))
+                        .child(gpui::div().px(px(4.)).text_size(px(14.)).line_height(px(20.))
+                            .text_color(cx.colors().muted)
+                            .child(format!("https://{}", if input_controlled.is_empty() {
+                                "your-domain"
+                            } else {
+                                input_controlled.as_str()
+                            })))
+                        .into_any_element(), cx),
                 ),
                 (
                     "States",

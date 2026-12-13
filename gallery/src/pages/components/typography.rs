@@ -30,6 +30,15 @@ impl Gallery {
                 .child(h::KbdContent::new().child(letter))
                 .into_any_element()
         };
+        let spaced_rows = |rows: Vec<AnyElement>| {
+            gpui::div()
+                .flex()
+                .flex_col()
+                .items_start()
+                .gap(px(16.))
+                .children(rows)
+                .into_any_element()
+        };
         // v3's inline `{" "}` joins have no inline flow in gpui, so each prose
         // line is a wrapping items-center row with the word-space gap.
         let prose = |children: Vec<AnyElement>| {
@@ -37,7 +46,7 @@ impl Gallery {
                 .flex()
                 .flex_wrap()
                 .items_center()
-                .gap(px(4.))
+                .gap_x(px(3.))
                 .text_size(px(14.))
                 .children(children)
                 .into_any_element()
@@ -64,7 +73,7 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    col(vec![
+                    spaced_rows(vec![
                         gpui::div()
                             .flex()
                             .items_center()
@@ -120,7 +129,7 @@ impl Gallery {
                 ),
                 (
                     "Navigation Keys",
-                    col(vec![
+                    spaced_rows(vec![
                         gpui::div()
                             .flex()
                             .items_center()
@@ -155,7 +164,7 @@ impl Gallery {
                 ),
                 (
                     "Inline Usage",
-                    col(vec![
+                    spaced_rows(vec![
                         prose(vec![
                             word("Press"),
                             content("Esc"),
