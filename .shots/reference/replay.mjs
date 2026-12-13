@@ -1,0 +1,263 @@
+// Called by replay.py after the native sequence and WASM hashes are checked.
+import {
+  launchChrome,
+  serveGallery,
+  resolveChrome,
+  evaluate,
+  nextFrames,
+  screenshot,
+} from "../../web/scripts/gallery-smoke.mjs";
+import { mkdir, writeFile, rm, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { compile } from "./build.mjs";
+
+const output = process.argv[2];
+const {
+  story: slug,
+  section,
+  demo,
+  theme,
+  motion,
+  actions,
+  frames: rows,
+  viewport,
+} = JSON.parse(await readFile(join(output, "plan.json")));
+const manifest = await compile(output, [demo.split("/")[0]]);
+const source = manifest.demos[demo];
+if (!source || source.clientAlias) throw Error("Expected an executable tagged demo");
+const dark = theme === "dark",
+  reduced = motion === "reduce";
+
+// Leave the compositor running. Only application callbacks and the GPUI
+// performance clock advance on our ticks. The real RAF pair lets Chrome
+// present a frame without triggering another application update.
+function inject() {
+  const now = performance.now.bind(performance),
+    raf = window.requestAnimationFrame.bind(window),
+    caf = window.cancelAnimationFrame.bind(window);
+  const queue = new Map(),
+    start = new WeakMap();
+  let locked = false,
+    t0,
+    t = 0,
+    id = 1;
+  window.requestAnimationFrame = (fn) => {
+    const k = id++;
+    const q = { fn };
+    queue.set(k, q);
+    if (!locked)
+      q.raf = raf((ts) => {
+        if (!locked && queue.delete(k)) fn(ts);
+      });
+    return k;
+  };
+  window.cancelAnimationFrame = (k) => {
+    const q = queue.get(k);
+    if (q?.raf) caf(q.raf);
+    queue.delete(k);
+  };
+  performance.now = () => (locked ? t0 + t : now());
+  const events = [];
+  for (const type of [
+    "pointermove",
+    "pointerleave",
+    "pointerenter",
+    "pointerout",
+    "pointerdown",
+    "pointerup",
+  ])
+    document.addEventListener(
+      type,
+      (e) => events.push([type, e.target.tagName, e.clientX, e.clientY, e.pointerType]),
+      true,
+    );
+  window.lock = () => {
+    t0 = now();
+    locked = true;
+    return t0;
+  };
+  window.beforeFrame = (ms) => {
+    t = ms;
+    for (const a of document.getAnimations()) {
+      if (a.timeline !== document.timeline) continue;
+      if (!start.has(a)) start.set(a, t);
+      a.currentTime = t - start.get(a);
+    }
+  };
+  window.draw = async () => {
+    const keys = [...queue.keys()];
+    for (const k of keys) {
+      const q = queue.get(k);
+      if (q && queue.delete(k)) q.fn(t0 + t);
+    }
+    await new Promise((r) => raf(() => raf(r)));
+    // A scroll timeline uses percentages. Preserve the browser's actual
+    // position and report it separately from time-based transitions.
+    const scroll = [];
+    const animations = document
+      .getAnimations()
+      .filter((a) => {
+        if (a.timeline === document.timeline) return true;
+        scroll.push({
+          timeline: a.timeline?.constructor.name,
+          name: a.animationName || a.id,
+          position: a.currentTime?.toString(),
+        });
+        return false;
+      })
+      .map((a) => {
+        if (!start.has(a)) {
+          start.set(a, t);
+          a.currentTime = 0;
+        }
+        return [
+          a.transitionProperty ?? a.animationName ?? a.id,
+          a.currentTime,
+          a.effect.getTiming().duration,
+          a.effect.getTiming().delay,
+        ];
+      });
+    const b = document.querySelector("#stage [data-slot], #stage button"),
+      s = b && getComputedStyle(b);
+    return {
+      t,
+      events: events.splice(0),
+      callbacks: keys.length,
+      animations,
+      scroll,
+      pressed: b?.hasAttribute("data-pressed"),
+      hover: b?.hasAttribute("data-hovered"),
+      transform: s?.transform,
+      bg: s?.backgroundColor,
+      rect: b?.getBoundingClientRect().toJSON(),
+    };
+  };
+}
+async function record(kind) {
+  const hero = kind === "hero",
+    dir = join(output, kind);
+  await mkdir(dir);
+  const { server, port } = await serveGallery(
+    hero ? join(output, "site") : join(process.cwd(), "web/public/gallery"),
+  );
+  let chrome;
+  try {
+    chrome = await launchChrome(resolveChrome(), undefined, {
+      viewport,
+      metal: process.platform === "darwin",
+    });
+    const { cdp } = chrome;
+    // Chrome can stop delivering RAF callbacks to a background page.
+    // Bound each evaluation so even a stalled page runs the cleanup path.
+    const ev = async (s) => {
+      let timer;
+      try {
+        return await Promise.race([
+          evaluate(cdp, s),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(Error("Replay evaluation timed out: " + s)), 15000);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+    const errors = [];
+    cdp.on("Runtime.exceptionThrown", ({ exceptionDetails: d }) =>
+      errors.push(d.exception?.description ?? d.text),
+    );
+    await cdp.send("Runtime.enable");
+    await cdp.send("Page.enable");
+    await cdp.send("Emulation.setDeviceMetricsOverride", viewport);
+    await cdp.send("Emulation.setTimezoneOverride", { timezoneId: "UTC" });
+    await cdp.send("Emulation.setLocaleOverride", { locale: "en_US" });
+    await cdp.send("Emulation.setEmulatedMedia", {
+      features: [{ name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }],
+    });
+    await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+      source: "(" + inject.toString() + ")()",
+    });
+    await cdp.send("Page.navigate", {
+      url:
+        "http://127.0.0.1:" +
+        port +
+        (hero
+          ? "/"
+          : "/index.html?preview=component&story=" +
+            slug +
+            "&section=" +
+            encodeURIComponent(section) +
+            (dark ? "&theme=dark" : "")),
+    });
+    for (let i = 0; ; i++) {
+      if (
+        await ev(
+          hero
+            ? "typeof window.showDemo==='function'"
+            : "!!document.querySelector('canvas') && !document.getElementById('loading') && !document.querySelector('.error')",
+        )
+      )
+        break;
+      if (i > 200) throw Error("missing stage");
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    if (hero)
+      await ev("window.showDemo(" + JSON.stringify(demo) + ',"' + (dark ? "dark" : "light") + '")');
+    await nextFrames(cdp);
+    await ev("document.fonts.ready.then(()=>true)");
+    await new Promise((r) => setTimeout(r, 460));
+    if (hero && !(await ev('document.querySelector("#stage").childElementCount > 0')))
+      throw Error("Empty reference");
+    await cdp.send("Animation.enable");
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
+    await ev("lock()");
+    let prev = 0;
+    const report = [];
+    for (const [file, step, us] of rows) {
+      await ev("beforeFrame(" + us / 1000 + ")");
+      if (+step !== prev) {
+        prev = +step;
+        const [op, xy] = actions[prev - 1].split(":");
+        if (op !== "wait" && op !== "exit") {
+          const [x, y] = xy.split(",").map(Number);
+          for (const event of op === "click" ? ["move", "down", "up"] : [op]) {
+            const move = event === "move" || event === "drag";
+            await cdp.send("Input.dispatchMouseEvent", {
+              type: move ? "mouseMoved" : event === "down" ? "mousePressed" : "mouseReleased",
+              x,
+              y,
+              button: move ? "none" : "left",
+              buttons: event === "down" || event === "drag" ? 1 : 0,
+              clickCount: move ? 0 : 1,
+            });
+            // GPUI web uses window.open even for a local "#" link. Keep the
+            // replay target visible in this isolated headless instance.
+            if (event === "up") await cdp.send("Page.bringToFront");
+          }
+        }
+      }
+      const meta = await ev("draw()");
+      const png = await screenshot(cdp);
+      if (errors.length) throw Error(errors.join("\n"));
+      if (Math.abs(meta.t - us / 1000) > 0.0001) throw Error("Unexpected application clock");
+      report.push({ ...meta, sha256: createHash("sha256").update(png).digest("hex") });
+      await writeFile(join(dir, file), png);
+    }
+    return report;
+  } finally {
+    server.close();
+    if (chrome) {
+      chrome.cdp.close();
+      chrome.proc.kill();
+      await new Promise((r) => setTimeout(r, 220));
+      await rm(chrome.profile, { force: true, recursive: true, maxRetries: 3 }).catch(() => {});
+    }
+  }
+}
+const hero = await record("hero");
+const web = await record("web");
+await writeFile(
+  join(output, "browser.json"),
+  JSON.stringify({ pins: manifest.pins, source, hero, web }, null, 2) + "\n",
+);

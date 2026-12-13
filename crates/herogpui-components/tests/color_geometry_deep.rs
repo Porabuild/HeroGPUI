@@ -2050,3 +2050,49 @@ fn color_slider_output_inherits_foreground_and_dims_once(cx: &mut TestAppContext
         marker.opacity(dim)
     ));
 }
+
+/// A direct black-to-red gradient interpolates differently on WGPU and Metal.
+/// Check both painted halves, their axis and the physical end-stop inset.
+#[gpui::test]
+fn hsl_lightness_uses_two_constant_color_alpha_ramps(cx: &mut TestAppContext) {
+    for (direction, angle) in [(Orientation::Horizontal, 90.), (Orientation::Vertical, 0.)] {
+        let value = PickerColor::hsb(0., 1., 1.);
+        let host = open_host(cx, move || {
+            ColorSlider::new("lightness", value, ColorChannel::Lightness)
+                .color_space(ColorSpace::Hsl)
+                .length(px(200.))
+                .orientation(direction)
+                .show_label(false)
+                .into_any_element()
+        });
+        let painted = harness::painted(host);
+        for (base, end, from, to) in [
+            (gpui::black(), value.to_hsla(), 0.1, 1.),
+            (value.to_hsla(), gpui::white(), 0., 0.9),
+        ] {
+            let ramp = gpui::linear_gradient(
+                angle,
+                gpui::linear_color_stop(end.alpha(0.), from),
+                gpui::linear_color_stop(end, to),
+            );
+            let quad = painted
+                .quads
+                .iter()
+                .find(|q| q.background == ramp)
+                .unwrap_or_else(|| {
+                    panic!("missing {direction:?} {ramp:?}: {}", painted.describe())
+                });
+            let bounds = painted.bounds(quad);
+            assert!(painted
+                .filled(base)
+                .iter()
+                .any(|q| painted.bounds(q) == bounds));
+            let expected = if direction.is_horizontal() {
+                (100., 20.)
+            } else {
+                (20., 100.)
+            };
+            assert_eq!(bounds.size, gpui::size(px(expected.0), px(expected.1)));
+        }
+    }
+}

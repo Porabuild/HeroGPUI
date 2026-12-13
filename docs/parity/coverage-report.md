@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `3230b2ed6aa726da5cb4cde0ce1ddeaabfa2e9c61abbe68104f77db048bf3832`
+Inventory verification: `728c97a10a563f5d08051fd210ac5ad70123931f9807d1393863b8349ca8e791`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.

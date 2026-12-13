@@ -189,3 +189,44 @@ rejects missing, blank, mis-sized or unstable inputs and checks paired upstream
 PNG hashes. It records the port hashes for subsequent review. Success means
 the measurements were collected. It leaves every review open and supplies
 no evidence about transition paths or frames outside the viewport.
+
+## Replay pointer transitions
+
+Install the same dependencies and build the local WASM gallery as above.
+Use a new output directory for each replay. The native driver requires a
+macOS Metal window and the browser driver runs Chrome headlessly.
+
+```sh
+python3 .shots/native_capture.py --page Button --section Usage \
+  --preview component --window-size 800x280 --theme light --motion full \
+  --input 'move:400,140 wait:130 down:400,140 wait:260 up:400,140 wait:340 move:-1,-1 exit' \
+  --frames --fps 60 --settle-ms 260 --ack-timeout-ms 90000 \
+  --out-template target/button-motion.png
+python3 .shots/reference/replay.py target/button-motion.png target/button-replay
+```
+
+Use an exact gallery heading with a candidate in `candidates.json`.
+The driver reads the input, recorded dimensions and clock from the PNG's
+sibling JSON and frame index. It accepts integer coordinates for `move`,
+`drag`, `down`, `up` and `click`, plus whole millisecond waits. To exit,
+use `move:-1,-1 exit`. Chrome emits the leave on that out-of-bounds move.
+Confirm the same point hits the same control in all three initial images.
+An unmatched label or control requires separate review even if its box
+has the expected dimensions.
+
+The browser driver waits for boot and fonts before freezing the performance
+clock and queuing animation callbacks. At each indexed time it advances
+existing CSS transitions, dispatches any new input and steps the queued
+callbacks. Two real animation frames give the compositor time to present.
+The replay records request details in `plan.json`, browser events, transition
+times, callback counts and screenshot hashes in `browser.json`, and raw pixel
+differences for every pair in `comparison.json`. The latter includes the
+full stage. No resampling, alignment or pixel masks are applied.
+
+Repeat using `--motion reduce` and different frame rates or interruption
+points. This driver covers interactions following mount. It does not
+synchronize mount animations, independent timers, civil time, network
+responses or scroll timelines. Real-time responsiveness, dropped presentation
+frames and accessibility focus require separate testing. The regular WASM
+smoke pass now uses reduced motion for stills and checks a loading spinner
+through live changes of the browser motion preference.

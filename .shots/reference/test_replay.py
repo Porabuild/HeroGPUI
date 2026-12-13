@@ -1,0 +1,38 @@
+"""Reject a different clock, changed inputs or mismatched interaction steps."""
+import unittest
+
+from replay import plan
+from native_capture import CaptureError
+
+
+class ReplayTests(unittest.TestCase):
+    def setUp(self):
+        self.fields = ['page=Button', 'section=Usage', 'preview=component',
+                       'theme=light', 'motion=full', 'input=move:20,10 wait:32']
+        self.native = dict(request=dict(lines=self.fields), capture=dict(
+            frames=dict(count=4, fps=60, clock='gpui-test-dispatcher'),
+            logical_size_px=dict(width=40, height=20), dpr=2, settle_ms=0))
+        self.csv = ('frame,step,elapsed_us\n0000.png,0,0\n0001.png,1,16666\n'
+                    '0002.png,2,33333\n0003.png,2,50000\n')
+
+    def test_pinned_demo(self):
+        job = plan(self.native, self.csv)
+        self.assertEqual(job['demo'], 'button/basic')
+        self.assertEqual(job['actions'], ['move:20,10', 'wait:32'])
+        self.assertEqual(job['frames'][-1], ['0003.png', '2', '50000'])
+
+    def test_rejects_unsupported_steps_and_specimens(self):
+        self.fields[-1] = 'input=key:tab wait:32'
+        with self.assertRaisesRegex(ValueError, 'unsupported input'):
+            plan(self.native, self.csv)
+        self.fields.append('specimen=a')
+        with self.assertRaisesRegex(ValueError, 'component preview'):
+            plan(self.native, self.csv)
+
+    def test_rejects_stale_or_duplicate_frames(self):
+        with self.assertRaises(CaptureError):
+            plan(self.native, self.csv.replace('33333', '33332'))
+        with self.assertRaisesRegex(ValueError, 'frame name'):
+            plan(self.native, self.csv.replace('0003.png', '0001.png'))
+        with self.assertRaisesRegex(ValueError, 'count'):
+            plan(self.native, self.csv.rsplit('0003', 1)[0])

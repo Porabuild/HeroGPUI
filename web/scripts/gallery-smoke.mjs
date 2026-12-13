@@ -747,6 +747,7 @@ async function runWorker({
     await cdp.send("Runtime.enable");
     await cdp.send("Page.enable");
     await cdp.send("Log.enable");
+    await emulateMotion(cdp, true);
     if (opts.viewport) {
       await cdp.send("Emulation.setDeviceMetricsOverride", { ...opts.viewport, mobile: false });
     }
@@ -901,6 +902,7 @@ async function runWorker({
     // Phase 5: the browser IME text-input path.
     if (runInputCheck) {
       if (signal?.aborted) throw abortError(signal);
+      await checkMotion(cdp, checks, ctx, blankLight);
       await checkPointerExit(cdp, checks, ctx, blankLight);
       await runTextInput(cdp, checks, ctx, blankLight);
     }
@@ -956,6 +958,7 @@ async function run(opts) {
     browser: null,
     ...(opts.metal ? { requestedAngleBackend: "metal" } : {}),
     platform: `${process.platform}-${process.arch}`,
+    stillMotion: "reduce",
     viewport: opts.viewport
       ? `${opts.viewport.width}x${opts.viewport.height}@${opts.viewport.deviceScaleFactor}`
       : "1024x768@1",
@@ -1018,6 +1021,48 @@ async function run(opts) {
   }
   summarize(record);
   return record;
+}
+
+async function emulateMotion(cdp, reduce) {
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }],
+  });
+}
+
+// Loading keeps the same pending state until unmounted. A spinner that
+// never starts must fail just as a spinner that ignores reduced motion does.
+async function checkMotion(cdp, checks, ctx, blank) {
+  const name = "motion:button/Loading";
+  ctx.setStep(name);
+  const mark = ctx.errors.length;
+  await postGallery(cdp, { type: "herogpui:preview-section", story: "button", section: "Loading" });
+  await settleSwitch(cdp, blank);
+  const changes = async () => {
+    await nextFrames(cdp);
+    await sleep(200);
+    const first = await screenshot(cdp);
+    if (first.equals(blank)) throw Error("loading button missing");
+    for (const ms of [86, 147, 213]) {
+      await sleep(ms);
+      if (!(await screenshot(cdp)).equals(first)) return true;
+    }
+    return false;
+  };
+  const initiallyMoving = await changes();
+  await emulateMotion(cdp, false);
+  const running = await changes();
+  await emulateMotion(cdp, true);
+  const stillMoving = await changes();
+  const detail =
+    ctx.errors[mark]?.text ??
+    (initiallyMoving
+      ? "ignored reduced motion on startup"
+      : !running
+        ? "spinner did not start after enabling motion"
+        : stillMoving
+          ? "spinner did not stop after reducing motion"
+          : null);
+  checks.push({ name, result: detail ? "fail" : "pass", detail });
 }
 
 // A direct exit from the button through the canvas boundary sends a

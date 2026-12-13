@@ -1071,8 +1071,8 @@ mod tests {
                 "`{gone}` must not come back: it paints under or over the ramp"
             );
         }
-        // Exactly one child is added to the clip besides the ramp, and it is
-        // the alpha checkerboard.
+        // Enabled tracks can add the alpha checkerboard. The disabled branch
+        // draws exactly one composited texture instead of either layer.
         let painted: Vec<&str> = source
             .lines()
             .map(str::trim)
@@ -1080,7 +1080,11 @@ mod tests {
             .collect();
         assert_eq!(
             painted,
-            vec!["layers = layers", "layers = layers.child(ramp);"],
+            vec![
+                "layers = layers.child(disabled.render(&self.id, window, cx));",
+                "layers = layers",
+                "layers = layers.child(ramp);"
+            ],
             "only the checkerboard and the ramp may be painted into the clip"
         );
         // The ramp is full-length, so its r10 corners are never clamped.

@@ -1,0 +1,112 @@
+"""Replay a native fixed-clock component interaction on the pinned demo and WASM."""
+import argparse
+import csv
+import io
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from compare import HERE, PINS, ROOT, digest, difference, load_png, read, unique
+
+sys.path.insert(0, str(HERE.parent))
+from native_capture import check_fixed_clock, slug  # noqa: E402
+
+
+def plan(native, index):
+    capture = native['capture']
+    clock = capture['frames']
+    if (clock['clock'] != 'gpui-test-dispatcher' or not 1 <= clock['fps'] <= 240
+            or capture['dpr'] not in (1, 2)):
+        raise ValueError('need a native Metal --frames --fps capture at 1x or 2x')
+    fields = unique(line.split('=', 1) for line in native['request']['lines'])
+    if (fields['preview'] != 'component' or fields['theme'] not in ('light', 'dark')
+            or fields['motion'] not in ('full', 'reduce')
+            or set(fields) - {'page', 'section', 'theme', 'seq', 'preview', 'motion', 'input'}):
+        raise ValueError('use a single component preview with explicit theme and motion')
+    rows = list(csv.reader(io.StringIO(index)))
+    if rows.pop(0) != ['frame', 'step', 'elapsed_us'] or len(rows) != clock['count']:
+        raise ValueError('wrong frame index or count')
+    check_fixed_clock(rows, clock['fps'], fields['input'], capture['settle_ms'])
+    for i, row in enumerate(rows):
+        if row[0] != f'{i:04}.png':
+            raise ValueError('unexpected frame name')
+    actions = fields['input'].split()
+    for i, action in enumerate(actions):
+        if re.fullmatch(r'wait:\d+|(?:move|down|up|click|drag):-?\d+,-?\d+', action):
+            continue
+        if action == 'exit' and i and actions[i - 1] == 'move:-1,-1':
+            # CDP emits the leave together with the out-of-bounds move.
+            continue
+        raise ValueError(f'unsupported input {action!r}')
+    catalog = read(ROOT / 'web/src/data/catalog.json')['components']
+    story, = [key for key, c in catalog.items() if c['title'] == fields['page']]
+    examples = read(ROOT / 'web/src/data/rust-examples.json')[story]
+    if sum(row['heading'] == fields['section'] for row in examples) != 1:
+        raise ValueError('use an exact and unique gallery heading')
+    key = story + '/' + slug(fields['section'])
+    demo = read(HERE / 'candidates.json')[key]
+    viewport = dict(capture['logical_size_px'], deviceScaleFactor=capture['dpr'], mobile=False)
+    return dict(story=story, demo=demo, section=fields['section'], theme=fields['theme'],
+                motion=fields['motion'], viewport=viewport, actions=actions, frames=rows)
+
+
+def measure(path, native_dir, job):
+    v = job['viewport']
+    size = tuple(v[k] * v['deviceScaleFactor'] for k in ('width', 'height'))
+    log = read(path / 'browser.json')
+    if log['pins'] != PINS:
+        raise ValueError('wrong reference pins')
+    for surface in ('hero', 'web'):
+        if len(log[surface]) != len(job['frames']):
+            raise ValueError(f'wrong frame count for {surface}')
+        if any(abs(meta['t'] * 1000 - int(row[2])) > 0.001
+               for meta, row in zip(log[surface], job['frames'])):
+            raise ValueError(f'wrong timestamp for {surface}')
+    rows = []
+    for i, (name, step, us) in enumerate(job['frames']):
+        images = {}
+        hashes = {}
+        for surface, directory in [('native', native_dir), ('web', path/'web'), ('hero', path/'hero')]:
+            expected = job['nativeDigests'][i] if surface == 'native' else log[surface][i]['sha256']
+            images[surface], hashes[surface] = load_png(directory / name, size, expected)
+        rows.append(dict(frame=name, step=int(step), elapsed_us=int(us), hashes=hashes,
+                         nativeWeb=difference(images['native'], images['web']),
+                         nativeReference=difference(images['native'], images['hero']),
+                         webReference=difference(images['web'], images['hero'])))
+    return {'status': 'unreviewed', 'frames': rows}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('native', type=Path, help='native capture PNG')
+    parser.add_argument('output', type=Path, help='fresh output directory under target/')
+    args = parser.parse_args()
+    path = args.output.resolve()
+    if not path.is_relative_to(ROOT/'target'):
+        parser.error('keep the compiled demo under target/ in the checkout')
+    native = read(args.native.with_suffix('.json'))
+    folder = args.native.with_suffix('.frames')
+    job = plan(native, (folder/'frames.csv').read_text())
+    job['nativeDigests'] = [digest((folder/row[0]).read_bytes()) for row in job['frames']]
+    if job['nativeDigests'][-1] != digest(args.native.read_bytes()):
+        raise ValueError('final native screenshot differs from the trace')
+    job['binary'] = native['binary']['sha256']
+    site = ROOT / 'web/public/gallery'
+    build = read(site/'build-info.json')
+    if (build['inputsSha256'] != read(ROOT/'web/src/data/wasm-parity.json')['inputsSha256']
+            or build['artifactSha256'] != digest((site/'herogpui_web_bg.wasm').read_bytes())
+            or build['glueSha256'] != digest((site/'herogpui_web.js').read_bytes())):
+        raise ValueError('stale local gallery artifact')
+    job['web'] = build
+    path.mkdir()
+    (path/'plan.json').write_text(json.dumps(job, indent=2) + '\n')
+    subprocess.run(['node', HERE/'replay.mjs', path], cwd=ROOT, check=True)
+    result = measure(path, folder, job)
+    (path/'comparison.json').write_text(json.dumps(result, indent=2) + '\n')
+    print(f"{len(result['frames'])} frames on each surface. Inspect {path}/comparison.json")
+
+
+if __name__ == '__main__':
+    main()

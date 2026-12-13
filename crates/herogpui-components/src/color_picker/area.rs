@@ -958,6 +958,7 @@ pub(super) fn color_area_hue_layers(
             gpui::white(),
             radius,
             0.0,
+            false,
         )),
         _ => layers,
     };

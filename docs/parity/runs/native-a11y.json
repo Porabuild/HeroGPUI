@@ -2,8 +2,8 @@
  "schema_version": 1,
  "kind": "native-a11y",
  "recorded_on": "2026-12-13",
- "native_binary_sha256": "7ae5b4bf82558df089118325db65d5957c2dccf0205774cc85df53061f38757c",
- "source_sha256": "d4cb36de4230cee454e09d6185ab5594ecbafddb6d315902adb09319a5e927d8",
+ "native_binary_sha256": "3c63947378ff5eed647ec389905e9b8b582356d07bcbeb9a94749657c2a7f65b",
+ "source_sha256": "5283130deb3228b18823c9db10ed0eb4526d5316e1a3f6dfc57f9c27ceceb8a2",
  "platform": "macOS 27.2 arm64",
  "window_size": "1280x6000",
  "pages": [

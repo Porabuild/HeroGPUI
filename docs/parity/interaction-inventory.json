@@ -26033,7 +26033,7 @@
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "d4cb36de4230cee454e09d6185ab5594ecbafddb6d315902adb09319a5e927d8",
+    "sha256": "5283130deb3228b18823c9db10ed0eb4526d5316e1a3f6dfc57f9c27ceceb8a2",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "9749d621fdc24de27872f94036e399a5f679240c43ce06799a0f87f95b31b518",
@@ -26084,8 +26084,11 @@
       ".shots/reference/compare.py": "9c1ae2be2add7846cd275e24666bc1c0b010805f5c242682d9b3b4f708bb3714",
       ".shots/reference/package-lock.json": "9e7c9883218a0d6f929cc829fabe92297dbb62c92fe5937254a43cc2e448415d",
       ".shots/reference/package.json": "80699348078b45f3699ebdc5a7fb49e5da3394fa3c0e2cc492d7a3a0d7220fe0",
+      ".shots/reference/replay.mjs": "75c9b0b7110a08c7b03a1ae41b86da570550e130466024434dac0f718c1f3496",
+      ".shots/reference/replay.py": "d21609f723dd4c780b9915e7009cb238ad5374fd92c61725cc462030827ba46b",
       ".shots/reference/sources.py": "1dbec77d9ed73c1616fc4f7f73bbb6baf123a27ece633f24ddf47bf01a7763cd",
       ".shots/reference/test_compare.py": "f81746975fd42cf1f56473216d2c16ba514a95af781805d6527aba5fcf677ebf",
+      ".shots/reference/test_replay.py": "b5749d0dfdd9443a150514f95ad18d2b36f118bf7ed600386cf3679063f28813",
       ".shots/reference/test_sources.py": "8176bd3e47ee98a07cfe21bb029cc0fb061d3a60584081e0de1adba790bda124",
       ".shots/reference_audit.py": "4e755420f450b824fe75dd6a81b6124402e84345465df2431558f9cf748d616a",
       ".shots/refresh.ps1": "2f7731310653d9f42942235517d1968e0913ca13d0d907b9509e940b8e0e31e2",
@@ -26108,7 +26111,7 @@
       ".shots/test_parity_report.py": "28f4d44532bbecdf32438815fcbd3622bc918511fbe2cfcaf70707509664e511",
       ".shots/theme_serde_audit.py": "392a1968af4a65218e63ba8f06405684182bfcb1497d772489a0e14dd581b08f",
       ".shots/token_audit.py": "31756481a9ebd5bff76e143681b23f091ab5db5a8ca5c1732d8112e9d19e2309",
-      ".shots/visual_regression.py": "0f5b31a86801144e198cdc4abb9e462666bc99eedcd7015e4934e7c53476017a",
+      ".shots/visual_regression.py": "83cfcfaf38b1094ac4ad01bc9ed8dacc3b2754ca2e160e5a51851ebadaad6136",
       ".shots/write_only.py": "ebfacd961c597d8fd625fb9a29f24efaff245dfad9b1032649537fca25f8954a",
       "Cargo.lock": "dc38941547e0d73d840a0a30d01b4a125af4675b133b99a2412fdbccffaeacb5",
       "Cargo.toml": "57f232407cb2ca811384e3825f0e9863a4771bce31ab9c51fc58dd552ff227cb",
@@ -26137,11 +26140,11 @@
       "crates/herogpui-components/src/checkbox.rs": "c7c39f77699d688aee4dc4a57489054d87acf634c61165d857d5a587cfc38410",
       "crates/herogpui-components/src/chip.rs": "f8f28e919f5a8851f867ed63fdc727c416e6d4e9c34eb57f5a1a1726895d805e",
       "crates/herogpui-components/src/close_button.rs": "b912c7df75e4fdcf1d23024bbe3c610d8cf6a00b17231d7dfe5f5ae94326ac2c",
-      "crates/herogpui-components/src/color_picker/area.rs": "6e69d71b8572d8d56e773ad10f6479435865352d0c4e898c4fa468f84cc26249",
+      "crates/herogpui-components/src/color_picker/area.rs": "e5670a531be89e3fa96ca2ab5dc57f7b9fdc67f21e9dbb310e97cf587ee02cf0",
       "crates/herogpui-components/src/color_picker/field.rs": "f1c99461e198d22114aa3fdfc6e270cb19d79fba8bb8b7ae2b093b5de73f866b",
-      "crates/herogpui-components/src/color_picker/mod.rs": "a824d7250d38aa128dae926d4dd944d92fce3755513dc3dda3b919b5ba6c1ab6",
+      "crates/herogpui-components/src/color_picker/mod.rs": "a42b2cbfe664354abffc713705d39e61599994ca5275374d3d33d430203a41cb",
       "crates/herogpui-components/src/color_picker/picker.rs": "4a43482079ff243b9779a977b32037d09f438efb4066120478508ee310f6728c",
-      "crates/herogpui-components/src/color_picker/slider.rs": "1fc0e01f3e301ae37a233360f55f231e6490e0e8b9a591affa528fd9834671d9",
+      "crates/herogpui-components/src/color_picker/slider.rs": "fd7021b090c7ebd6b2bdca72047ad8d61bdac717d6090fc3b03287add05768dc",
       "crates/herogpui-components/src/color_picker/swatch.rs": "92dfbe49974d4d14d2079378b3e03bdb7e94eb166f6966d53f9c2528bb2832a0",
       "crates/herogpui-components/src/color_picker/swatch_picker.rs": "539ce3098a5692480891dcc73b9cccf13666ef3bacb618ebc721d2fdd534246a",
       "crates/herogpui-components/src/combo_box.rs": "95b07b1a7db600bdc103793e62ec5ac158fddb04e7a6dfb9e3e339f664ca239a",
@@ -26239,7 +26242,7 @@
       "crates/herogpui-components/tests/collections.rs": "57977a1bb9d01c7ca3a51e55d2eecc682f9cf760bef483ce99e491f03a8cca13",
       "crates/herogpui-components/tests/collections_deep.rs": "c52bd12dc124d652e43c6ffe6b7562227a0019692582433a2e7ddaff93e52169",
       "crates/herogpui-components/tests/color_field_blur.rs": "eff1c22c9904cfb9e1d6ea005d583b93fbcf0109f458a9a5146e1fd2be8b1337",
-      "crates/herogpui-components/tests/color_geometry_deep.rs": "7e15194d54a5af71a671ee4c180eba39fee424069c3c137762dcd6ee5aae1e10",
+      "crates/herogpui-components/tests/color_geometry_deep.rs": "5b226174335f2b610c9b898aee84f4433e92a589f15ae4334b006c13c13df821",
       "crates/herogpui-components/tests/combo_box_open.rs": "dd85bcd71d08e774bc523f43511e357545354c0e3dad1a0cc5ddf7d967c43620",
       "crates/herogpui-components/tests/combo_box_selection.rs": "2246da64a08e0075b1073a5b77ea029fbe0644b1a76f6ce6e220713aedabf1d5",
       "crates/herogpui-components/tests/command_palette.rs": "8a47dabcd4291f0bd029bfaf6e8962151e54506e18ae9276d6148028c63b1665",
@@ -26366,7 +26369,7 @@
       "crates/herogpui-theme/src/theme_document.rs": "7e06b45702d595e7850a4c9042efa139a7442459767597475c5e736b90fec0bd",
       "crates/herogpui-theme/src/theme_registry.rs": "91fc5b62493dd7e7ce1d6085618ed4bdf806d0c77ef67da9a7d7872dcc63e28e",
       "crates/herogpui-theme/src/theme_watch.rs": "4cb1b86e598841f3e9adaf676d5c145aa82ffe8a7cac0cedfa9ad4b9f23f5d1a",
-      "crates/herogpui-web/Cargo.toml": "de3bfbcc35aaf7baac9f9ad5a5ee5e4a1668d76695503ae0221e0f3e28df4c80",
+      "crates/herogpui-web/Cargo.toml": "331e4967e8fcb8d0ab6aceba6ac2b24738bc2b94b74bf0678bc07748550edb7e",
       "crates/herogpui-web/fonts/Inter-Bold.source.ttf": "be67db9d1103bda05e0f5a6b7ab4e3644786c269729a27d6a63afaa266342f40",
       "crates/herogpui-web/fonts/Inter-Medium.source.ttf": "dc5651148a7bcc2de0b6441c50ef980314690d500228e2862dbafb1674be9734",
       "crates/herogpui-web/fonts/Inter-Regular.source.ttf": "c5de106eb3ffd7790cde68809043884c14380ce0bdb6560e812b75e1981fc61c",
@@ -26376,7 +26379,7 @@
       "crates/herogpui-web/fonts/NotoSansKR-Regular.source.ttf": "33b6ae1a87965c630c0bffe3073dbd7e82828b4d690210b6e0c7813d1227ff9a",
       "crates/herogpui-web/fonts/NotoSansSC-Regular.source.ttf": "f5c2c15a32ff58697f6f9328b20774c8fd55fa499130af4fe956672b13906a4e",
       "crates/herogpui-web/index.html": "93876cd5e8ae2480d1c1a69514d5f42af1f8dc9454cd8c0cb5aafbbbacb8e478",
-      "crates/herogpui-web/src/lib.rs": "819e9c91d8d40446553699c8ee3877ac6d9e776fd2b525baac2060a90385d8f0",
+      "crates/herogpui-web/src/lib.rs": "3f0c9d059a2861edf4b98ff13f601fa3781e796914576799d4d1ad620eebc7ca",
       "gallery/Cargo.toml": "a6a196788756f6e8bc38083783c1d675e767a53d81f2b595ca9e18789c1ae1e0",
       "gallery/assets/fonts/Inter-Body.ttf": "7054adc4ab218daded1ee88eafe3f2732416be092e393219ca3bfcc3a8767510",
       "gallery/assets/fonts/Inter-Bold.ttf": "32c798143fd47bd0eef7701dab99a243b74a168ccf86b418692fca362ad3fc07",
@@ -26495,7 +26498,7 @@
       "web/scripts/extract-wasm-sections.mjs": "4f4dbd98aa2227ad5162ddaf2808bced1ed560a26fbd33464005e3aaab8d5182",
       "web/scripts/gallery-artifact.mjs": "480a9da62b3e324e584878efe154cc1d7f1beea09cdc5176d8fae1f4cbdb1241",
       "web/scripts/gallery-artifact.test.mjs": "46b156b09112e593d8087c7a85ce33bc0d744c5dec2622d5bb47ca91ca21af4b",
-      "web/scripts/gallery-smoke.mjs": "d35c11f75e8d8ed552d07c1e879ae5a1aa048739fe64b36668f913a8a99a8529",
+      "web/scripts/gallery-smoke.mjs": "c2ca5083e8aba71afe6e516bcaf719a93e998ea60b574348ef4399f832ab22e1",
       "web/scripts/gallery-smoke.test.mjs": "0bedff007a0df45d25fb7604a1bda8473a43eed776d11a4abc1c0d7fc0facbf1",
       "web/scripts/gallery-wheel.test.mjs": "b62bd9de6ed7d946ff97455ef2bf2d71bf1748c503290fc26d7a15978129aa99",
       "web/scripts/lib/check-duplicate-imports.mjs": "50cf416f51fb5f141b53bc8c46f9236ea83c0a8676188640ba8e51c2683a6003",
@@ -26588,7 +26591,7 @@
       "web/src/data/reference.json": "a1eb8de00b6e2075bb217615b9d80319de0e68a94d9d57aab30f397120e1bbc1",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
       "web/src/data/rust-examples.json": "f9e0cc53c087235c25934b55ae6b5c678c6c350d44d64263a512ce8166304b39",
-      "web/src/data/wasm-parity.json": "4ae8fbde1d95be51112623bd5d49069c92bf9083b226282277e0c0ef8ec973dc",
+      "web/src/data/wasm-parity.json": "c027ebd5dad77029db29553c6b0b05e19c88ca64c0ae88ec8273da5d59b557f5",
       "web/src/data/wasm-sections.json": "970d9515eaff8a9c8f2cb344938ec47fad13a0c4d5278a2e7c60cf891faa2917",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -154619,7 +154622,7 @@
       ]
     }
   ],
-  "verification_sha256": "3230b2ed6aa726da5cb4cde0ce1ddeaabfa2e9c61abbe68104f77db048bf3832",
+  "verification_sha256": "728c97a10a563f5d08051fd210ac5ad70123931f9807d1393863b8349ca8e791",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -156407,11 +156410,11 @@
   "scripted_runs": [
     {
       "path": "docs/parity/runs/interaction-sweep.json",
-      "sha256": "b33d1712b5eb82d660518eedbe22ecdc8678a34d4effb9f30b0b61264dc0e7a4",
+      "sha256": "2803bb38a2e919c73ceba0b5dad9e9bae557102c867c175d2596e6a415ce0aab",
       "kind": "interaction-sweep",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "d4cb36de4230cee454e09d6185ab5594ecbafddb6d315902adb09319a5e927d8"
+        "source_sha256": "5283130deb3228b18823c9db10ed0eb4526d5316e1a3f6dfc57f9c27ceceb8a2"
       },
       "current": true,
       "counts": {
@@ -157240,11 +157243,11 @@
     },
     {
       "path": "docs/parity/runs/native-a11y.json",
-      "sha256": "3b1fa3138029d6f952c9f0077d6797d869d2e176f1f686a04ce51c4b81b57a75",
+      "sha256": "2d2ab0cdb9cb3cd1c063f6eed2c9a77b3c200611606758b05622e85062da8f0a",
       "kind": "native-a11y",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "d4cb36de4230cee454e09d6185ab5594ecbafddb6d315902adb09319a5e927d8"
+        "source_sha256": "5283130deb3228b18823c9db10ed0eb4526d5316e1a3f6dfc57f9c27ceceb8a2"
       },
       "current": true,
       "counts": {
@@ -158088,11 +158091,11 @@
     },
     {
       "path": "docs/parity/runs/wasm-smoke.json",
-      "sha256": "1f93be9246382028949249d6793eb460f3e2a59d9d6cd36bd49e7cdce4ee424e",
+      "sha256": "13f81d1a9e186b237debdf180a273e69bf12fb9f7d02b72baea1606685724047",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "inputs_sha256": "c0605cdc3a2cbb7597b9f0ffc5ea474f73388e84bbe797f0abe207a95bc518b6"
+        "inputs_sha256": "f622873598bba38f0022586e1232a6d6e52608ecdd29deb0cb90c4a0bafede59"
       },
       "current": true,
       "counts": {

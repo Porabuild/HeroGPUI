@@ -45,6 +45,27 @@ def check(name, image):
     if name == "typography/usage":
         # A mono or untracked heading can leave the overall bounds unchanged.
         check_box(mask.crop((0, 344, 2048, 439)), (453, 12, 1177, 68))
+    elif name == "checkbox/usage":
+        # The default label and stage use neutral ink. Subpixel glyphs
+        # introduce red and blue edges on the composited WebGPU canvas.
+        red, green, blue = image.crop((891, 665, 1242, 702)).split()
+        lightest = ImageChops.lighter(red, ImageChops.lighter(green, blue))
+        darkest = ImageChops.darker(red, ImageChops.darker(green, blue))
+        spread = ImageChops.difference(lightest, darkest).getextrema()[1]
+        if spread > 12:
+            raise ValueError(f"colored fringing on neutral label: {spread}")
+    elif name == "color-slider/vertical":
+        # Sample both halves of the HSL track, away from the thumb.
+        for y, expected in [(587, (255, 140, 140)), (778, (109, 0, 0))]:
+            pixel = image.getpixel((1096, y))
+            if any(abs(a - b) > 3 for a, b in zip(pixel, expected)):
+                raise ValueError(f"wrong lightness interpolation at {y}: {pixel}")
+    elif name == "color-slider/disabled":
+        # The disabled thumb is neutral over a saturated cyan background.
+        thumb = image.getpixel((1056, 705))
+        ramp = image.getpixel((905, 705))
+        if max(thumb) - min(thumb) > 8 or max(ramp) - min(ramp) < 100:
+            raise ValueError(f"unexpected disabled thumb {thumb} or ramp {ramp}")
     elif name == "button/usage":
         # Require the light text inside the accent fill, in both themes.
         text = image.crop((956, 655, 1092, 707)).getchannel("R")
@@ -75,7 +96,8 @@ def main():
     parser.add_argument("shots", type=Path)
     args = parser.parse_args()
     failures = []
-    for name in [*BOUNDS, "color-area/disabled", "color-swatch-picker/controlled",
+    for name in [*BOUNDS, "color-slider/vertical", "color-slider/disabled",
+                 "color-area/disabled", "color-swatch-picker/controlled",
                  "color-swatch-picker/sizes"]:
         for theme in ("light", "dark"):
             path = args.shots / f"{name}-{theme}.png"
