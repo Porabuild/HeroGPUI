@@ -15,6 +15,84 @@ fn button_row(children: Vec<AnyElement>) -> AnyElement {
         .into_any_element()
 }
 
+fn formatting_group(id: &'static str, include_strike: bool) -> h::ToggleButtonGroup {
+    let mut group = h::ToggleButtonGroup::new(id)
+        .aria_label("Text formatting")
+        .selection_mode(SelectionMode::Multiple)
+        .separators(true);
+    for (key, label, path) in [
+        ("bold", "Bold", "herogpui/icons/toggle-bold.svg"),
+        ("italic", "Italic", "herogpui/icons/toggle-italic.svg"),
+        (
+            "underline",
+            "Underline",
+            "herogpui/icons/toggle-underline.svg",
+        ),
+        (
+            "strikethrough",
+            "Strikethrough",
+            "herogpui/icons/toggle-strikethrough.svg",
+        ),
+    ] {
+        if include_strike || key != "strikethrough" {
+            group = group.child_toggle(
+                h::ToggleButton::new(el_id(format!("{id}-{key}")))
+                    .key(key)
+                    .is_icon_only(true)
+                    .aria_label(label)
+                    .child(gpui::svg().path(path)),
+            );
+        }
+    }
+    group
+}
+
+fn alignment_group(id: &'static str) -> h::ToggleButtonGroup {
+    let mut group = h::ToggleButtonGroup::new(id)
+        .aria_label("Text alignment")
+        .selection_mode(SelectionMode::Single)
+        .separators(true);
+    for (key, label, path) in [
+        ("left", "Left", "herogpui/icons/toggle-text-align-left.svg"),
+        (
+            "center",
+            "Center",
+            "herogpui/icons/toggle-text-align-center.svg",
+        ),
+        (
+            "right",
+            "Right",
+            "herogpui/icons/toggle-text-align-right.svg",
+        ),
+    ] {
+        group = group.child_toggle(
+            h::ToggleButton::new(el_id(format!("{id}-{key}")))
+                .key(key)
+                .aria_label(label)
+                .child(gpui::svg().path(path))
+                .child(label),
+        );
+    }
+    group
+}
+
+fn toggle_example(label: &'static str, group: h::ToggleButtonGroup, cx: &gpui::App) -> AnyElement {
+    gpui::div()
+        .flex()
+        .flex_col()
+        .items_start()
+        .gap(px(8.))
+        .child(
+            gpui::div()
+                .text_size(px(14.))
+                .line_height(px(20.))
+                .text_color(cx.colors().muted)
+                .child(label),
+        )
+        .child(group)
+        .into_any_element()
+}
+
 impl Gallery {
     // ---------------------------------------------------------------------------
     // Buttons
@@ -1219,47 +1297,22 @@ impl Gallery {
                 ),
                 (
                     "Orientation",
-                    row(vec![specimen_body("toggle-orientation-horizontal", h::ToggleButtonGroup::new("toggle-orientation-horizontal")
-                            .aria_label("Horizontal time scale")
-                            .separators(true)
-                            .child_toggle(h::ToggleButton::new("tbo-h-1").label("Day"))
-                            .child_toggle(h::ToggleButton::new("tbo-h-2").label("Week"))
-                            .child_toggle(h::ToggleButton::new("tbo-h-3").label("Month"))
-                            .into_any_element(), cx),
-                        specimen_body("toggle-orientation-vertical", h::ToggleButtonGroup::new("toggle-orientation-vertical")
-                            .aria_label("Vertical time scale")
-                            .orientation(Orientation::Vertical)
-                            .separators(true)
-                            .child_toggle(h::ToggleButton::new("tbo-v-1").label("Day"))
-                            .child_toggle(h::ToggleButton::new("tbo-v-2").label("Week"))
-                            .child_toggle(h::ToggleButton::new("tbo-v-3").label("Month"))
-                            .into_any_element(), cx),
-                    ]),
+                    gpui::div().flex().items_start().gap(px(32.))
+                        .child(specimen_body("toggle-orientation-horizontal", toggle_example(
+                            "Horizontal", formatting_group("toggle-orientation-horizontal", false), cx,
+                        ), cx))
+                        .child(specimen_body("toggle-orientation-vertical", toggle_example(
+                            "Vertical", formatting_group("toggle-orientation-vertical", false)
+                                .orientation(Orientation::Vertical), cx,
+                        ), cx))
+                        .into_any_element(),
                 ),
                 (
                     "Full Width",
                     specimen_body("toggle-full-width", gpui::div()
                         .w_full().max_w(px(448.)).flex().flex_col().gap(px(12.))
-                        .child(
-                            h::ToggleButtonGroup::new("toggle-format-full-width")
-                                .aria_label("Text formatting")
-                                .full_width(true)
-                                .selection_mode(SelectionMode::Multiple)
-                                .separators(true)
-                                .child_toggle(h::ToggleButton::new("tbf-bold").is_icon_only(true).aria_label("Bold").child(h::Icon::new(h::IconName::Bold)))
-                                .child_toggle(h::ToggleButton::new("tbf-italic").is_icon_only(true).aria_label("Italic").child(h::Icon::new(h::IconName::Italic)))
-                                .child_toggle(h::ToggleButton::new("tbf-underline").is_icon_only(true).aria_label("Underline").child(h::Icon::new(h::IconName::Underline)))
-                                .child_toggle(h::ToggleButton::new("tbf-strike").is_icon_only(true).aria_label("Strikethrough").child(h::Icon::new(h::IconName::Strikethrough))),
-                        )
-                        .child(
-                            h::ToggleButtonGroup::new("toggle-full-width")
-                                .aria_label("Switch state")
-                                .full_width(true)
-                                .separators(true)
-                                .child_toggle(h::ToggleButton::new("tbf-1").aria_label("Left").child(h::Icon::new(h::IconName::TextAlignStart)).child("Left"))
-                                .child_toggle(h::ToggleButton::new("tbf-2").aria_label("Center").child(h::Icon::new(h::IconName::TextAlignCenter)).child("Center"))
-                                .child_toggle(h::ToggleButton::new("tbf-3").aria_label("Right").child(h::Icon::new(h::IconName::TextAlignEnd)).child("Right")),
-                        )
+                        .child(formatting_group("toggle-format-full-width", true).full_width(true))
+                        .child(alignment_group("toggle-full-width").full_width(true))
                         .into_any_element(), cx),
                 ),
                 (
@@ -1275,85 +1328,26 @@ impl Gallery {
                 ),
                 (
                     "Without Separator",
-                    specimen_body("toggle-without-separator", row(vec![h::ToggleButtonGroup::new("toggle-without-separator")
-                        .aria_label("Options")
-                        // v3: omit the `<ToggleButtonGroup.Separator />` child
-                        // composition — the port's default draws no dividers.
-                        .child_toggle(h::ToggleButton::new("tbn-1").label("One"))
-                        .child_toggle(h::ToggleButton::new("tbn-2").label("Two"))
-                        .child_toggle(h::ToggleButton::new("tbn-3").label("Three"))
-                        .into_any_element()]), cx),
+                    specimen_body("toggle-without-separator",
+                        formatting_group("toggle-without-separator", true)
+                            .separators(false)
+                            .into_any_element(), cx),
                 ),
                 (
-                    "Detached", "`is_detached` separates the buttons with gaps instead of connecting them; the attached icon group above the detached one shows the default for contrast.",
-                    specimen_body("toggle-detached", col(vec![
-                        h::ToggleButtonGroup::new("toggle-attached")
-                            .aria_label("Attached actions")
-                            .separators(true)
-                            .child_toggle(
-                                h::ToggleButton::new("tbatt-1")
-                                    .is_icon_only(true)
-                                    .aria_label("Favorite")
-                                    .child(icon(h::icons::HEART, cx)),
-                            )
-                            .child_toggle(
-                                h::ToggleButton::new("tbatt-2")
-                                    .is_icon_only(true)
-                                    .aria_label("Settings")
-                                    .child(icon(h::icons::GEAR, cx)),
-                            )
-                            .child_toggle(
-                                h::ToggleButton::new("tbatt-3")
-                                    .is_icon_only(true)
-                                    .aria_label("Mail")
-                                    .child(icon(h::icons::MAIL, cx)),
-                            )
-                            .into_any_element(),
-                        h::ToggleButtonGroup::new("toggle-detached")
-                            .aria_label("Detached actions")
-                            .is_detached(true)
-                            .child_toggle(
-                                h::ToggleButton::new("tbd-1")
-                                    .is_icon_only(true)
-                                    .aria_label("Favorite")
-                                    .child(icon(h::icons::HEART, cx)),
-                            )
-                            .child_toggle(
-                                h::ToggleButton::new("tbd-2")
-                                    .is_icon_only(true)
-                                    .aria_label("Settings")
-                                    .child(icon(h::icons::GEAR, cx)),
-                            )
-                            .child_toggle(
-                                h::ToggleButton::new("tbd-3")
-                                    .is_icon_only(true)
-                                    .aria_label("Mail")
-                                    .child(icon(h::icons::MAIL, cx)),
-                            )
-                            .into_any_element(),
-                    ]), cx),
+                    "Detached",
+                    specimen_body("toggle-detached", gpui::div().flex().flex_col().gap(px(24.))
+                        .child(toggle_example("Attached (default)", formatting_group("toggle-attached", true), cx))
+                        .child(toggle_example("Detached", formatting_group("toggle-detached", true).is_detached(true), cx))
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Selection Mode", "Single: exactly one member stays selected.",
-                    specimen_body("toggle-selection-mode", col(vec![
-                        h::ToggleButtonGroup::new("toggle-selection-single")
-                            .aria_label("Single choice")
-                            .selection_mode(SelectionMode::Single)
-                            .separators(true)
-                            .child_toggle(h::ToggleButton::new("tbsm-s-1").key("a").label("A"))
-                            .child_toggle(h::ToggleButton::new("tbsm-s-2").key("b").label("B"))
-                            .child_toggle(h::ToggleButton::new("tbsm-s-3").key("c").label("C"))
-                            .into_any_element(),
-                        para("Multiple: any number of members can be selected.", cx),
-                        h::ToggleButtonGroup::new("toggle-selection-multiple")
-                            .aria_label("Multiple choices")
-                            .selection_mode(SelectionMode::Multiple)
-                            .separators(true)
-                            .child_toggle(h::ToggleButton::new("tbsm-m-1").key("a").label("A"))
-                            .child_toggle(h::ToggleButton::new("tbsm-m-2").key("b").label("B"))
-                            .child_toggle(h::ToggleButton::new("tbsm-m-3").key("c").label("C"))
-                            .into_any_element(),
-                    ]), cx),
+                    "Selection Mode",
+                    specimen_body("toggle-selection-mode", gpui::div().flex().flex_col().gap(px(24.))
+                        .child(toggle_example("Single selection", alignment_group("toggle-selection-single")
+                            .default_selected_keys(["center"]), cx))
+                        .child(toggle_example("Multiple selection", formatting_group("toggle-selection-multiple", true)
+                            .default_selected_keys(["bold", "underline"]), cx))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled",

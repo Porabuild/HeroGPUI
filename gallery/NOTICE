@@ -22,7 +22,8 @@ SIL Open Font License 1.1. See assets/fonts/OFL.txt for attribution and terms.
 The gallery includes Globe, Plus, Envelope, TrashBin, Gear, Ellipsis,
 ShoppingBag, Receipt, CreditCard, Box, PlanetEarth, ArrowsRotateLeft,
 CircleChevronDown, ChevronsDown, ChevronDown, ChevronUp, Minus,
-Heart, HeartFill, Bookmark, Bell and Person
+Heart, HeartFill, Bookmark, Bell, Person, Bold, Italic, Underline, Strikethrough,
+TextAlignLeft, TextAlignCenter and TextAlignRight
 from @gravity-ui/icons 2.24.1 (https://github.com/gravity-ui/icons).
 The Tray, Copy, Eye and Pencil icons in the gallery use Gravity UI Icons
 2.24.0 via @iconify-json/gravity-ui.
