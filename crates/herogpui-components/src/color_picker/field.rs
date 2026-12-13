@@ -883,6 +883,13 @@ impl RenderOnce for ColorField {
             } else {
                 input = input.placeholder(text);
             }
+            if let Some(name) = self
+                .aria_label
+                .clone()
+                .or_else(|| self.name.clone().filter(|_| self.label.is_none()))
+            {
+                input = input.aria_label(name);
+            }
             if let Some(label) = self.label.clone() {
                 input = input.label(label);
             }

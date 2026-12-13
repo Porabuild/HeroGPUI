@@ -14,6 +14,7 @@ pub struct ColorPicker {
     id: ElementId,
     value: PickerColor,
     label: Option<SharedString>,
+    popover: Option<gpui::AnyElement>,
     is_open: Option<bool>,
     placement: Placement,
     /// Adds an alpha slider under the hue slider.
@@ -33,6 +34,7 @@ impl ColorPicker {
             id: id.into(),
             value,
             label: None,
+            popover: None,
             is_open: None,
             placement: Placement::BottomStart,
             show_alpha: false,
@@ -58,7 +60,16 @@ impl ColorPicker {
         self
     }
 
-    /// Sets the label shown above the picker.
+    /// Replace the built-in controls with caller-owned popover content.
+    /// Wire child values and callbacks to the same controlled color as the
+    /// trigger. Placement, scrolling, focus and dismissal stay with the picker.
+    pub fn popover_child(mut self, child: impl IntoElement) -> Self {
+        self.popover = Some(child.into_any_element());
+        self
+    }
+
+    /// Display a label next to a large swatch inside the trigger. With no
+    /// label, the compact trigger shows a small swatch and the hex value.
     pub fn label(mut self, text: impl Into<SharedString>) -> Self {
         self.label = Some(text.into());
         self
@@ -168,20 +179,37 @@ impl RenderOnce for ColorPicker {
                     gpui::ScrollHandle::new(),
                     std::array::from_fn::<_, 3, _>(|_| cx.focus_handle()),
                     None::<usize>,
+                    None::<gpui::WeakFocusHandle>,
                 )
             });
-        let (panel_scroll, child_focus) =
-            panel_state.update(cx, |(scroll, scopes, previous), cx| {
-                let focused = scopes
-                    .iter()
-                    .position(|scope| scope.contains_focused(window, cx));
-                if focused != *previous {
-                    if let Some(index) = focused {
-                        scroll.scroll_to_item(index);
+        let (panel_scroll, child_focus, reveal_focus) =
+            panel_state.update(cx, |(scroll, scopes, previous, last_focus), cx| {
+                let mut reveal = false;
+                if self.popover.is_some() {
+                    // Custom controls may be nested arbitrarily deeply in one
+                    // scroll item. Reveal only on focus changes so manual wheel
+                    // scrolling can still move away from a focused field.
+                    let focus = window
+                        .focused(cx)
+                        .filter(|_| overlay_open && scopes[0].contains_focused(window, cx));
+                    reveal = focus.as_ref().is_some_and(|handle| {
+                        last_focus.as_ref().is_none_or(|prev| prev != handle)
+                    });
+                    *last_focus = focus.map(|handle| handle.downgrade());
+                    *previous = None;
+                } else {
+                    *last_focus = None;
+                    let focused = scopes
+                        .iter()
+                        .position(|scope| scope.contains_focused(window, cx));
+                    if focused != *previous {
+                        if let Some(index) = focused {
+                            scroll.scroll_to_item(index);
+                        }
+                        *previous = focused;
                     }
-                    *previous = focused;
                 }
-                (scroll.clone(), scopes.clone())
+                (scroll.clone(), scopes.clone(), reveal)
             });
 
         // The floating positioner resolves flips during prepaint, after this
@@ -221,7 +249,7 @@ impl RenderOnce for ColorPicker {
         let popover_radius = layout.capped(layout.radius_lg() * 2.5);
         let trigger_pressed = Rc::new(Cell::new(false));
 
-        // Trigger: swatch plus the hex value.
+        // Keep the whole swatch and caption inside the button hit target.
         let mut trigger = div()
             .id(element_id::scoped(&self.id, "trigger"))
             .when(!self.is_disabled, |el| el.track_focus(&trigger_focus))
@@ -236,8 +264,14 @@ impl RenderOnce for ColorPicker {
             .text_size(px(14.))
             .line_height(px(20.))
             .text_color(colors.foreground)
-            .child(ColorSwatch::new(self.value).size(SizeXl::Sm))
-            .child(div().child(self.value.to_hex()));
+            .map(|trigger| match self.label.clone() {
+                Some(label) => trigger
+                    .child(ColorSwatch::new(self.value).size(SizeXl::Lg))
+                    .child(div().font_weight(gpui::FontWeight::MEDIUM).child(label)),
+                None => trigger
+                    .child(ColorSwatch::new(self.value).size(SizeXl::Sm))
+                    .child(div().child(self.value.to_hex())),
+            });
 
         if self.is_disabled {
             trigger = trigger.opacity(layout.disabled_opacity);
@@ -304,9 +338,6 @@ impl RenderOnce for ColorPicker {
 
         // The popover overlays the page rather than pushing it down.
         let mut root = div().relative().flex().flex_col().gap(px(8.));
-        if let Some(label) = self.label {
-            root = root.child(crate::field::Label::new(label));
-        }
         root = root.child(crate::popover::PopoverTriggerMeasure::new(
             trigger,
             anchor_bounds.clone(),
@@ -350,6 +381,26 @@ impl RenderOnce for ColorPicker {
         // `.color-picker__popover` is `gap-3 min-w-62 px-2`: a minimum width,
         // not the fixed 264 this used to force.
         let mut panel = div()
+            .when(reveal_focus, |panel| {
+                let scroll = panel_scroll.clone();
+                panel.on_children_prepainted(move |_, window, cx| {
+                    let Some(field) = util::focused_element_bounds(window, cx) else { return };
+                    let view = scroll.bounds();
+                    let gutter = px(4.);
+                    let dy = if field.top() < view.top() + gutter || field.size.height + gutter * 2. > view.size.height {
+                        view.top() + gutter - field.top()
+                    } else {
+                        (view.bottom() - gutter - field.bottom()).min(px(0.))
+                    };
+                    let mut offset = scroll.offset();
+                    let next = (offset.y + dy).clamp(-scroll.max_offset().y, px(0.));
+                    if next != offset.y {
+                        offset.y = next;
+                        scroll.set_offset(offset);
+                        window.defer(cx, |window, _| window.refresh());
+                    }
+                })
+            })
             .gap(px(12.))
             .px(px(8.))
             .pt(px(8.))
@@ -378,75 +429,19 @@ impl RenderOnce for ColorPicker {
             })
             .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Dialog)));
 
-        let mut area = ColorArea::new(element_id::scoped(&self.id, "area"), self.value)
-            .size(px(240.), px(160.));
-        {
-            let cb = self.on_change.clone();
-            let own = own.clone();
-            area = area.on_change(move |c, window, cx| {
-                if let Some(held) = &own {
-                    held.update(cx, |v, cx| {
-                        *v = *c;
-                        cx.notify();
-                    });
-                }
-                if let Some(cb) = &cb {
-                    cb(c, window, cx);
-                }
-            });
-        }
-        panel = panel.child(
-            div()
-                .flex_shrink_0()
+        let width = if let Some(content) = self.popover {
+            panel = panel
+                .w(px(248.))
                 .track_focus(&child_focus[0])
-                .child(area),
-        );
-
-        let mut hue = ColorSlider::new(
-            element_id::scoped(&self.id, "hue"),
-            self.value,
-            ColorChannel::Hue,
-        )
-        .length(px(240.))
-        .show_label(false);
-        {
-            let cb = self.on_change.clone();
-            let own = own.clone();
-            hue = hue.on_change(move |c, window, cx| {
-                if let Some(held) = &own {
-                    held.update(cx, |v, cx| {
-                        *v = *c;
-                        cx.notify();
-                    });
-                }
-                if let Some(cb) = &cb {
-                    cb(c, window, cx);
-                }
-            });
-        }
-        panel = panel.child(
-            div()
-                .flex_shrink_0()
-                .track_focus(&child_focus[1])
-                .debug_selector({
-                    let base = base.clone();
-                    move || format!("{base}-hue")
-                })
-                .child(hue),
-        );
-
-        if self.show_alpha {
-            let mut alpha = ColorSlider::new(
-                element_id::scoped(&self.id, "alpha"),
-                self.value,
-                ColorChannel::Alpha,
-            )
-            .length(px(240.))
-            .show_label(false);
+                .child(content);
+            px(248.)
+        } else {
+            let mut area = ColorArea::new(element_id::scoped(&self.id, "area"), self.value)
+                .size(px(240.), px(160.));
             {
                 let cb = self.on_change.clone();
-                let own = own;
-                alpha = alpha.on_change(move |c, window, cx| {
+                let own = own.clone();
+                area = area.on_change(move |c, window, cx| {
                     if let Some(held) = &own {
                         held.update(cx, |v, cx| {
                             *v = *c;
@@ -461,14 +456,77 @@ impl RenderOnce for ColorPicker {
             panel = panel.child(
                 div()
                     .flex_shrink_0()
-                    .track_focus(&child_focus[2])
-                    .debug_selector(move || format!("{base}-alpha"))
-                    .child(alpha),
+                    .track_focus(&child_focus[0])
+                    .child(area),
             );
-        }
 
-        panel = panel.child(
-            div()
+            let mut hue = ColorSlider::new(
+                element_id::scoped(&self.id, "hue"),
+                self.value,
+                ColorChannel::Hue,
+            )
+            .length(px(240.))
+            .show_label(false);
+            {
+                let cb = self.on_change.clone();
+                let own = own.clone();
+                hue = hue.on_change(move |c, window, cx| {
+                    if let Some(held) = &own {
+                        held.update(cx, |v, cx| {
+                            *v = *c;
+                            cx.notify();
+                        });
+                    }
+                    if let Some(cb) = &cb {
+                        cb(c, window, cx);
+                    }
+                });
+            }
+            panel = panel.child(
+                div()
+                    .flex_shrink_0()
+                    .track_focus(&child_focus[1])
+                    .debug_selector({
+                        let base = base.clone();
+                        move || format!("{base}-hue")
+                    })
+                    .child(hue),
+            );
+
+            if self.show_alpha {
+                let mut alpha = ColorSlider::new(
+                    element_id::scoped(&self.id, "alpha"),
+                    self.value,
+                    ColorChannel::Alpha,
+                )
+                .length(px(240.))
+                .show_label(false);
+                {
+                    let cb = self.on_change.clone();
+                    let own = own;
+                    alpha = alpha.on_change(move |c, window, cx| {
+                        if let Some(held) = &own {
+                            held.update(cx, |v, cx| {
+                                *v = *c;
+                                cx.notify();
+                            });
+                        }
+                        if let Some(cb) = &cb {
+                            cb(c, window, cx);
+                        }
+                    });
+                }
+                panel = panel.child(
+                    div()
+                        .flex_shrink_0()
+                        .track_focus(&child_focus[2])
+                        .debug_selector(move || format!("{base}-alpha"))
+                        .child(alpha),
+                );
+            }
+
+            panel = panel.child(
+                div()
                 .flex_shrink_0()
                 .text_size(px(12.))
                 // The text-xs readout must not inherit the host's leading.
@@ -481,7 +539,10 @@ impl RenderOnce for ColorPicker {
                 )
                 .text_color(colors.muted)
                 .child(self.value.to_hex()),
-        );
+            );
+
+            px(256.)
+        };
 
         let panel =
             util::dismiss_on_press_outside_with_token(panel, dismissal_token, move |window, cx| {
@@ -493,7 +554,7 @@ impl RenderOnce for ColorPicker {
 
         let (slide_x, slide_y) = color_picker_entry_offset(entry_placement);
         let zoom = crate::anim::ZoomBox {
-            width: Some(px(256.)),
+            width: Some(width),
             padding_x: Some(px(8.)),
             padding_top: Some(px(8.)),
             padding_bottom: Some(px(12.)),

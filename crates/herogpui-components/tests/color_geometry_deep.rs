@@ -2168,3 +2168,24 @@ fn hsl_lightness_uses_two_constant_color_alpha_ramps(cx: &mut TestAppContext) {
         }
     }
 }
+
+#[gpui::test]
+fn color_swatch_inset_does_not_shrink_the_fill(cx: &mut TestAppContext) {
+    let color = PickerColor::from_hex("#0485F7").unwrap();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .items_start()
+            .child(herogpui_components::ColorSwatch::new(color))
+            .into_any_element()
+    });
+    let scene = harness::painted(cx);
+    let full = |q: &gpui::Quad| scene.bounds(q).size == gpui::size(px(32.), px(32.));
+    assert!(scene
+        .quads
+        .iter()
+        .any(|q| full(q) && q.background.as_solid() == Some(color.to_hsla())));
+    assert!(scene.quads.iter().any(|q| full(q)
+        && scene.borders(q).map(px) == [px(1.); 4]
+        && q.border_color == gpui::black().alpha(0.1)));
+}

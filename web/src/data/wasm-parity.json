@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "a99c62f24da4e78e1a0111b22b5918db90f8c7a5299236bea6978ea6e2367c4c",
+  "inputsSha256": "bb939a0a0f191e9eba16247e7cb1c5e54d1769443e7e1fe397d4060d70457959",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -823,28 +823,28 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-picker/Controlled": {
-      "codeSha256": "176321769332a256b6b578fb2a3b7e52d08d74b2a22588409ffcf35a55afcb53",
-      "descriptionSha256": "4667ceb24a728b7740f11fdb2ad99d103aef42a13b54e60ac08837cb8efe8a9d"
+      "codeSha256": "31d575d9bdd9cec468ace3f2814899829c66ada2d323fdd83d3868f8f119c144",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-picker/Open / Placement": {
       "codeSha256": "9547f8a39f051bf7e5986c95f6b4c2603a3bdfd727e7c73852e1c08abe8a6c37",
       "descriptionSha256": "fbf26f07c7ace043cdd303a8e701955503d602c17b121236dce90074ce59dde6"
     },
     "color-picker/Usage": {
-      "codeSha256": "4e2ff78a9b8e7fa2f190d011adb953af2196724cabb998425204250ac5b458d6",
-      "descriptionSha256": "56308ac3eadcf3554bd284fd757650ff018882e2832d3478b43023af9fe0694c"
+      "codeSha256": "5c5353c46a246acd643aa9d9e1fac633c445abf72457111861638f349d82ea7d",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-picker/With Fields": {
-      "codeSha256": "65b386d74f27431d952838ecda6603fba0ba159bbb32fb2be25043d7524ae4de",
+      "codeSha256": "98052fa0d0390449b4ca9c999adf9adb4dc6759352026747e6ea1f99415e4b27",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-picker/With Sliders": {
-      "codeSha256": "544fb84b988c4f02408bb5539bd6ca05e40b0b97528b78a9e77a86fb3fbad64d",
+      "codeSha256": "8d4511da635faecdc7b82ffe40add9b4514af1710f6950d83720d1b88d30d0e6",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-picker/With Swatches": {
-      "codeSha256": "d1da04955991c0fac6065f15a3a673e6dbdcf73e81d823f4c25ca2c3649da50a",
-      "descriptionSha256": "c780cb52df8039ec3a667973dacb7d8e4ccd853b5edd22e0045b2f88d6cefe90"
+      "codeSha256": "6d6e3ed32685198ff62c69798664f3e5467e89258f45d0de3b9262bc7c528e00",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-slider/Alpha Channel": {
       "codeSha256": "71f48630e9d1591e77af642cab3dcf4e6024d059826b09c5052117a3b3030818",
@@ -931,8 +931,8 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-swatch/Accessibility": {
-      "codeSha256": "f69b2b9767999a4f88b22a4dd21dd403e96d290744f65db7e5d93b6d4f948e72",
-      "descriptionSha256": "e7377e5050b1401ec0d31654bd9ca25328a87ab57d5f225b7043306ff435c4bb"
+      "codeSha256": "b3d87a05c844a1de53c3566c3f70e7cca5e886321b2faa413f6af4a00408157e",
+      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-swatch/Alpha": {
       "codeSha256": "a107de99837ed09b8b66c66c88fa658b664d42e25ad3ddae9bc5a0cf924120b4",
@@ -943,19 +943,19 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-swatch/Shapes": {
-      "codeSha256": "e4bcef3dce29e9e9e811b90f53b403c284caa62a898bdd08b9871984361d22bb",
+      "codeSha256": "ea2455931937db9f146ec9860e5d1ec4f90e15df26c9ae87d522ffbad9d86e6d",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-swatch/Sizes": {
-      "codeSha256": "4618b5cbfffc77fb6c26d83b6ac53f980207ba43037f38214100e5f32a9ca279",
+      "codeSha256": "cc246bbbae2462a37e9fc6e95ea4d063a0089335b563c7946bf66e28d17fc2b3",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-swatch/Transparency": {
-      "codeSha256": "ae08c79baee076b6bc0336fa68cca5dc773e53457972448b12727005a04d8f9a",
+      "codeSha256": "929648d74db5c676e0f4b99069cad45372cb68486aaa6543a5f627d4fe95eb82",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-swatch/Usage": {
-      "codeSha256": "c7b47cb7cfdffec035199551ce91e5ebf3868d4160b1d5e822f6e899731e34aa",
+      "codeSha256": "9341441f25b5026dfd0a32fe4ea0bd26ac175f03ad40571ad3675a0b994bd645",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "combo-box/Allows Custom Value": {

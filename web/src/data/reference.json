@@ -2412,10 +2412,10 @@
         "prop": "aria-label",
         "type": "string",
         "default": "—",
-        "description": "GPUI exposes no accessibility-tree attribute surface.",
+        "description": "Names the interactive track independently of its visible channel caption.",
         "rustOwner": "ColorSlider",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(text)",
+        "status": "implemented"
       },
       {
         "owner": "ColorSlider",
@@ -2609,7 +2609,7 @@
       },
       {
         "token": ".color-slider alpha checkerboard",
-        "description": "The alpha gradient is composited over the shared 8px checker tile in both orientations.",
+        "description": "The alpha gradient covers a centered 16px checker tile. The two 10px caps center their own tiles in both orientations.",
         "rust": "axis-aware transparency_checker(track_h, length) + alpha gradient",
         "status": "implemented"
       },
@@ -2659,7 +2659,7 @@
         "prop": "id",
         "type": "string",
         "default": "—",
-        "description": "Optional GPUI identity. A named swatch reports role=img, using color_name when supplied and hex otherwise; an unnamed preview produces no AccessKit node.",
+        "description": "Optional GPUI identity. A named swatch reports role=img, using color_name when supplied and otherwise Transparent at zero opacity or the hex value; an unnamed preview produces no AccessKit node.",
         "rustOwner": "ColorSwatch",
         "rust": "id(ElementId)",
         "status": "implemented"
@@ -2719,9 +2719,9 @@
         "prop": "aria-label",
         "type": "string",
         "default": "—",
-        "description": "A named swatch reports role=img; color_name supplies the accessible name in this port.",
+        "description": "An identified swatch announces its color name followed by the purpose label. Opaque colors without color_name fall back to a hex value.",
         "rustOwner": "ColorSwatch",
-        "rust": "color_name(text) + id(ElementId)",
+        "rust": "id(ElementId) + aria_label(text)",
         "status": "partial"
       },
       {
@@ -2748,8 +2748,8 @@
     "styling": [
       {
         "token": ".color-swatch",
-        "description": "The default swatch is a clipped 32px circle with the theme border and HeroUI's translucent inset edge.",
-        "rust": "SizeXl::Md + overflow_hidden + border(layout.border_width) + color_inner_shadow()",
+        "description": "The color fills the 32px circle beneath a one-pixel translucent inset edge.",
+        "rust": "SizeXl::Md + full-size fill + absolute border_1 overlay",
         "status": "implemented"
       },
       {
@@ -2760,8 +2760,8 @@
       },
       {
         "token": "transparency checkerboard",
-        "description": "The shared 8px checker tile sits under the translucent color layer at every swatch size.",
-        "rust": "transparency_checker(edge, edge) + translucent PickerColor",
+        "description": "The 16px tile with 8px checks is centered beneath the color at every size.",
+        "rust": "transparency_checker_cells + translucent PickerColor",
         "status": "implemented"
       }
     ]
@@ -3851,9 +3851,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "The Rust root renders a fixed trigger, area, hue slider, optional alpha slider, and readout rather than arbitrary compound children.",
+        "description": "Choose the built-in controls or supply a controlled popover subtree. The trigger accepts a swatch and an optional label.",
         "rustOwner": "ColorPicker",
-        "rust": "label / show_alpha",
+        "rust": "label / show_alpha / popover_child",
         "status": "partial"
       },
       {
@@ -3871,9 +3871,9 @@
         "prop": "children",
         "type": "ReactNode | RenderFunction",
         "default": "—",
-        "description": "The trigger is the fixed swatch and hexadecimal value and does not delegate Button render state.",
+        "description": "A label appears inside the trigger beside a large swatch. The compact fallback displays a small swatch and hex value. Button render props are unavailable.",
         "rustOwner": "ColorPicker",
-        "rust": "built-in trigger",
+        "rust": "label(text)",
         "status": "partial"
       },
       {
@@ -3911,9 +3911,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "The built-in area, sliders, and hexadecimal readout cannot be replaced independently.",
+        "description": "Replace the built-in controls with a subtree bound to the same controlled color. Child value bindings are explicit.",
         "rustOwner": "ColorPicker",
-        "rust": "built-in popover content",
+        "rust": "popover_child(element)",
         "status": "partial"
       },
       {
@@ -3938,14 +3938,14 @@
       {
         "name": "ColorPicker.Trigger",
         "slot": "color-picker-trigger",
-        "description": "Focusable swatch and hexadecimal-value trigger with fixed content.",
+        "description": "Focusable swatch with an inline label or hexadecimal value.",
         "rustOwner": "ColorPicker",
         "status": "partial"
       },
       {
         "name": "ColorPicker.Popover",
         "slot": "color-picker-popover",
-        "description": "Dismissible floating color controls with fixed built-in children.",
+        "description": "Dismissible floating panel with built-in or caller-supplied controls.",
         "rustOwner": "ColorPicker",
         "status": "partial"
       }
@@ -4011,7 +4011,7 @@
     "styling": [
       {
         "token": ".color-picker",
-        "description": "The Rust root also establishes a relative column and optional eight-pixel label gap around its monolithic composition.",
+        "description": "The trigger and its inline label form one anchor for the floating controls.",
         "rust": "relative + flex_col + gap(8)",
         "status": "partial"
       },
@@ -4320,10 +4320,10 @@
         "prop": "aria-label",
         "type": "string",
         "default": "—",
-        "description": "GPUI exposes no accessibility tree attribute surface.",
+        "description": "An explicit accessible name takes precedence over the visible label in editable and display fields.",
         "rustOwner": "ColorField",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(text)",
+        "status": "implemented"
       },
       {
         "owner": "ColorField",

@@ -49,6 +49,303 @@ fn submit_brand_color(
     cx.notify();
 }
 
+fn picker_hsl(hue: f32, saturation: f32, lightness: f32) -> h::PickerColor {
+    h::PickerColor::hsb(hue, 1., 1.)
+        .with_hsl_saturation(saturation)
+        .with_channel_in(h::ColorChannel::Lightness, h::ColorSpace::Hsl, lightness)
+}
+
+fn picker_channels(space: h::ColorSpace) -> [h::ColorChannel; 3] {
+    use h::ColorChannel::{Blue, Brightness, Green, Hue, Lightness, Red, Saturation};
+    match space {
+        h::ColorSpace::Hsb => [Hue, Saturation, Brightness],
+        h::ColorSpace::Hsl => [Hue, Saturation, Lightness],
+        h::ColorSpace::Rgb => [Red, Green, Blue],
+    }
+}
+
+const PICKER_INPUTS: [&str; 3] = ["cp-field-first", "cp-field-second", "cp-field-third"];
+
+fn picker_channel_text(
+    color: h::PickerColor,
+    space: h::ColorSpace,
+    channel: h::ColorChannel,
+) -> String {
+    let value = color.channel_in(channel, space);
+    if channel == h::ColorChannel::Hue {
+        format!("{}°", value.round())
+    } else if space == h::ColorSpace::Rgb {
+        value.round().to_string()
+    } else {
+        format!("{}%", (value * 100.).round())
+    }
+}
+
+fn set_picker_example(
+    gallery: &mut Gallery,
+    key: &'static str,
+    color: h::PickerColor,
+    edited: Option<&str>,
+    cx: &mut Context<'_, Gallery>,
+) {
+    gallery.picker_examples.insert(key, color);
+    // External changes update the editable states, without overwriting
+    // partially typed text in the channel that originated the edit.
+    let field_space = gallery.picker_field_space;
+    let mut sync = |id: &'static str, text: String| {
+        if edited != Some(id) {
+            gallery.demo_text(id, &text, cx).update(cx, |state, cx| {
+                state.set_value(text);
+                cx.notify();
+            });
+        }
+    };
+    if key == "cp-fields" {
+        for (id, channel) in PICKER_INPUTS.into_iter().zip(picker_channels(field_space)) {
+            sync(id, picker_channel_text(color, field_space, channel));
+        }
+    } else if key == "cp-controlled" {
+        sync("cp-hex", color.to_hex());
+    }
+    cx.notify();
+}
+
+fn picker_example(
+    gallery: &mut Gallery,
+    key: &'static str,
+    cx: &mut Context<'_, Gallery>,
+) -> AnyElement {
+    let controlled = key == "cp-controlled";
+    let fields = key == "cp-fields";
+    let sliders = key == "cp-sliders";
+    let presets = key == "cp-swatches";
+    let color = gallery
+        .picker_examples
+        .get(key)
+        .copied()
+        .unwrap_or_else(|| match key {
+            "cp-fields" => picker_hsl(220., 0.9, 0.5).with_alpha(0.8),
+            "cp-sliders" => picker_hsl(219., 0.58, 0.93),
+            "cp-swatches" => h::PickerColor::from_hex("#F43F5E").unwrap_or_default(),
+            "cp-controlled" => h::PickerColor::from_hex("#325578").unwrap_or_default(),
+            _ => h::PickerColor::from_hex("#0485F7").unwrap_or_default(),
+        });
+    let space = if fields {
+        gallery.picker_field_space
+    } else {
+        gallery.picker_slider_space
+    };
+    let change = move |this: &mut Gallery,
+                       c: &h::PickerColor,
+                       _: &mut gpui::Window,
+                       cx: &mut Context<'_, Gallery>| {
+        set_picker_example(this, key, *c, None, cx);
+    };
+    let mut panel = gpui::div()
+        .flex()
+        .flex_col()
+        .flex_shrink_0()
+        .w_full()
+        .gap(px(if fields || sliders || controlled {
+            8.
+        } else {
+            12.
+        }));
+    let swatches = || {
+        h::ColorSwatchPicker::new(
+            el_id(format!("{key}-presets")),
+            [
+                "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6",
+                "#ec4899", "#f43f5e",
+            ]
+            .into_iter()
+            .filter_map(h::PickerColor::from_hex)
+            .collect(),
+        )
+        .size(SizeXl::Xs)
+        .aria_label("Preset colors")
+        .value(color)
+        .sx(|el| el.justify_center())
+        .on_change(cx.listener(change))
+    };
+    if controlled {
+        panel = panel.child(gpui::div().pt(px(8.)).child(swatches()));
+    }
+    if !sliders {
+        panel = panel.child(
+            h::ColorArea::new(el_id(format!("{key}-plane")), color)
+                .size(px(232.), px(160.))
+                .on_change(cx.listener(change)),
+        );
+        let hue = h::ColorSlider::new(el_id(format!("{key}-hue")), color, h::ColorChannel::Hue)
+            .aria_label("Hue slider")
+            .show_label(!controlled)
+            .length(px(if controlled { 184. } else { 224. }))
+            .on_change(cx.listener(change));
+        let mut row = gpui::div()
+            .flex()
+            .items_center()
+            .gap(px(8.))
+            .px(px(4.))
+            .child(hue);
+        if controlled {
+            row = row.child(
+                h::Button::new("cp-shuffle")
+                    .aria_label("Shuffle color")
+                    .is_icon_only(true)
+                    .size(Size::Sm)
+                    .variant(Variant::Tertiary)
+                    .child(h::Icon::new(h::IconName::Shuffle).size(px(16.)))
+                    .on_press(cx.listener(move |this, _, _, cx| {
+                        use std::hash::{BuildHasher, RandomState};
+                        let seed = RandomState::new().hash_one(color.to_hex());
+                        let next = picker_hsl(
+                            (seed % 360) as f32,
+                            (50 + seed / 360 % 50) as f32 / 100.,
+                            (40 + seed / 18000 % 30) as f32 / 100.,
+                        );
+                        set_picker_example(this, key, next, None, cx);
+                    })),
+            );
+        }
+        panel = panel.child(row);
+    }
+    if presets {
+        panel = panel.child(swatches());
+    }
+    if controlled {
+        panel = panel.child(
+            h::ColorField::new("cp-hex", color)
+                .state(gallery.demo_text("cp-hex", &color.to_hex(), cx))
+                .aria_label("Color field")
+                .variant(FieldVariant::Secondary)
+                .full_width(true)
+                .on_change(
+                    cx.listener(move |this, next: &Option<h::PickerColor>, _, cx| {
+                        if let Some(c) = next {
+                            set_picker_example(this, key, *c, Some("cp-hex"), cx);
+                        }
+                    }),
+                ),
+        );
+    }
+    if sliders || fields {
+        let spaces = h::ColorSpace::ALL;
+        panel = panel.child(
+            h::Select::new(
+                el_id(format!("{key}-space")),
+                spaces
+                    .iter()
+                    .map(|s| h::PickerItem::new(s.label(), s.label()))
+                    .collect(),
+            )
+            .aria_label("Color space")
+            .variant(FieldVariant::Secondary)
+            .full_width(true)
+            .value(Some(space.label().into()))
+            .on_change(
+                cx.listener(move |this, next: &Option<SharedString>, _, cx| {
+                    if let Some(next) = spaces
+                        .into_iter()
+                        .find(|s| Some(s.label()) == next.as_deref())
+                    {
+                        if fields {
+                            this.picker_field_space = next;
+                        } else {
+                            this.picker_slider_space = next;
+                        }
+                        set_picker_example(this, key, color, None, cx);
+                    }
+                }),
+            ),
+        );
+        if fields {
+            let mut row = gpui::div().flex().w_full().gap(px(8.));
+            for (id, channel) in PICKER_INPUTS.into_iter().zip(picker_channels(space)) {
+                let text = picker_channel_text(color, space, channel);
+                row = row.child(
+                    gpui::div().flex_1().min_w_0().child(
+                        h::ColorField::new(id, color)
+                            .state(gallery.demo_text(id, &text, cx))
+                            .channel(channel)
+                            .color_space(space)
+                            .aria_label(channel.label())
+                            .show_swatch(false)
+                            .full_width(true)
+                            .variant(FieldVariant::Secondary)
+                            .on_change(cx.listener(
+                                move |this, next: &Option<h::PickerColor>, _, cx| {
+                                    if let Some(c) = next {
+                                        set_picker_example(this, key, *c, Some(id), cx);
+                                    }
+                                },
+                            )),
+                    ),
+                );
+            }
+            panel = panel.child(row);
+        } else {
+            for channel in picker_channels(space)
+                .into_iter()
+                .chain([h::ColorChannel::Alpha])
+            {
+                panel = panel.child(
+                    gpui::div().px(px(4.)).child(
+                        h::ColorSlider::new(
+                            el_id(format!("{key}-{}", channel.label())),
+                            color,
+                            channel,
+                        )
+                        .aria_label(channel.label())
+                        .length(px(224.))
+                        .color_space(space)
+                        .on_change(cx.listener(change)),
+                    ),
+                );
+            }
+        }
+    }
+    let picker = h::ColorPicker::new(key, color)
+        .label(if presets {
+            "Brand Color"
+        } else {
+            "Pick a color"
+        })
+        .popover_child(panel);
+    if controlled {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .items_start()
+            .gap(px(16.))
+            .max_w_full()
+            .child(picker)
+            .child(
+                h::a11y::styled_text(
+                    "cp-selection",
+                    format!("Selected: {}", color.to_hex()),
+                    cx,
+                    |text| {
+                        text.with_highlights([(
+                            10..10 + color.to_hex().len(),
+                            gpui::HighlightStyle {
+                                font_weight: Some(gpui::FontWeight::MEDIUM),
+                                ..Default::default()
+                            },
+                        )])
+                    },
+                )
+                .w(px(240.))
+                .max_w_full()
+                .text_color(cx.colors().muted)
+                .text_size(px(14.))
+                .line_height(px(20.)),
+            )
+            .into_any_element()
+    } else {
+        picker.into_any_element()
+    }
+}
 impl Gallery {
     pub(crate) fn hex_demo(
         &mut self,
@@ -651,87 +948,25 @@ impl Gallery {
             crate::pages::Page::ColorPicker.description(),
             crate::pages::Page::ColorPicker.import_line(),
             vec![
-                // v3's Usage is uncontrolled `defaultValue="#0485F7"` with
-                // a swatch+label trigger; "Controlled" is separate.
                 (
                     "Usage",
-                    "The panel flips near window edges and scrolls to keep the alpha control reachable in short windows.",
-                    specimen_body("cp-main", col(vec![h::ColorPicker::new(
-                        "cp-main",
-                        h::PickerColor::from_hex("#0485F7").unwrap_or_default(),
-                    )
-                    .default_value(h::PickerColor::from_hex("#0485F7").unwrap_or_default())
-                    .label("Pick a color")
-                    .into_any_element()]), cx),
+                    specimen_body("cp-main", picker_example(self, "cp-main", cx), cx),
                 ),
                 (
-                    "Controlled", "The caller owns the color value while the trigger owns its ordinary open state — the same split a dialog trigger composes.",
-                    specimen_body("cp-controlled", col(vec![
-                        h::ColorPicker::new("cp-controlled", value)
-                            .label("Brand")
-                            .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
-                                this.picker_color = *c;
-                                cx.notify();
-                            },))
-                            .into_any_element(),
-                        para(&format!("Value: {}", value.to_hex()), cx),
-                    ]), cx),
+                    "Controlled",
+                    specimen_body("cp-controlled", picker_example(self, "cp-controlled", cx), cx),
                 ),
                 (
-                    "With Swatches", "A preset row beside the picker — the default layout.",
-                    specimen_body("cp-swatches", col(vec![
-                        h::ColorSwatchPicker::new("cp-presets", palette())
-                            .aria_label("Preset colors")
-                            .value(value)
-                            .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
-                                this.picker_color = *c;
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                    ]), cx),
+                    "With Swatches",
+                    specimen_body("cp-swatches", picker_example(self, "cp-swatches", cx), cx),
                 ),
                 (
                     "With Fields",
-                    specimen_body("cp-fields", col(vec![
-                        h::ColorField::new("cp-field", value)
-                            .state(self.demo_text("cp-field", "#0085F5", cx))
-                            .label("Hex")
-                            .into_any_element(),
-                        row(vec![
-                            h::ColorField::new("cp-field-h", value)
-                                .state(self.demo_text("cp-field-h", "", cx))
-                                .channel(h::ColorChannel::Hue)
-                                .label("H")
-                                .into_any_element(),
-                            h::ColorField::new("cp-field-s", value)
-                                .state(self.demo_text("cp-field-s", "", cx))
-                                .channel(h::ColorChannel::Saturation)
-                                .label("S")
-                                .into_any_element(),
-                            h::ColorField::new("cp-field-l", value)
-                                .state(self.demo_text("cp-field-l", "", cx))
-                                .channel(h::ColorChannel::Lightness)
-                                .label("L")
-                                .into_any_element(),
-                        ]),
-                    ]), cx),
+                    specimen_body("cp-fields", picker_example(self, "cp-fields", cx), cx),
                 ),
                 (
                     "With Sliders",
-                    specimen_body("cp-sliders", col(vec![
-                        h::ColorSlider::new("cp-sl-hue", value, h::ColorChannel::Hue)
-                            .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
-                                this.picker_color = *c;
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        h::ColorSlider::new("cp-sl-alpha", value, h::ColorChannel::Alpha)
-                            .on_change(cx.listener(|this, c: &h::PickerColor, _, cx| {
-                                this.picker_color = *c;
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("cp-sliders", picker_example(self, "cp-sliders", cx), cx),
                 ),
                 (
                     "Open / Placement",
@@ -1105,129 +1340,128 @@ impl Gallery {
             crate::pages::Page::ColorSwatch.description(),
             crate::pages::Page::ColorSwatch.import_line(),
             vec![
-                // v3's Usage is five labelled swatches in a `gap-3` row.
                 (
                     "Usage",
-                    specimen_body("csw-main", row(vec![
-                        h::ColorSwatch::new(
-                            h::PickerColor::from_hex("#0485F7").unwrap_or_default(),
+                    specimen_body(
+                        "csw-main",
+                        row([
+                            ("#0485F7", "Blue"),
+                            ("#EF4444", "Red"),
+                            ("#F59E0B", "Amber"),
+                            ("#10B981", "Green"),
+                            ("#D946EF", "Fuchsia")
+                        ]
+                        .into_iter()
+                        .map(|(hex, name)| h::ColorSwatch::new(
+                            h::PickerColor::from_hex(hex).unwrap_or_default()
                         )
-                        .color_name("Blue")
-                        .into_any_element(),
-                        h::ColorSwatch::new(
-                            h::PickerColor::from_hex("#EF4444").unwrap_or_default(),
-                        )
-                        .color_name("Red")
-                        .into_any_element(),
-                        h::ColorSwatch::new(
-                            h::PickerColor::from_hex("#F59E0B").unwrap_or_default(),
-                        )
-                        .color_name("Amber")
-                        .into_any_element(),
-                        h::ColorSwatch::new(
-                            h::PickerColor::from_hex("#10B981").unwrap_or_default(),
-                        )
-                        .color_name("Green")
-                        .into_any_element(),
-                        h::ColorSwatch::new(
-                            h::PickerColor::from_hex("#D946EF").unwrap_or_default(),
-                        )
-                        .color_name("Fuchsia")
-                        .into_any_element(),
-                    ]), cx),
+                        .id(el_id(format!("csw-{name}")))
+                        .aria_label(name)
+                        .into_any_element())
+                        .collect()),
+                        cx
+                    ),
                 ),
                 (
                     "Sizes",
-                    specimen_body("csw-sizes", row(SizeXl::ALL
-                        .iter()
-                        .map(|s| {
-                            spec(
-                                s.label(),
-                                h::ColorSwatch::new(self.picker_color).size(*s),
-                                cx,
+                    specimen_body(
+                        "csw-sizes",
+                        row(SizeXl::ALL
+                            .into_iter()
+                            .zip(["#0485F7", "#EF4444", "#F59E0B", "#10B981", "#D946EF"])
+                            .map(|(size, hex)| h::ColorSwatch::new(
+                                h::PickerColor::from_hex(hex).unwrap_or_default()
                             )
-                        })
-                        .collect()), cx),
+                            .id(el_id(format!("csw-size-{}", size.label())))
+                            .size(size)
+                            .into_any_element())
+                            .collect()),
+                        cx
+                    ),
                 ),
                 (
                     "Shapes",
-                    specimen_body("csw-shapes", row(h::SwatchShape::ALL
-                        .iter()
-                        .map(|shape| {
-                            spec(
-                                shape.label(),
-                                h::ColorSwatch::new(self.picker_color)
-                                    .size(SizeXl::Lg)
-                                    .shape(*shape),
-                                cx,
+                    specimen_body(
+                        "csw-shapes",
+                        row(h::SwatchShape::ALL
+                            .into_iter()
+                            .map(|shape| h::ColorSwatch::new(
+                                h::PickerColor::from_hex("#0485F7").unwrap_or_default()
                             )
-                        })
-                        .collect()), cx),
+                            .id(el_id(format!("csw-shape-{}", shape.label())))
+                            .shape(shape)
+                            .into_any_element())
+                            .collect()),
+                        cx
+                    ),
                 ),
                 (
                     "Transparency",
-                    specimen_body("csw-transparency", row(vec![
-                        spec(
-                            "50% alpha",
-                            h::ColorSwatch::new(
-                                h::PickerColor::from_hex("#0085F5")
+                    specimen_body(
+                        "csw-transparency",
+                        row([100_u8, 75, 50, 25, 0]
+                            .into_iter()
+                            .map(|opacity| h::ColorSwatch::new(
+                                h::PickerColor::from_hex("#0485F7")
                                     .unwrap_or_default()
-                                    .with_alpha(0.5),
-                            ),
-                            cx,
-                        ),
-                        spec(
-                            "Fully transparent",
-                            h::ColorSwatch::new(
-                                h::PickerColor::from_hex("#0085F5")
-                                    .unwrap_or_default()
-                                    .with_alpha(0.0),
-                            ),
-                            cx,
-                        ),
-                    ]), cx),
+                                    .with_alpha(f32::from(opacity) / 100.)
+                            )
+                            .id(el_id(format!("csw-opacity-{opacity}")))
+                            .aria_label(format!("{opacity}% opacity"))
+                            .into_any_element())
+                            .collect()),
+                        cx
+                    ),
                 ),
                 (
-                    "Accessibility", "A swatch has an accessible colour name. A desktop GPUI surface has no screen-reader tree, so the name is shown as a caption instead of announced.",
-                    specimen_body("csw-accessibility", col(vec![
-                        row(palette()
-                            .into_iter()
-                            .map(|c| {
-                                let hex = c.to_hex();
-                                spec(&hex, h::ColorSwatch::new(c), cx)
-                            })
-                            .collect()),
-                        row(vec![spec(
-                            "Brand blue (color_name)",
-                            h::ColorSwatch::new(
-                                h::PickerColor::from_hex("#0085F5").unwrap_or_default(),
-                            )
-                            .id("csw-brand-blue")
-                            .color_name("Brand blue"),
-                            cx,
-                        )]),
-                    ]), cx),
+                    "Accessibility",
+                    specimen_body(
+                        "csw-accessibility",
+                        row([
+                            ("#0485F7", "Ocean Blue", "Primary brand color"),
+                            ("#EF4444", "Coral Red", "Error state color"),
+                            ("#F59E0B", "Sunset Orange", "Warning color"),
+                        ]
+                        .into_iter()
+                        .map(|(hex, name, purpose)| h::ColorSwatch::new(
+                            h::PickerColor::from_hex(hex).unwrap_or_default()
+                        )
+                        .id(el_id(format!("csw-accessible-{hex}")))
+                        .color_name(name)
+                        .aria_label(purpose)
+                        .into_any_element())
+                        .collect()),
+                        cx
+                    ),
                 ),
                 (
                     "Palette",
-                    specimen_body("csw-palette", row(palette()
-                        .into_iter()
-                        .map(|c| h::ColorSwatch::new(c).size(SizeXl::Lg))
-                        .els()), cx),
+                    specimen_body(
+                        "csw-palette",
+                        row(palette()
+                            .into_iter()
+                            .map(|c| h::ColorSwatch::new(c).size(SizeXl::Lg))
+                            .els()),
+                        cx
+                    ),
                 ),
                 (
                     "Alpha",
-                    specimen_body("csw-alpha", row(vec![
-                        h::ColorSwatch::new(self.picker_color.with_alpha(1.0))
-                            .size(SizeXl::Lg)
-                            .into_any_element(),
-                        h::ColorSwatch::new(self.picker_color.with_alpha(0.5))
-                            .size(SizeXl::Lg)
-                            .into_any_element(),
-                        h::ColorSwatch::new(self.picker_color.with_alpha(0.15))
-                            .size(SizeXl::Lg)
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body(
+                        "csw-alpha",
+                        row(vec![
+                            h::ColorSwatch::new(self.picker_color.with_alpha(1.0))
+                                .size(SizeXl::Lg)
+                                .into_any_element(),
+                            h::ColorSwatch::new(self.picker_color.with_alpha(0.5))
+                                .size(SizeXl::Lg)
+                                .into_any_element(),
+                            h::ColorSwatch::new(self.picker_color.with_alpha(0.15))
+                                .size(SizeXl::Lg)
+                                .into_any_element(),
+                        ]),
+                        cx
+                    ),
                 ),
             ],
             cx,

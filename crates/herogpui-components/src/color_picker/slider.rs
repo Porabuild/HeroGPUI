@@ -299,8 +299,7 @@ impl DisabledRamp {
                 .value
                 .with_channel_in(self.channel, self.space, min + t * (max - min));
             let (r, g, b) = color.to_rgb();
-            let cell = (pos / CHECKER_CELL) as u32 + (side / CHECKER_CELL) as u32;
-            let checker = if cell.is_multiple_of(2) {
+            let checker = if checker_odd(pos, self.length, inset) == checker_odd(side, 20., 0.) {
                 CHECKER_LIGHT
             } else {
                 CHECKER_DARK
@@ -587,10 +586,12 @@ impl RenderOnce for ColorSlider {
                 } else {
                     (self.length, track_h)
                 };
+                let cap = COLOR_SLIDER_TRACK_INSET_PX.min(f32::from(self.length).max(0.) * 0.45);
+                let caps = if vertical { (0., cap) } else { (cap, 0.) };
                 layers = layers
                     .bg(gpui::rgb(CHECKER_LIGHT))
                     .child(transparency_checker_cells(
-                        checker_w, checker_h, track_r, 1.0,
+                        checker_w, checker_h, track_r, 1.0, caps,
                     ));
             }
 

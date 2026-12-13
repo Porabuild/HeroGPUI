@@ -629,6 +629,8 @@ EXTRA_OK_SCOPED = {
     'Tabs.hover_fill': 'no-classname',
     'TimeField.font_family': 'no-classname',
     'DateField.font_family': 'no-classname',
+    'ColorPicker.popover_child': 'composition',
+    'ColorSwatch.aria_label': 'accessible-name-override',
     'ColorPicker.font_family': 'no-classname',
     'Typography.font_family': 'no-classname',
     'InputGroup.font_family': 'no-classname',

@@ -32,58 +32,62 @@ use crate::{
 /// squares. Keeping this helper here makes swatches and alpha sliders use one
 /// palette and one phase at every size and orientation.
 pub(super) const CHECKER_CELL: f32 = 8.0;
-pub(super) const CHECKER_LIGHT: u32 = 0xefefef;
-pub(super) const CHECKER_DARK: u32 = 0xf7f7f7;
+pub(super) const CHECKER_LIGHT: u32 = 0xf7f7f7;
+pub(super) const CHECKER_DARK: u32 = 0xefefef;
 
-/// The dark half of the checkerboard as one clipped monochrome silhouette.
-///
-/// Vanilla GPUI clips `overflow_hidden()` to the rectangle, so the square
-/// cells of [`transparency_checker`] bleed through rounded corners wherever
-/// a translucent fill reveals them. GPUI's `Svg` paints through an alpha
-/// mask (`Window::paint_svg` → `render_alpha_mask`), which rules out a
-/// multicolor checker SVG -- but a single tint works: the light cells stay a
-/// rounded div background (an element's own `bg` always follows its radius)
-/// while the dark cells become one SVG under a `clipPath` curve, tinted dark
-/// through `text_color`. Pair with a light rounded base -- a sketch of the
-/// layering, not a compilable example: this helper is `pub(super)`, so
-/// rustdoc never builds a fence here whatever the fence claims, and
-/// `.shots/fence_audit.py` exists to stop a block claiming a check that does
-/// not happen.
-///
-/// ```text
-/// div().absolute().inset_0().rounded(radius).bg(LIGHT)
-///     .child(transparency_checker_cells(width, height, radius, 1.0))
-/// ```
-///
-/// A multicolor SVG (one document, two grays, one clip) renders as a single
-/// silhouette instead -- verified against the pinned `gpui-pre` sources -- so the
-/// two layers are structural, not stylistic.
+// CSS centers a 16px tile on each background box. The track and each
+// end cap have their own background. The two equal-sign quadrants are light.
+fn checker_odd(position: f32, length: f32, cap: f32) -> bool {
+    let center = if position < cap {
+        cap / 2.
+    } else if position >= length - cap {
+        length - cap / 2.
+    } else {
+        length / 2.
+    };
+    ((position - center) / CHECKER_CELL).floor() as i32 & 1 != 0
+}
+
+fn checker_bands(length: f32, cap: f32) -> Vec<(f32, f32, bool)> {
+    let mut bands = Vec::new();
+    for (start, end) in [(0., cap), (cap, length - cap), (length - cap, length)] {
+        let center = (start + end) / 2.;
+        let count = ((end - start) / (2. * CHECKER_CELL)).ceil() as i32;
+        for index in -count..count {
+            let edge = center + index as f32 * CHECKER_CELL;
+            let lo = edge.max(start);
+            let hi = (edge + CHECKER_CELL).min(end);
+            if hi > lo {
+                bands.push((lo, hi - lo, checker_odd((lo + hi) / 2., length, cap)));
+            }
+        }
+    }
+    bands
+}
+
+/// Paint the dark cells as one clipped silhouette over the light base.
+/// GPUI clips child divs to rectangles, so the SVG must own the corner mask.
 pub(super) fn transparency_checker_cells(
     width: Pixels,
     height: Pixels,
     radius: Pixels,
     opacity: f32,
+    caps: (f32, f32),
 ) -> gpui::Svg {
     use std::fmt::Write as _;
-    const CELL: f32 = CHECKER_CELL;
     let w = f32::from(width);
     let h = f32::from(height);
     let r = f32::from(radius);
-    let columns = (w / CELL).ceil().max(1.0) as usize;
-    let rows = (h / CELL).ceil().max(1.0) as usize;
-    // Same phase as [`transparency_checker`]: dark where row+column is odd.
+    let columns = checker_bands(w, caps.0);
     let mut cells = String::new();
-    for row in 0..rows {
-        for column in 0..columns {
-            if (row + column) % 2 == 0 {
-                continue;
+    for (y, height, odd_row) in checker_bands(h, caps.1) {
+        for &(x, width, odd_column) in &columns {
+            if odd_row != odd_column {
+                let _ = write!(
+                    cells,
+                    r#"<rect x="{x:.2}" y="{y:.2}" width="{width:.2}" height="{height:.2}"/>"#
+                );
             }
-            let _ = write!(
-                cells,
-                "<rect x=\"{:.2}\" y=\"{:.2}\" width=\"{CELL:.2}\" height=\"{CELL:.2}\"/>",
-                column as f32 * CELL,
-                row as f32 * CELL,
-            );
         }
     }
     let doc = format!(
@@ -106,20 +110,6 @@ pub(super) fn transparency_checker_cells(
         .w(width)
         .h(height)
         .text_color(gpui::rgb(CHECKER_DARK).alpha(opacity.clamp(0.0, 1.0)))
-}
-
-/// HeroUI's color surfaces use a one-pixel translucent inset edge rather than
-/// a semantic theme border. GPUI's shadow primitive needs a small blur to
-/// produce a visible raster edge, so the one-pixel spread is kept exact while
-/// the blur stays at the smallest drawable value.
-pub(super) fn color_inner_shadow() -> gpui::BoxShadow {
-    gpui::BoxShadow {
-        color: gpui::black().alpha(0.1),
-        offset: gpui::point(px(0.), px(0.)),
-        blur_radius: px(1.),
-        spread_radius: px(1.),
-        inset: true,
-    }
 }
 
 /// The ColorArea/ColorSlider thumb depth treatment: a one-pixel outer hairline
@@ -1227,13 +1217,22 @@ mod tests {
     }
 
     #[test]
-    fn color_surfaces_keep_the_pinned_depth_layers() {
-        let inner = color_inner_shadow();
-        assert!(inner.inset);
-        assert_eq!(inner.offset, gpui::point(px(0.), px(0.)));
-        assert_eq!(inner.spread_radius, px(1.));
-        assert!((inner.color.a - 0.1).abs() < f32::EPSILON);
+    fn checkerboard_centers_each_swatch_track_and_cap() {
+        assert_eq!(checker_bands(16., 0.), [(0., 8., true), (8., 8., false)]);
+        let bands = checker_bands(36., 0.);
+        assert_eq!(bands.first(), Some(&(0., 2., true)));
+        assert_eq!(bands.last(), Some(&(34., 2., false)));
+        let track = checker_bands(320., 10.);
+        assert_eq!(
+            &track[..3],
+            &[(0., 5., true), (5., 5., false), (10., 6., true)]
+        );
+        assert_eq!(track.last(), Some(&(315., 5., false)));
+        assert_eq!(track.iter().map(|b| px(b.1)).sum::<Pixels>(), px(320.));
+    }
 
+    #[test]
+    fn color_surfaces_keep_the_pinned_depth_layers() {
         let thumb = color_thumb_shadows();
         assert_eq!(thumb.len(), 2);
         assert!(!thumb[0].inset);

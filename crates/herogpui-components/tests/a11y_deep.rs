@@ -618,3 +618,44 @@ fn group_names_are_distinct_from_option_names(cx: &mut TestAppContext) {
         }
     });
 }
+
+#[gpui::test]
+fn editable_color_field_and_swatch_keep_their_accessible_names(cx: &mut TestAppContext) {
+    use herogpui_components::{ColorField, ColorSwatch, InputState, PickerColor};
+    let state = cx.new(|cx| InputState::with_value(cx, "#0485F7"));
+    let cx = open_host(cx, move || {
+        let color = PickerColor::from_hex("#0485F7").unwrap();
+        side_by_side(
+            ColorField::new("brand-input", color)
+                .state(state.clone())
+                .label("Visible label")
+                .aria_label("Brand hex")
+                .into_any_element(),
+            ColorSwatch::new(color)
+                .id("brand-swatch")
+                .color_name("Ocean Blue")
+                .aria_label("Primary brand color")
+                .into_any_element(),
+        )
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        let tree: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let nodes = tree["nodes"].as_object().unwrap();
+        for (role, label) in [
+            ("TextInput", "Brand hex"),
+            ("Image", "Ocean Blue, Primary brand color"),
+        ] {
+            assert!(
+                nodes
+                    .values()
+                    .any(|node| node["aria"]["role"] == role && node["aria"]["label"] == label),
+                "{role}: {json}"
+            );
+        }
+    });
+}
