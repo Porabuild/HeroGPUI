@@ -1935,7 +1935,7 @@ const ALERT_DIALOG_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "AlertDialog.Backdrop",
         slot: "alert-dialog-backdrop",
-        description: "Scrim behind the panel, dimmed but press-less; outside presses dismiss through the panel's own bounds.",
+        description: "The animated scrim accepts a custom fill with backdrop_child. The panel handles outside presses.",
         rust_owner: "AlertDialog",
         status: ImplementationStatus::Implemented,
     },
@@ -1956,7 +1956,7 @@ const ALERT_DIALOG_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "AlertDialog.Header",
         slot: "alert-dialog-header",
-        description: "Title column with a 12px gap; the optional icon is a child of it, above the heading, not a floating corner disc.",
+        description: "The optional icon sits 12px above the heading. header_child replaces both while keeping the accessible title.",
         rust_owner: "AlertDialog",
         status: ImplementationStatus::Partial,
     },
@@ -2172,8 +2172,8 @@ const ALERT_DIALOG_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".alert-dialog__icon--accent / --success / --warning / --danger",
         value: "bg-accent-soft text-accent-soft-foreground / bg-success-soft text-success-soft-foreground / bg-warning-soft text-warning-soft-foreground / bg-danger-soft text-danger-soft-foreground",
-        description: "The soft role surfaces with the role colour as the glyph colour and v3's per-status glyph match: info for accent, then the success, warning and danger icons, embedded with upstream geometry.",
-        rust: "role.soft() + role.color + INFO_CIRCLE / CHECK_CIRCLE / WARNING_TRIANGLE / CIRCLE_EXCLAMATION",
+        description: "The soft role surfaces with soft foreground glyphs and v3's per-status glyph match: info for accent, then the success, warning and danger icons, embedded with upstream geometry.",
+        rust: "role.soft() + role.soft_foreground(colors.foreground) + INFO_CIRCLE / CHECK_CIRCLE / WARNING_TRIANGLE / CIRCLE_EXCLAMATION",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {

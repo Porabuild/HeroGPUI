@@ -176,6 +176,43 @@ fn modal_close_child_preserves_footer_order_and_chains_after_dismissal(cx: &mut 
 }
 
 #[gpui::test]
+fn alert_dialog_custom_backdrop_and_header_use_separate_bounds(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        AlertDialog::new("Custom slots")
+            .is_open(true)
+            .panel_width(px(420.))
+            .backdrop_child(
+                gpui::div()
+                    .size_full()
+                    .debug_selector(|| "custom-scrim".into()),
+            )
+            .header_child(
+                gpui::div()
+                    .w_full()
+                    .h(px(76.))
+                    .debug_selector(|| "custom-header".into()),
+            )
+            .child(
+                gpui::div()
+                    .w_full()
+                    .h(px(20.))
+                    .debug_selector(|| "custom-body".into()),
+            )
+            .into_any_element()
+    });
+    let scrim = cx.debug_bounds("custom-scrim").unwrap();
+    let header = cx.debug_bounds("custom-header").unwrap();
+    assert_eq!(scrim.size.width, px(1920.));
+    assert_eq!(scrim.size.height, px(1080.));
+    assert_eq!(header.size.width, px(420. - 48.));
+    assert_eq!(header.size.height, px(76.));
+    let body = cx.debug_bounds("custom-body").unwrap();
+    assert_eq!(body.origin.x, header.origin.x);
+    assert_eq!(body.size.width, header.size.width);
+}
+
+#[gpui::test]
 fn alert_dialog_panel_width_overrides_size_within_viewport(cx: &mut TestAppContext) {
     still();
     let width = Rc::new(Cell::new(400.));

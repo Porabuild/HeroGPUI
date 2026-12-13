@@ -656,35 +656,50 @@ impl Gallery {
                 ),
                 (
                     "Statuses",
-                    stretch_col([
-                        ("ad-st-default", "Default", Color::Default),
-                        ("ad-st-accent", "Accent", Color::Accent),
-                        ("ad-st-success", "Success", Color::Success),
-                        ("ad-st-warning", "Warning", Color::Warning),
-                        ("ad-st-danger", "Danger", Color::Danger),
+                    gpui::div().flex().flex_wrap().gap(px(16.)).children([
+                        ("ad-st-accent", Color::Accent, "Sign Out", "Sign out of your account?", "You'll need to sign in again to access your account. Any unsaved changes will be lost.", "Stay Signed In", "Sign Out"),
+                        ("ad-st-success", Color::Success, "Complete Task", "Complete this task?", "This will mark the task as complete and notify all team members. The task will be moved to your completed list.", "Not Yet", "Mark Complete"),
+                        ("ad-st-warning", Color::Warning, "Discard Changes", "Discard unsaved changes?", "You have unsaved changes that will be permanently lost. Are you sure you want to discard them?", "Keep Editing", "Discard"),
+                        ("ad-st-danger", Color::Danger, "Delete Account", "Delete your account?", "This will permanently delete your account and remove all your data from our servers. This action is irreversible.", "Cancel", "Delete Account"),
                     ]
                     .into_iter()
-                    .map(|(key, label, status)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::AlertDialog::new(format!("{label} status")).id(key)
-                                .description("The status colours the icon above the title.")
-                                .is_open(open)
-                                .status(status)
-                                .child(h::AlertDialogCloseTrigger::new())
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                    .filter_map(|(key, status, trigger, heading, body, cancel, confirm)| {
+                        if !crate::control::specimen_wanted(key, cx) {
+                            return None;
+                        }
+                        let colors = cx.colors();
+                        let role = colors.role(status);
+                        let background = role.soft();
+                        let foreground = role.soft_foreground(colors.foreground);
+                        let hover = role.soft_hover();
+                        let button = h::Button::new(el_id(format!("{key}-open")))
+                            .label(trigger)
+                            .sx(|el| el.bg(background).text_color(foreground))
+                            .hover_bg(hover)
+                            .on_press(cx.listener(move |this, _, _, cx| {
+                                this.set_demo_flag(key, true);
+                                cx.notify();
+                            }));
+                        let panel = h::AlertDialog::new(heading).id(key)
+                            .panel_width(px(400.))
+                            .description(body)
+                            .is_open(self.demo_overlay(key))
+                            .status(status)
+                            .child(h::AlertDialogCloseTrigger::new())
+                            .close_child(h::Button::new(el_id(format!("{key}-cancel")))
+                                .label(cancel).variant(Variant::Tertiary))
+                            .close_child(h::Button::new(el_id(format!("{key}-confirm")))
+                                .label(confirm).variant(if status == Color::Danger {
+                                    Variant::Danger
+                                } else {
+                                    Variant::Primary
+                                }))
+                            .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
+                                this.set_demo_flag(key, *v);
+                                cx.notify();
+                            }));
+                        Some(gpui::div().relative().flex().child(button).child(panel))
+                    })).into_any_element(),
                 ),
                 (
                     "Placements",
@@ -836,21 +851,56 @@ impl Gallery {
                 ),
                 (
                     "Custom Backdrop",
-                    stretch_col(vec![overlay_demo(
-                        "ad-custom-bd",
-                        "Open with a blurred backdrop",
-                        h::AlertDialog::new("Blurred").id("ad-custom-bd")
-                            .description("The page behind the panel is blurred.")
-                            .is_open(self.demo_overlay("ad-custom-bd"))
-                            .backdrop(herogpui_core::Backdrop::Blur)
-                            .child(h::AlertDialogCloseTrigger::new())
-                            .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                this.set_demo_flag("ad-custom-bd", *v);
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        cx,
-                    )]),
+                    {
+                        let key = "ad-custom-bd";
+                        let colors = cx.colors();
+                        let danger = colors.danger.soft();
+                        let ink = colors.danger.soft_foreground(colors.foreground);
+                        let (mid, bottom) = if cx.is_dark_theme() { (0.60, 0.95) } else { (0.50, 0.90) };
+                        let red = gpui::Hsla::from(gpui::rgb(0x460809));
+                        let title = "Permanently delete your account?";
+                        specimen_body(key,
+                            gpui::div().relative().flex()
+                                .child(h::Button::new("ad-custom-bd-open")
+                                    .label("Delete Account").variant(Variant::Danger)
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        this.set_demo_flag(key, true);
+                                        cx.notify();
+                                    })))
+                                .child(h::AlertDialog::new(title).id(key)
+                                    .panel_width(px(420.))
+                                    .status(Color::Danger)
+                                    .description("This action cannot be undone. All your data, settings, and content will be permanently removed from our servers. The dramatic red backdrop emphasizes the severity and irreversibility of this decision.")
+                                    .is_open(self.demo_overlay(key))
+                                    .backdrop_child(gpui::div().size_full().bg(colors.backdrop).flex().flex_col()
+                                        .children([(0., mid), (mid, bottom)].into_iter().map(|(from, to)| {
+                                            gpui::div().w_full().flex_1().bg(gpui::linear_gradient(180.,
+                                                gpui::linear_color_stop(red.alpha(from), 0.),
+                                                gpui::linear_color_stop(red.alpha(to), 1.)))
+                                        })))
+                                    .header_child(gpui::div().flex().flex_col().items_center().gap(px(12.))
+                                        .child(gpui::div().flex().items_center().justify_center()
+                                            .size(px(40.)).rounded(px(24.)).bg(danger)
+                                            .child(gpui::svg().size(px(20.)).path(h::icons::WARNING_TRIANGLE).text_color(ink)))
+                                        .child(gpui::div().text_center().text_size(px(16.)).line_height(px(24.))
+                                            .font_weight(gpui::FontWeight::MEDIUM).child(title)))
+                                    .child(h::AlertDialogCloseTrigger::new())
+                                    .footer_child(gpui::div().flex().flex_col().w_full().gap(px(8.))
+                                        .children([("ad-bd-delete", "Delete Forever", Variant::Danger),
+                                            ("ad-bd-keep", "Keep Account", Variant::Primary)]
+                                            .into_iter().map(|(id, label, variant)| {
+                                                h::Button::new(id).label(label).variant(variant).full_width(true)
+                                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                                        this.set_demo_flag(key, false);
+                                                        cx.notify();
+                                                    }))
+                                            })))
+                                    .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
+                                        this.set_demo_flag(key, *v);
+                                        cx.notify();
+                                    })))
+                                .into_any_element(), cx)
+                    },
                 ),
                 (
                     "Dismiss Behavior",

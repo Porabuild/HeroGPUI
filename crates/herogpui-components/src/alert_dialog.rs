@@ -162,6 +162,8 @@ pub struct AlertDialog {
     size: AlertDialogSize,
     panel_width: Option<Pixels>,
     backdrop: Backdrop,
+    backdrop_child: Option<AnyElement>,
+    header_child: Option<AnyElement>,
     placement: ModalPlacement,
     /// `status` on `AlertDialog.Icon`. `None` renders no icon, matching a v3
     /// dialog that does not compose one.
@@ -207,6 +209,8 @@ impl AlertDialog {
             size: AlertDialogSize::default(),
             panel_width: None,
             backdrop: Backdrop::Opaque,
+            backdrop_child: None,
+            header_child: None,
             placement: ModalPlacement::default(),
             status: None,
             // v3 defaults an alert dialog to non-dismissible: the user has to
@@ -281,6 +285,20 @@ impl AlertDialog {
     /// `onOpenChange` — fires with `false` when the dialog is dismissed.
     pub fn on_open_change(mut self, f: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
         self.on_open_change = Some(Arc::new(f));
+        self
+    }
+
+    /// Replaces the default scrim fill with decorative content inside the
+    /// animated, window-sized backdrop. The panel still owns outside presses.
+    pub fn backdrop_child(mut self, content: impl IntoElement) -> Self {
+        self.backdrop_child = Some(content.into_any_element());
+        self
+    }
+
+    /// Replaces the visible icon and heading. The constructor title still
+    /// names the dialog for assistive technology.
+    pub fn header_child(mut self, content: impl IntoElement) -> Self {
+        self.header_child = Some(content.into_any_element());
         self
     }
 
@@ -503,7 +521,7 @@ impl RenderOnce for AlertDialog {
             .when(!layout.overlay_shadow.is_empty(), |e| {
                 e.shadow(layout.overlay_shadow.clone())
             })
-            .child({
+            .child(self.header_child.take().unwrap_or_else(|| {
                 // `.alert-dialog__header` is `flex flex-col gap-3`, and the icon
                 // is a *child* of it: `size-10 rounded-3xl` above the heading,
                 // not a disc floating in the corner.
@@ -534,8 +552,8 @@ impl RenderOnce for AlertDialog {
                         .line_height(px(24.))
                         .font_weight(gpui::FontWeight::MEDIUM)
                         .child(self.title.to_string()),
-                )
-            });
+                ).into_any_element()
+            }));
 
         // `.alert-dialog__body` is one scrolling slot that holds the
         // description and any composed children: `min-h-0 flex-1 scrollbar`,
@@ -555,7 +573,8 @@ impl RenderOnce for AlertDialog {
                 .mt(px(8.))
                 .mx(px(-3.))
                 .p(px(3.))
-                .w_full()
+                // Stretch into the negative margins. A fixed 100% width
+                // loses 6px of text width to padding and wraps early.
                 .min_h_0()
                 .max_h(body_max_h)
                 .overflow_y_scroll()
@@ -708,8 +727,11 @@ impl RenderOnce for AlertDialog {
         let backdrop = div()
             .id(element_id::scoped(&self.id, "backdrop"))
             .absolute()
-            .inset_0()
-            .bg(backdrop_bg);
+            .inset_0();
+        let backdrop = match self.backdrop_child.take() {
+            Some(content) => backdrop.child(content),
+            None => backdrop.bg(backdrop_bg),
+        };
         // v3 fades the backdrop in alongside the panel, and out with it.
         let backdrop = if exiting {
             crate::anim::exiting(
