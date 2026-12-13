@@ -19,6 +19,7 @@ METRICS = ('nativeReference', 'webReference', 'nativeWeb')
 SIZES = ('1024x681', '360x640')
 SURFACES = ('upstream', 'native', 'wasm', 'tests')
 EVIDENCE = ROOT / 'docs/parity/evidence/0.16.3-motion'
+PURPOSE = 'Diagnostic only. Build matches do not verify release cases.'
 
 
 def unique(entries):
@@ -395,7 +396,7 @@ def triage(baseline, extra):
                 for flag in sorted({flag for c in rows for flag in c['flags']})}
     return dict(target=PINNED_RELEASE, builds=builds,
                 byBuild={status:breakdown(status) for status in ('local-build-match','obsolete','unidentified')},
-                purpose='Diagnostic only. Build matches do not verify release cases.',
+                purpose=PURPOSE,
                 distinct=dict(examples=len(catalog), resting=len(cases), interactionSpecs=len(specs),
                               linkedRestSpecs=linked, combinedCases=len(cases) + len(specs) - linked,
                               observedResting=sum(bool(c['observations']) for c in cases.values())),
@@ -408,15 +409,34 @@ def triage(baseline, extra):
                 specsBySection=by_section, interactionSpecs=specs)
 
 
+def check_output(output, baseline, extra):
+    """Allow repeat diagnostics without replacing an input or unrelated file."""
+    inputs = [baseline / f'{corpus}-{size}.json'
+              for size in SIZES for corpus in ('tagged', 'supplemental')]
+    if output.resolve() in {p.resolve() for p in [*inputs, *extra]}:
+        raise ValueError('output must not replace a capture report')
+    if output.is_symlink():
+        raise ValueError('output must not replace a symlink')
+    if output.exists():
+        try:
+            previous = read(output)
+        except (OSError, ValueError) as exc:
+            raise ValueError('output is not a triage report') from exc
+        if not isinstance(previous, dict) or previous.get('purpose') != PURPOSE:
+            raise ValueError('output is not a triage report')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--baseline', type=Path, required=True)
     parser.add_argument('--batch', type=Path, action='append', default=[])
     parser.add_argument('--output', type=Path, default=ROOT / 'target/parity-triage.json')
     args = parser.parse_args()
+    try:
+        check_output(args.output, args.baseline, args.batch)
+    except ValueError as exc:
+        parser.error(str(exc))
     result = triage(args.baseline, args.batch)
-    if args.output.resolve() in {p.resolve() for p in args.batch}:
-        parser.error('output must not replace a capture report')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_json_atomic(args.output, result)
     print(result['distinct'], result['buildCounts'])

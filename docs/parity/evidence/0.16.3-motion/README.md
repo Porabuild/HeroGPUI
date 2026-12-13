@@ -1128,7 +1128,10 @@ review, including regressions between the two renderers.
 
 The Color Field follow-up compares the tagged fixtures with the updated
 examples at 360×640 and 1024×681, 2×, in both themes. The form now shows an empty checkerboard swatch. Its border and
-disabled label still differ, as does the hue unit in the channel editor. Both ports moved closer to the tagged pixels in aggregate while the
+disabled label still differ. The channel editor now renders the hue unit
+and accepts Page Up, Page Down, Home and End. With Hue focused, those keys
+in sequence displayed 301°, 300°, 0° and 360° in Chrome. Form submissions
+keep the numeric channel value. Glyph differences remain visible. Both ports moved closer to the tagged pixels in aggregate while the
 sum of native-to-WASM errors grew. This is a regression to investigate.
 
 For a web timing reproducer, open Color Field → Form Example in a headless

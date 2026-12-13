@@ -1212,6 +1212,18 @@ mod tests {
         assert!(parse("NaN").is_none());
         assert!(parse("12%%").is_none());
         assert!(parse("12%").is_some());
+        assert!(parse("12°").is_none());
+        let hue = |text| {
+            parse_color_field(
+                PickerColor::default(),
+                Some(ColorChannel::Hue),
+                ColorSpace::Hsl,
+                text,
+            )
+        };
+        assert_eq!(hue("300°"), hue("300"));
+        assert!(hue("300°").is_some());
+        assert!(hue("12%").is_none());
     }
 
     #[test]

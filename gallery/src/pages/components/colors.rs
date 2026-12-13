@@ -90,7 +90,7 @@ impl Gallery {
                 .map(|v| {
                     let n = v.channel_in(channel, h::ColorSpace::Hsl);
                     if channel == h::ColorChannel::Hue {
-                        n.round().to_string()
+                        format!("{}°", n.round())
                     } else {
                         format!("{}%", (n * 100.).round())
                     }

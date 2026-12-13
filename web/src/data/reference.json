@@ -4220,7 +4220,7 @@
         "prop": "channel",
         "type": "ColorChannel",
         "default": "—",
-        "description": "Switches from hexadecimal editing to one numeric channel.",
+        "description": "Edit one numeric channel. Hue displays degrees. Page Up and Page Down step once, and Home and End jump to the bounds.",
         "rustOwner": "ColorField",
         "rust": "channel(ColorChannel)",
         "status": "implemented"

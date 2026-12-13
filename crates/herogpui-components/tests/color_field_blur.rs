@@ -148,7 +148,7 @@ fn channel_field_reverts_partial_text_to_the_formatted_value_on_blur(cx: &mut Te
     flush_frame(cx);
     assert_eq!(
         text(cx, &state),
-        "18",
+        "18°",
         "blur restores the formatted committed channel value"
     );
     assert_eq!(recorded.borrow().as_slice(), ["color", "color", "none"]);

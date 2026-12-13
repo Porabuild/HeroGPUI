@@ -38,7 +38,6 @@ syn.workspace = true
 herogpui-core.workspace = true
 herogpui-theme = { workspace = true, features = ["serde"] }
 herogpui-components = { workspace = true, features = ["gallery-source"] }
-herogpui.workspace = true
 
 # Theme hot reload for `HEROGPUI_THEME_DIR` (see `src/main.rs`), native only:
 # the web build links this crate's library and has no file system to poll.
@@ -50,6 +49,8 @@ herogpui-theme = { workspace = true, features = ["serde", "watch"] }
 serde_json = "1"
 
 [dev-dependencies]
+# Only the generated snippet tests import the public facade.
+herogpui.workspace = true
 gpui = { workspace = true, features = ["test-support"] }
 
 [lints]

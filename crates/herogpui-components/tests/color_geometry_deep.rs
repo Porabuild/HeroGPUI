@@ -967,7 +967,7 @@ fn color_slider_pointer_snaps_to_the_channel_step(cx: &mut TestAppContext) {
 fn channel_color_field_steps_with_up_and_down(cx: &mut TestAppContext) {
     let recorded = events();
     let state = cx.new(|cx| InputState::with_value(cx, "180"));
-    let state_for_view = state;
+    let state_for_view = state.clone();
     let for_view = recorded.clone();
     let cx = open_host(cx, move || {
         let recorded = for_view.clone();
@@ -987,9 +987,19 @@ fn channel_color_field_steps_with_up_and_down(cx: &mut TestAppContext) {
     click(cx, 60., 18.);
     press(cx, "up");
     press(cx, "down");
+    press(cx, "pageup");
+    press(cx, "pagedown");
+    press(cx, "home");
+    press(cx, "home");
+    press(cx, "end");
+    press(cx, "up");
+    assert_eq!(
+        state.read_with(cx, |field, _| field.value().to_owned()),
+        "360°"
+    );
     assert_eq!(
         recorded.borrow().as_slice(),
-        ["181", "180"],
+        ["181", "180", "181", "180", "0", "360"],
         "the pinned ColorChannelField delegates to NumberField's one-step spinbutton keys"
     );
 }

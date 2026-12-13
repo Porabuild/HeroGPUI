@@ -454,7 +454,12 @@ pub(super) fn parse_color_field(
         None => PickerColor::from_hex(text),
         Some(channel) => {
             let text = text.trim();
-            let mut number: f32 = text.strip_suffix('%').unwrap_or(text).trim().parse().ok()?;
+            let digits = match channel {
+                ColorChannel::Hue => text.strip_suffix('°'),
+                c if is_normalized_channel(c) => text.strip_suffix('%'),
+                _ => None,
+            };
+            let mut number: f32 = digits.unwrap_or(text).trim().parse().ok()?;
             if is_normalized_channel(channel) {
                 number /= 100.0;
             }
@@ -511,7 +516,9 @@ pub(super) fn format_color_channel_value(
     color_space: ColorSpace,
 ) -> String {
     let value = value.channel_in(channel, color_space);
-    if is_normalized_channel(channel) {
+    if channel == ColorChannel::Hue {
+        format!("{}°", value.round())
+    } else if is_normalized_channel(channel) {
         format!("{}%", (value * 100.0).round())
     } else {
         format!("{}", value.round())
@@ -520,6 +527,7 @@ pub(super) fn format_color_channel_value(
 
 #[allow(clippy::too_many_arguments)] // mirrors the state, callback and field channels in one event
 pub(super) fn report_color_field_change(
+    previous: Option<PickerColor>,
     next: PickerColor,
     channel: ColorChannel,
     color_space: ColorSpace,
@@ -534,6 +542,9 @@ pub(super) fn report_color_field_change(
         state.set_value(text);
         cx.notify();
     });
+    if previous == Some(next) {
+        return;
+    }
     if let Some(held) = own {
         held.update(cx, |value, cx| {
             *value = Some(next);
@@ -941,7 +952,8 @@ impl RenderOnce for ColorField {
                 .id(element_id::scoped(&self.id, "channel-events"))
                 .child(rendered);
             if self.on_change.is_some() || own.is_some() {
-                let key_value = self.value.unwrap_or_default();
+                let previous = self.value;
+                let key_value = previous.unwrap_or_default();
                 let key_space = self.color_space;
                 let key_state = state.clone();
                 let key_own = own.clone();
@@ -954,13 +966,20 @@ impl RenderOnce for ColorField {
                         crate::validation::queue_commit(&key_commit, cx);
                         return;
                     }
-                    let direction = match event.keystroke.key.as_str() {
-                        "up" => 1.0,
-                        "down" => -1.0,
+                    // useSpinButton falls back to a single increment when
+                    // useNumberField supplies no page-specific handlers.
+                    let (min, max) = channel.range();
+                    let next = match event.keystroke.key.as_str() {
+                        "up" | "pageup" => step_color_channel(key_value, channel, key_space, 1.),
+                        "down" | "pagedown" => {
+                            step_color_channel(key_value, channel, key_space, -1.)
+                        }
+                        "home" => key_value.with_channel_in(channel, key_space, min),
+                        "end" => key_value.with_channel_in(channel, key_space, max),
                         _ => return,
                     };
-                    let next = step_color_channel(key_value, channel, key_space, direction);
                     report_color_field_change(
+                        previous,
                         next,
                         channel,
                         key_space,
@@ -1001,6 +1020,7 @@ impl RenderOnce for ColorField {
                         let next =
                             step_color_channel(wheel_value, channel, wheel_space, dy.signum());
                         report_color_field_change(
+                            previous,
                             next,
                             channel,
                             wheel_space,

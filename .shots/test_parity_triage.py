@@ -8,6 +8,22 @@ import parity_triage as triage
 
 
 class TriageTests(unittest.TestCase):
+    def test_output_cannot_replace_baseline_batches_or_other_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            batch = root / 'batch.json'
+            for source in [batch, root / 'tagged-360x640.json', root / 'supplemental-1024x681.json']:
+                with self.assertRaisesRegex(ValueError, 'capture report'):
+                    triage.check_output(source, root, [batch])
+            other = root / 'evidence.json'
+            other.write_text('{"status":"measured-gap"}')
+            with self.assertRaisesRegex(ValueError, 'not a triage report'):
+                triage.check_output(other, root, [])
+            report = root / 'triage.json'
+            triage.check_output(report, root, [])
+            report.write_text(json.dumps(dict(purpose=triage.PURPOSE)))
+            triage.check_output(report, root, [])
+
     def test_duplicate_mapping_is_not_silently_overwritten(self):
         with self.assertRaisesRegex(ValueError, 'duplicate key'):
             triage.unique([('field/a', 'field/b'), ('field/a', 'field/c')])
