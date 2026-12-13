@@ -1030,9 +1030,9 @@ impl Gallery {
             let email = self.demo_text(if surface { "fset-email" } else { "fs-email" }, "", cx);
             let bio = self.demo_text(if surface { "fset-bio" } else { "fs-bio" }, "", cx);
             let form = h::Form::new()
-                .field(h::FormField::text(name.clone()).is_required(true))
-                .field(h::FormField::text(email.clone()).is_required(true))
-                .field(h::FormField::text_area(bio.clone()).is_required(true))
+                .field(h::FormField::text(name.clone()).default_text(name.clone(), "").is_required(true))
+                .field(h::FormField::text(email.clone()).default_text(email.clone(), "").is_required(true))
+                .field(h::FormField::text_area(bio.clone()).default_text(bio.clone(), "").is_required(true))
                 // v3's `onSubmit` alerts; the toast is the
                 // gallery's transient stand-in for it.
                 .on_submit(cx.listener(|_, _: &h::FormData, _, cx| {
@@ -1306,139 +1306,128 @@ impl Gallery {
                 // password, per-field validators, and Submit/Reset.
                 (
                     "Usage", "The wired Submit button and Enter in a focused field run the same submission: each field's validator reports its message on the field, a failing field blocks submission, and Reset clears the form.",
-                    col(vec![
-                        gpui::div()
-                            .w(px(384.))
-                            .child({
-                                // The Usage fields own their state; the
-                                // shared `input_*` entities belong to the
-                                // Input/Fieldset page demos.
-                                let email = self.demo_text("form-email", "", cx);
-                                let password = self.demo_text("form-password", "", cx);
-                                let form = h::Form::new()
-                                    .field(h::FormField::text(email.clone()).is_required(true))
-                                    .field(
-                                        h::FormField::text(password.clone()).is_required(true),
-                                    )
-                                    // v3's `onSubmit` alerts; the toast is the
-                                    // gallery's transient stand-in for it.
-                                    .on_submit(cx.listener(|_, _: &h::FormData, _, cx| {
-                                        h::Toast::new("Form submitted successfully!")
-                                            .push(
-                                                Some(std::time::Duration::from_secs(4)),
-                                                cx,
-                                            );
-                                    }))
-                                    .on_invalid(cx.listener(|_, _: &h::FormData, _, cx| {
-                                        h::Toast::new(
-                                            "Validation failed — see the field messages",
-                                        )
+                    gpui::div()
+                        .w(px(384.)).max_w_full()
+                        .child({
+                            // The Usage fields own their state; the
+                            // shared `input_*` entities belong to the
+                            // Input/Fieldset page demos.
+                            let email = self.demo_text("form-email", "", cx);
+                            let password = self.demo_text("form-password", "", cx);
+                            let form = h::Form::new()
+                                .field(h::FormField::text(email.clone()).default_text(email.clone(), "").is_required(true))
+                                .field(
+                                    h::FormField::text(password.clone()).default_text(password.clone(), "").is_required(true),
+                                )
+                                // v3's `onSubmit` alerts; the toast is the
+                                // gallery's transient stand-in for it.
+                                .on_submit(cx.listener(|_, _: &h::FormData, _, cx| {
+                                    h::Toast::new("Form submitted successfully!")
                                         .push(
                                             Some(std::time::Duration::from_secs(4)),
                                             cx,
                                         );
-                                    }));
-                                let submit = form.submit_handler();
-                                let reset = form.reset_handler();
-                                form.child(
-                                    h::TextField::new(email)
-                                        .name("email")
-                                        .input_type(h::InputType::Email)
-                                        .is_required(true)
-                                        .label("Email")
-                                        .placeholder("john@example.com")
-                                        .full_width()
-                                        .validate(|value| {
-                                            // v3's /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.
-                                            let mut parts = value.split('@');
-                                            let local = parts.next().unwrap_or("");
-                                            let domain = parts.next();
-                                            let valid = parts.next().is_none()
-                                                && !local.is_empty()
-                                                && local.chars().all(|c| {
-                                                    c.is_ascii_alphanumeric()
-                                                        || "._%+-".contains(c)
-                                                })
-                                                && domain.is_some_and(|d| {
-                                                    d.rsplit_once('.').is_some_and(
-                                                        |(host, tld)| {
-                                                            !host.is_empty()
-                                                                && host.chars().all(|c| {
-                                                                    c.is_ascii_alphanumeric()
-                                                                        || "-.".contains(c)
+                                }));
+                            let submit = form.submit_handler();
+                            let reset = form.reset_handler();
+                            form.child(
+                                h::TextField::new(email)
+                                    .name("email")
+                                    .input_type(h::InputType::Email)
+                                    .is_required(true)
+                                    .label("Email")
+                                    .placeholder("john@example.com")
+                                    .full_width()
+                                    .validate(|value| {
+                                        // v3's /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.
+                                        let mut parts = value.split('@');
+                                        let local = parts.next().unwrap_or("");
+                                        let domain = parts.next();
+                                        let valid = parts.next().is_none()
+                                            && !local.is_empty()
+                                            && local.chars().all(|c| {
+                                                c.is_ascii_alphanumeric()
+                                                    || "._%+-".contains(c)
+                                            })
+                                            && domain.is_some_and(|d| {
+                                                d.rsplit_once('.').is_some_and(
+                                                    |(host, tld)| {
+                                                        !host.is_empty()
+                                                            && host.chars().all(|c| {
+                                                                c.is_ascii_alphanumeric()
+                                                                    || "-.".contains(c)
+                                                            })
+                                                            && tld.len() >= 2
+                                                            && tld
+                                                                .chars()
+                                                                .all(|c| {
+                                                                    c.is_ascii_alphabetic()
                                                                 })
-                                                                && tld.len() >= 2
-                                                                && tld
-                                                                    .chars()
-                                                                    .all(|c| {
-                                                                        c.is_ascii_alphabetic()
-                                                                    })
-                                                        },
-                                                    )
-                                                });
-                                            if valid {
-                                                None
-                                            } else {
-                                                Some(
-                                                    "Please enter a valid email address".into(),
+                                                    },
                                                 )
-                                            }
-                                        }),
-                                )
-                                .child(
-                                    h::TextField::new(password)
-                                        .name("password")
-                                        .input_type(h::InputType::Password)
-                                        .is_required(true)
-                                        .label("Password")
-                                        .placeholder("Enter your password")
-                                        .full_width()
-                                        .description(
-                                            "Must be at least 8 characters with 1 uppercase and 1 number",
-                                        )
-                                        .validate(|value| {
-                                            if value.len() < 8 {
-                                                return Some(
-                                                    "Password must be at least 8 characters"
-                                                        .into(),
-                                                );
-                                            }
-                                            if !value.chars().any(|c| c.is_ascii_uppercase()) {
-                                                return Some(
-                                                    "Password must contain at least one uppercase letter"
-                                                        .into(),
-                                                );
-                                            }
-                                            if !value.chars().any(|c| c.is_ascii_digit()) {
-                                                return Some(
-                                                    "Password must contain at least one number"
-                                                        .into(),
-                                                );
-                                            }
+                                            });
+                                        if valid {
                                             None
-                                        }),
-                                )
-                                .child(
-                                    gpui::div()
-                                        .flex()
-                                        .gap(px(8.))
-                                        .child(
-                                            h::Button::new("form-submit").aria_label("Submit")
-                                                .child(icon(h::icons::CHECK, cx))
-                                                .child("Submit")
-                                                .on_press(move |_, w, cx| submit(w, cx)),
-                                        )
-                                        .child(
-                                            h::Button::new("form-reset")
-                                                .label("Reset")
-                                                .variant(Variant::Secondary)
-                                                .on_press(move |_, w, cx| reset(w, cx)),
-                                        ),
-                                )
-                                .into_any_element()
-                            })
-                            .into_any_element(),
-                    ]),
+                                        } else {
+                                            Some(
+                                                "Please enter a valid email address".into(),
+                                            )
+                                        }
+                                    }),
+                            )
+                            .child(
+                                h::TextField::new(password)
+                                    .name("password")
+                                    .input_type(h::InputType::Password)
+                                    .is_required(true)
+                                    .label("Password")
+                                    .placeholder("Enter your password")
+                                    .full_width()
+                                    .description(
+                                        "Must be at least 8 characters with 1 uppercase and 1 number",
+                                    )
+                                    .validate(|value| {
+                                        if value.encode_utf16().count() < 8 {
+                                            return Some(
+                                                "Password must be at least 8 characters"
+                                                    .into(),
+                                            );
+                                        }
+                                        if !value.chars().any(|c| c.is_ascii_uppercase()) {
+                                            return Some(
+                                                "Password must contain at least one uppercase letter"
+                                                    .into(),
+                                            );
+                                        }
+                                        if !value.chars().any(|c| c.is_ascii_digit()) {
+                                            return Some(
+                                                "Password must contain at least one number"
+                                                    .into(),
+                                            );
+                                        }
+                                        None
+                                    }),
+                            )
+                            .child(
+                                gpui::div()
+                                    .flex()
+                                    .gap(px(8.))
+                                    .child(
+                                        h::Button::new("form-submit").aria_label("Submit")
+                                            .child(gpui::svg().path("herogpui/icons/form-check.svg"))
+                                            .child("Submit")
+                                            .on_press(move |_, w, cx| submit(w, cx)),
+                                    )
+                                    .child(
+                                        h::Button::new("form-reset")
+                                            .label("Reset")
+                                            .variant(Variant::Secondary)
+                                            .on_press(move |_, w, cx| reset(w, cx)),
+                                    ),
+                            )
+                            .into_any_element()
+                        })
+                        .into_any_element(),
                 ),
                 ("Server Errors", "`ValidationErrors` is a record of server errors keyed by field name. The Form routes each name into that field's own error slot: editing a field clears only its message while its sibling keeps theirs, Reset hides them all, and a re-render that passes the same record re-arms nothing. New response supplies a genuinely new record — identical content, fresh identity — so both messages re-arm.", {
                     let email = self.demo_text("form-srv-email", "ada@example.com", cx);
@@ -1458,8 +1447,8 @@ impl Gallery {
                         .with_borrow(|slot| slot.as_ref().expect("seeded below").clone());
                     let form = h::Form::new()
                         .validation_errors(record)
-                        .field(h::FormField::text(email.clone()))
-                        .field(h::FormField::text(name.clone()))
+                        .field(h::FormField::text(email.clone()).default_text(email.clone(), "ada@example.com"))
+                        .field(h::FormField::text(name.clone()).default_text(name.clone(), "Ada"))
                         .on_submit(cx.listener(|this, data: &h::FormData, _, cx| {
                             let body = data
                                 .iter()

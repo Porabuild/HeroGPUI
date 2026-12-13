@@ -63,6 +63,7 @@ assets! {
     "herogpui/icons/accordion-plus.svg" => "herogpui/icons/accordion-plus.svg",
     "herogpui/icons/search-clear.svg" => "herogpui/icons/search-clear.svg",
     "herogpui/icons/tray.svg" => "herogpui/icons/tray.svg",
+    "herogpui/icons/form-check.svg" => "herogpui/icons/form-check.svg",
     "herogpui/icons/check.svg" => "herogpui/icons/check.svg",
     "herogpui/icons/calendar.svg" => "herogpui/icons/calendar.svg",
     "herogpui/icons/chevron_down.svg" => "herogpui/icons/chevron_down.svg",
