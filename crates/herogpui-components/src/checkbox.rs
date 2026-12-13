@@ -134,7 +134,7 @@ fn fill_layer(
     let scale_value = scale.value();
     let scaled = colored.with_animation(
         element_id::indexed(id, "fill-scale", scale.generation()),
-        gpui::Animation::new(Duration::from_millis(FILL_SCALE_MS))
+        gpui::Animation::new(scale.binary_duration(FILL_SCALE_MS, 1. - FILL_REST_SCALE))
             .with_easing(|t| crate::anim::Curve::Linear.at(t)),
         move |el, delta| {
             let value = scale_from + (scale_to - scale_from) * delta;
@@ -154,7 +154,7 @@ fn fill_layer(
     scaled
         .with_animation(
             element_id::indexed(id, "fill-fade", opacity.generation()),
-            gpui::Animation::new(Duration::from_millis(FILL_FADE_MS))
+            gpui::Animation::new(opacity.binary_duration(FILL_FADE_MS, 1.))
                 .with_easing(|t| crate::anim::Curve::Linear.at(t)),
             move |el, delta| {
                 let value = opacity_from + (opacity_to - opacity_from) * delta;
@@ -227,17 +227,22 @@ fn check_layer(
     }
 
     let (from, to) = (tween.from(), tween.target());
-    let (duration, easing): (u64, Box<dyn Fn(f32) -> f32>) = if to > from {
-        let total = (CHECK_DRAW_DELAY_MS + CHECK_DRAW_MS) as f32;
-        let delay = CHECK_DRAW_DELAY_MS as f32;
-        let span = CHECK_DRAW_MS as f32;
+    let (duration, easing): (Duration, Box<dyn Fn(f32) -> f32>) = if to > from {
+        let delay = Duration::from_millis(CHECK_DRAW_DELAY_MS);
+        let span = tween.binary_duration(CHECK_DRAW_MS, 1.);
+        let total = delay + span;
         (
-            CHECK_DRAW_DELAY_MS + CHECK_DRAW_MS,
-            Box::new(move |t: f32| ((t * total - delay) / span).clamp(0., 1.)),
+            total,
+            Box::new(move |t: f32| {
+                if t >= 1. {
+                    return 1.;
+                }
+                ((t * total.as_secs_f32() - delay.as_secs_f32()) / span.as_secs_f32()).clamp(0., 1.)
+            }),
         )
     } else {
         (
-            CHECK_UNDRAW_MS,
+            tween.binary_duration(CHECK_UNDRAW_MS, 1.),
             Box::new(crate::anim::tailwind_default_ease()),
         )
     };
@@ -245,7 +250,7 @@ fn check_layer(
     canvas
         .with_animation(
             element_id::indexed(id, "check-draw", tween.generation()),
-            gpui::Animation::new(Duration::from_millis(duration)).with_easing(easing),
+            gpui::Animation::new(duration).with_easing(easing),
             move |el, delta| {
                 progress.set(from + (to - from) * delta);
                 el

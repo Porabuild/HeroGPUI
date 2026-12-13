@@ -393,7 +393,7 @@ const CHECKBOX_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: "CheckIcon strokeDasharray 22, dashoffset 44 <-> 66",
         value: "draw stroke-dashoffset 150ms linear after 15ms; undraw over the base 200ms default ease",
-        description: "The checkmark stroke draws in on selection and undraws on unselection.",
+        description: "The stroke draws on selection and retracts on unselection. Reversals shorten the remaining stroke and fill motion proportionally while preserving the draw delay.",
         rust: "check_layer canvas stroke reveal",
         status: ImplementationStatus::Implemented,
     },

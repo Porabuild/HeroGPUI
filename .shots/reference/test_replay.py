@@ -64,10 +64,21 @@ class ReplayTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'unsupported input'):
                 plan(self.native, self.csv)
 
+    def test_keyboard_steps_preserve_timestamps_and_modifiers(self):
+        for token, code, number, modifiers in [('tab', 'Tab', 9, 0), ('shift-tab', 'Tab', 9, 8),
+                                                ('space', 'Space', 32, 0), ('down', 'ArrowDown', 40, 0)]:
+            self.fields[-1] = f'input=key:{token} wait:32'
+            job = plan(self.native, self.csv)
+            self.assertEqual(job['keyboard'], {'1': dict(key=' ' if token == 'space' else code,
+                                                         code=code, windowsVirtualKeyCode=number,
+                                                         modifiers=modifiers)})
+            self.assertEqual(job['frames'][1], ['0001.png', '1', '16666'])
+
     def test_rejects_unsupported_steps_and_specimens(self):
-        self.fields[-1] = 'input=key:tab wait:32'
+        self.fields[-1] = 'input=key:cmd-q wait:32'
         with self.assertRaisesRegex(ValueError, 'unsupported input'):
             plan(self.native, self.csv)
+        self.fields[-1] = 'input=key:tab wait:32'
         self.fields.append('specimen=a')
         with self.assertRaisesRegex(ValueError, 'component preview'):
             plan(self.native, self.csv)

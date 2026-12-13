@@ -23,6 +23,7 @@ const {
   theme,
   motion,
   actions,
+  keyboard = {},
   syncLoop = false,
   frames: rows,
   viewport,
@@ -66,6 +67,13 @@ function inject(installTimers) {
   };
   performance.now = () => (locked ? t0 + t : now());
   const events = [];
+  for (const type of ["keydown", "keyup"]) {
+    document.addEventListener(type, (e) => {
+      // The gallery forwards keys to its IME textarea. Count only the
+      // original browser event, even when the focused control changes.
+      if (e.isTrusted) events.push([type, e.code, e.shiftKey, e.target.tagName]);
+    }, true);
+  }
   for (const type of [
     "pointermove",
     "pointerleave",
@@ -100,9 +108,13 @@ function inject(installTimers) {
   };
   window.draw = async () => {
     const keys = [...queue.keys()];
+    let callbacks = 0;
     for (const k of keys) {
       const q = queue.get(k);
-      if (q && queue.delete(k)) q.fn(t0 + t);
+      if (q && queue.delete(k)) {
+        callbacks++;
+        q.fn(t0 + t);
+      }
     }
     await new Promise((r) => raf(() => raf(r)));
     // A scroll timeline uses percentages. Preserve the browser's actual
@@ -137,7 +149,10 @@ function inject(installTimers) {
       t,
       events: events.splice(0),
       timerCallbacks,
-      callbacks: keys.length,
+      callbacks,
+      focus: document.activeElement?.getAttribute("aria-label") || document.activeElement?.tagName,
+      checked: Array.from(document.querySelectorAll("input[type=checkbox], [role=checkbox]"),
+        (el) => el.getAttribute("aria-checked") ?? String(el.checked)),
       animations,
       scroll,
       pressed: b?.hasAttribute("data-pressed"),
@@ -253,11 +268,17 @@ async function record(kind) {
     const report = [];
     for (const [file, step, us] of rows) {
       await ev("beforeFrame(" + us / 1000 + ")");
-      let typed;
+      let typed, key;
       if (+step !== prev) {
         prev = +step;
         const [op, xy] = actions[prev - 1].split(":");
-        if (op === "type") {
+        if (op === "key") {
+          key = keyboard[prev];
+          if (!key) throw Error("Missing key mapping at step " + step);
+          for (const type of ["keyDown", "keyUp"]) {
+            await cdp.send("Input.dispatchKeyEvent", { type, ...key });
+          }
+        } else if (op === "type") {
           // Native Step::Type dispatches each character in the same step.
           typed = xy.replaceAll("_", " ");
           for (const text of typed) await cdp.send("Input.insertText", { text });
@@ -282,6 +303,13 @@ async function record(kind) {
         }
       }
       const meta = await ev("draw()");
+      if (key) {
+        const keys = meta.events.filter(([kind]) => kind === "keydown" || kind === "keyup");
+        if (keys.length !== 2 || keys[0][0] !== "keydown" || keys[1][0] !== "keyup" ||
+            keys.some(([, code, shift]) => code !== key.code || shift !== Boolean(key.modifiers & 8))) {
+          throw Error("Incomplete keyboard dispatch at step " + step);
+        }
+      }
       if (typed !== undefined) {
         const inserted = meta.events.filter(([kind]) => kind === "input").map((e) => e[2]).join("");
         if (inserted !== typed) throw Error("Text insertion missed the editor at step " + step);

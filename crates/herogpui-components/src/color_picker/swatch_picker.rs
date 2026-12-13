@@ -542,8 +542,10 @@ impl RenderOnce for ColorSwatchPicker {
                                 "indicator-scale",
                                 indicator_scale.generation(),
                             ),
-                            Animation::new(Duration::from_millis(SWATCH_INDICATOR_TRANSITION_MS))
-                                .with_easing(crate::anim::ease_out()),
+                            Animation::new(
+                                indicator_scale.binary_duration(SWATCH_INDICATOR_TRANSITION_MS, 1.),
+                            )
+                            .with_easing(crate::anim::ease_out()),
                             move |el, delta| {
                                 let next = from + (target - from) * delta;
                                 value.set(next);

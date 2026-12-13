@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "02cf23d64750456c817f22308a84185ed267f4767240d00bfc8ea077413f719e",
+  "inputsSha256": "a2eb2354673658c30334bb3402a5656dbeecfb97db5bf0bdb5b953319755627d",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -767,7 +767,7 @@
       "descriptionSha256": "b480e3e8e1a405cf93610685d3877ea97e5c8edd560548cfc8276aee2035feea"
     },
     "color-field/Form Example": {
-      "codeSha256": "d886dd26779a21a03f86f21d13cf4804bb771f8f3066c73b06ff0782246daf93",
+      "codeSha256": "22280fb12015aefaadb70c0e8d85dd3d0df13703e164f25df055233ce5c4f06a",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "color-field/Full Width": {

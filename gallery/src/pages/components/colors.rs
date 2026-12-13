@@ -4,6 +4,15 @@
 use super::forms::pending_submit;
 use super::*;
 
+fn color_preview(id: &'static str, value: Option<h::PickerColor>) -> h::ColorField {
+    let field = h::ColorField::new(id, value);
+    if value.is_some() {
+        field
+    } else {
+        field.prefix(h::ColorSwatch::new(h::PickerColor::default().with_alpha(0.)).size(SizeXl::Xs))
+    }
+}
+
 fn color_stack(width: f32) -> gpui::Div {
     gpui::div()
         .flex()
@@ -156,7 +165,7 @@ impl Gallery {
             .gap(px(16.))
             .child(
                 color_stack(280.).child(
-                    h::ColorField::new("cf-ctl", value)
+                    color_preview("cf-ctl", value)
                         .state(state.clone())
                         .name("color")
                         .full_width(true)
@@ -494,7 +503,7 @@ impl Gallery {
                         let form = h::Form::new().field(h::FormField::text(state.clone()).name("brand-color"))
                             .on_submit(cx.listener(submit_brand_color));
                         let submit = form.submit_handler();
-                        form.child(h::ColorField::new("cf-form", parsed)
+                        form.child(color_preview("cf-form", parsed)
                             .state(state).full_width(true).label("Brand Color")
                             .name("brand-color").placeholder("#000000")
                             .description("Choose your brand's primary color")

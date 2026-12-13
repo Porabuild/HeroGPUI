@@ -234,7 +234,7 @@ Toast Setup displays Rust installation code and a copy action. Keep that
 recipe out of the React image corpus and test its code and copy action in
 the gallery.
 
-## Replay pointer transitions
+## Replay pointer and keyboard transitions
 
 Install the same dependencies and build the local WASM gallery as above.
 Use a new output directory for each replay. The native driver requires a
@@ -257,6 +257,17 @@ use `move:-1,-1 exit`. Chrome emits the leave on that out-of-bounds move.
 Confirm the same point hits the same control in all three initial images.
 An unmatched label or control requires separate review even if its box
 has the expected dimensions.
+
+For keyboard transitions use a complete key press per step. Supported
+`key:` values are `tab`, `shift-tab`, `enter`, `space`, `escape`, `left`,
+`right`, `up`, `down`, `home`, `end`, `pageup` and `pagedown`. For example,
+on Checkbox Usage at 360 × 240, replay
+`move:-1,-1 exit key:tab wait:100 key:space wait:300 key:space wait:120 key:space`
+with `--plain-stage --frames --fps 60 --settle-ms 340`. This interrupts
+the second transition before it settles. Check the logged key pairs,
+focus targets, checked states and animation durations in `browser.json`
+against the pixels. Native Metal input is synthetic. Verify actual macOS
+window focus separately before drawing accessibility conclusions.
 
 For editable fields, click the editor or its associated label before a
 `type:ab` step. Use lowercase ASCII letters, digits and underscores. An

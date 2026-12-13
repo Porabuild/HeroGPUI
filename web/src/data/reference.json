@@ -3070,7 +3070,7 @@
       },
       {
         "token": ".color-swatch-picker__indicator transition",
-        "description": "The built-in or caller indicator wrapper interpolates its selected scale over the pinned 150ms ease-out path.",
+        "description": "The built-in or caller indicator wrapper interpolates its selected scale over 150ms with ease-out. A reversal uses the remaining distance from the displayed scale.",
         "rust": "indicator-scale Tween",
         "status": "implemented"
       }
@@ -6198,7 +6198,7 @@
       },
       {
         "token": "CheckIcon strokeDasharray 22, dashoffset 44 <-> 66",
-        "description": "The checkmark stroke draws in on selection and undraws on unselection.",
+        "description": "The stroke draws on selection and retracts on unselection. Reversals shorten the remaining stroke and fill motion proportionally while preserving the draw delay.",
         "rust": "check_layer canvas stroke reveal",
         "status": "implemented"
       },

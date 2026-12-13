@@ -495,7 +495,7 @@ fn rotating_indicator_with_angle_easing(
     let from = rotation.from();
     let to = rotation.target();
     let value = rotation.value();
-    let animation = gpui::Animation::new(Duration::from_millis(duration_ms));
+    let animation = gpui::Animation::new(rotation.binary_duration(duration_ms, 1.));
     let animation = match easing {
         IndicatorEasing::TailwindDefault => animation.with_easing(tailwind_default_ease()),
         IndicatorEasing::EaseOut => animation.with_easing(ease_out()),
@@ -527,6 +527,24 @@ pub(crate) struct Tween<T: Copy + PartialEq + 'static> {
     generation: usize,
     from: T,
     value: Rc<Cell<T>>,
+}
+
+impl Tween<f32> {
+    /// CSS reversing shortening for a scalar alternating between two fixed
+    /// endpoints. The eased distance back to the target already includes any
+    /// earlier reversal. Keep it fixed for the generation, independent of
+    /// subsequent frames. A positive transition delay is added separately.
+    pub(crate) fn binary_duration(&self, ms: u64, span: f32) -> Duration {
+        let full = Duration::from_millis(ms);
+        let distance = (self.target - self.from).abs();
+        if span <= 0. || distance >= span {
+            return full;
+        }
+        // A sibling track can still be in flight when this one is constant.
+        // Avoid a zero denominator in GPUI's first frame.
+        full.mul_f64(f64::from(distance / span))
+            .max(Duration::from_nanos(1))
+    }
 }
 
 impl<T: Copy + PartialEq + 'static> Tween<T> {
@@ -1107,7 +1125,8 @@ pub(crate) fn pressed_with_background_ramp(
         // `with_animation` keeps its own frames coming until it settles, and
         // every painted value is written back into the tween, which is where
         // a later generation resumes from.
-        let transform_ms = timing.transform_ms;
+        let transform_duration =
+            scale_tween.binary_duration(timing.transform_ms, (1. - b.scale).abs());
         let transform = timing.transform;
         let scale_from = scale_tween.from();
         let scale_to = scale_tween.target();
@@ -1144,7 +1163,7 @@ pub(crate) fn pressed_with_background_ramp(
                     )
                     .with_animation(
                         transform_id,
-                        transform_animation(transform_ms, transform),
+                        transform_animation(transform_duration, transform),
                         move |el, delta| {
                             let s = geometry(delta);
                             el.map_element(|skin| skin_at_scale(skin, s, &b, &resting_corners))
@@ -1155,7 +1174,7 @@ pub(crate) fn pressed_with_background_ramp(
             None => {
                 let animated = el.with_animation(
                     transform_id,
-                    transform_animation(transform_ms, transform),
+                    transform_animation(transform_duration, transform),
                     move |skin, delta| {
                         let s = geometry(delta);
                         skin_at_scale(skin, s, &b, &resting_corners)
@@ -1197,8 +1216,8 @@ pub(crate) fn pressed_with_background_ramp(
 }
 
 /// The `transform` track's pinned duration and curve, as an [`gpui::Animation`].
-fn transform_animation(ms: u64, curve: Curve) -> gpui::Animation {
-    gpui::Animation::new(Duration::from_millis(ms)).with_easing(move |t| curve.at(t))
+fn transform_animation(duration: Duration, curve: Curve) -> gpui::Animation {
+    gpui::Animation::new(duration).with_easing(move |t| curve.at(t))
 }
 
 /// `[data-exiting]` duration. Every overlay in v3 leaves in `duration-100`.
@@ -2704,6 +2723,24 @@ mod tests {
     use super::*;
     use gpui::px;
     use herogpui_theme::{set_reduce_motion, set_theme, Theme, ThemeProvider};
+
+    #[test]
+    fn binary_duration_shortens_only_the_remaining_eased_span() {
+        let mut fade = Tween::settled(0.0_f32);
+        fade.target = 1.;
+        assert_eq!(fade.binary_duration(200, 1.), Duration::from_millis(200));
+        fade.from = 0.25;
+        fade.value.set(0.75);
+        assert_eq!(fade.binary_duration(200, 1.), Duration::from_millis(150));
+        fade.from = 0.75;
+        fade.target = 0.;
+        assert_eq!(fade.binary_duration(200, 1.), Duration::from_millis(150));
+        fade.from = 0.875;
+        fade.target = 1.;
+        assert_eq!(fade.binary_duration(100, 0.25), Duration::from_millis(50));
+        fade.from = 1.;
+        assert!(!fade.binary_duration(100, 0.25).is_zero());
+    }
 
     #[test]
     fn press_scales_resolved_corners_without_erasing_partial_overrides() {

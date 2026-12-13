@@ -1127,9 +1127,8 @@ only identifies the captured artifact. The raw errors remain open for
 review, including regressions between the two renderers.
 
 The Color Field follow-up compares the tagged fixtures with the updated
-examples at 360×640 and 1024×681, 2×, in both themes. The form still differs
-in its empty swatch and disabled label, and the channel editor in its hue
-unit. Both ports moved closer to the tagged pixels in aggregate while the
+examples at 360×640 and 1024×681, 2×, in both themes. The form now shows an empty checkerboard swatch. Its border and
+disabled label still differ, as does the hue unit in the channel editor. Both ports moved closer to the tagged pixels in aggregate while the
 sum of native-to-WASM errors grew. This is a regression to investigate.
 
 For a web timing reproducer, open Color Field → Form Example in a headless
@@ -1140,3 +1139,20 @@ conclusions from a stalled frame. A hidden target stopped producing frames
 even with timer throttling disabled. The smoke launcher now emulates a
 focused page by default. Pass `emulateFocus: false` for window blur tests.
 This workaround supplies no evidence of OS focus or background rendering.
+
+### Keyboard reversal
+
+[Checkbox Usage](checkbox-keyboard.json) stores the full-frame and control
+differences before and after shortening interrupted transitions. Follow the
+[fixed-clock keyboard recipe](../../fixtures.md#replay-pointer-and-keyboard-transitions).
+The crop covers physical x = 126 through 185 and y = 210 through 269 at
+2×. The states are unchecked, focused, checked, unchecked and checked.
+The two browser traces report the original key events and checkbox state.
+Read the native Metal trace as visual evidence of synthetic input only.
+
+The final selection now reaches its settled pixels on the same frame as
+the pinned reference. The reference shortens its reversed fade to 150 ms.
+The port computes remaining distance from the last painted state. This
+leaves intermediate differences, including the control’s horizontal position
+and the check stroke near reversal. The run covers a light, full-motion
+checkbox at 60 Hz. It does not qualify other animations or real-time playback.

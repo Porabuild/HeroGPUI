@@ -14,6 +14,18 @@ sys.path.insert(0, str(HERE.parent))
 from native_capture import check_fixed_clock, slug  # noqa: E402
 
 
+# Each key token is a complete down/up pair in one native Step::Key.
+# Keep text entry on the separate Step::Type path.
+KEYS = {
+    'tab': ('Tab', 9), 'shift-tab': ('Tab', 9), 'enter': ('Enter', 13),
+    'space': (' ', 32), 'escape': ('Escape', 27),
+    'left': ('ArrowLeft', 37), 'up': ('ArrowUp', 38),
+    'right': ('ArrowRight', 39), 'down': ('ArrowDown', 40),
+    'home': ('Home', 36), 'end': ('End', 35),
+    'pageup': ('PageUp', 33), 'pagedown': ('PageDown', 34),
+}
+
+
 def plan(native, index):
     capture = native['capture']
     stage = capture.get('stage', 'dotted')
@@ -36,7 +48,15 @@ def plan(native, index):
         if row[0] != f'{i:04}.png':
             raise ValueError('unexpected frame name')
     actions = fields['input'].split()
+    keyboard = {}
     for i, action in enumerate(actions):
+        token = action.removeprefix('key:')
+        if action.startswith('key:') and token in KEYS:
+            key, number = KEYS[token]
+            keyboard[str(i + 1)] = dict(key=key, code='Space' if key == ' ' else key,
+                                         windowsVirtualKeyCode=number,
+                                         modifiers=8 if token == 'shift-tab' else 0)
+            continue
         if re.fullmatch(r'wait:\d+|(?:move|down|up|click|drag):-?\d+,-?\d+', action):
             continue
         # Match Step::Type's single-frame character loop and underscore
@@ -56,7 +76,7 @@ def plan(native, index):
     demo = read(HERE / 'candidates.json')[key]
     viewport = dict(capture['logical_size_px'], deviceScaleFactor=capture['dpr'], mobile=False)
     return dict(story=story, demo=demo, section=fields['section'], theme=fields['theme'], stage=stage,
-                motion=fields['motion'], viewport=viewport, actions=actions, frames=rows)
+                motion=fields['motion'], viewport=viewport, actions=actions, keyboard=keyboard, frames=rows)
 
 
 def enable_loop_sync(job):

@@ -1123,6 +1123,59 @@ async function checkPointerExit(cdp, checks, ctx, blank) {
   checks.push({ name, result: detail ? "fail" : "pass", detail });
 }
 
+async function expectAccessibleNode(cdp, role, label, expected = {}) {
+  const deadline = Date.now() + 3000;
+  let actual;
+  do {
+    await nextFrames(cdp);
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+    const node = nodes.find(
+      (item) => !item.ignored && item.role?.value === role && item.name?.value === label,
+    );
+    actual =
+      node && Object.fromEntries(node.properties.map(({ name, value }) => [name, value.value]));
+    if (actual && Object.entries(expected).every(([key, value]) => actual[key] === value)) return;
+    await sleep(50);
+  } while (Date.now() < deadline);
+  throw Error(
+    `${role} "${label}" expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}`,
+  );
+}
+
+/** Exercise focus and selection separately, including recycled options. */
+export async function checkListBoxNavigation(cdp, show) {
+  await show("list-box", "Multi Select");
+  await expectAccessibleNode(cdp, "listbox", "Users", { multiselectable: true });
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await expectAccessibleNode(cdp, "option", "Bob", { focused: true, selected: false });
+  await pressKey(cdp, " ", "Space", 32);
+  await expectAccessibleNode(cdp, "option", "Bob", { selected: true });
+  await pressKey(cdp, "ArrowDown", "ArrowDown", 40);
+  await expectAccessibleNode(cdp, "option", "Fred", { focused: true, selected: false });
+  await pressKey(cdp, " ", "Space", 32);
+  await expectAccessibleNode(cdp, "option", "Fred", { focused: true, selected: true });
+  await expectAccessibleNode(cdp, "option", "Bob", { selected: true });
+  await expectAccessibleNode(cdp, "option", "Martha", { selected: false });
+
+  await show("list-box", "Virtualization");
+  await expectAccessibleNode(cdp, "listbox", "Virtualized list with 1000 items");
+  for (const [key, code, label, position] of [
+    ["Tab", 9, "Emma Smith", 1],
+    ["End", 35, "Benjamin Martinez", 1000],
+    ["Home", 36, "Emma Smith", 1],
+  ]) {
+    await pressKey(cdp, key, key, code);
+    await expectAccessibleNode(cdp, "option", label, { focused: true });
+    const actual = await evaluate(
+      cdp,
+      `[document.activeElement.ariaPosInSet, document.activeElement.ariaSetSize]`,
+    );
+    if (actual[0] !== String(position) || actual[1] !== "1000") {
+      throw Error(`List Box ${key} expected ${position} of 1000, received ${actual.join(" of ")}`);
+    }
+  }
+}
+
 /** Read Chrome's accessibility tree, including focused and mixed states. */
 async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
   const name = "accessibility:live-controls";
@@ -1132,24 +1185,7 @@ async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
     await postGallery(cdp, { type: "herogpui:preview-section", story, section });
     await settleSwitch(cdp, blank);
   };
-  const expectNode = async (role, label, expected = {}) => {
-    const deadline = Date.now() + 3000;
-    let actual;
-    do {
-      await nextFrames(cdp);
-      const { nodes } = await cdp.send("Accessibility.getFullAXTree");
-      const node = nodes.find(
-        (item) => !item.ignored && item.role?.value === role && item.name?.value === label,
-      );
-      actual =
-        node && Object.fromEntries(node.properties.map(({ name, value }) => [name, value.value]));
-      if (actual && Object.entries(expected).every(([key, value]) => actual[key] === value)) return;
-      await sleep(50);
-    } while (Date.now() < deadline);
-    throw Error(
-      `${role} "${label}" expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}`,
-    );
-  };
+  const expectNode = (role, label, expected) => expectAccessibleNode(cdp, role, label, expected);
   try {
     await cdp.send("Accessibility.enable");
     await show("button");
@@ -1170,6 +1206,7 @@ async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
     await expectNode("checkbox", "Premium Feature", disabled);
     await evaluate(cdp, 'document.querySelector("[role=checkbox]").click()');
     await expectNode("checkbox", "Premium Feature", disabled);
+    await checkListBoxNavigation(cdp, show);
     await show("select");
     await expectNode("button", "State", { expanded: false });
     await evaluate(cdp, 'document.querySelector("[role=button]").focus()');
