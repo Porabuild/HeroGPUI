@@ -25815,7 +25815,7 @@
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "f8ba3a73044888807b944c5e0d43b30f0c07083415b2e55aea78e2c08ece51bb",
+    "sha256": "ad61734b680372187ef899485c196fcb45d3a94da08b024bb8ccea01bfc64879",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "9749d621fdc24de27872f94036e399a5f679240c43ce06799a0f87f95b31b518",
@@ -26368,7 +26368,7 @@
       "web/src/data/reference.json": "3723a44a6454c28065e0ba5a2b1e161530382d538abfedbaef2b4cae716dd6e8",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
       "web/src/data/rust-examples.json": "0061631776e6edcbf644a2e96f302c8efad5442b45d80ac824a11cba6347301b",
-      "web/src/data/wasm-parity.json": "8f3176a82e5f82965c668f4351cbdd4220ef5e96b08303a52ac6c250a8877026",
+      "web/src/data/wasm-parity.json": "2129cc47af476c88053e246297862455fd540c3d59f1569f66fe4eb01c246b7a",
       "web/src/data/wasm-sections.json": "970d9515eaff8a9c8f2cb344938ec47fad13a0c4d5278a2e7c60cf891faa2917",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -153065,7 +153065,7 @@
       ]
     }
   ],
-  "verification_sha256": "2b3c24f27ad3019173bfe53037c8f66f744a153333ad27b820d3c3975a121c2a",
+  "verification_sha256": "efb878053e851536df40886bde120dcb12db63b94081f73e9d03e8576583c97c",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -154853,11 +154853,11 @@
   "scripted_runs": [
     {
       "path": "docs/parity/runs/interaction-sweep.json",
-      "sha256": "38a7cbd9ed27efd7b2c07a891efb3ba371b512fe33957676acae0a4406c17ee6",
+      "sha256": "3d4537741e61b8740cdf8deab7f11470718c3855c1b03398132d0580821778d2",
       "kind": "interaction-sweep",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "f8ba3a73044888807b944c5e0d43b30f0c07083415b2e55aea78e2c08ece51bb"
+        "source_sha256": "ad61734b680372187ef899485c196fcb45d3a94da08b024bb8ccea01bfc64879"
       },
       "current": true,
       "counts": {
@@ -156534,11 +156534,11 @@
     },
     {
       "path": "docs/parity/runs/wasm-smoke.json",
-      "sha256": "aff96c9da06c0e8d222698c9b80ae3e29828685585b367cc650269d0ea01f1fd",
+      "sha256": "891998c6afc0ae24fe971a69467d62f974e2b21471f8c0fa38178e6dec2279fe",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "inputs_sha256": "c53db74f708d260c34e0fba70a28d2760beb58ddda385fd1e62cd8f85293ff0c"
+        "inputs_sha256": "8bcd4fab255ccf42fe7bc8657137ad96d503d7b437f2d1fa7ee11bdaf0afc828"
       },
       "current": true,
       "counts": {

@@ -28,3 +28,24 @@ can reduce that error without making the shared renderer more accurate.
 
 These comparisons cover visible resting content. States, motion, other
 viewports and remaining glyph differences still require review.
+
+## What to check next
+
+Use the full comparison report to order the next pass by `nativeWeb.absoluteError`.
+The largest differences in the first run included DateField Granularity,
+Toast Setup and Typography Scale.
+
+- DateField Granularity is a composition mismatch. The tagged demo has one
+  Appointment Date field beside a granularity selector and help tooltip.
+  The gallery displays several precision levels and a separate twelve-hour
+  example. Keep the individually keyed field examples reachable when restoring
+  the selector. Test changes between day and time precision and edited values.
+- Toast Setup includes a code sample. Check mono advances and line positions
+  before changing toast placement or timing.
+- For Typography Scale and Card With Images, the reference scroll height
+  exceeds the viewport. Compare the lower rows after scrolling. Check the
+  image load state separately because remote requests are blocked.
+
+The `avatar/fallback` and `dropdown/custom-trigger` references wait for the
+tagged delayed fallback. A still captured before that delay is a different
+state. The static pass does not exercise a successful remote image load.

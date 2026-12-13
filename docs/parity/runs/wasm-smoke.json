@@ -3,7 +3,7 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "c53db74f708d260c34e0fba70a28d2760beb58ddda385fd1e62cd8f85293ff0c",
+    "inputsSha256": "8bcd4fab255ccf42fe7bc8657137ad96d503d7b437f2d1fa7ee11bdaf0afc828",
     "artifactSha256": "051cb30f6052734e5a0f6290f9bd6dfc2925b4864422f3d5e7b2be806a88924e",
     "glueSha256": "2fd85b42c5ca41f3ae4b997738e165b0e4005d9f9984a079a7d707989abcd086",
     "commit": null,
@@ -13,12 +13,12 @@
   "requestedAngleBackend": "metal",
   "platform": "darwin-arm64",
   "viewport": "1024x681@2",
-  "boot_ms": 383,
+  "boot_ms": 402,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "383 ms"
+      "detail": "402 ms"
     },
     {
       "name": "blank-baseline",
@@ -128,7 +128,7 @@
       "section": "Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "df08e8f496e8a1013ea87ecdfc3d5b2db19a71aefc85bac51c3e6b7360841618",
+      "screenshot_sha256": "4c30c24890695a462a16bb2f2827cf58c42b74ee4ad9187a7ed95e17fb7432c9",
       "detail": null
     },
     {
@@ -2126,7 +2126,7 @@
       "section": "Async Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "044a2a791737d7fc854194900fb53b678a99709a975de49d198cadb4c45cce80",
+      "screenshot_sha256": "736e07ef80e3ace11d2aa45c07db027b5a60aac2fc78b432850642d4d7c64c55",
       "detail": null
     },
     {
@@ -2198,7 +2198,7 @@
       "section": "Variable Row Heights",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "b150fda6cfa211698ffa1e9f1b2dce658f40702a19406ad0297405ce17e11ff6",
+      "screenshot_sha256": "b45332f5b1cd87a039ed7ab7f813cebc6966243dbac55d93ad80c32ee959e829",
       "detail": null
     },
     {
@@ -2261,7 +2261,7 @@
       "section": "Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "bf66f18416c95a029b9de7aafac6e08950b797a2ff36e95fa7f0acdfdab80ae7",
+      "screenshot_sha256": "5842f720c03a1b2b8f3a70f29e08ae3ffcbbdb8eb12479c903a22fbe9d180973",
       "detail": null
     },
     {
@@ -3152,7 +3152,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "1dea995cc9d7cd7e1db207ad6f1ff9aee70ef7603901ead3378409251464123d",
+      "screenshot_sha256": "aff4bc557ea3d5acea0efdacac0fc5e304203860921103fc1e563c23c89a9060",
       "detail": null
     },
     {
@@ -3341,7 +3341,7 @@
       "section": "Indeterminate",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "6c491cf6e3b8bf05e3b1f86bf593df15cabe5c92303cb017825569e7c657b115",
+      "screenshot_sha256": "433bf4e3a99270c4760b975b5d4811e22c7633b87256b5d2c3416cce83288c0a",
       "detail": null
     },
     {
@@ -3431,7 +3431,7 @@
       "section": "Animation Types",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "c8fe4232c0114f9d58e8d5af11e5324dc875d2149398226963446af3fdb888eb",
+      "screenshot_sha256": "5b938b9ae7dfd79dfea019b293dc1ea0300c1c84da46428847fd0977524e4958",
       "detail": null
     },
     {
@@ -3449,7 +3449,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "faecd70e913a0b38ccf5c5df20bf2915f6126ce91b667d63427a28ce1c62ae51",
+      "screenshot_sha256": "c9906952eed37be1e8a912c6d3d7c5564a0c9ac4bc3086504763bc6ba34a2b0c",
       "detail": null
     },
     {
@@ -3458,7 +3458,7 @@
       "section": "Colors",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "9f738f25221be838cc358b54d18f9df97e392cd2f94b2bc9c5c5c84cddfb2ad8",
+      "screenshot_sha256": "1eabf0a69829ba27e8ab8737a8731a39cf1f22d5fd7e0641ef1805d63adca271",
       "detail": null
     },
     {
@@ -3467,7 +3467,7 @@
       "section": "Sizes",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "e098ecd4f3603971247c1adc0d1c8171ef85eb3562eb0351570e4bf9b4ea2965",
+      "screenshot_sha256": "6cf4b87b03bcab642a44d6ac2af3094e5e3e687d9f17dbb71546dff67fb03b60",
       "detail": null
     },
     {
@@ -3476,7 +3476,7 @@
       "section": "Speed",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "1b423dee3e16601dd97328d43c16800de2367f60d0729d317fe67d73345b5050",
+      "screenshot_sha256": "2d86a941f3fb6bba8e6c3ad00bf06e4c4c5d64ad0c4ecd16a3bd0762754955a0",
       "detail": null
     },
     {
@@ -3485,7 +3485,7 @@
       "section": "Pixel Sizes",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "2a789f6aea0bbb7f6f72b7fe821eb53945e0bc37deb60d185a811e0584a9325a",
+      "screenshot_sha256": "2bda4186e74d02ad506a3c5f7273701defc5bc8f59af9219564de640370097fd",
       "detail": null
     },
     {
@@ -3494,7 +3494,7 @@
       "section": "Custom Glyph",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "9db1eb887b3f064750bc5d1fb54be53cbf14c5dfcdaff5e24738088eec6465d6",
+      "screenshot_sha256": "0f71d0bfc1c45a62e75870de47f401df210997e6f4dddfcb70721d8f6045b854",
       "detail": null
     },
     {
@@ -4007,7 +4007,7 @@
       "section": "Loading State",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "65ddfe44ea68c9c12f9456aaed1c17c834b991dd5c97972e5e70ba0b0bf38981",
+      "screenshot_sha256": "90b70ed0e737afaf34ae436c8cbad5ccf3da01a74b406b4711d6ca645429855d",
       "detail": null
     },
     {
@@ -6455,7 +6455,7 @@
       "section": "Asynchronous Filtering",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "ee0e6550eec20622c756794abc3c8e78119afb087916a020cd639830918de257",
+      "screenshot_sha256": "668221a17faddfd9b3368bc7d9e18506539daa20e9290d86c0b94ba6241c864a",
       "detail": null
     },
     {
@@ -6626,7 +6626,7 @@
       "section": "Asynchronous Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "7d633167e58d3d0aa840159509559eb5a1b05e117f533ad9d307359e817db5f2",
+      "screenshot_sha256": "b8f232a3c6d5366be3f13c9701d5d413c5f18b56bb183c9d7c7eb8a7eb12935b",
       "detail": null
     },
     {
@@ -6932,7 +6932,7 @@
       "section": "Asynchronous Loading",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "6547a35828798f411d13474f48ba202e1426e991820a8971e4f9dd07bc36a703",
+      "screenshot_sha256": "cd40ce525f98742ca9f022a42317a08780df1cd43d6a717bf8f85247b74162f9",
       "detail": null
     },
     {
