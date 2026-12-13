@@ -14,11 +14,11 @@
     }
   },
   "after": {
-    "nativeBinarySha256": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
+    "nativeBinarySha256": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
     "artifact": {
-      "inputsSha256": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
-      "artifactSha256": "52ba95278d742cc5f343284024001af283ec1748f18af5f9b8b7d3a488714478",
-      "glueSha256": "758c344a2a33ca179a1cfea0d52f259d98c75c1337a1fa619e317273ac7efa58",
+      "inputsSha256": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+      "artifactSha256": "d1d0075d3a931695d038da3dfcece9c7ffa057822cc7c53c930128a4b98be3df",
+      "glueSha256": "938efbd5179cf44fb2925b52f46f4ae20e32361d4331b1e7d62568fcc5db4f4c",
       "commit": null,
       "source": "local"
     }
@@ -1181,40 +1181,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "c01495282cccb8bbf968f4917d585718390b97dab1fbcf3db397c4b7fbae8102",
-          "webSHA256": "eaa053ccd8c99777f13e895ce9bd5cda76fdf2d96fcb0301c74c35c88227ca48",
+          "nativeSHA256": "a2b2289934f68099508cae43f1baa3a93fca2517d813cf1ee87781d08d2b85b9",
+          "webSHA256": "23e188062fec8da647f82d2298f380a1a3ac59467e1a774c37817469a1541b54",
           "referenceSHA256": "9d187d7541d7cf67960210667cf8156ceadb864cff150b27f59b6b6963aa004a",
           "nativeReference": {
-            "changedPixels": 904647,
-            "maxChannelError": 246,
-            "absoluteError": 80236235,
+            "changedPixels": 47597,
+            "maxChannelError": 228,
+            "absoluteError": 5761897,
             "bounds": [
-              0,
+              8,
               356,
-              2048,
-              1006
+              2040,
+              998
             ]
           },
           "webReference": {
-            "changedPixels": 902900,
-            "maxChannelError": 246,
-            "absoluteError": 79454488,
+            "changedPixels": 51202,
+            "maxChannelError": 228,
+            "absoluteError": 8513361,
             "bounds": [
-              0,
+              8,
               356,
-              2048,
-              1006
+              2040,
+              998
             ]
           },
           "nativeWeb": {
-            "changedPixels": 10146,
-            "maxChannelError": 213,
-            "absoluteError": 981187,
+            "changedPixels": 40610,
+            "maxChannelError": 228,
+            "absoluteError": 4411664,
             "bounds": [
-              41,
-              537,
-              1491,
-              810
+              120,
+              382,
+              2006,
+              970
             ]
           }
         },
@@ -1261,40 +1261,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "9c76aa94450126bbdfc7e6b1890e1182430c8861da2aafd644a39ce558e3de12",
-          "webSHA256": "47c1a19fe2b9f3001c0252c91dba7e0f4e62cf5ae9bb0444f8168f5b818feba9",
+          "nativeSHA256": "ec5c9b37501e2a670ccf7ff666692a49c2bff0ffd66b27746de99da52a059ec2",
+          "webSHA256": "ac88c8dbc75f03ffcdc3c3fa2553b08d96893639bc50e0940bc771426c3473e4",
           "referenceSHA256": "324f9fceb0bcd717f853c037529627599ddf83c5008c1d707616b488c5430590",
           "nativeReference": {
-            "changedPixels": 903765,
+            "changedPixels": 52049,
             "maxChannelError": 231,
-            "absoluteError": 55385098,
+            "absoluteError": 5838408,
             "bounds": [
-              0,
+              8,
               356,
-              2048,
-              1006
+              2040,
+              998
             ]
           },
           "webReference": {
-            "changedPixels": 902722,
+            "changedPixels": 56615,
             "maxChannelError": 231,
-            "absoluteError": 54810258,
+            "absoluteError": 8644505,
             "bounds": [
-              0,
+              8,
               356,
-              2048,
-              1006
+              2040,
+              998
             ]
           },
           "nativeWeb": {
-            "changedPixels": 9482,
-            "maxChannelError": 199,
-            "absoluteError": 909586,
+            "changedPixels": 37642,
+            "maxChannelError": 214,
+            "absoluteError": 3928455,
             "bounds": [
-              41,
-              537,
-              1491,
-              810
+              120,
+              382,
+              2006,
+              970
             ]
           }
         },
@@ -1821,13 +1821,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "a31441030044d5dd32c416420c701bac0dc5211247489e2566994949ce380e72",
-          "webSHA256": "b6314e4426bf53ddaff19cbff3364f60a3e1477820d87217213255944a603ccf",
+          "nativeSHA256": "db2e13380c841aab0113bce0d0611061a117d1134bc1fde252a94cb9c644ce5e",
+          "webSHA256": "4eb5e9ca767630bc2ca56627c8239ba121fd1a2fecb697ebd071d9fa93a7ecd2",
           "referenceSHA256": "a5c4ccb3053c43eb4226b409fcf059e1ecb1d4e38e37059d7b08f13c1d2f2b61",
           "nativeReference": {
-            "changedPixels": 27472,
+            "changedPixels": 27098,
             "maxChannelError": 228,
-            "absoluteError": 10776901,
+            "absoluteError": 10765800,
             "bounds": [
               8,
               506,
@@ -1836,9 +1836,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 25837,
+            "changedPixels": 25463,
             "maxChannelError": 228,
-            "absoluteError": 10276101,
+            "absoluteError": 10265000,
             "bounds": [
               8,
               506,
@@ -1901,13 +1901,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "8d1f7350a75630cb9eb82b40c8efa1f4c1312b133d6af13ca7b1d1f2c1aad808",
-          "webSHA256": "ea145687b941e1d8cb30b80e4993ae298db2d5fa104632b95d6bb042cda5ffd8",
+          "nativeSHA256": "8d7e2e74519e785938331656882c43420ac7274173921c4df1d72a519ab01266",
+          "webSHA256": "80201e7e7856629ff3316405959072cb2abca9a189ac234ab2f97e3dae18e617",
           "referenceSHA256": "b7977ff1340d62c879f911bf932b4d833b6fccd40d8b4168f4fe1ce5970a8c0b",
           "nativeReference": {
-            "changedPixels": 30582,
+            "changedPixels": 30200,
             "maxChannelError": 231,
-            "absoluteError": 10097934,
+            "absoluteError": 10081731,
             "bounds": [
               8,
               506,
@@ -1916,9 +1916,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 29627,
+            "changedPixels": 29245,
             "maxChannelError": 231,
-            "absoluteError": 9702762,
+            "absoluteError": 9686559,
             "bounds": [
               8,
               506,
@@ -2461,13 +2461,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "86ff6c547aa13de0d8ebd8f850da8b289beb6dcbfce8940ab00bfe14cd2afd9f",
-          "webSHA256": "4562a23e478520e4f74b8745eb4b00def8751af472a511e3a244e682bf807153",
+          "nativeSHA256": "ef575a7846058409e088fc3b6caab1f62bf45e758396b65d9b86502e9b4c38dd",
+          "webSHA256": "11b919245fd604ab98c8a1e8ed1a0d898f17054fa4b2ce32b7bb66ba2a71c8c1",
           "referenceSHA256": "c62d1bdfdcb7f2d86f9db74142887c4539e654fbc8abce97c5b226d3e87d13bd",
           "nativeReference": {
-            "changedPixels": 82462,
+            "changedPixels": 82526,
             "maxChannelError": 228,
-            "absoluteError": 13323051,
+            "absoluteError": 13323359,
             "bounds": [
               0,
               503,
@@ -2476,9 +2476,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 80890,
+            "changedPixels": 80954,
             "maxChannelError": 228,
-            "absoluteError": 12660363,
+            "absoluteError": 12660671,
             "bounds": [
               0,
               503,
@@ -2541,13 +2541,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "3fbca020c4d3375125b7217b28af84009e64c5622f54250d81f8a9f1112bb52b",
-          "webSHA256": "0650e3691364d03d143415c04b3bdf67e49417ee9b6335fa1d0c8ddb09e7a18b",
+          "nativeSHA256": "8286e99e03450fabac208df18991678a3967dc504e002b70e2a7ff1bd57e1bde",
+          "webSHA256": "013ecd48e50ffeaeb852245bb6b2f561874924a3af5e86e03f980f74bcd2f6af",
           "referenceSHA256": "a7b93980e620b457fd9ae290f9e070e048ecedad1517e1e3e8183a582e98403d",
           "nativeReference": {
-            "changedPixels": 83915,
+            "changedPixels": 83979,
             "maxChannelError": 231,
-            "absoluteError": 12602958,
+            "absoluteError": 12604918,
             "bounds": [
               0,
               503,
@@ -2556,9 +2556,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 82969,
+            "changedPixels": 83033,
             "maxChannelError": 231,
-            "absoluteError": 12083749,
+            "absoluteError": 12085709,
             "bounds": [
               0,
               503,
@@ -2621,13 +2621,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "c637151e30b8cc1be6ed7ce74deb6add494649c36f962f3abd85a19f9de74ed2",
-          "webSHA256": "faaa912858a8c59343b2fe856c049ff8988c6941a0c88aa343b1d4967160d1c8",
+          "nativeSHA256": "59db24d729c3bd7481821110c183e39f730ad9e324231f03306979d197c3711f",
+          "webSHA256": "b64918d6b2d3497889f1a66c493195e58d8cc656e11059d9c733fcc5f7960c4d",
           "referenceSHA256": "ffeca180751c2d2e66c767ac66e4b992682c9fbaf569688bd9859183a262eae4",
           "nativeReference": {
-            "changedPixels": 247988,
+            "changedPixels": 139492,
             "maxChannelError": 248,
-            "absoluteError": 17843440,
+            "absoluteError": 13115498,
             "bounds": [
               0,
               503,
@@ -2636,9 +2636,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 246750,
+            "changedPixels": 138010,
             "maxChannelError": 248,
-            "absoluteError": 17198040,
+            "absoluteError": 12457625,
             "bounds": [
               0,
               503,
@@ -2647,9 +2647,9 @@
             ]
           },
           "nativeWeb": {
-            "changedPixels": 8803,
+            "changedPixels": 8802,
             "maxChannelError": 206,
-            "absoluteError": 917166,
+            "absoluteError": 909011,
             "bounds": [
               121,
               532,
@@ -2701,13 +2701,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "2d4360ccdbe37376949c269ee34721f8310f81c736dcefc714a28e03bd34a9ea",
-          "webSHA256": "7b198b56d15533aa07c1b36e149522cb50f45b8efffb35a26b03c545990d9547",
+          "nativeSHA256": "ab8868e58bb5f12d6a17e9df1d15ca77bb6583efa8958ceebd6bfafe08c2b3e8",
+          "webSHA256": "425049bb2250b6f3829d4b23b22d1b4792e6a43631ad5e2157507d5dff494b72",
           "referenceSHA256": "6c94a0d20f978214a407e8380a2c3533f288f472938db00af944b421e2188ac2",
           "nativeReference": {
-            "changedPixels": 250403,
-            "maxChannelError": 251,
-            "absoluteError": 19159623,
+            "changedPixels": 249178,
+            "maxChannelError": 248,
+            "absoluteError": 12301498,
             "bounds": [
               0,
               503,
@@ -2716,9 +2716,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 249653,
-            "maxChannelError": 251,
-            "absoluteError": 18654440,
+            "changedPixels": 248423,
+            "maxChannelError": 248,
+            "absoluteError": 11788626,
             "bounds": [
               0,
               503,
@@ -2729,7 +2729,7 @@
           "nativeWeb": {
             "changedPixels": 8275,
             "maxChannelError": 199,
-            "absoluteError": 907561,
+            "absoluteError": 895480,
             "bounds": [
               121,
               532,
@@ -2781,11 +2781,11 @@
           }
         },
         "after": {
-          "nativeSHA256": "d4dbdb444f1f16af1070afa06a5c39adce636dcf5c302f3f20b55d8feda9955f",
-          "webSHA256": "0e0a70d15d5ddb6b0eb8e798e408f4fc43fba8e575dbe0dd901396b4287902a1",
+          "nativeSHA256": "24507b075e766d7ed199241dfa6ad66ae835efcc936294609e706e90e38d6816",
+          "webSHA256": "e392e795c3406a2ef4730b4807efedffa36a368bd0e5b6eef1bebdc93e087b72",
           "referenceSHA256": "df96cb6fb2cecb2ce7e31145b2dae0d41f607b7df437c2697c353c2e9d2c297f",
           "nativeReference": {
-            "changedPixels": 21235,
+            "changedPixels": 21237,
             "maxChannelError": 228,
             "absoluteError": 3554753,
             "bounds": [
@@ -2796,7 +2796,7 @@
             ]
           },
           "webReference": {
-            "changedPixels": 21405,
+            "changedPixels": 21407,
             "maxChannelError": 228,
             "absoluteError": 3910560,
             "bounds": [
@@ -2861,11 +2861,11 @@
           }
         },
         "after": {
-          "nativeSHA256": "609d2e3caad15cdefd2c2f8bf30f97b2dc4c51e10ab5647194f83cb2bc84b32a",
-          "webSHA256": "ba92fc9f5ea7618c5f5c932764b2d62e11f298df478cd23eaab9121dc491b0ba",
+          "nativeSHA256": "d44619117a7cf6fd260b9138a6b899b61183375a16a4d99dc19a47f352b87a08",
+          "webSHA256": "8ffbd35724ee9b78d6c376fb6b425665ff01994037635041919060e2e45c4418",
           "referenceSHA256": "d91c1298626052d04c4cdf05daac612bbc7044099a3748a0a4fe6bda3bf214f8",
           "nativeReference": {
-            "changedPixels": 21966,
+            "changedPixels": 21968,
             "maxChannelError": 231,
             "absoluteError": 3349617,
             "bounds": [
@@ -2876,7 +2876,7 @@
             ]
           },
           "webReference": {
-            "changedPixels": 23011,
+            "changedPixels": 23013,
             "maxChannelError": 231,
             "absoluteError": 3936948,
             "bounds": [
@@ -3101,13 +3101,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "a587509c1b5e2a5a0f1ca522277ea2f7dee83be4cd82a8072436cba5f485a095",
-          "webSHA256": "29a13f9a2fe7bf1bb47a9283b5ae80b3e2336c6d03b759d0346738c3fc73ec00",
+          "nativeSHA256": "3b572f61183f277197d7b4ceaaa36c3b0ecf51980dc60218be05b17ba80b0eb7",
+          "webSHA256": "afb0262ec816fdc34caedd10837f0b7c38ee6caf41d795113c1377729b3e7654",
           "referenceSHA256": "4dd3ebdffc8c5c3d4e6066f742ae0325ff4eb66d792ca8775f435e7d0fbaf407",
           "nativeReference": {
-            "changedPixels": 592984,
+            "changedPixels": 592512,
             "maxChannelError": 240,
-            "absoluteError": 68146362,
+            "absoluteError": 68483350,
             "bounds": [
               0,
               276,
@@ -3116,9 +3116,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 587577,
+            "changedPixels": 587105,
             "maxChannelError": 240,
-            "absoluteError": 65805638,
+            "absoluteError": 66142626,
             "bounds": [
               0,
               276,
@@ -3181,13 +3181,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "256ff0e80e657ee4523d2ddf0f33147e12fc8247b58250186feb892335d49d64",
-          "webSHA256": "4827efc8334dc173410369c1220f4c89ab95631aa3e578d6af25e44611885b32",
+          "nativeSHA256": "41ee88bfe46948c44fdadea13401b209e9cd433cc417fecadec68c6082ecb031",
+          "webSHA256": "4a655e6a1160cb4a9defaa22f87ca896586d7ab13f07efb2238c37757487ce63",
           "referenceSHA256": "f5020838e83fce393bf55c636e4121e4d3a1e3433df84d2bf749f839ac2161ae",
           "nativeReference": {
-            "changedPixels": 590692,
+            "changedPixels": 590212,
             "maxChannelError": 240,
-            "absoluteError": 45296873,
+            "absoluteError": 45815597,
             "bounds": [
               0,
               276,
@@ -3196,9 +3196,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 587549,
+            "changedPixels": 587069,
             "maxChannelError": 240,
-            "absoluteError": 43539836,
+            "absoluteError": 44058560,
             "bounds": [
               0,
               276,
@@ -3421,13 +3421,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "d75621a01094fcf5cab725ae0e1ce090253f1e3542ebcc0b8682d792f34ec4b7",
-          "webSHA256": "e18e3a5b24744a3a44a0bbf79d0d7aad6efa7773d366153b42d303396308d743",
+          "nativeSHA256": "16364895742562b557d03233317ac078bb497481f9d9ec457900eca537ed21b9",
+          "webSHA256": "4ff50973b7579d8ec84ca91e29798ee2632d7ab3fddd9e58f75243946f14cbec",
           "referenceSHA256": "3aecb6beeff8340f7296c41acad9b6426dcb492aff5085d28266a45527cde7f6",
           "nativeReference": {
-            "changedPixels": 504229,
+            "changedPixels": 504253,
             "maxChannelError": 246,
-            "absoluteError": 61989788,
+            "absoluteError": 62406044,
             "bounds": [
               0,
               320,
@@ -3436,9 +3436,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 499498,
+            "changedPixels": 499522,
             "maxChannelError": 246,
-            "absoluteError": 59739020,
+            "absoluteError": 60155276,
             "bounds": [
               0,
               320,
@@ -3501,13 +3501,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "6d1a3e64f6d828e6ef843d0bfbb3d48f4b88cb0db2e06311e1f0f9bfda16f4b1",
-          "webSHA256": "b75b050b4c7ca3195d87e13f665f146bd60ae84872b91f87bd49a10f3190fb39",
+          "nativeSHA256": "136c62782889e680b687de7f410d4b382bf66474c282f1b9c51b570c165f63b4",
+          "webSHA256": "208ad853d764aac88e7798643cee2cc210dc8b18d9db584b3755387abb76b20e",
           "referenceSHA256": "566351d8068bb2700c324c74b880c963050684f4dc557e0008fa05fd77727393",
           "nativeReference": {
-            "changedPixels": 502139,
+            "changedPixels": 502161,
             "maxChannelError": 231,
-            "absoluteError": 49351026,
+            "absoluteError": 50008364,
             "bounds": [
               0,
               320,
@@ -3516,9 +3516,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 499451,
+            "changedPixels": 499473,
             "maxChannelError": 231,
-            "absoluteError": 47637585,
+            "absoluteError": 48294923,
             "bounds": [
               0,
               320,
@@ -4679,40 +4679,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "3ec2984e3d5d737b6344769c3a57a6180ad4558a2ab7b975ec73d721d2243993",
-          "webSHA256": "1e16b6f81ba7974079cbf7dca22b7cd6a4190dd80d3b94fe0bc49b6c2e5f7b57",
+          "nativeSHA256": "6311a9db05bfd7d4fb450e5ad8cab16639a3f32021ac10de43797c04a7330a03",
+          "webSHA256": "6dd923a8f3bef80d2c578f56562203f4f32a8841fcab283ce344ea2ee2a30f26",
           "referenceSHA256": "ca2d2a5c005b5c1f7b8492646284f39a02a55baa84a05ba879a79f5e86678ed3",
           "nativeReference": {
-            "changedPixels": 357420,
-            "maxChannelError": 246,
-            "absoluteError": 37018170,
+            "changedPixels": 29072,
+            "maxChannelError": 228,
+            "absoluteError": 5726664,
             "bounds": [
-              0,
+              8,
               295,
-              720,
-              985
+              712,
+              977
             ]
           },
           "webReference": {
-            "changedPixels": 355664,
-            "maxChannelError": 246,
-            "absoluteError": 36236349,
+            "changedPixels": 29119,
+            "maxChannelError": 228,
+            "absoluteError": 6433652,
             "bounds": [
-              0,
+              8,
               295,
-              720,
-              985
+              712,
+              977
             ]
           },
           "nativeWeb": {
-            "changedPixels": 10146,
-            "maxChannelError": 213,
-            "absoluteError": 981187,
+            "changedPixels": 22337,
+            "maxChannelError": 228,
+            "absoluteError": 2585876,
             "bounds": [
-              41,
-              496,
-              706,
-              769
+              104,
+              322,
+              712,
+              945
             ]
           }
         },
@@ -4759,40 +4759,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "3d502c145d2499dd8622f611bb675da356818e9eda27736950253274717d76af",
-          "webSHA256": "f980feb5d3a5501f940fc670cd1136ce358cec8f14f99630eac0908873d2f213",
+          "nativeSHA256": "f03da1441c6ac912533ce2afe3cf16c4ddaee6077e2b9671ad445349007c0a33",
+          "webSHA256": "09d846ceda7cf5571c3c7603ee3d1edc71dfc594c2c2454df737032b3db8eb96",
           "referenceSHA256": "e328b41f9468fca83caad5e0d72da8f701709bbe153814c4cc7623561b147294",
           "nativeReference": {
-            "changedPixels": 356651,
+            "changedPixels": 30139,
             "maxChannelError": 231,
-            "absoluteError": 26438401,
+            "absoluteError": 5752089,
             "bounds": [
-              0,
+              8,
               295,
-              720,
-              985
+              712,
+              977
             ]
           },
           "webReference": {
-            "changedPixels": 355602,
+            "changedPixels": 30655,
             "maxChannelError": 231,
-            "absoluteError": 25864151,
+            "absoluteError": 6386724,
             "bounds": [
-              0,
+              8,
               295,
-              720,
-              985
+              712,
+              977
             ]
           },
           "nativeWeb": {
-            "changedPixels": 9482,
-            "maxChannelError": 199,
-            "absoluteError": 909586,
+            "changedPixels": 20911,
+            "maxChannelError": 214,
+            "absoluteError": 2240561,
             "bounds": [
-              41,
-              496,
-              706,
-              769
+              104,
+              322,
+              712,
+              945
             ]
           }
         },
@@ -5319,13 +5319,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "3cd1e2bee3f7ab6c75d6dc9bbed82b6087050edb35cd9161d35b06d3e860a8ad",
-          "webSHA256": "7bdf2a3d6d4282e376388bfa5806153037f0d56e008b6a3273a73281c0d07ea3",
+          "nativeSHA256": "81233b683d105f98f7d1b8a215a6b5145739091ef64100ce2c8c3e638909364e",
+          "webSHA256": "007cb76db524ef129d89cb6c1aea532dfe7428186cbdf79d276aaba5b135c5cc",
           "referenceSHA256": "6f265df4460fe43402c98e50035771d51bec9549bcfed8fb656b61dae5c0003a",
           "nativeReference": {
-            "changedPixels": 18904,
+            "changedPixels": 18530,
             "maxChannelError": 228,
-            "absoluteError": 7195340,
+            "absoluteError": 7184239,
             "bounds": [
               8,
               465,
@@ -5334,9 +5334,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 17875,
+            "changedPixels": 17501,
             "maxChannelError": 228,
-            "absoluteError": 6859637,
+            "absoluteError": 6848536,
             "bounds": [
               8,
               465,
@@ -5399,13 +5399,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "66a0b6cd933ef93b8c56f4b0ca01da7a36b940f32082cd0be7e33c8e192ca7bf",
-          "webSHA256": "a5b605697c92166557d951cd6b2484866cc9dc7b861b77d76c4e0e01614088b3",
+          "nativeSHA256": "36319fb441ca2d07ebf6a84a131fe76dfdc32f8c385f33162216a9ef5ce2b4a1",
+          "webSHA256": "5bfe119147404d08666104731c8350850411e21907e4fa4b5eba22b1c379ce10",
           "referenceSHA256": "7c827f531df8a3f69067a541fcfea766d9899f6fff63a2d83d77b0b5e799f3ce",
           "nativeReference": {
-            "changedPixels": 22239,
+            "changedPixels": 21857,
             "maxChannelError": 231,
-            "absoluteError": 6763492,
+            "absoluteError": 6747289,
             "bounds": [
               8,
               465,
@@ -5414,9 +5414,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 21666,
+            "changedPixels": 21284,
             "maxChannelError": 231,
-            "absoluteError": 6492897,
+            "absoluteError": 6476694,
             "bounds": [
               8,
               465,
@@ -5959,13 +5959,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "ae58c52eb6a795296c92d2d519ea2026de764b4f27800a2bc99ffcbe44785730",
-          "webSHA256": "d49861ceb65a06e18fbc4b3699a866c8a6b35cbd2f661ae0357b20ae214d4dfc",
+          "nativeSHA256": "a8e0a72e05385b374d1a61aa074b7c8a1bf5eaf37b55606065dc7c6ec82df897",
+          "webSHA256": "683d1ca395574d1d4da7e2598d0764d8acf6763290b59f174d09428d273f5841",
           "referenceSHA256": "78e690d66aa2f2f92a0401136903132620f8fdc71bf8080c8b7d91f3cb806495",
           "nativeReference": {
-            "changedPixels": 38247,
+            "changedPixels": 38311,
             "maxChannelError": 228,
-            "absoluteError": 7481935,
+            "absoluteError": 7482243,
             "bounds": [
               0,
               462,
@@ -5974,9 +5974,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 37276,
+            "changedPixels": 37340,
             "maxChannelError": 228,
-            "absoluteError": 7271525,
+            "absoluteError": 7271833,
             "bounds": [
               0,
               462,
@@ -6039,13 +6039,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "488db5df88111f3d4afd4ce7ca87a1ddbbe4365057c686ba59dc71aa0b0335ae",
-          "webSHA256": "73eb059aa5887c491ca1bf0fc283f2c3fc3a93c0ef59c9d193faf41f30023709",
+          "nativeSHA256": "87af5c556711a0a3d78a12a373f7fb3f4f2eee94e62eddb11c0b969f796d7fae",
+          "webSHA256": "ac61f5e7f256515ea0c3a9440e4aeace3ca7a52f27ceed8792e8e10eb0bcc09d",
           "referenceSHA256": "346f23278a736eadf0d36f9abc978fa9e6f299a27d47d2a595bb432fcde607aa",
           "nativeReference": {
-            "changedPixels": 39990,
+            "changedPixels": 40054,
             "maxChannelError": 231,
-            "absoluteError": 7233622,
+            "absoluteError": 7235582,
             "bounds": [
               0,
               462,
@@ -6054,9 +6054,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 39347,
+            "changedPixels": 39411,
             "maxChannelError": 231,
-            "absoluteError": 7055031,
+            "absoluteError": 7056991,
             "bounds": [
               0,
               462,
@@ -6119,13 +6119,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "0fb23490e50135fc2b560540694d14fa969c80306de33445a3544c496c3822c1",
-          "webSHA256": "9382f1b0f9a4458970e28105c7e2cb4ae6a8da0dfbab735084926685cc3c7f78",
+          "nativeSHA256": "7adad8d6c49e076a897091356a665eaffdc7e2b9a971dad2dd559282eea5b3f8",
+          "webSHA256": "72d5ae63ce13c6b26faaf393ce133c7f0330d96d259ab7064bea00c1d3e60bac",
           "referenceSHA256": "c9c0b3b52e69aaaae5f609026761085b52312235f2f80ca8b009ee9fc51b4627",
           "nativeReference": {
-            "changedPixels": 90494,
+            "changedPixels": 54375,
             "maxChannelError": 248,
-            "absoluteError": 9012821,
+            "absoluteError": 7497836,
             "bounds": [
               0,
               462,
@@ -6134,9 +6134,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 89776,
+            "changedPixels": 53401,
             "maxChannelError": 248,
-            "absoluteError": 8816743,
+            "absoluteError": 7289283,
             "bounds": [
               0,
               462,
@@ -6145,9 +6145,9 @@
             ]
           },
           "nativeWeb": {
-            "changedPixels": 8803,
+            "changedPixels": 8802,
             "maxChannelError": 206,
-            "absoluteError": 917166,
+            "absoluteError": 909011,
             "bounds": [
               121,
               491,
@@ -6199,13 +6199,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "df9169ffa819d9108ba9604ba4db1830b390297fe2d36c274c6106eda4ac5e15",
-          "webSHA256": "211f7ee8bbd295d00001483f38095b908d0ac5c2575be60b9cc36be706e51485",
+          "nativeSHA256": "fe87f35fd28cdf28934035e119421513a6673c9f2a58680465259f08b6693dee",
+          "webSHA256": "cc047a2ab9c50612227ce7ffc439894e630faaca77bda0ed47e133eeeca37565",
           "referenceSHA256": "3327e978a7b849f846e5624242b1abc9afa9011dc5920121fb61c62e6432464c",
           "nativeReference": {
-            "changedPixels": 93154,
-            "maxChannelError": 251,
-            "absoluteError": 9406716,
+            "changedPixels": 92764,
+            "maxChannelError": 248,
+            "absoluteError": 7213149,
             "bounds": [
               0,
               462,
@@ -6214,9 +6214,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 92657,
-            "maxChannelError": 251,
-            "absoluteError": 9240057,
+            "changedPixels": 92264,
+            "maxChannelError": 248,
+            "absoluteError": 7038009,
             "bounds": [
               0,
               462,
@@ -6227,7 +6227,7 @@
           "nativeWeb": {
             "changedPixels": 8275,
             "maxChannelError": 199,
-            "absoluteError": 907561,
+            "absoluteError": 895480,
             "bounds": [
               121,
               491,
@@ -6279,11 +6279,11 @@
           }
         },
         "after": {
-          "nativeSHA256": "d5fce8dbf0a3eda335416c64c29d4f31d6119f17b1fb3cecb3ae946edc9ca822",
-          "webSHA256": "fe58dbc7a16f531463ff1bf02bba7c9ac4f04f97739a3c75fa4ad239829cc53b",
+          "nativeSHA256": "3c39aebc37c1671e46c9108f9540cfe5fec336a93e121ffeb4c7d927b6fe5361",
+          "webSHA256": "4bcb54646a40f352c1da87a8efb16ca3cc78cda4b46c238e868db27ce495b2c0",
           "referenceSHA256": "eab9ba486f86fb5c80c1e5676c19600888a0369ce4f8b6d53e0eb3193bc11e1f",
           "nativeReference": {
-            "changedPixels": 14597,
+            "changedPixels": 14599,
             "maxChannelError": 228,
             "absoluteError": 3082199,
             "bounds": [
@@ -6294,7 +6294,7 @@
             ]
           },
           "webReference": {
-            "changedPixels": 14201,
+            "changedPixels": 14203,
             "maxChannelError": 228,
             "absoluteError": 2961819,
             "bounds": [
@@ -6359,11 +6359,11 @@
           }
         },
         "after": {
-          "nativeSHA256": "5b519829ae1a4322901ea360bcf3089bc951655e59954ce67c9e9a54fca3522b",
-          "webSHA256": "e5a682a3684be172676844a9892baf229cb9edb1b406d7d7d32c216b7f77723e",
+          "nativeSHA256": "bda33c35f3b75431d53ef51dab59951c46025351bfd95a3235e85abeaaf6a415",
+          "webSHA256": "bb7426b08dba7fde4dc04b7356de64919095bf140944a3066c7712905d46059e",
           "referenceSHA256": "e1b916ea800f7877fcb1e54a5811eb57978e4c9f9d72cddeec9e59c0a6e114db",
           "nativeReference": {
-            "changedPixels": 15841,
+            "changedPixels": 15843,
             "maxChannelError": 231,
             "absoluteError": 3036174,
             "bounds": [
@@ -6374,7 +6374,7 @@
             ]
           },
           "webReference": {
-            "changedPixels": 15753,
+            "changedPixels": 15755,
             "maxChannelError": 231,
             "absoluteError": 3003968,
             "bounds": [
@@ -6599,13 +6599,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "90d1a46fc7a2bc3cc42eadc31a900b870fdb9c7e3e7c8458c481925e0a5bf7be",
-          "webSHA256": "ffac61214cad57d20aab042bca7086731902215afb472f86dc363374247d207e",
+          "nativeSHA256": "7f9198393b77c6e220fd48e5f46b61235cbca6a1630db8496407aa4434ffde89",
+          "webSHA256": "fe6ee6208918c881134603575f30c85d6f25a5a75193eca8d5c694a1ad52032a",
           "referenceSHA256": "f554a5073682aa4cb812e3787a76d26679114fdc56b6f6cb2b0bb3f8ae3b1bea",
           "nativeReference": {
-            "changedPixels": 243567,
+            "changedPixels": 243192,
             "maxChannelError": 240,
-            "absoluteError": 45159421,
+            "absoluteError": 45263371,
             "bounds": [
               0,
               235,
@@ -6614,9 +6614,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 238161,
+            "changedPixels": 237786,
             "maxChannelError": 240,
-            "absoluteError": 42816363,
+            "absoluteError": 42920313,
             "bounds": [
               0,
               235,
@@ -6679,13 +6679,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "665f1cb5b8d1bdec8669acfc54c00029d31d392784560d4eed0fd125b1bbeae2",
-          "webSHA256": "0f7d977890d1116744356eca44e2e738ca39b2207672fb1b289acae5ac90836a",
+          "nativeSHA256": "a012df852e9629403044f0e1de8df9e1a27608b5b86cfd65ec0f6daa30f5f704",
+          "webSHA256": "fb9a6a00934af3116e2fe0e7c688c0e993ead9ea97f55792a95068caff354322",
           "referenceSHA256": "68f9625ba4414db82470987ff250cb6b293028975f3b67e11bcfeb05c6d3f63f",
           "nativeReference": {
-            "changedPixels": 241281,
+            "changedPixels": 240900,
             "maxChannelError": 240,
-            "absoluteError": 34876278,
+            "absoluteError": 35037064,
             "bounds": [
               0,
               235,
@@ -6694,9 +6694,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 238131,
+            "changedPixels": 237750,
             "maxChannelError": 240,
-            "absoluteError": 33117105,
+            "absoluteError": 33277891,
             "bounds": [
               0,
               235,
@@ -6919,13 +6919,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "e39445bce8e31805296b222b73198de3a98915dfac944510d5d147c875bc1c17",
-          "webSHA256": "aad184c4db3a5ebcbb7e7f81990abe701df8336ed38b66c8062d5957f93f494c",
+          "nativeSHA256": "d541433372f25ed60544ac051586a40f2d02d0ca3afae721f79a8c304619b0d9",
+          "webSHA256": "0169f946d01977b8fff943cdf11db82bb0ff3146bfc5caee7bf61358389ccf15",
           "referenceSHA256": "004eb63b2f5a1f1920316f1cd396159000429d63c3d7adb8f8bd4eec7df25365",
           "nativeReference": {
-            "changedPixels": 195321,
+            "changedPixels": 195344,
             "maxChannelError": 246,
-            "absoluteError": 34190636,
+            "absoluteError": 34328412,
             "bounds": [
               0,
               279,
@@ -6934,9 +6934,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 191411,
+            "changedPixels": 191434,
             "maxChannelError": 246,
-            "absoluteError": 32259304,
+            "absoluteError": 32397080,
             "bounds": [
               0,
               279,
@@ -6999,13 +6999,13 @@
           }
         },
         "after": {
-          "nativeSHA256": "1b72153aa28e757825489925b26bf4573b1038441fe9ca041e3e85414bb81916",
-          "webSHA256": "02825d8393a0979ce32ab9f752a7f259b5d3a55ce50e2f627f4c041fbc976f5b",
+          "nativeSHA256": "2942fc7a30b191a400636f9c7a0900adaeb47e711e70a6132a84086791c9a63d",
+          "webSHA256": "83457df75f919932739d0ad5cd3558ffa99093f79f096407b3bb49575025ee5d",
           "referenceSHA256": "12a645ed78f5fe9fba5e96bd71a76e93ea171658fead16053f4c3dc7abf5c7c7",
           "nativeReference": {
-            "changedPixels": 193619,
+            "changedPixels": 193641,
             "maxChannelError": 231,
-            "absoluteError": 28598877,
+            "absoluteError": 28828833,
             "bounds": [
               0,
               279,
@@ -7014,9 +7014,9 @@
             ]
           },
           "webReference": {
-            "changedPixels": 191359,
+            "changedPixels": 191381,
             "maxChannelError": 231,
-            "absoluteError": 27099184,
+            "absoluteError": 27329140,
             "bounds": [
               0,
               279,
@@ -7052,7 +7052,22 @@
       "delta": 496,
       "overlapPixelsChanged": 342,
       "left": "19d8a7f68c9f62a5075f3c0ea48d8b0cbb45709a0895bc3651068aca67f4c356",
-      "right": "1ebd0f0ad7e69246cb6925a64929bbbab2513f8e2dfbead3e0f3f82015982833"
+      "right": "1ebd0f0ad7e69246cb6925a64929bbbab2513f8e2dfbead3e0f3f82015982833",
+      "rowHover": {
+        "hoverSHA256": "294e86361c45c1c12e534c67558ffb579679445ae53b59f487c0d97aa46cf68f",
+        "idleSHA256": "19d8a7f68c9f62a5075f3c0ea48d8b0cbb45709a0895bc3651068aca67f4c356",
+        "change": {
+          "changedPixels": 62316,
+          "maxChannelError": 10,
+          "absoluteError": 1768344,
+          "bounds": [
+            8,
+            582,
+            712,
+            672
+          ]
+        }
+      }
     },
     "hero": {
       "delta": 496,
@@ -7981,17 +7996,43 @@
       "webTables": [
         "Table with custom cells"
       ],
-      "nativeCheckboxes": [],
-      "webCheckboxes": [],
-      "nativeCellCount": 9,
-      "webCellCount": 9,
-      "nativeUnnamedCells": 0,
+      "nativeCheckboxes": [
+        "Select All",
+        "Select Emily Davis",
+        "Select John Smith",
+        "Select Kate Moore",
+        "Select Michael Brown",
+        "Select Sara Johnson"
+      ],
+      "webCheckboxes": [
+        "Select All",
+        "Select Emily Davis",
+        "Select John Smith",
+        "Select Kate Moore",
+        "Select Michael Brown",
+        "Select Sara Johnson"
+      ],
+      "nativeCellCount": 36,
+      "webCellCount": 36,
+      "nativeUnnamedCells": 6,
       "webUnnamedCells": 0,
-      "orderedCellNamesMatch": true,
+      "orderedCellNamesMatch": false,
       "native": [
         [
           "AXTable",
           "Table with custom cells"
+        ],
+        [
+          "AXCell",
+          ""
+        ],
+        [
+          "AXCheckBox",
+          "Select All"
+        ],
+        [
+          "AXCell",
+          "Worker ID"
         ],
         [
           "AXCell",
@@ -8007,11 +8048,55 @@
         ],
         [
           "AXCell",
-          "Tony Reichert, tony@example.com"
+          "Actions"
         ],
         [
           "AXCell",
-          "CEO"
+          ""
+        ],
+        [
+          "AXCheckBox",
+          "Select Emily Davis"
+        ],
+        [
+          "AXCell",
+          "#1234567"
+        ],
+        [
+          "AXCell",
+          "Emily Davis, emily@acme.com"
+        ],
+        [
+          "AXCell",
+          "Product Manager"
+        ],
+        [
+          "AXCell",
+          "Inactive"
+        ],
+        [
+          "AXCell",
+          "Actions for Emily Davis"
+        ],
+        [
+          "AXCell",
+          ""
+        ],
+        [
+          "AXCheckBox",
+          "Select John Smith"
+        ],
+        [
+          "AXCell",
+          "#5273849"
+        ],
+        [
+          "AXCell",
+          "John Smith, john@acme.com"
+        ],
+        [
+          "AXCell",
+          "Chief Technology Officer"
         ],
         [
           "AXCell",
@@ -8019,15 +8104,91 @@
         ],
         [
           "AXCell",
-          "Zoey Lang, zoey@example.com"
+          "Actions for John Smith"
         ],
         [
           "AXCell",
-          "Tech Lead"
+          ""
+        ],
+        [
+          "AXCheckBox",
+          "Select Kate Moore"
         ],
         [
           "AXCell",
-          "Paused"
+          "#4586932"
+        ],
+        [
+          "AXCell",
+          "Kate Moore, kate@acme.com"
+        ],
+        [
+          "AXCell",
+          "Chief Executive Officer"
+        ],
+        [
+          "AXCell",
+          "Active"
+        ],
+        [
+          "AXCell",
+          "Actions for Kate Moore"
+        ],
+        [
+          "AXCell",
+          ""
+        ],
+        [
+          "AXCheckBox",
+          "Select Michael Brown"
+        ],
+        [
+          "AXCell",
+          "#8293746"
+        ],
+        [
+          "AXCell",
+          "Michael Brown, michael@acme.com"
+        ],
+        [
+          "AXCell",
+          "Chief Financial Officer"
+        ],
+        [
+          "AXCell",
+          "Active"
+        ],
+        [
+          "AXCell",
+          "Actions for Michael Brown"
+        ],
+        [
+          "AXCell",
+          ""
+        ],
+        [
+          "AXCheckBox",
+          "Select Sara Johnson"
+        ],
+        [
+          "AXCell",
+          "#7492836"
+        ],
+        [
+          "AXCell",
+          "Sara Johnson, sara@acme.com"
+        ],
+        [
+          "AXCell",
+          "Chief Marketing Officer"
+        ],
+        [
+          "AXCell",
+          "On Leave"
+        ],
+        [
+          "AXCell",
+          "Actions for Sara Johnson"
         ]
       ],
       "web": [
@@ -8037,6 +8198,14 @@
         ],
         [
           "columnheader",
+          "Select All"
+        ],
+        [
+          "columnheader",
+          "Worker ID"
+        ],
+        [
+          "columnheader",
           "Member"
         ],
         [
@@ -8048,12 +8217,52 @@
           "Status"
         ],
         [
-          "gridcell",
-          "Tony Reichert, tony@example.com"
+          "columnheader",
+          "Actions"
+        ],
+        [
+          "checkbox",
+          "Select All"
         ],
         [
           "gridcell",
-          "CEO"
+          "Select Emily Davis"
+        ],
+        [
+          "rowheader",
+          "#1234567"
+        ],
+        [
+          "gridcell",
+          "Emily Davis, emily@acme.com"
+        ],
+        [
+          "gridcell",
+          "Product Manager"
+        ],
+        [
+          "gridcell",
+          "Inactive"
+        ],
+        [
+          "gridcell",
+          "Actions for Emily Davis"
+        ],
+        [
+          "gridcell",
+          "Select John Smith"
+        ],
+        [
+          "rowheader",
+          "#5273849"
+        ],
+        [
+          "gridcell",
+          "John Smith, john@acme.com"
+        ],
+        [
+          "gridcell",
+          "Chief Technology Officer"
         ],
         [
           "gridcell",
@@ -8061,15 +8270,99 @@
         ],
         [
           "gridcell",
-          "Zoey Lang, zoey@example.com"
+          "Actions for John Smith"
         ],
         [
           "gridcell",
-          "Tech Lead"
+          "Select Kate Moore"
+        ],
+        [
+          "rowheader",
+          "#4586932"
         ],
         [
           "gridcell",
-          "Paused"
+          "Kate Moore, kate@acme.com"
+        ],
+        [
+          "gridcell",
+          "Chief Executive Officer"
+        ],
+        [
+          "gridcell",
+          "Active"
+        ],
+        [
+          "gridcell",
+          "Actions for Kate Moore"
+        ],
+        [
+          "gridcell",
+          "Select Michael Brown"
+        ],
+        [
+          "rowheader",
+          "#8293746"
+        ],
+        [
+          "gridcell",
+          "Michael Brown, michael@acme.com"
+        ],
+        [
+          "gridcell",
+          "Chief Financial Officer"
+        ],
+        [
+          "gridcell",
+          "Active"
+        ],
+        [
+          "gridcell",
+          "Actions for Michael Brown"
+        ],
+        [
+          "gridcell",
+          "Select Sara Johnson"
+        ],
+        [
+          "rowheader",
+          "#7492836"
+        ],
+        [
+          "gridcell",
+          "Sara Johnson, sara@acme.com"
+        ],
+        [
+          "gridcell",
+          "Chief Marketing Officer"
+        ],
+        [
+          "gridcell",
+          "On Leave"
+        ],
+        [
+          "gridcell",
+          "Actions for Sara Johnson"
+        ],
+        [
+          "checkbox",
+          "Select Emily Davis"
+        ],
+        [
+          "checkbox",
+          "Select John Smith"
+        ],
+        [
+          "checkbox",
+          "Select Kate Moore"
+        ],
+        [
+          "checkbox",
+          "Select Michael Brown"
+        ],
+        [
+          "checkbox",
+          "Select Sara Johnson"
         ]
       ]
     },
@@ -9309,7 +9602,7 @@
     ]
   },
   "foregroundCapture": {
-    "sha256": "efb76efbbab774a02346a1a812c982dd72408b34dc50e78bc850e18763d40f55",
+    "sha256": "48d98b31bce3fb2f445d333860de16d0098b80af3619d05b8aba23a7f147846e",
     "request": {
       "lines": [
         "seq=1",
@@ -11029,43 +11322,43 @@
           "Davis Wilson"
         ],
         "sha256": {
-          "native": "dcb900ea0f61a197a2a2156c4fbffb3bedef7764b701b46278d5781abcdb0a63",
-          "web": "09e3ea845ddcc3018e5b60028483d71f0605285298e9d8c7a70718f43e36e5c1",
+          "native": "5f63f0b8aef5ea2d5b87abe3ffdee3131b98a8e935ccb3530fe04c7774f8c6de",
+          "web": "a3fa51f955741794b6586da7ad846e4fb3eede3eb43231d07bce4dbcab54d3ab",
           "hero": "afaec459ea2b9b0ad6c63c271ba73f3234e52ecb6aaf1e10d2191fa1e598b106"
         },
         "heroScrollTop": 33,
         "heroSpinnerMounted": true,
         "nativeWeb": {
-          "changedPixels": 22984,
+          "changedPixels": 204088,
           "maxChannelError": 217,
-          "absoluteError": 2801482,
+          "absoluteError": 7951669,
           "bounds": [
-            41,
+            8,
             423,
-            1714,
+            2040,
             925
           ]
         },
         "nativeReference": {
-          "changedPixels": 30541,
+          "changedPixels": 26479,
           "maxChannelError": 177,
-          "absoluteError": 2310665,
+          "absoluteError": 2120117,
           "bounds": [
             8,
             397,
             2040,
-            957
+            956
           ]
         },
         "webReference": {
-          "changedPixels": 32958,
+          "changedPixels": 209714,
           "maxChannelError": 215,
-          "absoluteError": 3759823,
+          "absoluteError": 8720026,
           "bounds": [
             8,
             397,
             2040,
-            957
+            956
           ]
         }
       },
@@ -11087,19 +11380,19 @@
         ],
         "sha256": {
           "native": "534e1c0474a050cf6401ef2b9f5569b23f967b873df4d3cf1694d18b1cd5c15e",
-          "web": "7a73ae4c92fb6bf299ebbd80555442c71510887242a89ae0595274e4a3db6228",
+          "web": "8d13ce51d119f2a7bfeed996a95341180ec0cb68f74f1810fc0ec264c7a8320c",
           "hero": "8a13c9a2c398edae282ddbedcbbee29c43772edb28d729884b7e2aed675e92a8"
         },
         "heroScrollTop": 33,
         "heroSpinnerMounted": false,
         "nativeWeb": {
-          "changedPixels": 22984,
+          "changedPixels": 204088,
           "maxChannelError": 217,
-          "absoluteError": 2801482,
+          "absoluteError": 7951669,
           "bounds": [
-            41,
+            8,
             423,
-            1739,
+            2040,
             925
           ]
         },
@@ -11115,9 +11408,9 @@
           ]
         },
         "webReference": {
-          "changedPixels": 28488,
+          "changedPixels": 209419,
           "maxChannelError": 219,
-          "absoluteError": 3664666,
+          "absoluteError": 8818867,
           "bounds": [
             8,
             397,
@@ -11143,43 +11436,43 @@
           "Emma Johnson"
         ],
         "sha256": {
-          "native": "ae8dc3568b80dbf5453fabec0e5f45abf08406ab46512d35e4360f0bf1d243c1",
-          "web": "03cc1400c5e2b25a328b4876a602b4afe24e3d853431fdd3b520af05efc0e18e",
+          "native": "cc0be5432488131a49dd0dc942d302da58690da74980e6969097652339e17553",
+          "web": "07b349a4d0c1ee278071620a043d0ac83495825bd3d6cc85f929d4c0f24de9f0",
           "hero": "1b15a4f289be1a2985565e4d623753d6a15fc4c8b823a82a95867ee615eceb61"
         },
         "heroScrollTop": 309,
         "heroSpinnerMounted": true,
         "nativeWeb": {
-          "changedPixels": 27104,
+          "changedPixels": 207317,
           "maxChannelError": 217,
-          "absoluteError": 3428879,
+          "absoluteError": 8550769,
           "bounds": [
-            41,
+            8,
             423,
-            1724,
+            2040,
             925
           ]
         },
         "nativeReference": {
-          "changedPixels": 31712,
+          "changedPixels": 27650,
           "maxChannelError": 177,
-          "absoluteError": 1839366,
+          "absoluteError": 1648818,
           "bounds": [
             8,
             397,
             2040,
-            957
+            956
           ]
         },
         "webReference": {
-          "changedPixels": 36718,
+          "changedPixels": 212667,
           "maxChannelError": 219,
-          "absoluteError": 4671647,
+          "absoluteError": 9605085,
           "bounds": [
             8,
             397,
             2040,
-            957
+            956
           ]
         }
       },
@@ -11207,20 +11500,20 @@
         ],
         "sha256": {
           "native": "ae8dc3568b80dbf5453fabec0e5f45abf08406ab46512d35e4360f0bf1d243c1",
-          "web": "cd528076bfa5ad23e4421adeda7a5758a051669e6da6aee35466cbadbd0ecf6e",
+          "web": "662c83034356608216b69da5e906a8b029f4f22038c3a4126c2c5e9e01beb7f1",
           "hero": "5f6cc5de0997d5ead74c01e5e8c19e412a49d2fbd4a9fe944a56c717d9236fe3"
         },
         "heroScrollTop": 309,
         "heroSpinnerMounted": false,
         "nativeWeb": {
-          "changedPixels": 27596,
+          "changedPixels": 207317,
           "maxChannelError": 217,
-          "absoluteError": 3446989,
+          "absoluteError": 8550769,
           "bounds": [
             8,
             423,
             2040,
-            957
+            925
           ]
         },
         "nativeReference": {
@@ -11235,9 +11528,9 @@
           ]
         },
         "webReference": {
-          "changedPixels": 33065,
+          "changedPixels": 212684,
           "maxChannelError": 219,
-          "absoluteError": 4497348,
+          "absoluteError": 9605772,
           "bounds": [
             8,
             397,
@@ -11270,19 +11563,19 @@
         ],
         "sha256": {
           "native": "e8ebe80a3de5a9d0efc8299ec2dedbcd9b5bdc20449cb24fea7573af8385f6f2",
-          "web": "c526181580982e02b89822c5725bc59c7ba0e33969a31372cd1cdac297602146",
+          "web": "f1730b91e34d4a252a2909c30eb7d48e2ed8b2372dd97f8ed9959e9919a15a8b",
           "hero": "f52a296f534e475f9b78b7a559e747084948c3da9dd799ebe7d36c2290a4314a"
         },
         "heroScrollTop": 584,
         "heroSpinnerMounted": false,
         "nativeWeb": {
-          "changedPixels": 26458,
+          "changedPixels": 205400,
           "maxChannelError": 217,
-          "absoluteError": 3278438,
+          "absoluteError": 8354853,
           "bounds": [
-            40,
+            8,
             423,
-            1737,
+            2040,
             927
           ]
         },
@@ -11298,9 +11591,9 @@
           ]
         },
         "webReference": {
-          "changedPixels": 28326,
+          "changedPixels": 207045,
           "maxChannelError": 219,
-          "absoluteError": 4178145,
+          "absoluteError": 9258116,
           "bounds": [
             8,
             397,
@@ -11333,19 +11626,19 @@
         ],
         "sha256": {
           "native": "e8ebe80a3de5a9d0efc8299ec2dedbcd9b5bdc20449cb24fea7573af8385f6f2",
-          "web": "c526181580982e02b89822c5725bc59c7ba0e33969a31372cd1cdac297602146",
+          "web": "f1730b91e34d4a252a2909c30eb7d48e2ed8b2372dd97f8ed9959e9919a15a8b",
           "hero": "f52a296f534e475f9b78b7a559e747084948c3da9dd799ebe7d36c2290a4314a"
         },
         "heroScrollTop": 584,
         "heroSpinnerMounted": false,
         "nativeWeb": {
-          "changedPixels": 26458,
+          "changedPixels": 205400,
           "maxChannelError": 217,
-          "absoluteError": 3278438,
+          "absoluteError": 8354853,
           "bounds": [
-            40,
+            8,
             423,
-            1737,
+            2040,
             927
           ]
         },
@@ -11361,9 +11654,9 @@
           ]
         },
         "webReference": {
-          "changedPixels": 28326,
+          "changedPixels": 207045,
           "maxChannelError": 219,
-          "absoluteError": 4178145,
+          "absoluteError": 9258116,
           "bounds": [
             8,
             397,
@@ -13028,6 +13321,1243 @@
       ]
     }
   },
+  "customCells": {
+    "viewport": "1024x681",
+    "theme": "light",
+    "scale": 2,
+    "motion": "reduce",
+    "reference": "table/custom-cells",
+    "steps": [
+      {
+        "input": "input=move:-1,-1 exit",
+        "rows": [
+          "#1234567",
+          "#5273849",
+          "#4586932",
+          "#8293746",
+          "#7492836"
+        ],
+        "referenceRowHeaders": [
+          "#1234567 Copy ID #1234567",
+          "#5273849 Copy ID #5273849",
+          "#4586932 Copy ID #4586932",
+          "#8293746 Copy ID #8293746",
+          "#7492836 Copy ID #7492836"
+        ],
+        "buttonNames": [
+          "Copy ID #1234567",
+          "View Emily Davis",
+          "Edit Emily Davis",
+          "Delete Emily Davis",
+          "Copy ID #5273849",
+          "View John Smith",
+          "Edit John Smith",
+          "Delete John Smith",
+          "Copy ID #4586932",
+          "View Kate Moore",
+          "Edit Kate Moore",
+          "Delete Kate Moore",
+          "Copy ID #8293746",
+          "View Michael Brown",
+          "Edit Michael Brown",
+          "Delete Michael Brown",
+          "Copy ID #7492836",
+          "View Sara Johnson",
+          "Edit Sara Johnson",
+          "Delete Sara Johnson"
+        ],
+        "heights": [
+          57,
+          57,
+          57,
+          57,
+          57
+        ],
+        "sort": [
+          null,
+          "none",
+          "ascending",
+          "none",
+          "none",
+          null
+        ],
+        "selection": [
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false"
+        ],
+        "nativeCheckboxes": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "widths": {
+          "native": [
+            40,
+            179,
+            239.5,
+            261,
+            126,
+            170.5
+          ],
+          "web": [
+            40,
+            179,
+            239.5,
+            261,
+            126,
+            170.5
+          ],
+          "hero": [
+            40.1796875,
+            178.8359375,
+            239.4765625,
+            261.1640625,
+            125.5625,
+            170.78125
+          ]
+        },
+        "nativeSHA256": "ec5c9b37501e2a670ccf7ff666692a49c2bff0ffd66b27746de99da52a059ec2",
+        "webSHA256": "ac88c8dbc75f03ffcdc3c3fa2553b08d96893639bc50e0940bc771426c3473e4",
+        "heroSHA256": "324f9fceb0bcd717f853c037529627599ddf83c5008c1d707616b488c5430590",
+        "nativeWeb": {
+          "changedPixels": 37642,
+          "maxChannelError": 214,
+          "absoluteError": 3928455,
+          "bounds": [
+            120,
+            382,
+            2006,
+            970
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 52049,
+          "maxChannelError": 231,
+          "absoluteError": 5838408,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "webReference": {
+          "changedPixels": 56615,
+          "maxChannelError": 231,
+          "absoluteError": 8644505,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        }
+      },
+      {
+        "input": "input=click:150,242 wait:300 move:-1,-1 exit",
+        "rows": [
+          "#1234567",
+          "#5273849",
+          "#4586932",
+          "#8293746",
+          "#7492836"
+        ],
+        "referenceRowHeaders": [
+          "#1234567 Copy ID #1234567",
+          "#5273849 Copy ID #5273849",
+          "#4586932 Copy ID #4586932",
+          "#8293746 Copy ID #8293746",
+          "#7492836 Copy ID #7492836"
+        ],
+        "buttonNames": [
+          "Copy ID #1234567",
+          "View Emily Davis",
+          "Edit Emily Davis",
+          "Delete Emily Davis",
+          "Copy ID #5273849",
+          "View John Smith",
+          "Edit John Smith",
+          "Delete John Smith",
+          "Copy ID #4586932",
+          "View Kate Moore",
+          "Edit Kate Moore",
+          "Delete Kate Moore",
+          "Copy ID #8293746",
+          "View Michael Brown",
+          "Edit Michael Brown",
+          "Delete Michael Brown",
+          "Copy ID #7492836",
+          "View Sara Johnson",
+          "Edit Sara Johnson",
+          "Delete Sara Johnson"
+        ],
+        "heights": [
+          57,
+          57,
+          57,
+          57,
+          57
+        ],
+        "sort": [
+          null,
+          "none",
+          "ascending",
+          "none",
+          "none",
+          null
+        ],
+        "selection": [
+          "false",
+          "false",
+          "false",
+          "false",
+          "false",
+          "false"
+        ],
+        "nativeCheckboxes": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "widths": {
+          "native": [
+            40,
+            179,
+            239.5,
+            261,
+            126,
+            170.5
+          ],
+          "web": [
+            40,
+            179,
+            239.5,
+            261,
+            126,
+            170.5
+          ],
+          "hero": [
+            40.1796875,
+            178.8359375,
+            239.4765625,
+            261.1640625,
+            125.5625,
+            170.78125
+          ]
+        },
+        "nativeSHA256": "ec5c9b37501e2a670ccf7ff666692a49c2bff0ffd66b27746de99da52a059ec2",
+        "webSHA256": "ac88c8dbc75f03ffcdc3c3fa2553b08d96893639bc50e0940bc771426c3473e4",
+        "heroSHA256": "ac1507a022218df2813335031288aabb42ab7a494a7b5d17a11afee4c418d0c0",
+        "nativeWeb": {
+          "changedPixels": 37642,
+          "maxChannelError": 214,
+          "absoluteError": 3928455,
+          "bounds": [
+            120,
+            382,
+            2006,
+            970
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 52027,
+          "maxChannelError": 231,
+          "absoluteError": 5838195,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "webReference": {
+          "changedPixels": 56593,
+          "maxChannelError": 231,
+          "absoluteError": 8644292,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        }
+      },
+      {
+        "input": "input=click:24,242 wait:300 move:-1,-1 exit",
+        "rows": [
+          "#1234567",
+          "#5273849",
+          "#4586932",
+          "#8293746",
+          "#7492836"
+        ],
+        "referenceRowHeaders": [
+          "#1234567 Copy ID #1234567",
+          "#5273849 Copy ID #5273849",
+          "#4586932 Copy ID #4586932",
+          "#8293746 Copy ID #8293746",
+          "#7492836 Copy ID #7492836"
+        ],
+        "buttonNames": [
+          "Copy ID #1234567",
+          "View Emily Davis",
+          "Edit Emily Davis",
+          "Delete Emily Davis",
+          "Copy ID #5273849",
+          "View John Smith",
+          "Edit John Smith",
+          "Delete John Smith",
+          "Copy ID #4586932",
+          "View Kate Moore",
+          "Edit Kate Moore",
+          "Delete Kate Moore",
+          "Copy ID #8293746",
+          "View Michael Brown",
+          "Edit Michael Brown",
+          "Delete Michael Brown",
+          "Copy ID #7492836",
+          "View Sara Johnson",
+          "Edit Sara Johnson",
+          "Delete Sara Johnson"
+        ],
+        "heights": [
+          57,
+          57,
+          57,
+          57,
+          57
+        ],
+        "sort": [
+          null,
+          "none",
+          "ascending",
+          "none",
+          "none",
+          null
+        ],
+        "selection": [
+          "mixed",
+          "true",
+          "false",
+          "false",
+          "false",
+          "false"
+        ],
+        "nativeCheckboxes": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "widths": {
+          "native": [
+            40,
+            179,
+            239.5,
+            261,
+            126,
+            170.5
+          ],
+          "web": [
+            40,
+            179,
+            239.5,
+            261,
+            126,
+            170.5
+          ],
+          "hero": [
+            40.1796875,
+            178.8359375,
+            239.4765625,
+            261.1640625,
+            125.5625,
+            170.78125
+          ]
+        },
+        "nativeSHA256": "4438def7c195976aad32d26550c464ef8a5f0e612429ab1a226c494cbb689f7c",
+        "webSHA256": "fd6f4faa41d591e2e85603143a7e055305f66d6eeb50dd199d321a556c97f7d2",
+        "heroSHA256": "27317538a01aa228b27525a91a9d6cbd8c0983281fd4f29961359cfc3d1eee70",
+        "nativeWeb": {
+          "changedPixels": 37643,
+          "maxChannelError": 214,
+          "absoluteError": 3882083,
+          "bounds": [
+            120,
+            382,
+            2006,
+            970
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 259596,
+          "maxChannelError": 231,
+          "absoluteError": 6027568,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "webReference": {
+          "changedPixels": 264150,
+          "maxChannelError": 231,
+          "absoluteError": 8798199,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        }
+      },
+      {
+        "input": "input=click:325,196 wait:300 move:-1,-1 exit",
+        "rows": [
+          "#7492836",
+          "#8293746",
+          "#4586932",
+          "#5273849",
+          "#1234567"
+        ],
+        "referenceRowHeaders": [
+          "#7492836 Copy ID #7492836",
+          "#8293746 Copy ID #8293746",
+          "#4586932 Copy ID #4586932",
+          "#5273849 Copy ID #5273849",
+          "#1234567 Copy ID #1234567"
+        ],
+        "buttonNames": [
+          "Copy ID #7492836",
+          "View Sara Johnson",
+          "Edit Sara Johnson",
+          "Delete Sara Johnson",
+          "Copy ID #8293746",
+          "View Michael Brown",
+          "Edit Michael Brown",
+          "Delete Michael Brown",
+          "Copy ID #4586932",
+          "View Kate Moore",
+          "Edit Kate Moore",
+          "Delete Kate Moore",
+          "Copy ID #5273849",
+          "View John Smith",
+          "Edit John Smith",
+          "Delete John Smith",
+          "Copy ID #1234567",
+          "View Emily Davis",
+          "Edit Emily Davis",
+          "Delete Emily Davis"
+        ],
+        "heights": [
+          57,
+          57,
+          57,
+          57,
+          57
+        ],
+        "sort": [
+          null,
+          "none",
+          "descending",
+          "none",
+          "none",
+          null
+        ],
+        "selection": [
+          "mixed",
+          "false",
+          "false",
+          "false",
+          "false",
+          "true"
+        ],
+        "nativeCheckboxes": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "widths": {
+          "native": [
+            40,
+            179,
+            239.5,
+            261,
+            126,
+            170.5
+          ],
+          "web": [
+            40,
+            179,
+            239.5,
+            261,
+            125.5,
+            171
+          ],
+          "hero": [
+            40.1796875,
+            178.8359375,
+            239.4765625,
+            261.1640625,
+            125.5625,
+            170.78125
+          ]
+        },
+        "nativeSHA256": "3283a541553c348b584f9045a938305ff1c0cf6ebb426acaaf192c44a4e24d65",
+        "webSHA256": "e66a07c4bed61b5070095094d489240a1eb903a51a45cd6e04bfd3b50b89bb9f",
+        "heroSHA256": "65ceb55548784f647cda36bdfb0d843e1e72a5d3761f6649e7b990a86e19df9b",
+        "nativeWeb": {
+          "changedPixels": 44502,
+          "maxChannelError": 214,
+          "absoluteError": 4943171,
+          "bounds": [
+            120,
+            376,
+            2006,
+            972
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 259494,
+          "maxChannelError": 231,
+          "absoluteError": 6027051,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "webReference": {
+          "changedPixels": 260198,
+          "maxChannelError": 231,
+          "absoluteError": 7848538,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        }
+      },
+      {
+        "input": "input=click:928,470 wait:300 move:-1,-1 exit",
+        "rows": [
+          "#7492836",
+          "#8293746",
+          "#4586932",
+          "#5273849",
+          "#1234567"
+        ],
+        "referenceRowHeaders": [
+          "#7492836 Copy ID #7492836",
+          "#8293746 Copy ID #8293746",
+          "#4586932 Copy ID #4586932",
+          "#5273849 Copy ID #5273849",
+          "#1234567 Copy ID #1234567"
+        ],
+        "buttonNames": [
+          "Copy ID #7492836",
+          "View Sara Johnson",
+          "Edit Sara Johnson",
+          "Delete Sara Johnson",
+          "Copy ID #8293746",
+          "View Michael Brown",
+          "Edit Michael Brown",
+          "Delete Michael Brown",
+          "Copy ID #4586932",
+          "View Kate Moore",
+          "Edit Kate Moore",
+          "Delete Kate Moore",
+          "Copy ID #5273849",
+          "View John Smith",
+          "Edit John Smith",
+          "Delete John Smith",
+          "Copy ID #1234567",
+          "View Emily Davis",
+          "Edit Emily Davis",
+          "Delete Emily Davis"
+        ],
+        "heights": [
+          57,
+          57,
+          57,
+          57,
+          57
+        ],
+        "sort": [
+          null,
+          "none",
+          "descending",
+          "none",
+          "none",
+          null
+        ],
+        "selection": [
+          "mixed",
+          "false",
+          "false",
+          "false",
+          "false",
+          "true"
+        ],
+        "nativeCheckboxes": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "widths": {
+          "native": [
+            40,
+            179,
+            239.5,
+            261,
+            126,
+            170.5
+          ],
+          "web": [
+            40,
+            179,
+            239.5,
+            261,
+            126,
+            170.5
+          ],
+          "hero": [
+            40.1796875,
+            178.8359375,
+            239.4765625,
+            261.1640625,
+            125.5625,
+            170.78125
+          ]
+        },
+        "nativeSHA256": "3283a541553c348b584f9045a938305ff1c0cf6ebb426acaaf192c44a4e24d65",
+        "webSHA256": "ee08ea0f90bc533cc972ca58a652983bcb5f44f256298a3a1b1b41888169dee9",
+        "heroSHA256": "65ceb55548784f647cda36bdfb0d843e1e72a5d3761f6649e7b990a86e19df9b",
+        "nativeWeb": {
+          "changedPixels": 37643,
+          "maxChannelError": 214,
+          "absoluteError": 3882083,
+          "bounds": [
+            120,
+            382,
+            2006,
+            970
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 259494,
+          "maxChannelError": 231,
+          "absoluteError": 6027051,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "webReference": {
+          "changedPixels": 264048,
+          "maxChannelError": 231,
+          "absoluteError": 8797682,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        }
+      },
+      {
+        "input": "input=click:542,196 wait:300 move:-1,-1 exit",
+        "rows": [
+          "#4586932",
+          "#8293746",
+          "#7492836",
+          "#5273849",
+          "#1234567"
+        ],
+        "referenceRowHeaders": [
+          "#4586932 Copy ID #4586932",
+          "#8293746 Copy ID #8293746",
+          "#7492836 Copy ID #7492836",
+          "#5273849 Copy ID #5273849",
+          "#1234567 Copy ID #1234567"
+        ],
+        "buttonNames": [
+          "Copy ID #4586932",
+          "View Kate Moore",
+          "Edit Kate Moore",
+          "Delete Kate Moore",
+          "Copy ID #8293746",
+          "View Michael Brown",
+          "Edit Michael Brown",
+          "Delete Michael Brown",
+          "Copy ID #7492836",
+          "View Sara Johnson",
+          "Edit Sara Johnson",
+          "Delete Sara Johnson",
+          "Copy ID #5273849",
+          "View John Smith",
+          "Edit John Smith",
+          "Delete John Smith",
+          "Copy ID #1234567",
+          "View Emily Davis",
+          "Edit Emily Davis",
+          "Delete Emily Davis"
+        ],
+        "heights": [
+          57,
+          57,
+          57,
+          57,
+          57
+        ],
+        "sort": [
+          null,
+          "none",
+          "none",
+          "ascending",
+          "none",
+          null
+        ],
+        "selection": [
+          "mixed",
+          "false",
+          "false",
+          "false",
+          "false",
+          "true"
+        ],
+        "nativeCheckboxes": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "widths": {
+          "native": [
+            40,
+            179,
+            239.5,
+            261,
+            125.5,
+            171
+          ],
+          "web": [
+            40,
+            179,
+            239.5,
+            261,
+            125.5,
+            171
+          ],
+          "hero": [
+            40.1796875,
+            178.8359375,
+            239.4765625,
+            261.1640625,
+            125.5625,
+            170.78125
+          ]
+        },
+        "nativeSHA256": "21c582283a590fe182718c5e2cf853033de4f3d7428fc544feb03f34dbd2beb1",
+        "webSHA256": "12bbd3cf1a8b7945e787c5d50c55c515fa33ea104543acead9a483a363b65d6d",
+        "heroSHA256": "88c555161d792a6212469fe3bf7af4f53c2daafe7e071c5423ead19916073776",
+        "nativeWeb": {
+          "changedPixels": 37643,
+          "maxChannelError": 214,
+          "absoluteError": 3882083,
+          "bounds": [
+            120,
+            382,
+            2006,
+            970
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 255602,
+          "maxChannelError": 231,
+          "absoluteError": 5065530,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "webReference": {
+          "changedPixels": 260186,
+          "maxChannelError": 231,
+          "absoluteError": 7848585,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        }
+      },
+      {
+        "input": "input=click:795,196 wait:300 move:-1,-1 exit",
+        "rows": [
+          "#4586932",
+          "#5273849",
+          "#8293746",
+          "#1234567",
+          "#7492836"
+        ],
+        "referenceRowHeaders": [
+          "#4586932 Copy ID #4586932",
+          "#5273849 Copy ID #5273849",
+          "#8293746 Copy ID #8293746",
+          "#1234567 Copy ID #1234567",
+          "#7492836 Copy ID #7492836"
+        ],
+        "buttonNames": [
+          "Copy ID #4586932",
+          "View Kate Moore",
+          "Edit Kate Moore",
+          "Delete Kate Moore",
+          "Copy ID #5273849",
+          "View John Smith",
+          "Edit John Smith",
+          "Delete John Smith",
+          "Copy ID #8293746",
+          "View Michael Brown",
+          "Edit Michael Brown",
+          "Delete Michael Brown",
+          "Copy ID #1234567",
+          "View Emily Davis",
+          "Edit Emily Davis",
+          "Delete Emily Davis",
+          "Copy ID #7492836",
+          "View Sara Johnson",
+          "Edit Sara Johnson",
+          "Delete Sara Johnson"
+        ],
+        "heights": [
+          57,
+          57,
+          57,
+          57,
+          57
+        ],
+        "sort": [
+          null,
+          "none",
+          "none",
+          "none",
+          "ascending",
+          null
+        ],
+        "selection": [
+          "mixed",
+          "false",
+          "false",
+          "false",
+          "true",
+          "false"
+        ],
+        "nativeCheckboxes": [
+          true,
+          false,
+          false,
+          false,
+          true,
+          false
+        ],
+        "widths": {
+          "native": [
+            40,
+            179,
+            239.5,
+            261,
+            125.5,
+            171
+          ],
+          "web": [
+            40,
+            179,
+            239.5,
+            261,
+            125.5,
+            171
+          ],
+          "hero": [
+            40.1796875,
+            178.8359375,
+            239.4765625,
+            261.1640625,
+            125.5625,
+            170.78125
+          ]
+        },
+        "nativeSHA256": "e39117859f5531be1e01789fe8df3abd7a58d75f04a86f769af793eab534e8ad",
+        "webSHA256": "ec933bfc1d592df3dceb9d0e6431c0a197a7e278cdac71b0b5dc09e62cc5397c",
+        "heroSHA256": "966a7595764d624f6387d3eb32cd14e4c73a08e04e9477edc2b3ee1ffe195748",
+        "nativeWeb": {
+          "changedPixels": 37643,
+          "maxChannelError": 214,
+          "absoluteError": 3882083,
+          "bounds": [
+            120,
+            382,
+            2006,
+            970
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 255280,
+          "maxChannelError": 231,
+          "absoluteError": 5026891,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "webReference": {
+          "changedPixels": 259864,
+          "maxChannelError": 231,
+          "absoluteError": 7809960,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        }
+      },
+      {
+        "input": "input=click:88,196 wait:300 move:-1,-1 exit",
+        "rows": [
+          "#1234567",
+          "#4586932",
+          "#5273849",
+          "#7492836",
+          "#8293746"
+        ],
+        "referenceRowHeaders": [
+          "#1234567 Copy ID #1234567",
+          "#4586932 Copy ID #4586932",
+          "#5273849 Copy ID #5273849",
+          "#7492836 Copy ID #7492836",
+          "#8293746 Copy ID #8293746"
+        ],
+        "buttonNames": [
+          "Copy ID #1234567",
+          "View Emily Davis",
+          "Edit Emily Davis",
+          "Delete Emily Davis",
+          "Copy ID #4586932",
+          "View Kate Moore",
+          "Edit Kate Moore",
+          "Delete Kate Moore",
+          "Copy ID #5273849",
+          "View John Smith",
+          "Edit John Smith",
+          "Delete John Smith",
+          "Copy ID #7492836",
+          "View Sara Johnson",
+          "Edit Sara Johnson",
+          "Delete Sara Johnson",
+          "Copy ID #8293746",
+          "View Michael Brown",
+          "Edit Michael Brown",
+          "Delete Michael Brown"
+        ],
+        "heights": [
+          57,
+          57,
+          57,
+          57,
+          57
+        ],
+        "sort": [
+          null,
+          "ascending",
+          "none",
+          "none",
+          "none",
+          null
+        ],
+        "selection": [
+          "mixed",
+          "true",
+          "false",
+          "false",
+          "false",
+          "false"
+        ],
+        "nativeCheckboxes": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "widths": {
+          "native": [
+            40,
+            179,
+            239.5,
+            261,
+            125.5,
+            171
+          ],
+          "web": [
+            40,
+            179,
+            239.5,
+            261,
+            125.5,
+            171
+          ],
+          "hero": [
+            40.1796875,
+            178.8359375,
+            239.4765625,
+            261.1640625,
+            125.5625,
+            170.78125
+          ]
+        },
+        "nativeSHA256": "ac23ec0225a7951523a348c46b5dab7eac53dc9c78ce1411e5a1291aa4db3317",
+        "webSHA256": "7659a9c96d38fdfca31ca6001899699047dce4e65f66dc27197fe3c0ba2ef986",
+        "heroSHA256": "b51f315a27a532e211f808a7d8d991ae8423a22e4a5540fbcba94100b9c62388",
+        "nativeWeb": {
+          "changedPixels": 37643,
+          "maxChannelError": 214,
+          "absoluteError": 3882083,
+          "bounds": [
+            120,
+            382,
+            2006,
+            970
+          ]
+        },
+        "nativeReference": {
+          "changedPixels": 255716,
+          "maxChannelError": 231,
+          "absoluteError": 5065985,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "webReference": {
+          "changedPixels": 260300,
+          "maxChannelError": 231,
+          "absoluteError": 7849040,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        }
+      }
+    ],
+    "selectionPaint": {
+      "bodyFill": {
+        "nativeBinary": "d1b25e2129549b22a2d85aef57f076bbd2ef1c75c0841fdf20ddcb95c1ad881f",
+        "inputsSha256": "4e64ac70b6d6c18a896d8a60dcce12c3e4b5a4b91c8684693e89c31f23b1fcea",
+        "nativeSHA256": "042fb0d8818af54362e8b7769477fb219b0932f4288e837ff976a500c69fab10",
+        "webSHA256": "e84767ddbf9b58726d26ac3455ef9ae89c831a34faf8594bc8905f1d76e38dea",
+        "nativeReference": {
+          "changedPixels": 262893,
+          "maxChannelError": 231,
+          "absoluteError": 14395614,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "webReference": {
+          "changedPixels": 267449,
+          "maxChannelError": 231,
+          "absoluteError": 17223605,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "nativeWeb": {
+          "changedPixels": 37642,
+          "maxChannelError": 214,
+          "absoluteError": 3928455,
+          "bounds": [
+            120,
+            382,
+            2006,
+            970
+          ]
+        },
+        "selection": {
+          "physicalPoint": [
+            400,
+            480
+          ],
+          "colors": [
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              241,
+              241,
+              242
+            ]
+          ]
+        },
+        "divider": {
+          "physicalPoint": [
+            86,
+            390
+          ],
+          "colors": [
+            [
+              239,
+              239,
+              240
+            ],
+            [
+              239,
+              239,
+              240
+            ],
+            [
+              228,
+              228,
+              231
+            ]
+          ]
+        }
+      },
+      "cellFill": {
+        "nativeBinary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
+        "inputsSha256": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+        "nativeSHA256": "4438def7c195976aad32d26550c464ef8a5f0e612429ab1a226c494cbb689f7c",
+        "webSHA256": "fd6f4faa41d591e2e85603143a7e055305f66d6eeb50dd199d321a556c97f7d2",
+        "nativeReference": {
+          "changedPixels": 259596,
+          "maxChannelError": 231,
+          "absoluteError": 6027568,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "webReference": {
+          "changedPixels": 264150,
+          "maxChannelError": 231,
+          "absoluteError": 8798199,
+          "bounds": [
+            8,
+            356,
+            2040,
+            998
+          ]
+        },
+        "nativeWeb": {
+          "changedPixels": 37643,
+          "maxChannelError": 214,
+          "absoluteError": 3882083,
+          "bounds": [
+            120,
+            382,
+            2006,
+            970
+          ]
+        },
+        "selection": {
+          "physicalPoint": [
+            400,
+            480
+          ],
+          "colors": [
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              241
+            ],
+            [
+              241,
+              241,
+              242
+            ]
+          ]
+        },
+        "divider": {
+          "physicalPoint": [
+            86,
+            390
+          ],
+          "colors": [
+            [
+              228,
+              228,
+              231
+            ],
+            [
+              228,
+              228,
+              231
+            ],
+            [
+              228,
+              228,
+              231
+            ]
+          ]
+        }
+      }
+    }
+  },
   "expandableMotion": {
     "viewport": {
       "width": 360.0,
@@ -13474,13 +15004,13 @@
         },
         "after": {
           "frames": 133,
-          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
-          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
-          "comparisonSha256": "1cffdc4986910ec9cf22ec73de44bcbe5db0c9fb8435e4cb1a43dec7ac500ad7",
+          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
+          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "comparisonSha256": "c93ccce3b757a9425bc79666aea95fba44f07402289a83a4f2b380cd87f70abb",
           "absoluteError": {
-            "nativeWeb": 103259279,
-            "nativeReference": 230775837,
-            "webReference": 292716358
+            "nativeWeb": 102573737,
+            "nativeReference": 88314420,
+            "webReference": 148726467
           },
           "returnedToInitialPixels": {
             "native": true,
@@ -14116,13 +15646,13 @@
         },
         "after": {
           "frames": 72,
-          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
-          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
-          "comparisonSha256": "4d002caf753102923678aeff713194343a715806ce80a6869ebeadb6a6cbf474",
+          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
+          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "comparisonSha256": "e393724cb53073f971811d6afa34530bc10f0b97871280fee0fa405f35f5e036",
           "absoluteError": {
-            "nativeWeb": 55795894,
-            "nativeReference": 123799463,
-            "webReference": 157154587
+            "nativeWeb": 55396314,
+            "nativeReference": 47927796,
+            "webReference": 80436842
           },
           "returnedToInitialPixels": {
             "native": true,
@@ -14566,13 +16096,13 @@
         },
         "after": {
           "frames": 72,
-          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
-          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
-          "comparisonSha256": "50aead3dc4acd852353bcfc559fb130c5dede5d056a5b7ff4b6f2b235540742d",
+          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
+          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "comparisonSha256": "7fc7ff30d4cdde14368779437747d99badafab1a659959ca0af8f5ac38ab7026",
           "absoluteError": {
-            "nativeWeb": 56144215,
-            "nativeReference": 122182613,
-            "webReference": 155894300
+            "nativeWeb": 55744803,
+            "nativeReference": 46875921,
+            "webReference": 79739774
           },
           "returnedToInitialPixels": {
             "native": true,
@@ -15208,13 +16738,13 @@
         },
         "after": {
           "frames": 133,
-          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
-          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
-          "comparisonSha256": "699bca700689b87a662d8278875e707e96fdf74ae7f2ecabe8161ad426d12c23",
+          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
+          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "comparisonSha256": "20642e4bf15f77b8fecd8bf375db647e70c72c5a4e6588ce3bb39daa027966dd",
           "absoluteError": {
-            "nativeWeb": 103925339,
-            "nativeReference": 279816574,
-            "webReference": 357651553
+            "nativeWeb": 102946875,
+            "nativeReference": 73417953,
+            "webReference": 149298512
           },
           "returnedToInitialPixels": {
             "native": true,
@@ -15850,13 +17380,13 @@
         },
         "after": {
           "frames": 72,
-          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
-          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
-          "comparisonSha256": "60514c852e54dd8f9f4aac199349da38069703210fb3f64b9e114521e0bb561a",
+          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
+          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "comparisonSha256": "7f96176e9ac80e767429bc82a88d46deb06c5f67a8d933359740a35908ea4e22",
           "absoluteError": {
-            "nativeWeb": 56182555,
-            "nativeReference": 149848409,
-            "webReference": 191767672
+            "nativeWeb": 55611813,
+            "nativeReference": 39908541,
+            "webReference": 80741332
           },
           "returnedToInitialPixels": {
             "native": true,
@@ -16300,13 +17830,13 @@
         },
         "after": {
           "frames": 72,
-          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
-          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
-          "comparisonSha256": "0d4109d0b81bafffd18010cb7d1a17192461560cf1225319a2797d862083fcd0",
+          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
+          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "comparisonSha256": "88dcf1239bb5f95125e075954bda8e22ee201dafe298cced115eaa364cf927c8",
           "absoluteError": {
-            "nativeWeb": 56645081,
-            "nativeReference": 147537159,
-            "webReference": 189921732
+            "nativeWeb": 56073555,
+            "nativeReference": 38490914,
+            "webReference": 79786447
           },
           "returnedToInitialPixels": {
             "native": true,

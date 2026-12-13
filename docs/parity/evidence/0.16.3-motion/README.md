@@ -836,7 +836,9 @@ Compare the overlapping 208 physical columns in the grid, rows [420, 852)
 and columns [504, 712) before scrolling against [8, 216) after scrolling.
 Changes remain at the rounded edges. The right endpoint is also compared
 directly with the tagged frame. The browser returned to its original
-pixels after the reverse wheel gesture.
+pixels after the reverse wheel gesture and pointer exit. With the pointer
+still over the second row the change spans physical columns [8, 712) and
+rows [582, 672). See `scroll.web.rowHover`.
 
 The accessibility record compares a macOS AX tree traversal with
 Chrome's accessibility tree at desktop width. It retains direct cell
@@ -919,9 +921,29 @@ Reduced motion in GPUI lands immediately, while the tagged transition
 still runs for 150ms. The check verifies the immediate GPUI result in
 that mode and reports the difference from HeroUI.
 
+In Custom Cells start at desktop width in light mode. Press Copy ID for
+Emily Davis, select her checkbox, reverse the Member sort and press Edit
+in the last row. Then sort by Role, Status and Worker ID. All twenty
+button names and the five worker IDs in order match at each checkpoint.
+The same worker stays selected. The tagged buttons have no action handlers.
+The port stops their presses from selecting a row. The reference shows
+avatar initials in the capture environment. Remote images remain untested.
+The tagged row header name includes the nested Copy ID action. The port
+exposes the ID on the header and names the button separately. See
+`customCells` for the raw names and mixed checkbox difference.
+
+In `customCells.selectionPaint`, compare the intermediate port with
+an opaque body to the version with an opaque surface on each idle cell.
+The latter lets the tray show through during hover and selection. At
+physical (400, 480) on the selected first row both ports changed from
+white to RGB (241, 241, 241). HeroUI reads (241, 241, 242). The header
+divider at (86, 390) now reads (228, 228, 231) on all three surfaces.
+The focused tests in `table_extras.rs` check the painted layers and
+verify that hovering a frozen cell also changes the scrolling portion.
+
 Across the full Table set, summed web-to-native absolute RGB error fell
-40.39% from the archive. No full frame matched exactly. Against the tagged
-demos, error fell 69.82% on macOS and 67.84% on web. The resting error
+35.88% from the archive. No full frame matched exactly. Against the tagged
+demos, error fell 82.22% on macOS and 79.81% on web. The resting error
 reductions for individual examples are shown below.
 
 | Example | macOS vs HeroUI | Web vs HeroUI |
@@ -933,12 +955,12 @@ reductions for individual examples are shown below.
 | Column Resizing | 97.17% | 93.71% |
 | Pagination | 94.82% | 91.38% |
 | Expandable Rows | 95.89% | 94.34% |
+| Custom Cells | 88.39% | 84.71% |
 
-Sorting, Empty State, Pagination and Column Resizing have larger
-web-to-native errors than the archive. Relative to 14a34a63, the total
-web-to-native error grew 0.63% while tagged-reference errors fell
-18.37% on macOS and 17.22% on web. Both ports still have larger errors
-against the archived reference comparisons in Custom Cells
-and the supplemental Loading example. The supplemental Variants
-comparison also worsened on macOS. Content, row counts, custom controls
+Sorting, Empty State, Pagination, Custom Cells and Column Resizing have
+larger web-to-native errors than the archive. Relative to 2c35f355, the
+total web-to-native error grew 7.56% while tagged-reference errors fell
+41.07% on macOS and 37.23% on web. Against the archived comparisons,
+the supplemental Loading example worsened on both ports, Variants on
+macOS and Virtualization on web. Content, row counts, custom controls
 and text rendering still differ.

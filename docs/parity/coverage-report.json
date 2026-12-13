@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "f83e4ec6ac4febd735296c08f0ccca72ca6583acf683c620b2cb1d31397d7794",
-  "source_snapshot_sha256": "510d254fb31c54ce3a60a2456c59fa7896c5cbd27ac892242705b5e86ea5e803",
+  "inventory_verification_sha256": "3b0490e0e26e9c5d868d99d9da11fcf1fa4352e572dee2d762bb54da1a355854",
+  "source_snapshot_sha256": "5633abed5e7bf006b8a01e3e8b4dcca5c2f9baad9647624917ca77d086c7d27b",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 969,
+    "specimens": 976,
     "verified": 0,
-    "outstanding": 969,
+    "outstanding": 976,
     "unobserved": 823,
     "components": 69,
     "gallery_sections": 816
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 146,
+    "measured-gap": 153,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 150,
+    "component-state": 157,
     "cross-component": 1,
     "gallery-section": 816,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 151,
+      "specimens_with_evidence": 158,
       "specimens_missing_evidence": 818
     },
     "native": {
-      "specimens_with_evidence": 147,
+      "specimens_with_evidence": 154,
       "specimens_missing_evidence": 822
     },
     "wasm": {
-      "specimens_with_evidence": 147,
+      "specimens_with_evidence": 154,
       "specimens_missing_evidence": 822
     },
     "tests": {
-      "specimens_with_evidence": 151,
+      "specimens_with_evidence": 158,
       "specimens_missing_evidence": 818
     },
     "all_surfaces": {
-      "specimens_with_evidence": 147,
+      "specimens_with_evidence": 154,
       "specimens_missing_evidence": 822
     }
   },
@@ -940,6 +940,55 @@
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
+    },
+    {
+      "id": "table/custom-cells/selection-and-sort",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "worker-selection"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-full-120",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-reduce-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-full-120",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-reduce-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
     },
     {
       "id": "table/usage/pointer-full-60",
@@ -7715,6 +7764,55 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "table/custom-cells/selection-and-sort",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "worker-selection"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-full-120",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-reduce-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-full-120",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-reduce-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
       "id": "table/usage/pointer-full-60",
       "component": "Table",
       "scope": "component-state",
@@ -9718,11 +9816,11 @@
     },
     {
       "component": "Table",
-      "specimens": 22,
+      "specimens": 29,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 1,
+        "measured-gap": 8,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -9730,7 +9828,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 22,
+      "outstanding": 29,
       "unresolved_ids": [
         "gallery/table/async-loading",
         "gallery/table/cell-selection",
@@ -9753,6 +9851,13 @@
         "gallery/table/variable-row-heights",
         "gallery/table/variants",
         "gallery/table/virtualization",
+        "table/custom-cells/selection-and-sort",
+        "table/expandable-rows/project-dark-full-120",
+        "table/expandable-rows/project-dark-full-60",
+        "table/expandable-rows/project-dark-reduce-60",
+        "table/expandable-rows/project-light-full-120",
+        "table/expandable-rows/project-light-full-60",
+        "table/expandable-rows/project-light-reduce-60",
         "table/usage/pointer-full-60"
       ]
     },
@@ -10178,7 +10283,7 @@
       "path": "docs/parity/runs/native-table-routes.json",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 0,
         "fail": 0,

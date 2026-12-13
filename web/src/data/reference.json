@@ -21205,7 +21205,7 @@
         "prop": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "default": "\"none\"",
-        "description": "Enables row selection and a 40px leading track with secondary checkboxes. Multiple selection adds a primary select-all checkbox in the header.",
+        "description": "The leading track defaults to 40px. selection_column_width_fr(shares) lets it grow from 32px alongside flexible columns. Multiple selection adds a primary select-all checkbox above the secondary row checkboxes.",
         "rustOwner": "Table",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -21505,10 +21505,10 @@
         "prop": "className",
         "type": "string",
         "default": "—",
-        "description": "Additional CSS classes for the column header.",
+        "description": "Custom Cells hides the first data separator and aligns the Actions heading to the end. Sortable headers keep the indicator layout. Arbitrary CSS is unavailable.",
         "rustOwner": "TableColumn",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "hide_separator(bool) / align_header_end(bool)",
+        "status": "partial"
       },
       {
         "owner": "Table.Column",
@@ -22282,7 +22282,7 @@
       },
       {
         "token": ".table__cell",
-        "description": "16/12px inset matches; primary cells inherit the body surface, ordinary and secondary cells carry a tertiary bottom separator, and hover/selected fills are painted per cell so their geometry clips correctly.",
+        "description": "Primary cells paint their own surface with 16px horizontal and 12px vertical padding. The transparent row group lets hover and selection show the tray underneath. Ordinary and secondary cells carry a tertiary bottom separator.",
         "rust": "px(16.) py(12.) + cell bg/group_hover + secondary border",
         "status": "implemented"
       },

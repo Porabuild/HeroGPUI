@@ -238,7 +238,7 @@ impl TeamTable {
         self
     }
 
-    fn status_row([name, role, status, email]: [&'static str; 4]) -> h::TableRow {
+    fn status_chip(status: &'static str) -> AnyElement {
         let color = match status {
             "On Leave" => Color::Warning,
             "Inactive" => Color::Danger,
@@ -246,17 +246,23 @@ impl TeamTable {
         };
         // In the tagged table an inline 20px Chip leaves one pixel of
         // descent in the line box. The cell adds 24px padding and a border.
-        let chip = gpui::div().pt(px(1.)).child(
-            h::Chip::new()
-                .color(color)
-                .size(Size::Sm)
-                .variant(h::ChipVariant::Soft)
-                .child(h::ChipLabel::new().child(status)),
-        );
+        gpui::div()
+            .pt(px(1.))
+            .child(
+                h::Chip::new()
+                    .color(color)
+                    .size(Size::Sm)
+                    .variant(h::ChipVariant::Soft)
+                    .child(h::ChipLabel::new().child(status)),
+            )
+            .into_any_element()
+    }
+
+    fn status_row([name, role, status, email]: [&'static str; 4]) -> h::TableRow {
         h::TableRow::from_labeled_cells([
             (name, gpui::div().child(name).into_any_element()),
             (role, gpui::div().child(role).into_any_element()),
-            (status, chip.into_any_element()),
+            (status, Self::status_chip(status)),
             (email, gpui::div().child(email).into_any_element()),
         ])
         .key(email)
@@ -363,6 +369,181 @@ impl RenderOnce for TeamTable {
                     .key(id.to_string())
                     .text_value(row[0]),
             );
+        }
+        table
+    }
+}
+
+/// The tagged Custom Cells roster uses the same people with full job titles
+/// and stable worker IDs. Sort indices so the ID and selection follow a person.
+#[derive(gpui::IntoElement)]
+struct WorkerTable {
+    table: h::Table,
+    sort: h::SortDescriptor,
+}
+
+impl WorkerTable {
+    const HEADINGS: [&'static str; 5] = ["Worker ID", "Member", "Role", "Status", "Actions"];
+    const WORKERS: [(&'static str, &'static str); 5] = [
+        ("4586932", "Chief Executive Officer"),
+        ("5273849", "Chief Technology Officer"),
+        ("7492836", "Chief Marketing Officer"),
+        ("8293746", "Chief Financial Officer"),
+        ("1234567", "Product Manager"),
+    ];
+
+    fn order(sort: &h::SortDescriptor) -> [usize; Self::WORKERS.len()] {
+        let mut indices = std::array::from_fn(|i| i);
+        let value = |i: usize| {
+            let (id, role) = Self::WORKERS[i];
+            let [name, _, status, _] = TeamTable::PEOPLE[i];
+            match sort.column.as_ref() {
+                "Worker ID" => id,
+                "Role" => role,
+                "Status" => status,
+                _ => name,
+            }
+        };
+        indices.sort_by(|&a, &b| match sort.direction {
+            h::SortDirection::Ascending => value(a).cmp(value(b)),
+            h::SortDirection::Descending => value(b).cmp(value(a)),
+        });
+        indices
+    }
+
+    fn row(index: usize, cx: &gpui::App) -> h::TableRow {
+        let (id, role) = Self::WORKERS[index];
+        let [name, _, status, email] = TeamTable::PEOPLE[index];
+        let colors = cx.colors();
+        // The tagged icon buttons are illustrative. Keep presses inside the
+        // button so they never select the enclosing row.
+        let button = |action: &'static str, label: String, variant, path: &'static str, tint| {
+            gpui::div()
+                .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                .child(
+                    h::Button::new((action, index))
+                        .aria_label(label)
+                        .variant(variant)
+                        .is_icon_only(true)
+                        .size(Size::Sm)
+                        .on_press(|_, _, cx| cx.stop_propagation())
+                        .child(gpui::svg().size(px(16.)).path(path).text_color(tint)),
+                )
+        };
+        let number = format!("#{id}");
+        let worker = gpui::div()
+            .flex()
+            .items_center()
+            .gap(px(8.))
+            .font_weight(gpui::FontWeight::MEDIUM)
+            .child(number.clone())
+            .child(button(
+                "tbl-copy",
+                format!("Copy ID {number}"),
+                Variant::Ghost,
+                "herogpui/icons/worker-copy.svg",
+                colors.muted,
+            ));
+        let member = gpui::div()
+            .flex()
+            .items_center()
+            .gap(px(12.))
+            .child(
+                h::Avatar::new(("tbl-worker", index))
+                    .name(name)
+                    .size(Size::Sm),
+            )
+            .child(
+                gpui::div()
+                    .flex()
+                    .flex_col()
+                    .text_size(px(12.))
+                    .line_height(px(16.))
+                    .child(gpui::div().child(name))
+                    .child(gpui::div().text_color(colors.muted).child(email)),
+            );
+        let actions = gpui::div()
+            .flex()
+            .items_center()
+            .gap(px(4.))
+            .child(button(
+                "tbl-view",
+                format!("View {name}"),
+                Variant::Tertiary,
+                "herogpui/icons/worker-eye.svg",
+                colors.foreground,
+            ))
+            .child(button(
+                "tbl-edit",
+                format!("Edit {name}"),
+                Variant::Tertiary,
+                "herogpui/icons/worker-pencil.svg",
+                colors.foreground,
+            ))
+            .child(button(
+                "tbl-delete",
+                format!("Delete {name}"),
+                Variant::DangerSoft,
+                h::icons::TRASH,
+                colors.danger.soft_foreground(colors.foreground),
+            ));
+        h::TableRow::from_labeled_cells([
+            (number, worker.into_any_element()),
+            (format!("{name}, {email}"), member.into_any_element()),
+            (role.to_owned(), gpui::div().child(role).into_any_element()),
+            (status.to_owned(), TeamTable::status_chip(status)),
+            (format!("Actions for {name}"), actions.into_any_element()),
+        ])
+        .key(id)
+        .text_value(name)
+    }
+}
+
+impl RenderOnce for WorkerTable {
+    fn render(self, window: &mut gpui::Window, cx: &mut gpui::App) -> impl IntoElement {
+        let button = if window.viewport_size().width < px(768.) {
+            36.
+        } else {
+            32.
+        };
+        // Padded intrinsic widths. The ID includes the hash, gap and button.
+        // Role and Status have min-w-52 and min-w-25 in the tagged demo.
+        let mut widths = [0.0_f32, 0., 208., 100., 32. + 3. * button + 8.];
+        for (index, (id, role)) in Self::WORKERS.into_iter().enumerate() {
+            let [name, _, _, email] = TeamTable::PEOPLE[index];
+            widths[0] = widths[0].max(
+                table_text_width(window, id, 14., true) + table_text_width(window, "#", 14., true)
+                    - 32.
+                    + 8.
+                    + button,
+            );
+            for text in [name, email] {
+                widths[1] = widths[1].max(table_text_width(window, text, 12., false) + 32. + 12.);
+            }
+            widths[2] = widths[2].max(table_text_width(window, role, 14., false));
+        }
+        let order = Self::order(&self.sort);
+        let mut table = self
+            .table
+            .sort_descriptor(self.sort)
+            .selection_mode(SelectionMode::Multiple)
+            .selection_column_width_fr(32.);
+        let mut edge = 0.0_f32;
+        for (i, heading) in Self::HEADINGS.into_iter().enumerate() {
+            let start = edge.round();
+            edge += widths[i];
+            table = table.column(
+                h::TableColumn::new(heading)
+                    .is_row_header(i == 0)
+                    .hide_separator(i == 0)
+                    .align_header_end(i == 4)
+                    .allows_sorting(i < 4)
+                    .default_width_fr(widths[i])
+                    .min_width(px(edge.round() - start)),
+            );
+        }
+        for index in order {
+            table = table.tree_row(Self::row(index, cx));
         }
         table
     }
@@ -1114,71 +1295,22 @@ impl Gallery {
                 ),
                 (
                     "Custom Cells",
-                    stretch_col(vec![h::Table::new(vec![
-                        "Member".into(),
-                        "Role".into(),
-                        "Status".into(),
-                    ])
-                    .id("tbl-custom-cells").aria_label("Table with custom cells")
-                    .tree_row(h::TableRow::from_labeled_cells([
-                        ("Tony Reichert, tony@example.com", gpui::div()
-                            .flex()
-                            .items_center()
-                            .gap(px(10.))
-                            .child(
-                                h::Avatar::new("tbl-tony")
-                                    .name("Tony Reichert")
-                                    .size(Size::Sm)
-                            )
-                            .child(
-                                gpui::div()
-                                    .flex()
-                                    .flex_col()
-                                    .child(gpui::div().child("Tony Reichert"))
-                                    .child(
-                                        gpui::div()
-                                            .text_size(px(11.5))
-                                            .text_color(cx.colors().muted)
-                                            .child("tony@example.com"),
-                                    ),
-                            )
-                            .into_any_element()),
-                        ("CEO", gpui::div().child("CEO").into_any_element()),
-                        ("Active", h::Chip::new()
-                            .color(Color::Success)
-                            .variant(h::ChipVariant::Soft)
-                            .size(Size::Sm)
-                            .child(h::ChipLabel::new().child("Active"))
-                            .into_any_element()),
-                    ]))
-                    .tree_row(h::TableRow::from_labeled_cells([
-                        ("Zoey Lang, zoey@example.com", gpui::div()
-                            .flex()
-                            .items_center()
-                            .gap(px(10.))
-                            .child(h::Avatar::new("tbl-zoey").name("Zoey Lang").size(Size::Sm))
-                            .child(
-                                gpui::div()
-                                    .flex()
-                                    .flex_col()
-                                    .child(gpui::div().child("Zoey Lang"))
-                                    .child(
-                                        gpui::div()
-                                            .text_size(px(11.5))
-                                            .text_color(cx.colors().muted)
-                                            .child("zoey@example.com"),
-                                    ),
-                            )
-                            .into_any_element()),
-                        ("Tech Lead", gpui::div().child("Tech Lead").into_any_element()),
-                        ("Paused", h::Chip::new()
-                            .color(Color::Warning)
-                            .variant(h::ChipVariant::Soft)
-                            .size(Size::Sm)
-                            .child(h::ChipLabel::new().child("Paused"))
-                            .into_any_element()),
-                    ]))
-                    .into_any_element()]),
+                    "Sort the roster or select workers. The icon buttons illustrate row actions and leave the records unchanged.",
+                    stretch_col(vec![WorkerTable {
+                        sort: self.worker_sort.clone().unwrap_or_else(||
+                            h::SortDescriptor::new("Member", h::SortDirection::Ascending)),
+                        table: h::Table::new(vec![]).id("tbl-custom-cells")
+                            .aria_label("Table with custom cells")
+                            .selected_keys(self.demo_selection("tbl-custom-cells"))
+                            .on_selection_change(cx.listener(|this, keys: &[SharedString], _, cx| {
+                                this.set_demo_selection("tbl-custom-cells", keys.to_vec());
+                                cx.notify();
+                            }))
+                            .on_sort_change(cx.listener(|this, sort: &h::SortDescriptor, _, cx| {
+                                this.worker_sort = Some(sort.clone());
+                                cx.notify();
+                            })),
+                    }.into_any_element()]),
                 ),
                 (
                     "Row Hover",
@@ -1377,6 +1509,17 @@ mod team_table_tests {
         assert_eq!(names(&["2"]), names(&[]));
         assert_eq!(names(&["1", "2"])[2], ("Weekly Report", 2));
         assert_eq!(names(&["1", "2", "5"]).len(), 7);
+    }
+
+    #[test]
+    fn team_table_custom_cells_sort_worker_ids_and_keep_equal_statuses_stable() {
+        let order =
+            |label, direction| WorkerTable::order(&h::SortDescriptor::new(label, direction));
+        use h::SortDirection::{Ascending, Descending};
+        assert_eq!(order("Member", Ascending), [4, 1, 0, 3, 2]);
+        assert_eq!(order("Worker ID", Descending), [3, 2, 1, 0, 4]);
+        assert_eq!(order("Role", Ascending), [0, 3, 2, 1, 4]);
+        assert_eq!(order("Status", Descending), [2, 4, 0, 1, 3]);
     }
 
     #[test]

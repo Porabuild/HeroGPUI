@@ -21,7 +21,8 @@ SIL Open Font License 1.1. See assets/fonts/OFL.txt for attribution and terms.
 
 The gallery includes Globe, Plus, Envelope, TrashBin, Gear and Ellipsis
 from @gravity-ui/icons 2.24.1 (https://github.com/gravity-ui/icons).
-The Tray icon is from Gravity UI Icons 2.24.0 via @iconify-json/gravity-ui.
+The Tray, Copy, Eye and Pencil icons in the gallery use Gravity UI Icons
+2.24.0 via @iconify-json/gravity-ui.
 The following license applies to those SVG files.
 
 The MIT License (MIT)

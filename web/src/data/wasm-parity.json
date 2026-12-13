@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
+  "inputsSha256": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -2703,8 +2703,8 @@
       "descriptionSha256": "211e7de6d9d464671d4961c90004bd42096d8906a0b54e044e43350084cfb81e"
     },
     "table/Custom Cells": {
-      "codeSha256": "658ce344bdda0f7b6f4f2ef99e7f3b9e2c223c6dd93cc5b8a98772cdebe2dff6",
-      "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "codeSha256": "0e94d5390af61011cb421cef1329ce2d6b5eee915a86f287b8eefbe55032f87e",
+      "descriptionSha256": "87adf31fdb43d80c21402ee0753b2598078d899491a6e9e649d920f7c4c3b424"
     },
     "table/Custom sort indicator": {
       "codeSha256": "0e061a9a782029a5a752fc8382abb1b94ec6bc2cda3fa3feb1b896ec40a2589d",

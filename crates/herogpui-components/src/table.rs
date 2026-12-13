@@ -121,6 +121,8 @@ pub struct TableColumn {
     label: SharedString,
     allows_sorting: bool,
     is_row_header: bool,
+    hide_separator: bool,
+    align_header_end: bool,
     /// `allowsResizing` — whether a handle on this column's trailing edge
     /// resizes it.
     allows_resizing: bool,
@@ -145,6 +147,8 @@ impl TableColumn {
             label: label.into(),
             allows_sorting: false,
             is_row_header: false,
+            hide_separator: false,
+            align_header_end: false,
             allows_resizing: false,
             width: None,
             default_width: None,
@@ -153,6 +157,19 @@ impl TableColumn {
             max_width: None,
             frozen: false,
         }
+    }
+
+    /// Hide the trailing header separator, like `after:hidden` in Custom Cells.
+    pub fn hide_separator(mut self, hide: bool) -> Self {
+        self.hide_separator = hide;
+        self
+    }
+
+    /// Align the header label to the trailing edge (`text-end`). A sortable
+    /// header retains its label and indicator layout.
+    pub fn align_header_end(mut self, align: bool) -> Self {
+        self.align_header_end = align;
+        self
     }
 
     /// `allowsResizing` — put a drag handle on this column's trailing edge.
@@ -603,6 +620,24 @@ fn flex_cell<E: gpui::Styled>(el: E, weight: f32) -> E {
         .flex_shrink(1.)
 }
 
+fn header_separator(colors: &herogpui_theme::ThemeColors, cx: &App) -> gpui::Div {
+    gpui::div()
+        .absolute()
+        .right_0()
+        .top(px(10.))
+        .h(px(16.))
+        .w(px(1.))
+        .rounded(crate::util::hairline_radius(cx))
+        .bg(colors.separator)
+}
+
+fn selection_track<E: gpui::Styled>(el: E, weight: Option<f32>) -> E {
+    match weight {
+        Some(shares) => flex_cell(el, shares).min_w(px(32.)),
+        None => el.w(px(40.)).flex_shrink_0(),
+    }
+}
+
 /// Frozen leading columns (HeroGPUI extension, see [`TableColumn::frozen`]):
 /// how many display positions are frozen, and the one horizontal scroll
 /// state every row's scrolling part and the header's share.
@@ -735,7 +770,7 @@ impl RenderOnce for TreeToggle {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // The button remounts its animated skin on press and release. Keep
         // both the rotation and its clock above that changing element path.
-        let reduced = cx.reduce_motion();
+        let reduced = ActiveTheme::reduce_motion(cx);
         let target = if self.expanded { 1.0_f32 } else { 0. };
         let mut rotation = crate::anim::Tween::keyed(&self.id, "tree-rotation", target, window, cx);
         rotation.snap_if_reduced(reduced);
@@ -900,6 +935,7 @@ pub struct Table {
     virtual_tree_metadata: Option<VirtualTree>,
     variant: TableVariant,
     selection_mode: SelectionMode,
+    selection_weight: Option<f32>,
     selection_behavior: SelectionBehavior,
     selected_keys: Vec<SharedString>,
     default_selected_keys: Vec<SharedString>,
@@ -958,6 +994,7 @@ impl Table {
             virtual_tree_metadata: None,
             variant: TableVariant::Primary,
             selection_mode: SelectionMode::None,
+            selection_weight: None,
             selection_behavior: SelectionBehavior::Toggle,
             selected_keys: Vec::new(),
             default_selected_keys: Vec::new(),
@@ -1189,6 +1226,14 @@ impl Table {
     /// select-all checkbox in the header.
     pub fn selection_mode(mut self, mode: SelectionMode) -> Self {
         self.selection_mode = mode;
+        self
+    }
+
+    /// Give the selection column a share of the flexible space alongside
+    /// [`TableColumn::default_width_fr`]. The 16px checkbox and its 16px
+    /// leading inset always fit. Invalid weights restore the fixed 40px track.
+    pub fn selection_column_width_fr(mut self, shares: f32) -> Self {
+        self.selection_weight = (shares.is_finite() && shares > 0.).then_some(shares);
         self
     }
 
@@ -1586,10 +1631,17 @@ impl RenderOnce for Table {
             .columns
             .iter()
             .map(|c| c.flex_weight)
+            .chain(
+                self.selection_weight
+                    .filter(|_| self.selection_mode != SelectionMode::None),
+            )
             .reduce(f32::min)
             .unwrap_or(1.);
         for column in &mut self.columns {
             column.flex_weight /= unit;
+        }
+        if let Some(weight) = &mut self.selection_weight {
+            *weight /= unit;
         }
         let frozen = self.frozen_columns(&base_id, window, cx);
         let (selected_keys, selection_own) = crate::util::controlled(
@@ -1832,11 +1884,8 @@ impl RenderOnce for Table {
             .projection
             .map_or_default(|projection| std::sync::Arc::clone(&projection.visible));
 
-        // HeroUI paints the surface on data cells. An empty body has
-        // no such cells and its placeholder sits directly on the tray.
-        if !secondary && row_count > 0 {
-            body = body.bg(colors.surface.background);
-        }
+        // Keep the row group transparent. The cell's hover and selected
+        // surface alphas must composite directly over the primary tray.
         body = self.body_rows(
             body,
             BodyRows {
@@ -2548,6 +2597,7 @@ impl Table {
             tree_column: self.tree_column,
             selectable: self.selection_mode != SelectionMode::None,
             selection_mode: self.selection_mode,
+            selection_weight: self.selection_weight,
             selection_behavior: self.selection_behavior,
             selected_keys: self.selected_keys.clone(),
             row_keys: rows.row_keys,
@@ -3820,7 +3870,7 @@ impl Table {
             .items_center()
             .pl(px(16.))
             .relative()
-            .w(px(40.)).flex_shrink_0()
+            .map(|el| selection_track(el, self.selection_weight))
             .py(px(10.));
         if secondary {
             let radius = cx.layout().radius_2xl().min(px(32.));
@@ -3880,6 +3930,9 @@ impl Table {
             }
             cell = cell.child(box_el);
         }
+        if !self.columns.is_empty() {
+            cell = cell.child(header_separator(colors, cx));
+        }
         cell
     }
 
@@ -3930,6 +3983,7 @@ impl Table {
             .line_height(px(16.))
             .font_weight(gpui::FontWeight::MEDIUM)
             .when(column.allows_sorting, |c| c.w_full().justify_between())
+            .when(column.align_header_end && !column.allows_sorting, |c| c.justify_end())
             .text_color(colors.muted)
             .relative();
         if !column.allows_resizing {
@@ -4005,17 +4059,8 @@ impl Table {
             }
         }
 
-        if !last_header && !column.allows_resizing {
-            cell = cell.child(
-                gpui::div()
-                    .absolute()
-                    .right_0()
-                    .top(px(10.))
-                    .h(px(16.))
-                    .w(px(1.))
-                    .rounded(crate::util::hairline_radius(cx))
-                    .bg(colors.separator),
-            );
+        if !last_header && !column.allows_resizing && !column.hide_separator {
+            cell = cell.child(header_separator(colors, cx));
         }
 
         // A sortable header wraps the cell in a click target, which is a
@@ -4985,6 +5030,7 @@ struct RowCtx {
     tree_column: usize,
     selectable: bool,
     selection_mode: SelectionMode,
+    selection_weight: Option<f32>,
     selection_behavior: SelectionBehavior,
     selected_keys: Vec<SharedString>,
     row_keys: Vec<SharedString>,
@@ -5287,11 +5333,12 @@ impl RowCtx {
             .items_center()
             .pl(px(16.))
             .relative()
-            .w(px(40.)).flex_shrink_0()
+            .map(|el| selection_track(el, self.selection_weight))
             .py(px(10.))
             .when(!self.virtualized || self.secondary, |e| {
                 e.border_b_1().border_color(cx.colors().separator_tertiary().alpha(0.5))
             })
+            .when(!self.secondary, |cell| cell.bg(cx.colors().surface.background))
             .when_some(selected_bg, |cell, bg| cell.bg(bg))
             .when_some(hover_bg, |cell, bg| {
                 cell.group_hover(hover_group.clone(), move |s| s.bg(bg))
@@ -5415,6 +5462,7 @@ impl RowCtx {
                 e.border_b_1()
                     .border_color(colors.separator_tertiary().alpha(0.5))
             })
+            .when(!self.secondary, |cell| cell.bg(cx.colors().surface.background))
             .when_some(selected_bg, |cell, bg| cell.bg(bg))
             .when_some(hover_bg, |cell, bg| {
                 cell.group_hover(hover_group.clone(), move |s| s.bg(bg))

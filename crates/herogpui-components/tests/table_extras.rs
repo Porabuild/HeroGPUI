@@ -471,6 +471,56 @@ fn table_empty_state_has_no_data_cell_surface(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn table_primary_selection_and_hover_show_the_tray_through_the_cells(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Table::new(vec![])
+            .id("cell-surface")
+            .selection_mode(SelectionMode::Multiple)
+            .column(TableColumn::new("ID").hide_separator(true))
+            .column("Actions")
+            .tree_row(TableRow::from_text(["Kate", "View"]).key("kate"))
+            .tree_row(TableRow::from_text(["John", "Edit"]).key("john"))
+            .selected_keys(["kate"])
+            .into_any_element()
+    });
+    frame(cx);
+    let header = cx.debug_bounds("table-header-track-0").unwrap();
+    let selected = cx.debug_bounds("table-row-track-0-0").unwrap().center();
+    let plain = cx.debug_bounds("table-row-track-1-0").unwrap().center();
+    let layers = |cx: &mut VisualTestContext, at: gpui::Point<gpui::Pixels>| {
+        let scene = harness::painted(cx);
+        scene
+            .quads
+            .iter()
+            .filter(|q| scene.bounds(q).contains(&at))
+            .filter_map(|q| q.background.as_solid())
+            .filter(|color| color.a > 0.)
+            .map(|color| color.a)
+            .collect::<Vec<_>>()
+    };
+    // A solid body between the tray and the translucent cells would
+    // make both states indistinguishable from an ordinary white row.
+    assert_eq!(layers(cx, selected), [1., 0.1]);
+    assert_eq!(layers(cx, plain), [1., 1.]);
+    cx.simulate_mouse_move(plain, None, Modifiers::none());
+    frame(cx);
+    assert_eq!(layers(cx, plain), [1., 0.4]);
+    cx.simulate_mouse_move(selected, None, Modifiers::none());
+    frame(cx);
+    assert_eq!(layers(cx, selected), [1., 0.1]);
+    let scene = harness::painted(cx);
+    let rules = scene
+        .quads
+        .iter()
+        .map(|q| scene.bounds(q))
+        .filter(|b| b.size == gpui::size(px(1.), px(16.)) && b.center().y == header.center().y)
+        .map(|b| b.right())
+        .collect::<Vec<_>>();
+    assert_eq!(rules, [header.left()]);
+}
+
+#[gpui::test]
 fn table_selection_track_aligns_header_and_body(cx: &mut TestAppContext) {
     still();
     let changes = Rc::new(RefCell::new(Vec::new()));
@@ -500,6 +550,49 @@ fn table_selection_track_aligns_header_and_body(cx: &mut TestAppContext) {
     assert_eq!(changes.len(), 2);
     assert_eq!(changes[0], [gpui::SharedString::from("kate")]);
     assert!(changes[1].is_empty());
+}
+
+#[gpui::test]
+fn table_selection_track_shares_space_and_keeps_its_checkbox_visible(cx: &mut TestAppContext) {
+    still();
+    let width = Rc::new(std::cell::Cell::new(808.));
+    let outer = width.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(outer.get()))
+            .child(
+                Table::new(vec![])
+                    .id("fluid-checkbox")
+                    .selection_mode(SelectionMode::Multiple)
+                    .selection_column_width_fr(1.)
+                    .column(
+                        TableColumn::new("Member")
+                            .default_width_fr(6.)
+                            .min_width(px(240.))
+                            .hide_separator(true),
+                    )
+                    .column(
+                        TableColumn::new("Actions")
+                            .default_width_fr(3.)
+                            .min_width(px(120.))
+                            .align_header_end(true),
+                    )
+                    .tree_row(TableRow::from_text(["Emily", "View"]).key("emily")),
+            )
+            .into_any_element()
+    });
+    for (available, first, second) in [(808., 84., 564.), (300., 36., 276.)] {
+        width.set(available);
+        frame(cx);
+        for (selectors, edge) in [
+            (["table-header-track-0", "table-row-track-0-0"], first),
+            (["table-header-track-1", "table-row-track-0-1"], second),
+        ] {
+            for selector in selectors {
+                assert_eq!(cx.debug_bounds(selector).unwrap().left(), px(edge));
+            }
+        }
+    }
 }
 
 #[gpui::test]
@@ -1197,33 +1290,28 @@ fn the_row_hover_spans_both_parts(cx: &mut TestAppContext) {
     let frozen = cell(cx, 1, 0);
     let scrolled = cell(cx, 1, 1);
     let before = harness::painted(cx);
-    let quads_before = before.quads.len();
     cx.simulate_mouse_move(frozen.center(), None, Modifiers::none());
     frame(cx);
     let after = harness::painted(cx);
-    // The hover paints a fill behind every cell of the row: one more quad
-    // per cell, and one of them behind the scrolling cell.
-    let hovered = |cell: gpui::Bounds<gpui::Pixels>| {
-        after
-            .quads
-            .iter()
-            .filter(|q| {
-                let b = after.bounds(q);
-                b.contains(&cell.center()) && b.size.width > cell.size.width
-            })
-            .count()
-            > before
+    // Hover replaces the surface of each cell. The number of quads stays
+    // constant, so inspect the actual paint on both sides of the split.
+    for cell in [frozen, scrolled] {
+        let alphas = |scene: &harness::Painted| {
+            scene
                 .quads
                 .iter()
                 .filter(|q| {
-                    let b = before.bounds(q);
-                    b.contains(&cell.center()) && b.size.width > cell.size.width
+                    scene.bounds(q).contains(&cell.center())
+                        && scene.bounds(q).size.width > cell.size.width
                 })
-                .count()
-    };
-    assert!(after.quads.len() > quads_before);
-    assert!(hovered(frozen), "the frozen cell takes the row hover");
-    assert!(hovered(scrolled), "the scrolling cell takes it too");
+                .filter_map(|q| q.background.as_solid())
+                .filter(|color| color.a > 0.)
+                .map(|color| color.a)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(alphas(&before), [1., 1.]);
+        assert_eq!(alphas(&after), [1., 0.4]);
+    }
 }
 
 #[gpui::test]
