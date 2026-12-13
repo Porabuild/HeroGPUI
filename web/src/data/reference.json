@@ -1358,7 +1358,7 @@
         "prop": "children",
         "type": "ReactNode | RenderFunction",
         "default": "—",
-        "description": "The constructor collection plus label and description builders provide the compound content.",
+        "description": "The list keeps its visible and accessible description even when the collection is empty.",
         "rustOwner": "TagGroup",
         "rust": "new(id, tags) / label / description",
         "status": "implemented"
@@ -1408,7 +1408,7 @@
         "prop": "children",
         "type": "ReactNode | RenderFunction",
         "default": "—",
-        "description": "Static tags are supplied as the constructor collection; dynamic list render state is unavailable.",
+        "description": "The gallery rebuilds the tag collection from its own selection and removal state. Dynamic list render props are unavailable.",
         "rustOwner": "TagGroup",
         "rust": "new(id, tags)",
         "status": "partial"
@@ -4035,7 +4035,7 @@
       },
       {
         "token": ".color-picker__popover",
-        "description": "The 248px minimum, 8px horizontal/top inset, 12px bottom inset and gap, and overlay fill match.",
+        "description": "The panel uses a 248px minimum width, 8px horizontal and top insets, a 12px bottom inset and gap, and a 16px line box for the hex readout.",
         "rust": "min_w(248) + px/pt(8) + pb/gap(12)",
         "status": "implemented"
       },

@@ -1,4 +1,4 @@
-import { Link } from "@heroui/react";
+import Link from "next/link";
 
 export default function DocsNotFound() {
   return (
@@ -10,13 +10,13 @@ export default function DocsNotFound() {
       </p>
       <ul className="mt-6 flex flex-col gap-2 text-sm">
         <li>
-          <Link href="/docs/getting-started/quick-start">Quick Start</Link>
+          <Link className="link" href="/docs/getting-started/quick-start">Quick Start</Link>
         </li>
         <li>
-          <Link href="/docs/components">Component catalog</Link>
+          <Link className="link" href="/docs/components">Component catalog</Link>
         </li>
         <li>
-          <Link href="/">Home</Link>
+          <Link className="link" href="/">Home</Link>
         </li>
       </ul>
     </>

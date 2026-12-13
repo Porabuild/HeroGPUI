@@ -1,0 +1,37 @@
+{
+  "kind": "native-route-smoke",
+  "schema_version": 1,
+  "recorded_on": "2026-12-13",
+  "source_sha256": "260000235fd30e1005d5849e42151ceb78b6d2526e00e813a925dab44c0dbd91",
+  "native_binary_sha256": "bdb252c52c963a738b57a4284cc31126bf6fc289c329984ffb4e073ec3adc2bb",
+  "platform": "macOS arm64",
+  "route_list": ".shots/smoke.ps1",
+  "route_list_sha256": "5c1ca9c2013633879d7667a42794ea6ae49ae040af93f79458077d9faea9c2be",
+  "accessibility": "Activated through the native AX client before navigating. One live gallery window.",
+  "request_options": {
+    "reset": true,
+    "preview": "gallery",
+    "theme": "light",
+    "motion": "reduce",
+    "overlays": false
+  },
+  "assertion": "Each route must acknowledge its own frame sequence with the process alive.",
+  "coverage_limit": "Focused full pages only. No individual states, speech or visual assertions.",
+  "routes": [
+    {
+      "page": "Tag Group",
+      "seq": "route-1",
+      "result": "ack"
+    },
+    {
+      "page": "Color Picker",
+      "seq": "route-2",
+      "result": "ack"
+    },
+    {
+      "page": "Tabs",
+      "seq": "route-3",
+      "result": "ack"
+    }
+  ]
+}

@@ -271,7 +271,7 @@ impl TagGroup {
         self
     }
 
-    /// Sets the group description.
+    /// Sets the visible and accessible description, including for an empty list.
     pub fn description(mut self, text: impl Into<SharedString>) -> Self {
         self.description = Some(text.into());
         self
@@ -562,7 +562,25 @@ impl RenderOnce for TagGroup {
             );
         }
 
+        let name = a11y::Name::maybe(self.aria_label.clone().or_else(|| self.label.clone()))
+            .described(self.description.clone());
+        let with_description = |root: gpui::Div| {
+            root.when_some(self.description.clone(), |root, description| {
+                root.child(
+                    div()
+                        .p(px(4.))
+                        .text_size(px(12.))
+                        .line_height(px(16.))
+                        .text_color(colors.muted)
+                        .child(description.to_string()),
+                )
+            })
+        };
+
         if self.tags.is_empty() {
+            // useTagGroup keeps focus on the container after the last removal.
+            // Do not add an initial tab stop to a list that starts empty.
+            let keep_focus = group_focus.is_focused(window);
             let text = self
                 .empty_state
                 .unwrap_or_else(|| SharedString::from("No tags"));
@@ -575,7 +593,10 @@ impl RenderOnce for TagGroup {
                     // is the empty half. Its `aria-live`/`aria-atomic`/
                     // `aria-relevant` neighbours are recorded omissions —
                     // gpui exposes no live-region builder at all.
-                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.aria_label.clone().or_else(|| self.label.clone())))))
+                    .when(keep_focus, |el| el.track_focus(&group_focus))
+                    .map(|el| a11y::observe(el, cx, keep_focus.then_some(&group_focus), |el| {
+                        el.a11y_named(a11y::Role::Group, &name)
+                    }))
                     // `.empty-state` is `p-2 text-sm text-muted`.
                     .p(px(8.))
                     .text_size(px(14.))
@@ -583,7 +604,7 @@ impl RenderOnce for TagGroup {
                     .text_color(colors.muted)
                     .child(text.to_string()),
             );
-            return crate::util::apply_sx(root, &self.sx);
+            return crate::util::apply_sx(with_description(root), &self.sx);
         }
 
         let mut list = div().relative().flex().flex_row().flex_wrap().gap(px(6.));
@@ -758,15 +779,14 @@ impl RenderOnce for TagGroup {
                         &element_id::indexed(&self.id, "tag", index),
                         "remove",
                     ))
-                    // `useTag.mjs`'s `removeButtonProps` is
-                    // `'aria-label': stringFormatter.format(
-                    // 'removeButtonLabel')` — `Remove` in the pinned en-US
-                    // strings (`react-aria/dist/private/intl/tag/en-US.mjs`)
-                    // — plus an `aria-labelledby` pointing at the button and
-                    // the row together, which needs the id graph gpui does
-                    // not have. The button itself is an RAC `Button`.
-                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(crate::i18n::ui_string(crate::i18n::UiString::Remove, cx)))
-                    .a11y_state(ControlState::disabled(disabled))))
+                    // useTag names the button from its localized action
+                    // followed by the row label via aria-labelledby.
+                    .map(|el| a11y::observe(el, cx, None, |el| {
+                        let action = crate::i18n::ui_string(crate::i18n::UiString::Remove, cx);
+                        let label = format!("{action} {}", tag.label);
+                        el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(label))
+                            .a11y_state(ControlState::disabled(disabled))
+                    }))
                     .group("tag-remove")
                     .flex()
                     .items_center()
@@ -1155,28 +1175,12 @@ impl RenderOnce for TagGroup {
         // (`role: state.collection.size ? 'grid' : 'group'`); the grid comes
         // from `useGridList` underneath it, and RAC's `TagGroup.mjs` spreads
         // those props onto the `TagList` unmodified.
-        root = root.child(list.id(element_id::scoped(&self.id, "list")).map(|el| {
-            a11y::observe(el, cx, None, |el| {
-                el.a11y_named(
-                    a11y::Role::Grid,
-                    &a11y::Name::maybe(self.aria_label.clone().or_else(|| self.label.clone())),
-                )
-            })
-        }));
+        root = root
+            .child(list.id(element_id::scoped(&self.id, "list")).map(|el| {
+                a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Grid, &name))
+            }));
 
-        if let Some(description) = &self.description {
-            root = root.child(
-                div()
-                    .p(px(4.))
-                    .text_size(px(12.))
-                    .line_height(px(16.))
-                    .text_color(colors.muted)
-                    .child(description.to_string()),
-            );
-        }
-
-        root = crate::util::apply_sx(root, &self.sx);
-        root
+        crate::util::apply_sx(with_description(root), &self.sx)
     }
 }
 

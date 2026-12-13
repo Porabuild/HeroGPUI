@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `9614bcf19a849a79c578b039c8084960525b5410d5b765baf482a4f23b343bd6`
+Inventory verification: `0c5ac388cea0f76f05cfbf8bdb0e6a79c80d3053022a1cb9c19f388a268fad18`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -46,13 +46,16 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Run | Kind | Recorded | Current | Pass | Fail | Sections passing |
 | --- | --- | --- | --- | --- | --- | --- |
-| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-13 | yes | 815 | 0 | 815 |
-| `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-13 | yes | 815 | 0 | 815 |
+| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-13 | stale | 815 | 0 | 815 |
+| `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-13 | stale | 815 | 0 | 815 |
 | `docs/parity/runs/native-ce7bd3af.json` | native-route-smoke | - | unknown | 0 | 0 | 0 |
-| `docs/parity/runs/native-route-smoke.json` | native-route-smoke | 2026-12-13 | yes | 0 | 0 | 0 |
-| `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-13 | yes | 815 | 0 | 815 |
+| `docs/parity/runs/native-route-smoke.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
+| `docs/parity/runs/native-tag-group-routes.json` | native-route-smoke | 2026-12-13 | yes | 0 | 0 | 0 |
+| `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-13 | stale | 815 | 0 | 815 |
+| `docs/parity/runs/wasm-tag-group-narrow.json` | wasm-smoke | 2026-12-13 | yes | 40 | 0 | 40 |
+| `docs/parity/runs/wasm-tag-group-wide.json` | wasm-smoke | 2026-12-13 | yes | 40 | 0 | 40 |
 
-Gallery sections with a current passing run: **815** of 815. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
+Gallery sections with a current passing run: **40** of 815. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 
 ## Component queue
 

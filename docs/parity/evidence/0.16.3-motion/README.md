@@ -653,6 +653,41 @@ are distinct from isolated tree sampling. Button Disabled State required
 a second isolated observation with a longer settle window. Its nodes were
 identical on retry.
 
+### Tag Group and Color Picker follow-up
+
+[Focused measurements](tag-group-layout.json) compare the gallery at
+3787c33e with the subsequent Tag Group and Color Picker fixes. The full
+stills, accessibility sweep and animation replays above belong to the
+earlier build. The focused runs identify their own binaries. No result
+from the earlier build establishes a pass on the later build.
+
+For the resting cases, use a plain stage at 2× with reduced motion in
+both themes. The tagged Tag Group PNGs stay fixed between runs. Selection
+Modes follows the initially unselected rows in the tagged demo. With
+Error Message keeps the helper and error in separate padded lines. With
+List Data, With Prefix and With Remove Button use the corresponding
+member, category and framework data. The port uses initials for avatars
+and local icons. Both ports moved closer to the reference in aggregate.
+The larger examples also increased the total native versus web RGB
+error. Check each pair separately.
+
+The local Color Picker and Sidebar reference compositions changed.
+For Color Picker, compare `before.sameFixture` with `after` to hold the
+updated reference constant. At 360 × 640 the old panel flipped above its
+trigger. An explicit 16px readout line height lets the 272px light panel
+fit below. The Sidebar comparison measures a local ListBox composition.
+Neither example has a corresponding tagged demo.
+
+To reproduce the interaction checks, replay `macSteps[].request` on a
+1024 × 681 light component preview. Use separate macOS windows for the
+accessibility tree and hidden Metal frames. In Chrome, click the names
+in `webSteps` after loading each section. Compare the group descriptions,
+row names and enabled states, and the individual remove button names.
+The first three steps toggle Laundry and restore the initial error.
+The final removal retains the Team description on the empty group.
+The Chrome tree reports selected rows. macOS returned no AXSelected
+value for these rows. These checks do not establish VoiceOver speech.
+
 ## Repeat captures
 
 [Gallery host checks](host.json) compare captures across the change to

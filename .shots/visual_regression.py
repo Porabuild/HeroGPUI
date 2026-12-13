@@ -46,7 +46,14 @@ def check(name, image):
     mask = ink(image)
     if name in BOUNDS:
         check_box(mask, BOUNDS[name])
-    if name == "typography/usage":
+    if name == "tag-group/with-remove-button":
+        # Each custom remove target still responds when its SVG has no
+        # explicit tint. Check the glyphs independently of the row labels.
+        for x in (678, 800, 966, 1114):
+            glyph = mask.crop((x - 12, 772, x + 12, 799))
+            if glyph.histogram()[255] < 200:
+                raise ValueError(f"missing custom remove icon near ({x}, 785)")
+    elif name == "typography/usage":
         # A mono or untracked heading can leave the overall bounds unchanged.
         check_box(mask.crop((0, 344, 2048, 439)), (453, 12, 1177, 68))
     elif name == "checkbox/usage":
@@ -136,7 +143,7 @@ def main():
     for name in [*BOUNDS, "color-slider/vertical", "color-slider/disabled",
                  "color-area/disabled", "color-swatch-picker/controlled",
                  "color-swatch-picker/sizes", "skeleton/usage", "skeleton/grid",
-                 "skeleton/single-shimmer"]:
+                 "skeleton/single-shimmer", "tag-group/with-remove-button"]:
         for theme in ("light", "dark"):
             path = args.shots / f"{name}-{theme}.png"
             try:

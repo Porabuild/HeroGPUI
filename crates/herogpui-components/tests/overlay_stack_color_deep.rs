@@ -18,6 +18,36 @@ fn reduced_motion() {
 }
 
 #[gpui::test]
+fn color_picker_readout_does_not_flip_a_fitting_panel(cx: &mut TestAppContext) {
+    reduced_motion();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .absolute()
+            .top(px(294.))
+            .left(px(132.))
+            .line_height(px(32.))
+            .child(
+                ColorPicker::new("fitting-picker", PickerColor::hsb(210., 0.5, 0.6))
+                    .placement(herogpui_components::Placement::BottomStart)
+                    .label("Accent")
+                    .is_open(true)
+                    .show_alpha(true),
+            )
+            .into_any_element()
+    });
+    cx.simulate_resize(gpui::size(px(360.), px(640.)));
+    cx.update(|window, _| window.refresh());
+    cx.run_until_parked();
+    let panel = cx.debug_bounds(r#"Name("fitting-picker")-panel"#).unwrap();
+    // Area 160, tracks 40, readout 16, gaps 36 and vertical padding 20.
+    assert_eq!(panel.size.height, px(272.), "{panel:?}");
+    assert!(
+        panel.top() > px(340.) && panel.bottom() <= px(628.),
+        "{panel:?}"
+    );
+}
+
+#[gpui::test]
 fn color_picker_flips_and_shifts_inside_the_viewport(cx: &mut TestAppContext) {
     reduced_motion();
     let cx = open_host(cx, || {

@@ -190,6 +190,15 @@ fn tag_label_description_and_empty_state_own_their_line_boxes(cx: &mut TestAppCo
                     .debug_selector(|| "tag-empty".to_owned())
                     .child(TagGroup::new("empty", vec![]).label("Label")),
             )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "tag-empty-described".to_owned())
+                    .child(
+                        TagGroup::new("empty-described", vec![])
+                            .label("Label")
+                            .description("Description"),
+                    ),
+            )
             .into_any_element()
     });
     cx.run_until_parked();
@@ -199,4 +208,7 @@ fn tag_label_description_and_empty_state_own_their_line_boxes(cx: &mut TestAppCo
     // Label 20 + gap 4 + empty-state 20 with p-2 = 60.
     let empty = cx.debug_bounds("tag-empty").unwrap();
     assert_eq!(empty.size.height, px(60.));
+    // Removing the final tag keeps the gap and padded helper line.
+    let described = cx.debug_bounds("tag-empty-described").unwrap();
+    assert_eq!(described.size.height, empty.size.height + px(28.));
 }

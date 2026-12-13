@@ -471,6 +471,9 @@ impl RenderOnce for ColorPicker {
             div()
                 .flex_shrink_0()
                 .text_size(px(12.))
+                // The text-xs readout must not inherit the host's leading.
+                // Its height participates in the overlay's flip decision.
+                .line_height(px(16.))
                 .font_family(
                     self.font_family
                         .clone()

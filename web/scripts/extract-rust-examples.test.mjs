@@ -186,6 +186,19 @@ test("the manifest hashes example code past formatting but not past edits", () =
   assert.equal(baseline.artifactSha256, undefined);
 });
 
+test("raw SVG byte strings keep quotes, URLs and commas inside one example", () => {
+  const svg = 'br##"<svg xmlns="http://www.w3.org/2000/svg" d="M0,0">row(a)</svg>"##';
+  const code = `gpui::svg().data(${svg})`;
+  const source = `component_doc_page!("Icon", "Draw.", "use gpui;", vec![
+    ("Usage", ${code}),
+    ("Next", gpui::div()),
+  ], cx)`;
+  const page = parseInvocation(source, 0);
+  assert.deepEqual(page.sections.map((s) => s.code), [code, "gpui::div()"]);
+  assert.equal(namedCalls(code, new Set(["row"])).length, 0);
+  assert.ok(referencedNames("brush + bristle").has("brush"));
+});
+
 test("parseInvocation reads explicit section descriptions", () => {
   const source = `component_doc_page!(
     "Date Field",

@@ -3,6 +3,29 @@
 
 use super::*;
 
+// React displays selected tags in insertion order. The component callback
+// supplies a set, so keep the existing order and append new keys. When a
+// single action adds several keys, use their order in the collection.
+fn tag_selection_order(
+    previous: &[SharedString],
+    keys: &HashSet<SharedString>,
+    collection: &[&str],
+) -> Vec<SharedString> {
+    let mut ordered: Vec<_> = previous
+        .iter()
+        .filter(|key| keys.contains(*key))
+        .cloned()
+        .collect();
+    for &key in collection {
+        if let Some(key) = keys.get(key) {
+            if !ordered.contains(key) {
+                ordered.push(key.clone());
+            }
+        }
+    }
+    ordered
+}
+
 impl Gallery {
     // Collections
     // -----------------------------------------------------------------------
@@ -1206,14 +1229,38 @@ impl Gallery {
     }
 
     pub fn page_tag_group(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let tag_keys = self.tags.clone();
-        // Each demo needs its own list, so this is a factory rather than one
-        // vector: a `Tag` is moved into the group that shows it.
-        let tags = move || -> Vec<h::Tag> {
-            tag_keys
-                .iter()
-                .map(|k| h::Tag::new(k.clone(), title_case(k)))
+        let tags = || -> Vec<h::Tag> {
+            ["Design", "Engineering", "Product", "Research"]
+                .into_iter()
+                .map(|name| h::Tag::new(name.to_lowercase(), name))
                 .collect()
+        };
+        let removable_tags = self.tags.clone();
+        let hover_removed = self.demo_selection("tg-hover-removed");
+        let removed_categories = self.demo_selection("tg-removed-categories");
+        let removed_frameworks = self.demo_selection("tg-removed-frameworks");
+        let removed_members = self.demo_selection("tg-removed-members");
+        let members = self
+            .demo_selections
+            .get("tg-members")
+            .cloned()
+            .unwrap_or_else(|| vec!["fred".into(), "michael".into()]);
+        let member_tag = |group: &'static str| {
+            move |tag: &h::Tag, _state: h::InteractiveState| {
+                let name = title_case(tag.key());
+                gpui::div()
+                    .flex()
+                    .items_center()
+                    .gap(px(4.))
+                    .child(
+                        h::Avatar::new(el_id(format!("{group}-{}", tag.key())))
+                            .name(name.clone())
+                            .size(Size::Sm)
+                            .sx(|el| el.size(px(16.))),
+                    )
+                    .child(name)
+                    .into_any_element()
+            }
         };
         let selection = self.tag_selection.clone();
         let categories = || {
@@ -1301,16 +1348,16 @@ impl Gallery {
                 ),
                 (
                     "Selection Modes",
+                    // The tagged example gives the children implicit IDs.
+                    // Its string keys do not select any visible row on mount.
                     specimen_body("tg-selection-modes", gpui::div().flex().flex_col().gap(px(32.))
                         .child(h::TagGroup::new("tg-single", all_categories())
                             .label("Single Selection")
                             .selection_mode(SelectionMode::Single)
-                            .default_selected_keys([SharedString::from("news")])
                             .description("Choose one category"))
                         .child(h::TagGroup::new("tg-multiple", all_categories())
                             .label("Multiple Selection")
                             .selection_mode(SelectionMode::Multiple)
-                            .default_selected_keys([SharedString::from("news"), SharedString::from("travel")])
                             .description("Choose multiple categories"))
                         .into_any_element(), cx),
                 ),
@@ -1325,19 +1372,19 @@ impl Gallery {
                         } else {
                             selected.iter().map(SharedString::as_ref).collect::<Vec<_>>().join(", ")
                         }))
-                        .on_selection_change(cx.listener(
-                            |this, keys: &HashSet<SharedString>, _, cx| {
-                                let mut next: Vec<_> = keys.iter().cloned().collect();
-                                next.sort();
+                        .on_selection_change(cx.listener({
+                            let previous = selected.clone();
+                            move |this, keys: &HashSet<SharedString>, _, cx| {
+                                let next = tag_selection_order(&previous, keys, &["news", "travel", "gaming", "shopping"]);
                                 this.set_demo_selection("tg-controlled", next);
                                 cx.notify();
-                            },
-                        ))
+                            }
+                        }))
                         .into_any_element(), cx),
                 ),
                 (
                     "With Error Message",
-                    specimen_body("tg-error", gpui::div().flex().flex_col()
+                    specimen_body("tg-error", gpui::div().flex().flex_col().gap(px(4.))
                         .child(h::TagGroup::new("tg-error", vec![
                             h::Tag::new("laundry", "Laundry"),
                             h::Tag::new("fitness", "Fitness center"),
@@ -1353,97 +1400,152 @@ impl Gallery {
                             } else {
                                 format!("Selected: {}", amenities.iter().map(SharedString::as_ref).collect::<Vec<_>>().join(", "))
                             })
-                            .on_selection_change(cx.listener(
-                                |this, keys: &HashSet<SharedString>, _, cx| {
-                                    let mut next: Vec<_> = keys.iter().cloned().collect();
-                                    next.sort();
-                                    this.set_demo_selection("tg-error", next);
-                                    cx.notify();
-                                },
-                            )))
+                            .on_selection_change(cx.listener({
+                            let previous = amenities.clone();
+                            move |this, keys: &HashSet<SharedString>, _, cx| {
+                                let next = tag_selection_order(&previous, keys, &["laundry", "fitness", "parking", "pool", "breakfast"]);
+                                this.set_demo_selection("tg-error", next);
+                                cx.notify();
+                            }
+                        })))
                         .when(amenities.is_empty(), |el| el.child(
-                            h::ErrorMessage::new("Please select at least one category")
+                            gpui::div().p(px(4.)).child(h::ErrorMessage::new("Please select at least one category"))
                         ))
                         .into_any_element(), cx),
                 ),
                 (
                     "With List Data",
-                    specimen_body("tg-list", col(vec![h::TagGroup::new(
-                        "tg-list",
-                        ["Design", "Research", "Writing", "Support", "Ops"]
-                            .into_iter()
-                            .map(|name| h::Tag::new(name.to_lowercase(), name))
-                            .collect(),
-                    )
-                    .label("Teams")
-                    .into_any_element()]), cx),
+                    specimen_body("tg-list", gpui::div().w(px(384.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::TagGroup::new(
+                            "tg-list",
+                            ["Fred", "Michael", "Jane", "Alice", "Bob", "Charlie"]
+                                .into_iter()
+                                .map(|name| h::Tag::new(name.to_lowercase(), name))
+                                .filter(|tag| !removed_members.contains(tag.key()))
+                                .collect(),
+                        )
+                        .label("Team Members")
+                        .selection_mode(SelectionMode::Multiple)
+                        .selected_keys(members.iter().cloned())
+                        .description("Select team members for your project")
+                        .empty_state("No team members")
+                        .tag_content(member_tag("list-member"))
+                        .on_selection_change(cx.listener({
+                            let previous = members.clone();
+                            move |this, keys: &HashSet<SharedString>, _, cx| {
+                                let next = tag_selection_order(&previous, keys, &["fred", "michael", "jane", "alice", "bob", "charlie"]);
+                                this.set_demo_selection("tg-members", next);
+                                cx.notify();
+                            }
+                        }))
+                        .on_remove(cx.listener({
+                            let current = members.clone();
+                            move |this, keys: &HashSet<SharedString>, _, cx| {
+                                this.demo_selections.entry("tg-removed-members").or_default()
+                                    .extend(keys.iter().cloned());
+                                this.set_demo_selection("tg-members",
+                                    current.iter().filter(|key| !keys.contains(*key)).cloned().collect());
+                                cx.notify();
+                            }
+                        })))
+                        .when(!members.is_empty(), |el| el.child(
+                            gpui::div().flex().flex_col().gap(px(8.)).text_size(px(14.)).line_height(px(20.))
+                            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
+                                .text_color(cx.colors().muted).child("Selected:"))
+                            .child(gpui::div().flex().flex_wrap().gap(px(8.))
+                                .children(members.iter().map(|key| {
+                                    let name = title_case(key);
+                                    gpui::div().flex().items_center().gap(px(8.))
+                                        .rounded(px(8.)).bg(cx.colors().surface_tertiary)
+                                        .px(px(8.)).py(px(4.))
+                                        .child(h::Avatar::new(el_id(format!("selected-{key}")))
+                                            .name(name.clone()).size(Size::Sm).sx(|el| el.size(px(16.))))
+                                        .child(name)
+                                })))
+                        ))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Prefix",
-                    specimen_body("tg-prefix", col(vec![h::TagGroup::new(
-                        "tg-prefix",
-                        vec![
-                            h::Tag::new("rust", "Rust").icon(h::icons::CHECK),
-                            h::Tag::new("gpui", "GPUI").icon(h::icons::CHECK),
-                        ],
-                    )
-                    .label("Verified")
-                    .into_any_element()]), cx),
+                    specimen_body("tg-prefix", gpui::div().flex().flex_col().gap(px(32.))
+                        .child(h::TagGroup::new("tg-prefix", vec![
+                            h::Tag::new("news", "News").icon(h::IconName::FileText.path()),
+                            h::Tag::new("travel", "Travel").icon(h::IconName::Globe.path()),
+                            h::Tag::new("gaming", "Gaming").icon(h::IconName::Rocket.path()),
+                            h::Tag::new("shopping", "Shopping").icon(h::IconName::ShoppingBag.path()),
+                        ])
+                        .selection_mode(SelectionMode::Single)
+                        .label("With Icons")
+                        .description("Tags with icons"))
+                        .child(h::TagGroup::new("tg-prefix-avatars", vec![
+                            h::Tag::new("fred", "Fred"),
+                            h::Tag::new("michael", "Michael"),
+                            h::Tag::new("jane", "Jane"),
+                        ])
+                        .selection_mode(SelectionMode::Single)
+                        .tag_content(member_tag("prefix-member"))
+                        .label("With Avatars")
+                        .description("Tags with avatars"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Remove Button",
                     "The 24px remove target extends around the 12px icon without changing tag spacing.",
-                    specimen_body("tg-remove-button", col(vec![
-                        spec(
-                            "Default remove button",
-                            h::TagGroup::new("tg-remove-button", tags())
-                                .label("Skills")
-                                .on_remove(cx.listener(
-                                    |this, keys: &HashSet<SharedString>, _, cx| {
-                                        this.tags.retain(|key| !keys.contains(key));
-                                        this.tag_selection.retain(|key| !keys.contains(key));
-                                        cx.notify();
-                                    },
-                                )),
-                            cx,
-                        ),
-                        spec(
-                            "Custom remove button",
-                            {
-                                let custom_tags: Vec<h::Tag> = tags()
-                                    .into_iter()
-                                    .map(|tag| {
-                                        tag.remove_content(|| {
-                                            gpui::div().child("−").into_any_element()
-                                        })
-                                    })
-                                    .collect();
-                                h::TagGroup::new("tg-custom-remove-button", custom_tags)
-                                    .label("Skills")
-                                    .on_remove(cx.listener(
-                                        |this, keys: &HashSet<SharedString>, _, cx| {
-                                            this.tags.retain(|key| !keys.contains(key));
-                                            this.tag_selection.retain(|key| !keys.contains(key));
-                                            cx.notify();
-                                        },
-                                    ))
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("tg-remove-button", gpui::div().w(px(448.)).max_w_full().flex().flex_col().gap(px(32.))
+                        .child(h::TagGroup::new("tg-remove-button", all_categories().into_iter()
+                            .filter(|tag| !removed_categories.contains(tag.key())).collect())
+                            .label("Default Remove Button")
+                            .description("Click the X to remove tags")
+                            .selection_mode(SelectionMode::Single)
+                            .empty_state("No categories found")
+                            .sx(|el| el.w(px(384.)).max_w_full())
+                            .on_remove(cx.listener(
+                                |this, keys: &HashSet<SharedString>, _, cx| {
+                                    this.demo_selections.entry("tg-removed-categories").or_default()
+                                        .extend(keys.iter().cloned());
+                                    cx.notify();
+                                },
+                            )))
+                        .child(h::TagGroup::new("tg-custom-remove-button",
+                            ["React", "Vue", "Angular", "Svelte"]
+                                .into_iter()
+                                .map(|name| {
+                                    let ink = cx.colors().default.foreground;
+                                    h::Tag::new(name.to_lowercase(), name)
+                                        .remove_content(move || gpui::svg()
+                                            .size(px(12.))
+                                            .text_color(ink)
+                                            .data(br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1ZM6 5 5 6l2 2-2 2 1 1 2-2 2 2 1-1-2-2 2-2-1-1-2 2Z"/></svg>"#)
+                                            .into_any_element())
+                                })
+                                .filter(|tag| !removed_frameworks.contains(tag.key()))
+                                .collect())
+                            .label("Custom Remove Button")
+                            .description("Custom remove button with icon")
+                            .selection_mode(SelectionMode::Single)
+                            .empty_state("No frameworks found")
+                            .full_width(true)
+                            .on_remove(cx.listener(
+                                |this, keys: &HashSet<SharedString>, _, cx| {
+                                    this.demo_selections.entry("tg-removed-frameworks").or_default()
+                                        .extend(keys.iter().cloned());
+                                    cx.notify();
+                                },
+                            )))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Hover Colour",
                     "`hover_bg` names a hovered tag's fill and `remove_hover_bg` the remove button's, which stays a circle.",
-                    specimen_body("tg-hover", col(vec![h::TagGroup::new("tg-hover-bg", tags())
+                    specimen_body("tg-hover", col(vec![h::TagGroup::new("tg-hover-bg", tags().into_iter()
+                        .filter(|tag| !hover_removed.contains(tag.key())).collect())
                         .label("Skills")
                         .selection_mode(SelectionMode::Single)
                         .hover_bg(cx.colors().accent.soft())
                         .remove_hover_bg(cx.colors().accent.soft_hover())
                         .on_remove(cx.listener(
                             |this, keys: &HashSet<SharedString>, _, cx| {
-                                this.tags.retain(|key| !keys.contains(key));
-                                this.tag_selection.retain(|key| !keys.contains(key));
+                                this.demo_selections.entry("tg-hover-removed").or_default().extend(keys.iter().cloned());
                                 cx.notify();
                             },
                         ))
@@ -1488,13 +1590,13 @@ impl Gallery {
                 ),
                 (
                     "Removable",
-                    specimen_body("tg-removable", col(vec![h::TagGroup::new("tg-remove", tags())
+                    specimen_body("tg-removable", col(vec![h::TagGroup::new("tg-remove", removable_tags.iter()
+                        .map(|key| h::Tag::new(key.clone(), title_case(key))).collect())
                         .label("Team")
                         .description("Remove a tag to see the group update.")
                         .empty_state("All tags removed")
                         .on_remove(cx.listener(|this, keys: &HashSet<SharedString>, _, cx| {
                             this.tags.retain(|key| !keys.contains(key));
-                            this.tag_selection.retain(|key| !keys.contains(key));
                             cx.notify();
                         }))
                         .into_any_element()]), cx),
@@ -1527,4 +1629,22 @@ impl Gallery {
     }
 
     // -----------------------------------------------------------------------
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tag_group_selection_retains_click_order_and_appends_ranges() {
+        let keys = HashSet::from(["news".into(), "gaming".into(), "travel".into()]);
+        let previous = ["travel".into(), "shopping".into()];
+        let ordered =
+            tag_selection_order(&previous, &keys, &["news", "travel", "gaming", "shopping"]);
+        assert_eq!(
+            ordered.iter().map(SharedString::as_ref).collect::<Vec<_>>(),
+            ["travel", "news", "gaming"]
+        );
+        assert!(tag_selection_order(&ordered, &HashSet::new(), &["news"]).is_empty());
+    }
 }

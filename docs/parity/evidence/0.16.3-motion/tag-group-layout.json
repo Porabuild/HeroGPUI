@@ -1,0 +1,3160 @@
+{
+  "status": "measured-gap",
+  "version": "3.2.7",
+  "stage": "plain",
+  "motion": "reduce",
+  "before": {
+    "nativeBinarySha256": "0ddc2ba783d1b688ca4a90916e50ba96723b3721cf7229c4fc8adc6e08b24192",
+    "artifact": {
+      "inputsSha256": "be26e1d1653159a9ff1683459b197ad202e9b4c4de196af57b696ac5ef26c88d",
+      "artifactSha256": "bf58345ca7803e454382972f919d329ce52a1458fddbad940389708b854f601f",
+      "glueSha256": "df75da5754d6032d5807bddfa53117cf8084a5166b0a466b1b1b39e07f61d876",
+      "commit": null,
+      "source": "local"
+    }
+  },
+  "after": {
+    "nativeBinarySha256": "bdb252c52c963a738b57a4284cc31126bf6fc289c329984ffb4e073ec3adc2bb",
+    "artifact": {
+      "inputsSha256": "ed1911287368dda97f569065e69fe66e7c75afae6c38ca0e2056fb8985c743ff",
+      "artifactSha256": "a72624d8af9568bf26a53fbd6c42b8a5417036cd42ff3d38b04126f5e9cb4896",
+      "glueSha256": "3e67999bb74f5ce5501d88490a8468890b3848dae00ef75671048547d2ed213f",
+      "commit": null,
+      "source": "local"
+    }
+  },
+  "resting": {
+    "1024x681": {
+      "tag-group/selection-modes-light.png": {
+        "before": {
+          "nativeSHA256": "5eff180e0a4aae48751186a11dcb4ef8a4295434653bfaa709a7c5bebc08ce26",
+          "webSHA256": "9cb4323ce3634c8958459383104b36f81ad6c43958dadf4f1ed6f85c5e327bd6",
+          "referenceSHA256": "7f14f554ea171ab80fe6ae1f9d5bb2f7a6a9269c6f95aaa63b3cae42274459bd",
+          "nativeReference": {
+            "changedPixels": 33169,
+            "maxChannelError": 221,
+            "absoluteError": 7595138,
+            "bounds": [
+              773,
+              505,
+              1275,
+              856
+            ]
+          },
+          "webReference": {
+            "changedPixels": 33049,
+            "maxChannelError": 221,
+            "absoluteError": 7835244,
+            "bounds": [
+              773,
+              505,
+              1275,
+              855
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 11829,
+            "maxChannelError": 198,
+            "absoluteError": 1133496,
+            "bounds": [
+              774,
+              505,
+              1257,
+              856
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "27ff88321c094481007aa8b3c3bdf8e1e7a3f9cf0399b706c194195a00287551",
+          "webSHA256": "6a022c2a4dfbac47cf46bc16cee72ac4ea52f2ace5bbe964cf7c77c93c22aee1",
+          "referenceSHA256": "7f14f554ea171ab80fe6ae1f9d5bb2f7a6a9269c6f95aaa63b3cae42274459bd",
+          "nativeReference": {
+            "changedPixels": 23264,
+            "maxChannelError": 221,
+            "absoluteError": 7271474,
+            "bounds": [
+              773,
+              505,
+              1275,
+              856
+            ]
+          },
+          "webReference": {
+            "changedPixels": 23109,
+            "maxChannelError": 221,
+            "absoluteError": 7516858,
+            "bounds": [
+              773,
+              505,
+              1275,
+              855
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 11830,
+            "maxChannelError": 198,
+            "absoluteError": 1207638,
+            "bounds": [
+              774,
+              505,
+              1257,
+              856
+            ]
+          }
+        }
+      },
+      "tag-group/selection-modes-dark.png": {
+        "before": {
+          "nativeSHA256": "d1e119b6ae03025e24ad1891117749b1fa6ea2f2354451cd5a8f7c2b6adf296f",
+          "webSHA256": "8858ae3c45edbad572490de7f0dab667c0214ec356799950acf54320d49ae644",
+          "referenceSHA256": "9f5c25bd2774b5dcc179cd500227119e3c8cc5be9661375b7b440acab86efc9d",
+          "nativeReference": {
+            "changedPixels": 33242,
+            "maxChannelError": 246,
+            "absoluteError": 8594807,
+            "bounds": [
+              773,
+              505,
+              1275,
+              856
+            ]
+          },
+          "webReference": {
+            "changedPixels": 33054,
+            "maxChannelError": 246,
+            "absoluteError": 9006516,
+            "bounds": [
+              773,
+              505,
+              1275,
+              855
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 12569,
+            "maxChannelError": 213,
+            "absoluteError": 1470687,
+            "bounds": [
+              774,
+              505,
+              1257,
+              856
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "2e7fdbbb6c5928f6f6924d5df6c550269dded1ed2489730339b0d5261136bcb4",
+          "webSHA256": "df3bbafa25a9df03c8701a4c7c72bcfef6e8cafeff738d7d8dbb6ba4617dd40a",
+          "referenceSHA256": "9f5c25bd2774b5dcc179cd500227119e3c8cc5be9661375b7b440acab86efc9d",
+          "nativeReference": {
+            "changedPixels": 23318,
+            "maxChannelError": 246,
+            "absoluteError": 8040644,
+            "bounds": [
+              773,
+              505,
+              1275,
+              856
+            ]
+          },
+          "webReference": {
+            "changedPixels": 23124,
+            "maxChannelError": 246,
+            "absoluteError": 8463560,
+            "bounds": [
+              773,
+              505,
+              1275,
+              855
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 12645,
+            "maxChannelError": 213,
+            "absoluteError": 1565310,
+            "bounds": [
+              774,
+              505,
+              1257,
+              856
+            ]
+          }
+        }
+      },
+      "tag-group/with-error-message-light.png": {
+        "before": {
+          "nativeSHA256": "3bd13d77e33f18ed4e7e0f3ca9094f3c5d088bab060c3be8334cd3d1da680cd6",
+          "webSHA256": "0840fa2c6ebb85c03a49ed9a02379885ff4851e4afcf280054e865f3544798d0",
+          "referenceSHA256": "9785e7e1e1ae0460cdf1fdf01dd8394f678db034b3b8781095b961fd78c57ca9",
+          "nativeReference": {
+            "changedPixels": 44119,
+            "maxChannelError": 221,
+            "absoluteError": 9466194,
+            "bounds": [
+              603,
+              585,
+              1445,
+              775
+            ]
+          },
+          "webReference": {
+            "changedPixels": 42649,
+            "maxChannelError": 221,
+            "absoluteError": 9001754,
+            "bounds": [
+              603,
+              585,
+              1445,
+              775
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10268,
+            "maxChannelError": 194,
+            "absoluteError": 975292,
+            "bounds": [
+              603,
+              597,
+              1429,
+              772
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "5f6b3de32eede1de22c0bbd17c849d2b6852c56c75f943848e1bdc44746bc261",
+          "webSHA256": "bc252ec1f852b12c955dfd20bf10de412d7e130c11fc2213157adb39bea6396c",
+          "referenceSHA256": "9785e7e1e1ae0460cdf1fdf01dd8394f678db034b3b8781095b961fd78c57ca9",
+          "nativeReference": {
+            "changedPixels": 17793,
+            "maxChannelError": 221,
+            "absoluteError": 4633458,
+            "bounds": [
+              603,
+              585,
+              1445,
+              776
+            ]
+          },
+          "webReference": {
+            "changedPixels": 17590,
+            "maxChannelError": 221,
+            "absoluteError": 4817642,
+            "bounds": [
+              603,
+              585,
+              1445,
+              775
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10268,
+            "maxChannelError": 194,
+            "absoluteError": 975292,
+            "bounds": [
+              603,
+              585,
+              1429,
+              776
+            ]
+          }
+        }
+      },
+      "tag-group/with-error-message-dark.png": {
+        "before": {
+          "nativeSHA256": "86f8d7affe7351eb2c40898d897e5d6768b1f63eee7feae8efe96560df4c6896",
+          "webSHA256": "f9ba4502421ceb0d0603096ebf290d47afc2f1f6c1794b2bb0358a45dc8057ad",
+          "referenceSHA256": "bfb3388bb155612265692adb18b9a688d6d2a2a15790d8b25f3f7d9fb3ffa40c",
+          "nativeReference": {
+            "changedPixels": 44709,
+            "maxChannelError": 246,
+            "absoluteError": 11790635,
+            "bounds": [
+              603,
+              585,
+              1445,
+              775
+            ]
+          },
+          "webReference": {
+            "changedPixels": 42658,
+            "maxChannelError": 246,
+            "absoluteError": 11217067,
+            "bounds": [
+              603,
+              585,
+              1445,
+              775
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10622,
+            "maxChannelError": 213,
+            "absoluteError": 1167990,
+            "bounds": [
+              603,
+              597,
+              1429,
+              772
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "3b56a454ffc294acf054abd701fe76bbaf0ef5a8ee3cf72bbc378730b0be07bb",
+          "webSHA256": "44366df1a4a0cdeae466d2ed10c65c4bbfb2bc520846ab63d756a1d73f30a0ea",
+          "referenceSHA256": "bfb3388bb155612265692adb18b9a688d6d2a2a15790d8b25f3f7d9fb3ffa40c",
+          "nativeReference": {
+            "changedPixels": 17793,
+            "maxChannelError": 246,
+            "absoluteError": 4712711,
+            "bounds": [
+              603,
+              585,
+              1445,
+              776
+            ]
+          },
+          "webReference": {
+            "changedPixels": 17609,
+            "maxChannelError": 246,
+            "absoluteError": 5044347,
+            "bounds": [
+              603,
+              585,
+              1445,
+              775
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10622,
+            "maxChannelError": 213,
+            "absoluteError": 1167990,
+            "bounds": [
+              603,
+              585,
+              1429,
+              776
+            ]
+          }
+        }
+      },
+      "tag-group/with-list-data-light.png": {
+        "before": {
+          "nativeSHA256": "6e7332dc4fa9b27415813167956daad046e1cc6662d862bb9b754a67d7e36c99",
+          "webSHA256": "ac60c78048d600562b5e3dda3ae8274f0d191fa3bf8b0b29074ead9e1d4b7215",
+          "referenceSHA256": "e59558fbcb3d7600b7eb99b9e89e312900654d79578ad084e2d11355fbcc2abb",
+          "nativeReference": {
+            "changedPixels": 93581,
+            "maxChannelError": 221,
+            "absoluteError": 10445700,
+            "bounds": [
+              640,
+              512,
+              1346,
+              859
+            ]
+          },
+          "webReference": {
+            "changedPixels": 93542,
+            "maxChannelError": 221,
+            "absoluteError": 10164956,
+            "bounds": [
+              640,
+              512,
+              1346,
+              859
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 3485,
+            "maxChannelError": 200,
+            "absoluteError": 417132,
+            "bounds": [
+              715,
+              642,
+              1316,
+              720
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "c18632eea8b9b2c6ac5c4375b833ff1342f5557a7a625b91058c4f0460d07fca",
+          "webSHA256": "3505e2d8b4a5a81dbc5ea3d65466e39ba2bacb426fe7bfb3ce0314399f696b01",
+          "referenceSHA256": "e59558fbcb3d7600b7eb99b9e89e312900654d79578ad084e2d11355fbcc2abb",
+          "nativeReference": {
+            "changedPixels": 15717,
+            "maxChannelError": 211,
+            "absoluteError": 2569512,
+            "bounds": [
+              640,
+              512,
+              1350,
+              859
+            ]
+          },
+          "webReference": {
+            "changedPixels": 16147,
+            "maxChannelError": 211,
+            "absoluteError": 2965818,
+            "bounds": [
+              640,
+              512,
+              1350,
+              859
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10267,
+            "maxChannelError": 199,
+            "absoluteError": 933146,
+            "bounds": [
+              641,
+              512,
+              1330,
+              842
+            ]
+          }
+        }
+      },
+      "tag-group/with-list-data-dark.png": {
+        "before": {
+          "nativeSHA256": "9a03591b42ac508d4d734cb59a38b2f1431c8ab12a3bc199186417cc79453fc1",
+          "webSHA256": "750ab107d2f6f6c0e4f67515021cd617a38c70188ac96c22d9699de591083c59",
+          "referenceSHA256": "1be42cb9ccf189a160da1fc4d88e64470b1d2006c3e4c4f85828cdf773eb8229",
+          "nativeReference": {
+            "changedPixels": 93606,
+            "maxChannelError": 246,
+            "absoluteError": 16599303,
+            "bounds": [
+              640,
+              512,
+              1346,
+              859
+            ]
+          },
+          "webReference": {
+            "changedPixels": 93541,
+            "maxChannelError": 246,
+            "absoluteError": 16201922,
+            "bounds": [
+              640,
+              512,
+              1346,
+              859
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 3802,
+            "maxChannelError": 213,
+            "absoluteError": 539873,
+            "bounds": [
+              714,
+              642,
+              1316,
+              720
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "b7ab3d008e51b223855e2ea602b4eb62b7e158df668833edfda2850e06c8ae6e",
+          "webSHA256": "f5106d8fb5b64eaa28dc56aab118cf9852f8b0c242e75a7fff7a99ce401ef61e",
+          "referenceSHA256": "1be42cb9ccf189a160da1fc4d88e64470b1d2006c3e4c4f85828cdf773eb8229",
+          "nativeReference": {
+            "changedPixels": 26973,
+            "maxChannelError": 215,
+            "absoluteError": 2814625,
+            "bounds": [
+              640,
+              512,
+              1350,
+              859
+            ]
+          },
+          "webReference": {
+            "changedPixels": 27320,
+            "maxChannelError": 223,
+            "absoluteError": 3320492,
+            "bounds": [
+              640,
+              512,
+              1350,
+              859
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 11301,
+            "maxChannelError": 213,
+            "absoluteError": 1237055,
+            "bounds": [
+              640,
+              512,
+              1330,
+              842
+            ]
+          }
+        }
+      },
+      "tag-group/with-prefix-light.png": {
+        "before": {
+          "nativeSHA256": "77b506fb4536ece096eda9f1d199c84b75721f08ad4e17139e4dd05363de0bb1",
+          "webSHA256": "f263e92a33d82c49c60e5c5ba2149032c42de4907be9ee2e4d92cdc59cb1f028",
+          "referenceSHA256": "b010ce7849d4d456f8a8fd11b479638b2bdf7add64d590011d41963f84c92d54",
+          "nativeReference": {
+            "changedPixels": 63228,
+            "maxChannelError": 221,
+            "absoluteError": 8293813,
+            "bounds": [
+              712,
+              505,
+              1336,
+              855
+            ]
+          },
+          "webReference": {
+            "changedPixels": 63121,
+            "maxChannelError": 221,
+            "absoluteError": 8172243,
+            "bounds": [
+              712,
+              505,
+              1336,
+              855
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 1552,
+            "maxChannelError": 198,
+            "absoluteError": 183310,
+            "bounds": [
+              899,
+              641,
+              1131,
+              715
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "3ad1451df945686c3a06a1d9ed8c60ec428575267e80f61f9cd8469689ea7e5f",
+          "webSHA256": "cb0071045617420cff04e3cb36ca5e31fd1d0cd36b936b6305a07118706cbf8b",
+          "referenceSHA256": "b010ce7849d4d456f8a8fd11b479638b2bdf7add64d590011d41963f84c92d54",
+          "nativeReference": {
+            "changedPixels": 18869,
+            "maxChannelError": 221,
+            "absoluteError": 6086436,
+            "bounds": [
+              709,
+              505,
+              1339,
+              856
+            ]
+          },
+          "webReference": {
+            "changedPixels": 18848,
+            "maxChannelError": 221,
+            "absoluteError": 6298192,
+            "bounds": [
+              709,
+              505,
+              1339,
+              855
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 9220,
+            "maxChannelError": 198,
+            "absoluteError": 942958,
+            "bounds": [
+              709,
+              505,
+              1321,
+              856
+            ]
+          }
+        }
+      },
+      "tag-group/with-prefix-dark.png": {
+        "before": {
+          "nativeSHA256": "ea708def22d051e803d7f9bd1a9bea28e96fff8b9b4292af8756534201523892",
+          "webSHA256": "352a42d7cfaf2849f2117361a12dd6799f0ec6dc6a2396dcf906df627d1b492b",
+          "referenceSHA256": "788b1b1076eb1c25e437e38643e760a22479d180f75a45ca468d1c9d0a89e57f",
+          "nativeReference": {
+            "changedPixels": 63332,
+            "maxChannelError": 246,
+            "absoluteError": 13394670,
+            "bounds": [
+              712,
+              505,
+              1336,
+              855
+            ]
+          },
+          "webReference": {
+            "changedPixels": 63121,
+            "maxChannelError": 246,
+            "absoluteError": 13225210,
+            "bounds": [
+              712,
+              505,
+              1336,
+              855
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 1753,
+            "maxChannelError": 213,
+            "absoluteError": 234036,
+            "bounds": [
+              899,
+              641,
+              1131,
+              715
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "374522dceb5059ca13a19ab0eefea0a3dcc6fed41c04b51a97e06efb4b708540",
+          "webSHA256": "7c472ba371576b2bda3a54965ac33d501ead9f504527e892f7c79130e5fcee0b",
+          "referenceSHA256": "788b1b1076eb1c25e437e38643e760a22479d180f75a45ca468d1c9d0a89e57f",
+          "nativeReference": {
+            "changedPixels": 18915,
+            "maxChannelError": 246,
+            "absoluteError": 6636725,
+            "bounds": [
+              709,
+              505,
+              1339,
+              856
+            ]
+          },
+          "webReference": {
+            "changedPixels": 18859,
+            "maxChannelError": 246,
+            "absoluteError": 6988414,
+            "bounds": [
+              709,
+              505,
+              1339,
+              855
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 9919,
+            "maxChannelError": 213,
+            "absoluteError": 1247673,
+            "bounds": [
+              709,
+              505,
+              1321,
+              856
+            ]
+          }
+        }
+      },
+      "tag-group/with-remove-button-light.png": {
+        "before": {
+          "nativeSHA256": "9a56c125b2a12b1a63497e7a090728999c99d4072e18c39aa49123ac7f4fd8c0",
+          "webSHA256": "f4886b971858eb8acc24e32b71d3c9029247b9e8bade5665ce872b14731db98a",
+          "referenceSHA256": "f8a5c4252c392cc5f36e773d972fc2e2a873d9f8c4a893bc181ab748c5400057",
+          "nativeReference": {
+            "changedPixels": 94987,
+            "maxChannelError": 221,
+            "absoluteError": 15912744,
+            "bounds": [
+              576,
+              505,
+              1379,
+              850
+            ]
+          },
+          "webReference": {
+            "changedPixels": 93866,
+            "maxChannelError": 221,
+            "absoluteError": 15205683,
+            "bounds": [
+              576,
+              505,
+              1379,
+              850
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10306,
+            "maxChannelError": 177,
+            "absoluteError": 1016819,
+            "bounds": [
+              670,
+              529,
+              1359,
+              830
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "f75c8a7c8a9450a93a6f12416a2703c37275d096716fdfc68e2fd5a7b25c156b",
+          "webSHA256": "f3bc197d32e19ba9825fc4d618a77e517e3bb10c1b3a474f6452f32922e242f7",
+          "referenceSHA256": "f8a5c4252c392cc5f36e773d972fc2e2a873d9f8c4a893bc181ab748c5400057",
+          "nativeReference": {
+            "changedPixels": 19070,
+            "maxChannelError": 211,
+            "absoluteError": 3580950,
+            "bounds": [
+              576,
+              505,
+              1206,
+              851
+            ]
+          },
+          "webReference": {
+            "changedPixels": 19998,
+            "maxChannelError": 211,
+            "absoluteError": 4240125,
+            "bounds": [
+              576,
+              505,
+              1206,
+              850
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 13294,
+            "maxChannelError": 198,
+            "absoluteError": 1327749,
+            "bounds": [
+              577,
+              505,
+              1186,
+              851
+            ]
+          }
+        }
+      },
+      "tag-group/with-remove-button-dark.png": {
+        "before": {
+          "nativeSHA256": "dec626cec227ec4680a93b6545b220d5599e9f3c3170885ea5852b7b4c9e1b99",
+          "webSHA256": "3752557b90105c54776156d064a054657cfaf88e3a8acecbcb8f9810ef042a0c",
+          "referenceSHA256": "24e257bcb6dafc12d049257e677383334349b178ea2e42663795aa31aea24dd0",
+          "nativeReference": {
+            "changedPixels": 95583,
+            "maxChannelError": 246,
+            "absoluteError": 23394311,
+            "bounds": [
+              576,
+              505,
+              1379,
+              850
+            ]
+          },
+          "webReference": {
+            "changedPixels": 93812,
+            "maxChannelError": 246,
+            "absoluteError": 22336224,
+            "bounds": [
+              576,
+              505,
+              1379,
+              850
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 11255,
+            "maxChannelError": 213,
+            "absoluteError": 1412553,
+            "bounds": [
+              670,
+              529,
+              1359,
+              830
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "d57eddf8be02d1babd17c3de9f47c898d5975c8ae98e804824c138e97681d40b",
+          "webSHA256": "7748fb5ea711f1a4b24ad7b09e416afa881b7d672b30590b6c91d2b5009cac03",
+          "referenceSHA256": "24e257bcb6dafc12d049257e677383334349b178ea2e42663795aa31aea24dd0",
+          "nativeReference": {
+            "changedPixels": 19356,
+            "maxChannelError": 213,
+            "absoluteError": 3934496,
+            "bounds": [
+              576,
+              505,
+              1206,
+              851
+            ]
+          },
+          "webReference": {
+            "changedPixels": 19874,
+            "maxChannelError": 229,
+            "absoluteError": 4740432,
+            "bounds": [
+              576,
+              505,
+              1206,
+              850
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 14478,
+            "maxChannelError": 213,
+            "absoluteError": 1737486,
+            "bounds": [
+              577,
+              505,
+              1186,
+              851
+            ]
+          }
+        }
+      }
+    },
+    "360x640": {
+      "tag-group/selection-modes-light.png": {
+        "before": {
+          "nativeSHA256": "a6ac13d6c6e1ce055707b83b1e9b41bb30ddb060d5a92151ed1e9b8add65fdd9",
+          "webSHA256": "afe594b796e4c8e1f346488f3480790bb1950cbdcadf202609ec758aa6fb4fe4",
+          "referenceSHA256": "3d1ea591b286cf633270e779f06be81e377e0156ac9d25824afde711d31c1c0d",
+          "nativeReference": {
+            "changedPixels": 33169,
+            "maxChannelError": 221,
+            "absoluteError": 7595138,
+            "bounds": [
+              109,
+              464,
+              611,
+              815
+            ]
+          },
+          "webReference": {
+            "changedPixels": 33049,
+            "maxChannelError": 221,
+            "absoluteError": 7835244,
+            "bounds": [
+              109,
+              464,
+              611,
+              814
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 11829,
+            "maxChannelError": 198,
+            "absoluteError": 1133496,
+            "bounds": [
+              110,
+              464,
+              593,
+              815
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "cbf32696a7efae0be0d879f56deab6482cb599c466b09b195b4ec14134b993f3",
+          "webSHA256": "a353e9da56b40df5fd8e8db8dce60caab174e8896a2033b1b6a1c9bc917b6261",
+          "referenceSHA256": "3d1ea591b286cf633270e779f06be81e377e0156ac9d25824afde711d31c1c0d",
+          "nativeReference": {
+            "changedPixels": 23264,
+            "maxChannelError": 221,
+            "absoluteError": 7271474,
+            "bounds": [
+              109,
+              464,
+              611,
+              815
+            ]
+          },
+          "webReference": {
+            "changedPixels": 23109,
+            "maxChannelError": 221,
+            "absoluteError": 7516858,
+            "bounds": [
+              109,
+              464,
+              611,
+              814
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 11830,
+            "maxChannelError": 198,
+            "absoluteError": 1207638,
+            "bounds": [
+              110,
+              464,
+              593,
+              815
+            ]
+          }
+        }
+      },
+      "tag-group/selection-modes-dark.png": {
+        "before": {
+          "nativeSHA256": "76c8857c410320d99a60a6e741a70962ab88c004d6c90e371492760884ee7021",
+          "webSHA256": "190ad07443ac581c312a50a81b5cc7061f23775b7bee0a7b998c64cc22b1cc6c",
+          "referenceSHA256": "1b0acc4f35e6cacd9af053aebaec58c1f1f0d9d02abe841603e9f4d608d4e2e3",
+          "nativeReference": {
+            "changedPixels": 33242,
+            "maxChannelError": 246,
+            "absoluteError": 8594807,
+            "bounds": [
+              109,
+              464,
+              611,
+              815
+            ]
+          },
+          "webReference": {
+            "changedPixels": 33054,
+            "maxChannelError": 246,
+            "absoluteError": 9006516,
+            "bounds": [
+              109,
+              464,
+              611,
+              814
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 12569,
+            "maxChannelError": 213,
+            "absoluteError": 1470687,
+            "bounds": [
+              110,
+              464,
+              593,
+              815
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "9d9a71641c2664b573a7c50255d93526038c58aa2d13c7aecdda6242062f1fb4",
+          "webSHA256": "6e548f1faaf45f5642e1ae6fbba38a5da33a22b8279a8654abb3b275026cc8ac",
+          "referenceSHA256": "1b0acc4f35e6cacd9af053aebaec58c1f1f0d9d02abe841603e9f4d608d4e2e3",
+          "nativeReference": {
+            "changedPixels": 23318,
+            "maxChannelError": 246,
+            "absoluteError": 8040644,
+            "bounds": [
+              109,
+              464,
+              611,
+              815
+            ]
+          },
+          "webReference": {
+            "changedPixels": 23124,
+            "maxChannelError": 246,
+            "absoluteError": 8463560,
+            "bounds": [
+              109,
+              464,
+              611,
+              814
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 12645,
+            "maxChannelError": 213,
+            "absoluteError": 1565310,
+            "bounds": [
+              110,
+              464,
+              593,
+              815
+            ]
+          }
+        }
+      },
+      "tag-group/with-error-message-light.png": {
+        "before": {
+          "nativeSHA256": "0ec78b7fb4c1ca50583c33033388b3bc3a1a94ec1b4c4d7c14d6249898a64cac",
+          "webSHA256": "e551baf8d2b7ae6db41fc58830be53bfdaf8a7d99831ecd9cb77deaa30d32917",
+          "referenceSHA256": "4f437b98c0fe7f40419d79de5ba269d4ca92838a1d3f17e339f704d7c13300de",
+          "nativeReference": {
+            "changedPixels": 43690,
+            "maxChannelError": 221,
+            "absoluteError": 9243691,
+            "bounds": [
+              0,
+              514,
+              688,
+              764
+            ]
+          },
+          "webReference": {
+            "changedPixels": 42273,
+            "maxChannelError": 221,
+            "absoluteError": 8807231,
+            "bounds": [
+              0,
+              514,
+              688,
+              764
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10268,
+            "maxChannelError": 194,
+            "absoluteError": 975292,
+            "bounds": [
+              0,
+              526,
+              671,
+              761
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "456d7dc4963fb3ed5b6cf3e309fe92bdf791bf8f274de55ae8826bff887f5e80",
+          "webSHA256": "f4faec18be1ddd42ddc1ddc530be231054fc00753e4558e4e30b3d8241e91ee5",
+          "referenceSHA256": "4f437b98c0fe7f40419d79de5ba269d4ca92838a1d3f17e339f704d7c13300de",
+          "nativeReference": {
+            "changedPixels": 15019,
+            "maxChannelError": 211,
+            "absoluteError": 3326735,
+            "bounds": [
+              0,
+              514,
+              688,
+              765
+            ]
+          },
+          "webReference": {
+            "changedPixels": 15436,
+            "maxChannelError": 211,
+            "absoluteError": 3658003,
+            "bounds": [
+              0,
+              514,
+              688,
+              764
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10268,
+            "maxChannelError": 194,
+            "absoluteError": 975292,
+            "bounds": [
+              0,
+              514,
+              671,
+              765
+            ]
+          }
+        }
+      },
+      "tag-group/with-error-message-dark.png": {
+        "before": {
+          "nativeSHA256": "e4871994b6184c5b1230dfb1f756879300fd47467c87633f499c74d42876709a",
+          "webSHA256": "3ac5d2052ef0e2381e0988170722959bdaed73b1879faacf44480e4d8a1883ab",
+          "referenceSHA256": "1cd6d3a43ca04635931d96a4693e5816cd8434527446d418b3c25ebcc0f1495c",
+          "nativeReference": {
+            "changedPixels": 44281,
+            "maxChannelError": 246,
+            "absoluteError": 11593450,
+            "bounds": [
+              0,
+              514,
+              688,
+              764
+            ]
+          },
+          "webReference": {
+            "changedPixels": 42279,
+            "maxChannelError": 246,
+            "absoluteError": 11047940,
+            "bounds": [
+              0,
+              514,
+              688,
+              764
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10622,
+            "maxChannelError": 213,
+            "absoluteError": 1167990,
+            "bounds": [
+              0,
+              526,
+              671,
+              761
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "e808c8acd07ca35d34e86b12c9c63a0c65a9ce740391e3015488458fe39d0cfc",
+          "webSHA256": "4ec729a6062803a81887e4010cc1762421896850eb5df417240bfd7098378288",
+          "referenceSHA256": "1cd6d3a43ca04635931d96a4693e5816cd8434527446d418b3c25ebcc0f1495c",
+          "nativeReference": {
+            "changedPixels": 15166,
+            "maxChannelError": 213,
+            "absoluteError": 3456252,
+            "bounds": [
+              0,
+              514,
+              688,
+              765
+            ]
+          },
+          "webReference": {
+            "changedPixels": 15429,
+            "maxChannelError": 213,
+            "absoluteError": 3896582,
+            "bounds": [
+              0,
+              514,
+              688,
+              764
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10622,
+            "maxChannelError": 213,
+            "absoluteError": 1167990,
+            "bounds": [
+              0,
+              514,
+              671,
+              765
+            ]
+          }
+        }
+      },
+      "tag-group/with-list-data-light.png": {
+        "before": {
+          "nativeSHA256": "0dcd141393791799c519657012fd95f76722d9543f21690b6f18bc98ec1613ec",
+          "webSHA256": "b663b788a6fdcab249fffc09b000f04240c318bc3203583d584c2ba2b3d6115e",
+          "referenceSHA256": "c4b5be9c69780e354d4f1ee914961f8e4656fedfa3fabf23bb629f573ccafde8",
+          "nativeReference": {
+            "changedPixels": 93278,
+            "maxChannelError": 221,
+            "absoluteError": 10433957,
+            "bounds": [
+              0,
+              471,
+              706,
+              818
+            ]
+          },
+          "webReference": {
+            "changedPixels": 93250,
+            "maxChannelError": 221,
+            "absoluteError": 10151113,
+            "bounds": [
+              0,
+              471,
+              706,
+              818
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 3485,
+            "maxChannelError": 200,
+            "absoluteError": 417132,
+            "bounds": [
+              51,
+              601,
+              652,
+              679
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "fef919c61cca0d2da836291c91624c6608f871e4f4ea3148700fb9a29e4863cc",
+          "webSHA256": "cae2b978f22c5650d12d3fde92c58a48da815c8ac14b730ec9fe558b99086847",
+          "referenceSHA256": "c4b5be9c69780e354d4f1ee914961f8e4656fedfa3fabf23bb629f573ccafde8",
+          "nativeReference": {
+            "changedPixels": 15753,
+            "maxChannelError": 211,
+            "absoluteError": 2569595,
+            "bounds": [
+              0,
+              471,
+              710,
+              818
+            ]
+          },
+          "webReference": {
+            "changedPixels": 16189,
+            "maxChannelError": 211,
+            "absoluteError": 2965989,
+            "bounds": [
+              0,
+              471,
+              710,
+              818
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10267,
+            "maxChannelError": 199,
+            "absoluteError": 933146,
+            "bounds": [
+              1,
+              471,
+              690,
+              801
+            ]
+          }
+        }
+      },
+      "tag-group/with-list-data-dark.png": {
+        "before": {
+          "nativeSHA256": "b0a7419041b9c808d5885194e42475c4cd87f7856d8946bc137053b2fa97b60c",
+          "webSHA256": "a58e7edd861355d97c99ca67da164af6fdfe96f6f3b69fbbf0f7955a3be28b57",
+          "referenceSHA256": "a0012e4d97e835bf27b1072f653b7000cbbd50eaeb49164e42a2a1300ea638a2",
+          "nativeReference": {
+            "changedPixels": 93282,
+            "maxChannelError": 246,
+            "absoluteError": 16548291,
+            "bounds": [
+              0,
+              471,
+              706,
+              818
+            ]
+          },
+          "webReference": {
+            "changedPixels": 93237,
+            "maxChannelError": 246,
+            "absoluteError": 16150168,
+            "bounds": [
+              0,
+              471,
+              706,
+              818
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 3802,
+            "maxChannelError": 213,
+            "absoluteError": 539873,
+            "bounds": [
+              50,
+              601,
+              652,
+              679
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "fc19d26f42893f7ebc259b24e382f2b54fb2f95f309c41bdcd44d1040f556fe6",
+          "webSHA256": "5c161ed080c67da10aada643f9fd3a4f681606e35222c7189162f16ed307bd86",
+          "referenceSHA256": "a0012e4d97e835bf27b1072f653b7000cbbd50eaeb49164e42a2a1300ea638a2",
+          "nativeReference": {
+            "changedPixels": 27009,
+            "maxChannelError": 215,
+            "absoluteError": 2814651,
+            "bounds": [
+              0,
+              471,
+              710,
+              818
+            ]
+          },
+          "webReference": {
+            "changedPixels": 27321,
+            "maxChannelError": 223,
+            "absoluteError": 3320388,
+            "bounds": [
+              0,
+              471,
+              710,
+              818
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 11301,
+            "maxChannelError": 213,
+            "absoluteError": 1237055,
+            "bounds": [
+              0,
+              471,
+              690,
+              801
+            ]
+          }
+        }
+      },
+      "tag-group/with-prefix-light.png": {
+        "before": {
+          "nativeSHA256": "7d9ab7e46ff76e82ae3b655988e4f2923eca500a8a7e9cccd5996c6b5ee7fbd2",
+          "webSHA256": "e3b670e567f80ea3d5002e44f96ea6cf8efe655da9f5d498323a4cd35a413540",
+          "referenceSHA256": "48f0b9ba894d0d952835c3af5204f5f8e82935f22bb22263ce58447d09a563bd",
+          "nativeReference": {
+            "changedPixels": 63228,
+            "maxChannelError": 221,
+            "absoluteError": 8293813,
+            "bounds": [
+              48,
+              464,
+              672,
+              814
+            ]
+          },
+          "webReference": {
+            "changedPixels": 63121,
+            "maxChannelError": 221,
+            "absoluteError": 8172243,
+            "bounds": [
+              48,
+              464,
+              672,
+              814
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 1552,
+            "maxChannelError": 198,
+            "absoluteError": 183310,
+            "bounds": [
+              235,
+              600,
+              467,
+              674
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "5893d160feeb7aab340e5382c36907772e773506400f37990022799940f5f60f",
+          "webSHA256": "02ca81921bc6caa71e53649109273ce1e432507b5266ed7e2864fd94138f1a5c",
+          "referenceSHA256": "48f0b9ba894d0d952835c3af5204f5f8e82935f22bb22263ce58447d09a563bd",
+          "nativeReference": {
+            "changedPixels": 18869,
+            "maxChannelError": 221,
+            "absoluteError": 6086436,
+            "bounds": [
+              45,
+              464,
+              675,
+              815
+            ]
+          },
+          "webReference": {
+            "changedPixels": 18848,
+            "maxChannelError": 221,
+            "absoluteError": 6298192,
+            "bounds": [
+              45,
+              464,
+              675,
+              814
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 9220,
+            "maxChannelError": 198,
+            "absoluteError": 942958,
+            "bounds": [
+              45,
+              464,
+              657,
+              815
+            ]
+          }
+        }
+      },
+      "tag-group/with-prefix-dark.png": {
+        "before": {
+          "nativeSHA256": "5ef8d2c0445259be78c7a82a09b0a1e2c226828e3e161529f8516c2399f6b05a",
+          "webSHA256": "22e1db604c30d5193177ed90ea28cf164d5742a2a2a3fa85509e9f34288eb215",
+          "referenceSHA256": "5f330624f037cac2fde02d6729c82f498746ec2a7b5084e5d64ed9a429f259ce",
+          "nativeReference": {
+            "changedPixels": 63332,
+            "maxChannelError": 246,
+            "absoluteError": 13394670,
+            "bounds": [
+              48,
+              464,
+              672,
+              814
+            ]
+          },
+          "webReference": {
+            "changedPixels": 63121,
+            "maxChannelError": 246,
+            "absoluteError": 13225210,
+            "bounds": [
+              48,
+              464,
+              672,
+              814
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 1753,
+            "maxChannelError": 213,
+            "absoluteError": 234036,
+            "bounds": [
+              235,
+              600,
+              467,
+              674
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "c547d24c08e61604f0f08f63fda166894a50a57c2602bbcc123b8aade8c8bacf",
+          "webSHA256": "3f0224c017bf7de424e040b603bad254734cc68205068f2d0065da1c307606bb",
+          "referenceSHA256": "5f330624f037cac2fde02d6729c82f498746ec2a7b5084e5d64ed9a429f259ce",
+          "nativeReference": {
+            "changedPixels": 18915,
+            "maxChannelError": 246,
+            "absoluteError": 6636725,
+            "bounds": [
+              45,
+              464,
+              675,
+              815
+            ]
+          },
+          "webReference": {
+            "changedPixels": 18859,
+            "maxChannelError": 246,
+            "absoluteError": 6988414,
+            "bounds": [
+              45,
+              464,
+              675,
+              814
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 9919,
+            "maxChannelError": 213,
+            "absoluteError": 1247673,
+            "bounds": [
+              45,
+              464,
+              657,
+              815
+            ]
+          }
+        }
+      },
+      "tag-group/with-remove-button-light.png": {
+        "before": {
+          "nativeSHA256": "2c944e7855099478d9b44c35195bd73b74447859b7061c875ded3a0fcea7b4c5",
+          "webSHA256": "62f23d82e896e4c141aaebce5bcab201b5367cdc5b25e7dcb8ec5e9d5315531a",
+          "referenceSHA256": "b57d4920ec195b4e984d0a8af91e5a2a783220b8597b395d69d743938f0a36ba",
+          "nativeReference": {
+            "changedPixels": 88744,
+            "maxChannelError": 221,
+            "absoluteError": 15718702,
+            "bounds": [
+              0,
+              464,
+              715,
+              809
+            ]
+          },
+          "webReference": {
+            "changedPixels": 87569,
+            "maxChannelError": 221,
+            "absoluteError": 15011115,
+            "bounds": [
+              0,
+              464,
+              715,
+              809
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10306,
+            "maxChannelError": 177,
+            "absoluteError": 1016819,
+            "bounds": [
+              6,
+              488,
+              695,
+              789
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "88f1be096cacdccc7d925f8b529f1830966892ca70c01ed8823e7eecba410c0c",
+          "webSHA256": "e9a2ca80e7cdc512439418403582d3a83fe67658205f505ad34c33d0916088ff",
+          "referenceSHA256": "b57d4920ec195b4e984d0a8af91e5a2a783220b8597b395d69d743938f0a36ba",
+          "nativeReference": {
+            "changedPixels": 19128,
+            "maxChannelError": 211,
+            "absoluteError": 3580940,
+            "bounds": [
+              0,
+              464,
+              630,
+              810
+            ]
+          },
+          "webReference": {
+            "changedPixels": 20043,
+            "maxChannelError": 211,
+            "absoluteError": 4240443,
+            "bounds": [
+              0,
+              464,
+              630,
+              809
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 13294,
+            "maxChannelError": 198,
+            "absoluteError": 1327749,
+            "bounds": [
+              1,
+              464,
+              610,
+              810
+            ]
+          }
+        }
+      },
+      "tag-group/with-remove-button-dark.png": {
+        "before": {
+          "nativeSHA256": "e74a817cefbd3e4d55d37331f6cae955ae68114a02af57765dbf5492d82b6657",
+          "webSHA256": "e66ed376a4b4fccc1fce7379d190246210af2014ef6adce220223c954a4b949f",
+          "referenceSHA256": "81fc1f291e2c41df9c17daca20372a1174877f0236c43835297b8acb28558c8c",
+          "nativeReference": {
+            "changedPixels": 89302,
+            "maxChannelError": 246,
+            "absoluteError": 22694860,
+            "bounds": [
+              0,
+              464,
+              715,
+              809
+            ]
+          },
+          "webReference": {
+            "changedPixels": 87508,
+            "maxChannelError": 246,
+            "absoluteError": 21637215,
+            "bounds": [
+              0,
+              464,
+              715,
+              809
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 11255,
+            "maxChannelError": 213,
+            "absoluteError": 1412553,
+            "bounds": [
+              6,
+              488,
+              695,
+              789
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "4951b6b54157b30e6f62d43426011287938ec52dc9b25a6c53924569a60fe5a7",
+          "webSHA256": "cbc174e3aae90924bea0cbf3820eebe36fe3f1a3add7f845a92ec4b28c5b26f4",
+          "referenceSHA256": "81fc1f291e2c41df9c17daca20372a1174877f0236c43835297b8acb28558c8c",
+          "nativeReference": {
+            "changedPixels": 19355,
+            "maxChannelError": 213,
+            "absoluteError": 3934520,
+            "bounds": [
+              0,
+              464,
+              630,
+              810
+            ]
+          },
+          "webReference": {
+            "changedPixels": 19873,
+            "maxChannelError": 228,
+            "absoluteError": 4740301,
+            "bounds": [
+              0,
+              464,
+              630,
+              809
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 14478,
+            "maxChannelError": 213,
+            "absoluteError": 1737483,
+            "bounds": [
+              1,
+              464,
+              610,
+              810
+            ]
+          }
+        }
+      }
+    }
+  },
+  "localFixtures": {
+    "1024x681": {
+      "color-picker/open-placement-light.png": {
+        "before": {
+          "nativeSHA256": "3c0fe47f974c18f15c8088643477a6d20ab077d942b0ed78f721ff4eb2d987b0",
+          "webSHA256": "641b324a72990b203db34d5d57effb3f5ce6d2f3a391b33f76c5e60b28101a50",
+          "referenceSHA256": "8544232fb82bb2e374007acb60e6d39eeabafe890ea4e75ed38e93b4134bb4e5",
+          "nativeReference": {
+            "changedPixels": 438311,
+            "maxChannelError": 255,
+            "absoluteError": 41990773,
+            "bounds": [
+              818,
+              638,
+              1548,
+              1362
+            ]
+          },
+          "webReference": {
+            "changedPixels": 438155,
+            "maxChannelError": 255,
+            "absoluteError": 41880485,
+            "bounds": [
+              818,
+              638,
+              1548,
+              1362
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 2299,
+            "maxChannelError": 166,
+            "absoluteError": 249024,
+            "bounds": [
+              927,
+              638,
+              1423,
+              1340
+            ]
+          },
+          "sameFixture": {
+            "nativeReference": {
+              "changedPixels": 394564,
+              "maxChannelError": 255,
+              "absoluteError": 5902878,
+              "bounds": [
+                818,
+                638,
+                1548,
+                1362
+              ]
+            },
+            "webReference": {
+              "changedPixels": 394647,
+              "maxChannelError": 255,
+              "absoluteError": 6024834,
+              "bounds": [
+                818,
+                638,
+                1548,
+                1362
+              ]
+            }
+          }
+        },
+        "after": {
+          "nativeSHA256": "c5c5726c4364c43668237fe82ad632261d12b72e7229593446e630a628edd8de",
+          "webSHA256": "776259c9062f9589078e90053addff1ff67f7dbc5efbc4b4beb3b5cb75ba6ef4",
+          "referenceSHA256": "ebbde412751317b8b715709d78faecb8ff903b71e2087f6cc936c84d3d750e67",
+          "nativeReference": {
+            "changedPixels": 389605,
+            "maxChannelError": 255,
+            "absoluteError": 5247686,
+            "bounds": [
+              818,
+              638,
+              1548,
+              1362
+            ]
+          },
+          "webReference": {
+            "changedPixels": 389719,
+            "maxChannelError": 255,
+            "absoluteError": 5371500,
+            "bounds": [
+              818,
+              638,
+              1548,
+              1362
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 2297,
+            "maxChannelError": 166,
+            "absoluteError": 249018,
+            "bounds": [
+              927,
+              638,
+              1423,
+              1263
+            ]
+          }
+        }
+      },
+      "color-picker/open-placement-dark.png": {
+        "before": {
+          "nativeSHA256": "11166d9626c7583bc67d0637932f8b3569f81254a0cff8ed35be141c7dacbc05",
+          "webSHA256": "8f7406bcfc2f022b1ec22893b471c83128aeec6326e5f4f4554bb461168e72b1",
+          "referenceSHA256": "6179c05cf7c2b5eeeb5f6676e0101327fc37d6c6aff7d2153fe8ef688ceace36",
+          "nativeReference": {
+            "changedPixels": 259072,
+            "maxChannelError": 255,
+            "absoluteError": 45808818,
+            "bounds": [
+              927,
+              638,
+              1443,
+              1316
+            ]
+          },
+          "webReference": {
+            "changedPixels": 258682,
+            "maxChannelError": 255,
+            "absoluteError": 45694552,
+            "bounds": [
+              927,
+              638,
+              1443,
+              1316
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 2506,
+            "maxChannelError": 187,
+            "absoluteError": 272318,
+            "bounds": [
+              927,
+              638,
+              1425,
+              1269
+            ]
+          },
+          "sameFixture": {
+            "nativeReference": {
+              "changedPixels": 211794,
+              "maxChannelError": 255,
+              "absoluteError": 7913842,
+              "bounds": [
+                927,
+                638,
+                1443,
+                1305
+              ]
+            },
+            "webReference": {
+              "changedPixels": 211824,
+              "maxChannelError": 255,
+              "absoluteError": 8025740,
+              "bounds": [
+                927,
+                638,
+                1443,
+                1305
+              ]
+            }
+          }
+        },
+        "after": {
+          "nativeSHA256": "2a33a5e952152ff09cb6e8743e457c775e2ab860efdbffcaf07060a67b04113f",
+          "webSHA256": "7bc9b6e78e8d33e87c79f43a25e18645af0cfb3164e60c2744815bdde3ef8802",
+          "referenceSHA256": "30117d79bce95da73405c8a5ccd4b6d7bc303b27d9f7b846a6d516977fc5b377",
+          "nativeReference": {
+            "changedPixels": 207602,
+            "maxChannelError": 255,
+            "absoluteError": 7648534,
+            "bounds": [
+              927,
+              638,
+              1443,
+              1297
+            ]
+          },
+          "webReference": {
+            "changedPixels": 207599,
+            "maxChannelError": 255,
+            "absoluteError": 7751170,
+            "bounds": [
+              927,
+              638,
+              1443,
+              1297
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 2506,
+            "maxChannelError": 187,
+            "absoluteError": 272318,
+            "bounds": [
+              927,
+              638,
+              1425,
+              1265
+            ]
+          }
+        }
+      },
+      "tabs/sidebar-light.png": {
+        "before": {
+          "nativeSHA256": "03982ed336bc6e77c823e6c7b256484837143256e99853c0d319421acd0d12ca",
+          "webSHA256": "ce445c1308050a09f4923b77e53327e2ca185af48b87ac365b28042fe2c01392",
+          "referenceSHA256": "953aed5bd44fc0ffab248fa9da33193daeeaa701c5ef6effb06418092c65c821",
+          "nativeReference": {
+            "changedPixels": 377261,
+            "maxChannelError": 231,
+            "absoluteError": 22500723,
+            "bounds": [
+              464,
+              261,
+              1584,
+              1101
+            ]
+          },
+          "webReference": {
+            "changedPixels": 377294,
+            "maxChannelError": 231,
+            "absoluteError": 22221728,
+            "bounds": [
+              464,
+              261,
+              1584,
+              1101
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 9899,
+            "maxChannelError": 194,
+            "absoluteError": 831059,
+            "bounds": [
+              498,
+              296,
+              1103,
+              1065
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "03982ed336bc6e77c823e6c7b256484837143256e99853c0d319421acd0d12ca",
+          "webSHA256": "ce445c1308050a09f4923b77e53327e2ca185af48b87ac365b28042fe2c01392",
+          "referenceSHA256": "de749ca9b199d04e07fb2830b97363ad2731bd19381ba4a1b1fba5bb6077b959",
+          "nativeReference": {
+            "changedPixels": 59161,
+            "maxChannelError": 231,
+            "absoluteError": 11303186,
+            "bounds": [
+              464,
+              261,
+              1584,
+              1101
+            ]
+          },
+          "webReference": {
+            "changedPixels": 58507,
+            "maxChannelError": 231,
+            "absoluteError": 11067283,
+            "bounds": [
+              464,
+              261,
+              1584,
+              1101
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 9899,
+            "maxChannelError": 194,
+            "absoluteError": 831059,
+            "bounds": [
+              498,
+              296,
+              1103,
+              1065
+            ]
+          }
+        }
+      },
+      "tabs/sidebar-dark.png": {
+        "before": {
+          "nativeSHA256": "3a0a94df45664ca4c34f3d23aeb5e4b7cdd8819fd65019dcf11cfac7215c811f",
+          "webSHA256": "afd2e36bd5d1dbb0d2b6d54cd72cd0e8c7340ade15c9e6ec61e0e908c05504c5",
+          "referenceSHA256": "d3c34750820baa2bfd8331db3e0057664aad004e697d96d62e20d27888fd0c45",
+          "nativeReference": {
+            "changedPixels": 369657,
+            "maxChannelError": 246,
+            "absoluteError": 33552857,
+            "bounds": [
+              466,
+              263,
+              1570,
+              1099
+            ]
+          },
+          "webReference": {
+            "changedPixels": 369680,
+            "maxChannelError": 246,
+            "absoluteError": 33154891,
+            "bounds": [
+              466,
+              263,
+              1570,
+              1099
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10522,
+            "maxChannelError": 192,
+            "absoluteError": 999236,
+            "bounds": [
+              498,
+              296,
+              1103,
+              1065
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "3a0a94df45664ca4c34f3d23aeb5e4b7cdd8819fd65019dcf11cfac7215c811f",
+          "webSHA256": "afd2e36bd5d1dbb0d2b6d54cd72cd0e8c7340ade15c9e6ec61e0e908c05504c5",
+          "referenceSHA256": "065fdcc5bccc5864efe6f3db976cd198055a77be1db2de21d59b0c4b34caf34c",
+          "nativeReference": {
+            "changedPixels": 52239,
+            "maxChannelError": 230,
+            "absoluteError": 11564177,
+            "bounds": [
+              466,
+              263,
+              1570,
+              1099
+            ]
+          },
+          "webReference": {
+            "changedPixels": 51105,
+            "maxChannelError": 230,
+            "absoluteError": 11323571,
+            "bounds": [
+              466,
+              263,
+              1570,
+              1099
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 10522,
+            "maxChannelError": 192,
+            "absoluteError": 999236,
+            "bounds": [
+              498,
+              296,
+              1103,
+              1065
+            ]
+          }
+        }
+      }
+    },
+    "360x640": {
+      "color-picker/open-placement-light.png": {
+        "before": {
+          "nativeSHA256": "fa74a048d11c5207f7afe6f473703ffe3a735b859999836c0ffa6b3f8a16411a",
+          "webSHA256": "04f072f3bf706c566825b7bf89ac2f2fa04ad73b34ce73e7b9027d46440217eb",
+          "referenceSHA256": "2b8a08df947842fc5806bae076ea92fcb210d9f3b96d9ef7e05a26647712f92a",
+          "nativeReference": {
+            "changedPixels": 783561,
+            "maxChannelError": 255,
+            "absoluteError": 165616937,
+            "bounds": [
+              74,
+              0,
+              720,
+              1280
+            ]
+          },
+          "webReference": {
+            "changedPixels": 783561,
+            "maxChannelError": 255,
+            "absoluteError": 165526897,
+            "bounds": [
+              74,
+              0,
+              720,
+              1280
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 1687,
+            "maxChannelError": 160,
+            "absoluteError": 170760,
+            "bounds": [
+              199,
+              500,
+              679,
+              679
+            ]
+          },
+          "sameFixture": {
+            "nativeReference": {
+              "changedPixels": 783483,
+              "maxChannelError": 245,
+              "absoluteError": 167210954,
+              "bounds": [
+                74,
+                0,
+                720,
+                1280
+              ]
+            },
+            "webReference": {
+              "changedPixels": 783490,
+              "maxChannelError": 245,
+              "absoluteError": 167262280,
+              "bounds": [
+                74,
+                0,
+                720,
+                1280
+              ]
+            }
+          }
+        },
+        "after": {
+          "nativeSHA256": "f8a99122767403faad19fb07a69925f436719632cb046992e7f7214503520524",
+          "webSHA256": "99f02401c7321729f401a69c0018a43dfa55bfc275e93bb317ce6dc9874c3df3",
+          "referenceSHA256": "8d4932d9434cd11fbc1e0fca503fb0259cb8d2a9dce08362cfed0632d8c9b508",
+          "nativeReference": {
+            "changedPixels": 298230,
+            "maxChannelError": 255,
+            "absoluteError": 3977813,
+            "bounds": [
+              74,
+              597,
+              720,
+              1280
+            ]
+          },
+          "webReference": {
+            "changedPixels": 298343,
+            "maxChannelError": 255,
+            "absoluteError": 4107299,
+            "bounds": [
+              74,
+              597,
+              720,
+              1280
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 2298,
+            "maxChannelError": 166,
+            "absoluteError": 249038,
+            "bounds": [
+              199,
+              597,
+              679,
+              1222
+            ]
+          }
+        }
+      },
+      "color-picker/open-placement-dark.png": {
+        "before": {
+          "nativeSHA256": "57497cc8782949a60005c356ce61ae03a35e35cfeac6010f81ecec1034a45f71",
+          "webSHA256": "b565b6f13669e0bddacc649a18de2bec9cb90fbea16424150e5716d5e0a44bf4",
+          "referenceSHA256": "b805aba91843cab8d4ce474fca870bf735eb7d0c4ab9b5de81f47fea90d5ad69",
+          "nativeReference": {
+            "changedPixels": 578892,
+            "maxChannelError": 249,
+            "absoluteError": 131779064,
+            "bounds": [
+              179,
+              72,
+              696,
+              1256
+            ]
+          },
+          "webReference": {
+            "changedPixels": 578673,
+            "maxChannelError": 249,
+            "absoluteError": 131628144,
+            "bounds": [
+              179,
+              72,
+              696,
+              1256
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 1836,
+            "maxChannelError": 187,
+            "absoluteError": 185842,
+            "bounds": [
+              197,
+              498,
+              677,
+              679
+            ]
+          },
+          "sameFixture": {
+            "nativeReference": {
+              "changedPixels": 565183,
+              "maxChannelError": 249,
+              "absoluteError": 130238591,
+              "bounds": [
+                179,
+                72,
+                696,
+                1252
+              ]
+            },
+            "webReference": {
+              "changedPixels": 565243,
+              "maxChannelError": 249,
+              "absoluteError": 130267553,
+              "bounds": [
+                179,
+                72,
+                696,
+                1252
+              ]
+            }
+          }
+        },
+        "after": {
+          "nativeSHA256": "a37bfdc654ff48ba0b92e0b5c7b978a385d5cd0500c562dd9252284b618ff75e",
+          "webSHA256": "1c71d9f612dc3dabfbe4422a2e814b1e0464f1b7dade5f58391bcdec2bdf61dd",
+          "referenceSHA256": "a5c50325eb0e4303435df12a7ba9148b4d4f226437db34d67598ab052ff77d05",
+          "nativeReference": {
+            "changedPixels": 206528,
+            "maxChannelError": 255,
+            "absoluteError": 6458597,
+            "bounds": [
+              179,
+              597,
+              696,
+              1256
+            ]
+          },
+          "webReference": {
+            "changedPixels": 206565,
+            "maxChannelError": 255,
+            "absoluteError": 6567334,
+            "bounds": [
+              179,
+              597,
+              696,
+              1256
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 2504,
+            "maxChannelError": 187,
+            "absoluteError": 272313,
+            "bounds": [
+              197,
+              597,
+              677,
+              1224
+            ]
+          }
+        }
+      },
+      "tabs/sidebar-light.png": {
+        "before": {
+          "nativeSHA256": "984f0cafb4d00f91642aa8630e32e9f814ed0a27d8c95bbdbe6949270c551337",
+          "webSHA256": "413c372c5f1168df86010d6063540b92ce5f22166c7b888804314f600d304ffa",
+          "referenceSHA256": "08174cdc16fc310fc95836584ae1d2f6347fa240f0d536f49530cadff79b2055",
+          "nativeReference": {
+            "changedPixels": 210560,
+            "maxChannelError": 231,
+            "absoluteError": 14536358,
+            "bounds": [
+              0,
+              220,
+              720,
+              1060
+            ]
+          },
+          "webReference": {
+            "changedPixels": 210344,
+            "maxChannelError": 231,
+            "absoluteError": 14479531,
+            "bounds": [
+              0,
+              220,
+              720,
+              1060
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 1681,
+            "maxChannelError": 152,
+            "absoluteError": 116377,
+            "bounds": [
+              0,
+              271,
+              439,
+              1020
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "984f0cafb4d00f91642aa8630e32e9f814ed0a27d8c95bbdbe6949270c551337",
+          "webSHA256": "413c372c5f1168df86010d6063540b92ce5f22166c7b888804314f600d304ffa",
+          "referenceSHA256": "9b858079f95c0a4b8dfd1e9a340f50de9feac6d8214aedb721bdc491628530f0",
+          "nativeReference": {
+            "changedPixels": 207321,
+            "maxChannelError": 231,
+            "absoluteError": 14515784,
+            "bounds": [
+              0,
+              220,
+              720,
+              1060
+            ]
+          },
+          "webReference": {
+            "changedPixels": 207264,
+            "maxChannelError": 231,
+            "absoluteError": 14455809,
+            "bounds": [
+              0,
+              220,
+              720,
+              1060
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 1681,
+            "maxChannelError": 152,
+            "absoluteError": 116377,
+            "bounds": [
+              0,
+              271,
+              439,
+              1020
+            ]
+          }
+        }
+      },
+      "tabs/sidebar-dark.png": {
+        "before": {
+          "nativeSHA256": "a4aebe31c11f367501cef2017bd70778fd472c086eef99f1cbce76b93c660ea1",
+          "webSHA256": "7f66c93c652b9cd4777982c9850100a8a2a3c7607ad26c819fa70795d55b9773",
+          "referenceSHA256": "53e0f8c99ef9fa82d44ada0de31fbabcf39ee1773a4027c7347430cbe3925ec6",
+          "nativeReference": {
+            "changedPixels": 207815,
+            "maxChannelError": 246,
+            "absoluteError": 20264668,
+            "bounds": [
+              0,
+              220,
+              659,
+              1060
+            ]
+          },
+          "webReference": {
+            "changedPixels": 207548,
+            "maxChannelError": 246,
+            "absoluteError": 20160358,
+            "bounds": [
+              0,
+              220,
+              659,
+              1060
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 1764,
+            "maxChannelError": 150,
+            "absoluteError": 148106,
+            "bounds": [
+              0,
+              271,
+              439,
+              1020
+            ]
+          }
+        },
+        "after": {
+          "nativeSHA256": "a4aebe31c11f367501cef2017bd70778fd472c086eef99f1cbce76b93c660ea1",
+          "webSHA256": "7f66c93c652b9cd4777982c9850100a8a2a3c7607ad26c819fa70795d55b9773",
+          "referenceSHA256": "3bb7076aa8215905ec4d8fb08b99fa6efa5e203a33e1d7283ac972fc20e60eb0",
+          "nativeReference": {
+            "changedPixels": 204559,
+            "maxChannelError": 246,
+            "absoluteError": 19124298,
+            "bounds": [
+              0,
+              220,
+              659,
+              1060
+            ]
+          },
+          "webReference": {
+            "changedPixels": 204484,
+            "maxChannelError": 246,
+            "absoluteError": 19044606,
+            "bounds": [
+              0,
+              220,
+              659,
+              1060
+            ]
+          },
+          "nativeWeb": {
+            "changedPixels": 1764,
+            "maxChannelError": 150,
+            "absoluteError": 148106,
+            "bounds": [
+              0,
+              271,
+              439,
+              1020
+            ]
+          }
+        }
+      }
+    }
+  },
+  "macSteps": [
+    {
+      "request": [
+        "seq=1",
+        "page=Tag Group",
+        "section=With Error Message",
+        "theme=light",
+        "overlays=0",
+        "reset=1",
+        "preview=component",
+        "motion=reduce",
+        "input=move:-1,-1 exit"
+      ],
+      "sha256": "5f6b3de32eede1de22c0bbd17c849d2b6852c56c75f943848e1bdc44746bc261",
+      "groups": [
+        [
+          "Amenities",
+          "Select at least one category"
+        ]
+      ],
+      "rows": [
+        [
+          "Laundry",
+          true
+        ],
+        [
+          "Fitness center",
+          true
+        ],
+        [
+          "Parking",
+          true
+        ],
+        [
+          "Swimming pool",
+          true
+        ],
+        [
+          "Breakfast",
+          true
+        ]
+      ],
+      "buttons": []
+    },
+    {
+      "request": [
+        "seq=2",
+        "page=Tag Group",
+        "section=With Error Message",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:318,324 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "b87bf7835b12af16862f1dff439d7dc5069059aded470147d89099aaa80c73be",
+      "groups": [
+        [
+          "Amenities",
+          "Selected: laundry"
+        ]
+      ],
+      "rows": [
+        [
+          "Laundry",
+          true
+        ],
+        [
+          "Fitness center",
+          true
+        ],
+        [
+          "Parking",
+          true
+        ],
+        [
+          "Swimming pool",
+          true
+        ],
+        [
+          "Breakfast",
+          true
+        ]
+      ],
+      "buttons": []
+    },
+    {
+      "request": [
+        "seq=3",
+        "page=Tag Group",
+        "section=With Error Message",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:318,338 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "5f6b3de32eede1de22c0bbd17c849d2b6852c56c75f943848e1bdc44746bc261",
+      "groups": [
+        [
+          "Amenities",
+          "Select at least one category"
+        ]
+      ],
+      "rows": [
+        [
+          "Laundry",
+          true
+        ],
+        [
+          "Fitness center",
+          true
+        ],
+        [
+          "Parking",
+          true
+        ],
+        [
+          "Swimming pool",
+          true
+        ],
+        [
+          "Breakfast",
+          true
+        ]
+      ],
+      "buttons": []
+    },
+    {
+      "request": [
+        "seq=4",
+        "page=Tag Group",
+        "section=With Remove Button",
+        "theme=light",
+        "overlays=0",
+        "reset=1",
+        "preview=component",
+        "motion=reduce",
+        "input=move:-1,-1 exit"
+      ],
+      "sha256": "f75c8a7c8a9450a93a6f12416a2703c37275d096716fdfc68e2fd5a7b25c156b",
+      "groups": [
+        [
+          "Default Remove Button",
+          "Click the X to remove tags"
+        ],
+        [
+          "Custom Remove Button",
+          "Custom remove button with icon"
+        ]
+      ],
+      "rows": [
+        [
+          "News",
+          true
+        ],
+        [
+          "Travel",
+          true
+        ],
+        [
+          "Gaming",
+          true
+        ],
+        [
+          "Shopping",
+          true
+        ],
+        [
+          "React",
+          true
+        ],
+        [
+          "Vue",
+          true
+        ],
+        [
+          "Angular",
+          true
+        ],
+        [
+          "Svelte",
+          true
+        ]
+      ],
+      "buttons": [
+        "Remove News",
+        "Remove Travel",
+        "Remove Gaming",
+        "Remove Shopping",
+        "Remove React",
+        "Remove Vue",
+        "Remove Angular",
+        "Remove Svelte"
+      ]
+    },
+    {
+      "request": [
+        "seq=5",
+        "page=Tag Group",
+        "section=With Remove Button",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:339,284 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "deeec5d1e1394eacd0d379674a6c6f90ac1bc367f0940787918c0ee56d8ce03a",
+      "groups": [
+        [
+          "Default Remove Button",
+          "Click the X to remove tags"
+        ],
+        [
+          "Custom Remove Button",
+          "Custom remove button with icon"
+        ]
+      ],
+      "rows": [
+        [
+          "Travel",
+          true
+        ],
+        [
+          "Gaming",
+          true
+        ],
+        [
+          "Shopping",
+          true
+        ],
+        [
+          "React",
+          true
+        ],
+        [
+          "Vue",
+          true
+        ],
+        [
+          "Angular",
+          true
+        ],
+        [
+          "Svelte",
+          true
+        ]
+      ],
+      "buttons": [
+        "Remove Travel",
+        "Remove Gaming",
+        "Remove Shopping",
+        "Remove React",
+        "Remove Vue",
+        "Remove Angular",
+        "Remove Svelte"
+      ]
+    },
+    {
+      "request": [
+        "seq=6",
+        "page=Tag Group",
+        "section=With Remove Button",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:339,392 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "490c433d7c1713f57863cfe5f96baedb951e30a754e8b933e0300aa8cf91692c",
+      "groups": [
+        [
+          "Default Remove Button",
+          "Click the X to remove tags"
+        ],
+        [
+          "Custom Remove Button",
+          "Custom remove button with icon"
+        ]
+      ],
+      "rows": [
+        [
+          "Travel",
+          true
+        ],
+        [
+          "Gaming",
+          true
+        ],
+        [
+          "Shopping",
+          true
+        ],
+        [
+          "Vue",
+          true
+        ],
+        [
+          "Angular",
+          true
+        ],
+        [
+          "Svelte",
+          true
+        ]
+      ],
+      "buttons": [
+        "Remove Travel",
+        "Remove Gaming",
+        "Remove Shopping",
+        "Remove Vue",
+        "Remove Angular",
+        "Remove Svelte"
+      ]
+    },
+    {
+      "request": [
+        "seq=7",
+        "page=Tag Group",
+        "section=With List Data",
+        "theme=light",
+        "overlays=0",
+        "reset=1",
+        "preview=component",
+        "motion=reduce",
+        "input=move:-1,-1 exit"
+      ],
+      "sha256": "c18632eea8b9b2c6ac5c4375b833ff1342f5557a7a625b91058c4f0460d07fca",
+      "groups": [
+        [
+          "Team Members",
+          "Select team members for your project"
+        ]
+      ],
+      "rows": [
+        [
+          "Fred",
+          true
+        ],
+        [
+          "Michael",
+          true
+        ],
+        [
+          "Jane",
+          true
+        ],
+        [
+          "Alice",
+          true
+        ],
+        [
+          "Bob",
+          true
+        ],
+        [
+          "Charlie",
+          true
+        ]
+      ],
+      "buttons": [
+        "Remove Fred",
+        "Remove Michael",
+        "Remove Jane",
+        "Remove Alice",
+        "Remove Bob",
+        "Remove Charlie"
+      ]
+    },
+    {
+      "request": [
+        "seq=8",
+        "page=Tag Group",
+        "section=With List Data",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:524,288 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "51ae14fc26441a073f5dcd74991c1e421b5b5b825d16387595ef8ea7e71e996d",
+      "groups": [
+        [
+          "Team Members",
+          "Select team members for your project"
+        ]
+      ],
+      "rows": [
+        [
+          "Fred",
+          true
+        ],
+        [
+          "Michael",
+          true
+        ],
+        [
+          "Jane",
+          true
+        ],
+        [
+          "Alice",
+          true
+        ],
+        [
+          "Bob",
+          true
+        ],
+        [
+          "Charlie",
+          true
+        ]
+      ],
+      "buttons": [
+        "Remove Fred",
+        "Remove Michael",
+        "Remove Jane",
+        "Remove Alice",
+        "Remove Bob",
+        "Remove Charlie"
+      ]
+    },
+    {
+      "request": [
+        "seq=9",
+        "page=Tag Group",
+        "section=With List Data",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:384,288 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "e5c67adaa8aff58cb5d37a6bd53321f30cd6601352124da91092c2dcb46dee1c",
+      "groups": [
+        [
+          "Team Members",
+          "Select team members for your project"
+        ]
+      ],
+      "rows": [
+        [
+          "Michael",
+          true
+        ],
+        [
+          "Jane",
+          true
+        ],
+        [
+          "Alice",
+          true
+        ],
+        [
+          "Bob",
+          true
+        ],
+        [
+          "Charlie",
+          true
+        ]
+      ],
+      "buttons": [
+        "Remove Michael",
+        "Remove Jane",
+        "Remove Alice",
+        "Remove Bob",
+        "Remove Charlie"
+      ]
+    },
+    {
+      "request": [
+        "seq=10",
+        "page=Tag Group",
+        "section=Disabled",
+        "theme=light",
+        "overlays=0",
+        "reset=1",
+        "preview=component",
+        "motion=reduce",
+        "input=move:-1,-1 exit"
+      ],
+      "sha256": "3f3472e457ef5a1e0912d20106212350c612c35372558b52658474a52eac90fb",
+      "groups": [
+        [
+          "Disabled Tags",
+          "Some tags are disabled"
+        ],
+        [
+          "Disabled Keys",
+          "Tags disabled via disabledKeys prop"
+        ]
+      ],
+      "rows": [
+        [
+          "News",
+          false
+        ],
+        [
+          "Travel",
+          true
+        ],
+        [
+          "Gaming",
+          false
+        ],
+        [
+          "News",
+          true
+        ],
+        [
+          "Travel",
+          false
+        ],
+        [
+          "Gaming",
+          true
+        ]
+      ],
+      "buttons": []
+    },
+    {
+      "request": [
+        "seq=11",
+        "page=Tag Group",
+        "section=Disabled",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:420,292 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "3f3472e457ef5a1e0912d20106212350c612c35372558b52658474a52eac90fb",
+      "groups": [
+        [
+          "Disabled Tags",
+          "Some tags are disabled"
+        ],
+        [
+          "Disabled Keys",
+          "Tags disabled via disabledKeys prop"
+        ]
+      ],
+      "rows": [
+        [
+          "News",
+          false
+        ],
+        [
+          "Travel",
+          true
+        ],
+        [
+          "Gaming",
+          false
+        ],
+        [
+          "News",
+          true
+        ],
+        [
+          "Travel",
+          false
+        ],
+        [
+          "Gaming",
+          true
+        ]
+      ],
+      "buttons": []
+    },
+    {
+      "request": [
+        "seq=12",
+        "page=Tag Group",
+        "section=Removable",
+        "theme=light",
+        "overlays=0",
+        "reset=1",
+        "preview=component",
+        "motion=reduce",
+        "input=move:-1,-1 exit"
+      ],
+      "sha256": "339dfba7285ff9bf1dce00c4f534260e29c537667a67250d1ab68932091d32c2",
+      "groups": [
+        [
+          "Team",
+          "Remove a tag to see the group update."
+        ]
+      ],
+      "rows": [
+        [
+          "Design",
+          true
+        ],
+        [
+          "Engineering",
+          true
+        ],
+        [
+          "Product",
+          true
+        ],
+        [
+          "Research",
+          true
+        ]
+      ],
+      "buttons": [
+        "Remove Design",
+        "Remove Engineering",
+        "Remove Product",
+        "Remove Research"
+      ]
+    },
+    {
+      "request": [
+        "seq=13",
+        "page=Tag Group",
+        "section=Removable",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:392,338 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "87f68038612528b21dbd9bdb9658a84c7a3b58dccb49b75daedd9a4c2312ca64",
+      "groups": [
+        [
+          "Team",
+          "Remove a tag to see the group update."
+        ]
+      ],
+      "rows": [
+        [
+          "Engineering",
+          true
+        ],
+        [
+          "Product",
+          true
+        ],
+        [
+          "Research",
+          true
+        ]
+      ],
+      "buttons": [
+        "Remove Engineering",
+        "Remove Product",
+        "Remove Research"
+      ]
+    },
+    {
+      "request": [
+        "seq=14",
+        "page=Tag Group",
+        "section=Removable",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:460,338 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "3494e4534d5291469580391e283c7ff435d40606d7bce3216cee9bf5483b72d6",
+      "groups": [
+        [
+          "Team",
+          "Remove a tag to see the group update."
+        ]
+      ],
+      "rows": [
+        [
+          "Product",
+          true
+        ],
+        [
+          "Research",
+          true
+        ]
+      ],
+      "buttons": [
+        "Remove Product",
+        "Remove Research"
+      ]
+    },
+    {
+      "request": [
+        "seq=15",
+        "page=Tag Group",
+        "section=Removable",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:462,338 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "823a266f60d0391d49ebcd23b749f1448cabaf68dae1654520fb7417c808cfbf",
+      "groups": [
+        [
+          "Team",
+          "Remove a tag to see the group update."
+        ]
+      ],
+      "rows": [
+        [
+          "Research",
+          true
+        ]
+      ],
+      "buttons": [
+        "Remove Research"
+      ]
+    },
+    {
+      "request": [
+        "seq=16",
+        "page=Tag Group",
+        "section=Removable",
+        "theme=light",
+        "overlays=0",
+        "reset=0",
+        "preview=component",
+        "motion=reduce",
+        "input=click:470,338 wait:180 move:-1,-1 exit"
+      ],
+      "sha256": "e2d66b0e1273ede620ed80356412910385f91b64058703a033d13e4b3834300e",
+      "groups": [
+        [
+          "Team",
+          "Remove a tag to see the group update."
+        ]
+      ],
+      "rows": [],
+      "buttons": []
+    }
+  ],
+  "webSteps": [
+    {
+      "section": "With Error Message",
+      "click": null,
+      "selected": []
+    },
+    {
+      "section": "With Error Message",
+      "click": "Laundry",
+      "selected": [
+        "Laundry"
+      ]
+    },
+    {
+      "section": "With Error Message",
+      "click": "Laundry",
+      "selected": []
+    },
+    {
+      "section": "With Remove Button",
+      "click": null,
+      "selected": []
+    },
+    {
+      "section": "With Remove Button",
+      "click": "Remove News",
+      "selected": []
+    },
+    {
+      "section": "With Remove Button",
+      "click": "Remove React",
+      "selected": []
+    },
+    {
+      "section": "With List Data",
+      "click": null,
+      "selected": [
+        "Fred",
+        "Michael"
+      ]
+    },
+    {
+      "section": "With List Data",
+      "click": "Jane",
+      "selected": [
+        "Fred",
+        "Michael",
+        "Jane"
+      ]
+    },
+    {
+      "section": "With List Data",
+      "click": "Remove Fred",
+      "selected": [
+        "Michael",
+        "Jane"
+      ]
+    },
+    {
+      "section": "Disabled",
+      "click": null,
+      "selected": []
+    },
+    {
+      "section": "Disabled",
+      "click": "News",
+      "selected": []
+    },
+    {
+      "section": "Removable",
+      "click": null,
+      "selected": []
+    },
+    {
+      "section": "Removable",
+      "click": "Remove Design",
+      "selected": []
+    },
+    {
+      "section": "Removable",
+      "click": "Remove Engineering",
+      "selected": []
+    },
+    {
+      "section": "Removable",
+      "click": "Remove Product",
+      "selected": []
+    },
+    {
+      "section": "Removable",
+      "click": "Remove Research",
+      "selected": []
+    }
+  ],
+  "scope": "The web accessibility tree agrees with the recorded native group descriptions, row names, enabled states and button names. Selected rows are separately observed in Chrome. macOS AXSelected was unavailable. Local React compositions are outside the tagged demo set."
+}

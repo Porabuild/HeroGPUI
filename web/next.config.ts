@@ -114,6 +114,9 @@ const galleryCsp = policy({
 });
 
 const nextConfig: NextConfig = {
+  // Resolve individual HeroUI exports so webpack server pages do not load
+  // client-only modules from the package root.
+  experimental: { optimizePackageImports: ["@heroui/react"] },
   // Local dev runs at "/", production is mounted at https://porabuild.com/herogpui.
   basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
   typedRoutes: true,

@@ -1267,10 +1267,19 @@ mod example_quality {
     #[test]
     fn tag_group_remove_example_includes_default_and_custom_content() {
         let body = section_body(page_fn(SRC, "tag_group"), "With Remove Button");
-        assert!(body.contains("Default remove button"));
-        assert!(body.contains("Custom remove button"));
+        assert!(body.contains("Default Remove Button"));
+        assert!(body.contains("Custom Remove Button"));
         assert!(body.contains(".remove_content("));
         assert_eq!(body.matches(".on_remove(").count(), 2);
+        assert!(body.contains("tg-removed-categories"));
+        assert!(body.contains("tg-removed-frameworks"));
+        assert!(!body.contains("this.tags.retain"));
+        let page = page_fn(SRC, "tag_group");
+        let members = section_body(page, "With List Data");
+        assert!(members.contains(".on_remove(") && members.contains(".on_selection_change("));
+        assert!(members.contains("!keys.contains(*key)"));
+        assert!(!section_body(page, "Selection Modes").contains(".default_selected_keys("));
+        assert!(section_body(page, "With Error Message").contains(".p(px(4.))"));
     }
 
     #[test]

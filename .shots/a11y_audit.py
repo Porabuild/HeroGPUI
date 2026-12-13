@@ -500,7 +500,7 @@ EXPOSES_A_ROLE = {
         '`.../gridlist/useGridListItem.mjs`\'s `role: \'row\'`. The '
         '`role: \'gridcell\'` node that hook also returns has no counterpart '
         'element: this port draws a tag\'s contents straight into the row. '
-        'The remove button\'s `Remove` label is the pinned en-US string.',
+        'The localized remove action and the row label name each button.',
     ('table.rs', 'Table'):
         'Role::Grid on the table — Role::TreeGrid when the collection nests '
         '— Role::Row on the header row and every body row, Role::RowGroup on '
