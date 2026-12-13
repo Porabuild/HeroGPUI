@@ -1241,7 +1241,7 @@ impl Gallery {
                 ),
                 (
                     "International Calendar",
-                    "The field and the popover grid share the locale override. Segment order follows that locale; selected values stay Gregorian ISO dates.",
+                    "The field and calendar use the Indian civil calendar with Hindi labels. Edits are stored as Gregorian ISO dates.",
                     specimen_body("dp-indian", fixed_demo(288., h::DatePicker::new(
                         self.demo_calendar("dp-indian", cx),
                     )
@@ -1426,7 +1426,7 @@ impl Gallery {
                 ),
                 (
                     "International Calendar",
-                    "Both fields and the popover grid share the locale override. Segment order follows that locale; selected values stay Gregorian ISO dates.",
+                    "Both endpoints and the calendar use the Indian civil calendar with Hindi labels. Edits are stored as Gregorian ISO dates.",
                     specimen_body("drp-indian", col(vec![fixed_demo(
                         320.,
                         h::DateRangePicker::new(

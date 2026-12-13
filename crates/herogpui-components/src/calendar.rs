@@ -1123,7 +1123,7 @@ impl Calendar {
         gpui::div().flex().children(
             self.constraints
                 .first_day_of_week
-                .header_row()
+                .localized_header(self.calendar_system.as_ref().map(|system| system.locale()))
                 .into_iter()
                 .enumerate()
                 .map(|(column, d)| {
@@ -1143,7 +1143,7 @@ impl Calendar {
                     .line_height(px(16.))
                     .font_weight(gpui::FontWeight::MEDIUM)
                     .text_color(muted)
-                    .child(d.to_owned())
+                    .child(d)
                 }),
         )
     }

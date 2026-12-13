@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::a11y::{ControlA11y as _, ControlState};
+use crate::calendar_system::CalendarSystem;
 
 // DateField (segmented)
 // ---------------------------------------------------------------------------
@@ -69,90 +70,42 @@ impl DateSegment {
         }
     }
 
-    /// `date` with this segment set to `value`, clamped to what the calendar
-    /// allows (February 31st becomes the 28th or 29th).
-    pub(super) fn with_value(self, date: Date, value: u32) -> Date {
-        match self {
-            DateSegment::Year => {
-                let year = value as i32;
-                let day = date
-                    .day
-                    .min(crate::calendar::days_in_month(year, date.month));
-                Date::new(year, date.month, day)
-            }
-            DateSegment::Month => {
-                let month = value.clamp(1, 12);
-                let day = date
-                    .day
-                    .min(crate::calendar::days_in_month(date.year, month));
-                Date::new(date.year, month, day)
-            }
-            DateSegment::Day => Date::new(
-                date.year,
-                date.month,
-                value.clamp(1, crate::calendar::days_in_month(date.year, date.month)),
-            ),
-        }
-    }
-
-    /// `date` with this segment moved by `delta`, keeping the result a real
-    /// calendar date (31 January + 1 month is the end of February, not the 31st).
-    pub(super) fn bump(self, date: Date, delta: i32) -> Date {
-        match self {
-            DateSegment::Year => {
-                let year = cycle_value(date.year, delta, 1, 9999);
-                let day = date
-                    .day
-                    .min(crate::calendar::days_in_month(year, date.month));
-                Date::new(year, date.month, day)
-            }
-            DateSegment::Month => {
-                let month = cycle_value(date.month as i32, delta, 1, 12) as u32;
-                let day = date
-                    .day
-                    .min(crate::calendar::days_in_month(date.year, month));
-                Date::new(date.year, month, day)
-            }
-            DateSegment::Day => {
-                let days = crate::calendar::days_in_month(date.year, date.month);
-                let day = cycle_value(date.day as i32, delta, 1, days as i32) as u32;
-                Date::new(date.year, date.month, day)
-            }
-        }
-    }
-
-    pub(super) fn bound(self, date: Date, maximum: bool) -> Date {
-        match (self, maximum) {
-            (DateSegment::Year, false) => {
-                let day = date.day.min(crate::calendar::days_in_month(1, date.month));
-                Date::new(1, date.month, day)
-            }
-            (DateSegment::Year, true) => {
-                let day = date
-                    .day
-                    .min(crate::calendar::days_in_month(9999, date.month));
-                Date::new(9999, date.month, day)
-            }
-            (DateSegment::Month, false) => {
-                let day = date.day.min(crate::calendar::days_in_month(date.year, 1));
-                Date::new(date.year, 1, day)
-            }
-            (DateSegment::Month, true) => {
-                let day = date.day.min(crate::calendar::days_in_month(date.year, 12));
-                Date::new(date.year, 12, day)
-            }
-            (DateSegment::Day, false) => Date::new(date.year, date.month, 1),
-            (DateSegment::Day, true) => Date::new(
-                date.year,
-                date.month,
-                crate::calendar::days_in_month(date.year, date.month),
-            ),
-        }
+    // Edit in the same calendar as the visible segments. The field state,
+    // constraints, callbacks and forms all continue to receive Gregorian dates.
+    fn edit(
+        self,
+        date: Date,
+        system: &CalendarSystem,
+        change: impl FnOnce(i32, i32) -> i32,
+    ) -> Date {
+        let (year, month, day) = system.from_gregorian(date);
+        let (current, max) = match self {
+            Self::Year => (year, system.from_gregorian(Date::new(9999, 12, 31)).0),
+            Self::Month => (month as i32, system.months_in_year(year) as i32),
+            Self::Day => (day as i32, system.days_in_month(year, month) as i32),
+        };
+        let value = change(current, max).clamp(1, max);
+        let (year, month, day) = match self {
+            Self::Year => (value, month, day),
+            Self::Month => (year, value as u32, day),
+            Self::Day => (year, month, value as u32),
+        };
+        system
+            .to_gregorian(year, month, day.min(system.days_in_month(year, month)))
+            .map(|result| {
+                if result.year > 9999 {
+                    Date::new(9999, 12, 31)
+                } else {
+                    result
+                }
+            })
+            .unwrap_or(date)
     }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct RegionalDateFormat {
+    indian: bool,
     order: [DateSegment; 3],
     literals: [String; 4],
     month_has_leading_zero: bool,
@@ -160,6 +113,16 @@ pub(super) struct RegionalDateFormat {
 }
 
 impl RegionalDateFormat {
+    fn system(&self) -> &'static CalendarSystem {
+        static INDIAN: OnceLock<CalendarSystem> = OnceLock::new();
+        static GREGORIAN: OnceLock<CalendarSystem> = OnceLock::new();
+        if self.indian {
+            INDIAN.get_or_init(|| CalendarSystem::for_locale("hi-IN-u-ca-indian").unwrap())
+        } else {
+            GREGORIAN.get_or_init(|| CalendarSystem::for_locale("en-US").unwrap())
+        }
+    }
+
     pub(super) fn for_locale(locale: &str) -> Option<Self> {
         use icu_datetime::{
             fieldsets,
@@ -174,6 +137,11 @@ impl RegionalDateFormat {
         use icu_locale_core::Locale as IcuLocale;
 
         let locale = locale.parse::<IcuLocale>().ok()?;
+        let hindi = locale.id.language.as_str() == "hi";
+        let indian = matches!(
+            icu_calendar::AnyCalendarKind::try_new((&locale).into()),
+            Ok(icu_calendar::AnyCalendarKind::Indian)
+        );
         let formatter = DateTimeFormatter::try_new(
             locale.into(),
             fieldsets::YMD::short().with_year_style(YearStyle::Full),
@@ -204,6 +172,18 @@ impl RegionalDateFormat {
                     DateSegment::Day
                 }
                 FieldSymbol::Year(_) => DateSegment::Year,
+                // The Indian calendar has one era. ICU can put it before
+                // or after the numeric fields, depending on the language.
+                FieldSymbol::Era if indian => {
+                    let sample = formatted.to_string();
+                    let era = if order.is_empty() {
+                        sample.split_once(char::is_numeric)?.0.trim_end()
+                    } else {
+                        sample.rsplit_once(char::is_numeric)?.1.trim_start()
+                    };
+                    literal.push_str(era);
+                    continue;
+                }
                 _ => return None,
             };
             if order.contains(&segment) {
@@ -212,8 +192,14 @@ impl RegionalDateFormat {
             literals.push(std::mem::take(&mut literal));
             order.push(segment);
         }
+        // HeroUI's hi-IN Indian field uses the browser's trailing era
+        // even when the bundled CLDR pattern puts it before the day.
+        if indian && hindi && !literals.first()?.trim().is_empty() {
+            literal = format!(" {}", std::mem::take(&mut literals[0]).trim());
+        }
         literals.push(literal);
         Some(Self {
+            indian,
             order: order.try_into().ok()?,
             literals: literals.try_into().ok()?,
             month_has_leading_zero: month_has_leading_zero?,
@@ -231,6 +217,7 @@ pub(super) fn system_date_format() -> &'static RegionalDateFormat {
     SYSTEM_DATE_FORMAT.get_or_init(|| {
         RegionalDateFormat::for_preferences(&crate::date_constraints::system_locale_tags())
             .unwrap_or(RegionalDateFormat {
+                indian: false,
                 order: DateSegment::ALL,
                 literals: [String::new(), "/".to_owned(), "/".to_owned(), String::new()],
                 month_has_leading_zero: false,
@@ -991,6 +978,7 @@ impl RenderOnce for DateField {
 
         // Which segment the arrows and typing act on. `use_keyed_state` takes
         // `cx` mutably, so this precedes the theme tokens.
+        let system = regional_date.system();
         let first_date_segment = regional_date.order[0];
         let focused_seg =
             window.use_keyed_state(element_id::scoped(&base_id, "seg"), cx, move |_, _| {
@@ -1195,12 +1183,13 @@ impl RenderOnce for DateField {
                     let Some(d) = display_date else {
                         return segment.hint().to_owned();
                     };
+                    let (year, month, day) = system.from_gregorian(d);
                     match segment {
-                        DateSegment::Month if pad_month => format!("{:02}", d.month),
-                        DateSegment::Day if pad_day => format!("{:02}", d.day),
-                        DateSegment::Month => d.month.to_string(),
-                        DateSegment::Day => d.day.to_string(),
-                        DateSegment::Year => format!("{:04}", d.year),
+                        DateSegment::Month if pad_month => format!("{month:02}"),
+                        DateSegment::Day if pad_day => format!("{day:02}"),
+                        DateSegment::Month => month.to_string(),
+                        DateSegment::Day => day.to_string(),
+                        DateSegment::Year => format!("{year:04}"),
                     }
                 }
                 FieldSegment::Time(segment) => {
@@ -1391,7 +1380,9 @@ impl RenderOnce for DateField {
                             match focused {
                                 FieldSegment::Date(segment) => {
                                     let next = match display_date {
-                                        Some(_) => segment.bump(base, delta),
+                                        Some(_) => segment.edit(base, system, |current, max| {
+                                            cycle_value(current, delta, 1, max)
+                                        }),
                                         None => base,
                                     };
                                     commit(focused, next, display_time, window, cx);
@@ -1412,7 +1403,11 @@ impl RenderOnce for DateField {
                             match focused {
                                 FieldSegment::Date(segment) => commit(
                                     focused,
-                                    segment.bound(base, maximum),
+                                    segment.edit(
+                                        base,
+                                        system,
+                                        |_, max| if maximum { max } else { 1 },
+                                    ),
                                     display_time,
                                     window,
                                     cx,
@@ -1493,7 +1488,7 @@ impl RenderOnce for DateField {
                                     let base = display_date.unwrap_or(seed);
                                     commit(
                                         focused,
-                                        segment.with_value(base, value),
+                                        segment.edit(base, system, |_, _| value as i32),
                                         display_time,
                                         window,
                                         cx,
@@ -1697,16 +1692,33 @@ impl RenderOnce for DateField {
 
             group = group.child(seg);
             if index == regional_date.order.len() - 1 && !regional_date.literals[3].is_empty() {
-                group = group.child(
-                    crate::util::date_segment_style(window, &self.font_family)
-                        .text_color(literal_color)
-                        .opacity(literal_opacity)
+                let suffix = &regional_date.literals[3];
+                let run = crate::util::date_segment_style(window, &self.font_family)
+                    .opacity(literal_opacity);
+                group = group.child(if regional_date.indian {
+                    // The fixed era is a segment, not punctuation. Give it
+                    // segment padding and a separate gap so the fallback
+                    // font's space cannot move the next endpoint.
+                    let (_, size, _) = crate::util::field_value_metrics(window);
+                    run.text_color(colors.field.foreground)
+                        .ml(px(1.))
+                        .px(px(2.))
+                        .child(
+                            crate::util::date_segment_text(
+                                window,
+                                &self.font_family,
+                                suffix.trim().to_owned(),
+                            )
+                            .min_w(size * 1.5),
+                        )
+                } else {
+                    run.text_color(literal_color)
                         .child(crate::util::date_segment_text(
                             window,
                             &self.font_family,
-                            regional_date.literals[3].clone(),
-                        )),
-                );
+                            suffix.clone(),
+                        ))
+                });
             }
         }
         if let Some(literal) = regional_time
@@ -1856,6 +1868,12 @@ mod tests {
         assert!(gb.month_has_leading_zero);
         assert!(gb.day_has_leading_zero);
 
+        let indian = RegionalDateFormat::for_locale("hi-IN-u-ca-indian").unwrap();
+        assert_eq!(
+            indian.order,
+            [DateSegment::Day, DateSegment::Month, DateSegment::Year]
+        );
+        assert_eq!(indian.literals[3].trim(), "शक");
         let german = RegionalDateFormat::for_locale("de-DE").unwrap();
         assert_eq!(
             german.order,

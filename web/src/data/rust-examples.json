@@ -2036,7 +2036,7 @@
     },
     {
       "heading": "International Calendar",
-      "description": "The field and the popover grid share the locale override. Segment order follows that locale; selected values stay Gregorian ISO dates.",
+      "description": "The field and calendar use the Indian civil calendar with Hindi labels. Edits are stored as Gregorian ISO dates.",
       "imports": "use herogpui::prelude::{Date, DatePicker};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
       "code": "gpui::div()\n    .w(px(288.))\n    .child(DatePicker::new(\n        self.demo_calendar(\"dp-indian\", cx),\n    )\n    .label(\"Event date\")\n    .name(\"international-date\")\n    .locale(\"hi-IN-u-ca-indian\")\n    // v3's `defaultValue={today(getLocalTimeZone())}`.\n    .default_value(Date::today())\n    .into_any_element())"
@@ -2114,7 +2114,7 @@
     },
     {
       "heading": "International Calendar",
-      "description": "Both fields and the popover grid share the locale override. Segment order follows that locale; selected values stay Gregorian ISO dates.",
+      "description": "Both endpoints and the calendar use the Indian civil calendar with Hindi labels. Edits are stored as Gregorian ISO dates.",
       "imports": "use herogpui::prelude::{Date, DateRangePicker, DateRangeState, add_days};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
       "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![gpui::div()\n                 .w(px(320.))\n                 .child(DateRangePicker::new(\n                         self.demo_range(\"drp-indian\", cx),\n                     )\n                     .label(\"Trip dates\")\n                     .start_name(\"startDate\").end_name(\"endDate\")\n                     .locale(\"hi-IN-u-ca-indian\")\n                     // v3's `defaultValue={{start: today, end: today + 7d}}`.\n                     .default_value((\n                         Date::today(),\n                         add_days(&Date::today(), 7),\n                     )))\n                 .into_any_element()])"

@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "86b444c893b3bb2f53499040f0bc14f4b4c14aabac253a712649bb81119da0de",
+  "inputsSha256": "d25756be0a1d69fe0e9b06ad9de2632e009739fd25031494ba90445029cffe8b",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -1168,7 +1168,7 @@
     },
     "date-picker/International Calendar": {
       "codeSha256": "021fe514d4e437755025252c7474bdd0ff1f61cd00af6405626bc5f044b2abff",
-      "descriptionSha256": "6b22487d0bb9965fab2fecdf4641720975831122828d2c40bc27cc13d67d4207"
+      "descriptionSha256": "f9106694298e708922a7952e95ee0b008127da319fb4705bd6c6500943b4a354"
     },
     "date-picker/Placement": {
       "codeSha256": "485413efe929011603fcd8c162d1bb290c6f95f2d540d840705d682ade81cd4e",
@@ -1212,7 +1212,7 @@
     },
     "date-range-picker/International Calendar": {
       "codeSha256": "437a3a85cca5313d25e9994ddefaef3bbf789e0d45900bca14f7e461949f81d7",
-      "descriptionSha256": "df97bb1d2990763138aa96fc52a58fb4035093986cf1edc7c04cdd201caffef7"
+      "descriptionSha256": "f5503fdf50e399c31d5003c7f7e71f14e418cd96a7f1da2aa780e145fdddd31c"
     },
     "date-range-picker/Placement": {
       "codeSha256": "ce88c697afcfcd9016cd782e1dd7b80704c083a046098afbc1b9d1641e10b453",

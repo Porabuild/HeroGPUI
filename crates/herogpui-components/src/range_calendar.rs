@@ -971,7 +971,7 @@ impl RangeCalendar {
         for (column, label) in self
             .constraints
             .first_day_of_week
-            .header_row()
+            .localized_header(self.calendar_system.as_ref().map(|system| system.locale()))
             .into_iter()
             .enumerate()
         {

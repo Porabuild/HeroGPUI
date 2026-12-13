@@ -104,7 +104,7 @@ fn date_field_leading_zeros_follow_locale_and_force_all_numeric_segments(cx: &mu
         let output = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
-                "date_field_leading_zeros_follow_locale_and_force_all_numeric_segments",
+                "date_field_picker_deep::date_field_leading_zeros_follow_locale_and_force_all_numeric_segments",
                 "--nocapture",
             ])
             .env(CHILD, "1")
@@ -191,6 +191,45 @@ fn date_field_leading_zeros_follow_locale_and_force_all_numeric_segments(cx: &mu
     assert_eq!(
         latest(&forced, FieldSegment::Time(TimeSegment::Hour)).as_deref(),
         Some("08")
+    );
+}
+
+#[gpui::test]
+fn indian_date_field_edits_visible_segments_and_commits_iso(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| InputState::with_value(cx, "2026-12-13"));
+    let field = state.clone();
+    let rendered = events();
+    let log = rendered.clone();
+    let cx = open_host(cx, move || {
+        let log = log.clone();
+        DateField::new(field.clone())
+            .locale("hi-IN-u-ca-indian")
+            .segment(move |_, text| {
+                log.borrow_mut().push(text.to_string());
+                gpui::div().child(text).into_any_element()
+            })
+            .into_any_element()
+    });
+    refresh(cx);
+    assert!(rendered
+        .borrow()
+        .ends_with(&["22".into(), "9".into(), "1948".into()]));
+    press(cx, "tab");
+    press(cx, "end");
+    assert_eq!(
+        cx.update(|_, cx| state.read(cx).value().to_string()),
+        "2026-12-21"
+    );
+    press(cx, "up");
+    assert_eq!(
+        cx.update(|_, cx| state.read(cx).value().to_string()),
+        "2026-11-22"
+    );
+    press(cx, "right");
+    press(cx, "up");
+    assert_eq!(
+        cx.update(|_, cx| state.read(cx).value().to_string()),
+        "2026-12-22"
     );
 }
 

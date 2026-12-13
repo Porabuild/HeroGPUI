@@ -12635,7 +12635,7 @@
         "prop": "segment",
         "type": "DateSegment",
         "default": "—",
-        "description": "Hands custom content each supported Gregorian date or plain-time segment and its generated text. Date and time segments follow the operating system's regional order, separators, padding, and day-period names; era and time-zone segment kinds require value models the port does not expose.",
+        "description": "Custom content receives the displayed date or time segment and its text. Indian calendar fields expose the local day, month and year. The fixed era label and time zone are not editable segments.",
         "rustOwner": "DateField",
         "rust": "segment(render)",
         "status": "partial"
@@ -12686,7 +12686,7 @@
       {
         "name": "DateField.Input",
         "slot": "date-input-group-input",
-        "description": "Built-in segmented input using the operating system's regional date order and separators rather than an independently composable part.",
+        "description": "Built-in segmented input with regional order and separators from the locale override or operating system.",
         "rustOwner": "DateField",
         "status": "partial"
       },
@@ -12700,7 +12700,7 @@
       {
         "name": "DateField.Segment",
         "slot": "date-input-group-segment",
-        "description": "Keyboard-editable Gregorian date and optional plain-time segment with custom rendering and regional date order; era and time-zone kinds are unavailable with the current value model.",
+        "description": "Keyboard-editable Gregorian or Indian date and optional local time. The Indian era is a fixed label.",
         "rustOwner": "DateField",
         "status": "partial"
       },
