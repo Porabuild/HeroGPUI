@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "16ee9ff6944082619b145c9b2c06c925f1606bf859cc1ebb57637cbd509e5a85",
-    "artifactSha256": "2243c01982ff5453e55aac41c7f61bf4a347bcabbc588ec83d7bccc9e0a33507",
-    "glueSha256": "ca2132f1e50e9387d1a6c7432c314d5a0444f5a5ab9ada3dca4e543c91638628",
+    "inputsSha256": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
+    "artifactSha256": "52ba95278d742cc5f343284024001af283ec1748f18af5f9b8b7d3a488714478",
+    "glueSha256": "758c344a2a33ca179a1cfea0d52f259d98c75c1337a1fa619e317273ac7efa58",
     "commit": null,
     "source": "local"
   },
@@ -146,7 +146,7 @@
       "section": "Expandable Rows",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "aeeb82726272e100ebb783c05b52ce7589cbc71a980be05a8a23e3badf15bbdf",
+      "screenshot_sha256": "86e9f408760689aea7c700fcd6f4ccbd4e6e87f78fb30779d97ee5c01aab50f6",
       "detail": null
     },
     {

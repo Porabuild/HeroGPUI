@@ -55,11 +55,10 @@ learned are worth keeping here:
   because that is when the rendered rows are a window onto a longer
   collection. This port virtualizes in exactly the same situations, so the
   guard ports with the attribute rather than the attribute alone.
-* **What a port cannot count, it does not claim.** A tree table's rows carry
-  `aria-level` and `aria-expanded` here, but not the
-  `aria-posinset`/`aria-setsize` beside them: upstream counts a row's
-  siblings out of the tree collection, and the port's row builder is handed a
-  flattened list of visible rows.
+* **Tree rows are a separate case.** `useTableRow` uses level, expanded
+  state and sibling position for tree rows. The port groups rows by the
+  direct parent key before painting. Expanding a parent projects all of its
+  immediate children together, even when a virtual body paints only a few.
 * **The trigger-ownership rule bites hardest in the pickers.**
   `useComboBox` does not decorate a trigger button — it turns the *text
   input* into the widget (`role: 'combobox'`, `aria-expanded`,
@@ -510,13 +509,12 @@ EXPOSES_A_ROLE = {
         '`.../grid/useGrid.mjs`\'s `role: \'grid\'` to `\'treegrid\'` only '
         '`if (state.treeColumn != null)`; `.../table/useTableCell.mjs` swaps '
         '`gridcell` for `rowheader` on a `rowHeaderColumnKeys` column; '
-        '`aria-rowcount`/`aria-colcount`/`aria-rowindex` are set only '
-        '`if (isVirtualized)` and `aria-colindex` always. `aria-sort` and '
-        '`aria-multiselectable` have no gpui builder, the `rowgroup` around '
-        'the single header row has no counterpart element, and a tree row\'s '
-        '`aria-posinset`/`aria-setsize` are deliberately not guessed: the '
-        'row builder sees a flattened visible list, not the sibling count '
-        'upstream reads off the tree collection.',
+        '`aria-rowcount` and `aria-colcount` describe virtual grids. '
+        '`useTableRow.mjs` keeps `aria-rowindex` only on flat virtual rows. '
+        'Tree rows report level and position among direct siblings and '
+        'expandable rows report their expanded state. The web observer '
+        'forwards sort direction. Native sort direction and multiselectable '
+        'have no GPUI builder. The header has no separate rowgroup.',
     ('select.rs', 'Select'):
         'Role::Button plus `aria-expanded` on the trigger, Role::ListBox on '
         'the popover list, Role::ListBoxOption plus `aria-selected` on each '
@@ -572,6 +570,10 @@ EXPOSES_A_ROLE = {
 # must not set a role: doing so would either duplicate the node or shadow it.
 # --------------------------------------------------------------------------
 DELEGATES = {
+    ('table.rs', 'TreeToggle'):
+        ('Button', 'self.button',
+         'The tagged expandable-rows.tsx marks its rotating Icon aria-hidden. '
+         'The enclosing Button owns the action and name. The row reports expansion.'),
     ('input.rs', 'TextField'):
         ('Input', 'self.inner.render',
          '`TextField::render` is `self.inner.render(..)` over a held `Input`. '

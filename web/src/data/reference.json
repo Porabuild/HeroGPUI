@@ -21285,7 +21285,7 @@
         "prop": "expandedKeys",
         "type": "Iterable<Key>",
         "default": "—",
-        "description": "Controlled parent keys whose nested rows are shown.",
+        "description": "Controlled parent keys whose children are visible. Tree rows report level and position among siblings.",
         "rustOwner": "Table",
         "rust": "expanded_keys(keys)",
         "status": "implemented"
@@ -21295,7 +21295,7 @@
         "prop": "onExpandedChange",
         "type": "(keys: Key[]) => void",
         "default": "—",
-        "description": "Reports the expanded set after a tree chevron is pressed.",
+        "description": "Reports expansion changes from the row button or arrow keys. Focus stays on the row.",
         "rustOwner": "Table",
         "rust": "on_expanded_change(callback)",
         "status": "implemented"
@@ -21305,7 +21305,7 @@
         "prop": "treeColumn",
         "type": "Key",
         "default": "—",
-        "description": "Column that carries the expand chevron and indent; the port takes a column index rather than a column key.",
+        "description": "Index of the indented column. Branches add a small button with a 150ms rotating chevron. Leaves use only the level inset. Column keys are unavailable.",
         "rustOwner": "Table",
         "rust": "tree_column(index)",
         "status": "partial"

@@ -896,9 +896,32 @@ tree after each response. The loader can mount below the visible area.
 The `asyncLoading` measurements cover seven checkpoints, without proving
 frame synchronization or matching spinner motion.
 
+In Expandable Rows, start with Documents open. Expand Project and
+Photos, collapse and reopen Documents, then collapse Project and Photos.
+At each step the ordered cell names, toggle sizes and row heights match
+the tagged demo at both widths. The browser exposes the position and size
+of each sibling group and matches the tagged expansion state. The native
+AX adapter still lacks the expanded attribute. Each renderer returns to
+its own initial pixels. See `expandableRows` for dimensions and RGB errors.
+
+For the motion comparison use the 360 × 640 plain stage at 2×, a 120ms
+settle and the input in `expandableMotion.actions`. Record at 60 and
+120 Hz with full motion and 60 Hz with reduced motion in both themes.
+After `.shots/reference/replay.py` run
+`python .shots/reference/check_tree_motion.py <native.png> <replay-directory>`.
+The check estimates orientation from the icon's principal axis. It
+rejects the intermediate implementation that snapped to the end on
+release because the button remounted the animation. During normal
+motion the largest measured differences from the tagged rotation are
+1° on macOS and 2.2° on web. The 3° regression tolerance covers raster
+variation in this small icon. It does not establish pixel identity.
+Reduced motion in GPUI lands immediately, while the tagged transition
+still runs for 150ms. The check verifies the immediate GPUI result in
+that mode and reports the difference from HeroUI.
+
 Across the full Table set, summed web-to-native absolute RGB error fell
-40.76% from the archive. No full frame matched exactly. Against the tagged
-demos, error fell 63.04% on macOS and 61.14% on web. The resting error
+40.39% from the archive. No full frame matched exactly. Against the tagged
+demos, error fell 69.82% on macOS and 67.84% on web. The resting error
 reductions for individual examples are shown below.
 
 | Example | macOS vs HeroUI | Web vs HeroUI |
@@ -909,12 +932,13 @@ reductions for individual examples are shown below.
 | Async Loading | 95.77% | 92.47% |
 | Column Resizing | 97.17% | 93.71% |
 | Pagination | 94.82% | 91.38% |
+| Expandable Rows | 95.89% | 94.34% |
 
 Sorting, Empty State, Pagination and Column Resizing have larger
-web-to-native errors than the archive. Relative to e0fd3aa2, the total
-web-to-native error grew 10.89% while tagged-reference errors fell
-43.89% on macOS and 41.98% on web. Both ports still have larger errors
-against the archived reference comparisons in Custom Cells, Expandable
-Rows and the supplemental Loading example. The supplemental Variants
+web-to-native errors than the archive. Relative to 14a34a63, the total
+web-to-native error grew 0.63% while tagged-reference errors fell
+18.37% on macOS and 17.22% on web. Both ports still have larger errors
+against the archived reference comparisons in Custom Cells
+and the supplemental Loading example. The supplemental Variants
 comparison also worsened on macOS. Content, row counts, custom controls
 and text rendering still differ.

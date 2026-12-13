@@ -14,11 +14,11 @@
     }
   },
   "after": {
-    "nativeBinarySha256": "58d3b832f12cbaf80fb8a2c4acf255c3eff24bbe519a90f0d9cd9fe9acf4e3e0",
+    "nativeBinarySha256": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
     "artifact": {
-      "inputsSha256": "16ee9ff6944082619b145c9b2c06c925f1606bf859cc1ebb57637cbd509e5a85",
-      "artifactSha256": "2243c01982ff5453e55aac41c7f61bf4a347bcabbc588ec83d7bccc9e0a33507",
-      "glueSha256": "ca2132f1e50e9387d1a6c7432c314d5a0444f5a5ab9ada3dca4e543c91638628",
+      "inputsSha256": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
+      "artifactSha256": "52ba95278d742cc5f343284024001af283ec1748f18af5f9b8b7d3a488714478",
+      "glueSha256": "758c344a2a33ca179a1cfea0d52f259d98c75c1337a1fa619e317273ac7efa58",
       "commit": null,
       "source": "local"
     }
@@ -1661,40 +1661,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "d05afe5a3524b6e1f9697bfe7bdd28ebb639d33fede825200bd0469f6b3d49fc",
-          "webSHA256": "8978cba62eb10a8e793f96aa700ff782be03e03339ee0a702bbe17246a913c6b",
+          "nativeSHA256": "7c630bb07ab969c7e095e3b9aacb3be3b62459ce41b972bcf078f51d591e3d94",
+          "webSHA256": "b0b7ea9f32a75a2c017866fc91badd500c4a9a3cc11b0546d32ce5f1075df69f",
           "referenceSHA256": "843b58412cce33de01d8175bdc832fa008672c721b02bcaa0279f4c425f0680f",
           "nativeReference": {
-            "changedPixels": 521415,
-            "maxChannelError": 246,
-            "absoluteError": 40791585,
+            "changedPixels": 10790,
+            "maxChannelError": 207,
+            "absoluteError": 1429637,
             "bounds": [
-              0,
+              8,
               470,
-              2048,
-              892
+              2040,
+              884
             ]
           },
           "webReference": {
-            "changedPixels": 520250,
-            "maxChannelError": 246,
-            "absoluteError": 40216586,
+            "changedPixels": 11004,
+            "maxChannelError": 227,
+            "absoluteError": 1725127,
             "bounds": [
-              0,
+              8,
               470,
-              2048,
-              892
+              2040,
+              884
             ]
           },
           "nativeWeb": {
-            "changedPixels": 6471,
+            "changedPixels": 10610,
             "maxChannelError": 192,
-            "absoluteError": 684155,
+            "absoluteError": 1109552,
             "bounds": [
-              40,
-              577,
-              1517,
-              771
+              41,
+              496,
+              1577,
+              842
             ]
           }
         },
@@ -1741,40 +1741,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "9dfda598e6ec7c363d04d3a0c7ace5c6fa1e378ffc256d235ef692ef6ba42c70",
-          "webSHA256": "3b51668d1da15847f536e95e9d447433228f1ee1a5beece84c3a0cc54cb5e650",
+          "nativeSHA256": "87ac52ccb7fe1e697f6543119adb1cf2193dae9a0dde4fdc03dfa890bccfa591",
+          "webSHA256": "c6a901b2981ecce977f08ac7f31af9b595e8f26cc520f158622cda36f737ab9b",
           "referenceSHA256": "cd94f0b53e694646db9b7d90a6f84f865c4a7ace4725a9fc6fbebd72cded222f",
           "nativeReference": {
-            "changedPixels": 520922,
-            "maxChannelError": 231,
-            "absoluteError": 26019857,
+            "changedPixels": 10465,
+            "maxChannelError": 179,
+            "absoluteError": 1348646,
             "bounds": [
-              0,
+              8,
               470,
-              2048,
-              892
+              2040,
+              884
             ]
           },
           "webReference": {
-            "changedPixels": 520210,
-            "maxChannelError": 231,
-            "absoluteError": 25582299,
+            "changedPixels": 11009,
+            "maxChannelError": 223,
+            "absoluteError": 1690092,
             "bounds": [
-              0,
+              8,
               470,
-              2048,
-              892
+              2040,
+              884
             ]
           },
           "nativeWeb": {
-            "changedPixels": 6080,
-            "maxChannelError": 182,
-            "absoluteError": 673010,
+            "changedPixels": 9755,
+            "maxChannelError": 187,
+            "absoluteError": 1077084,
             "bounds": [
-              40,
-              577,
-              1517,
-              771
+              41,
+              496,
+              1577,
+              842
             ]
           }
         },
@@ -5159,40 +5159,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "6964f0178fdaa8ce69e313210d38427fb035eaf4949ed057fe03d2c1902ad220",
-          "webSHA256": "2c9c153fda32152e67d9f46e547938720f70257486f924acbd26324a8df379cf",
+          "nativeSHA256": "ca8ca168b8c1e453434b5561847acf72baee5a2a06ca6564b6f96af6956266f2",
+          "webSHA256": "da0a5d5e4c77f9b7bb1b2eeeb522badfd3411977087b95de0942804014157f70",
           "referenceSHA256": "bf96799e2620a53d7f1eec96ab4a216afa897ef2db8527ad0593394f64289ca5",
           "nativeReference": {
-            "changedPixels": 205536,
-            "maxChannelError": 246,
-            "absoluteError": 19539709,
+            "changedPixels": 6188,
+            "maxChannelError": 152,
+            "absoluteError": 687243,
             "bounds": [
-              0,
+              8,
               417,
-              720,
-              863
+              712,
+              855
             ]
           },
           "webReference": {
-            "changedPixels": 204350,
-            "maxChannelError": 246,
-            "absoluteError": 18974502,
+            "changedPixels": 6497,
+            "maxChannelError": 222,
+            "absoluteError": 1036877,
             "bounds": [
-              0,
+              8,
               417,
-              720,
-              863
+              712,
+              855
             ]
           },
           "nativeWeb": {
-            "changedPixels": 6471,
+            "changedPixels": 6186,
             "maxChannelError": 192,
-            "absoluteError": 684155,
+            "absoluteError": 645600,
             "bounds": [
-              40,
-              536,
-              646,
-              730
+              41,
+              444,
+              596,
+              809
             ]
           }
         },
@@ -5239,40 +5239,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "68b370eb30f0fe5211e41edef8d23c5a5dff8ed36c44209707ac09ef89dd5d57",
-          "webSHA256": "aeeb82726272e100ebb783c05b52ce7589cbc71a980be05a8a23e3badf15bbdf",
+          "nativeSHA256": "e3e2f9ef2ee852d50d6134ba299cc5bf034c3e47200af041be3814953058a112",
+          "webSHA256": "86e9f408760689aea7c700fcd6f4ccbd4e6e87f78fb30779d97ee5c01aab50f6",
           "referenceSHA256": "adb7d58cf6509a7e4b3b14549d70786314cc1f593fed0d2cb03c752304d85b1f",
           "nativeReference": {
-            "changedPixels": 205028,
-            "maxChannelError": 231,
-            "absoluteError": 13349146,
+            "changedPixels": 5789,
+            "maxChannelError": 130,
+            "absoluteError": 606419,
             "bounds": [
-              0,
+              8,
               417,
-              720,
-              863
+              712,
+              855
             ]
           },
           "webReference": {
-            "changedPixels": 204318,
-            "maxChannelError": 231,
-            "absoluteError": 12919668,
+            "changedPixels": 6459,
+            "maxChannelError": 225,
+            "absoluteError": 1043173,
             "bounds": [
-              0,
+              8,
               417,
-              720,
-              863
+              712,
+              855
             ]
           },
           "nativeWeb": {
-            "changedPixels": 6080,
-            "maxChannelError": 182,
-            "absoluteError": 673010,
+            "changedPixels": 5660,
+            "maxChannelError": 187,
+            "absoluteError": 651154,
             "bounds": [
-              40,
-              536,
-              646,
-              730
+              41,
+              444,
+              596,
+              809
             ]
           }
         },
@@ -7773,8 +7773,8 @@
       ],
       "nativeCheckboxes": [],
       "webCheckboxes": [],
-      "nativeCellCount": 9,
-      "webCellCount": 9,
+      "nativeCellCount": 12,
+      "webCellCount": 12,
       "nativeUnnamedCells": 0,
       "webUnnamedCells": 0,
       "orderedCellNamesMatch": true,
@@ -7785,7 +7785,7 @@
         ],
         [
           "AXCell",
-          "Title"
+          "Name"
         ],
         [
           "AXCell",
@@ -7793,7 +7793,7 @@
         ],
         [
           "AXCell",
-          "Modified"
+          "Date Modified"
         ],
         [
           "AXCell",
@@ -7801,7 +7801,19 @@
         ],
         [
           "AXCell",
-          "Folder"
+          "Directory"
+        ],
+        [
+          "AXCell",
+          "10/20/2025"
+        ],
+        [
+          "AXCell",
+          "Project"
+        ],
+        [
+          "AXCell",
+          "Directory"
         ],
         [
           "AXCell",
@@ -7813,11 +7825,11 @@
         ],
         [
           "AXCell",
-          "Folder"
+          "Directory"
         ],
         [
           "AXCell",
-          "5/5/2025"
+          "2/3/2026"
         ]
       ],
       "web": [
@@ -7827,7 +7839,7 @@
         ],
         [
           "columnheader",
-          "Title"
+          "Name"
         ],
         [
           "columnheader",
@@ -7835,7 +7847,7 @@
         ],
         [
           "columnheader",
-          "Modified"
+          "Date Modified"
         ],
         [
           "rowheader",
@@ -7843,7 +7855,19 @@
         ],
         [
           "gridcell",
-          "Folder"
+          "Directory"
+        ],
+        [
+          "gridcell",
+          "10/20/2025"
+        ],
+        [
+          "rowheader",
+          "Project"
+        ],
+        [
+          "gridcell",
+          "Directory"
         ],
         [
           "gridcell",
@@ -7855,11 +7879,11 @@
         ],
         [
           "gridcell",
-          "Folder"
+          "Directory"
         ],
         [
           "gridcell",
-          "5/5/2025"
+          "2/3/2026"
         ]
       ]
     },
@@ -9137,6 +9161,15 @@
             ]
           },
           {
+            "level": "2",
+            "index": null,
+            "columns": [
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          {
             "level": "1",
             "index": null,
             "columns": [
@@ -9276,7 +9309,7 @@
     ]
   },
   "foregroundCapture": {
-    "sha256": "48d98b31bce3fb2f445d333860de16d0098b80af3619d05b8aba23a7f147846e",
+    "sha256": "efb76efbbab774a02346a1a812c982dd72408b34dc50e78bc850e18763d40f55",
     "request": {
       "lines": [
         "seq=1",
@@ -11340,5 +11373,5156 @@
         }
       }
     ]
+  },
+  "expandableRows": {
+    "scale": 2,
+    "theme": "light",
+    "motion": "reduce",
+    "steps": [
+      "Initial",
+      "Expand Project",
+      "Expand Photos",
+      "Collapse Documents",
+      "Reopen Documents",
+      "Collapse Project",
+      "Collapse Photos"
+    ],
+    "reference": "table/expandable-rows",
+    "positions": "Chrome rows in reading order. Tuples give level, position and sibling count. Offscreen accessible bounds can have zero width.",
+    "viewports": {
+      "360x640": [
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "false",
+            "false"
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 36,
+          "widths": {
+            "native": [
+              217,
+              137,
+              166
+            ],
+            "web": [
+              217,
+              135,
+              0
+            ],
+            "hero": [
+              217.2265625,
+              136.984375,
+              165.7890625
+            ]
+          },
+          "heights": [
+            36,
+            61,
+            61,
+            61
+          ],
+          "nativeSHA256": "e3e2f9ef2ee852d50d6134ba299cc5bf034c3e47200af041be3814953058a112",
+          "webSHA256": "86e9f408760689aea7c700fcd6f4ccbd4e6e87f78fb30779d97ee5c01aab50f6",
+          "referenceSHA256": "adb7d58cf6509a7e4b3b14549d70786314cc1f593fed0d2cb03c752304d85b1f",
+          "nativeWeb": {
+            "changedPixels": 5660,
+            "maxChannelError": 187,
+            "absoluteError": 651154,
+            "bounds": [
+              41,
+              444,
+              596,
+              809
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 5789,
+            "maxChannelError": 130,
+            "absoluteError": 606419,
+            "bounds": [
+              8,
+              417,
+              712,
+              855
+            ]
+          },
+          "webReference": {
+            "changedPixels": 6459,
+            "maxChannelError": 225,
+            "absoluteError": 1043173,
+            "bounds": [
+              8,
+              417,
+              712,
+              855
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Weekly Report",
+            "File",
+            "7/10/2025",
+            "Budget",
+            "File",
+            "8/20/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "true",
+            null,
+            null,
+            "false"
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "3",
+              "1",
+              "2"
+            ],
+            [
+              "3",
+              "2",
+              "2"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 36,
+          "widths": {
+            "native": [
+              228,
+              132,
+              160
+            ],
+            "web": [
+              228,
+              124,
+              0
+            ],
+            "hero": [
+              228.0390625,
+              132.09375,
+              159.8671875
+            ]
+          },
+          "heights": [
+            36,
+            61,
+            61,
+            45,
+            45,
+            61
+          ],
+          "nativeSHA256": "e902dd1da671c34710d6255dc0abfc2cfaf1ba6275df22494d021b90aef16a9d",
+          "webSHA256": "435752e10a73ed3f331cdfa6aef22c0d1eb16e038a7b39bffb6962ca4c073389",
+          "referenceSHA256": "effae905dd1f6f9fb9380ab5e4ffb6c9a2dbcf2db6fa89d69a6f31d708a21ee8",
+          "nativeWeb": {
+            "changedPixels": 8404,
+            "maxChannelError": 187,
+            "absoluteError": 999928,
+            "bounds": [
+              41,
+              354,
+              618,
+              899
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 7470,
+            "maxChannelError": 126,
+            "absoluteError": 321009,
+            "bounds": [
+              8,
+              327,
+              712,
+              945
+            ]
+          },
+          "webReference": {
+            "changedPixels": 8839,
+            "maxChannelError": 192,
+            "absoluteError": 1138597,
+            "bounds": [
+              8,
+              327,
+              712,
+              945
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Weekly Report",
+            "File",
+            "7/10/2025",
+            "Budget",
+            "File",
+            "8/20/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026",
+            "Image 1",
+            "File",
+            "1/23/2026",
+            "Image 2",
+            "File",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "true",
+            null,
+            null,
+            "true",
+            null,
+            null
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "3",
+              "1",
+              "2"
+            ],
+            [
+              "3",
+              "2",
+              "2"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 36,
+          "widths": {
+            "native": [
+              228,
+              132,
+              160
+            ],
+            "web": [
+              228,
+              124,
+              0
+            ],
+            "hero": [
+              228.0390625,
+              132.09375,
+              159.8671875
+            ]
+          },
+          "heights": [
+            36,
+            61,
+            61,
+            45,
+            45,
+            61,
+            45,
+            45
+          ],
+          "nativeSHA256": "c516ea50f806d0ef7ef370c7ff8e64d86d3a2d6d6290b837ec71f80c43acbeb1",
+          "webSHA256": "6652999f050cabddcaf761430f5851e94391240906219834f6e21aa3a90f0b06",
+          "referenceSHA256": "61739034ed10fd8af8ef61d231f565f327a205f50c3693bea1dc933e69d2c8ac",
+          "nativeWeb": {
+            "changedPixels": 10458,
+            "maxChannelError": 187,
+            "absoluteError": 1248602,
+            "bounds": [
+              41,
+              264,
+              618,
+              1006
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 9121,
+            "maxChannelError": 126,
+            "absoluteError": 374094,
+            "bounds": [
+              8,
+              237,
+              712,
+              1035
+            ]
+          },
+          "webReference": {
+            "changedPixels": 10881,
+            "maxChannelError": 192,
+            "absoluteError": 1398562,
+            "bounds": [
+              8,
+              237,
+              712,
+              1035
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026",
+            "Image 1",
+            "File",
+            "1/23/2026",
+            "Image 2",
+            "File",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "false",
+            "true",
+            null,
+            null
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 36,
+          "widths": {
+            "native": [
+              217,
+              137,
+              166
+            ],
+            "web": [
+              217,
+              135,
+              0
+            ],
+            "hero": [
+              217.2265625,
+              136.984375,
+              165.7890625
+            ]
+          },
+          "heights": [
+            36,
+            61,
+            61,
+            45,
+            45
+          ],
+          "nativeSHA256": "ae9d97cac08499237437ba4dd59938c6f2a0509a52fbab73e375378ee36a81fb",
+          "webSHA256": "2dc61c7b4af6d521b4f5adb6fc8e7ad58d34fa02348446156e7c6b0ad3cbd969",
+          "referenceSHA256": "f005f8f3e18c1ade7db2fc84f418cb4f8870ed13fc4e23269590833265420639",
+          "nativeWeb": {
+            "changedPixels": 6203,
+            "maxChannelError": 180,
+            "absoluteError": 705587,
+            "bounds": [
+              41,
+              415,
+              596,
+              855
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 6037,
+            "maxChannelError": 130,
+            "absoluteError": 581072,
+            "bounds": [
+              8,
+              388,
+              712,
+              884
+            ]
+          },
+          "webReference": {
+            "changedPixels": 6912,
+            "maxChannelError": 225,
+            "absoluteError": 1083401,
+            "bounds": [
+              8,
+              388,
+              712,
+              884
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Weekly Report",
+            "File",
+            "7/10/2025",
+            "Budget",
+            "File",
+            "8/20/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026",
+            "Image 1",
+            "File",
+            "1/23/2026",
+            "Image 2",
+            "File",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "true",
+            null,
+            null,
+            "true",
+            null,
+            null
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "3",
+              "1",
+              "2"
+            ],
+            [
+              "3",
+              "2",
+              "2"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 36,
+          "widths": {
+            "native": [
+              228,
+              132,
+              160
+            ],
+            "web": [
+              228,
+              124,
+              0
+            ],
+            "hero": [
+              228.0390625,
+              132.09375,
+              159.8671875
+            ]
+          },
+          "heights": [
+            36,
+            61,
+            61,
+            45,
+            45,
+            61,
+            45,
+            45
+          ],
+          "nativeSHA256": "c516ea50f806d0ef7ef370c7ff8e64d86d3a2d6d6290b837ec71f80c43acbeb1",
+          "webSHA256": "6652999f050cabddcaf761430f5851e94391240906219834f6e21aa3a90f0b06",
+          "referenceSHA256": "61739034ed10fd8af8ef61d231f565f327a205f50c3693bea1dc933e69d2c8ac",
+          "nativeWeb": {
+            "changedPixels": 10458,
+            "maxChannelError": 187,
+            "absoluteError": 1248602,
+            "bounds": [
+              41,
+              264,
+              618,
+              1006
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 9121,
+            "maxChannelError": 126,
+            "absoluteError": 374094,
+            "bounds": [
+              8,
+              237,
+              712,
+              1035
+            ]
+          },
+          "webReference": {
+            "changedPixels": 10881,
+            "maxChannelError": 192,
+            "absoluteError": 1398562,
+            "bounds": [
+              8,
+              237,
+              712,
+              1035
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026",
+            "Image 1",
+            "File",
+            "1/23/2026",
+            "Image 2",
+            "File",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "false",
+            "true",
+            null,
+            null
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 36,
+          "widths": {
+            "native": [
+              217,
+              137,
+              166
+            ],
+            "web": [
+              217,
+              135,
+              0
+            ],
+            "hero": [
+              217.2265625,
+              136.984375,
+              165.7890625
+            ]
+          },
+          "heights": [
+            36,
+            61,
+            61,
+            61,
+            45,
+            45
+          ],
+          "nativeSHA256": "19f07913635d9cbce76bfd5198bd24e6ed53609fb98038f626e63ae880bd91eb",
+          "webSHA256": "e64f95196857063360fbc1aeb417e9482662708573eee27da59bb907db5f114b",
+          "referenceSHA256": "d9fc4af63ab8ae3dcc52b88421c3b2a5a3214d293af55d10d4cdfa0c2eaaa1bc",
+          "nativeWeb": {
+            "changedPixels": 7714,
+            "maxChannelError": 187,
+            "absoluteError": 899828,
+            "bounds": [
+              41,
+              354,
+              596,
+              916
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 7492,
+            "maxChannelError": 130,
+            "absoluteError": 739046,
+            "bounds": [
+              8,
+              327,
+              712,
+              945
+            ]
+          },
+          "webReference": {
+            "changedPixels": 8543,
+            "maxChannelError": 225,
+            "absoluteError": 1373428,
+            "bounds": [
+              8,
+              327,
+              712,
+              945
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "false",
+            "false"
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 36,
+          "widths": {
+            "native": [
+              217,
+              137,
+              166
+            ],
+            "web": [
+              217,
+              135,
+              0
+            ],
+            "hero": [
+              217.2265625,
+              136.984375,
+              165.7890625
+            ]
+          },
+          "heights": [
+            36,
+            61,
+            61,
+            61
+          ],
+          "nativeSHA256": "e3e2f9ef2ee852d50d6134ba299cc5bf034c3e47200af041be3814953058a112",
+          "webSHA256": "86e9f408760689aea7c700fcd6f4ccbd4e6e87f78fb30779d97ee5c01aab50f6",
+          "referenceSHA256": "adb7d58cf6509a7e4b3b14549d70786314cc1f593fed0d2cb03c752304d85b1f",
+          "nativeWeb": {
+            "changedPixels": 5660,
+            "maxChannelError": 187,
+            "absoluteError": 651154,
+            "bounds": [
+              41,
+              444,
+              596,
+              809
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 5789,
+            "maxChannelError": 130,
+            "absoluteError": 606419,
+            "bounds": [
+              8,
+              417,
+              712,
+              855
+            ]
+          },
+          "webReference": {
+            "changedPixels": 6459,
+            "maxChannelError": 225,
+            "absoluteError": 1043173,
+            "bounds": [
+              8,
+              417,
+              712,
+              855
+            ]
+          }
+        }
+      ],
+      "1024x681": [
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "false",
+            "false"
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 32,
+          "widths": {
+            "native": [
+              418,
+              270.5,
+              327.5
+            ],
+            "web": [
+              418,
+              270.5,
+              327.5
+            ],
+            "hero": [
+              417.6484375,
+              270.71875,
+              327.6328125
+            ]
+          },
+          "heights": [
+            36,
+            57,
+            57,
+            57
+          ],
+          "nativeSHA256": "87ac52ccb7fe1e697f6543119adb1cf2193dae9a0dde4fdc03dfa890bccfa591",
+          "webSHA256": "c6a901b2981ecce977f08ac7f31af9b595e8f26cc520f158622cda36f737ab9b",
+          "referenceSHA256": "cd94f0b53e694646db9b7d90a6f84f865c4a7ace4725a9fc6fbebd72cded222f",
+          "nativeWeb": {
+            "changedPixels": 9755,
+            "maxChannelError": 187,
+            "absoluteError": 1077084,
+            "bounds": [
+              41,
+              496,
+              1577,
+              842
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 10465,
+            "maxChannelError": 179,
+            "absoluteError": 1348646,
+            "bounds": [
+              8,
+              470,
+              2040,
+              884
+            ]
+          },
+          "webReference": {
+            "changedPixels": 11009,
+            "maxChannelError": 223,
+            "absoluteError": 1690092,
+            "bounds": [
+              8,
+              470,
+              2040,
+              884
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Weekly Report",
+            "File",
+            "7/10/2025",
+            "Budget",
+            "File",
+            "8/20/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "true",
+            null,
+            null,
+            "false"
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "3",
+              "1",
+              "2"
+            ],
+            [
+              "3",
+              "2",
+              "2"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 32,
+          "widths": {
+            "native": [
+              445.5,
+              258,
+              312.5
+            ],
+            "web": [
+              445.5,
+              258,
+              312.5
+            ],
+            "hero": [
+              445.5546875,
+              258.09375,
+              312.3515625
+            ]
+          },
+          "heights": [
+            36,
+            57,
+            57,
+            45,
+            45,
+            57
+          ],
+          "nativeSHA256": "78798bc99638438c113d834525d8f8b0e0d8c07e132d64b73d1b2d3acaa5400d",
+          "webSHA256": "0ebe8bb3d5be9edefe3f6f7eaa38d3871c23704c886078faa448f3f6ac1e5209",
+          "referenceSHA256": "e78c4a634fa4bbeec0bb846512143f3ebdc7e3e555abb70b639e662da20ca705",
+          "nativeWeb": {
+            "changedPixels": 14456,
+            "maxChannelError": 187,
+            "absoluteError": 1650330,
+            "bounds": [
+              41,
+              406,
+              1607,
+              932
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 17212,
+            "maxChannelError": 231,
+            "absoluteError": 3610749,
+            "bounds": [
+              8,
+              380,
+              2040,
+              974
+            ]
+          },
+          "webReference": {
+            "changedPixels": 18668,
+            "maxChannelError": 231,
+            "absoluteError": 4529839,
+            "bounds": [
+              8,
+              380,
+              2040,
+              974
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Weekly Report",
+            "File",
+            "7/10/2025",
+            "Budget",
+            "File",
+            "8/20/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026",
+            "Image 1",
+            "File",
+            "1/23/2026",
+            "Image 2",
+            "File",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "true",
+            null,
+            null,
+            "true",
+            null,
+            null
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "3",
+              "1",
+              "2"
+            ],
+            [
+              "3",
+              "2",
+              "2"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 32,
+          "widths": {
+            "native": [
+              445.5,
+              258,
+              312.5
+            ],
+            "web": [
+              445.5,
+              258,
+              312.5
+            ],
+            "hero": [
+              445.5546875,
+              258.09375,
+              312.3515625
+            ]
+          },
+          "heights": [
+            36,
+            57,
+            57,
+            45,
+            45,
+            57,
+            45,
+            45
+          ],
+          "nativeSHA256": "a79a98a44a3188df2575bcc394a8045bc9c920624a90b32c5597f5bac7820954",
+          "webSHA256": "2c8961316c38ed55815fd5a2ae36a1ff63140bcf28dcdbdc150570c6265f1d91",
+          "referenceSHA256": "20b825f3f4540a7b24951b5f4b6c529da1d800d97d39517d7d1e53467a631f50",
+          "nativeWeb": {
+            "changedPixels": 18413,
+            "maxChannelError": 187,
+            "absoluteError": 2130745,
+            "bounds": [
+              41,
+              316,
+              1607,
+              1035
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 20623,
+            "maxChannelError": 231,
+            "absoluteError": 3858910,
+            "bounds": [
+              8,
+              290,
+              2040,
+              1064
+            ]
+          },
+          "webReference": {
+            "changedPixels": 22717,
+            "maxChannelError": 231,
+            "absoluteError": 5149097,
+            "bounds": [
+              8,
+              290,
+              2040,
+              1064
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026",
+            "Image 1",
+            "File",
+            "1/23/2026",
+            "Image 2",
+            "File",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "false",
+            "true",
+            null,
+            null
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 32,
+          "widths": {
+            "native": [
+              418,
+              270.5,
+              327.5
+            ],
+            "web": [
+              418,
+              270.5,
+              327.5
+            ],
+            "hero": [
+              417.6484375,
+              270.71875,
+              327.6328125
+            ]
+          },
+          "heights": [
+            36,
+            57,
+            57,
+            45,
+            45
+          ],
+          "nativeSHA256": "d1e783eec4a2203ff89aae3d756c4480d1c2cc912ebac9c829e64788d11a7bf7",
+          "webSHA256": "7b5fdb171429a198d6b1cc0dbad64650b6dfdd7e50d99ccd4734a06d2161cabf",
+          "referenceSHA256": "5e537c9efd77c4b55426254efea23724b3180e5eb3760ea4c7b8cfe67ef944a4",
+          "nativeWeb": {
+            "changedPixels": 11310,
+            "maxChannelError": 182,
+            "absoluteError": 1251465,
+            "bounds": [
+              41,
+              463,
+              1577,
+              888
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 11790,
+            "maxChannelError": 179,
+            "absoluteError": 1387892,
+            "bounds": [
+              8,
+              437,
+              2040,
+              917
+            ]
+          },
+          "webReference": {
+            "changedPixels": 12426,
+            "maxChannelError": 223,
+            "absoluteError": 1796443,
+            "bounds": [
+              8,
+              437,
+              2040,
+              917
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Weekly Report",
+            "File",
+            "7/10/2025",
+            "Budget",
+            "File",
+            "8/20/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026",
+            "Image 1",
+            "File",
+            "1/23/2026",
+            "Image 2",
+            "File",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "true",
+            null,
+            null,
+            "true",
+            null,
+            null
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "3",
+              "1",
+              "2"
+            ],
+            [
+              "3",
+              "2",
+              "2"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 32,
+          "widths": {
+            "native": [
+              445.5,
+              258,
+              312.5
+            ],
+            "web": [
+              445.5,
+              258,
+              312.5
+            ],
+            "hero": [
+              445.5546875,
+              258.09375,
+              312.3515625
+            ]
+          },
+          "heights": [
+            36,
+            57,
+            57,
+            45,
+            45,
+            57,
+            45,
+            45
+          ],
+          "nativeSHA256": "a79a98a44a3188df2575bcc394a8045bc9c920624a90b32c5597f5bac7820954",
+          "webSHA256": "2c8961316c38ed55815fd5a2ae36a1ff63140bcf28dcdbdc150570c6265f1d91",
+          "referenceSHA256": "20b825f3f4540a7b24951b5f4b6c529da1d800d97d39517d7d1e53467a631f50",
+          "nativeWeb": {
+            "changedPixels": 18413,
+            "maxChannelError": 187,
+            "absoluteError": 2130745,
+            "bounds": [
+              41,
+              316,
+              1607,
+              1035
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 20623,
+            "maxChannelError": 231,
+            "absoluteError": 3858910,
+            "bounds": [
+              8,
+              290,
+              2040,
+              1064
+            ]
+          },
+          "webReference": {
+            "changedPixels": 22717,
+            "maxChannelError": 231,
+            "absoluteError": 5149097,
+            "bounds": [
+              8,
+              290,
+              2040,
+              1064
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026",
+            "Image 1",
+            "File",
+            "1/23/2026",
+            "Image 2",
+            "File",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "false",
+            "true",
+            null,
+            null
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 32,
+          "widths": {
+            "native": [
+              418,
+              270.5,
+              327.5
+            ],
+            "web": [
+              418,
+              270.5,
+              327.5
+            ],
+            "hero": [
+              417.6484375,
+              270.71875,
+              327.6328125
+            ]
+          },
+          "heights": [
+            36,
+            57,
+            57,
+            57,
+            45,
+            45
+          ],
+          "nativeSHA256": "153662a06e11434f5df0e93f55e2817d3770ed3d5b691943e4df58060b85bdc0",
+          "webSHA256": "1e21d035950469eeb4ead15dd603c80d07d1d219c95555de7c53432d5fc17ef9",
+          "referenceSHA256": "e87eea95a980ecaad27660e3e24c41c3e3bedc92a367c5beab9b3c1b303ccc01",
+          "nativeWeb": {
+            "changedPixels": 13712,
+            "maxChannelError": 187,
+            "absoluteError": 1557499,
+            "bounds": [
+              41,
+              406,
+              1577,
+              945
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 14182,
+            "maxChannelError": 179,
+            "absoluteError": 1708609,
+            "bounds": [
+              8,
+              380,
+              2040,
+              974
+            ]
+          },
+          "webReference": {
+            "changedPixels": 14981,
+            "maxChannelError": 223,
+            "absoluteError": 2219456,
+            "bounds": [
+              8,
+              380,
+              2040,
+              974
+            ]
+          }
+        },
+        {
+          "names": [
+            "Name",
+            "Type",
+            "Date Modified",
+            "Documents",
+            "Directory",
+            "10/20/2025",
+            "Project",
+            "Directory",
+            "8/2/2025",
+            "Photos",
+            "Directory",
+            "2/3/2026"
+          ],
+          "expanded": [
+            "true",
+            "false",
+            "false"
+          ],
+          "webPositions": [
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "2",
+              "2"
+            ]
+          ],
+          "toggleSize": 32,
+          "widths": {
+            "native": [
+              418,
+              270.5,
+              327.5
+            ],
+            "web": [
+              418,
+              270.5,
+              327.5
+            ],
+            "hero": [
+              417.6484375,
+              270.71875,
+              327.6328125
+            ]
+          },
+          "heights": [
+            36,
+            57,
+            57,
+            57
+          ],
+          "nativeSHA256": "87ac52ccb7fe1e697f6543119adb1cf2193dae9a0dde4fdc03dfa890bccfa591",
+          "webSHA256": "c6a901b2981ecce977f08ac7f31af9b595e8f26cc520f158622cda36f737ab9b",
+          "referenceSHA256": "cd94f0b53e694646db9b7d90a6f84f865c4a7ace4725a9fc6fbebd72cded222f",
+          "nativeWeb": {
+            "changedPixels": 9755,
+            "maxChannelError": 187,
+            "absoluteError": 1077084,
+            "bounds": [
+              41,
+              496,
+              1577,
+              842
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 10465,
+            "maxChannelError": 179,
+            "absoluteError": 1348646,
+            "bounds": [
+              8,
+              470,
+              2040,
+              884
+            ]
+          },
+          "webReference": {
+            "changedPixels": 11009,
+            "maxChannelError": 223,
+            "absoluteError": 1690092,
+            "bounds": [
+              8,
+              470,
+              2040,
+              884
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "expandableMotion": {
+    "viewport": {
+      "width": 360.0,
+      "height": 640.0,
+      "deviceScaleFactor": 2.0,
+      "mobile": false
+    },
+    "actions": [
+      "move:54,335",
+      "wait:60",
+      "down:54,335",
+      "wait:50",
+      "up:54,335",
+      "wait:260",
+      "move:54,290",
+      "wait:60",
+      "down:54,290",
+      "wait:50",
+      "up:54,290",
+      "wait:260",
+      "move:-1,-1",
+      "exit",
+      "wait:135"
+    ],
+    "demo": "table/expandable-rows",
+    "method": "Rows record microseconds from capture start followed by estimated angles in degrees on macOS, web and HeroUI. Measure the principal axis of the chevron using red contrast of at least 18 against the corner of a 28px square centered at physical x 108, y 581 when opening or 671 when closing. insideButton is the intermediate port with the clock inside the button. Absolute error sums all pixels across all frames.",
+    "recordings": {
+      "project-dark-full-120": {
+        "insideButton": {
+          "frames": 133,
+          "binary": "9444044fae22c4cb13a09f82998d6b0b4850b1bfd194f6f53f206385441b4978",
+          "inputs": "526f89ed328828a3f1fa2d855e7dd4c471cad1e0babd64be443dc694d37ccb39",
+          "comparisonSha256": "0ec442f745c2c80148ae8b74a6d974bd05175206752fe4a3d4aabdf8a6c33f78",
+          "absoluteError": {
+            "nativeWeb": 103244853,
+            "nativeReference": 231318720,
+            "webReference": 293269675
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              141666,
+              90.0,
+              90.0,
+              -0.3
+            ],
+            [
+              150000,
+              90.0,
+              90.0,
+              0.3
+            ],
+            [
+              158333,
+              90.0,
+              90.0,
+              2.6
+            ],
+            [
+              166666,
+              90.0,
+              90.0,
+              7.8
+            ],
+            [
+              175000,
+              90.0,
+              90.0,
+              16.1
+            ],
+            [
+              183333,
+              90.0,
+              90.0,
+              27.6
+            ],
+            [
+              191666,
+              90.0,
+              90.0,
+              41.1
+            ],
+            [
+              200000,
+              90.0,
+              90.0,
+              53.2
+            ],
+            [
+              208333,
+              90.0,
+              90.0,
+              62.7
+            ],
+            [
+              216666,
+              90.0,
+              90.0,
+              69.8
+            ],
+            [
+              225000,
+              90.0,
+              90.0,
+              75.3
+            ],
+            [
+              233333,
+              90.0,
+              90.0,
+              79.4
+            ],
+            [
+              241666,
+              90.0,
+              90.0,
+              82.7
+            ],
+            [
+              250000,
+              90.0,
+              90.0,
+              85.4
+            ],
+            [
+              258333,
+              90.0,
+              90.0,
+              87.2
+            ],
+            [
+              266666,
+              90.0,
+              90.0,
+              88.8
+            ],
+            [
+              275000,
+              90.0,
+              90.0,
+              89.6
+            ],
+            [
+              283333,
+              90.0,
+              90.0,
+              89.9
+            ],
+            [
+              291666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              300000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              308333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              325000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              341666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              358333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              375000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              391666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              408333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              550000,
+              0.0,
+              -0.0,
+              89.7
+            ],
+            [
+              558333,
+              0.0,
+              -0.0,
+              89.4
+            ],
+            [
+              566666,
+              0.0,
+              -0.0,
+              87.5
+            ],
+            [
+              575000,
+              0.0,
+              -0.0,
+              82.2
+            ],
+            [
+              583333,
+              0.0,
+              -0.0,
+              74.3
+            ],
+            [
+              591666,
+              0.0,
+              -0.0,
+              62.5
+            ],
+            [
+              600000,
+              0.0,
+              -0.0,
+              48.9
+            ],
+            [
+              608333,
+              0.0,
+              -0.0,
+              36.8
+            ],
+            [
+              616666,
+              0.0,
+              -0.0,
+              27.4
+            ],
+            [
+              625000,
+              0.0,
+              -0.0,
+              20.4
+            ],
+            [
+              633333,
+              0.0,
+              -0.0,
+              14.4
+            ],
+            [
+              641666,
+              0.0,
+              -0.0,
+              10.7
+            ],
+            [
+              650000,
+              0.0,
+              -0.0,
+              7.2
+            ],
+            [
+              658333,
+              0.0,
+              -0.0,
+              5.0
+            ],
+            [
+              666666,
+              0.0,
+              -0.0,
+              2.9
+            ],
+            [
+              675000,
+              0.0,
+              -0.0,
+              1.1
+            ],
+            [
+              683333,
+              0.0,
+              -0.0,
+              0.4
+            ],
+            [
+              691666,
+              0.0,
+              -0.0,
+              0.1
+            ],
+            [
+              700000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              708333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              716666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              725000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              733333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              741666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              758333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              775000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              791666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              808333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        },
+        "after": {
+          "frames": 133,
+          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
+          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
+          "comparisonSha256": "1cffdc4986910ec9cf22ec73de44bcbe5db0c9fb8435e4cb1a43dec7ac500ad7",
+          "absoluteError": {
+            "nativeWeb": 103259279,
+            "nativeReference": 230775837,
+            "webReference": 292716358
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              141666,
+              0.0,
+              -0.0,
+              -0.3
+            ],
+            [
+              150000,
+              0.7,
+              0.7,
+              0.3
+            ],
+            [
+              158333,
+              2.4,
+              2.7,
+              2.6
+            ],
+            [
+              166666,
+              8.0,
+              8.0,
+              7.8
+            ],
+            [
+              175000,
+              16.1,
+              16.4,
+              16.1
+            ],
+            [
+              183333,
+              28.3,
+              29.4,
+              27.6
+            ],
+            [
+              191666,
+              41.6,
+              41.5,
+              41.1
+            ],
+            [
+              200000,
+              52.8,
+              52.1,
+              53.2
+            ],
+            [
+              208333,
+              61.9,
+              60.6,
+              62.7
+            ],
+            [
+              216666,
+              69.8,
+              68.7,
+              69.8
+            ],
+            [
+              225000,
+              75.3,
+              75.5,
+              75.3
+            ],
+            [
+              233333,
+              79.6,
+              79.4,
+              79.4
+            ],
+            [
+              241666,
+              82.9,
+              82.9,
+              82.7
+            ],
+            [
+              250000,
+              86.0,
+              86.0,
+              85.4
+            ],
+            [
+              258333,
+              87.6,
+              87.4,
+              87.2
+            ],
+            [
+              266666,
+              88.3,
+              88.3,
+              88.8
+            ],
+            [
+              275000,
+              89.3,
+              89.3,
+              89.6
+            ],
+            [
+              283333,
+              89.8,
+              89.9,
+              89.9
+            ],
+            [
+              291666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              300000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              308333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              325000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              341666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              358333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              375000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              391666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              408333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              550000,
+              90.0,
+              90.0,
+              89.7
+            ],
+            [
+              558333,
+              89.3,
+              89.3,
+              89.4
+            ],
+            [
+              566666,
+              87.5,
+              87.3,
+              87.5
+            ],
+            [
+              575000,
+              82.0,
+              82.0,
+              82.2
+            ],
+            [
+              583333,
+              73.9,
+              74.1,
+              74.3
+            ],
+            [
+              591666,
+              61.8,
+              60.4,
+              62.5
+            ],
+            [
+              600000,
+              48.4,
+              48.5,
+              48.9
+            ],
+            [
+              608333,
+              37.2,
+              37.6,
+              36.8
+            ],
+            [
+              616666,
+              28.1,
+              29.3,
+              27.4
+            ],
+            [
+              625000,
+              20.2,
+              21.1,
+              20.4
+            ],
+            [
+              633333,
+              14.7,
+              14.5,
+              14.4
+            ],
+            [
+              641666,
+              10.4,
+              10.6,
+              10.7
+            ],
+            [
+              650000,
+              7.1,
+              7.1,
+              7.2
+            ],
+            [
+              658333,
+              4.0,
+              4.0,
+              5.0
+            ],
+            [
+              666666,
+              2.4,
+              2.6,
+              2.9
+            ],
+            [
+              675000,
+              1.6,
+              1.7,
+              1.1
+            ],
+            [
+              683333,
+              0.7,
+              0.7,
+              0.4
+            ],
+            [
+              691666,
+              0.2,
+              0.1,
+              0.1
+            ],
+            [
+              700000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              708333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              716666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              725000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              733333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              741666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              758333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              775000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              791666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              808333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        }
+      },
+      "project-dark-full-60": {
+        "insideButton": {
+          "frames": 72,
+          "binary": "9444044fae22c4cb13a09f82998d6b0b4850b1bfd194f6f53f206385441b4978",
+          "inputs": "526f89ed328828a3f1fa2d855e7dd4c471cad1e0babd64be443dc694d37ccb39",
+          "comparisonSha256": "4c2bbfc9ff342df142da9d54c3301b0c4e6ff1887f73d8e4718a45912e6f0dff",
+          "absoluteError": {
+            "nativeWeb": 55787974,
+            "nativeReference": 124083377,
+            "webReference": 157443387
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              166666,
+              90.0,
+              90.0,
+              -0.5
+            ],
+            [
+              183333,
+              90.0,
+              90.0,
+              2.6
+            ],
+            [
+              200000,
+              90.0,
+              90.0,
+              16.1
+            ],
+            [
+              216666,
+              90.0,
+              90.0,
+              41.1
+            ],
+            [
+              233333,
+              90.0,
+              90.0,
+              62.6
+            ],
+            [
+              250000,
+              90.0,
+              90.0,
+              75.3
+            ],
+            [
+              266666,
+              90.0,
+              90.0,
+              82.8
+            ],
+            [
+              283333,
+              90.0,
+              90.0,
+              87.2
+            ],
+            [
+              300000,
+              90.0,
+              90.0,
+              89.6
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              416666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              433333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              600000,
+              0.0,
+              -0.0,
+              89.5
+            ],
+            [
+              616666,
+              0.0,
+              -0.0,
+              87.0
+            ],
+            [
+              633333,
+              0.0,
+              -0.0,
+              74.5
+            ],
+            [
+              650000,
+              0.0,
+              -0.0,
+              49.1
+            ],
+            [
+              666666,
+              0.0,
+              -0.0,
+              27.1
+            ],
+            [
+              683333,
+              0.0,
+              -0.0,
+              14.6
+            ],
+            [
+              700000,
+              0.0,
+              -0.0,
+              7.2
+            ],
+            [
+              716666,
+              0.0,
+              -0.0,
+              2.9
+            ],
+            [
+              733333,
+              0.0,
+              -0.0,
+              0.4
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              833333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              850000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              866666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        },
+        "after": {
+          "frames": 72,
+          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
+          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
+          "comparisonSha256": "4d002caf753102923678aeff713194343a715806ce80a6869ebeadb6a6cbf474",
+          "absoluteError": {
+            "nativeWeb": 55795894,
+            "nativeReference": 123799463,
+            "webReference": 157154587
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              166666,
+              0.0,
+              -0.0,
+              -0.5
+            ],
+            [
+              183333,
+              2.4,
+              2.7,
+              2.6
+            ],
+            [
+              200000,
+              16.1,
+              16.4,
+              16.1
+            ],
+            [
+              216666,
+              41.6,
+              41.5,
+              41.1
+            ],
+            [
+              233333,
+              61.9,
+              60.6,
+              62.6
+            ],
+            [
+              250000,
+              75.3,
+              75.5,
+              75.3
+            ],
+            [
+              266666,
+              82.9,
+              82.9,
+              82.8
+            ],
+            [
+              283333,
+              87.6,
+              87.4,
+              87.2
+            ],
+            [
+              300000,
+              89.3,
+              89.3,
+              89.6
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              416666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              433333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              600000,
+              90.0,
+              90.0,
+              89.5
+            ],
+            [
+              616666,
+              87.5,
+              87.3,
+              87.0
+            ],
+            [
+              633333,
+              73.9,
+              74.1,
+              74.5
+            ],
+            [
+              650000,
+              48.4,
+              48.5,
+              49.1
+            ],
+            [
+              666666,
+              28.1,
+              29.3,
+              27.1
+            ],
+            [
+              683333,
+              14.7,
+              14.5,
+              14.6
+            ],
+            [
+              700000,
+              7.1,
+              7.1,
+              7.2
+            ],
+            [
+              716666,
+              2.4,
+              2.6,
+              2.9
+            ],
+            [
+              733333,
+              0.7,
+              0.7,
+              0.4
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              833333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              850000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              866666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        }
+      },
+      "project-dark-reduce-60": {
+        "insideButton": {
+          "frames": 72,
+          "binary": "9444044fae22c4cb13a09f82998d6b0b4850b1bfd194f6f53f206385441b4978",
+          "inputs": "526f89ed328828a3f1fa2d855e7dd4c471cad1e0babd64be443dc694d37ccb39",
+          "comparisonSha256": "50aead3dc4acd852353bcfc559fb130c5dede5d056a5b7ff4b6f2b235540742d",
+          "absoluteError": {
+            "nativeWeb": 56144215,
+            "nativeReference": 122182613,
+            "webReference": 155894300
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              166666,
+              90.0,
+              90.0,
+              0.0
+            ],
+            [
+              183333,
+              90.0,
+              90.0,
+              3.0
+            ],
+            [
+              200000,
+              90.0,
+              90.0,
+              16.0
+            ],
+            [
+              216666,
+              90.0,
+              90.0,
+              41.1
+            ],
+            [
+              233333,
+              90.0,
+              90.0,
+              62.7
+            ],
+            [
+              250000,
+              90.0,
+              90.0,
+              75.4
+            ],
+            [
+              266666,
+              90.0,
+              90.0,
+              82.7
+            ],
+            [
+              283333,
+              90.0,
+              90.0,
+              87.2
+            ],
+            [
+              300000,
+              90.0,
+              90.0,
+              89.6
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              416666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              433333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              600000,
+              0.0,
+              -0.0,
+              90.0
+            ],
+            [
+              616666,
+              0.0,
+              -0.0,
+              87.0
+            ],
+            [
+              633333,
+              0.0,
+              -0.0,
+              74.1
+            ],
+            [
+              650000,
+              0.0,
+              -0.0,
+              48.9
+            ],
+            [
+              666666,
+              0.0,
+              -0.0,
+              27.2
+            ],
+            [
+              683333,
+              0.0,
+              -0.0,
+              14.6
+            ],
+            [
+              700000,
+              0.0,
+              -0.0,
+              7.2
+            ],
+            [
+              716666,
+              0.0,
+              -0.0,
+              2.9
+            ],
+            [
+              733333,
+              0.0,
+              -0.0,
+              0.4
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              833333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              850000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              866666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        },
+        "after": {
+          "frames": 72,
+          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
+          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
+          "comparisonSha256": "50aead3dc4acd852353bcfc559fb130c5dede5d056a5b7ff4b6f2b235540742d",
+          "absoluteError": {
+            "nativeWeb": 56144215,
+            "nativeReference": 122182613,
+            "webReference": 155894300
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              166666,
+              90.0,
+              90.0,
+              0.0
+            ],
+            [
+              183333,
+              90.0,
+              90.0,
+              3.0
+            ],
+            [
+              200000,
+              90.0,
+              90.0,
+              16.0
+            ],
+            [
+              216666,
+              90.0,
+              90.0,
+              41.1
+            ],
+            [
+              233333,
+              90.0,
+              90.0,
+              62.7
+            ],
+            [
+              250000,
+              90.0,
+              90.0,
+              75.4
+            ],
+            [
+              266666,
+              90.0,
+              90.0,
+              82.7
+            ],
+            [
+              283333,
+              90.0,
+              90.0,
+              87.2
+            ],
+            [
+              300000,
+              90.0,
+              90.0,
+              89.6
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              416666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              433333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              600000,
+              0.0,
+              -0.0,
+              90.0
+            ],
+            [
+              616666,
+              0.0,
+              -0.0,
+              87.0
+            ],
+            [
+              633333,
+              0.0,
+              -0.0,
+              74.1
+            ],
+            [
+              650000,
+              0.0,
+              -0.0,
+              48.9
+            ],
+            [
+              666666,
+              0.0,
+              -0.0,
+              27.2
+            ],
+            [
+              683333,
+              0.0,
+              -0.0,
+              14.6
+            ],
+            [
+              700000,
+              0.0,
+              -0.0,
+              7.2
+            ],
+            [
+              716666,
+              0.0,
+              -0.0,
+              2.9
+            ],
+            [
+              733333,
+              0.0,
+              -0.0,
+              0.4
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              833333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              850000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              866666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        }
+      },
+      "project-light-full-120": {
+        "insideButton": {
+          "frames": 133,
+          "binary": "9444044fae22c4cb13a09f82998d6b0b4850b1bfd194f6f53f206385441b4978",
+          "inputs": "526f89ed328828a3f1fa2d855e7dd4c471cad1e0babd64be443dc694d37ccb39",
+          "comparisonSha256": "6de7dd7add6d63d8fbb80764e2d1228f67978f9052f2bd7bf0cff4a7fe0ca918",
+          "absoluteError": {
+            "nativeWeb": 103910068,
+            "nativeReference": 280358294,
+            "webReference": 358202124
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              141666,
+              90.0,
+              90.0,
+              -0.3
+            ],
+            [
+              150000,
+              90.0,
+              90.0,
+              0.3
+            ],
+            [
+              158333,
+              90.0,
+              90.0,
+              2.7
+            ],
+            [
+              166666,
+              90.0,
+              90.0,
+              7.8
+            ],
+            [
+              175000,
+              90.0,
+              90.0,
+              16.1
+            ],
+            [
+              183333,
+              90.0,
+              90.0,
+              27.9
+            ],
+            [
+              191666,
+              90.0,
+              90.0,
+              41.1
+            ],
+            [
+              200000,
+              90.0,
+              90.0,
+              53.1
+            ],
+            [
+              208333,
+              90.0,
+              90.0,
+              62.6
+            ],
+            [
+              216666,
+              90.0,
+              90.0,
+              70.0
+            ],
+            [
+              225000,
+              90.0,
+              90.0,
+              75.3
+            ],
+            [
+              233333,
+              90.0,
+              90.0,
+              79.5
+            ],
+            [
+              241666,
+              90.0,
+              90.0,
+              82.8
+            ],
+            [
+              250000,
+              90.0,
+              90.0,
+              85.3
+            ],
+            [
+              258333,
+              90.0,
+              90.0,
+              87.2
+            ],
+            [
+              266666,
+              90.0,
+              90.0,
+              88.8
+            ],
+            [
+              275000,
+              90.0,
+              90.0,
+              89.6
+            ],
+            [
+              283333,
+              90.0,
+              90.0,
+              89.9
+            ],
+            [
+              291666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              300000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              308333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              325000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              341666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              358333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              375000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              391666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              408333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              550000,
+              0.0,
+              -0.0,
+              89.7
+            ],
+            [
+              558333,
+              0.0,
+              -0.0,
+              89.3
+            ],
+            [
+              566666,
+              0.0,
+              -0.0,
+              87.5
+            ],
+            [
+              575000,
+              0.0,
+              -0.0,
+              82.2
+            ],
+            [
+              583333,
+              0.0,
+              -0.0,
+              74.3
+            ],
+            [
+              591666,
+              0.0,
+              -0.0,
+              62.3
+            ],
+            [
+              600000,
+              0.0,
+              -0.0,
+              48.9
+            ],
+            [
+              608333,
+              0.0,
+              -0.0,
+              36.9
+            ],
+            [
+              616666,
+              0.0,
+              -0.0,
+              27.6
+            ],
+            [
+              625000,
+              0.0,
+              -0.0,
+              20.6
+            ],
+            [
+              633333,
+              0.0,
+              -0.0,
+              14.6
+            ],
+            [
+              641666,
+              0.0,
+              -0.0,
+              10.8
+            ],
+            [
+              650000,
+              0.0,
+              -0.0,
+              7.2
+            ],
+            [
+              658333,
+              0.0,
+              -0.0,
+              4.9
+            ],
+            [
+              666666,
+              0.0,
+              -0.0,
+              2.9
+            ],
+            [
+              675000,
+              0.0,
+              -0.0,
+              1.1
+            ],
+            [
+              683333,
+              0.0,
+              -0.0,
+              0.4
+            ],
+            [
+              691666,
+              0.0,
+              -0.0,
+              0.1
+            ],
+            [
+              700000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              708333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              716666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              725000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              733333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              741666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              758333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              775000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              791666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              808333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        },
+        "after": {
+          "frames": 133,
+          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
+          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
+          "comparisonSha256": "699bca700689b87a662d8278875e707e96fdf74ae7f2ecabe8161ad426d12c23",
+          "absoluteError": {
+            "nativeWeb": 103925339,
+            "nativeReference": 279816574,
+            "webReference": 357651553
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              141666,
+              0.0,
+              -0.0,
+              -0.3
+            ],
+            [
+              150000,
+              0.7,
+              0.8,
+              0.3
+            ],
+            [
+              158333,
+              2.4,
+              2.8,
+              2.7
+            ],
+            [
+              166666,
+              8.0,
+              8.0,
+              7.8
+            ],
+            [
+              175000,
+              16.1,
+              16.6,
+              16.1
+            ],
+            [
+              183333,
+              28.3,
+              29.4,
+              27.9
+            ],
+            [
+              191666,
+              41.5,
+              41.4,
+              41.1
+            ],
+            [
+              200000,
+              52.8,
+              52.1,
+              53.1
+            ],
+            [
+              208333,
+              61.9,
+              60.6,
+              62.6
+            ],
+            [
+              216666,
+              69.7,
+              68.7,
+              70.0
+            ],
+            [
+              225000,
+              75.4,
+              75.4,
+              75.3
+            ],
+            [
+              233333,
+              79.6,
+              79.5,
+              79.5
+            ],
+            [
+              241666,
+              82.9,
+              82.9,
+              82.8
+            ],
+            [
+              250000,
+              86.0,
+              86.0,
+              85.3
+            ],
+            [
+              258333,
+              87.6,
+              87.3,
+              87.2
+            ],
+            [
+              266666,
+              88.2,
+              88.3,
+              88.8
+            ],
+            [
+              275000,
+              89.3,
+              89.2,
+              89.6
+            ],
+            [
+              283333,
+              89.8,
+              89.8,
+              89.9
+            ],
+            [
+              291666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              300000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              308333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              325000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              341666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              358333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              375000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              391666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              408333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              550000,
+              90.0,
+              90.0,
+              89.7
+            ],
+            [
+              558333,
+              89.3,
+              89.2,
+              89.3
+            ],
+            [
+              566666,
+              87.6,
+              87.2,
+              87.5
+            ],
+            [
+              575000,
+              82.0,
+              82.0,
+              82.2
+            ],
+            [
+              583333,
+              73.9,
+              74.0,
+              74.3
+            ],
+            [
+              591666,
+              61.7,
+              60.4,
+              62.3
+            ],
+            [
+              600000,
+              48.5,
+              48.6,
+              48.9
+            ],
+            [
+              608333,
+              37.2,
+              37.7,
+              36.9
+            ],
+            [
+              616666,
+              28.0,
+              29.2,
+              27.6
+            ],
+            [
+              625000,
+              20.2,
+              21.0,
+              20.6
+            ],
+            [
+              633333,
+              14.6,
+              14.6,
+              14.6
+            ],
+            [
+              641666,
+              10.4,
+              10.5,
+              10.8
+            ],
+            [
+              650000,
+              7.1,
+              7.1,
+              7.2
+            ],
+            [
+              658333,
+              4.0,
+              4.0,
+              4.9
+            ],
+            [
+              666666,
+              2.4,
+              2.7,
+              2.9
+            ],
+            [
+              675000,
+              1.8,
+              1.7,
+              1.1
+            ],
+            [
+              683333,
+              0.7,
+              0.8,
+              0.4
+            ],
+            [
+              691666,
+              0.2,
+              0.2,
+              0.1
+            ],
+            [
+              700000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              708333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              716666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              725000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              733333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              741666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              758333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              775000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              791666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              808333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        }
+      },
+      "project-light-full-60": {
+        "insideButton": {
+          "frames": 72,
+          "binary": "9444044fae22c4cb13a09f82998d6b0b4850b1bfd194f6f53f206385441b4978",
+          "inputs": "526f89ed328828a3f1fa2d855e7dd4c471cad1e0babd64be443dc694d37ccb39",
+          "comparisonSha256": "c1a3c8df00230d7b99cfa94b87de539af1eab554da0c1a40a6d171d9a22c0897",
+          "absoluteError": {
+            "nativeWeb": 56174335,
+            "nativeReference": 150131302,
+            "webReference": 192054923
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              166666,
+              90.0,
+              90.0,
+              -0.5
+            ],
+            [
+              183333,
+              90.0,
+              90.0,
+              2.6
+            ],
+            [
+              200000,
+              90.0,
+              90.0,
+              16.1
+            ],
+            [
+              216666,
+              90.0,
+              90.0,
+              41.1
+            ],
+            [
+              233333,
+              90.0,
+              90.0,
+              62.6
+            ],
+            [
+              250000,
+              90.0,
+              90.0,
+              75.3
+            ],
+            [
+              266666,
+              90.0,
+              90.0,
+              82.8
+            ],
+            [
+              283333,
+              90.0,
+              90.0,
+              87.2
+            ],
+            [
+              300000,
+              90.0,
+              90.0,
+              89.6
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              416666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              433333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              600000,
+              0.0,
+              -0.0,
+              89.5
+            ],
+            [
+              616666,
+              0.0,
+              -0.0,
+              86.9
+            ],
+            [
+              633333,
+              0.0,
+              -0.0,
+              74.5
+            ],
+            [
+              650000,
+              0.0,
+              -0.0,
+              49.1
+            ],
+            [
+              666666,
+              0.0,
+              -0.0,
+              27.4
+            ],
+            [
+              683333,
+              0.0,
+              -0.0,
+              14.6
+            ],
+            [
+              700000,
+              0.0,
+              -0.0,
+              7.2
+            ],
+            [
+              716666,
+              0.0,
+              -0.0,
+              2.9
+            ],
+            [
+              733333,
+              0.0,
+              -0.0,
+              0.4
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              833333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              850000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              866666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        },
+        "after": {
+          "frames": 72,
+          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
+          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
+          "comparisonSha256": "60514c852e54dd8f9f4aac199349da38069703210fb3f64b9e114521e0bb561a",
+          "absoluteError": {
+            "nativeWeb": 56182555,
+            "nativeReference": 149848409,
+            "webReference": 191767672
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              166666,
+              0.0,
+              -0.0,
+              -0.5
+            ],
+            [
+              183333,
+              2.4,
+              2.8,
+              2.6
+            ],
+            [
+              200000,
+              16.1,
+              16.6,
+              16.1
+            ],
+            [
+              216666,
+              41.5,
+              41.4,
+              41.1
+            ],
+            [
+              233333,
+              61.9,
+              60.6,
+              62.6
+            ],
+            [
+              250000,
+              75.4,
+              75.4,
+              75.3
+            ],
+            [
+              266666,
+              82.9,
+              82.9,
+              82.8
+            ],
+            [
+              283333,
+              87.6,
+              87.3,
+              87.2
+            ],
+            [
+              300000,
+              89.3,
+              89.2,
+              89.6
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              416666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              433333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              600000,
+              90.0,
+              90.0,
+              89.5
+            ],
+            [
+              616666,
+              87.6,
+              87.2,
+              86.9
+            ],
+            [
+              633333,
+              73.9,
+              74.0,
+              74.5
+            ],
+            [
+              650000,
+              48.5,
+              48.6,
+              49.1
+            ],
+            [
+              666666,
+              28.0,
+              29.2,
+              27.4
+            ],
+            [
+              683333,
+              14.6,
+              14.6,
+              14.6
+            ],
+            [
+              700000,
+              7.1,
+              7.1,
+              7.2
+            ],
+            [
+              716666,
+              2.4,
+              2.7,
+              2.9
+            ],
+            [
+              733333,
+              0.7,
+              0.8,
+              0.4
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              833333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              850000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              866666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        }
+      },
+      "project-light-reduce-60": {
+        "insideButton": {
+          "frames": 72,
+          "binary": "9444044fae22c4cb13a09f82998d6b0b4850b1bfd194f6f53f206385441b4978",
+          "inputs": "526f89ed328828a3f1fa2d855e7dd4c471cad1e0babd64be443dc694d37ccb39",
+          "comparisonSha256": "0d4109d0b81bafffd18010cb7d1a17192461560cf1225319a2797d862083fcd0",
+          "absoluteError": {
+            "nativeWeb": 56645081,
+            "nativeReference": 147537159,
+            "webReference": 189921732
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              166666,
+              90.0,
+              90.0,
+              0.0
+            ],
+            [
+              183333,
+              90.0,
+              90.0,
+              3.0
+            ],
+            [
+              200000,
+              90.0,
+              90.0,
+              16.1
+            ],
+            [
+              216666,
+              90.0,
+              90.0,
+              41.1
+            ],
+            [
+              233333,
+              90.0,
+              90.0,
+              62.7
+            ],
+            [
+              250000,
+              90.0,
+              90.0,
+              75.3
+            ],
+            [
+              266666,
+              90.0,
+              90.0,
+              82.8
+            ],
+            [
+              283333,
+              90.0,
+              90.0,
+              87.2
+            ],
+            [
+              300000,
+              90.0,
+              90.0,
+              89.6
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              416666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              433333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              600000,
+              0.0,
+              -0.0,
+              90.0
+            ],
+            [
+              616666,
+              0.0,
+              -0.0,
+              87.0
+            ],
+            [
+              633333,
+              0.0,
+              -0.0,
+              74.2
+            ],
+            [
+              650000,
+              0.0,
+              -0.0,
+              48.9
+            ],
+            [
+              666666,
+              0.0,
+              -0.0,
+              27.4
+            ],
+            [
+              683333,
+              0.0,
+              -0.0,
+              14.6
+            ],
+            [
+              700000,
+              0.0,
+              -0.0,
+              7.2
+            ],
+            [
+              716666,
+              0.0,
+              -0.0,
+              2.9
+            ],
+            [
+              733333,
+              0.0,
+              -0.0,
+              0.4
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              833333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              850000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              866666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        },
+        "after": {
+          "frames": 72,
+          "binary": "f1fb4b520600f5e0019e43b6734281fee4643f68f77b283556eb867c0b260f7e",
+          "inputs": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
+          "comparisonSha256": "0d4109d0b81bafffd18010cb7d1a17192461560cf1225319a2797d862083fcd0",
+          "absoluteError": {
+            "nativeWeb": 56645081,
+            "nativeReference": 147537159,
+            "webReference": 189921732
+          },
+          "returnedToInitialPixels": {
+            "native": true,
+            "web": true,
+            "hero": true
+          },
+          "open": [
+            [
+              166666,
+              90.0,
+              90.0,
+              0.0
+            ],
+            [
+              183333,
+              90.0,
+              90.0,
+              3.0
+            ],
+            [
+              200000,
+              90.0,
+              90.0,
+              16.1
+            ],
+            [
+              216666,
+              90.0,
+              90.0,
+              41.1
+            ],
+            [
+              233333,
+              90.0,
+              90.0,
+              62.7
+            ],
+            [
+              250000,
+              90.0,
+              90.0,
+              75.3
+            ],
+            [
+              266666,
+              90.0,
+              90.0,
+              82.8
+            ],
+            [
+              283333,
+              90.0,
+              90.0,
+              87.2
+            ],
+            [
+              300000,
+              90.0,
+              90.0,
+              89.6
+            ],
+            [
+              316666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              333333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              350000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              366666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              383333,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              400000,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              416666,
+              90.0,
+              90.0,
+              90.0
+            ],
+            [
+              433333,
+              90.0,
+              90.0,
+              90.0
+            ]
+          ],
+          "close": [
+            [
+              600000,
+              0.0,
+              -0.0,
+              90.0
+            ],
+            [
+              616666,
+              0.0,
+              -0.0,
+              87.0
+            ],
+            [
+              633333,
+              0.0,
+              -0.0,
+              74.2
+            ],
+            [
+              650000,
+              0.0,
+              -0.0,
+              48.9
+            ],
+            [
+              666666,
+              0.0,
+              -0.0,
+              27.4
+            ],
+            [
+              683333,
+              0.0,
+              -0.0,
+              14.6
+            ],
+            [
+              700000,
+              0.0,
+              -0.0,
+              7.2
+            ],
+            [
+              716666,
+              0.0,
+              -0.0,
+              2.9
+            ],
+            [
+              733333,
+              0.0,
+              -0.0,
+              0.4
+            ],
+            [
+              750000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              766666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              783333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              800000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              816666,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              833333,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              850000,
+              0.0,
+              -0.0,
+              0.0
+            ],
+            [
+              866666,
+              0.0,
+              -0.0,
+              0.0
+            ]
+          ]
+        }
+      }
+    }
   }
 }

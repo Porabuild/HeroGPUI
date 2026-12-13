@@ -176,6 +176,72 @@ fn table_names_belong_to_the_grid_and_tree_grid(cx: &mut TestAppContext) {
 
 #[cfg(feature = "gallery-source")]
 #[gpui::test]
+fn table_observer_counts_siblings_and_exposes_responsive_tree_controls(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer, PaintedControl},
+        Role,
+    };
+    thread_local! {
+        static FRAME: RefCell<Vec<PaintedControl>> = const { RefCell::new(Vec::new()) };
+    }
+    still();
+    let cx = open_host(cx, || {
+        let row = |name: &'static str| TableRow::from_text([name]).key(name);
+        Table::new(vec![])
+            .id("tree")
+            .column(TableColumn::new("Name").is_row_header(true))
+            .tree_column(0)
+            .expanded_keys(["A".into(), "B".into()])
+            .tree_row(row("A").children(vec![row("B").children(vec![row("C"), row("D")])]))
+            .tree_row(row("E").children(vec![row("F")]))
+            .disabled_keys(["E"])
+            .on_expanded_change(|_, _, _| {})
+            .into_any_element()
+    });
+    for (width, side) in [(767., 36.), (768., 32.)] {
+        cx.simulate_resize(gpui::size(px(width), px(600.)));
+        cx.update(|window, cx| {
+            cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+            observer::begin_frame(window, cx);
+            window.draw(cx).clear(cx);
+        });
+        let frame = FRAME.take();
+        let rows: Vec<_> = frame
+            .iter()
+            .filter(|entry| entry.node.role() == Role::Row && entry.node.label().is_some())
+            .collect();
+        assert_eq!(rows.len(), 5);
+        for (row, (name, level, pos, count)) in rows.iter().zip([
+            ("A", 1, 1, 2),
+            ("B", 2, 1, 1),
+            ("C", 3, 1, 2),
+            ("D", 3, 2, 2),
+            ("E", 1, 2, 2),
+        ]) {
+            assert_eq!(row.node.label(), Some(name));
+            assert_eq!(row.node.level(), Some(level));
+            assert_eq!(row.node.position_in_set(), Some(pos));
+            assert_eq!(row.node.size_of_set(), Some(count));
+            assert_eq!(
+                row.bounds.size.height,
+                px(if level == 3 { 45. } else { side + 25. })
+            );
+        }
+        let buttons: Vec<_> = frame
+            .iter()
+            .filter(|entry| entry.node.role() == Role::Button)
+            .collect();
+        assert_eq!(buttons.len(), 3);
+        for (i, button) in buttons.iter().enumerate() {
+            assert_eq!(button.bounds.size, gpui::size(px(side), px(side)));
+            assert!(button.node.label().is_some());
+            assert_eq!(button.node.is_disabled(), i == 2);
+        }
+    }
+}
+
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
 fn table_observer_keeps_loaded_rows_without_offscreen_hit_targets(cx: &mut TestAppContext) {
     use herogpui_components::a11y::{
         observer::{self, Observer, PaintedControl},

@@ -50,6 +50,8 @@ pub struct Button {
     aria_label: Option<SharedString>,
     /// Owned triggers inject this state. Ordinary buttons omit it.
     expanded: Option<bool>,
+    /// A composite widget can keep keyboard focus on its owning row.
+    row_trigger: bool,
     /// v3's `children`-as-a-function: handed `{isHovered, isPressed, isFocused,
     /// isFocusVisible, isDisabled, isPending}` and drawn in place of the label.
     content: Option<std::sync::Arc<dyn Fn(util::InteractiveState) -> AnyElement + 'static>>,
@@ -106,6 +108,7 @@ impl Button {
             label: None,
             aria_label: None,
             expanded: None,
+            row_trigger: false,
             content: None,
             variant: Variant::Primary,
             variant_is_set: false,
@@ -151,6 +154,11 @@ impl Button {
 
     pub(crate) fn disclosure_expanded(mut self, expanded: bool) -> Self {
         self.expanded = Some(expanded);
+        self
+    }
+
+    pub(crate) fn row_trigger(mut self) -> Self {
+        self.row_trigger = true;
         self
     }
 
@@ -827,8 +835,8 @@ impl RenderOnce for Button {
         // Copied out: `hover_fade` below takes `&mut App`, and holding the
         // `layout` borrow across it would be a second borrow of `cx`.
         let disabled_opacity = layout.disabled_opacity;
-        let focusable = !self.is_disabled;
-        let interactive = focusable && !self.is_pending;
+        let focusable = !self.is_disabled && !self.row_trigger;
+        let interactive = !self.is_disabled && !self.is_pending;
         if !interactive {
             if let Some(slot) = &interaction {
                 if *slot.read(cx) != (false, false) {
@@ -1184,7 +1192,7 @@ impl RenderOnce for Button {
         el.style().refine(&slot_style);
         el = el
             .map(|el| {
-                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                a11y::observe(el, cx, (!self.row_trigger).then_some(&focus_handle), |el| {
                     el.a11y_named(a11y::Role::Button, &name)
                         .when_some(self.expanded, |el, expanded| el.a11y_expanded(expanded))
                         .a11y_state(ControlState::disabled(self.is_disabled || self.is_pending))

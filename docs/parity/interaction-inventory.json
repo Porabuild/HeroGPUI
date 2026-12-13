@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "1325819861c84fc7ac9b965938766c2496a44ef87695b6b610957ff77fd8bfbb"
+    "sha256": "de0d1e84d46c66bb89f382061244bb50ffd0eb9d7a7c5644ad893888b41744f5"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -19467,7 +19467,7 @@
       {
         "heading": "Usage",
         "code_sha256": "6518fc0a06be5f18da73b84d71964fcde502785c1797dfc41ca17138864c5811",
-        "content_sha256": "379a06b5fa48bc706df4e1e965556a4455916761b62bf28ae571e480c8f08201",
+        "content_sha256": "31b5ef6192b636a94f2c02c1dd046298629f6171d1e4138ee4df737a079037b6",
         "status": "unreviewed",
         "history": [
           {
@@ -19504,13 +19504,19 @@
             "code_sha256": "6518fc0a06be5f18da73b84d71964fcde502785c1797dfc41ca17138864c5811",
             "content_sha256": "fc36ed826e5db0e8c0e0cea3702271b69f628ca22b513ee356e90f4c0381f4cd",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Usage",
+            "code_sha256": "6518fc0a06be5f18da73b84d71964fcde502785c1797dfc41ca17138864c5811",
+            "content_sha256": "379a06b5fa48bc706df4e1e965556a4455916761b62bf28ae571e480c8f08201",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Secondary Variant",
         "code_sha256": "d15f629bab162fd50fff6d97fdc52ff41e2efe8fd71777fe569aa246bb079648",
-        "content_sha256": "1b1e37b9fd6fbdef70f6e15f2b4d8e8c9c0e8e49ab8e06e75c7526165829c273",
+        "content_sha256": "07fc9bc3ea643d7a07c10b1b9359b2cf09eff2ae16e6195e8bac59ef386917fa",
         "status": "unreviewed",
         "history": [
           {
@@ -19547,13 +19553,19 @@
             "code_sha256": "d15f629bab162fd50fff6d97fdc52ff41e2efe8fd71777fe569aa246bb079648",
             "content_sha256": "b4ebf2878bf4014ecf73adc437c615ac71c483b84238c488f2c60d15d51e96f4",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Secondary Variant",
+            "code_sha256": "d15f629bab162fd50fff6d97fdc52ff41e2efe8fd71777fe569aa246bb079648",
+            "content_sha256": "1b1e37b9fd6fbdef70f6e15f2b4d8e8c9c0e8e49ab8e06e75c7526165829c273",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Async Loading",
         "code_sha256": "1766879dda79ad94d80b76b8605550616ed14789252997f4ad81608d1ad5d59e",
-        "content_sha256": "34d1b066006a7355989746a8794834d5441ec53f317dfe4eb603fdd11f13690e",
+        "content_sha256": "a582a7f8b909cfab53f57eb33db47447e22ac52cb1a7ee2146e968412ff3bef5",
         "status": "unreviewed",
         "history": [
           {
@@ -19578,13 +19590,19 @@
             "code_sha256": "2da6064a63c39cab7fcbc2bd7e44f8b3e1e8856a673ed576b4d8d5d8b2aff3d2",
             "content_sha256": "f7a7c0e5ac819d8009fd0de8189a592e1c621bc280afced505de20d897dfcfc4",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Async Loading",
+            "code_sha256": "1766879dda79ad94d80b76b8605550616ed14789252997f4ad81608d1ad5d59e",
+            "content_sha256": "34d1b066006a7355989746a8794834d5441ec53f317dfe4eb603fdd11f13690e",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Sorting",
         "code_sha256": "8487ca81cce575a9a94c28ff11cc28b15061a8b4bf8281c0f4e3daff6874b4ab",
-        "content_sha256": "ca6f5777b8c44c662c4664021c2e88b431948f70aa6c3b69233d2695182af27c",
+        "content_sha256": "94e120c258ca21c8560d544aa5f37af46517c431133ddf9d4f04a9c9fb82aee0",
         "status": "unreviewed",
         "history": [
           {
@@ -19615,13 +19633,19 @@
             "code_sha256": "8487ca81cce575a9a94c28ff11cc28b15061a8b4bf8281c0f4e3daff6874b4ab",
             "content_sha256": "d78028afd2c1a6f2da9cfca3d8e6e5fc9b51900d228eee7b874da62fd59bbc5a",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Sorting",
+            "code_sha256": "8487ca81cce575a9a94c28ff11cc28b15061a8b4bf8281c0f4e3daff6874b4ab",
+            "content_sha256": "ca6f5777b8c44c662c4664021c2e88b431948f70aa6c3b69233d2695182af27c",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Selection",
         "code_sha256": "0ecb7d6052c19a6c5b467d76c226abc47c3f3865fa0997b9ede03a0a35fb2f2e",
-        "content_sha256": "0586c36cb3131e30b9c75a027f87d05e8b5bb23449c8e8d1e3f33d9b7de2b13a",
+        "content_sha256": "84d303e3f4ed6db88e2eb24be378e648d4dba5fa03af07a409fe9d95527ff2fc",
         "status": "unreviewed",
         "history": [
           {
@@ -19652,13 +19676,19 @@
             "code_sha256": "0ecb7d6052c19a6c5b467d76c226abc47c3f3865fa0997b9ede03a0a35fb2f2e",
             "content_sha256": "f3c5d234dde1f2891226d641616c741ea9cfc311a909ab05a1669f047fb2dd4e",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Selection",
+            "code_sha256": "0ecb7d6052c19a6c5b467d76c226abc47c3f3865fa0997b9ede03a0a35fb2f2e",
+            "content_sha256": "0586c36cb3131e30b9c75a027f87d05e8b5bb23449c8e8d1e3f33d9b7de2b13a",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Expandable Rows",
-        "code_sha256": "54be33a6b1cd7dba70eb9db0f043df0915eeb280bb462bd9bb5191a1d83a1d9c",
-        "content_sha256": "2ef25b916934808351e708119e34add417f2d1759eb0ee1e3f90e2fe706f01b1",
+        "code_sha256": "93c68b134d4e83ea1023aaa010a858560098a2b2f661b79a4821a95086a1e582",
+        "content_sha256": "8556a8648d5912d9dfa574c8c1ec289ae4e7ab39df000293dda6ae3d013d16af",
         "status": "unreviewed",
         "history": [
           {
@@ -19677,13 +19707,19 @@
             "code_sha256": "d5c4967a76f8cde56ea2039d7a4dbea09653ab82469598946f1cdfeebefa3002",
             "content_sha256": "03e0aff591e484153757480e4ccba3fb89e1ba9117d9545a1aee2d3431c80f64",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Expandable Rows",
+            "code_sha256": "54be33a6b1cd7dba70eb9db0f043df0915eeb280bb462bd9bb5191a1d83a1d9c",
+            "content_sha256": "2ef25b916934808351e708119e34add417f2d1759eb0ee1e3f90e2fe706f01b1",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Pagination",
         "code_sha256": "4e76a152b0ebf30a403aa2b0a49aecc0348a2ba01f7a72c868c5adb4b2802079",
-        "content_sha256": "306fd7be9b81e759bd4c29dc00e96566e5d9a5d1dc231d40f186393a8b09c3ee",
+        "content_sha256": "20725007f3668bef0df12f0073d6af6825a28d5a33074a19e573efd9c501e9b6",
         "status": "unreviewed",
         "history": [
           {
@@ -19708,13 +19744,19 @@
             "code_sha256": "a454ff79c9291b9a5afa36c0ae8eb741b1b7af4e4a7a5e5e45e20d73f0b3b94f",
             "content_sha256": "1ee1e833e5e5c2c241d8d507abb0f5c095345a5362311076fb97fbcdf4c804e1",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Pagination",
+            "code_sha256": "4e76a152b0ebf30a403aa2b0a49aecc0348a2ba01f7a72c868c5adb4b2802079",
+            "content_sha256": "306fd7be9b81e759bd4c29dc00e96566e5d9a5d1dc231d40f186393a8b09c3ee",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Column Resizing",
         "code_sha256": "5ead27e72383d55fa9abe508904fc3a329d735ffe17fa1c676ed243e8beee538",
-        "content_sha256": "6e1c721c7adb4d6942ed58581510183ca303e7b638cff40bf5270756005a7053",
+        "content_sha256": "e465dc43282645e23f394a50b211794c40341fbf5acd4854054a8d77773f5c2b",
         "status": "unreviewed",
         "history": [
           {
@@ -19739,13 +19781,19 @@
             "code_sha256": "86e4149a975d8d48f7e35f6bf7ed50d53c8ae8f62a04edbc70beb71463db678e",
             "content_sha256": "fd3cb81a71ddb289133e6770e75ee305b6ac77ecdeabdb1511cac8426a255f7d",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Column Resizing",
+            "code_sha256": "5ead27e72383d55fa9abe508904fc3a329d735ffe17fa1c676ed243e8beee538",
+            "content_sha256": "6e1c721c7adb4d6942ed58581510183ca303e7b638cff40bf5270756005a7053",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Empty State",
         "code_sha256": "3da6023179b1e3aa4817b7b27bc6f07eae1d858b1910253020423dfafbe2af2a",
-        "content_sha256": "3a986f5f9de5904053e769c1a9cd9778db98b046172698dd6a54e52aff79d957",
+        "content_sha256": "27b4fa517b5b1251fd388fa131961d09188730264bd86989cd35e3c515eeb952",
         "status": "unreviewed",
         "history": [
           {
@@ -19775,6 +19823,12 @@
             "heading": "Empty State",
             "code_sha256": "3da6023179b1e3aa4817b7b27bc6f07eae1d858b1910253020423dfafbe2af2a",
             "content_sha256": "4c68330d2f830098882b281fa61d0274d258bc74376846c5b1e74f89dc9ad034",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Empty State",
+            "code_sha256": "3da6023179b1e3aa4817b7b27bc6f07eae1d858b1910253020423dfafbe2af2a",
+            "content_sha256": "3a986f5f9de5904053e769c1a9cd9778db98b046172698dd6a54e52aff79d957",
             "status": "unreviewed"
           }
         ]
@@ -27302,18 +27356,18 @@
   ],
   "reference_source": {
     "path": "web/src/data/reference.json",
-    "sha256": "2aa486216e3d9456786ecde0cbad37794472883be10cfe3e527fc5274aa40e42"
+    "sha256": "234f6bb20dd3f80552cdb99cf91afb03c41642d2c38013b52e00d79902033f38"
   },
   "catalog_source": {
     "path": "web/src/data/catalog.json",
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "33b69c899193aef34142aecd5ccff78e6210cd2c289380481644d35838870d96",
+    "sha256": "510d254fb31c54ce3a60a2456c59fa7896c5cbd27ac892242705b5e86ea5e803",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
-      ".shots/a11y_audit.py": "e7717693da7c89f5a80f8a0b2f426d8039b5982d967da5321ac30d95ca1e554f",
+      ".shots/a11y_audit.py": "4cbbc512c47023c51dab375e3213f520090cab5b28ef0438051dd0f869e5b35e",
       ".shots/anatomy_audit.py": "8f6798f5118908dfb95a418104ed89f60bb89565e54f59778f5a9c07823f62c7",
       ".shots/anim_audit.py": "090152877b56672703147ce72f6e833e3c0615058ca6aaa02146bd32424c6d8c",
       ".shots/api_audit.py": "8a82d7609952c64d3622f0f2d9fa41c1439829ba5f61867c0add67c87c89cd68",
@@ -27638,7 +27692,7 @@
       "crates/herogpui-components/src/avatar_group.rs": "3830169773d59791157c576c15942835f760065d56a1a53dee8df046c4195d03",
       "crates/herogpui-components/src/badge.rs": "50e29384625b1f1c203bd8774c78b577db484a7b5827fbf35c4d06daed6aa13d",
       "crates/herogpui-components/src/breadcrumbs.rs": "47dec9f13645868ec2df4ec9c8757f4e86b8ab70a796b3d54dcae5da4aff492d",
-      "crates/herogpui-components/src/button.rs": "b40d7629d448f77990d77526363bd5deaa5501ce040c50294bf5d5b540a24bfb",
+      "crates/herogpui-components/src/button.rs": "7a06515068d1ec2f0e4bb5817ccfdcc9676f62804188246ce77203f5d3e5e106",
       "crates/herogpui-components/src/button_group.rs": "d94f71e3f6ae38e08c8e17d9b6c5852eb5227d910dd2eba3a51df5678405b543",
       "crates/herogpui-components/src/calendar.rs": "affa3391267c361fa9768683d130f28b607da0e260fa7db83491a709ce0df606",
       "crates/herogpui-components/src/calendar_keys.rs": "f43d86fe94e172dcd1bb680a8be7dfb7c9f608fe2aa5b4dec3ceb373206fc6ea",
@@ -27708,7 +27762,7 @@
       "crates/herogpui-components/src/surface.rs": "8c1834486c06712ac18bfcfb32e40626df9e4026f1bd3aa554057e7995cc55a2",
       "crates/herogpui-components/src/switch.rs": "a78d1301e11e9e3e8ff2e015521993a2261d912cfaa3bf7c0a8178b84a63d384",
       "crates/herogpui-components/src/system_locale.rs": "44843c983a05c393256972ed9ada98b7869057d26796f66eef722c35a3b486d8",
-      "crates/herogpui-components/src/table.rs": "8b1bd78c2d8aa97d1a2f88a4572a62285eabd2bc4739cfe6190830886a71072f",
+      "crates/herogpui-components/src/table.rs": "93bfa96cf6cf8ce462a74e698e91fc7e36058ae6a3eeb76e7ba3a122d70d7b58",
       "crates/herogpui-components/src/tabs.rs": "dea19d5235b7673a77349ab96cf9977f365297a2c9055a319f5cadce21f9225c",
       "crates/herogpui-components/src/tag_group.rs": "1a6d95655e5568d1eda1f7aef3a84d04bb02161a007c7261601ed0ead1968727",
       "crates/herogpui-components/src/textarea.rs": "1494521cf847811cda0b747fc7e507cb85486ac8d2fbc3ad31e1726fff503ddc",
@@ -27837,8 +27891,8 @@
       "crates/herogpui-components/tests/sx_radius_parts.rs": "132daad0148dc84b72bc8bb0ea1e949aba78ad1b1581f51687d15d377955d1a0",
       "crates/herogpui-components/tests/sx_slot.rs": "ac494ce03ba99d13e09c320afdebb59eaa54ee0ec35ce5484d5acc2025413d83",
       "crates/herogpui-components/tests/table_and_drag.rs": "1157595a1a81878d71ae9b78890c4fae67699520eb79c4cd2eb27532bb86fb13",
-      "crates/herogpui-components/tests/table_deep.rs": "95e22830c065b0ab0be926ca133c453d78d081a9739343b5bef6cf44bd79bab4",
-      "crates/herogpui-components/tests/table_extras.rs": "1e89d8addd51dbfc3429fdd40ce02d1c278c229e56b0d3e74075a0a9f24c87eb",
+      "crates/herogpui-components/tests/table_deep.rs": "dceab0515fb6a88305786aad4988015032a9e1726bcaa68f563a17b26ebb982c",
+      "crates/herogpui-components/tests/table_extras.rs": "e2f50ba8c4430ef9883b674d587e59685478ee071933860a966fe212cbc44ad5",
       "crates/herogpui-components/tests/table_tabs_accordion.rs": "b048ee54dd670c2331fab07e469ceeae6a17f414510e4ac3f08a287de553398f",
       "crates/herogpui-components/tests/tabs_deep.rs": "6db4e65efafbd89ebd32b2ffd292b071bf7fce58ab95004c337f464abad7d165",
       "crates/herogpui-components/tests/tag_geometry_deep.rs": "d5e1d20d69061f57a648abf8e8184e2bc3e67e64f8fb3d8436f5e2c887f2406f",
@@ -27952,7 +28006,7 @@
       "gallery/src/pages/components/collections.rs": "b6136f6f8d3a6504fd86fef55f6f2b17fec3e4c5e80abea819a6703f25c0854e",
       "gallery/src/pages/components/colors.rs": "babd9765819d24d143c4247b85f184be7cd5adeb0617545bf50093ce6fd5b9d1",
       "gallery/src/pages/components/controls.rs": "71aedd38f1954b083d8d348fd445baae23c3ee7a8d76eedbe6818e4b55e2e205",
-      "gallery/src/pages/components/data_display.rs": "509c5f8aec165e7b8d5f91b7550ecfc8b21e77b714ec697fde076a9c769696fa",
+      "gallery/src/pages/components/data_display.rs": "b6d1e7c3a077be6b46a19e434b5dc29f9c88bf4edd12eb321eac2c3da20bb7a6",
       "gallery/src/pages/components/date_and_time.rs": "4021cfeefb81eb0c57fcb7ed23097e4e6b0fc1dd2a76b4d7bfdc4d99f8a8245b",
       "gallery/src/pages/components/feedback.rs": "9231bffd691b5223645d68ca5aae1bc1c7eb1ddc1ab93f741a5898bef6bd33f5",
       "gallery/src/pages/components/forms.rs": "e434aaf1705eebc80d9dfbce7698f69b122f773dc4e3d1a564e0db0c20b4bcc7",
@@ -27974,7 +28028,7 @@
       "gallery/src/pages/reference_metadata/collections.rs": "d9470fd574849ba629fd4d84b243337b15c801c07e91c72d44bc8b43d3ffc108",
       "gallery/src/pages/reference_metadata/colors.rs": "cc602697171115013bcf08105579d0e5f7d2848445e1386a8639984af192c8c1",
       "gallery/src/pages/reference_metadata/controls.rs": "03419edae46a952ca3efd9e9c733a18c0216280f96d1c21f043602f7ea3e66de",
-      "gallery/src/pages/reference_metadata/data_display.rs": "95ff28571b95156c0212d8a0e81a4a83f2b3658f5c66e7f08dbc03c4efa29101",
+      "gallery/src/pages/reference_metadata/data_display.rs": "42a8c8cefea06210a892922e5c85d8dc77571ec4416f772d57d0dae1161011e7",
       "gallery/src/pages/reference_metadata/date_and_time.rs": "a4bed55cb6081c1110d3faec336de8d19e560697cb2d6a9c47ca1d2257ad3eea",
       "gallery/src/pages/reference_metadata/feedback.rs": "0da5a8a2c5d8c24de629c879811f494b08383c27fa6d980d7bd2e7415a18b253",
       "gallery/src/pages/reference_metadata/forms.rs": "9e8f3e9074ea5dddfc3760ec953adc79861eb54a0e18f613db1e2d9b4c1d7ec1",
@@ -28098,10 +28152,10 @@
       "web/src/data/catalog.json": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96",
       "web/src/data/extensions.json": "375d5fd6d08d1415ce837de7ca33895199d80945c1a63470589b276a99fc82b9",
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
-      "web/src/data/reference.json": "2aa486216e3d9456786ecde0cbad37794472883be10cfe3e527fc5274aa40e42",
+      "web/src/data/reference.json": "234f6bb20dd3f80552cdb99cf91afb03c41642d2c38013b52e00d79902033f38",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "1325819861c84fc7ac9b965938766c2496a44ef87695b6b610957ff77fd8bfbb",
-      "web/src/data/wasm-parity.json": "6e344c8e576023f390502a358188eeb327e1174acc1b303cdde6726ab8fdaf0d",
+      "web/src/data/rust-examples.json": "de0d1e84d46c66bb89f382061244bb50ffd0eb9d7a7c5644ad893888b41744f5",
+      "web/src/data/wasm-parity.json": "f60ff6fd703bc648c3098c223306eaebf98c1ad0989d5c494e4cc4c5cdebdbe9",
       "web/src/data/wasm-sections.json": "440151f01d11921f31dd4ea0a8d114c47534a6a967347f2d24f46cf6846aaca5",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -150944,7 +150998,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "6518fc0a06be5f18da73b84d71964fcde502785c1797dfc41ca17138864c5811",
-        "contentSha256": "379a06b5fa48bc706df4e1e965556a4455916761b62bf28ae571e480c8f08201",
+        "contentSha256": "31b5ef6192b636a94f2c02c1dd046298629f6171d1e4138ee4df737a079037b6",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
       },
       "history": [
@@ -151206,6 +151260,43 @@
             "contentSha256": "fc36ed826e5db0e8c0e0cea3702271b69f628ca22b513ee356e90f4c0381f4cd",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
           }
+        },
+        {
+          "id": "gallery/table/usage",
+          "component": "Table",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Usage"
+          },
+          "port": {
+            "module": "table",
+            "galleryPage": "Table",
+            "gallerySection": "Usage",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "6518fc0a06be5f18da73b84d71964fcde502785c1797dfc41ca17138864c5811",
+            "contentSha256": "379a06b5fa48bc706df4e1e965556a4455916761b62bf28ae571e480c8f08201",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
+          }
         }
       ]
     },
@@ -151242,7 +151333,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "d15f629bab162fd50fff6d97fdc52ff41e2efe8fd71777fe569aa246bb079648",
-        "contentSha256": "1b1e37b9fd6fbdef70f6e15f2b4d8e8c9c0e8e49ab8e06e75c7526165829c273",
+        "contentSha256": "07fc9bc3ea643d7a07c10b1b9359b2cf09eff2ae16e6195e8bac59ef386917fa",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
       },
       "history": [
@@ -151467,6 +151558,43 @@
             "contentSha256": "b4ebf2878bf4014ecf73adc437c615ac71c483b84238c488f2c60d15d51e96f4",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
           }
+        },
+        {
+          "id": "gallery/table/secondary-variant",
+          "component": "Table",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Secondary Variant"
+          },
+          "port": {
+            "module": "table",
+            "galleryPage": "Table",
+            "gallerySection": "Secondary Variant",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "d15f629bab162fd50fff6d97fdc52ff41e2efe8fd71777fe569aa246bb079648",
+            "contentSha256": "1b1e37b9fd6fbdef70f6e15f2b4d8e8c9c0e8e49ab8e06e75c7526165829c273",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
+          }
         }
       ]
     },
@@ -151503,7 +151631,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "1766879dda79ad94d80b76b8605550616ed14789252997f4ad81608d1ad5d59e",
-        "contentSha256": "34d1b066006a7355989746a8794834d5441ec53f317dfe4eb603fdd11f13690e",
+        "contentSha256": "a582a7f8b909cfab53f57eb33db47447e22ac52cb1a7ee2146e968412ff3bef5",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
       },
       "history": [
@@ -151691,6 +151819,43 @@
             "contentSha256": "f7a7c0e5ac819d8009fd0de8189a592e1c621bc280afced505de20d897dfcfc4",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
           }
+        },
+        {
+          "id": "gallery/table/async-loading",
+          "component": "Table",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Async Loading"
+          },
+          "port": {
+            "module": "table",
+            "galleryPage": "Table",
+            "gallerySection": "Async Loading",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "1766879dda79ad94d80b76b8605550616ed14789252997f4ad81608d1ad5d59e",
+            "contentSha256": "34d1b066006a7355989746a8794834d5441ec53f317dfe4eb603fdd11f13690e",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
+          }
         }
       ]
     },
@@ -151727,7 +151892,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "8487ca81cce575a9a94c28ff11cc28b15061a8b4bf8281c0f4e3daff6874b4ab",
-        "contentSha256": "ca6f5777b8c44c662c4664021c2e88b431948f70aa6c3b69233d2695182af27c",
+        "contentSha256": "94e120c258ca21c8560d544aa5f37af46517c431133ddf9d4f04a9c9fb82aee0",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
       },
       "history": [
@@ -151952,6 +152117,43 @@
             "contentSha256": "d78028afd2c1a6f2da9cfca3d8e6e5fc9b51900d228eee7b874da62fd59bbc5a",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
           }
+        },
+        {
+          "id": "gallery/table/sorting",
+          "component": "Table",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Sorting"
+          },
+          "port": {
+            "module": "table",
+            "galleryPage": "Table",
+            "gallerySection": "Sorting",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "8487ca81cce575a9a94c28ff11cc28b15061a8b4bf8281c0f4e3daff6874b4ab",
+            "contentSha256": "ca6f5777b8c44c662c4664021c2e88b431948f70aa6c3b69233d2695182af27c",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
+          }
         }
       ]
     },
@@ -151988,7 +152190,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "0ecb7d6052c19a6c5b467d76c226abc47c3f3865fa0997b9ede03a0a35fb2f2e",
-        "contentSha256": "0586c36cb3131e30b9c75a027f87d05e8b5bb23449c8e8d1e3f33d9b7de2b13a",
+        "contentSha256": "84d303e3f4ed6db88e2eb24be378e648d4dba5fa03af07a409fe9d95527ff2fc",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
       },
       "history": [
@@ -152213,6 +152415,43 @@
             "contentSha256": "f3c5d234dde1f2891226d641616c741ea9cfc311a909ab05a1669f047fb2dd4e",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
           }
+        },
+        {
+          "id": "gallery/table/selection",
+          "component": "Table",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Selection"
+          },
+          "port": {
+            "module": "table",
+            "galleryPage": "Table",
+            "gallerySection": "Selection",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "0ecb7d6052c19a6c5b467d76c226abc47c3f3865fa0997b9ede03a0a35fb2f2e",
+            "contentSha256": "0586c36cb3131e30b9c75a027f87d05e8b5bb23449c8e8d1e3f33d9b7de2b13a",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
+          }
         }
       ]
     },
@@ -152248,8 +152487,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "54be33a6b1cd7dba70eb9db0f043df0915eeb280bb462bd9bb5191a1d83a1d9c",
-        "contentSha256": "2ef25b916934808351e708119e34add417f2d1759eb0ee1e3f90e2fe706f01b1",
+        "codeSha256": "93c68b134d4e83ea1023aaa010a858560098a2b2f661b79a4821a95086a1e582",
+        "contentSha256": "8556a8648d5912d9dfa574c8c1ec289ae4e7ab39df000293dda6ae3d013d16af",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
       },
       "history": [
@@ -152400,6 +152639,43 @@
             "contentSha256": "03e0aff591e484153757480e4ccba3fb89e1ba9117d9545a1aee2d3431c80f64",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
           }
+        },
+        {
+          "id": "gallery/table/expandable-rows",
+          "component": "Table",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Expandable Rows"
+          },
+          "port": {
+            "module": "table",
+            "galleryPage": "Table",
+            "gallerySection": "Expandable Rows",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "54be33a6b1cd7dba70eb9db0f043df0915eeb280bb462bd9bb5191a1d83a1d9c",
+            "contentSha256": "2ef25b916934808351e708119e34add417f2d1759eb0ee1e3f90e2fe706f01b1",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
+          }
         }
       ]
     },
@@ -152436,7 +152712,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "4e76a152b0ebf30a403aa2b0a49aecc0348a2ba01f7a72c868c5adb4b2802079",
-        "contentSha256": "306fd7be9b81e759bd4c29dc00e96566e5d9a5d1dc231d40f186393a8b09c3ee",
+        "contentSha256": "20725007f3668bef0df12f0073d6af6825a28d5a33074a19e573efd9c501e9b6",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
       },
       "history": [
@@ -152624,6 +152900,43 @@
             "contentSha256": "1ee1e833e5e5c2c241d8d507abb0f5c095345a5362311076fb97fbcdf4c804e1",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
           }
+        },
+        {
+          "id": "gallery/table/pagination",
+          "component": "Table",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Pagination"
+          },
+          "port": {
+            "module": "table",
+            "galleryPage": "Table",
+            "gallerySection": "Pagination",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "4e76a152b0ebf30a403aa2b0a49aecc0348a2ba01f7a72c868c5adb4b2802079",
+            "contentSha256": "306fd7be9b81e759bd4c29dc00e96566e5d9a5d1dc231d40f186393a8b09c3ee",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
+          }
         }
       ]
     },
@@ -152660,7 +152973,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "5ead27e72383d55fa9abe508904fc3a329d735ffe17fa1c676ed243e8beee538",
-        "contentSha256": "6e1c721c7adb4d6942ed58581510183ca303e7b638cff40bf5270756005a7053",
+        "contentSha256": "e465dc43282645e23f394a50b211794c40341fbf5acd4854054a8d77773f5c2b",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
       },
       "history": [
@@ -152848,6 +153161,43 @@
             "contentSha256": "fd3cb81a71ddb289133e6770e75ee305b6ac77ecdeabdb1511cac8426a255f7d",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
           }
+        },
+        {
+          "id": "gallery/table/column-resizing",
+          "component": "Table",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Column Resizing"
+          },
+          "port": {
+            "module": "table",
+            "galleryPage": "Table",
+            "gallerySection": "Column Resizing",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "5ead27e72383d55fa9abe508904fc3a329d735ffe17fa1c676ed243e8beee538",
+            "contentSha256": "6e1c721c7adb4d6942ed58581510183ca303e7b638cff40bf5270756005a7053",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
+          }
         }
       ]
     },
@@ -152884,7 +153234,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "3da6023179b1e3aa4817b7b27bc6f07eae1d858b1910253020423dfafbe2af2a",
-        "contentSha256": "3a986f5f9de5904053e769c1a9cd9778db98b046172698dd6a54e52aff79d957",
+        "contentSha256": "27b4fa517b5b1251fd388fa131961d09188730264bd86989cd35e3c515eeb952",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
       },
       "history": [
@@ -153107,6 +153457,43 @@
             "reference": "web/src/data/reference.json",
             "codeSha256": "3da6023179b1e3aa4817b7b27bc6f07eae1d858b1910253020423dfafbe2af2a",
             "contentSha256": "4c68330d2f830098882b281fa61d0274d258bc74376846c5b1e74f89dc9ad034",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
+          }
+        },
+        {
+          "id": "gallery/table/empty-state",
+          "component": "Table",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Empty State"
+          },
+          "port": {
+            "module": "table",
+            "galleryPage": "Table",
+            "gallerySection": "Empty State",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "3da6023179b1e3aa4817b7b27bc6f07eae1d858b1910253020423dfafbe2af2a",
+            "contentSha256": "3a986f5f9de5904053e769c1a9cd9778db98b046172698dd6a54e52aff79d957",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx"
           }
         }
@@ -176983,7 +177370,7 @@
       ]
     }
   ],
-  "verification_sha256": "d156cfe2b26086875c90e4b5e231d9e2efc3f293f9e0494df78a76093e302f19",
+  "verification_sha256": "f83e4ec6ac4febd735296c08f0ccca72ca6583acf683c620b2cb1d31397d7794",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -180521,11 +180908,11 @@
     },
     {
       "path": "docs/parity/runs/native-table-routes.json",
-      "sha256": "597b9430c015691a304e78470c7281db2425ccd325e4beac6160248169e7e75c",
+      "sha256": "7fe27dab570e1f2638c6228bebf0149ecc4e9b8e9441956489f02bdf1a31a412",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "33b69c899193aef34142aecd5ccff78e6210cd2c289380481644d35838870d96"
+        "source_sha256": "510d254fb31c54ce3a60a2456c59fa7896c5cbd27ac892242705b5e86ea5e803"
       },
       "current": true,
       "counts": {
@@ -181612,11 +181999,11 @@
     },
     {
       "path": "docs/parity/runs/wasm-table-narrow.json",
-      "sha256": "73e3d419000fbe6c6291af04c753c99b1f2bfde0bb956081f0ec6ac4f67efb0e",
+      "sha256": "d782c0a9a1090676effc9bcc9adee7e0b117f3fd14158465e42e948dfb9e5b79",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "inputs_sha256": "16ee9ff6944082619b145c9b2c06c925f1606bf859cc1ebb57637cbd509e5a85"
+        "inputs_sha256": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b"
       },
       "current": true,
       "counts": {
@@ -181651,11 +182038,11 @@
     },
     {
       "path": "docs/parity/runs/wasm-table-wide.json",
-      "sha256": "3e80925fd8d810debc3c02e4a9ca84f9cc676cee816211d6d1ed524254d7bfba",
+      "sha256": "6b6baac50e798234eaa5f2cb4877ce29e8df4c05d2278626ab29b3c400d3f283",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "inputs_sha256": "16ee9ff6944082619b145c9b2c06c925f1606bf859cc1ebb57637cbd509e5a85"
+        "inputs_sha256": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b"
       },
       "current": true,
       "counts": {

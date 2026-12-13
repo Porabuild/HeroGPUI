@@ -454,20 +454,24 @@ fn table_tree_column_indent_advances_one_rem_per_level(cx: &mut TestAppContext) 
             .into_any_element()
     });
 
-    for _ in 0..3 {
-        flush_frame(cx);
+    for (width, toggle) in [(767., 36.), (768., 32.)] {
+        cx.simulate_resize(gpui::size(px(width), px(600.)));
+        for _ in 0..3 {
+            flush_frame(cx);
+        }
+        let root = cx.debug_bounds("tree-indent-root-label").unwrap();
+        let child = cx.debug_bounds("tree-indent-child-label").unwrap();
+        let leaf = cx.debug_bounds("tree-indent-leaf-label").unwrap();
+        // The two parents have a button and gap. The tagged leaf has
+        // neither. Subtract those to compare the actual cell insets.
+        let start = cx
+            .debug_bounds("table-tree-indent-scroll-x")
+            .unwrap()
+            .left();
+        assert_eq!(root.left() - start - px(toggle + 4.), px(16.));
+        assert_eq!(child.left() - start - px(toggle + 4.), px(32.));
+        assert_eq!(leaf.left() - start, px(48.));
     }
-    let root = cx
-        .debug_bounds("tree-indent-root-label")
-        .expect("the root tree label paints");
-    let child = cx
-        .debug_bounds("tree-indent-child-label")
-        .expect("the child tree label paints");
-    let leaf = cx
-        .debug_bounds("tree-indent-leaf-label")
-        .expect("the grandchild tree label paints");
-    assert_eq!(child.origin.x - root.origin.x, px(16.));
-    assert_eq!(leaf.origin.x - child.origin.x, px(16.));
 }
 
 fn press_mod_a(cx: &mut VisualTestContext) {
@@ -480,8 +484,8 @@ fn press_mod_a(cx: &mut VisualTestContext) {
 
 /// v3's tree-table example controls `expandedKeys` through
 /// `onExpandedChange`. The first data row starts after the ~37px header; its
-/// chevron is 18px square after the tree cell's 16px left padding, so (29, 58)
-/// is its centre inside the primary table's 4px tray.
+/// toggle follows the tree cell's 16px left padding, so (29, 58) is
+/// inside the button at both responsive sizes.
 #[gpui::test]
 fn table_tree_chevron_reports_expand_then_collapse(cx: &mut TestAppContext) {
     let expanded = Rc::new(RefCell::new(Vec::<SharedString>::new()));

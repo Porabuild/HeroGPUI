@@ -3,6 +3,102 @@
 
 use super::*;
 
+/// Include the cell's 16px padding on both sides.
+fn table_text_width(window: &gpui::Window, copy: &'static str, size: f32, medium: bool) -> f32 {
+    let mut run = window.text_style().to_run(copy.len());
+    if medium {
+        run.font.weight = gpui::FontWeight::MEDIUM;
+    }
+    let line = window
+        .text_system()
+        .shape_line(copy.into(), px(size), &[run], None);
+    f32::from(line.width) + 32.
+}
+
+#[derive(gpui::IntoElement)]
+struct FileTable {
+    table: h::Table,
+    expanded: Vec<SharedString>,
+}
+
+impl FileTable {
+    // Preorder records with stable keys and direct parent keys.
+    const FILES: [(&'static str, &'static str, [&'static str; 3]); 7] = [
+        ("1", "", ["Documents", "Directory", "10/20/2025"]),
+        ("2", "1", ["Project", "Directory", "8/2/2025"]),
+        ("3", "2", ["Weekly Report", "File", "7/10/2025"]),
+        ("4", "2", ["Budget", "File", "8/20/2025"]),
+        ("5", "", ["Photos", "Directory", "2/3/2026"]),
+        ("6", "5", ["Image 1", "File", "1/23/2026"]),
+        ("7", "5", ["Image 2", "File", "2/3/2026"]),
+    ];
+
+    fn children(parent: &str) -> Vec<h::TableRow> {
+        Self::FILES
+            .into_iter()
+            .filter(|(_, owner, _)| *owner == parent)
+            .map(|(key, _, cells)| {
+                h::TableRow::from_text(cells)
+                    .key(key)
+                    .text_value(cells[0])
+                    .children(Self::children(key))
+            })
+            .collect()
+    }
+
+    fn visible_depth(&self, mut parent: &str) -> Option<usize> {
+        let mut depth = 0;
+        while !parent.is_empty() {
+            if !self.expanded.iter().any(|key| key.as_ref() == parent) {
+                return None;
+            }
+            parent = Self::FILES.iter().find(|(key, _, _)| *key == parent)?.1;
+            depth += 1;
+        }
+        Some(depth)
+    }
+}
+
+impl RenderOnce for FileTable {
+    fn render(self, window: &mut gpui::Window, _cx: &mut gpui::App) -> impl IntoElement {
+        let headings = ["Name", "Type", "Date Modified"];
+        let mut widths = headings.map(|label| table_text_width(window, label, 12., true));
+        let button = if window.viewport_size().width < px(768.) {
+            36.
+        } else {
+            32.
+        };
+        for (key, owner, cells) in Self::FILES {
+            let Some(depth) = self.visible_depth(owner) else {
+                continue;
+            };
+            let branch = Self::FILES.iter().any(|(_, parent, _)| *parent == key);
+            let mut row = cells.map(|cell| table_text_width(window, cell, 14., false));
+            row[0] += 16. * depth as f32 + if branch { button + 4. } else { 0. };
+            for (width, value) in widths.iter_mut().zip(row) {
+                *width = width.max(value);
+            }
+        }
+        let mut table = self.table.expanded_keys(self.expanded);
+        let scale = (520. / widths.iter().sum::<f32>()).max(1.);
+        let mut edge = 0.0_f32;
+        for (i, label) in headings.into_iter().enumerate() {
+            let start = edge.round();
+            edge += widths[i] * scale;
+            table = table.column(
+                h::TableColumn::new(label)
+                    .is_row_header(i == 0)
+                    .default_width_fr(widths[i])
+                    .min_width(px(edge.round() - start)),
+            );
+        }
+        for row in Self::children("") {
+            table = table.tree_row(row);
+        }
+        table
+    }
+}
+
 /// The tagged roster examples share their column sizing and row identities.
 #[derive(gpui::IntoElement)]
 struct TeamTable {
@@ -219,16 +315,7 @@ impl RenderOnce for TeamTable {
         // For these single-line cells the browser distributes space in
         // proportion to each column's widest padded text. Shape whole strings
         // before layout so the web canvas never feeds stretched bounds back.
-        let measure = |copy: &'static str, size, medium| {
-            let mut run = window.text_style().to_run(copy.len());
-            if medium {
-                run.font.weight = gpui::FontWeight::MEDIUM;
-            }
-            let line = window
-                .text_system()
-                .shape_line(copy.into(), px(size), &[run], None);
-            f32::from(line.width) + 32.
-        };
+        let measure = |copy, size, medium| table_text_width(window, copy, size, medium);
         let headings = Self::HEADINGS;
         let widths: [f32; 4] = std::array::from_fn(|i| {
             rows.iter()
@@ -685,7 +772,7 @@ impl Gallery {
 
     pub fn page_table(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let table_page = self.demo_value("tbl-page", 1.) as usize;
-        let tbl_expanded = self.demo_selection("tbl-expanded");
+
         let build = |id: &'static str| {
             h::Table::new(vec!["Name".into(), "Role".into(), "Status".into()])
                 .id(id)
@@ -831,48 +918,21 @@ impl Gallery {
                     ])).into_any_element(),
                 ),
                 (
-                    "Expandable Rows", "A row's children are nested under it, and `expandedKeys` decides which parents show theirs. The chevron sits in the tree column; Right expands the focused parent, and Left collapses it or returns the row cursor to its parent.",
+                    "Expandable Rows", "Documents starts open. Use the row buttons or press Right to expand a directory. Left collapses it or returns focus to its parent.",
                     stretch_col(vec![
-                        {
-                            h::Table::new(vec![])
-                                .column(h::TableColumn::new("Title").is_row_header(true))
-                                .column("Type")
-                                .column("Modified")
+                        FileTable {
+                            expanded: self.demo_selections.get("tbl-expanded").cloned()
+                                .unwrap_or_else(|| vec!["1".into()]),
+                            table: h::Table::new(vec![])
                                 .id("tbl-expandable-rows").aria_label("Files")
                                 .tree_column(0)
-                                .expanded_keys(tbl_expanded.iter().cloned())
                                 .on_expanded_change(cx.listener(
                                     |this, keys: &[SharedString], _, cx| {
                                         this.set_demo_selection("tbl-expanded", keys.to_vec());
                                         cx.notify();
                                     },
-                                ))
-                                .tree_row(
-                                    h::TableRow::from_text(["Documents", "Folder", "8/2/2025"])
-                                    .key("documents")
-                                    .children(vec![
-                                        h::TableRow::from_text(["Reports", "Folder", "8/2/2025"])
-                                        .key("reports")
-                                        .children(vec![
-                                            h::TableRow::from_text(["Weekly Report", "File", "7/10/2025"])
-                                            .key("weekly"),
-                                            h::TableRow::from_text(["Budget", "File", "8/20/2025"])
-                                            .key("budget"),
-                                        ]),
-                                        h::TableRow::from_text(["Contract.pdf", "File", "6/1/2025"])
-                                        .key("contract"),
-                                    ]),
-                                )
-                                .tree_row(
-                                    h::TableRow::from_text(["Photos", "Folder", "5/5/2025"])
-                                    .key("photos")
-                                    .children(vec![
-                                        h::TableRow::from_text(["Holiday.jpg", "Image", "5/5/2025"])
-                                        .key("holiday"),
-                                    ]),
-                                )
-                                .into_any_element()
-                        },
+                                )),
+                        }.into_any_element(),
                     ]),
                 ),
                 (
@@ -1295,6 +1355,29 @@ impl Gallery {
 #[cfg(test)]
 mod team_table_tests {
     use super::*;
+
+    #[test]
+    fn file_table_hides_descendants_of_collapsed_ancestors() {
+        let names = |keys: &[&'static str]| {
+            let files = FileTable {
+                table: h::Table::new(vec![]),
+                expanded: keys.iter().copied().map(SharedString::from).collect(),
+            };
+            FileTable::FILES
+                .into_iter()
+                .filter_map(|(_, parent, cells)| {
+                    files.visible_depth(parent).map(|depth| (cells[0], depth))
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            names(&["1"]),
+            [("Documents", 0), ("Project", 1), ("Photos", 0)]
+        );
+        assert_eq!(names(&["2"]), names(&[]));
+        assert_eq!(names(&["1", "2"])[2], ("Weekly Report", 2));
+        assert_eq!(names(&["1", "2", "5"]).len(), 7);
+    }
 
     #[test]
     fn team_table_sorting_preserves_equal_status_order() {

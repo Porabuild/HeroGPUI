@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "16ee9ff6944082619b145c9b2c06c925f1606bf859cc1ebb57637cbd509e5a85",
+  "inputsSha256": "e6171e3f9f396b335fef5f440a23c2ad206222ce44a09986f494c0ba8b525c5b",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -2715,8 +2715,8 @@
       "descriptionSha256": "4c5ed6f0ef116ce24c2e4755acc24dabf85a37fd4fe7d6aeadd884fe969d27bf"
     },
     "table/Expandable Rows": {
-      "codeSha256": "18e6945ef417990aabc8b398f8c99307ce2bd3fe37fc123cf8f287c282f818c6",
-      "descriptionSha256": "6b4e3c8a3d66ea6756b01813de85a854690de5be51a4016d4e15538b276c2147"
+      "codeSha256": "4c7f1d749fa20f9379f0e5edcb02247bc32c4cc9f17386e06e7aaf1d7d740bfb",
+      "descriptionSha256": "dba2694c708f7e345064a689c7eadf30a3e88c32c427c294ec3d859ec1454041"
     },
     "table/Frozen Columns": {
       "codeSha256": "6c301428912f29bea38a85fcd1067bba0a1a275e81d7f7a85cb3cf2c38b248eb",

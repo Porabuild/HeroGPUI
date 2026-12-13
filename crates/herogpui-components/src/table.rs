@@ -707,6 +707,71 @@ fn tree_column_padding(depth: usize) -> Option<Pixels> {
     (depth > 0).then(|| px(16. * (depth as f32 + 1.)))
 }
 
+/// Expansion reveals all direct children together. The projection lists
+/// them in collection order, interleaved with descendants. Group by the
+/// parent key, including the root group, without building virtual cells.
+fn tree_positions(rows: &[(bool, Option<SharedString>)]) -> Vec<(usize, usize)> {
+    let mut counts = std::collections::HashMap::new();
+    let mut positions = Vec::with_capacity(rows.len());
+    for (_, parent) in rows {
+        let count = counts.entry(parent).or_insert(0);
+        positions.push((*count, 0));
+        *count += 1;
+    }
+    for ((_, parent), (_, total)) in rows.iter().zip(&mut positions) {
+        *total = counts[parent];
+    }
+    positions
+}
+
+#[derive(IntoElement)]
+struct TreeToggle {
+    id: gpui::ElementId,
+    expanded: bool,
+    button: crate::button::Button,
+}
+
+impl RenderOnce for TreeToggle {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        // The button remounts its animated skin on press and release. Keep
+        // both the rotation and its clock above that changing element path.
+        let reduced = cx.reduce_motion();
+        let target = if self.expanded { 1.0_f32 } else { 0. };
+        let mut rotation = crate::anim::Tween::keyed(&self.id, "tree-rotation", target, window, cx);
+        rotation.snap_if_reduced(reduced);
+        let progress = if rotation.animates(reduced) {
+            let now = cx.background_executor().now();
+            let start = window.use_keyed_state(
+                element_id::indexed(&self.id, "tree-start", rotation.generation()),
+                cx,
+                |_, _| now,
+            );
+            let elapsed = (now - *start.read(cx)).as_secs_f32() / 0.150;
+            if elapsed >= 1. {
+                rotation.settle();
+                target
+            } else {
+                window.request_animation_frame();
+                let amount = crate::anim::tailwind_default_ease()(elapsed);
+                let value = rotation.from() + (target - rotation.from()) * amount;
+                rotation.value().set(value);
+                value
+            }
+        } else {
+            target
+        };
+        self.button.child(
+            gpui::svg()
+                .size(px(16.))
+                .path(icons::CHEVRON_RIGHT)
+                .text_color(cx.colors().muted)
+                .with_transformation(gpui::Transformation::rotate(gpui::radians(
+                    progress * std::f32::consts::FRAC_PI_2,
+                ))),
+        )
+    }
+}
+
 /// The horizontal extent of the direct children that a cell lays out. GPUI
 /// reports absolute child bounds, so taking their union keeps a label and a
 /// sort indicator together while ignoring an empty cell. One-pixel separator
@@ -1492,16 +1557,13 @@ struct RowCollection {
     virtual_typeahead_indices: Option<Vec<usize>>,
     /// The row the keyboard cursor rings, when the body owns focus.
     cursor_at: Option<usize>,
-    /// Whether any row in this table is expandable at all: a flat table
-    /// keeps its cells flush, rather than reserving a chevron's width.
-    tree_column_has_children: bool,
 }
 
 /// The per-render row facts [`Table::row_ctx`] folds into a [`RowCtx`].
 struct RowCtxRows {
+    sibling_positions: Option<Vec<(usize, usize)>>,
     row_keys: Vec<SharedString>,
     cursor: Option<usize>,
-    tree_column_has_children: bool,
     expanded: std::rc::Rc<Vec<SharedString>>,
     is_tree: bool,
     virtualized: bool,
@@ -1717,16 +1779,16 @@ impl RenderOnce for Table {
             typeahead_labels,
             virtual_typeahead_indices,
             cursor_at,
-            tree_column_has_children,
         } = rows;
+        let sibling_positions = is_tree.then(|| tree_positions(&tree_rows));
         let ctx = std::rc::Rc::new(self.row_ctx(
             &base_id,
             &state,
             &tracks,
             RowCtxRows {
                 row_keys: visible_collection_keys,
+                sibling_positions,
                 cursor: cursor_at,
-                tree_column_has_children,
                 expanded: expanded_keys.clone(),
                 is_tree,
                 virtualized: virtual_body.projection.is_some(),
@@ -2439,17 +2501,6 @@ impl Table {
         } else {
             None
         };
-        // Whether any row in this table is expandable at all: a flat table
-        // keeps its cells flush, rather than reserving a chevron's width.
-        let tree_column_has_children = virtual_projection.as_ref().map_or_else(
-            || flat.iter().any(|(_, _, has, _, _)| *has),
-            |projection| {
-                projection
-                    .visible
-                    .iter()
-                    .any(|(_, _, metadata)| metadata.has_children)
-            },
-        );
         RowCollection {
             flat,
             tree_rows,
@@ -2457,7 +2508,6 @@ impl Table {
             typeahead_labels,
             virtual_typeahead_indices,
             cursor_at,
-            tree_column_has_children,
         }
     }
 
@@ -2496,12 +2546,12 @@ impl Table {
                 .collect(),
             row_header_columns: self.columns.iter().map(|c| c.is_row_header).collect(),
             tree_column: self.tree_column,
-            tree_column_has_children: rows.tree_column_has_children,
             selectable: self.selection_mode != SelectionMode::None,
             selection_mode: self.selection_mode,
             selection_behavior: self.selection_behavior,
             selected_keys: self.selected_keys.clone(),
             row_keys: rows.row_keys,
+            sibling_positions: rows.sibling_positions,
             disabled_keys: self.disabled_keys.clone(),
             disallow_empty_selection: self.disallow_empty_selection,
             expanded: rows.expanded,
@@ -4920,6 +4970,7 @@ fn edge_corner_rounding(
 }
 
 struct RowCtx {
+    sibling_positions: Option<Vec<(usize, usize)>>,
     /// The table's id, so one table's row ids cannot collide with another's.
     /// Every row part is scoped off it.
     id: gpui::ElementId,
@@ -4932,7 +4983,6 @@ struct RowCtx {
     widths: Vec<(Option<Pixels>, Option<Pixels>, Option<Pixels>, f32)>,
     row_header_columns: Vec<bool>,
     tree_column: usize,
-    tree_column_has_children: bool,
     selectable: bool,
     selection_mode: SelectionMode,
     selection_behavior: SelectionBehavior,
@@ -5064,12 +5114,8 @@ impl RowCtx {
             // `'aria-expanded': hasChildRows ? ... : undefined` and
             // `'aria-level': treeNode.level + 1`.
             //
-            // The `aria-posinset`/`aria-setsize` half of that tree block is
-            // *not* stated, and not because gpui lacks the builders: upstream
-            // counts a row's siblings out of the tree collection, and what
-            // reaches this function is the flattened list of *visible* rows
-            // plus this row's own depth. The sibling count at that depth is
-            // not derivable from it, and a guess is worse than silence.
+            // Tree rows report position among immediate siblings instead
+            // of a virtual flat row index (useTableRow.mjs).
             .map(|el| {
                 a11y::observe(el, cx, row_anchor.then_some(&self.focus), |row| {
                     row.a11y_named(a11y::Role::Row, &a11y::Name::maybe(row_name))
@@ -5077,7 +5123,11 @@ impl RowCtx {
                         .when(self.selection_mode != SelectionMode::None, |row| {
                             row.a11y_selected(is_selected)
                         })
-                        .when(self.virtualized, |row| row.a11y_row_index(i))
+                        .when(self.virtualized && !self.is_tree, |row| row.a11y_row_index(i))
+                        .when_some(self.sibling_positions.as_ref(), |row, positions| {
+                            let (index, count) = positions[i];
+                            row.a11y_set_position(index, count)
+                        })
                         .when(self.is_tree, |row| row.a11y_level(depth))
                         .when(self.is_tree && has_children, |row| {
                             row.a11y_expanded(self.expanded.iter().any(|k| k == tree_key))
@@ -5384,13 +5434,11 @@ impl RowCtx {
             } else {
                 0.
             };
-            // Only the cell's own content: the tree column's chevron or
-            // spacer, then the caller's element. The rings a focused row or a
+            // Only the cell's own content: the optional chevron and
+            // the caller's element. The rings a focused row or a
             // selected cell add after them are `inset_0` overlays as wide as
             // the cell, and measuring them grew the floor every frame.
-            let content_children = 1 + usize::from(
-                c == tree_column && (has_children || depth > 0 || self.tree_column_has_children),
-            );
+            let content_children = 1 + usize::from(c == tree_column && has_children);
             cell_el = cell_el.on_children_prepainted(move |bounds, _, cx| {
                 let content =
                     intrinsic_children_width(&bounds[..content_children.min(bounds.len())]);
@@ -5421,18 +5469,13 @@ impl RowCtx {
                 "cell",
                 c,
             ));
-        // The tree column carries the indent and the chevron; a row with
-        // no children still indents, so siblings line up.
+        // The tagged tree gives leaves only their level indentation.
         if c == tree_column {
             if let Some(padding) = tree_column_padding(depth) {
                 cell_el = cell_el.pl(padding);
             }
             if has_children {
-                cell_el = cell_el.child(self.tree_chevron(paint, cx));
-            } else if depth > 0 || self.tree_column_has_children {
-                // A leaf keeps the chevron's width so its text lines up
-                // with its expandable siblings'.
-                cell_el = cell_el.child(gpui::div().size(px(18.)).flex_shrink_0());
+                cell_el = cell_el.gap(px(4.)).child(self.tree_chevron(paint));
             }
         }
         // The observer appends a full-width marker. Insert it after every
@@ -5466,62 +5509,46 @@ impl RowCtx {
     }
 
     /// The tree column's expand/collapse chevron on a row with children.
-    fn tree_chevron(&self, paint: &RowPaint, cx: &App) -> gpui::Stateful<gpui::Div> {
-        let colors = cx.colors();
-        let is_disabled = paint.is_disabled;
-        let is_expanded = paint.is_expanded;
-        let toggle_key = paint.key.clone();
-        let mut chevron = gpui::div()
-            .id(element_id::scoped(
-                &element_id::scoped(&self.id, "expand"),
-                toggle_key.clone(),
-            ))
-            .flex()
-            .items_center()
-            .justify_center()
-            .size(px(18.))
-            .flex_shrink_0()
-            .when(!is_disabled, |chevron| {
-                chevron
-                    .cursor(crate::util::interactive_cursor(cx))
-                    .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
-                        cx.stop_propagation();
-                    })
-            })
-            .child(
-                gpui::svg()
-                    .size(px(12.))
-                    .path(if is_expanded {
-                        icons::CHEVRON_DOWN
-                    } else {
-                        icons::CHEVRON_RIGHT
-                    })
-                    .text_color(colors.muted),
-            );
-        if !is_disabled {
-            if let Some(cb) = self.on_expanded_change.clone() {
-                let key = toggle_key;
-                let before = self.expanded.clone();
-                let focus = self.focus.clone();
-                let cursor = self.cursor_own.clone();
-                chevron = chevron.on_click(move |_, window, cx| {
-                    cx.stop_propagation();
-                    let mut next = before.as_ref().clone();
-                    if let Some(at) = next.iter().position(|k| *k == key) {
-                        next.remove(at);
-                    } else {
-                        next.push(key.clone());
-                    }
-                    cb(&next, window, cx);
-                    window.focus(&focus, cx);
-                    cursor.update(cx, |value, cx| {
-                        *value = Some(key.clone());
-                        cx.notify();
-                    });
+    fn tree_chevron(&self, paint: &RowPaint) -> gpui::Stateful<gpui::Div> {
+        let key = paint.key.clone();
+        let id = element_id::scoped(&element_id::scoped(&self.id, "expand"), key.clone());
+        let mut button = crate::button::Button::new(id.clone())
+            .row_trigger()
+            .aria_label("Toggle row")
+            .variant(herogpui_core::Variant::Ghost)
+            .size(herogpui_core::Size::Sm)
+            .is_icon_only(true)
+            .is_disabled(paint.is_disabled || self.on_expanded_change.is_none());
+        if let Some(cb) = self.on_expanded_change.clone() {
+            let before = self.expanded.clone();
+            let focus = self.focus.clone();
+            let cursor = self.cursor_own.clone();
+            button = button.on_press(move |_, window, cx| {
+                cx.stop_propagation();
+                let mut next = before.as_ref().clone();
+                if let Some(at) = next.iter().position(|k| *k == key) {
+                    next.remove(at);
+                } else {
+                    next.push(key.clone());
+                }
+                cb(&next, window, cx);
+                window.focus(&focus, cx);
+                cursor.update(cx, |value, cx| {
+                    *value = Some(key.clone());
+                    cx.notify();
                 });
-            }
+            });
         }
-        chevron
+        gpui::div()
+            .id(element_id::scoped(&id, "slot"))
+            .flex()
+            .flex_shrink_0()
+            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(TreeToggle {
+                id,
+                button,
+                expanded: paint.is_expanded,
+            })
     }
 
     /// The row's press: focus and cursor on mouse down, then the row's
