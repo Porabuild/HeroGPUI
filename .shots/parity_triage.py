@@ -183,6 +183,35 @@ def artifact_identity(build):
                 artifactSha256=build['artifact']['artifactSha256'])
 
 
+def reference_layouts(baseline):
+    """Use optional archived DOM measurements only for identical reference PNGs."""
+    layouts = {}
+    for size in SIZES:
+        width, height = map(int, size.split('x'))
+        for corpus in ('tagged', 'supplemental'):
+            path = baseline / f'{corpus}-{size}' / 'manifest.json'
+            if not path.exists():
+                continue
+            doc = read(path)
+            viewport = doc['viewport']
+            if (doc['corpus'] != corpus or doc['version'] != PINNED_RELEASE.removeprefix('v')
+                    or (viewport['width'], viewport['height'], viewport['deviceScaleFactor'])
+                    != (width, height, 2) or not doc['results']):
+                raise ValueError(f'incompatible reference layout: {path}')
+            for row in doc['results']:
+                key = (corpus, size, row['theme'], row['id'], row['sha256'])
+                if key in layouts:
+                    raise ValueError(f'duplicate reference layout: {key}')
+                if not row['stable']:
+                    continue
+                boxes = row['boxes']
+                overflow = row['scrollWidth'] > width or any(
+                    b['x'] < 0 or b['x'] + b['width'] > width for b in boxes)
+                layouts[key] = dict(scrollWidth=row['scrollWidth'], boxes=boxes,
+                                    horizontalOverflow=overflow)
+    return layouts
+
+
 def observations(baseline, extra):
     review = read(EVIDENCE / 'reference-review.json')
     known = {screen[k]['comparisonSha256'] for screen in review['screens']
@@ -330,6 +359,7 @@ def triage(baseline, extra):
                     break
         data['build'] = build_status(data, builds)
         history.append(data)
+    layouts = reference_layouts(baseline)
     cases, causes, groups = {}, defaultdict(set), defaultdict(Counter)
     additional = defaultdict(set)
     for key, size, _ in histories:
@@ -340,6 +370,10 @@ def triage(baseline, extra):
             for theme in ('light', 'dark'):
                 history = histories.get((key, size, theme), [])
                 flags, last = summarize(history, pairs.get(key))
+                layout = layouts.get((last['corpus'], size, theme, last.get('candidate'),
+                                      last.get('referenceSHA256'))) if last else None
+                if layout and layout['horizontalOverflow']:
+                    flags.add('reference-horizontal-overflow')
                 if last and last['build'] == 'local-build-match' and len(history) > 1:
                     prior = history[-2]
                     if (last.get('referenceSHA256') and last.get('referenceSHA256') == prior.get('referenceSHA256')
@@ -363,7 +397,7 @@ def triage(baseline, extra):
                     causes[flag].add(key)
                 cases[f'{key}/{size}/{theme}/rest'] = dict(
                     section=key, viewport=size, theme=theme, state='rest',
-                    flags=sorted(flags), observations=history, specs=[])
+                    flags=sorted(flags), referenceLayout=layout, observations=history, specs=[])
     linked = 0
     by_section = defaultdict(list)
     for spec in specs:

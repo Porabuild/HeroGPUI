@@ -1159,3 +1159,19 @@ The port computes remaining distance from the last painted state. This
 leaves intermediate differences, including the control’s horizontal position
 and the check stroke near reversal. The run covers a light, full-motion
 checkbox at 60 Hz. It does not qualify other animations or real-time playback.
+
+### Narrow layout review
+
+The triage command attaches archived `referenceLayout` measurements by
+corpus, viewport, theme, demo ID and PNG digest. A missing manifest or
+changed digest leaves the layout unknown. Inspect
+`reference-horizontal-overflow` together with the narrow error ranking.
+The flag covers both a wider scroll area and boxes outside the viewport.
+It never removes a case or changes the pixel metric.
+
+For Color Area → Color Space & Channels at 360 × 640, the tagged example
+uses a 448px horizontal selector row. The native and web gallery wrap the
+selectors. Compare the entire selector row at a width where it fits and
+test keyboard reachability at the narrow width. Reproducing the clipped
+reference would hide part of the Y Axis control. This difference remains
+open for review.

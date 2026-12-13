@@ -24,6 +24,27 @@ class TriageTests(unittest.TestCase):
             report.write_text(json.dumps(dict(purpose=triage.PURPOSE)))
             triage.check_output(report, root, [])
 
+    def test_layout_is_bound_to_viewport_and_reference_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            directory = root / 'tagged-360x640'
+            directory.mkdir()
+            doc = dict(corpus='tagged', version='3.2.7',
+                       viewport=dict(width=360, height=640, deviceScaleFactor=2),
+                       results=[dict(theme='light', id='button/full-width', sha256='abc',
+                                     stable=True, scrollWidth=400, boxes=[])])
+            path = directory / 'manifest.json'
+            path.write_text(json.dumps(doc))
+            layouts = triage.reference_layouts(root)
+            key = ('tagged', '360x640', 'light', 'button/full-width')
+            self.assertTrue(layouts[(*key, 'abc')]['horizontalOverflow'])
+            self.assertNotIn((*key, 'other'), layouts)
+            doc['viewport']['width'] = 640
+            path.write_text(json.dumps(doc))
+            triage.read.cache_clear()
+            with self.assertRaisesRegex(ValueError, 'incompatible reference layout'):
+                triage.reference_layouts(root)
+
     def test_duplicate_mapping_is_not_silently_overwritten(self):
         with self.assertRaisesRegex(ValueError, 'duplicate key'):
             triage.unique([('field/a', 'field/b'), ('field/a', 'field/c')])
