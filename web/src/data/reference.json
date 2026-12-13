@@ -13145,7 +13145,7 @@
         "prop": "render",
         "type": "DOMRenderFunction<..., DatePickerRenderProps>",
         "default": "—",
-        "description": "DOM root substitution has no GPUI equivalent.",
+        "description": "The native sx hook can annotate the existing root with a debug selector. It cannot substitute a DOM element.",
         "rustOwner": "DatePicker",
         "rust": "—",
         "status": "unavailable"
@@ -13587,7 +13587,7 @@
         "prop": "render",
         "type": "DOMRenderFunction<..., DateRangePickerRenderProps>",
         "default": "—",
-        "description": "DOM root substitution has no GPUI equivalent.",
+        "description": "The native sx hook can annotate the existing root with a debug selector. It cannot substitute a DOM element.",
         "rustOwner": "DateRangePicker",
         "rust": "—",
         "status": "unavailable"

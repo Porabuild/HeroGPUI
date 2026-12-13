@@ -1718,6 +1718,26 @@ mod example_quality {
     }
 
     #[test]
+    fn picker_render_examples_keep_the_field_and_calendar() {
+        for name in ["date_picker", "date_range_picker"] {
+            let page = page_fn(SRC, name);
+            let (_, examples) = page.split_once("\"Render Function\"").unwrap();
+            let (render, international) =
+                examples.split_once("\"International Calendar\"").unwrap();
+            assert!(render.contains("root.debug_selector"));
+            assert!(!render.contains(".content(") && !render.contains(".is_open("));
+            assert!(international.contains("hi-IN-u-ca-indian"));
+            for binding in if name == "date_picker" {
+                &[".name(\"date\")"][..]
+            } else {
+                &[".start_name(\"startDate\")", ".end_name(\"endDate\")"][..]
+            } {
+                assert!(render.contains(binding), "{name} missing {binding}");
+            }
+        }
+    }
+
+    #[test]
     fn remaining_date_time_specimens_are_addressable_without_rendering_siblings() {
         let date_picker = page_fn(SRC, "date_picker");
         for key in [

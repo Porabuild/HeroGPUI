@@ -229,6 +229,10 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
                         .as_slice(),
                 ),
                 std::borrow::Cow::Borrowed(
+                    include_bytes!("../../../gallery/assets/fonts/NotoSansDevanagari-Regular.ttf")
+                        .as_slice(),
+                ),
+                std::borrow::Cow::Borrowed(
                     include_bytes!("../../../gallery/assets/fonts/NotoEmoji-Regular.ttf")
                         .as_slice(),
                 ),

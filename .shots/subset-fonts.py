@@ -49,6 +49,7 @@ The glyph set is discovered, never guessed. It is the union of:
     ideograph);
   * every character in `llms.txt`, whose documented examples are the same
     strings the gallery pages render;
+  * the Devanagari block for ICU-generated Indian calendar headings;
   * printable ASCII, so an unexercised label can never lose its alphabet; and
   * a fixed set of UI punctuation, arrows and symbols.
 
@@ -126,8 +127,6 @@ KNOWN_UNAVAILABLE = {
     '\u0635': 'Arabic AM marker, asserted by a time_field unit test only; '
     'the gallery renders no Arabic and bundles no Arabic face',
     '\u0645': 'Arabic PM marker, same test; see above',
-    '\u88dc': 'Japanese ShowSuggestions (\u5019\u88dc\u3092\u8868\u793a) is the ComboBox '
-    'button accessible name only and is never painted; NotoSansSC has no such form',
 }
 
 # (source face, embedded name). The embedded names are exactly the paths
@@ -142,6 +141,7 @@ FACES = (
     ('JetBrainsMono-Regular.source.ttf', 'JetBrainsMono-Regular.ttf'),
     ('NotoSansSC-Regular.source.ttf', 'NotoSansSC-Regular.ttf'),
     ('NotoSansKR-Regular.source.ttf', 'NotoSansKR-Regular.ttf'),
+    ('NotoSansDevanagari-Regular.source.ttf', 'NotoSansDevanagari-Regular.ttf'),
     ('NotoEmoji-Regular.source.ttf', 'NotoEmoji-Regular.ttf'),
 )
 
@@ -190,6 +190,8 @@ def glyph_set():
             chars.add(chr(code))
     chars.update(chr(c) for c in range(0x20, 0x7F))
     chars.update(UI_SYMBOLS)
+    # ICU generates Hindi calendar headings at runtime, outside scraped_text().
+    chars.update(chr(c) for c in range(0x0900, 0x0980))
     # Control characters and the escapes' own surrogates are not glyphs.
     chars = {c for c in chars if c.isprintable() or c == ' '}
     return ''.join(sorted(chars))

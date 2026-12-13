@@ -1115,7 +1115,6 @@ impl Gallery {
 
     pub fn page_date_picker(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let is_open = self.date_picker_open;
-        let render_props_gallery = cx.entity().downgrade();
         component_doc_page!(
             "Date Picker",
             crate::pages::Page::DatePicker.description(),
@@ -1231,56 +1230,27 @@ impl Gallery {
                 ),
                 (
                     "Render Function",
-                    specimen_body("dp-render-props", field_col(vec![h::DatePicker::new(
-                        self.demo_calendar("dp-render-props", cx)
-                    )
-                    .is_open(is_open)
-                    .is_required(true)
-                    .content(move |state| {
-                        let gallery = render_props_gallery.clone();
-                        gpui::div()
-                            .flex()
-                            .flex_col()
-                            .items_start()
-                            .gap(px(8.))
-                            .child(format!(
-                                "{} · {} · {}",
-                                if state.is_required {
-                                    "required"
-                                } else {
-                                    "optional"
-                                },
-                                if state.is_invalid { "invalid" } else { "valid" },
-                                if state.is_open { "open" } else { "closed" },
-                            ))
-                            .child(
-                                h::Button::new("dp-render-props-toggle")
-                                    .label(if state.is_open { "Close" } else { "Open" })
-                                    .on_press(move |_, _, cx| {
-                                        if let Some(gallery) = gallery.upgrade() {
-                                            gallery.update(cx, |gallery, cx| {
-                                                gallery.date_picker_open =
-                                                    !gallery.date_picker_open;
-                                                cx.notify();
-                                            });
-                                        }
-                                    }),
-                            )
-                            .into_any_element()
-                    })
-                    .into_any_element()]), cx),
+                    "The native root uses a debug selector in place of a DOM data attribute. The field and calendar keep their built-in behavior.",
+                    specimen_body("dp-render-props", fixed_demo(
+                        288.,
+                        h::DatePicker::new(self.demo_calendar("dp-render-props", cx))
+                            .label("Date")
+                            .name("date")
+                            .sx(|root| root.debug_selector(|| "date-picker-custom-root".into())),
+                    ), cx),
                 ),
                 (
                     "International Calendar",
                     "The field and the popover grid share the locale override. Segment order follows that locale; selected values stay Gregorian ISO dates.",
-                    specimen_body("dp-indian", field_col(vec![h::DatePicker::new(
+                    specimen_body("dp-indian", fixed_demo(288., h::DatePicker::new(
                         self.demo_calendar("dp-indian", cx),
                     )
-                    .label("Date")
-                    .locale("en-US-u-ca-indian")
+                    .label("Event date")
+                    .name("international-date")
+                    .locale("hi-IN-u-ca-indian")
                     // v3's `defaultValue={today(getLocalTimeZone())}`.
                     .default_value(h::Date::today())
-                    .into_any_element()]), cx),
+                    .into_any_element()), cx),
                 ),
                 (
                     "Placement",
@@ -1307,7 +1277,6 @@ impl Gallery {
             }
         };
         let is_open = self.range_open;
-        let render_props_gallery = cx.entity().downgrade();
         component_doc_page!(
             "Date Range Picker",
             crate::pages::Page::DateRangePicker.description(),
@@ -1446,43 +1415,14 @@ impl Gallery {
                 ),
                 (
                     "Render Function",
-                    specimen_body("drp-render-props", col(vec![h::DateRangePicker::new(
-                        self.demo_range("drp-render-props", cx),
-                    )
-                    .is_open(is_open)
-                    .is_required(true)
-                    .content(move |state| {
-                        let gallery = render_props_gallery.clone();
-                        gpui::div()
-                            .flex()
-                            .flex_col()
-                            .items_start()
-                            .gap(px(8.))
-                            .child(format!(
-                                "{} · {} · {}",
-                                if state.is_required {
-                                    "required"
-                                } else {
-                                    "optional"
-                                },
-                                if state.is_invalid { "invalid" } else { "valid" },
-                                if state.is_open { "open" } else { "closed" },
-                            ))
-                            .child(
-                                h::Button::new("drp-render-props-toggle")
-                                    .label(if state.is_open { "Close" } else { "Open" })
-                                    .on_press(move |_, _, cx| {
-                                        if let Some(gallery) = gallery.upgrade() {
-                                            gallery.update(cx, |gallery, cx| {
-                                                gallery.range_open = !gallery.range_open;
-                                                cx.notify();
-                                            });
-                                        }
-                                    }),
-                            )
-                            .into_any_element()
-                    })
-                    .into_any_element()]), cx),
+                    "The native root uses a debug selector in place of a DOM data attribute. The field and calendar keep their built-in behavior.",
+                    specimen_body("drp-render-props", fixed_demo(
+                        320.,
+                        h::DateRangePicker::new(self.demo_range("drp-render-props", cx))
+                            .label("Trip dates")
+                            .start_name("startDate").end_name("endDate")
+                            .sx(|root| root.debug_selector(|| "date-range-picker-custom-root".into())),
+                    ), cx),
                 ),
                 (
                     "International Calendar",
@@ -1492,14 +1432,14 @@ impl Gallery {
                         h::DateRangePicker::new(
                             self.demo_range("drp-indian", cx),
                         )
-                        .label("Stay")
-                        .locale("en-US-u-ca-indian")
+                        .label("Trip dates")
+                        .start_name("startDate").end_name("endDate")
+                        .locale("hi-IN-u-ca-indian")
                         // v3's `defaultValue={{start: today, end: today + 7d}}`.
                         .default_value((
                             h::Date::today(),
                             h::add_days(&h::Date::today(), 7),
-                        ))
-                        .trigger_hover_bg(cx.colors().accent.soft()),
+                        )),
                     )]), cx),
                 ),
                 (

@@ -2029,16 +2029,17 @@
     },
     {
       "heading": "Render Function",
-      "imports": "use herogpui::prelude::{Button, DatePicker};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "description": "The native root uses a debug selector in place of a DOM data attribute. The field and calendar keep their built-in behavior.",
+      "imports": "use herogpui::prelude::DatePicker;\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "let is_open = self.date_picker_open;\nlet render_props_gallery = cx.entity().downgrade();\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![DatePicker::new(\n        self.demo_calendar(\"dp-render-props\", cx)\n    )\n    .is_open(is_open)\n    .is_required(true)\n    .content(move |state| {\n        let gallery = render_props_gallery.clone();\n        gpui::div()\n            .flex()\n            .flex_col()\n            .items_start()\n            .gap(px(8.))\n            .child(format!(\n                \"{} · {} · {}\",\n                if state.is_required {\n                    \"required\"\n                } else {\n                    \"optional\"\n                },\n                if state.is_invalid { \"invalid\" } else { \"valid\" },\n                if state.is_open { \"open\" } else { \"closed\" },\n            ))\n            .child(\n                Button::new(\"date-picker-render-props-toggle\")\n                    .label(if state.is_open { \"Close\" } else { \"Open\" })\n                    .on_press(move |_, _, cx| {\n                        if let Some(gallery) = gallery.upgrade() {\n                            gallery.update(cx, |gallery, cx| {\n                                gallery.date_picker_open =\n                                    !gallery.date_picker_open;\n                                cx.notify();\n                            });\n                        }\n                    }),\n            )\n            .into_any_element()\n    })\n    .into_any_element()])"
+      "code": "gpui::div()\n    .w(px(288.))\n    .child(DatePicker::new(self.demo_calendar(\"dp-render-props\", cx))\n            .label(\"Date\")\n            .name(\"date\")\n            .sx(|root| root.debug_selector(|| \"date-picker-custom-root\".into())))"
     },
     {
       "heading": "International Calendar",
       "description": "The field and the popover grid share the locale override. Segment order follows that locale; selected values stay Gregorian ISO dates.",
       "imports": "use herogpui::prelude::{Date, DatePicker};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .w(px(256.))\n    .gap(px(12.))\n    .children(vec![DatePicker::new(\n        self.demo_calendar(\"dp-indian\", cx),\n    )\n    .label(\"Date\")\n    .locale(\"en-US-u-ca-indian\")\n    // v3's `defaultValue={today(getLocalTimeZone())}`.\n    .default_value(Date::today())\n    .into_any_element()])"
+      "code": "gpui::div()\n    .w(px(288.))\n    .child(DatePicker::new(\n        self.demo_calendar(\"dp-indian\", cx),\n    )\n    .label(\"Event date\")\n    .name(\"international-date\")\n    .locale(\"hi-IN-u-ca-indian\")\n    // v3's `defaultValue={today(getLocalTimeZone())}`.\n    .default_value(Date::today())\n    .into_any_element())"
     },
     {
       "heading": "Placement",
@@ -2106,16 +2107,17 @@
     },
     {
       "heading": "Render Function",
-      "imports": "use herogpui::prelude::{Button, DateRangePicker, DateRangeState};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "description": "The native root uses a debug selector in place of a DOM data attribute. The field and calendar keep their built-in behavior.",
+      "imports": "use herogpui::prelude::{DateRangePicker, DateRangeState};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "let is_open = self.range_open;\nlet render_props_gallery = cx.entity().downgrade();\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![DateRangePicker::new(\n        self.demo_range(\"drp-render-props\", cx),\n    )\n    .is_open(is_open)\n    .is_required(true)\n    .content(move |state| {\n        let gallery = render_props_gallery.clone();\n        gpui::div()\n            .flex()\n            .flex_col()\n            .items_start()\n            .gap(px(8.))\n            .child(format!(\n                \"{} · {} · {}\",\n                if state.is_required {\n                    \"required\"\n                } else {\n                    \"optional\"\n                },\n                if state.is_invalid { \"invalid\" } else { \"valid\" },\n                if state.is_open { \"open\" } else { \"closed\" },\n            ))\n            .child(\n                Button::new(\"date-range-picker-render-props-toggle\")\n                    .label(if state.is_open { \"Close\" } else { \"Open\" })\n                    .on_press(move |_, _, cx| {\n                        if let Some(gallery) = gallery.upgrade() {\n                            gallery.update(cx, |gallery, cx| {\n                                gallery.range_open = !gallery.range_open;\n                                cx.notify();\n                            });\n                        }\n                    }),\n            )\n            .into_any_element()\n    })\n    .into_any_element()])"
+      "code": "gpui::div()\n    .w(px(320.))\n    .child(DateRangePicker::new(self.demo_range(\"drp-render-props\", cx))\n            .label(\"Trip dates\")\n            .start_name(\"startDate\").end_name(\"endDate\")\n            .sx(|root| root.debug_selector(|| \"date-range-picker-custom-root\".into())))"
     },
     {
       "heading": "International Calendar",
       "description": "Both fields and the popover grid share the locale override. Segment order follows that locale; selected values stay Gregorian ISO dates.",
-      "imports": "use herogpui::prelude::{ActiveTheme, Date, DateRangePicker, DateRangeState, add_days};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Date, DateRangePicker, DateRangeState, add_days};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![gpui::div()\n                 .w(px(320.))\n                 .child(DateRangePicker::new(\n                         self.demo_range(\"drp-indian\", cx),\n                     )\n                     .label(\"Stay\")\n                     .locale(\"en-US-u-ca-indian\")\n                     // v3's `defaultValue={{start: today, end: today + 7d}}`.\n                     .default_value((\n                         Date::today(),\n                         add_days(&Date::today(), 7),\n                     ))\n                     .trigger_hover_bg(cx.colors().accent.soft()))\n                 .into_any_element()])"
+      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![gpui::div()\n                 .w(px(320.))\n                 .child(DateRangePicker::new(\n                         self.demo_range(\"drp-indian\", cx),\n                     )\n                     .label(\"Trip dates\")\n                     .start_name(\"startDate\").end_name(\"endDate\")\n                     .locale(\"hi-IN-u-ca-indian\")\n                     // v3's `defaultValue={{start: today, end: today + 7d}}`.\n                     .default_value((\n                         Date::today(),\n                         add_days(&Date::today(), 7),\n                     )))\n                 .into_any_element()])"
     },
     {
       "heading": "Placement",

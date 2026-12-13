@@ -120,6 +120,9 @@ fn setup(cx: &mut App, theme: herogpui_theme::Theme, reduce_motion: bool) -> (f3
             std::borrow::Cow::Borrowed(
                 include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf").as_slice(),
             ),
+            std::borrow::Cow::Borrowed(
+                include_bytes!("../assets/fonts/NotoSansDevanagari-Regular.ttf").as_slice(),
+            ),
         ])
         .expect("bundled gallery fonts must load");
     ThemeProvider::init_with(theme, cx);
