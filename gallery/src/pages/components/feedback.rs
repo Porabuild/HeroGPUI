@@ -3,6 +3,63 @@
 
 use super::*;
 
+/// Keep the same editors mounted when crossing the md breakpoint.
+#[derive(gpui::IntoElement)]
+struct ProgressScale {
+    bar: h::ProgressBar,
+    options: gpui::Div,
+}
+
+impl RenderOnce for ProgressScale {
+    fn render(self, window: &mut gpui::Window, _cx: &mut gpui::App) -> impl IntoElement {
+        let wide = window.viewport_size().width >= px(768.);
+        gpui::div()
+            .w_full()
+            .flex()
+            .map(|el| {
+                if wide {
+                    el.items_center().gap(px(40.))
+                } else {
+                    el.flex_col().gap(px(24.))
+                }
+            })
+            .child(
+                gpui::div()
+                    .flex()
+                    .justify_center()
+                    .max_w(px(448.))
+                    .map(|el| if wide { el.flex_1() } else { el.w_full() })
+                    .child(gpui::div().w_full().max_w(px(208.)).child(self.bar)),
+            )
+            .child(if wide {
+                h::Separator::new()
+                    .orientation(Orientation::Vertical)
+                    .sx(|el| el.h_auto().self_stretch())
+            } else {
+                h::Separator::new()
+            })
+            .child(self.options)
+    }
+}
+
+// Keep the draft intact during ordinary edits. Only a bound crossing the
+// current value should rewrite the displayed number.
+fn sync_progress_bounds(
+    state: &gpui::Entity<h::NumberState>,
+    min: f64,
+    max: f64,
+    cx: &mut gpui::App,
+) {
+    state.update(cx, |number, cx| {
+        number.set_range(min, max);
+        let value = number.value();
+        if value < min || value > max {
+            number.set_value(value, cx);
+        }
+        cx.notify();
+    });
+}
+
 #[derive(gpui::IntoElement)]
 struct SkeletonAnimationGrid(Vec<AnyElement>);
 
@@ -231,7 +288,6 @@ impl Gallery {
     }
 
     pub fn page_meter(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let value = self.meter_value;
         component_doc_page!(
             "Meter",
             crate::pages::Page::Meter.description(),
@@ -293,16 +349,18 @@ impl Gallery {
                 ),
                 (
                     "Styling Overrides",
-                    "`radius(px)` replaces the track's default corner.",
-                    specimen_body("meter-styling", col(vec![gpui::div()
-                        .w(px(256.))
-                        .child(
-                            h::Meter::new("meter-override", value)
-                                .label("Disk usage")
-                                .radius(px(4.))
-                                .show_value(true),
-                        )
-                        .into_any_element()]), cx),
+                    "Round both ends of the track and use a warning fill with a muted value.",
+                    specimen_body("meter-styling", {
+                        let muted = cx.colors().muted;
+                        fixed_demo(256., h::Meter::new("meter-override", self.meter_value)
+                            .aria_label("Storage used")
+                            .label("Storage used")
+                            .color(Color::Warning)
+                            .radius(px(4.))
+                            .show_value(true)
+                            .value_content(move |_, text| gpui::div().text_color(muted)
+                                .child(text.to_owned()).into_any_element()))
+                    }, cx),
                 ),
             ],
             cx,
@@ -381,30 +439,80 @@ impl Gallery {
                 ),
                 (
                     "Custom Value Scale",
-                    specimen_body("progress-custom-scale", col(vec![fixed_demo(
-                        256.,
-                        h::ProgressBar::new("progress-custom-scale")
-                            .value(320.0)
-                            .min_value(0.0)
-                            .max_value(500.0)
-                            .label("Downloaded")
-                            .show_value_label(true)
-                            .format_options(herogpui_core::NumberFormat::unit("MB")),
-                    )]), cx),
+                    specimen_body("progress-custom-scale", {
+                        let value = self.demo_number("progress-value", 750., 0., 1000., 1., cx);
+                        let minimum = self.demo_number("progress-min", 0., 0., 999., 1., cx);
+                        let maximum = self.demo_number("progress-max", 1000., 1., 2000., 1., cx);
+                        // Empty numerical drafts are NaN. Keep the last valid
+                        // limits until the user supplies another finite bound.
+                        let (min, max) = value.read(cx).range();
+                        let current = value.read(cx).value().max(min).min(max);
+                        let choice = self.demo_text_value("progress-format");
+                        let (selected, format) = match choice.as_str() {
+                            "currency" => ("currency", h::NumberFormat::currency("USD")),
+                            "decimal" => ("decimal", h::NumberFormat::decimal()),
+                            "unit" => ("unit", h::NumberFormat::unit("mile")),
+                            _ => ("percent", h::NumberFormat::percent()),
+                        };
+                        let bar = h::ProgressBar::new("progress-custom-scale")
+                            .aria_label("Revenue").label("Progress")
+                            .value(current as f32).min_value(min as f32).max_value(max as f32)
+                            .show_value_label(true).format_options(format);
+                        let lower_target = value.clone();
+                        let upper_target = value.clone();
+                        let options = gpui::div().flex().flex_col().gap(px(12.)).w(px(208.)).max_w_full()
+                            .child(gpui::div().text_size(px(12.)).line_height(px(16.))
+                                .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().muted).child("Options"))
+                            .child(h::NumberField::new(value).label("Value")
+                                .variant(FieldVariant::Secondary).full_width(true)
+                                .on_change(cx.listener(|_, _: &f64, _, cx| cx.notify())))
+                            .child(h::NumberField::new(minimum).label("Min Value").max_value(max - 1.)
+                                .variant(FieldVariant::Secondary).full_width(true)
+                                .on_change(cx.listener(move |_, next: &f64, _, cx| {
+                                    if next.is_finite() {
+                                        let (_, upper) = lower_target.read(cx).range();
+                                        sync_progress_bounds(&lower_target, *next, upper, cx);
+                                        cx.notify();
+                                    }
+                                })))
+                            .child(h::NumberField::new(maximum).label("Max Value").min_value(min + 1.)
+                                .variant(FieldVariant::Secondary).full_width(true)
+                                .on_change(cx.listener(move |_, next: &f64, _, cx| {
+                                    if next.is_finite() {
+                                        let (lower, _) = upper_target.read(cx).range();
+                                        sync_progress_bounds(&upper_target, lower, *next, cx);
+                                        cx.notify();
+                                    }
+                                })))
+                            .child(h::Select::new("progress-format", [
+                                ("currency", "Currency"), ("percent", "Percent"),
+                                ("decimal", "Decimal"), ("unit", "Unit"),
+                            ].into_iter().map(|(key, label)| h::PickerItem::new(key, label)).collect())
+                                .label("Format").variant(FieldVariant::Secondary).full_width(true)
+                                .value(Some(selected.into()))
+                                .on_change(cx.listener(|this, key: &Option<SharedString>, _, cx| {
+                                    if let Some(key) = key {
+                                        this.set_demo_text_value("progress-format", key.to_string());
+                                        cx.notify();
+                                    }
+                                })));
+                        ProgressScale { bar, options }.into_any_element()
+                    }, cx),
                 ),
                 (
                     "Styling Overrides",
-                    "`radius(px)` replaces the track's default corner.",
-                    specimen_body("progress-styling", col(vec![gpui::div()
-                        .w(px(256.))
-                        .child(
-                            h::ProgressBar::new("progress-override")
-                                .value(65.0)
-                                .label("Uploading")
-                                .radius(px(4.))
-                                .show_value_label(true),
-                        )
-                        .into_any_element()]), cx),
+                    "Round the track and display the upload percentage in smaller muted text.",
+                    specimen_body("progress-styling", {
+                        let muted = cx.colors().muted;
+                        fixed_demo(256., h::ProgressBar::new("progress-override")
+                            .value(45.)
+                            .aria_label("Upload progress").label("Uploading resume.pdf")
+                            .color(Color::Accent)
+                            .radius(px(4.))
+                            .show_value_label(true)
+                            .value_content(move |_, text, _| gpui::div().text_size(px(12.)).line_height(px(16.))
+                                .text_color(muted).child(text.to_owned()).into_any_element()))
+                    }, cx),
                 ),
             ],
             cx,
@@ -889,6 +997,25 @@ impl Gallery {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[gpui::test]
+    fn progress_scale_updates_display_and_clamps_both_ends(cx: &mut gpui::TestAppContext) {
+        let value = cx.new(|cx| h::NumberState::new(cx, 750.));
+        cx.update(|cx| {
+            for (min, max, expected) in [
+                (0., 1000., 750.),
+                (800., 1000., 800.),
+                (0., 700., 700.),
+                (0., 2000., 700.),
+            ] {
+                sync_progress_bounds(&value, min, max, cx);
+                let number = value.read(cx);
+                assert_eq!(number.range(), (min, max));
+                assert_eq!(number.value(), expected);
+                assert_eq!(number.display_text(), expected.to_string());
+            }
+        });
+    }
 
     #[test]
     fn alert_actions_stack_only_below_sm() {

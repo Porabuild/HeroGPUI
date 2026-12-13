@@ -319,7 +319,8 @@ every breakpoint. A labelled button has no minimum width: it hugs its content, a
 `NumberFormat::{decimal,percent,currency("USD"),unit("kilogram")}` with
 `currency_sign`, `unit_display`, `minimum_fraction_digits`,
 `maximum_fraction_digits` and `use_grouping`. Taken by `Meter`, `NumberField`,
-`ProgressBar`, `ProgressCircle` and `Slider`. `locale` is not offered: choosing
+`ProgressBar`, `ProgressCircle` and `Slider`. Percent defaults to whole percentages.
+Ties round away from zero. `locale` is not offered: choosing
 separators, digit systems and currency placement per locale needs CLDR *number*
 data, and `herogpui-core`, where `NumberFormat` lives, carries no ICU
 dependency. The date components do carry one, which is why a calendar follows

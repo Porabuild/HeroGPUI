@@ -1054,6 +1054,13 @@ mod example_quality {
             for title in section_titles(page) {
                 let body = section_body(page, &title);
                 let compact = body.split_whitespace().collect::<String>();
+                if name == "progress_bar" && title == "Custom Value Scale" {
+                    assert!(compact.contains("ProgressScale{bar,options}"));
+                    assert!(compact.contains(".w(px(208.))"));
+                    assert_eq!(compact.matches("NumberField::new(").count(), 3);
+                    assert!(compact.contains("Select::new("));
+                    continue;
+                }
                 assert!(
                     compact.contains("fixed_demo(256.") || compact.contains(".w(px(256.))"),
                     "{name} {title} should stay at the pinned 256px width"

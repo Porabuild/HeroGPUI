@@ -299,7 +299,8 @@ impl RenderOnce for ProgressBar {
         } else {
             self.value
         };
-        let fraction = fraction_of(self.value, self.min_value, self.max_value);
+        let precise_fraction = fraction_of(self.value, self.min_value, self.max_value);
+        let fraction = precise_fraction as f32;
         // `useProgressBar` formats the value label whether or not anything
         // displays it, because `aria-valuetext` carries it either way. An
         // indeterminate bar has neither.
@@ -310,7 +311,7 @@ impl RenderOnce for ProgressBar {
                     .clone()
                     .unwrap_or_else(herogpui_core::NumberFormat::percent);
                 let n = if format.style == herogpui_core::NumberStyle::Percent {
-                    fraction as f64
+                    precise_fraction
                 } else {
                     value as f64
                 };
@@ -459,9 +460,10 @@ impl RenderOnce for ProgressBar {
 
 /// Normalises `value` into `0.0..=1.0` across the v3 `minValue`/`maxValue`
 /// range, guarding against an empty or inverted range.
-fn fraction_of(value: f32, min: f32, max: f32) -> f32 {
+fn fraction_of(value: f32, min: f32, max: f32) -> f64 {
+    let (value, min, max) = (f64::from(value), f64::from(min), f64::from(max));
     let span = max - min;
-    if span.abs() < f32::EPSILON {
+    if span == 0.0 {
         return 0.0;
     }
     ((value - min) / span).clamp(0.0, 1.0)
@@ -475,6 +477,14 @@ mod tests {
 
     fn close(left: f32, right: f32) -> bool {
         (left - right).abs() < f32::EPSILON
+    }
+
+    #[test]
+    fn progress_percent_preserves_half_steps_and_tiny_ranges() {
+        let format = herogpui_core::NumberFormat::percent();
+        assert_eq!(format.format(super::fraction_of(145., 0., 1000.)), "15%");
+        assert_eq!(format.format(super::fraction_of(1e-9, 0., 2e-9)), "50%");
+        assert_eq!(format.format(super::fraction_of(1., 1., 1.)), "0%");
     }
 
     #[test]
@@ -754,12 +764,13 @@ impl RenderOnce for ProgressCircle {
         } else {
             self.value
         };
-        let fraction = if self.is_indeterminate {
+        let precise_fraction = if self.is_indeterminate {
             // An indeterminate ring shows a fixed quarter arc.
             0.25
         } else {
             fraction_of(self.value, self.min_value, self.max_value)
         };
+        let fraction = precise_fraction as f32;
         // An id-less ring still needs per-instance motion state. The old
         // constant fallback made every anonymous ring share one tween slot --
         // one `Rc<Cell>` fraction -- so an indeterminate sibling's `settle()`
@@ -956,7 +967,7 @@ impl RenderOnce for ProgressCircle {
                     (0.0, String::new())
                 } else {
                     let n = if format.style == herogpui_core::NumberStyle::Percent {
-                        fraction as f64
+                        precise_fraction
                     } else {
                         value as f64
                     };

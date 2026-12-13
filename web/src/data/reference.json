@@ -18935,7 +18935,7 @@
         "prop": "formatOptions",
         "type": "Intl.NumberFormatOptions",
         "default": "{style: \"percent\"}",
-        "description": "Formats valueText; the local formatter covers common numeric styles without locale or CLDR data.",
+        "description": "Percent rounds the fraction within the current range to a whole percent by default. Currency, decimal and unit formats use the clamped value. Locale selection is unavailable.",
         "rustOwner": "ProgressBar",
         "rust": "format_options(NumberFormat)",
         "status": "partial"
@@ -19194,7 +19194,7 @@
         "prop": "formatOptions",
         "type": "Intl.NumberFormatOptions",
         "default": "{style: \"percent\"}",
-        "description": "Formats valueText; the local formatter covers common numeric styles without locale or CLDR data.",
+        "description": "Percent rounds the fraction within the current range to a whole percent by default. Currency, decimal and unit formats use the clamped value. Locale selection is unavailable.",
         "rustOwner": "ProgressCircle",
         "rust": "format_options(NumberFormat)",
         "status": "partial"

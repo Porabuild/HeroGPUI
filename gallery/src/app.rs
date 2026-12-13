@@ -582,7 +582,7 @@ impl Gallery {
             toggle_like: false,
             toggle_single: Some(SharedString::from("center")),
             toggle_multiple,
-            meter_value: 60.0,
+            meter_value: 68.0,
 
             close_button_presses: 0,
             animal_scroll: std::array::from_fn(|_| gpui::ScrollHandle::new()),
