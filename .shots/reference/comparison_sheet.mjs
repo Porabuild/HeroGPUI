@@ -45,7 +45,7 @@ try {
     img {display:block;position:relative;left:-${x}px;top:-${y}px}
   </style><header><strong></strong><small></small></header><main>`;
   const panels = [0, 1, 2, 0, 3, 4].map((i) => {
-    const brand = i ? "HeroGPUI · " + (i < 3 ? "macOS" : "WASM") : "HeroUI v3.2.7";
+    const brand = i ? "HeroGPUI · " + (i < 3 ? "macOS" : "Web (WASM)") : "HeroUI v3.2.7";
     const label = i ? (i % 2 ? "Before" : "After") : "Reference";
     return `<figure><figcaption>${brand}<b>${label}</b></figcaption>
       <section><img src="data:image/png;base64,${sources[i].png}"></section></figure>`;
