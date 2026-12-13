@@ -2585,6 +2585,7 @@ dependencies = [
  "herogpui-components",
  "herogpui-core",
  "herogpui-theme",
+ "icu_locale",
  "image",
  "jiff",
  "prettyplease",

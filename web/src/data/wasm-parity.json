@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "6af319bf2810b895761f38231c10ddaba9fa63b3037560b118812a06f12b76d9",
+  "inputsSha256": "3c658f0df424749950d610ca70e7b2d105310930ac0263516be9b85a0b7556c0",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -495,7 +495,7 @@
       "descriptionSha256": "467de2b2868f504b654334f92faf9ce775ed2804f881ee1a59b4e78ee1f3598c"
     },
     "calendar/Real-World Example": {
-      "codeSha256": "176cb2f9963e8ad3c1579675561d0f309b644ce885ecc3ab26efbf3ef30976c8",
+      "codeSha256": "1db256c93c0b416ee4000b3e6107b92c2129413f1f160d3b4618115fb854faf5",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Styling Overrides": {
@@ -503,7 +503,7 @@
       "descriptionSha256": "a705a28ddfe2fce8a3bd46a95958a4718fcb529d9ffd6d9476abe4485b415057"
     },
     "calendar/Unavailable Dates": {
-      "codeSha256": "4c68055e57870639eca1ba70fe33d81a20ab65be4eedcf8b3962a4d4c67b2738",
+      "codeSha256": "2bdbe4138d3299861a76768803bc9fc87b824a7a3795c721341643f9f0ed6671",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "calendar/Usage": {
@@ -2163,7 +2163,7 @@
       "descriptionSha256": "3fb71b42050da10fb5a305e3018f3ce67a65cde81d92db9ff2615cc9fcbdd335"
     },
     "range-calendar/Real-World Example": {
-      "codeSha256": "b2dad5f3e2d671a5bcafbd4d558ad58bb8c7db607b8b16453869585c70bee0e6",
+      "codeSha256": "0305d897aa8c43ee77bc430506b4098895633931c5ff75f9ee80607f3528b5c1",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "range-calendar/Styling Overrides": {

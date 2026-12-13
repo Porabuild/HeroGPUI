@@ -4,6 +4,74 @@
 use super::forms::pending_submit;
 use super::*;
 
+// @internationalized/date uses region-specific weekend endpoints. Convert
+// the pinned table to weekday_index's Monday-first order once per render.
+fn weekend_days(tag: &str) -> [usize; 2] {
+    let Ok(mut locale) = tag.replace('_', "-").parse::<icu_locale::Locale>() else {
+        return [5, 6];
+    };
+    icu_locale::LocaleExpander::new_extended().maximize(&mut locale.id);
+    match locale.id.region.as_ref().map(|region| region.as_str()) {
+        Some("AF") => [3, 4],
+        Some("IR") => [4, 4],
+        Some(
+            "AE" | "BH" | "DZ" | "EG" | "IL" | "IQ" | "JO" | "KW" | "LY" | "OM" | "QA" | "SA"
+            | "SD" | "SY" | "YE",
+        ) => [4, 5],
+        _ => [5, 6],
+    }
+}
+
+fn booking_unavailable(date: h::Date, weekend: [usize; 2]) -> bool {
+    weekend.contains(&h::weekday_index(date)) || matches!(date.day, 5 | 6 | 12 | 13 | 14 | 20)
+}
+
+fn booking_legend(
+    id: &'static str,
+    label: &'static str,
+    selection: Option<String>,
+    cx: &gpui::App,
+) -> gpui::Div {
+    let colors = cx.colors();
+    gpui::div()
+        .flex()
+        .flex_col()
+        .gap(px(8.))
+        .child(
+            gpui::div()
+                .flex()
+                .items_center()
+                .justify_center()
+                .gap(px(16.))
+                .text_size(px(12.))
+                .line_height(px(16.))
+                .text_color(colors.muted)
+                .children(
+                    [
+                        (label, colors.muted),
+                        ("Weekend/Unavailable", colors.default.color),
+                    ]
+                    .into_iter()
+                    .map(|(text, color)| {
+                        gpui::div()
+                            .flex()
+                            .items_center()
+                            .gap(px(4.))
+                            .child(gpui::div().size(px(8.)).rounded_full().bg(color))
+                            .child(text)
+                    }),
+                ),
+        )
+        .when_some(selection, |legend, value| {
+            legend.child(
+                h::Button::new(id)
+                    .size(Size::Sm)
+                    .variant(Variant::Primary)
+                    .label(format!("Book {value}")),
+            )
+        })
+}
+
 fn appointment_invalid(date: h::Date, today: h::Date) -> bool {
     h::days_from_civil(&date) < h::days_from_civil(&today)
 }
@@ -250,14 +318,16 @@ impl Gallery {
                 ),
                 (
                     "Unavailable Dates",
-                    specimen_body("cal-unavailable", gpui::div()
+                    specimen_body("cal-unavailable", {
+                        let weekend = weekend_days(&h::i18n::locale(cx));
+                        gpui::div()
                         .flex()
                         .flex_col()
                         .items_center()
                         .gap(px(16.))
                         .child(
                             h::Calendar::new(self.demo_calendar("cal-unavailable", cx))
-                                .is_date_unavailable(|date| matches!(h::weekday_index(date), 0 | 6)),
+                                .is_date_unavailable(move |date| weekend.contains(&h::weekday_index(date))),
                         )
                         .child(
                             h::a11y::static_text("cal-unavailable-caption", "Weekends are unavailable", cx)
@@ -266,7 +336,8 @@ impl Gallery {
                                 .text_color(cx.colors().muted)
                                 .text_center(),
                         )
-                        .into_any_element(), cx),
+                        .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Weeks in Month",
@@ -402,23 +473,20 @@ impl Gallery {
                 ),
                 (
                     "Real-World Example",
-                    specimen_body("cal-real", col(vec![h::Surface::new()
-                        .padding(px(20.))
-                        .gap(px(12.))
-                        .child(gpui::div().child("Pick an appointment"))
-                        .child(
-                            h::Calendar::new(self.demo_calendar("cal-real", cx))
+                    specimen_body("cal-real", {
+                        let weekend = weekend_days(&h::i18n::locale(cx));
+                        let state = self.demo_calendar("cal-real", cx);
+                        let selected = state.read(cx).selected;
+                        gpui::div().flex().flex_col().items_center().gap(px(16.))
+                            .child(h::Calendar::new(state)
                                 .min_value(today)
-                                .is_date_unavailable(|date| {
-                                    let weekday = h::weekday_index(date);
-                                    weekday == 0 || weekday == 6
-                                })
-                                .cell_indicator(|date| date.day % 5 == 0),
-                        )
-                        .child(h::Description::new(
-                            "Weekends are unavailable; a dot marks a day with slots left.",
-                        ))
-                        .into_any_element()]), cx),
+                                .value(selected)
+                                .is_date_unavailable(move |date| booking_unavailable(date, weekend))
+                                .on_change(cx.listener(|_, _: &Option<h::Date>, _, cx| cx.notify())))
+                            .child(booking_legend("cal-book", "Has bookings",
+                                selected.map(|date| date.format_iso()), cx))
+                            .into_any_element()
+                    }, cx),
                 ),
                 (
                     "International Calendars",
@@ -1641,17 +1709,23 @@ impl Gallery {
                 ),
                 (
                     "Real-World Example",
-                    specimen_body("rc-real", col(vec![h::Surface::new()
-                        .padding(px(20.))
-                        .gap(px(12.))
-                        .child(gpui::div().child("Choose your stay"))
-                        .child(
-                            h::RangeCalendar::new(self.demo_range("rc-real", cx))
+                    specimen_body("rc-real", {
+                        let weekend = weekend_days(&h::i18n::locale(cx));
+                        let state = self.demo_range("rc-real", cx);
+                        let (start, end) = (state.read(cx).start, state.read(cx).end);
+                        let owner = cx.entity().downgrade();
+                        gpui::div().flex().flex_col().items_center().gap(px(16.))
+                            .child(h::RangeCalendar::new(state)
                                 .min_value(today)
-                                .is_date_unavailable(|date, _| date.day == 20),
-                        )
-                        .child(h::Description::new("The 20th is fully booked."))
-                        .into_any_element()]), cx),
+                                .value(start, end)
+                                .is_date_unavailable(move |date, _| booking_unavailable(date, weekend))
+                                .on_change(move |_, _, _, cx| {
+                                    let _ = owner.update(cx, |_, cx| cx.notify());
+                                }))
+                            .child(booking_legend("rc-book", "Blocked dates",
+                                start.zip(end).map(|(a, b)| format!("{} -> {}", a.format_iso(), b.format_iso())), cx))
+                            .into_any_element()
+                    }, cx),
                 ),
                 (
                     "Multiple Months",
@@ -2033,4 +2107,25 @@ impl Gallery {
     }
 
     // -----------------------------------------------------------------------
+}
+
+#[cfg(test)]
+mod booking_tests {
+    use super::*;
+
+    #[test]
+    fn booking_days_follow_weekends_and_recurring_blocks() {
+        let us = weekend_days("en-US");
+        let date = |day| h::Date::new(2025, 12, day);
+        assert!(!booking_unavailable(date(1), us)); // Monday
+        assert!(booking_unavailable(date(27), us)); // Saturday
+        assert!(booking_unavailable(date(28), us)); // Sunday
+        for day in [5, 6, 12, 13, 14, 20] {
+            assert!(booking_unavailable(date(day), us));
+        }
+        assert!(!booking_unavailable(date(25), us));
+        assert_eq!(weekend_days("ar-EG"), [4, 5]);
+        assert_eq!(weekend_days("fa"), [4, 4]);
+        assert_eq!(weekend_days("fa-AF"), [3, 4]);
+    }
 }

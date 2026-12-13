@@ -31,6 +31,7 @@ image = { workspace = true, optional = true, features = ["png"] }
 
 [dependencies]
 jiff.workspace = true
+icu_locale.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
 prettyplease.workspace = true
