@@ -679,6 +679,17 @@ impl Gallery {
                 ),
                 (
                     "International Calendars",
+                    "The Indian civil calendar uses Hindi month and weekday names. Selected dates remain Gregorian.",
+                    specimen_body("cal-hindi", h::Calendar::new(self.demo_calendar("cal-hindi", cx))
+                            .aria_label("Event date")
+                            .locale("hi-IN-u-ca-indian")
+                            .first_day_of_week(h::Weekday::Sun)
+                            .year_picker(true)
+                            .default_value(today)
+                            .into_any_element(), cx),
+                ),
+                (
+                    "Calendar Systems",
                     "Indian and Hebrew calendar grids use English labels here. Navigation follows each calendar while selected values remain Gregorian dates.",
                     row(vec![
                         specimen_body(
@@ -1823,6 +1834,16 @@ impl Gallery {
                 ),
                 (
                     "International Calendars",
+                    "The Indian civil calendar uses Hindi month and weekday names. Selected dates remain Gregorian.",
+                    specimen_body("rc-hindi", h::RangeCalendar::new(self.demo_range("rc-hindi", cx))
+                            .aria_label("Trip dates")
+                            .locale("hi-IN-u-ca-indian")
+                            .first_day_of_week(h::Weekday::Sun)
+                            .year_picker(true)
+                            .into_any_element(), cx),
+                ),
+                (
+                    "Range Alignment in the Indian Calendar",
                     "An Indian-calendar range aligned to the end of a two-month view. The January 21-22 Gregorian selection stays in the second displayed month.",
                     specimen_body("rc-indian", col(vec![h::RangeCalendar::new(self.demo_range("rc-indian", cx))
                         .locale("en-US-u-ca-indian")

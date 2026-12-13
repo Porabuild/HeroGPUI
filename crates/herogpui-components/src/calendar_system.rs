@@ -57,6 +57,33 @@ impl CalendarSystem {
         self.kind == AnyCalendarKind::Gregorian
     }
 
+    /// Resolve the year-only formatter once per grid, not for every cell.
+    /// The year is already in the display calendar, so convert its first
+    /// day back to ISO before formatting. Keep ordinary Gregorian years short.
+    pub(crate) fn year_labels(&self) -> impl Fn(i32) -> String + '_ {
+        use icu_datetime::{fieldsets, options::YearStyle, DateTimeFormatter};
+        let formatter = if self.is_gregorian() {
+            None
+        } else {
+            self.locale.parse::<IcuLocale>().ok().and_then(|locale| {
+                DateTimeFormatter::try_new(
+                    locale.into(),
+                    fieldsets::Y::long().with_year_style(YearStyle::Full),
+                )
+                .ok()
+            })
+        };
+        move |year| {
+            formatter
+                .as_ref()
+                .and_then(|fmt| {
+                    self.date_in(year, 1, 1)
+                        .map(|day| fmt.format(&day.to_calendar(icu_calendar::Iso)).to_string())
+                })
+                .unwrap_or_else(|| year.to_string())
+        }
+    }
+
     fn icu(&self, date: Date) -> Option<IcuDate<Ref<'_, AnyCalendar>>> {
         let month = u8::try_from(date.month).ok()?;
         let day = u8::try_from(date.day).ok()?;
@@ -254,6 +281,16 @@ mod tests {
         }
         assert_eq!(system.days_in_month(5784, 6), 30);
         assert_eq!(system.days_in_month(5784, 7), 29);
+    }
+
+    #[test]
+    fn year_labels_use_the_display_year_and_era() {
+        let system = indian();
+        let label = system.year_labels();
+        assert_eq!(label(1948), "1948 शक");
+        assert_eq!(label(1949), "1949 शक");
+        let english = CalendarSystem::for_locale("en-US").unwrap();
+        assert_eq!(english.year_labels()(2026), "2026");
     }
 
     fn indian() -> CalendarSystem {

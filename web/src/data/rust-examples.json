@@ -1842,6 +1842,13 @@
     },
     {
       "heading": "International Calendars",
+      "description": "The Indian civil calendar uses Hindi month and weekday names. Selected dates remain Gregorian.",
+      "imports": "use herogpui::prelude::{Calendar, CalendarState, Date, Weekday};",
+      "context": "view",
+      "code": "let today = Date::today();\n\nCalendar::new(self.demo_calendar(\"cal-hindi\", cx))\n        .aria_label(\"Event date\")\n        .locale(\"hi-IN-u-ca-indian\")\n        .first_day_of_week(Weekday::Sun)\n        .year_picker(true)\n        .default_value(today)"
+    },
+    {
+      "heading": "Calendar Systems",
       "description": "Indian and Hebrew calendar grids use English labels here. Navigation follows each calendar while selected values remain Gregorian dates.",
       "imports": "use herogpui::prelude::{Calendar, CalendarState, Date};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
@@ -2246,6 +2253,13 @@
     },
     {
       "heading": "International Calendars",
+      "description": "The Indian civil calendar uses Hindi month and weekday names. Selected dates remain Gregorian.",
+      "imports": "use herogpui::prelude::{RangeCalendar, Weekday};",
+      "context": "view",
+      "code": "RangeCalendar::new(self.demo_range(\"rc-hindi\", cx))\n        .aria_label(\"Trip dates\")\n        .locale(\"hi-IN-u-ca-indian\")\n        .first_day_of_week(Weekday::Sun)\n        .year_picker(true)"
+    },
+    {
+      "heading": "Range Alignment in the Indian Calendar",
       "description": "An Indian-calendar range aligned to the end of a two-month view. The January 21-22 Gregorian selection stays in the second displayed month.",
       "imports": "use herogpui::prelude::{ActiveTheme, Date, RangeCalendar, SelectionAlignment, VisibleDuration};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",

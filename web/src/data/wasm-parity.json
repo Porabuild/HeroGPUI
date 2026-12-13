@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "cfcfd80aed17ff63db4a45034b4431346827287f0da3615b671269b7130da993",
+  "inputsSha256": "dcd0b913d17f6f8eeec8a02eb86f0bcdb0bcb33fa67e26fb04519888b44f986a",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -434,6 +434,10 @@
       "codeSha256": "85f7f931216a6c3182f057415000fb925a5efe33c13394e7aeea4eed8150135a",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
+    "calendar/Calendar Systems": {
+      "codeSha256": "bde1255ed6ea1d55ea5afa5d9595fbcae2803f03bb911d527b5cb8838b73ee8c",
+      "descriptionSha256": "a7d8d77e3619363bad870671171af7c8aa4a4fcaebb77bcd58acdd4db569caf1"
+    },
     "calendar/Cell Indicators": {
       "codeSha256": "9199dfadf1622f5164e941f6747a016166929edbcbcb7e7e1e506e3254a105fd",
       "descriptionSha256": "0df497f276a3bd6e8325d53966910cb126d5e7944819183bb06e2a21d722fd79"
@@ -475,8 +479,8 @@
       "descriptionSha256": "6b985b0e615125c832d91558b2f3805a03c6c52a4ea1bc2a90e4f18a59f513d0"
     },
     "calendar/International Calendars": {
-      "codeSha256": "bde1255ed6ea1d55ea5afa5d9595fbcae2803f03bb911d527b5cb8838b73ee8c",
-      "descriptionSha256": "a7d8d77e3619363bad870671171af7c8aa4a4fcaebb77bcd58acdd4db569caf1"
+      "codeSha256": "59b4dd0d4256d8954f7bf91d64950f63e9318967c04de127444c874bcc1e8248",
+      "descriptionSha256": "d77207c68a9d7606104de79f5ba25607abb6c5d6e805bfd25c3cafb638c43b4e"
     },
     "calendar/Min and Max Dates": {
       "codeSha256": "0708553db670afcee8cd73d4b7c6a293bd68e527b84356917a2b9cdde2471715",
@@ -2143,8 +2147,8 @@
       "descriptionSha256": "dd01b05e2eb2ab81706f60062a0ad2b36937fd69800c6e20292243d7028737c4"
     },
     "range-calendar/International Calendars": {
-      "codeSha256": "b485e2dda79d477af369839717d37c535bfea05988c6b28d68191e3e40693f2d",
-      "descriptionSha256": "1df3e00e3c282f32000df3599b1df21e3fadc3baf2ed57b3475dbd12f7d19a89"
+      "codeSha256": "7335233a10db342724bd67c91f652bd2474c1d37d6cc38eafb3def24d5ed5123",
+      "descriptionSha256": "d77207c68a9d7606104de79f5ba25607abb6c5d6e805bfd25c3cafb638c43b4e"
     },
     "range-calendar/Invalid": {
       "codeSha256": "21e22cd025a2ca03d26cc40f1ca6e90f87e69b62f5789edfbf03503da1a615f5",
@@ -2157,6 +2161,10 @@
     "range-calendar/Multiple Months": {
       "codeSha256": "a3e8c8393dd4c9b6d4a782457a7f4e39cd6e1d74e3b42668007fdc6a3be811c2",
       "descriptionSha256": "bbc39243d6813c0454b8777ded9834021f9ed87e63669bfa33dd9f2d606c9ff9"
+    },
+    "range-calendar/Range Alignment in the Indian Calendar": {
+      "codeSha256": "b485e2dda79d477af369839717d37c535bfea05988c6b28d68191e3e40693f2d",
+      "descriptionSha256": "1df3e00e3c282f32000df3599b1df21e3fadc3baf2ed57b3475dbd12f7d19a89"
     },
     "range-calendar/Read Only": {
       "codeSha256": "30dd1fec8465e610c1410cd007152fdefbfae05289ef075e8338587f5af115bb",

@@ -30,6 +30,7 @@ type RangeDateUnavailable = Arc<dyn Fn(Date, Option<Date>) -> bool + 'static>;
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct RangeCalendar {
+    aria_label: Option<gpui::SharedString>,
     /// `value` — v3's controlled range, stored for the first render only.
     /// Each end is its own `Option` so a half-open controlled range keeps its
     /// null end, exactly as the builder spelled it.
@@ -116,6 +117,13 @@ pub struct RangeCalendarCellState {
 }
 
 impl RangeCalendar {
+    /// Name the calendar before the visible date range in its accessible name.
+    pub fn aria_label(mut self, text: impl Into<gpui::SharedString>) -> Self {
+        let text = text.into();
+        self.aria_label = (!text.is_empty()).then_some(text);
+        self
+    }
+
     /// The locale whose calendar system this grid is drawn in.
     ///
     /// The same override [`crate::Calendar::locale`] takes, and for the same
@@ -172,6 +180,7 @@ impl RangeCalendar {
             constraints: DateConstraints::new().with_hero_calendar_bounds(),
             range_date_unavailable: None,
             calendar_system: None,
+            aria_label: None,
             is_disabled: false,
             inert: false,
             is_read_only: false,
@@ -581,6 +590,7 @@ struct Frame<'a> {
     preview_end: Option<Date>,
     unavailable_anchor: Option<Date>,
     constraints: &'a DateConstraints,
+    cell_dates: crate::calendar::CellDates,
     today: Date,
     cursor: &'a Entity<Option<Date>>,
     focus_preview: &'a Entity<bool>,
@@ -917,7 +927,7 @@ impl RangeCalendar {
                 el.a11y_named(
                     a11y::Role::Button,
                     &a11y::Name::labelled(crate::calendar::day_cell_name(
-                        format!("{} {}", date.day, month_year_heading(date.year, date.month)),
+                        frame.cell_dates.label(date, is_today),
                         is_selected,
                         cx,
                     )),
@@ -965,7 +975,7 @@ impl RangeCalendar {
     }
 
     /// The seven column headers -- `.range-calendar__grid-header`.
-    fn weekday_header(&self, cx: &App) -> gpui::Div {
+    fn weekday_header(&self, window: &Window, cx: &App) -> gpui::Div {
         let muted = cx.colors().muted;
         let mut row = div().flex().flex_row().w_full();
         for (column, label) in self
@@ -982,6 +992,8 @@ impl RangeCalendar {
                         let key = format!("{:?}-weekday-{column}", self.id);
                         move || key
                     })
+                    .relative()
+                    .top(crate::calendar::calendar_text_offset(window, &label, true))
                     .pb(px(8.))
                     .text_center()
                     // `.range-calendar__header-cell` is `text-xs`.
@@ -1097,8 +1109,16 @@ impl RangeCalendar {
             }
             grid = grid.child(row);
         }
-        grid.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Grid)))
-            .into_any_element()
+        grid.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                let name = crate::calendar::calendar_name(
+                    self.aria_label.as_ref(),
+                    self.month_heading_text(y, m),
+                );
+                el.a11y_named(a11y::Role::Grid, &a11y::Name::labelled(name))
+            })
+        })
+        .into_any_element()
     }
 
     /// The year grid shown while the year picker is open.
@@ -1129,6 +1149,7 @@ impl RangeCalendar {
             .flex()
             .flex_col()
             .gap(px(4.));
+        let year_label = self.system().year_labels();
         for chunk in view.years.chunks(3) {
             let mut row = div().flex().flex_shrink_0().gap(px(4.));
             for &year in chunk {
@@ -1208,21 +1229,19 @@ impl RangeCalendar {
                         cx,
                     );
                 }
+                let label = year_label(year);
                 cell = cell.map(|el| {
                     a11y::observe(
                         el,
                         cx,
                         (!self.is_disabled && !self.inert && is_active).then_some(year_focus),
                         |el| {
-                            el.a11y_named(
-                                a11y::Role::Button,
-                                &a11y::Name::labelled(year.to_string()),
-                            )
-                            .a11y_selected(is_active)
+                            el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(label.clone()))
+                                .a11y_selected(is_active)
                         },
                     )
                 });
-                row = row.child(cell.child(year.to_string()));
+                row = row.child(cell.child(label));
             }
             row = row.children((chunk.len()..3).map(|_| div().flex_1().px(px(10.))));
             grid = grid.child(row);
@@ -1495,6 +1514,7 @@ impl RenderOnce for RangeCalendar {
             preview_end,
             unavailable_anchor: selection_start.filter(|_| selection_end.is_none()),
             constraints: &effective_constraints,
+            cell_dates: crate::calendar::CellDates::new(self.system()),
             today: Date::today(),
             cursor: &cursor,
             focus_preview: &focus_preview,
@@ -1662,6 +1682,8 @@ impl RenderOnce for RangeCalendar {
          -> gpui::AnyElement {
             let heading_name = text.clone();
             let label = div()
+                .relative()
+                .top(crate::calendar::calendar_text_offset(window, &text, false))
                 .text_size(px(14.))
                 .line_height(px(20.))
                 .font_weight(gpui::FontWeight::MEDIUM)
@@ -1678,6 +1700,11 @@ impl RenderOnce for RangeCalendar {
                 })
                 .into_any_element();
             }
+            let heading_name = if crate::i18n::resolve_locale(self.system().locale()) == "en-US" {
+                format!("{heading_name}, year selector")
+            } else {
+                heading_name
+            };
             let label = label.when(year_picker_open, |el| {
                 el.text_color(colors.accent.soft_foreground(colors.foreground))
             });
@@ -2102,7 +2129,7 @@ impl RenderOnce for RangeCalendar {
                         .w(column_width)
                         .child(calendar_view::panel_header(title, previous, next)),
                 );
-                col = col.child(self.weekday_header(cx));
+                col = col.child(self.weekday_header(window, cx));
                 col = col.child(self.month_grid(y, m, &frame, cx));
                 row = row.child(col);
             }
@@ -2142,7 +2169,7 @@ impl RenderOnce for RangeCalendar {
             .into_any_element();
             root = root
                 .child(calendar_view::panel_header(title, Some(previous), Some(next)).pb(px(16.)));
-            body = body.child(self.weekday_header(cx));
+            body = body.child(self.weekday_header(window, cx));
             // The linear `.range-calendar__grid-body` / `__grid-row` use the
             // same cell margins and seven columns as month_grid, including
             // empty slots at the boundaries of a rolling day view.
@@ -2200,6 +2227,7 @@ impl RenderOnce for RangeCalendar {
         } else {
             calendar_view::range_heading(&linear)
         };
+        let app_name = crate::calendar::calendar_name(self.aria_label.as_ref(), app_name);
         root = root.map(|el| {
             a11y::observe(
                 el,

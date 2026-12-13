@@ -203,6 +203,7 @@ pub(crate) fn date_heading_for_locale(locale: &str, date: Date) -> Option<String
     use icu_datetime::{fieldsets, input::Date as IcuDate, options::YearStyle, DateTimeFormatter};
     use icu_locale_core::Locale as IcuLocale;
 
+    let hindi = locale.split('-').next() == Some("hi");
     let locale = locale.parse::<IcuLocale>().ok()?;
     let formatter = DateTimeFormatter::try_new(
         locale.into(),
@@ -211,11 +212,91 @@ pub(crate) fn date_heading_for_locale(locale: &str, date: Date) -> Option<String
     .ok()?;
     let month = u8::try_from(date.month).ok()?;
     let day = u8::try_from(date.day).ok()?;
-    Some(
-        formatter
-            .format(&IcuDate::try_new_iso(date.year, month, day).ok()?)
-            .to_string(),
-    )
+    let heading = formatter
+        .format(&IcuDate::try_new_iso(date.year, month, day).ok()?)
+        .to_string();
+    // Intl's Hindi Saka month heading places era and year before
+    // the month. ICU4X's YM skeleton places both at the end.
+    if hindi {
+        if let Some((month, year)) = heading.strip_suffix(" शक").and_then(|s| s.rsplit_once(' '))
+        {
+            return Some(format!("शक {year} {month}"));
+        }
+    }
+    Some(heading)
+}
+
+/// Share one localized date formatter across the buttons in a grid.
+pub(crate) struct CellDates {
+    formatter: Option<icu_datetime::DateTimeFormatter<icu_datetime::fieldsets::YMDE>>,
+    hindi: bool,
+}
+
+impl CellDates {
+    pub(crate) fn new(system: &crate::calendar_system::CalendarSystem) -> Self {
+        use icu_datetime::{fieldsets, DateTimeFormatter};
+        let formatter = if system.is_gregorian() {
+            None
+        } else {
+            system
+                .locale()
+                .parse::<icu_locale_core::Locale>()
+                .ok()
+                .and_then(|locale| {
+                    DateTimeFormatter::try_new(locale.into(), fieldsets::YMDE::long()).ok()
+                })
+        };
+        Self {
+            formatter,
+            hindi: system.locale().split('-').next() == Some("hi"),
+        }
+    }
+
+    pub(crate) fn label(&self, date: Date, today: bool) -> String {
+        if let Some(fmt) = &self.formatter {
+            if let Ok(day) =
+                icu_datetime::input::Date::try_new_iso(date.year, date.month as u8, date.day as u8)
+            {
+                let text = fmt.format(&day).to_string();
+                if self.hindi {
+                    if let Some(rest) = text.strip_suffix(" शक") {
+                        // React Aria falls back to English chrome for Hindi.
+                        let prefix = if today { "Today, " } else { "" };
+                        return format!("{prefix}शक {rest}");
+                    }
+                }
+                return text;
+            }
+        }
+        format!("{} {}", date.day, month_year_heading(date.year, date.month))
+    }
+}
+
+/// Align the bundled Devanagari fallback with adjacent Inter text at 2x.
+/// CoreText lays out the 12px weekday one physical pixel low. The web
+/// fallback is high for both weekdays and the mixed-script 14px heading.
+pub(crate) fn calendar_text_offset(window: &Window, text: &str, weekday: bool) -> gpui::Pixels {
+    if cfg!(feature = "gallery-source")
+        && window.scale_factor() == 2.
+        && window.text_style().font_family.as_ref() == "Inter Variable"
+        && text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c))
+    {
+        if cfg!(target_family = "wasm") {
+            return px(1.);
+        }
+        if cfg!(target_os = "macos") && weekday {
+            return px(-0.5);
+        }
+    }
+    px(0.)
+}
+
+pub(crate) fn calendar_name(label: Option<&SharedString>, heading: String) -> String {
+    match label {
+        Some(label) if heading.is_empty() => label.to_string(),
+        Some(label) => format!("{label}, {heading}"),
+        None => heading,
+    }
 }
 
 /// The running locale's year-and-month heading locale, resolved once.
@@ -438,6 +519,7 @@ pub struct CalendarCellState {
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Calendar {
+    aria_label: Option<SharedString>,
     /// `value` — v3's controlled selection, stored for the first render only.
     /// The outer `Option` distinguishes an unset builder from `value(null)`,
     /// the explicitly controlled empty selection.
@@ -508,6 +590,13 @@ pub struct Calendar {
 }
 
 impl Calendar {
+    /// Name the calendar before the visible date range in its accessible name.
+    pub fn aria_label(mut self, text: impl Into<SharedString>) -> Self {
+        let text = text.into();
+        self.aria_label = (!text.is_empty()).then_some(text);
+        self
+    }
+
     /// The locale whose calendar system this grid is drawn in.
     ///
     /// v3 has no prop for this: it wraps the calendar in an `I18nProvider`
@@ -589,6 +678,7 @@ impl Calendar {
             is_read_only: false,
             autofocus_grid: false,
             calendar_system: None,
+            aria_label: None,
             cell_indicator: None,
             cell: None,
             nav_icons: None,
@@ -857,6 +947,7 @@ struct Frame<'a> {
     selected: Option<Date>,
     /// Every selected date, for the multiple mode.
     selected_dates: &'a [Date],
+    cell_dates: CellDates,
     today: Date,
     cursor: &'a Entity<Option<Date>>,
     base: &'a str,
@@ -1033,7 +1124,7 @@ impl Calendar {
                 el.a11y_named(
                     a11y::Role::Button,
                     &a11y::Name::labelled(day_cell_name(
-                        format!("{} {}", date.day, month_year_heading(date.year, date.month)),
+                        frame.cell_dates.label(date, is_today),
                         is_sel,
                         cx,
                     )),
@@ -1118,7 +1209,7 @@ impl Calendar {
 
     /// The seven column headers.
     /// `.calendar__grid-header` — the seven `.calendar__header-cell` columns.
-    fn weekday_header(&self, cx: &App) -> gpui::Div {
+    fn weekday_header(&self, window: &Window, cx: &App) -> gpui::Div {
         let muted = cx.colors().muted;
         gpui::div().flex().children(
             self.constraints
@@ -1136,6 +1227,8 @@ impl Calendar {
                         let key = format!("{:?}-weekday-{column}", self.id);
                         move || key
                     })
+                    .relative()
+                    .top(calendar_text_offset(window, &d, true))
                     .pb(px(8.))
                     .text_center()
                     // `.calendar__header-cell` is `text-xs`.
@@ -1255,8 +1348,13 @@ impl Calendar {
             }
             grid = grid.child(line);
         }
-        grid.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Grid)))
-            .into_any_element()
+        grid.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                let name = calendar_name(self.aria_label.as_ref(), self.month_heading_text(y, m));
+                el.a11y_named(a11y::Role::Grid, &a11y::Name::labelled(name))
+            })
+        })
+        .into_any_element()
     }
 
     /// The year grid shown while the year picker is open.
@@ -1288,6 +1386,7 @@ impl Calendar {
             .flex()
             .flex_col()
             .gap(px(4.));
+        let year_label = self.system().year_labels();
         for chunk in view.years.chunks(3) {
             let mut row = gpui::div().flex().flex_shrink_0().gap(px(4.));
             for &year in chunk {
@@ -1372,21 +1471,19 @@ impl Calendar {
                         cx,
                     );
                 }
+                let label = year_label(year);
                 cell = cell.map(|el| {
                     a11y::observe(
                         el,
                         cx,
                         (!self.is_disabled && !self.inert && is_active).then_some(year_focus),
                         |el| {
-                            el.a11y_named(
-                                a11y::Role::Button,
-                                &a11y::Name::labelled(year.to_string()),
-                            )
-                            .a11y_selected(is_active)
+                            el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(label.clone()))
+                                .a11y_selected(is_active)
                         },
                     )
                 });
-                row = row.child(cell.child(year.to_string()));
+                row = row.child(cell.child(label));
             }
             row = row.children((chunk.len()..3).map(|_| gpui::div().flex_1().px(px(10.))));
             grid = grid.child(row);
@@ -1654,6 +1751,7 @@ impl RenderOnce for Calendar {
         let frame = Frame {
             selected,
             selected_dates: &selected_dates,
+            cell_dates: CellDates::new(self.system()),
             today: Date::today(),
             cursor: &cursor,
             base: &base,
@@ -1834,6 +1932,8 @@ impl RenderOnce for Calendar {
          -> gpui::AnyElement {
             let heading_name = text.clone();
             let label = gpui::div()
+                .relative()
+                .top(calendar_text_offset(window, &text, false))
                 .text_size(px(14.))
                 .line_height(px(20.))
                 .font_weight(gpui::FontWeight::MEDIUM)
@@ -1851,6 +1951,11 @@ impl RenderOnce for Calendar {
                 )
                 .into_any_element();
             }
+            let heading_name = if crate::i18n::resolve_locale(self.system().locale()) == "en-US" {
+                format!("{heading_name}, year selector")
+            } else {
+                heading_name
+            };
             let label = label.when(year_picker_open, |el| {
                 el.text_color(colors.accent.soft_foreground(colors.foreground))
             });
@@ -2194,7 +2299,7 @@ impl RenderOnce for Calendar {
                         .w(column_width)
                         .child(calendar_view::panel_header(title, previous, next)),
                 );
-                col = col.child(self.weekday_header(cx));
+                col = col.child(self.weekday_header(window, cx));
                 col = col.child(self.month_grid(y, m, &frame, cx));
                 row = row.child(col);
             }
@@ -2234,7 +2339,7 @@ impl RenderOnce for Calendar {
             .into_any_element();
             root = root
                 .child(calendar_view::panel_header(title, Some(previous), Some(next)).pb(px(16.)));
-            body = body.child(self.weekday_header(cx));
+            body = body.child(self.weekday_header(window, cx));
             let mut grid = gpui::div()
                 .id(element_id::scoped(&self.id, "grid"))
                 .flex()
@@ -2288,6 +2393,7 @@ impl RenderOnce for Calendar {
         } else {
             calendar_view::range_heading(&linear)
         };
+        let app_name = calendar_name(self.aria_label.as_ref(), app_name);
         root = root.map(|el| {
             a11y::observe(
                 el,
@@ -2367,6 +2473,21 @@ impl RenderOnce for Calendar {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn hindi_calendar_names_the_month_and_day_in_the_same_era() {
+        let tag = "hi-IN-u-ca-indian";
+        let system = crate::calendar_system::CalendarSystem::for_locale(tag).unwrap();
+        let date = Date::new(2026, 12, 14);
+        let heading = date_heading_for_locale(tag, date).unwrap();
+        assert_eq!(
+            calendar_name(Some(&"Event date".into()), heading),
+            "Event date, शक 1948 अग्रहायण"
+        );
+        let dates = CellDates::new(&system);
+        assert_eq!(dates.label(date, false), "शक सोमवार, 23 अग्रहायण 1948");
+        assert_eq!(dates.label(date, true), "Today, शक सोमवार, 23 अग्रहायण 1948");
+    }
+
     #[test]
     fn calendar_heading_keeps_the_day_that_identifies_a_non_gregorian_month() {
         assert_eq!(

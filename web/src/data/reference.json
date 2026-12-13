@@ -11659,6 +11659,16 @@
     "api": [
       {
         "owner": "Calendar",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "The accessible name includes this label followed by the current date heading.",
+        "rustOwner": "Calendar",
+        "rust": "aria_label",
+        "status": "implemented"
+      },
+      {
+        "owner": "Calendar",
         "prop": "selectionMode",
         "type": "'single' | 'multiple'",
         "default": "'single'",
@@ -11882,10 +11892,10 @@
         "prop": "format",
         "type": "DateFormatterOptions",
         "default": "{year: 'numeric'}",
-        "description": "Locale, era and calendar-system year formatting are not available.",
+        "description": "Non-Gregorian year cells use the grid locale and calendar era. Custom formatting options are unsupported.",
         "rustOwner": "Calendar",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "locale",
+        "status": "partial"
       },
       {
         "owner": "Calendar.YearPickerGrid",
@@ -11980,7 +11990,7 @@
       {
         "name": "Calendar.Grid",
         "slot": "calendar-grid",
-        "description": "One seven-column month, week or day grid.",
+        "description": "Month grids announce the calendar label and month. Day buttons use the display calendar for non-Gregorian dates.",
         "rustOwner": "Calendar",
         "status": "implemented"
       },
@@ -14918,6 +14928,16 @@
     "api": [
       {
         "owner": "RangeCalendar",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "The accessible name includes this label followed by the current date heading.",
+        "rustOwner": "RangeCalendar",
+        "rust": "aria_label",
+        "status": "implemented"
+      },
+      {
+        "owner": "RangeCalendar",
         "prop": "value",
         "type": "RangeValue<DateValue> | null",
         "default": "—",
@@ -15141,10 +15161,10 @@
         "prop": "format",
         "type": "DateFormatterOptions",
         "default": "{year: 'numeric'}",
-        "description": "Locale, era and calendar-system year formatting are unavailable.",
+        "description": "Non-Gregorian year cells use the grid locale and calendar era. Custom formatting options are unsupported.",
         "rustOwner": "RangeCalendar",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "locale",
+        "status": "partial"
       },
       {
         "owner": "RangeCalendar.YearPickerGrid",
@@ -15259,7 +15279,7 @@
       {
         "name": "RangeCalendar.Grid",
         "slot": "range-calendar-grid",
-        "description": "One seven-column month, week or day grid.",
+        "description": "Month grids announce the calendar label and month. Day buttons use the display calendar for non-Gregorian dates.",
         "rustOwner": "RangeCalendar",
         "status": "implemented"
       },

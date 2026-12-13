@@ -376,6 +376,7 @@ const CALENDAR_REQUIRED_PARTS: &[&str] = &[
 ];
 
 const CALENDAR_API: &[ApiDoc] = &[
+    ApiDoc { owner: "Calendar", prop: "aria-label", ty: "string", default: "—", description: "The accessible name includes this label followed by the current date heading.", rust_owner: "Calendar", rust: "aria_label", status: ImplementationStatus::Implemented },
     ApiDoc {
         owner: "Calendar",
         prop: "selectionMode",
@@ -601,10 +602,7 @@ const CALENDAR_API: &[ApiDoc] = &[
         prop: "format",
         ty: "DateFormatterOptions",
         default: "{year: 'numeric'}",
-        description: "Locale, era and calendar-system year formatting are not available.",
-        rust_owner: "Calendar",
-        rust: "—",
-        status: ImplementationStatus::Unavailable,
+        description: "Non-Gregorian year cells use the grid locale and calendar era. Custom formatting options are unsupported.", rust_owner: "Calendar", rust: "locale", status: ImplementationStatus::Partial,
     },
     ApiDoc {
         owner: "Calendar.YearPickerGrid",
@@ -700,7 +698,7 @@ const CALENDAR_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Calendar.Grid",
         slot: "calendar-grid",
-        description: "One seven-column month, week or day grid.",
+        description: "Month grids announce the calendar label and month. Day buttons use the display calendar for non-Gregorian dates.",
         rust_owner: "Calendar",
         status: ImplementationStatus::Implemented,
     },
@@ -1084,6 +1082,7 @@ const RANGE_CALENDAR_REQUIRED_PARTS: &[&str] = &[
 ];
 
 const RANGE_CALENDAR_API: &[ApiDoc] = &[
+    ApiDoc { owner: "RangeCalendar", prop: "aria-label", ty: "string", default: "—", description: "The accessible name includes this label followed by the current date heading.", rust_owner: "RangeCalendar", rust: "aria_label", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "RangeCalendar", prop: "value", ty: "RangeValue<DateValue> | null", default: "—", description: "Controlled selected range seeded into the bound state entity on the first render.", rust_owner: "RangeCalendar", rust: "value(start, end)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "RangeCalendar", prop: "defaultValue", ty: "RangeValue<DateValue> | null", default: "—", description: "Seeds the uncontrolled range once.", rust_owner: "RangeCalendar", rust: "default_value((start, end))", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "RangeCalendar", prop: "onChange", ty: "(value: RangeValue<DateValue>) => void", default: "—", description: "Reports only completed ranges; the pending first endpoint remains internal anchor state.", rust_owner: "RangeCalendar", rust: "on_change(callback)", status: ImplementationStatus::Implemented },
@@ -1106,7 +1105,7 @@ const RANGE_CALENDAR_API: &[ApiDoc] = &[
     ApiDoc { owner: "RangeCalendar", prop: "onYearPickerOpenChange", ty: "(isOpen: boolean) => void", default: "—", description: "Reports internal year picker changes.", rust_owner: "RangeCalendar", rust: "on_year_picker_open_change(callback)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "RangeCalendar.YearPickerTriggerHeading", prop: "format", ty: "DateFormatterOptions", default: "—", description: "Locale-aware heading formatting requires an internationalization layer.", rust_owner: "RangeCalendar", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "RangeCalendar.YearPickerTriggerHeading", prop: "offset", ty: "{months?: number}", default: "—", description: "Shifts all visible headings globally rather than configuring one composed heading.", rust_owner: "RangeCalendar", rust: "offset(i32)", status: ImplementationStatus::Partial },
-    ApiDoc { owner: "RangeCalendar.YearPickerGrid", prop: "format", ty: "DateFormatterOptions", default: "{year: 'numeric'}", description: "Locale, era and calendar-system year formatting are unavailable.", rust_owner: "RangeCalendar", rust: "—", status: ImplementationStatus::Unavailable },
+    ApiDoc { owner: "RangeCalendar.YearPickerGrid", prop: "format", ty: "DateFormatterOptions", default: "{year: 'numeric'}", description: "Non-Gregorian year cells use the grid locale and calendar era. Custom formatting options are unsupported.", rust_owner: "RangeCalendar", rust: "locale", status: ImplementationStatus::Partial },
     ApiDoc { owner: "RangeCalendar.YearPickerGrid", prop: "visibleYears", ty: "number", default: "min-max span or 20", description: "Controls the bounded year window; otherwise the implicit 1900–2099 span is shown.", rust_owner: "RangeCalendar", rust: "visible_years(usize)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "RangeCalendar.Cell render props", prop: "formattedDate", ty: "string", default: "—", description: "Hands custom content a numeric day label rather than a locale-formatted string.", rust_owner: "RangeCalendar", rust: "cell(render)", status: ImplementationStatus::Partial },
     ApiDoc { owner: "RangeCalendar.Cell render props", prop: "isSelected", ty: "boolean", default: "—", description: "Reports the live selectable range, including keyboard and hover preview.", rust_owner: "RangeCalendar", rust: "cell(render)", status: ImplementationStatus::Implemented },
@@ -1149,7 +1148,7 @@ const RANGE_CALENDAR_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "RangeCalendar.Grid",
         slot: "range-calendar-grid",
-        description: "One seven-column month, week or day grid.",
+        description: "Month grids announce the calendar label and month. Day buttons use the display calendar for non-Gregorian dates.",
         rust_owner: "RangeCalendar",
         status: ImplementationStatus::Implemented,
     },

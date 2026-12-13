@@ -1669,9 +1669,24 @@ mod example_quality {
     }
 
     #[test]
+    fn international_calendars_follow_the_hindi_single_month_examples() {
+        for (route, label) in [("calendar", "Event date"), ("range_calendar", "Trip dates")] {
+            let body = section_body(page_fn(SRC, route), "International Calendars");
+            assert_eq!(body.matches("specimen_body(").count(), 1);
+            assert!(body.contains(&format!(r#".aria_label("{label}")"#)));
+            assert!(body.contains(r#".locale("hi-IN-u-ca-indian")"#));
+            assert!(body.contains(".year_picker(true)"));
+            assert!(body.contains(".first_day_of_week(h::Weekday::Sun)"));
+            assert!(!body.contains(".visible_duration("));
+            assert_eq!(body.contains(".default_value(today)"), route == "calendar");
+        }
+    }
+
+    #[test]
     fn calendar_specimens_are_addressable_without_rendering_siblings() {
         let page = page_fn(SRC, "calendar");
         for key in [
+            "cal-hindi",
             "cal-indian",
             "cal-hebrew",
             "cal-usage",
@@ -1702,7 +1717,7 @@ mod example_quality {
             );
         }
         assert_eq!(
-            section_body(page, "International Calendars")
+            section_body(page, "Calendar Systems")
                 .matches("specimen_body(")
                 .count(),
             2,
@@ -1778,6 +1793,7 @@ mod example_quality {
 
         let range_calendar = page_fn(SRC, "range_calendar");
         for key in [
+            "rc-hindi",
             "rc-indian",
             "rc-disabled",
             "rc-dots",
