@@ -850,11 +850,11 @@ impl InputType {
 type TextCallback = std::sync::Arc<dyn Fn(&str, &mut Window, &mut App) + 'static>;
 type ClearCallback = std::sync::Arc<dyn Fn(&mut Window, &mut App) + 'static>;
 
-fn char_to_utf16(value: &str, offset: usize) -> usize {
+pub(crate) fn char_to_utf16(value: &str, offset: usize) -> usize {
     value.chars().take(offset).map(char::len_utf16).sum()
 }
 
-fn utf16_to_char(value: &str, offset: usize) -> usize {
+pub(crate) fn utf16_to_char(value: &str, offset: usize) -> usize {
     let mut units = 0;
     value
         .chars()

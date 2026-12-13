@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "597650c4ec83c828301c4bd2fe195a9b577bf6249272571406666e85e09da7a4"
+    "sha256": "9fd2e2415f542a9710ba99310e9a9a59ba8d96cf99678ef41809eb64a1722f98"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -12102,8 +12102,8 @@
     "input-otp": [
       {
         "heading": "Usage",
-        "code_sha256": "3f3c8b49a54e81c4d9d2c0871f8f7b2530b8f4f4561db49f3595635830ffd6c7",
-        "content_sha256": "c3271a75250ba1ff64b4a87c715c69214c7d78e7edc69fbce1a098ed242f6155",
+        "code_sha256": "4998ad69f4ca861169581307b213da0d89326affcd291c9101321e42f71b89d0",
+        "content_sha256": "fa09c82758f0e1f961ef1b54efcd5dc897240bb55b2bfa4af3e9bc46540ab149",
         "status": "unreviewed",
         "history": [
           {
@@ -12133,6 +12133,12 @@
             "heading": "Usage",
             "code_sha256": "e00be1742e7de433c5c6b3559b31a5a2d3b8433c404b8c288b23cdf76aca4ebe",
             "content_sha256": "0d8a49d7454c42439def80422919d668d863b5e499680cbdf40b7f1b96623094",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Usage",
+            "code_sha256": "3f3c8b49a54e81c4d9d2c0871f8f7b2530b8f4f4561db49f3595635830ffd6c7",
+            "content_sha256": "c3271a75250ba1ff64b4a87c715c69214c7d78e7edc69fbce1a098ed242f6155",
             "status": "unreviewed"
           }
         ]
@@ -26326,14 +26332,14 @@
   ],
   "reference_source": {
     "path": "web/src/data/reference.json",
-    "sha256": "cf167ad53501012adee4102ce3e6e3c539312c3b4934b4ca663b171e5a07c885"
+    "sha256": "65469ae620a518e4dc79726c0f9c77d03cf179821a0da89650019cef50484d86"
   },
   "catalog_source": {
     "path": "web/src/data/catalog.json",
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "8d0b6c7c807afcac560f33b5964e05128ee2d504723054675145a7d43fb0da75",
+    "sha256": "a3921703a19114d22769e4f71e0bdd345d5e7ea9531865a3e0784e738858c67e",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -26545,9 +26551,9 @@
       "crates/herogpui-components/src/i18n.rs": "cf352c5592b1c1710e1ec78b215b06f60a673544fd1f9a12d7b456935cbccc38",
       "crates/herogpui-components/src/icon.rs": "b13ba9ee949675ed5a34e48979ba3791025ff20bd5fbf111daef5b29b5269238",
       "crates/herogpui-components/src/icons.rs": "d7ad9d4aa8d1504b5ec3a4b3dcd9afd8a52bfc5f4a1a05761037795aadf5bf13",
-      "crates/herogpui-components/src/input.rs": "49e8b8dcbccca0dba659f0f62045db7720fb695bd5386e727c5cb5043cf33f36",
+      "crates/herogpui-components/src/input.rs": "0862c0eff1acc3063eb39dbb63d6e23eb96961604eb27de03ecf0b912b1e3b3f",
       "crates/herogpui-components/src/input_group.rs": "064e9010b66905f01108c45c1a1de6e66d35ba8ee1e4553901db16551a52f724",
-      "crates/herogpui-components/src/input_otp.rs": "7282df73fcfb04608adba9ba498832be2fc27fb8afc364604c55a93e3b16e049",
+      "crates/herogpui-components/src/input_otp.rs": "23016230763b81f8d3771a46f3cbe0c40f943e692440037bd233788d343ee518",
       "crates/herogpui-components/src/kbd.rs": "3f815e8ea7e5fdc3152efef82a59b7e9d801f026308296ede90db0a2947fe66e",
       "crates/herogpui-components/src/lib.rs": "2261880affb64369312f11c6ab6059b29aa5a3067ebcab60463f0b3699fd142b",
       "crates/herogpui-components/src/link.rs": "c0a8d3ab0721e49ed91a5a80347e040aa073619247007cb679a0caeae97ae1ca",
@@ -26713,7 +26719,7 @@
       "crates/herogpui-components/tests/table_tabs_accordion.rs": "636e27f1b46554e673932918619e8ba44ad8a9418c3a2c0e01aa390b68c2eda9",
       "crates/herogpui-components/tests/tabs_deep.rs": "6db4e65efafbd89ebd32b2ffd292b071bf7fce58ab95004c337f464abad7d165",
       "crates/herogpui-components/tests/tag_geometry_deep.rs": "e532c44ef163d5711b2ffc9c99d49f720815daed09902ce5930cd3fb60a882fd",
-      "crates/herogpui-components/tests/text_fields.rs": "72522f0e088aab85c7e44197577ef7f5836b466a2802da19cd076eb0ab6dd954",
+      "crates/herogpui-components/tests/text_fields.rs": "620ab547d8978e976cbce41df95d31d7dcffd9798e0ef505e31dfc785982c5e9",
       "crates/herogpui-components/tests/text_size_knobs.rs": "9cdfe205336780c76e9db4d8057e396595c96067a2deb33bc81b9c8ade08dad4",
       "crates/herogpui-components/tests/theme_platform.rs": "202178f7e395a75a6aa14eb1d13b15309f5ac43dd107b82779f3da04c919f611",
       "crates/herogpui-components/tests/theme_repaint.rs": "5d21d60257b758217fbc8f0e70e9170ba97ea2833322a8bffba5e0874a345849",
@@ -26825,7 +26831,7 @@
       "gallery/src/pages/components/data_display.rs": "abe604afae109568e06af79c68bda64d513d464ad7a4cab95c6298c4c5b323ad",
       "gallery/src/pages/components/date_and_time.rs": "4021cfeefb81eb0c57fcb7ed23097e4e6b0fc1dd2a76b4d7bfdc4d99f8a8245b",
       "gallery/src/pages/components/feedback.rs": "7798ee59f8e2c3b327bdb0a34f73af3ed44cc643296390c5cb5c252175f4f0db",
-      "gallery/src/pages/components/forms.rs": "74afca8bc7b18fccdee8be04dd84d32139fed956356107c92c5ed61beb3ded63",
+      "gallery/src/pages/components/forms.rs": "8fcf33a6ed82defae9977764334649bbe8be951c1d684ac96eff3acfe02319e5",
       "gallery/src/pages/components/layout.rs": "c47c8b315b348809251bf81ec4b81d0a2a8d094c6126178715af99d2167a87a9",
       "gallery/src/pages/components/media.rs": "4890d054aa376134457ea37692558235c246946a1a7472609a0dd12f5d68c2c4",
       "gallery/src/pages/components/mod.rs": "609c97e1ab29dba1ee4d92c219899a5cb75c0dbbca1e0a5bcc4455c0a4088ff4",
@@ -26847,7 +26853,7 @@
       "gallery/src/pages/reference_metadata/data_display.rs": "f0c5e976c2a2be511d623b2cdcc01073eceefb0923e03465afc6eb92bdf88a92",
       "gallery/src/pages/reference_metadata/date_and_time.rs": "a4bed55cb6081c1110d3faec336de8d19e560697cb2d6a9c47ca1d2257ad3eea",
       "gallery/src/pages/reference_metadata/feedback.rs": "99018fabd5a71602b154c9595371e080a063c43585874d3a5e02c9dc0ea2e684",
-      "gallery/src/pages/reference_metadata/forms.rs": "e390f14bde1461163d14060e22eb1c2bfa69020c29034080a25119fa696fde1c",
+      "gallery/src/pages/reference_metadata/forms.rs": "da89e8560f2d8ab86184f01ea8807a2e142f4486c0d1d1ea5e12ed0c928a95b7",
       "gallery/src/pages/reference_metadata/layout.rs": "c6f3642c834d815121bb90f8cd4018fa3041136cfa4ed40d732cdced8d886001",
       "gallery/src/pages/reference_metadata/media.rs": "5a92a27ba03a939e2b5be83c567f7b8e5317b2d24e68892db2e88f3629857bd9",
       "gallery/src/pages/reference_metadata/mod.rs": "ea48126d4d02bbad6f1e2abf530cb56b689c9527bd45b491ea744c7dbdcc70b1",
@@ -26968,10 +26974,10 @@
       "web/src/data/catalog.json": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96",
       "web/src/data/extensions.json": "375d5fd6d08d1415ce837de7ca33895199d80945c1a63470589b276a99fc82b9",
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
-      "web/src/data/reference.json": "cf167ad53501012adee4102ce3e6e3c539312c3b4934b4ca663b171e5a07c885",
+      "web/src/data/reference.json": "65469ae620a518e4dc79726c0f9c77d03cf179821a0da89650019cef50484d86",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "597650c4ec83c828301c4bd2fe195a9b577bf6249272571406666e85e09da7a4",
-      "web/src/data/wasm-parity.json": "889f1cf70bcdc643bf2e83ba87b190674c993582e1fa41bf6254e2312714ca45",
+      "web/src/data/rust-examples.json": "9fd2e2415f542a9710ba99310e9a9a59ba8d96cf99678ef41809eb64a1722f98",
+      "web/src/data/wasm-parity.json": "ee9e2ff5e3a1ba9c80fe27f03f6e40ba7328322681535caf3be05d8e35fa920f",
       "web/src/data/wasm-sections.json": "970d9515eaff8a9c8f2cb344938ec47fad13a0c4d5278a2e7c60cf891faa2917",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -27794,21 +27800,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "alert-dialog/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "alert-dialog/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "alert-dialog/usage/pointer-full-60"
           }
         ],
@@ -27886,21 +27892,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-cancel-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-cancel-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-cancel-full-60"
           }
         ],
@@ -27976,21 +27982,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-full-120"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-full-120"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-full-120"
           }
         ],
@@ -28066,21 +28072,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-full-60"
           }
         ],
@@ -28156,21 +28162,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button/usage/pointer-reduce-60"
           }
         ],
@@ -28246,21 +28252,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-full-120"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-full-120"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-full-120"
           }
         ],
@@ -28336,21 +28342,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-full-60"
           }
         ],
@@ -28430,21 +28436,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-rapid-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-rapid-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-rapid-full-60"
           }
         ],
@@ -28520,21 +28526,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "checkbox/usage/pointer-reduce-60"
           }
         ],
@@ -28610,21 +28616,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "close-button/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "close-button/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "close-button/usage/pointer-full-60"
           }
         ],
@@ -28702,21 +28708,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-slider/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-slider/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-slider/usage/pointer-full-60"
           }
         ],
@@ -28792,21 +28798,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "disclosure/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "disclosure/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "disclosure/usage/pointer-full-60"
           }
         ],
@@ -28882,21 +28888,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "drawer/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "drawer/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "drawer/usage/pointer-full-60"
           }
         ],
@@ -28972,21 +28978,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "drawer/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "drawer/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "drawer/usage/pointer-reduce-60"
           }
         ],
@@ -29062,21 +29068,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "dropdown/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "dropdown/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "dropdown/usage/pointer-full-60"
           }
         ],
@@ -29152,21 +29158,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "input/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "input/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "input/usage/pointer-full-60"
           }
         ],
@@ -29242,21 +29248,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "link/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "link/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "link/usage/pointer-full-60"
           }
         ],
@@ -29337,21 +29343,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "modal/usage/pointer-dismiss-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "modal/usage/pointer-dismiss-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "modal/usage/pointer-dismiss-full-60"
           }
         ],
@@ -29427,21 +29433,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "modal/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "modal/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "modal/usage/pointer-full-60"
           }
         ],
@@ -29517,21 +29523,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "modal/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "modal/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "modal/usage/pointer-reduce-60"
           }
         ],
@@ -29612,21 +29618,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "popover/usage/pointer-dismiss-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "popover/usage/pointer-dismiss-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "popover/usage/pointer-dismiss-full-60"
           }
         ],
@@ -29702,21 +29708,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "popover/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "popover/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "popover/usage/pointer-full-60"
           }
         ],
@@ -29792,21 +29798,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "select/usage/pointer-dark-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "select/usage/pointer-dark-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "select/usage/pointer-dark-full-60"
           }
         ],
@@ -29882,21 +29888,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "select/usage/pointer-light-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "select/usage/pointer-light-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "select/usage/pointer-light-full-60"
           }
         ],
@@ -29972,21 +29978,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "sheet/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "sheet/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "sheet/usage/pointer-full-60"
           }
         ],
@@ -30064,21 +30070,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "slider/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "slider/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "slider/usage/pointer-full-60"
           }
         ],
@@ -30154,21 +30160,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-full-120"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-full-120"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-full-120"
           }
         ],
@@ -30244,21 +30250,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-full-60"
           }
         ],
@@ -30338,21 +30344,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-rapid-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-rapid-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-rapid-full-60"
           }
         ],
@@ -30428,21 +30434,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "switch/usage/pointer-reduce-60"
           }
         ],
@@ -30518,21 +30524,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "toggle-button/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "toggle-button/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "toggle-button/usage/pointer-full-60"
           }
         ],
@@ -30612,21 +30618,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "toggle-button/usage/pointer-rapid-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "toggle-button/usage/pointer-rapid-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "toggle-button/usage/pointer-rapid-full-60"
           }
         ],
@@ -30702,21 +30708,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "toggle-button/usage/pointer-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "toggle-button/usage/pointer-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "toggle-button/usage/pointer-reduce-60"
           }
         ],
@@ -30792,21 +30798,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tooltip/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tooltip/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tooltip/usage/pointer-full-60"
           }
         ],
@@ -30882,21 +30888,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "date-range-picker/usage/pointer-dark-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "date-range-picker/usage/pointer-dark-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "date-range-picker/usage/pointer-dark-full-60"
           }
         ],
@@ -30972,21 +30978,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "date-range-picker/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "date-range-picker/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "date-range-picker/usage/pointer-full-60"
           }
         ],
@@ -31062,21 +31068,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "list-box/usage/pointer-dark-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "list-box/usage/pointer-dark-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "list-box/usage/pointer-dark-full-60"
           }
         ],
@@ -31152,21 +31158,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "list-box/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "list-box/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "list-box/usage/pointer-full-60"
           }
         ],
@@ -31242,21 +31248,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tag-group/usage/pointer-dark-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tag-group/usage/pointer-dark-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tag-group/usage/pointer-dark-full-60"
           }
         ],
@@ -31332,21 +31338,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tag-group/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tag-group/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tag-group/usage/pointer-full-60"
           }
         ],
@@ -31422,21 +31428,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "accordion/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "accordion/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "accordion/usage/pointer-full-60"
           }
         ],
@@ -31512,21 +31518,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button-group/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button-group/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "button-group/usage/pointer-full-60"
           }
         ],
@@ -31604,21 +31610,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-area/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-area/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-area/usage/pointer-full-60"
           }
         ],
@@ -31694,21 +31700,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-field/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-field/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-field/usage/pointer-full-60"
           }
         ],
@@ -31784,21 +31790,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-picker/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-picker/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-picker/usage/pointer-full-60"
           }
         ],
@@ -31874,21 +31880,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-swatch-picker/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-swatch-picker/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "color-swatch-picker/usage/pointer-full-60"
           }
         ],
@@ -31964,21 +31970,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "combo-box/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "combo-box/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "combo-box/usage/pointer-full-60"
           }
         ],
@@ -32054,21 +32060,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "date-picker/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "date-picker/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "date-picker/usage/pointer-full-60"
           }
         ],
@@ -32144,21 +32150,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "number-field/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "number-field/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "number-field/usage/pointer-full-60"
           }
         ],
@@ -32229,21 +32235,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "progress-circle/indeterminate/loop-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "progress-circle/indeterminate/loop-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "progress-circle/indeterminate/loop-full-60"
           }
         ],
@@ -32319,21 +32325,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "radio-group/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "radio-group/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "radio-group/usage/pointer-full-60"
           }
         ],
@@ -32409,21 +32415,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "search-field/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "search-field/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "search-field/usage/pointer-full-60"
           }
         ],
@@ -32494,21 +32500,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "skeleton/usage/loop-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "skeleton/usage/loop-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "skeleton/usage/loop-full-60"
           }
         ],
@@ -32579,21 +32585,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "spinner/usage/loop-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "spinner/usage/loop-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "spinner/usage/loop-full-60"
           }
         ],
@@ -32669,21 +32675,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tabs/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tabs/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tabs/usage/pointer-full-60"
           }
         ],
@@ -32759,21 +32765,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/usage/pointer-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/usage/pointer-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/usage/pointer-full-60"
           }
         ],
@@ -32849,21 +32855,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "number-field/usage/pointer-hold-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "number-field/usage/pointer-hold-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "number-field/usage/pointer-hold-full-60"
           }
         ],
@@ -32944,21 +32950,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-area/full-width/pointer-resize-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-area/full-width/pointer-resize-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-area/full-width/pointer-resize-full-60"
           }
         ],
@@ -33040,21 +33046,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tabs/usage/pointer-analytics-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tabs/usage/pointer-analytics-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tabs/usage/pointer-analytics-full-60"
           }
         ],
@@ -33136,21 +33142,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tabs/usage/pointer-analytics-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tabs/usage/pointer-analytics-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "tabs/usage/pointer-analytics-reduce-60"
           }
         ],
@@ -33226,21 +33232,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/controlled/edit-controlled-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/controlled/edit-controlled-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/controlled/edit-controlled-full-60"
           }
         ],
@@ -33316,21 +33322,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/controlled/edit-controlled-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/controlled/edit-controlled-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/controlled/edit-controlled-reduce-60"
           }
         ],
@@ -33410,21 +33416,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/validation/edit-validation-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/validation/edit-validation-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/validation/edit-validation-full-60"
           }
         ],
@@ -33504,21 +33510,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/validation/edit-validation-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/validation/edit-validation-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "text-field/validation/edit-validation-reduce-60"
           }
         ],
@@ -33592,21 +33598,21 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "input-otp/usage/edit-usage-full-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "input-otp/usage/edit-usage-full-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "input-otp/usage/edit-usage-full-60"
           }
         ],
@@ -33680,22 +33686,2627 @@
         "native": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "input-otp/usage/edit-usage-reduce-60"
           }
         ],
         "wasm": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "input-otp/usage/edit-usage-reduce-60"
           }
         ],
         "upstream": [
           {
             "path": "docs/parity/evidence/0.16.3-motion/replays.json",
-            "sha256": "6c3442f9696174fe8f601b55d3f5f23a3dc61e5e9b78d64486cebfb72c97d37d",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
             "run": "input-otp/usage/edit-usage-reduce-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alert/usage/pointer-full-60",
+      "component": "Alert",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/alert/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "alert",
+        "galleryPage": "Alert",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 640.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:636,151",
+        "wait:100",
+        "down:636,151",
+        "wait:80",
+        "up:636,151",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "alert/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "alert/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "alert/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "autocomplete/usage/pointer-full-60",
+      "component": "Autocomplete",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/autocomplete/default.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "autocomplete",
+        "galleryPage": "Autocomplete",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,194",
+        "wait:100",
+        "down:400,194",
+        "wait:80",
+        "up:400,194",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "autocomplete/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "autocomplete/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "autocomplete/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "avatar-group/usage/pointer-full-60",
+      "component": "AvatarGroup",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/avatar-group/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "avatar-group",
+        "galleryPage": "AvatarGroup",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,180",
+        "wait:100",
+        "down:400,180",
+        "wait:80",
+        "up:400,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "avatar-group/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "avatar-group/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "avatar-group/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "avatar/usage/pointer-full-60",
+      "component": "Avatar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/avatar/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "avatar",
+        "galleryPage": "Avatar",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,180",
+        "wait:100",
+        "down:400,180",
+        "wait:80",
+        "up:400,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "avatar/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "avatar/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "avatar/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "badge/usage/pointer-full-60",
+      "component": "Badge",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/badge/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "badge",
+        "galleryPage": "Badge",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,180",
+        "wait:100",
+        "down:400,180",
+        "wait:80",
+        "up:400,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "badge/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "badge/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "badge/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "breadcrumbs/usage/pointer-full-60",
+      "component": "Breadcrumbs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/breadcrumbs/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "breadcrumbs",
+        "galleryPage": "Breadcrumbs",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:348,180",
+        "wait:100",
+        "down:348,180",
+        "wait:80",
+        "up:348,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "breadcrumbs/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "breadcrumbs/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "breadcrumbs/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "calendar/usage/pointer-full-60",
+      "component": "Calendar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/calendar/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "calendar",
+        "galleryPage": "Calendar",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:363,216",
+        "wait:100",
+        "down:363,216",
+        "wait:80",
+        "up:363,216",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "calendar/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "calendar/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "calendar/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "card/usage/pointer-full-60",
+      "component": "Card",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/card/default.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "card",
+        "galleryPage": "Card",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,180",
+        "wait:100",
+        "down:400,180",
+        "wait:80",
+        "up:400,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "card/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "card/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "card/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "checkbox-group/usage/pointer-full-60",
+      "component": "Checkbox Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/checkbox-group/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "checkbox-group",
+        "galleryPage": "Checkbox Group",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:338,136",
+        "wait:100",
+        "down:338,136",
+        "wait:80",
+        "up:338,136",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "checkbox-group/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "checkbox-group/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "checkbox-group/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chip/usage/pointer-full-60",
+      "component": "Chip",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/chip/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "chip",
+        "galleryPage": "Chip",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:396,180",
+        "wait:100",
+        "down:396,180",
+        "wait:80",
+        "up:396,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "chip/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "chip/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "chip/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "color-swatch/usage/pointer-full-60",
+      "component": "Color Swatch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/color-swatch/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "color-swatch",
+        "galleryPage": "Color Swatch",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,180",
+        "wait:100",
+        "down:400,180",
+        "wait:80",
+        "up:400,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "color-swatch/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "color-swatch/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "color-swatch/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "date-field/usage/pointer-full-60",
+      "component": "Date Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/date-field/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "date-field",
+        "galleryPage": "Date Field",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:298,195",
+        "wait:100",
+        "down:298,195",
+        "wait:80",
+        "up:298,195",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "date-field/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "date-field/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "date-field/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fieldset/usage/pointer-full-60",
+      "component": "Fieldset",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/fieldset/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "fieldset",
+        "galleryPage": "Fieldset",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:308,98",
+        "wait:100",
+        "down:308,98",
+        "wait:80",
+        "up:308,98",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "fieldset/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "fieldset/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "fieldset/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "form/usage/pointer-full-60",
+      "component": "Form",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/form/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "form",
+        "galleryPage": "Form",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:258,136",
+        "wait:100",
+        "down:258,136",
+        "wait:80",
+        "up:258,136",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "form/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "form/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "form/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "input-group/usage/pointer-full-60",
+      "component": "Input Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/input-group/default.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "input-group",
+        "galleryPage": "Input Group",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:343,195",
+        "wait:100",
+        "down:343,195",
+        "wait:80",
+        "up:343,195",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "input-group/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "input-group/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "input-group/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kbd/usage/pointer-full-60",
+      "component": "Kbd",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/kbd/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "kbd",
+        "galleryPage": "Kbd",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:370,180",
+        "wait:100",
+        "down:370,180",
+        "wait:80",
+        "up:370,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "kbd/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "kbd/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "kbd/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "label-messages/usage/pointer-full-60",
+      "component": "Label & Messages",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/label/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "label-messages",
+        "galleryPage": "Label & Messages",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:366,194",
+        "wait:100",
+        "down:366,194",
+        "wait:80",
+        "up:366,194",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "label-messages/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "label-messages/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "label-messages/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "meter/usage/pointer-full-60",
+      "component": "Meter",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/meter/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "meter",
+        "galleryPage": "Meter",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:383,191",
+        "wait:100",
+        "down:383,191",
+        "wait:80",
+        "up:383,191",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "meter/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "meter/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "meter/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pagination/usage/pointer-full-60",
+      "component": "Pagination",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/pagination/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "pagination",
+        "galleryPage": "Pagination",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:414,180",
+        "wait:100",
+        "down:414,180",
+        "wait:80",
+        "up:414,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "pagination/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "pagination/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "pagination/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
+        "selector": "#stage",
+        "demoSection": "Indeterminate"
+      },
+      "port": {
+        "module": "progress-bar",
+        "galleryPage": "Progress Bar",
+        "gallerySection": "Indeterminate",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 560.0,
+          "height": 320.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "animation-loop",
+      "setup": [
+        "move:-1,-1",
+        "exit",
+        "wait:1700"
+      ],
+      "assertions": [
+        "Check cycle timing and phase on each surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "progress-bar/indeterminate/loop-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "progress-bar/indeterminate/loop-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "progress-bar/indeterminate/loop-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "range-calendar/usage/pointer-full-60",
+      "component": "Range Calendar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/range-calendar/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "range-calendar",
+        "galleryPage": "Range Calendar",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:363,215",
+        "wait:100",
+        "down:363,215",
+        "wait:80",
+        "up:363,215",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "range-calendar/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "range-calendar/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "range-calendar/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scroll-shadow/usage/pointer-full-60",
+      "component": "Scroll Shadow",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/scroll-shadow/default.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "scroll-shadow",
+        "galleryPage": "Scroll Shadow",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,161",
+        "wait:100",
+        "down:400,161",
+        "wait:80",
+        "up:400,161",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "scroll-shadow/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "scroll-shadow/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "scroll-shadow/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "separator/usage/pointer-full-60",
+      "component": "Separator",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/separator/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "separator",
+        "galleryPage": "Separator",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,195",
+        "wait:100",
+        "down:400,195",
+        "wait:80",
+        "up:400,195",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "separator/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "separator/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "separator/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "surface/usage/pointer-full-60",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/surface/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "surface",
+        "galleryPage": "Surface",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,180",
+        "wait:100",
+        "down:400,180",
+        "wait:80",
+        "up:400,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "surface/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "surface/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "surface/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "table/usage/pointer-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/table/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "table",
+        "galleryPage": "Table",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:240,174",
+        "wait:100",
+        "down:240,174",
+        "wait:80",
+        "up:240,174",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "table/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "table/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "table/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "time-field/usage/pointer-full-60",
+      "component": "Time Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/time-field/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "time-field",
+        "galleryPage": "Time Field",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:293,193",
+        "wait:100",
+        "down:293,193",
+        "wait:80",
+        "up:293,193",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "time-field/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "time-field/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "time-field/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "toast/usage/pointer-full-60",
+      "component": "Toast",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/toast/default.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "toast",
+        "galleryPage": "Toast",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:400,180",
+        "wait:100",
+        "down:400,180",
+        "wait:80",
+        "up:400,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "toast/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "toast/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "toast/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "toolbar/usage/pointer-full-60",
+      "component": "Toolbar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/toolbar/basic.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "toolbar",
+        "galleryPage": "Toolbar",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:319,180",
+        "wait:100",
+        "down:319,180",
+        "wait:80",
+        "up:319,180",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "toolbar/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "toolbar/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "toolbar/usage/pointer-full-60"
+          }
+        ],
+        "tests": [
+          {
+            "path": ".shots/native_capture.py",
+            "sha256": "2237b17edd0153e694a14fb310ea25b1986332d22fb44a1d66b4eb49c9c2e833"
+          },
+          {
+            "path": ".shots/reference/replay.py",
+            "sha256": "2af9599b652b0d22b93a17d391006ef5252e70a1ade5632aa1a987d4fb4ab0f3"
+          },
+          {
+            "path": ".shots/reference/replay.mjs",
+            "sha256": "6987733da09b9ffe12161423e900ac43161fd63de52d3571f0274018f05870e2"
+          },
+          {
+            "path": ".shots/reference/replay-timers.mjs",
+            "sha256": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888"
+          },
+          {
+            "path": ".shots/reference/replay-timers.test.mjs",
+            "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typography/usage/pointer-full-60",
+      "component": "Typography",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "upstream": {
+        "tag": "v3.2.7",
+        "source": "apps/docs/src/demos/en/typography/default.tsx",
+        "selector": "#stage",
+        "demoSection": "Usage"
+      },
+      "port": {
+        "module": "typography",
+        "galleryPage": "Typography",
+        "gallerySection": "Usage",
+        "specimenKey": null
+      },
+      "configuration": {
+        "stage": "plain",
+        "theme": "light",
+        "viewport": {
+          "width": 800.0,
+          "height": 360.0,
+          "deviceScaleFactor": 2.0,
+          "mobile": false
+        },
+        "motion": "full",
+        "fps": 60
+      },
+      "state": "pointer-sequence",
+      "setup": [
+        "move:343,159",
+        "wait:100",
+        "down:343,159",
+        "wait:80",
+        "up:343,159",
+        "wait:320",
+        "move:-1,-1",
+        "exit"
+      ],
+      "assertions": [
+        "Inspect the pointer target and transition on every surface.",
+        "Compare the three raw frames at each recorded time."
+      ],
+      "evidence": {
+        "native": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "typography/usage/pointer-full-60"
+          }
+        ],
+        "wasm": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "typography/usage/pointer-full-60"
+          }
+        ],
+        "upstream": [
+          {
+            "path": "docs/parity/evidence/0.16.3-motion/replays.json",
+            "sha256": "666dd2d3b45a304c0ceca5e3204543e23445fe305b403364f21dd5078bd99904",
+            "run": "typography/usage/pointer-full-60"
           }
         ],
         "tests": [
@@ -95503,8 +98114,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "3f3c8b49a54e81c4d9d2c0871f8f7b2530b8f4f4561db49f3595635830ffd6c7",
-        "contentSha256": "c3271a75250ba1ff64b4a87c715c69214c7d78e7edc69fbce1a098ed242f6155",
+        "codeSha256": "4998ad69f4ca861169581307b213da0d89326affcd291c9101321e42f71b89d0",
+        "contentSha256": "fa09c82758f0e1f961ef1b54efcd5dc897240bb55b2bfa4af3e9bc46540ab149",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/input-otp.mdx"
       },
       "history": [
@@ -95690,6 +98301,43 @@
             "reference": "web/src/data/reference.json",
             "codeSha256": "e00be1742e7de433c5c6b3559b31a5a2d3b8433c404b8c288b23cdf76aca4ebe",
             "contentSha256": "0d8a49d7454c42439def80422919d668d863b5e499680cbdf40b7f1b96623094",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/input-otp.mdx"
+          }
+        },
+        {
+          "id": "gallery/input-otp/usage",
+          "component": "Input OTP",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Usage"
+          },
+          "port": {
+            "module": "input-otp",
+            "galleryPage": "Input OTP",
+            "gallerySection": "Usage",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "3f3c8b49a54e81c4d9d2c0871f8f7b2530b8f4f4561db49f3595635830ffd6c7",
+            "contentSha256": "c3271a75250ba1ff64b4a87c715c69214c7d78e7edc69fbce1a098ed242f6155",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/input-otp.mdx"
           }
         }
@@ -162828,7 +165476,7 @@
       ]
     }
   ],
-  "verification_sha256": "1dd2926f6377b3ce9654e0c3136d7393d80e63292949b23650e8ccc794acfc4c",
+  "verification_sha256": "29b6dcd261629e5b3e2184bff616b9a56ec02897eac23d0e4af423a434a6746d",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -164616,11 +167264,11 @@
   "scripted_runs": [
     {
       "path": "docs/parity/runs/interaction-sweep.json",
-      "sha256": "0e07b4b0d546eac840ed443ec3a8775ec9c92f6dacfb2755481ed71b43a8c974",
+      "sha256": "2a392e06540871e913d7f4f29f82dfb05dfd2e01a5c5fe5df56cbbdd41cf9a64",
       "kind": "interaction-sweep",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "8d0b6c7c807afcac560f33b5964e05128ee2d504723054675145a7d43fb0da75"
+        "source_sha256": "a3921703a19114d22769e4f71e0bdd345d5e7ea9531865a3e0784e738858c67e"
       },
       "current": true,
       "counts": {
@@ -165449,11 +168097,11 @@
     },
     {
       "path": "docs/parity/runs/native-a11y.json",
-      "sha256": "07fe88f11fbde355fd5fc1d6ec824ccdd39cfdca1204eac6f96a0459c4f92ed1",
+      "sha256": "e686794c9625e940fd986ba217b916d1d87bcddf42c14c781b72dded77e86206",
       "kind": "native-a11y",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "8d0b6c7c807afcac560f33b5964e05128ee2d504723054675145a7d43fb0da75"
+        "source_sha256": "a3921703a19114d22769e4f71e0bdd345d5e7ea9531865a3e0784e738858c67e"
       },
       "current": true,
       "counts": {
@@ -166297,11 +168945,11 @@
     },
     {
       "path": "docs/parity/runs/native-route-smoke.json",
-      "sha256": "7e0f24a109b2ab817bcc4901f39068dbe734200a1e5b780c1a49171016b0bacc",
+      "sha256": "873df446111f11f651940d569883db9859514c0f1a6fb98132df0e41dc9ed892",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "source_sha256": "8d0b6c7c807afcac560f33b5964e05128ee2d504723054675145a7d43fb0da75"
+        "source_sha256": "a3921703a19114d22769e4f71e0bdd345d5e7ea9531865a3e0784e738858c67e"
       },
       "current": true,
       "counts": {
@@ -166314,11 +168962,11 @@
     },
     {
       "path": "docs/parity/runs/wasm-smoke.json",
-      "sha256": "d8e70cd731588a1a3754c0dd6a8ef93addf55bca0d337818eed9da7402b51939",
+      "sha256": "47c019945302c5a891d8e9cb436b594bc35a7f3e016b28e648e743a0eb988943",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
       "identity": {
-        "inputs_sha256": "62bf85e3ae13da5be6c2451f2393554f5605b6679fa5ee480ceda44320f1d04b"
+        "inputs_sha256": "e8adb2f444ee98e861e98cb42b4831864c2ff8be58412f0f133b8adb4c96bcde"
       },
       "current": true,
       "counts": {

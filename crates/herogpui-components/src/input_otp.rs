@@ -1,6 +1,6 @@
 //! InputOTP — port of `@heroui/input-otp`.
 
-use std::{cell::Cell, rc::Rc, time::Duration};
+use std::{cell::Cell, ops::Range, rc::Rc, time::Duration};
 
 use gpui::{
     prelude::*, px, Animation, AnimationExt, AnyElement, App, Entity, FocusHandle, Focusable,
@@ -10,6 +10,7 @@ use herogpui_core::{element_id, FieldVariant};
 use herogpui_theme::ActiveTheme;
 
 use crate::a11y::A11y as _;
+use crate::input::{char_to_utf16, utf16_to_char};
 
 /// Editable state for an OTP field: one char per cell.
 /// Which characters an OTP cell accepts (`pattern`).
@@ -54,6 +55,7 @@ impl OtpPattern {
 /// State of an OTP input: the entered characters, the cursor and focus.
 pub struct OtpState {
     cells: Vec<char>,
+    marked: Option<(Range<usize>, String)>,
     cursor: usize,
     pub(crate) focus_handle: FocusHandle,
     /// Disabled native controls are omitted from FormData and native form validation.
@@ -79,6 +81,7 @@ impl OtpState {
     /// Fills the cells from `code`, padding with blanks and dropping any
     /// overflow.
     pub fn set_code(&mut self, code: &str) {
+        self.marked = None;
         let len = self.cells.len();
         let mut chars = code.chars();
         for cell in &mut self.cells {
@@ -92,6 +95,7 @@ impl OtpState {
         Self {
             cells: vec![' '; length.max(1)],
             cursor: 0,
+            marked: None,
             // A field is a tab stop: the handle carries that, not the element.
             focus_handle: cx.focus_handle().tab_stop(true),
             is_successful: true,
@@ -106,6 +110,17 @@ impl OtpState {
         self.cells.iter().filter(|c| **c != ' ').collect()
     }
 
+    // Internal holes have to occupy a position in the IME mirror, even
+    // though code() omits them from the submitted value.
+    fn mirror(&self) -> String {
+        let filled = self
+            .cells
+            .iter()
+            .rposition(|ch| *ch != ' ')
+            .map_or(0, |i| i + 1);
+        self.cells[..filled.max(self.cursor)].iter().collect()
+    }
+
     /// Returns whether every cell is filled.
     pub fn is_complete(&self) -> bool {
         self.cells.iter().all(|c| *c != ' ')
@@ -114,6 +129,7 @@ impl OtpState {
     /// Empties every cell and resets the cursor.
     pub fn clear(&mut self) {
         self.cells.iter_mut().for_each(|c| *c = ' ');
+        self.marked = None;
         self.cursor = 0;
     }
 
@@ -208,6 +224,225 @@ fn refresh_stored_validity(
     );
     if state.read(cx).validity() != &validity {
         state.update(cx, |s, _| s.set_validity(validity));
+    }
+}
+
+/// The platform text system can commit a whole code without a keydown
+/// (mobile keyboard, IME, or browser insertion). Keep one editor for it,
+/// keyboard input and paste so validation always runs before callbacks.
+#[derive(Clone)]
+struct OtpEditor {
+    state: Entity<OtpState>,
+    slots: Rc<Vec<Cell<gpui::Bounds<Pixels>>>>,
+    pattern: OtpPattern,
+    paste_transformer: Option<std::sync::Arc<dyn Fn(&str) -> String>>,
+    on_change: Option<OnComplete>,
+    on_complete: Option<OnComplete>,
+    is_invalid: bool,
+    errors: Vec<SharedString>,
+    validate: Option<crate::validation::Validator<str>>,
+}
+
+impl OtpEditor {
+    fn notify_edit(&self, complete: bool, window: &mut Window, cx: &mut App) {
+        suppress_routed_errors(&self.state, cx);
+        refresh_stored_validity(
+            &self.state,
+            self.is_invalid,
+            &self.errors,
+            self.validate.as_ref(),
+            cx,
+        );
+        let code = self.state.read(cx).code();
+        if let Some(cb) = &self.on_change {
+            cb(&code, window, cx);
+        }
+        if complete {
+            if let Some(cb) = &self.on_complete {
+                cb(&code, window, cx);
+            }
+        }
+    }
+
+    fn edit(
+        &self,
+        range: Option<Range<usize>>,
+        text: &str,
+        pasted: bool,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        if !self.state.read(cx).is_successful() {
+            return;
+        }
+        let mut chars = text
+            .chars()
+            .filter(|ch| self.pattern.accepts(*ch))
+            .peekable();
+        if !text.is_empty() && chars.peek().is_none() {
+            return;
+        }
+        let (changed, complete) = self.state.update(cx, |s, cx| {
+            let was_complete = s.is_complete();
+            let mut changed = false;
+            let mut start = s.cursor;
+            if let Some(range) = range {
+                let value = s.mirror();
+                let first = utf16_to_char(&value, range.start);
+                start = first.min(s.cells.len() - 1);
+                let end = utf16_to_char(&value, range.end);
+                if end > first {
+                    let selected = &mut s.cells[first..end];
+                    changed = selected.iter().any(|ch| *ch != ' ');
+                    selected.fill(' ');
+                }
+            }
+            for (slot, ch) in s.cells[start..].iter_mut().zip(chars) {
+                *slot = if pasted { ch.to_ascii_uppercase() } else { ch };
+                start += 1;
+                changed = true;
+            }
+            if changed {
+                s.cursor = start.min(s.cells.len() - 1);
+                s.marked = None;
+                cx.notify();
+            }
+            (changed, s.is_complete() && (!pasted || !was_complete))
+        });
+        if changed {
+            self.notify_edit(complete, window, cx);
+        }
+    }
+
+    fn paste_code(&self, text: &str, window: &mut Window, cx: &mut App) {
+        if let Some(transform) = &self.paste_transformer {
+            self.edit(None, &transform(text), true, window, cx);
+        } else {
+            self.edit(None, text, true, window, cx);
+        }
+    }
+
+    fn nearest(&self, x: Pixels) -> usize {
+        self.slots
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, slot)| (slot.get().center().x - x).abs())
+            .map_or(0, |(i, _)| i)
+    }
+}
+
+impl gpui::InputHandler for OtpEditor {
+    fn selected_text_range(
+        &mut self,
+        _: bool,
+        _: &mut Window,
+        cx: &mut App,
+    ) -> Option<gpui::UTF16Selection> {
+        let s = self.state.read(cx);
+        let value = s.mirror();
+        let cursor = char_to_utf16(&value, s.cursor);
+        // The next edit replaces an occupied slot. Select its full UTF-16
+        // extent so the platform mirror also overwrites that character.
+        let end = char_to_utf16(&value, s.cursor + 1);
+        Some(gpui::UTF16Selection {
+            range: cursor..end,
+            reversed: false,
+        })
+    }
+    fn text_for_range(
+        &mut self,
+        range: Range<usize>,
+        actual: &mut Option<Range<usize>>,
+        _: &mut Window,
+        cx: &mut App,
+    ) -> Option<String> {
+        let value = self.state.read(cx).mirror();
+        let start = utf16_to_char(&value, range.start);
+        let end = utf16_to_char(&value, range.end).max(start);
+        *actual = Some(char_to_utf16(&value, start)..char_to_utf16(&value, end));
+        Some(value.chars().skip(start).take(end - start).collect())
+    }
+    fn text_length_utf16(&mut self, _: &mut Window, cx: &mut App) -> Option<usize> {
+        Some(self.state.read(cx).mirror().encode_utf16().count())
+    }
+    fn replace_text_in_range(
+        &mut self,
+        range: Option<Range<usize>>,
+        text: &str,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let marked = self.state.update(cx, |s, _| s.marked.take());
+        if marked.is_some() && text.is_empty() {
+            return;
+        }
+        self.edit(
+            marked.map(|(range, _)| range).or(range),
+            text,
+            false,
+            window,
+            cx,
+        );
+    }
+    fn paste(&mut self, item: gpui::ClipboardItem, window: &mut Window, cx: &mut App) {
+        if let Some(text) = item.text() {
+            self.paste_code(&text, window, cx);
+        }
+    }
+    // Do not submit or validate a partial composition. GPUI web checks for
+    // a marked range before it sends the final compositionend text.
+    fn replace_and_mark_text_in_range(
+        &mut self,
+        range: Option<Range<usize>>,
+        text: &str,
+        _: Option<Range<usize>>,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let range = range.or_else(|| self.selected_text_range(false, window, cx).map(|s| s.range));
+        self.state
+            .update(cx, |s, _| s.marked = range.map(|r| (r, text.to_owned())));
+    }
+    fn marked_text_range(&mut self, _: &mut Window, cx: &mut App) -> Option<Range<usize>> {
+        self.state
+            .read(cx)
+            .marked
+            .as_ref()
+            .map(|(range, text)| range.start..range.start + text.encode_utf16().count())
+    }
+    fn unmark_text(&mut self, window: &mut Window, cx: &mut App) {
+        if let Some((range, text)) = self.state.update(cx, |s, _| s.marked.take()) {
+            self.edit(Some(range), &text, false, window, cx);
+        }
+    }
+    fn bounds_for_range(
+        &mut self,
+        range: Range<usize>,
+        _: &mut Window,
+        cx: &mut App,
+    ) -> Option<gpui::Bounds<Pixels>> {
+        let i = utf16_to_char(&self.state.read(cx).mirror(), range.start).min(self.slots.len() - 1);
+        Some(self.slots[i].get())
+    }
+    fn character_index_for_point(
+        &mut self,
+        point: gpui::Point<Pixels>,
+        _: &mut Window,
+        cx: &mut App,
+    ) -> Option<usize> {
+        Some(char_to_utf16(
+            &self.state.read(cx).mirror(),
+            self.nearest(point.x),
+        ))
+    }
+    fn set_selected_text_range(&mut self, range: Range<usize>, _: &mut Window, cx: &mut App) {
+        self.state.update(cx, |s, cx| {
+            let cursor = utf16_to_char(&s.mirror(), range.start).min(s.cells.len() - 1);
+            if s.cursor != cursor {
+                s.cursor = cursor;
+                cx.notify();
+            }
+        });
     }
 }
 
@@ -635,16 +870,6 @@ impl RenderOnce for InputOTP {
             }
         }
 
-        // Where the row's text starts, remembered from the last frame: a
-        // `canvas` is the only element that is told its own bounds, and a
-        // click has to be measured against something. `use_keyed_state` takes
-        // `cx` mutably, so it runs before the theme tokens — the same reason
-        // `focus_once` above runs before them.
-        let row_origin =
-            window.use_keyed_state(element_id::scoped(&base_id, "origin"), cx, |_, _| {
-                None::<Pixels>
-            });
-
         // `.input-otp__slot` is `h-10 w-9.5` with `text-sm`, and the row and
         // group are both `gap-2`.
         let (cell_w, cell_h, text, slot_gap) = (px(38.), px(40.), px(14.), px(8.));
@@ -654,7 +879,20 @@ impl RenderOnce for InputOTP {
             let st = self.state.read(cx);
             (st.cells.clone(), st.cursor)
         };
-        let _length = cells_snapshot.len();
+        let editor = OtpEditor {
+            state: self.state.clone(),
+            slots: Rc::new(vec![
+                Cell::new(gpui::Bounds::default());
+                cells_snapshot.len()
+            ]),
+            pattern: self.pattern,
+            paste_transformer: self.paste_transformer.clone(),
+            on_change: self.on_change.clone(),
+            on_complete: self.on_complete.clone(),
+            is_invalid: self.is_invalid,
+            errors: self.validation_errors.clone(),
+            validate: self.validate.clone(),
+        };
         let disabled = self.is_disabled;
         // Every slot in the row below paints the same corner, so it resolves
         // once here.
@@ -711,7 +949,7 @@ impl RenderOnce for InputOTP {
             .key_context("InputOTP")
             .on_mouse_down(gpui::MouseButton::Left, {
                 let fh = focused_handle.clone();
-                let origin = row_origin.clone();
+                let editor = editor.clone();
                 let st = self.state.clone();
                 let disabled = self.is_disabled;
                 move |ev: &gpui::MouseDownEvent, window, cx| {
@@ -728,20 +966,11 @@ impl RenderOnce for InputOTP {
                     if !was_focused {
                         return;
                     }
-                    // The caret lands on the slot the click hit, measured
-                    // from the row's remembered left edge. The gap after the
-                    // zero-width origin item shifts each cell 8px in;
-                    // flooring the pitch-scaled position still names the
-                    // right cell.
-                    let Some(left) = *origin.read(cx) else {
-                        return;
-                    };
-                    let pitch = f32::from(cell_w + slot_gap);
-                    let x = f32::from(ev.position.x) - f32::from(left);
-                    let len = st.read(cx).cells.len();
-                    let cell = (x / pitch).floor() as i32;
+                    // Use actual painted slots so the separator, shrinking and
+                    // themed text alignment do not change the click target.
+                    let cell=editor.nearest(ev.position.x);
                     st.update(cx, |s, cx| {
-                        s.cursor = cell.clamp(0, len as i32 - 1) as usize;
+                        s.cursor = cell;
                         cx.notify();
                     });
                 }
@@ -749,26 +978,20 @@ impl RenderOnce for InputOTP {
 
         if disabled {
             row = row.opacity(layout.disabled_opacity);
+        } else {
+            let input = editor.clone();
+            let handle = focused_handle.clone();
+            row = row.relative().child(
+                gpui::canvas(
+                    |_, _, _| (),
+                    move |_, _, window, cx| {
+                        window.handle_input(&handle, input.clone(), cx);
+                    },
+                )
+                .absolute()
+                .inset_0(),
+            );
         }
-
-        // A zero-width item at the row's head: its bounds give the row's left
-        // edge, which the click handler above measures against (it took its
-        // own clone). A row starts with this, then its cells, so cell *i*
-        // spans `i*46 + 8` px in.
-        row = row.child(
-            gpui::canvas(
-                move |bounds, _window, cx| {
-                    let left = bounds.origin.x;
-                    if *row_origin.read(cx) != Some(left) {
-                        row_origin.update(cx, |v, _| *v = Some(left));
-                    }
-                },
-                |_, _, _, _| {},
-            )
-            .w(px(0.))
-            .h(px(0.))
-            .flex_shrink_0(),
-        );
 
         for (i, cell_ch) in cells_snapshot.iter().enumerate() {
             // group separator every 3 cells
@@ -835,8 +1058,7 @@ impl RenderOnce for InputOTP {
             // is "input focused && caret on this slot" on any modality, the
             // same focus-within rule NumberField and Input already follow —
             // `focus_visible` would wrongly gate it to keyboard.
-            let focus_ring =
-                (!invalid && is_cursor_cell).then(|| crate::anim::focus_ring_endpoint(cx));
+            let focus_ring = (!invalid && is_cursor_cell).then_some(colors.focus);
             let idle = crate::anim::FieldChrome {
                 bg: if invalid {
                     colors.field.focus()
@@ -855,7 +1077,7 @@ impl RenderOnce for InputOTP {
                 } else {
                     layout.field_border_width
                 },
-                ring: focus_ring,
+                ring: None,
             };
             // `--input-otp-slot-bg-hover` is `--default-hover` for the
             // secondary variant; primary slots use the field hover token.
@@ -874,7 +1096,7 @@ impl RenderOnce for InputOTP {
                 bg: hovered_bg,
                 border: colors.field.border_hover(),
                 border_width: idle.border_width,
-                ring: focus_ring,
+                ring: None,
             });
             // The settled slot chrome comes from the endpoints themselves, and
             // the ring rides `status-focused-field` through the shared painter
@@ -888,22 +1110,19 @@ impl RenderOnce for InputOTP {
                 .bg(idle.bg)
                 .border(idle.border_width)
                 .border_color(idle.border);
-            // The instant ring the first frame casts is an overlay child,
-            // concentric with the slot's own `radius`; the flush geometry takes
-            // no offset gap, so the band sits straight on the slot edge.
+            // A filled spread shadow would cover the active slot. Keep
+            // the border/background ramp separate from the hollow ring.
+            let transition =
+                crate::anim::input_ring_transition(&slot_id, focus_ring, radius, window, cx);
             cell = crate::util::with_focus_ring_overlay(
                 cell,
-                focus_ring.is_some(),
+                focus_ring.is_some() && transition.is_none(),
                 false,
                 radius,
                 base_shadows.clone(),
                 cx,
-            );
-            // The ramp owns the slot's border and ring past its first flip,
-            // so the instant ones it painted above stop being cast there.
-            // The cell is not `overflow-hidden`, so neither flag the ramp
-            // returns (whether it is painting the state ring, and the
-            // clip-escaping overlay it never builds here) has a reader.
+            )
+            .children(transition);
             (cell, _, _) = crate::anim::field_chrome_ramp(
                 cell,
                 &slot_id,
@@ -966,180 +1185,64 @@ impl RenderOnce for InputOTP {
                 cell = cell.text_color(colors.muted).child(placeholder.clone());
             }
 
-            row = row.child(cell);
+            let slots = editor.slots.clone();
+            row = row.child(
+                cell.child(
+                    gpui::canvas(move |bounds, _, _| slots[i].set(bounds), |_, _, _, _| {})
+                        .absolute()
+                        .inset_0(),
+                ),
+            );
         }
 
-        // editing
-        let state_entity = self.state.clone();
-        let on_complete = self.on_complete.clone();
-        let on_change = self.on_change.clone();
-        let pattern = self.pattern;
-        let paste_transformer = self.paste_transformer.clone();
-        // The sources an accepted edit re-resolves the stored validity from
-        // (see `refresh_stored_validity`): the field's own, never the
-        // routed slot the edit suppresses.
-        let edit_is_invalid = self.is_invalid;
-        let edit_validation_errors = self.validation_errors.clone();
-        let edit_validate = self.validate.clone();
         row = row.on_key_down(move |ev: &KeyDownEvent, window, cx| {
             if disabled {
                 return;
             }
-            let key: &str = &ev.keystroke.key;
-
-            // Ctrl/Cmd+V fills the slots from the clipboard. `Cmd` matters on
-            // macOS; checking only `control` would make paste dead there.
-            let paste_chord =
-                (ev.keystroke.modifiers.control || ev.keystroke.modifiers.platform) && key == "v";
-            if paste_chord {
-                if let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) {
-                    let text = match &paste_transformer {
-                        Some(f) => f(&text),
-                        None => text,
-                    };
-                    let was_complete = state_entity.read(cx).is_complete();
-                    let accepted = state_entity.update(cx, |s, cx| {
-                        let mut accepted = false;
-                        // A paste replaces the code from the cursor onward.
-                        // Every pasted char goes through the same `pattern`
-                        // gate a keystroke does (the typing branch calls
-                        // `pattern.accepts`); a digits field used to take
-                        // letters simply because they were alphanumeric.
-                        for ch in text.chars() {
-                            if s.cursor >= s.cells.len() {
-                                break;
-                            }
-                            if !pattern.accepts(ch) {
-                                continue;
-                            }
-                            accepted = true;
-                            s.cells[s.cursor] = ch.to_ascii_uppercase();
-                            s.cursor += 1;
-                        }
-                        // Leave the cursor on the last filled slot so the next
-                        // keystroke overwrites rather than falling off the end.
-                        if s.cursor >= s.cells.len() {
-                            s.cursor = s.cells.len() - 1;
-                        }
-                        cx.notify();
-                        accepted
-                    });
-                    let code: String = state_entity.read(cx).code();
-                    if accepted {
-                        suppress_routed_errors(&state_entity, cx);
-                        refresh_stored_validity(
-                            &state_entity,
-                            edit_is_invalid,
-                            &edit_validation_errors,
-                            edit_validate.as_ref(),
-                            cx,
-                        );
-                        if let Some(cb) = &on_change {
-                            cb(&code, window, cx);
-                        }
-                    }
-                    if !was_complete && state_entity.read(cx).is_complete() {
-                        if let Some(cb) = &on_complete {
-                            cb(&code, window, cx);
-                        }
+            let key = ev.keystroke.key.as_str();
+            let mods = ev.keystroke.modifiers;
+            if mods.control || mods.platform {
+                if key == "v" {
+                    if let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) {
+                        editor.paste_code(&text, window, cx);
+                        cx.stop_propagation();
                     }
                 }
                 return;
             }
-
             match key {
                 "backspace" => {
-                    let changed = state_entity.update(cx, |s, cx| {
-                        let changed = if s.cells[s.cursor] != ' ' {
-                            s.cells[s.cursor] = ' ';
-                            true
-                        } else if s.cursor > 0 {
+                    let changed = editor.state.update(cx, |s, cx| {
+                        if s.cells[s.cursor] == ' ' && s.cursor > 0 {
                             s.cursor -= 1;
-                            s.cells[s.cursor] = ' ';
-                            true
-                        } else {
-                            false
-                        };
-                        if changed {
-                            cx.notify();
                         }
+                        let changed = s.cells[s.cursor] != ' ';
+                        s.cells[s.cursor] = ' ';
+                        s.marked = None;
+                        cx.notify();
                         changed
                     });
-                    // A backspace that clears nothing is not a change:
-                    // `onChange` reports what changed, never what it was told.
                     if changed {
-                        suppress_routed_errors(&state_entity, cx);
-                        refresh_stored_validity(
-                            &state_entity,
-                            edit_is_invalid,
-                            &edit_validation_errors,
-                            edit_validate.as_ref(),
-                            cx,
-                        );
-                        if let Some(cb) = &on_change {
-                            let code = state_entity.read(cx).code();
-                            cb(&code, window, cx);
-                        }
+                        editor.notify_edit(false, window, cx);
                     }
                 }
-                "left" => state_entity.update(cx, |s, cx| {
-                    s.cursor = s.cursor.saturating_sub(1);
-                    cx.notify();
-                }),
-                "right" => state_entity.update(cx, |s, cx| {
-                    if s.cursor + 1 < s.cells.len() {
-                        s.cursor += 1;
-                    }
-                    cx.notify();
-                }),
-                single if single.chars().count() == 1 && !single.is_empty() => {
-                    // `key` is the key cap; `key_char` is what was typed, which
-                    // is what a capital or a shifted symbol needs.
-                    let typed = ev.keystroke.key_char.as_deref().unwrap_or(single);
-                    let mut chars = typed.chars();
-                    let (Some(c), None) = (chars.next(), chars.next()) else {
-                        return;
+                "left" | "right" => editor.state.update(cx, |s, cx| {
+                    s.cursor = if key == "left" {
+                        s.cursor.saturating_sub(1)
+                    } else {
+                        (s.cursor + 1).min(s.cells.len() - 1)
                     };
-                    let accepted = pattern.accepts(c);
-                    if accepted {
-                        let completed = state_entity.update(cx, |s, cx| {
-                            s.cells[s.cursor] = c;
-                            if s.cursor + 1 < s.cells.len() {
-                                s.cursor += 1;
-                            }
-                            let done = s.is_complete();
-                            cx.notify();
-                            done
-                        });
-                        // The accepted mutation above *is* the user
-                        // modification, so the routed server errors must be
-                        // gone — and the stored validity mirror must agree —
-                        // before any callback can observe the field: a
-                        // completion handler that submits the form
-                        // synchronously (the one-time-code auto-submit v3's
-                        // `onComplete` invites) must never be blocked by the
-                        // very error this keystroke answers.
-                        suppress_routed_errors(&state_entity, cx);
-                        refresh_stored_validity(
-                            &state_entity,
-                            edit_is_invalid,
-                            &edit_validation_errors,
-                            edit_validate.as_ref(),
-                            cx,
-                        );
-                        let code = state_entity.read(cx).code();
-                        if let Some(cb) = &on_change {
-                            cb(&code, window, cx);
-                        }
-                        if completed {
-                            if let Some(cb) = &on_complete {
-                                cb(&code, window, cx);
-                            }
-                        }
-                    }
+                    cx.notify();
+                }),
+                single if single.chars().count() == 1 => {
+                    let typed = ev.keystroke.key_char.as_deref().unwrap_or(single);
+                    editor.edit(None, typed, false, window, cx);
                 }
-                _ => {}
+                _ => return,
             }
+            // GPUI forwards unconsumed printable keys to InputHandler.
+            // A digit handled here must reach its slot exactly once.
+            cx.stop_propagation();
         });
         if !self.is_disabled {
             row = crate::util::record_focus_bounds(row, &focused_handle, window, cx);
@@ -1215,7 +1318,8 @@ mod tests {
         assert!(source.contains("layout.border_width.max(px(1.))"));
         assert!(source.contains("layout.field_border_width"));
         assert!(source.contains("colors.field.border_hover()"));
-        assert!(source.contains("crate::anim::focus_ring_endpoint(cx)"));
+        assert!(source.contains("crate::anim::input_ring_transition("));
+        assert!(source.contains("crate::util::with_focus_ring_overlay("));
         assert!(source.contains(".absolute()"));
         assert!(source.contains(".top(px(12.))"));
         assert!(source.contains("value-in"));

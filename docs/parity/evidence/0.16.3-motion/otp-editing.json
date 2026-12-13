@@ -1,0 +1,1102 @@
+{
+  "status": "measured-gap",
+  "builds": {
+    "before": {
+      "native": "23defd18f30183c40c3a8023a731a487e3f7c737556eb73bbeef3616a85dc8f8",
+      "web": "4b97f45a0d98a3571491f2f43ee419808ae601cd30952ca4d35e53fe6c3431a3",
+      "inputs": "62bf85e3ae13da5be6c2451f2393554f5605b6679fa5ee480ceda44320f1d04b"
+    },
+    "after": {
+      "native": "95231c0df1e47e6553224fa82a32bd43956be8f71daf8aa255daaaa6698561c8",
+      "web": "38ae356d0e6a6ee65c8c82c925d888e4cf025f7dff7e4c6ddfb7b7513921f975",
+      "inputs": "e8adb2f444ee98e861e98cb42b4831864c2ff8be58412f0f133b8adb4c96bcde"
+    }
+  },
+  "edits": {
+    "before": [
+      {
+        "step": "Usage",
+        "textbox": "",
+        "mirror": ""
+      },
+      {
+        "step": "first slot",
+        "textbox": "",
+        "mirror": ""
+      },
+      {
+        "step": "Type 123",
+        "textbox": "",
+        "mirror": "123"
+      },
+      {
+        "step": "4",
+        "textbox": "4",
+        "mirror": "123"
+      },
+      {
+        "step": "5",
+        "textbox": "45",
+        "mirror": "123"
+      },
+      {
+        "step": "6",
+        "textbox": "456",
+        "mirror": "123"
+      },
+      {
+        "step": "Backspace",
+        "textbox": "45",
+        "mirror": "12"
+      },
+      {
+        "step": "Type 12",
+        "textbox": "45",
+        "mirror": "1212"
+      }
+    ],
+    "after": [
+      {
+        "step": "Usage",
+        "textbox": "",
+        "mirror": ""
+      },
+      {
+        "step": "first slot",
+        "textbox": "",
+        "mirror": ""
+      },
+      {
+        "step": "Type 123",
+        "textbox": "123",
+        "mirror": "123"
+      },
+      {
+        "step": "4",
+        "textbox": "1234",
+        "mirror": "1234"
+      },
+      {
+        "step": "5",
+        "textbox": "12345",
+        "mirror": "12345"
+      },
+      {
+        "step": "6",
+        "textbox": "123456",
+        "mirror": "123456"
+      },
+      {
+        "step": "Backspace",
+        "textbox": "12345",
+        "mirror": "12345"
+      },
+      {
+        "step": "Type 12",
+        "textbox": "123451",
+        "mirror": "1234512"
+      },
+      {
+        "step": "Backspace",
+        "textbox": "12345",
+        "mirror": "12345"
+      },
+      {
+        "step": "Type 9",
+        "textbox": "123459",
+        "mirror": "123459"
+      },
+      {
+        "step": "third slot",
+        "textbox": "123459",
+        "mirror": "123459"
+      },
+      {
+        "step": "Type 7",
+        "textbox": "127459",
+        "mirror": "127459"
+      },
+      {
+        "step": "fourth slot",
+        "textbox": "127459",
+        "mirror": "127459"
+      },
+      {
+        "step": "Type 8",
+        "textbox": "127859",
+        "mirror": "127859"
+      },
+      {
+        "step": "Backspace",
+        "textbox": "12789",
+        "mirror": "1278 9"
+      },
+      {
+        "step": "Type 4",
+        "textbox": "127849",
+        "mirror": "127849"
+      },
+      {
+        "step": "ArrowLeft",
+        "textbox": "127849",
+        "mirror": "127849"
+      },
+      {
+        "step": "Composing",
+        "textbox": "127849",
+        "mirror": "127839"
+      },
+      {
+        "step": "Committed",
+        "textbox": "127839",
+        "mirror": "127839"
+      }
+    ]
+  },
+  "stills": [
+    {
+      "size": "1024x681",
+      "beforeComparison": "d236aa9b304cd392c483c5b63e9637a8ed1f35570746ebd182a47293707ffe38",
+      "afterComparison": "86c5ee02d1bd4cbffd1459b30e1a7dc93c56fa65324c41d832fd5e8c273e6816",
+      "changes": [
+        {
+          "id": "input-otp/controlled",
+          "theme": "light",
+          "candidate": "input-otp/controlled",
+          "nativeWeb": [
+            233392,
+            233392
+          ],
+          "webReference": [
+            4074805,
+            4071643
+          ],
+          "nativeReference": [
+            4236655,
+            4236225
+          ]
+        },
+        {
+          "id": "input-otp/controlled",
+          "theme": "dark",
+          "candidate": "input-otp/controlled",
+          "nativeWeb": [
+            298885,
+            298885
+          ],
+          "webReference": [
+            5171124,
+            5161504
+          ],
+          "nativeReference": [
+            5387157,
+            5380819
+          ]
+        },
+        {
+          "id": "input-otp/custom-slots",
+          "theme": "light",
+          "candidate": null,
+          "nativeWeb": [
+            74657,
+            74657
+          ]
+        },
+        {
+          "id": "input-otp/custom-slots",
+          "theme": "dark",
+          "candidate": null,
+          "nativeWeb": [
+            124198,
+            124198
+          ]
+        },
+        {
+          "id": "input-otp/disabled-state",
+          "theme": "light",
+          "candidate": "input-otp/disabled",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            2466157,
+            2466171
+          ],
+          "nativeReference": [
+            2466157,
+            2466171
+          ]
+        },
+        {
+          "id": "input-otp/disabled-state",
+          "theme": "dark",
+          "candidate": "input-otp/disabled",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            3022506,
+            3009530
+          ],
+          "nativeReference": [
+            3022506,
+            3009530
+          ]
+        },
+        {
+          "id": "input-otp/filled-active",
+          "theme": "light",
+          "candidate": null,
+          "nativeWeb": [
+            80556,
+            80556
+          ]
+        },
+        {
+          "id": "input-otp/filled-active",
+          "theme": "dark",
+          "candidate": null,
+          "nativeWeb": [
+            85380,
+            85380
+          ]
+        },
+        {
+          "id": "input-otp/form-example",
+          "theme": "light",
+          "candidate": "input-otp/form-example",
+          "nativeWeb": [
+            39489,
+            39489
+          ],
+          "webReference": [
+            15589468,
+            15580928
+          ],
+          "nativeReference": [
+            15564775,
+            15556235
+          ]
+        },
+        {
+          "id": "input-otp/form-example",
+          "theme": "dark",
+          "candidate": "input-otp/form-example",
+          "nativeWeb": [
+            39489,
+            39489
+          ],
+          "webReference": [
+            18428388,
+            18410628
+          ],
+          "nativeReference": [
+            18456579,
+            18438819
+          ]
+        },
+        {
+          "id": "input-otp/four-digits",
+          "theme": "light",
+          "candidate": "input-otp/four-digits",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            1804601,
+            1738949
+          ],
+          "nativeReference": [
+            1804601,
+            1738949
+          ]
+        },
+        {
+          "id": "input-otp/four-digits",
+          "theme": "dark",
+          "candidate": "input-otp/four-digits",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            2381163,
+            2268763
+          ],
+          "nativeReference": [
+            2381163,
+            2268763
+          ]
+        },
+        {
+          "id": "input-otp/in-surface",
+          "theme": "light",
+          "candidate": "input-otp/on-surface",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            23424278,
+            23508758
+          ],
+          "nativeReference": [
+            23424278,
+            23508758
+          ]
+        },
+        {
+          "id": "input-otp/in-surface",
+          "theme": "dark",
+          "candidate": "input-otp/on-surface",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            41076712,
+            41234408
+          ],
+          "nativeReference": [
+            41076712,
+            41234408
+          ]
+        },
+        {
+          "id": "input-otp/on-complete",
+          "theme": "light",
+          "candidate": "input-otp/on-complete",
+          "nativeWeb": [
+            924418,
+            924418
+          ],
+          "webReference": [
+            9660769,
+            9752161
+          ],
+          "nativeReference": [
+            9883989,
+            9959049
+          ]
+        },
+        {
+          "id": "input-otp/on-complete",
+          "theme": "dark",
+          "candidate": "input-otp/on-complete",
+          "nativeWeb": [
+            1033333,
+            1033333
+          ],
+          "webReference": [
+            11056219,
+            11216847
+          ],
+          "nativeReference": [
+            11381928,
+            11509684
+          ]
+        },
+        {
+          "id": "input-otp/usage",
+          "theme": "light",
+          "candidate": "input-otp/basic",
+          "nativeWeb": [
+            597972,
+            869342
+          ],
+          "webReference": [
+            5596469,
+            1167466
+          ],
+          "nativeReference": [
+            5760213,
+            756488
+          ]
+        },
+        {
+          "id": "input-otp/usage",
+          "theme": "dark",
+          "candidate": "input-otp/basic",
+          "nativeWeb": [
+            766184,
+            1064960
+          ],
+          "webReference": [
+            6578879,
+            1217709
+          ],
+          "nativeReference": [
+            6841049,
+            790323
+          ]
+        },
+        {
+          "id": "input-otp/variants",
+          "theme": "light",
+          "candidate": "input-otp/variants",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            4855808,
+            4849914
+          ],
+          "nativeReference": [
+            4855808,
+            4849914
+          ]
+        },
+        {
+          "id": "input-otp/variants",
+          "theme": "dark",
+          "candidate": "input-otp/variants",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            9551181,
+            9556161
+          ],
+          "nativeReference": [
+            9551181,
+            9556161
+          ]
+        },
+        {
+          "id": "input-otp/with-pattern",
+          "theme": "light",
+          "candidate": "input-otp/with-pattern",
+          "nativeWeb": [
+            182403,
+            182403
+          ],
+          "webReference": [
+            7131516,
+            7132912
+          ],
+          "nativeReference": [
+            7258663,
+            7260059
+          ]
+        },
+        {
+          "id": "input-otp/with-pattern",
+          "theme": "dark",
+          "candidate": "input-otp/with-pattern",
+          "nativeWeb": [
+            266918,
+            266918
+          ],
+          "webReference": [
+            9447505,
+            9435331
+          ],
+          "nativeReference": [
+            9653173,
+            9640999
+          ]
+        },
+        {
+          "id": "input-otp/with-validation",
+          "theme": "light",
+          "candidate": "input-otp/with-validation",
+          "nativeWeb": [
+            99989,
+            99989
+          ],
+          "webReference": [
+            9639612,
+            9664808
+          ],
+          "nativeReference": [
+            9704471,
+            9729395
+          ]
+        },
+        {
+          "id": "input-otp/with-validation",
+          "theme": "dark",
+          "candidate": "input-otp/with-validation",
+          "nativeWeb": [
+            70334,
+            70334
+          ],
+          "webReference": [
+            10578881,
+            10567157
+          ],
+          "nativeReference": [
+            10597655,
+            10586559
+          ]
+        }
+      ]
+    },
+    {
+      "size": "360x640",
+      "beforeComparison": "cf6c67275cfe86ccb5b7907877056bf9e8856ab7213153295c67757a99b1b9cd",
+      "afterComparison": "045c7c11d1b08d4c87ff90c728164c3a8f177398a7bd42fd1dc15b56cdd40cdf",
+      "changes": [
+        {
+          "id": "input-otp/controlled",
+          "theme": "light",
+          "candidate": "input-otp/controlled",
+          "nativeWeb": [
+            233392,
+            233392
+          ],
+          "webReference": [
+            4074805,
+            4071643
+          ],
+          "nativeReference": [
+            4236655,
+            4236225
+          ]
+        },
+        {
+          "id": "input-otp/controlled",
+          "theme": "dark",
+          "candidate": "input-otp/controlled",
+          "nativeWeb": [
+            298885,
+            298885
+          ],
+          "webReference": [
+            5171124,
+            5161504
+          ],
+          "nativeReference": [
+            5387157,
+            5380819
+          ]
+        },
+        {
+          "id": "input-otp/custom-slots",
+          "theme": "light",
+          "candidate": null,
+          "nativeWeb": [
+            74657,
+            74657
+          ]
+        },
+        {
+          "id": "input-otp/custom-slots",
+          "theme": "dark",
+          "candidate": null,
+          "nativeWeb": [
+            124198,
+            124198
+          ]
+        },
+        {
+          "id": "input-otp/disabled-state",
+          "theme": "light",
+          "candidate": "input-otp/disabled",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            2466157,
+            2466171
+          ],
+          "nativeReference": [
+            2466157,
+            2466171
+          ]
+        },
+        {
+          "id": "input-otp/disabled-state",
+          "theme": "dark",
+          "candidate": "input-otp/disabled",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            3022506,
+            3009530
+          ],
+          "nativeReference": [
+            3022506,
+            3009530
+          ]
+        },
+        {
+          "id": "input-otp/filled-active",
+          "theme": "light",
+          "candidate": null,
+          "nativeWeb": [
+            80556,
+            80556
+          ]
+        },
+        {
+          "id": "input-otp/filled-active",
+          "theme": "dark",
+          "candidate": null,
+          "nativeWeb": [
+            85380,
+            85380
+          ]
+        },
+        {
+          "id": "input-otp/form-example",
+          "theme": "light",
+          "candidate": "input-otp/form-example",
+          "nativeWeb": [
+            39489,
+            39489
+          ],
+          "webReference": [
+            16305764,
+            16297224
+          ],
+          "nativeReference": [
+            16281071,
+            16272531
+          ]
+        },
+        {
+          "id": "input-otp/form-example",
+          "theme": "dark",
+          "candidate": "input-otp/form-example",
+          "nativeWeb": [
+            39489,
+            39489
+          ],
+          "webReference": [
+            19177148,
+            19159388
+          ],
+          "nativeReference": [
+            19205339,
+            19187579
+          ]
+        },
+        {
+          "id": "input-otp/four-digits",
+          "theme": "light",
+          "candidate": "input-otp/four-digits",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            1804601,
+            1738949
+          ],
+          "nativeReference": [
+            1804601,
+            1738949
+          ]
+        },
+        {
+          "id": "input-otp/four-digits",
+          "theme": "dark",
+          "candidate": "input-otp/four-digits",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            2381163,
+            2268763
+          ],
+          "nativeReference": [
+            2381163,
+            2268763
+          ]
+        },
+        {
+          "id": "input-otp/in-surface",
+          "theme": "light",
+          "candidate": "input-otp/on-surface",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            9552309,
+            9512407
+          ],
+          "nativeReference": [
+            9552309,
+            9512407
+          ]
+        },
+        {
+          "id": "input-otp/in-surface",
+          "theme": "dark",
+          "candidate": "input-otp/on-surface",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            13262664,
+            13325500
+          ],
+          "nativeReference": [
+            13262664,
+            13325500
+          ]
+        },
+        {
+          "id": "input-otp/on-complete",
+          "theme": "light",
+          "candidate": "input-otp/on-complete",
+          "nativeWeb": [
+            924418,
+            924418
+          ],
+          "webReference": [
+            10174495,
+            10275427
+          ],
+          "nativeReference": [
+            10363491,
+            10444179
+          ]
+        },
+        {
+          "id": "input-otp/on-complete",
+          "theme": "dark",
+          "candidate": "input-otp/on-complete",
+          "nativeWeb": [
+            1033333,
+            1033333
+          ],
+          "webReference": [
+            11537767,
+            11711683
+          ],
+          "nativeReference": [
+            11788346,
+            11924158
+          ]
+        },
+        {
+          "id": "input-otp/usage",
+          "theme": "light",
+          "candidate": "input-otp/basic",
+          "nativeWeb": [
+            597972,
+            869342
+          ],
+          "webReference": [
+            5596469,
+            1167466
+          ],
+          "nativeReference": [
+            5760213,
+            756488
+          ]
+        },
+        {
+          "id": "input-otp/usage",
+          "theme": "dark",
+          "candidate": "input-otp/basic",
+          "nativeWeb": [
+            766184,
+            1064960
+          ],
+          "webReference": [
+            6578879,
+            1217709
+          ],
+          "nativeReference": [
+            6841049,
+            790323
+          ]
+        },
+        {
+          "id": "input-otp/variants",
+          "theme": "light",
+          "candidate": "input-otp/variants",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            4855808,
+            4849914
+          ],
+          "nativeReference": [
+            4855808,
+            4849914
+          ]
+        },
+        {
+          "id": "input-otp/variants",
+          "theme": "dark",
+          "candidate": "input-otp/variants",
+          "nativeWeb": [
+            0,
+            0
+          ],
+          "webReference": [
+            9551181,
+            9556161
+          ],
+          "nativeReference": [
+            9551181,
+            9556161
+          ]
+        },
+        {
+          "id": "input-otp/with-pattern",
+          "theme": "light",
+          "candidate": "input-otp/with-pattern",
+          "nativeWeb": [
+            182403,
+            182403
+          ],
+          "webReference": [
+            7131516,
+            7132912
+          ],
+          "nativeReference": [
+            7258663,
+            7260059
+          ]
+        },
+        {
+          "id": "input-otp/with-pattern",
+          "theme": "dark",
+          "candidate": "input-otp/with-pattern",
+          "nativeWeb": [
+            266918,
+            266918
+          ],
+          "webReference": [
+            9447505,
+            9435331
+          ],
+          "nativeReference": [
+            9653173,
+            9640999
+          ]
+        },
+        {
+          "id": "input-otp/with-validation",
+          "theme": "light",
+          "candidate": "input-otp/with-validation",
+          "nativeWeb": [
+            99989,
+            99989
+          ],
+          "webReference": [
+            9743328,
+            9755158
+          ],
+          "nativeReference": [
+            9808243,
+            9819713
+          ]
+        },
+        {
+          "id": "input-otp/with-validation",
+          "theme": "dark",
+          "candidate": "input-otp/with-validation",
+          "nativeWeb": [
+            70334,
+            70334
+          ],
+          "webReference": [
+            10576209,
+            10551045
+          ],
+          "nativeReference": [
+            10594983,
+            10570807
+          ]
+        }
+      ]
+    }
+  ],
+  "full": {
+    "actions": [
+      "click:286,190",
+      "wait:100",
+      "type:123",
+      "wait:300",
+      "type:456",
+      "wait:400"
+    ],
+    "inputs": {
+      "hero": {
+        "8": "123",
+        "27": "456"
+      },
+      "web": {
+        "8": "123",
+        "27": "456"
+      }
+    },
+    "frames": 68,
+    "before": {
+      "comparison": "b444b2dba67b4e813e3ca3123a1e4c25c57eb164148a4de9f9cc0ab6803c5079",
+      "absoluteError": {
+        "nativeReference": 536007551,
+        "webReference": 486582320,
+        "nativeWeb": 178649881
+      },
+      "observations": [
+        {
+          "index": 0,
+          "hashes": {
+            "native": "6a6f6c932f6bb6592393addb13e03265f7aa383cc442acced32f331462b54974",
+            "web": "3778ffd7562026ae48bceb598263dcf0c44425b31cbd6b28ff2cf3272e2a1cf2",
+            "hero": "efa3871f9430f594e7b2c8b6f8d7f97eb0ca6f879b36b8a1b7ae89d142b8a7af"
+          }
+        },
+        {
+          "index": 23,
+          "hashes": {
+            "native": "a5de8cffa3b72a063c268f89bc3fdfc6fe2322a96922613fcc8e41f0d8f470d0",
+            "web": "b9e2d9e0bd3f96f564181d9ebd45834ee8e7f550a10d5d540324ff13295bf36d",
+            "hero": "0a3bf524a36ca5577d9c3225a6a08c638b407512506d07fce5aec4649dd5c8eb"
+          }
+        },
+        {
+          "index": 62,
+          "hashes": {
+            "native": "afdc78eaddea25fa47617891fc3ff09c51ee1d16b346c70c4a657e8633df932f",
+            "web": "844a29ddb95c988aa497bb5ca93e98b306c87d4729f9e3f4fc3ab08205ab453c",
+            "hero": "ce11436ee202b95755455e7b1e41b53ee68aa34ed8fe7e4c02e8d487ace3ef84"
+          }
+        }
+      ]
+    },
+    "after": {
+      "comparison": "fd1c1c943d1e51ef15d27ce704d58c0dfd4a5e4cf0ecbc32713ae41808a2d4fc",
+      "absoluteError": {
+        "nativeReference": 70522710,
+        "webReference": 99564208,
+        "nativeWeb": 67208220
+      },
+      "observations": [
+        {
+          "index": 0,
+          "hashes": {
+            "native": "51924e32e05a6232da6834a203bc9d02401b963db2875d0f6b19d3eafadeca82",
+            "web": "7bf228ca9e6094fec2da3a3d139314bc5f982d9ffd6bf66d1b827ac0325931db",
+            "hero": "efa3871f9430f594e7b2c8b6f8d7f97eb0ca6f879b36b8a1b7ae89d142b8a7af"
+          }
+        },
+        {
+          "index": 23,
+          "hashes": {
+            "native": "6787cd6b7fdb2a5a8175506f2063cece710ba1e4991cad0d9eab3c7be2e116e9",
+            "web": "1ea491c177134f8e818de4d44a16dafe48f9ab5b130940693273c99a7c76c27d",
+            "hero": "0a3bf524a36ca5577d9c3225a6a08c638b407512506d07fce5aec4649dd5c8eb"
+          }
+        },
+        {
+          "index": 62,
+          "hashes": {
+            "native": "5bf53f5e163ee67987b02534999287dcfc7a2239f134a5b63d647ef7b7a2e591",
+            "web": "93c7afc976be9aa5f312267b6bd8c968e45dd0dc2db341479c3042bb306d5908",
+            "hero": "ce11436ee202b95755455e7b1e41b53ee68aa34ed8fe7e4c02e8d487ace3ef84"
+          }
+        }
+      ]
+    }
+  },
+  "reduce": {
+    "actions": [
+      "click:286,190",
+      "wait:100",
+      "type:123",
+      "wait:300",
+      "type:456",
+      "wait:400"
+    ],
+    "inputs": {
+      "hero": {
+        "8": "123",
+        "27": "456"
+      },
+      "web": {
+        "8": "123",
+        "27": "456"
+      }
+    },
+    "frames": 68,
+    "before": {
+      "comparison": "bd0c1ac917d546280d6a45e8590957531a3e0ca512fb44b2969b572cc3c83be2",
+      "absoluteError": {
+        "nativeReference": 536361142,
+        "webReference": 496986964,
+        "nativeWeb": 173028386
+      },
+      "observations": [
+        {
+          "index": 0,
+          "hashes": {
+            "native": "6a6f6c932f6bb6592393addb13e03265f7aa383cc442acced32f331462b54974",
+            "web": "3778ffd7562026ae48bceb598263dcf0c44425b31cbd6b28ff2cf3272e2a1cf2",
+            "hero": "efa3871f9430f594e7b2c8b6f8d7f97eb0ca6f879b36b8a1b7ae89d142b8a7af"
+          }
+        },
+        {
+          "index": 23,
+          "hashes": {
+            "native": "a718cbadd59db8f8569109ad978b2573c2e924c5838846bcda76c85b7a939d2c",
+            "web": "06d067c15fce7baa846ae396cab575ea4af876acabf7e96364878df15fb3f489",
+            "hero": "510287917a1627227f5ca2f63911cdd43510c926beab2b9201e95aa0cd7d4ccf"
+          }
+        },
+        {
+          "index": 62,
+          "hashes": {
+            "native": "afdc78eaddea25fa47617891fc3ff09c51ee1d16b346c70c4a657e8633df932f",
+            "web": "06d067c15fce7baa846ae396cab575ea4af876acabf7e96364878df15fb3f489",
+            "hero": "2c8ea6c70a2a90dbceb76663a7dd18a28b86725eec1f67f2828013dab5b367e0"
+          }
+        }
+      ]
+    },
+    "after": {
+      "comparison": "4e4d38b370575f77d7975b4b97bb7ef5b361064871a747646e1125e0de803501",
+      "absoluteError": {
+        "nativeReference": 63440480,
+        "webReference": 93587644,
+        "nativeWeb": 67140062
+      },
+      "observations": [
+        {
+          "index": 0,
+          "hashes": {
+            "native": "51924e32e05a6232da6834a203bc9d02401b963db2875d0f6b19d3eafadeca82",
+            "web": "7bf228ca9e6094fec2da3a3d139314bc5f982d9ffd6bf66d1b827ac0325931db",
+            "hero": "efa3871f9430f594e7b2c8b6f8d7f97eb0ca6f879b36b8a1b7ae89d142b8a7af"
+          }
+        },
+        {
+          "index": 23,
+          "hashes": {
+            "native": "e1802a15721997ef2a386555e6c1968773893272e8ed30246466e44c42065d1b",
+            "web": "4393d58e72aee38daf5e717afec5183c1b992d72c28f6c8e0b0e07c930406eb5",
+            "hero": "510287917a1627227f5ca2f63911cdd43510c926beab2b9201e95aa0cd7d4ccf"
+          }
+        },
+        {
+          "index": 62,
+          "hashes": {
+            "native": "5bf53f5e163ee67987b02534999287dcfc7a2239f134a5b63d647ef7b7a2e591",
+            "web": "93c7afc976be9aa5f312267b6bd8c968e45dd0dc2db341479c3042bb306d5908",
+            "hero": "2c8ea6c70a2a90dbceb76663a7dd18a28b86725eec1f67f2828013dab5b367e0"
+          }
+        }
+      ]
+    }
+  }
+}

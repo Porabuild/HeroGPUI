@@ -2,7 +2,7 @@
 
 [Replays](replays.json) records measured differences. Each record is an
 individual pointer sequence, editing sequence or animation loop in the named section.
-For Spinner, Skeleton and indeterminate Progress Circle, the final browser
+For Spinner, Skeleton, indeterminate Progress Bar and Progress Circle, the final browser
 sample records the CSS animation name, elapsed time, duration and delay.
 These samples span at least one cycle and all three surfaces changed.
 This alone does not establish matching phases or easing.
@@ -10,6 +10,17 @@ The names describe the intended action. For example, a dismissal attempt
 does not establish that the popup actually closed. These pointer traces include
 the Tag Group focus and Date Range Picker layout fixes. The historical foreground check in foreground.json predates the layout change. The input coordinates are logical points.
 Image bounds are physical pixels.
+
+The 95 sequences cover 68 gallery families and 6,205 frames per surface.
+They include 85 pointer probes, six editing sequences and four loops.
+The additional 28 pointer probes use Usage in light mode at 60 Hz.
+Thirteen stayed static on all three surfaces, including Typography and
+Avatar. Label & Messages and Table changed only in the tagged demo.
+Inspect the down targets and the actual compositions before drawing a
+conclusion about a control. For example, a pointer landing on the Form
+container says nothing about its submit action. The Progress Bar trace
+spans 2,000 ms of a 1,500 ms cycle at 560 × 320. Coverage of a family
+leaves its other variants, states and transition paths open.
 
 Use the [pointer replay instructions](../../fixtures.md#replay-pointer-transitions)
 with `--plain-stage`, the recorded viewport, input, motion, theme, frame rate and 260 ms
@@ -223,7 +234,7 @@ narrowed from 582 to 576, matching HeroUI. Native dark text spans 577.
 Both port baselines still place the first ink row one physical pixel below
 HeroUI. The narrow final line also differs in width by a pixel.
 
-## Input OTP edit path
+## Input OTP edit path before platform input support
 
 The two 800 × 360 Input OTP Usage replays click (286, 190), enter `123`,
 wait 300 ms, then enter `456`. Both browsers report all six input events.
@@ -234,6 +245,34 @@ by physical key events for 456 exposes only 456 in the Verify account
 control. The hidden browser text area still contains 123. The direct
 insertion path is a measured gap even though the browser dispatched
 input events.
+
+## Input OTP after platform input support
+
+[Input OTP editing measurements](otp-editing.json) compare WASM input
+keys `62bf85e3ae13da5b` and `e8adb2f444ee98e8`. Repeat the sequence above
+at 60 Hz with full and reduced motion. In both modes all three surfaces
+show 123 in frame 23 and 123456 in frame 62. The fourth slot receives
+focus after the first insertion. Over 68 full-motion frames, absolute RGB
+error against the tagged demo fell from 486,582,320 to 99,564,208 on web
+and from 536,007,551 to 70,522,710 on macOS. The two port renderers still
+differ in glyphs, including the weight of the Resend link.
+
+In Chrome, use direct text insertion for 123 and physical keys for 456.
+The accessible textbox reports 123456. Backspace and insert 12 together.
+The textbox correctly stops at 123451, but the platform's hidden text
+area holds 1234512 until the next Backspace. The subsequent steps in the
+record include clicks on either side of the separator, arrow navigation,
+composition and commit. The mirror discrepancy remains open.
+
+Only the 24 Input OTP stills changed at each width. Removing the empty
+layout item moves the slots into alignment with the row. Of 20 paired
+images, error against the tagged demo increased for eight at 1024 points
+and seven at 360 on each renderer. On Complete, for instance, shows
+explanatory text in the gallery where the tagged example has a label,
+separator and Verify Code button. In Surface and With Validation also
+use different compositions. For the two Usage themes the total difference
+between renderers increased by 570,146 at each width, even though both
+renderers moved closer to the tagged example. Keep these cases open.
 
 ## Still images
 
@@ -274,6 +313,17 @@ sum of absolute RGB errors against HeroUI fell from 69,252,055 to 2,652,529
 on macOS and from 66,336,084 to 5,599,422 in Chrome. The error between
 macOS and Chrome increased from 3,748,259 to 4,043,503. Glyph edges and
 spacing remain open.
+
+To isolate the residual difference, compare the same H1 and H3 strips
+with fixed font bytes and scale. Inspect glyph advances, positions and
+line breaks before comparing alpha coverage of coincident glyphs. In
+the pinned 0.3.0 sources, `gpui_platform_apple/src/text_system.rs` builds
+Core Text lines. `gpui_platform_web/src/text_system.rs` delegates bundled
+fonts to CosmicTextSystem and can use a canvas for fallback. A component
+font setting cannot select a common rasterizer. Keep geometry fixes here
+and propose a shared shaping and rasterization option upstream for the
+remaining coverage differences. Repeat on each OS before attributing
+individual differences to a platform. No text regions are excluded.
 
 [Custom SVG progress rings](rings.json) compares the centered 264 × 56
 physical pixel rectangle at both widths. The example now uses the same
@@ -351,6 +401,17 @@ Disclosure reports expansion in the AccessKit test and Chrome tree. The
 macOS window returned no AXExpanded attribute for those buttons. The
 pinned accesskit_macos 0.26.3 adapter does not forward this property.
 Keep this separate from the missing native separator role.
+
+Reproduce expansion with
+`disclosure_buttons_report_live_expansion_without_marking_plain_buttons`,
+then inspect AXExpanded before and after pressing the same trigger.
+The pinned adapter's `src/node.rs` provides selection attributes but no
+expansion selector. A fix needs the adapter to expose expanded state
+only for expandable nodes and announce changes. Separately, AccessKit's
+Splitter maps to an adjustable macOS splitter. Substituting it for a
+static separator would misrepresent the control. Request a static role
+and orientation mapping upstream, then retest the five missing previews
+and verify that decorative rules stay silent in VoiceOver.
 
 [Chrome observations](chrome-ax.json) record the first gallery example on
 each page of the rebuilt WASM gallery. To reproduce, enable Chrome's Accessibility

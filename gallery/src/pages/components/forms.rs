@@ -1579,7 +1579,7 @@ impl Gallery {
             crate::pages::Page::InputOtp.import_line(),
             vec![
                 (
-                    "Usage", "Custom slot content inherits 14px/20px text; the built-in digits use 18px/24px text.",
+                    "Usage", "Type or insert the six digits as one code. The separator does not take a slot.",
                     // v3 labels the field, explains where the code went, and
                     // splits the six slots into two groups around a separator,
                     // all inside a 280px column.
@@ -1588,8 +1588,9 @@ impl Gallery {
                         .flex()
                         .flex_col()
                         .gap(px(8.))
-                        .child(h::Label::new("Verify account").into_any_element())
-                        .child(muted_para("We've sent a code to a****@gmail.com", cx))
+                        .child(gpui::div().flex().flex_col().gap(px(4.))
+                            .child(h::Label::new("Verify account").into_any_element())
+                            .child(muted_para("We've sent a code to a****@gmail.com", cx)))
                         .child(h::InputOTP::new(self.demo_otp("otp-usage", 6, cx)).aria_label("Verify account")
                             .separator()
                             .into_any_element())
@@ -1597,8 +1598,12 @@ impl Gallery {
                             .flex()
                             .items_center()
                             .gap(px(5.))
+                            .px(px(4.))
+                            .pt(px(4.))
                             .child(muted_para("Didn't receive a code?", cx))
-                            .child(h::Link::new("otp-resend").label("Resend").href("#"))
+                            .child(h::Link::new("otp-resend").label("Resend").href("#")
+                                .sx(|el| el.text_color(cx.colors().foreground).underline()
+                                    .font_family(crate::app::BODY_FONT).text_size(px(16.)).line_height(px(24.))))
                             .into_any_element())
                         .into_any_element(), cx),
                 ),

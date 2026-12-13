@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "1dd2926f6377b3ce9654e0c3136d7393d80e63292949b23650e8ccc794acfc4c",
-  "source_snapshot_sha256": "8d0b6c7c807afcac560f33b5964e05128ee2d504723054675145a7d43fb0da75",
+  "inventory_verification_sha256": "29b6dcd261629e5b3e2184bff616b9a56ec02897eac23d0e4af423a434a6746d",
+  "source_snapshot_sha256": "a3921703a19114d22769e4f71e0bdd345d5e7ea9531865a3e0784e738858c67e",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 888,
+    "specimens": 917,
     "verified": 0,
-    "outstanding": 888,
+    "outstanding": 917,
     "unobserved": 822,
     "components": 69,
     "gallery_sections": 815
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 66,
+    "measured-gap": 95,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 70,
+    "component-state": 99,
     "cross-component": 1,
     "gallery-section": 815,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 71,
+      "specimens_with_evidence": 100,
       "specimens_missing_evidence": 817
     },
     "native": {
-      "specimens_with_evidence": 67,
+      "specimens_with_evidence": 96,
       "specimens_missing_evidence": 821
     },
     "wasm": {
-      "specimens_with_evidence": 67,
+      "specimens_with_evidence": 96,
       "specimens_missing_evidence": 821
     },
     "tests": {
-      "specimens_with_evidence": 71,
+      "specimens_with_evidence": 100,
       "specimens_missing_evidence": 817
     },
     "all_surfaces": {
-      "specimens_with_evidence": 67,
+      "specimens_with_evidence": 96,
       "specimens_missing_evidence": 821
     }
   },
@@ -69,6 +69,48 @@
     {
       "id": "alert-dialog/usage/pointer-full-60",
       "component": "Alert Dialog",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "alert/usage/pointer-full-60",
+      "component": "Alert",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "autocomplete/usage/pointer-full-60",
+      "component": "Autocomplete",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "avatar-group/usage/pointer-full-60",
+      "component": "AvatarGroup",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "avatar/usage/pointer-full-60",
+      "component": "Avatar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "badge/usage/pointer-full-60",
+      "component": "Badge",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "breadcrumbs/usage/pointer-full-60",
+      "component": "Breadcrumbs",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -109,6 +151,27 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "calendar/usage/pointer-full-60",
+      "component": "Calendar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "card/usage/pointer-full-60",
+      "component": "Card",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox-group/usage/pointer-full-60",
+      "component": "Checkbox Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "checkbox/usage/pointer-full-120",
       "component": "Checkbox",
       "scope": "component-state",
@@ -132,6 +195,13 @@
     {
       "id": "checkbox/usage/pointer-reduce-60",
       "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "chip/usage/pointer-full-60",
+      "component": "Chip",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -179,8 +249,22 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "color-swatch/usage/pointer-full-60",
+      "component": "Color Swatch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "combo-box/usage/pointer-full-60",
       "component": "Combo Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-field/usage/pointer-full-60",
+      "component": "Date Field",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -235,6 +319,27 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "fieldset/usage/pointer-full-60",
+      "component": "Fieldset",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "form/usage/pointer-full-60",
+      "component": "Form",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "input-group/usage/pointer-full-60",
+      "component": "Input Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "input-otp/usage/edit-usage-full-60",
       "component": "Input OTP",
       "scope": "component-state",
@@ -256,6 +361,20 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "kbd/usage/pointer-full-60",
+      "component": "Kbd",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "label-messages/usage/pointer-full-60",
+      "component": "Label & Messages",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "link/usage/pointer-full-60",
       "component": "Link",
       "scope": "component-state",
@@ -272,6 +391,13 @@
     {
       "id": "list-box/usage/pointer-full-60",
       "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "meter/usage/pointer-full-60",
+      "component": "Meter",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -312,6 +438,13 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "pagination/usage/pointer-full-60",
+      "component": "Pagination",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "popover/usage/pointer-dismiss-full-60",
       "component": "Popover",
       "scope": "component-state",
@@ -326,6 +459,13 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "progress-bar/indeterminate/loop-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
       "id": "progress-circle/indeterminate/loop-full-60",
       "component": "Progress Circle",
       "scope": "component-state",
@@ -335,6 +475,20 @@
     {
       "id": "radio-group/usage/pointer-full-60",
       "component": "Radio Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "range-calendar/usage/pointer-full-60",
+      "component": "Range Calendar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "scroll-shadow/usage/pointer-full-60",
+      "component": "Scroll Shadow",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -356,6 +510,13 @@
     {
       "id": "select/usage/pointer-light-full-60",
       "component": "Select",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "separator/usage/pointer-full-60",
+      "component": "Separator",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -389,6 +550,13 @@
       "state": "animation-loop"
     },
     {
+      "id": "surface/usage/pointer-full-60",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "switch/usage/pointer-full-120",
       "component": "Switch",
       "scope": "component-state",
@@ -412,6 +580,13 @@
     {
       "id": "switch/usage/pointer-reduce-60",
       "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "table/usage/pointer-full-60",
+      "component": "Table",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -494,6 +669,20 @@
       "state": "text-insertion"
     },
     {
+      "id": "time-field/usage/pointer-full-60",
+      "component": "Time Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toast/usage/pointer-full-60",
+      "component": "Toast",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "toggle-button/usage/pointer-full-60",
       "component": "Toggle Button",
       "scope": "component-state",
@@ -515,8 +704,22 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "toolbar/usage/pointer-full-60",
+      "component": "Toolbar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "tooltip/usage/pointer-full-60",
       "component": "Tooltip",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "typography/usage/pointer-full-60",
+      "component": "Typography",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -535,6 +738,48 @@
     {
       "id": "alert-dialog/usage/pointer-full-60",
       "component": "Alert Dialog",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "alert/usage/pointer-full-60",
+      "component": "Alert",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "autocomplete/usage/pointer-full-60",
+      "component": "Autocomplete",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "avatar-group/usage/pointer-full-60",
+      "component": "AvatarGroup",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "avatar/usage/pointer-full-60",
+      "component": "Avatar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "badge/usage/pointer-full-60",
+      "component": "Badge",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "breadcrumbs/usage/pointer-full-60",
+      "component": "Breadcrumbs",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -589,6 +834,27 @@
       "state": "rest-geometry"
     },
     {
+      "id": "calendar/usage/pointer-full-60",
+      "component": "Calendar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "card/usage/pointer-full-60",
+      "component": "Card",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox-group/usage/pointer-full-60",
+      "component": "Checkbox Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "checkbox/usage/pointer-full-120",
       "component": "Checkbox",
       "scope": "component-state",
@@ -612,6 +878,13 @@
     {
       "id": "checkbox/usage/pointer-reduce-60",
       "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "chip/usage/pointer-full-60",
+      "component": "Chip",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -659,8 +932,22 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "color-swatch/usage/pointer-full-60",
+      "component": "Color Swatch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "combo-box/usage/pointer-full-60",
       "component": "Combo Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-field/usage/pointer-full-60",
+      "component": "Date Field",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -710,6 +997,20 @@
     {
       "id": "dropdown/usage/pointer-full-60",
       "component": "Dropdown",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "fieldset/usage/pointer-full-60",
+      "component": "Fieldset",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "form/usage/pointer-full-60",
+      "component": "Form",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -6420,6 +6721,13 @@
       "state": "section-seed"
     },
     {
+      "id": "input-group/usage/pointer-full-60",
+      "component": "Input Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "input-otp/usage/edit-usage-full-60",
       "component": "Input OTP",
       "scope": "component-state",
@@ -6441,6 +6749,20 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "kbd/usage/pointer-full-60",
+      "component": "Kbd",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "label-messages/usage/pointer-full-60",
+      "component": "Label & Messages",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "link/usage/pointer-full-60",
       "component": "Link",
       "scope": "component-state",
@@ -6457,6 +6779,13 @@
     {
       "id": "list-box/usage/pointer-full-60",
       "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "meter/usage/pointer-full-60",
+      "component": "Meter",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -6504,6 +6833,13 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "pagination/usage/pointer-full-60",
+      "component": "Pagination",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "popover/usage/pointer-dismiss-full-60",
       "component": "Popover",
       "scope": "component-state",
@@ -6518,6 +6854,13 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "progress-bar/indeterminate/loop-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
       "id": "progress-circle/indeterminate/loop-full-60",
       "component": "Progress Circle",
       "scope": "component-state",
@@ -6527,6 +6870,20 @@
     {
       "id": "radio-group/usage/pointer-full-60",
       "component": "Radio Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "range-calendar/usage/pointer-full-60",
+      "component": "Range Calendar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "scroll-shadow/usage/pointer-full-60",
+      "component": "Scroll Shadow",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -6555,6 +6912,13 @@
     {
       "id": "select/usage/pointer-light-full-60",
       "component": "Select",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "separator/usage/pointer-full-60",
+      "component": "Separator",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -6595,6 +6959,13 @@
       "state": "animation-loop"
     },
     {
+      "id": "surface/usage/pointer-full-60",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "switch/usage/pointer-full-120",
       "component": "Switch",
       "scope": "component-state",
@@ -6618,6 +6989,13 @@
     {
       "id": "switch/usage/pointer-reduce-60",
       "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "table/usage/pointer-full-60",
+      "component": "Table",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -6707,6 +7085,20 @@
       "state": "text-insertion"
     },
     {
+      "id": "time-field/usage/pointer-full-60",
+      "component": "Time Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toast/usage/pointer-full-60",
+      "component": "Toast",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "toggle-button/usage/pointer-full-60",
       "component": "Toggle Button",
       "scope": "component-state",
@@ -6728,8 +7120,22 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "toolbar/usage/pointer-full-60",
+      "component": "Toolbar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "tooltip/usage/pointer-full-60",
       "component": "Tooltip",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "typography/usage/pointer-full-60",
+      "component": "Typography",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
@@ -6775,11 +7181,11 @@
     },
     {
       "component": "Alert",
-      "specimens": 5,
+      "specimens": 6,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6787,8 +7193,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 5,
+      "outstanding": 6,
       "unresolved_ids": [
+        "alert/usage/pointer-full-60",
         "gallery/alert/closable",
         "gallery/alert/colors",
         "gallery/alert/custom-indicator",
@@ -6830,11 +7237,11 @@
     },
     {
       "component": "Autocomplete",
-      "specimens": 23,
+      "specimens": 24,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6842,8 +7249,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 23,
+      "outstanding": 24,
       "unresolved_ids": [
+        "autocomplete/usage/pointer-full-60",
         "gallery/autocomplete/allows-empty-collection",
         "gallery/autocomplete/asynchronous-filtering",
         "gallery/autocomplete/box-customisation",
@@ -6871,11 +7279,11 @@
     },
     {
       "component": "Avatar",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6883,8 +7291,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
+        "avatar/usage/pointer-full-60",
         "gallery/avatar/colors",
         "gallery/avatar/custom-image-component",
         "gallery/avatar/fallback-content",
@@ -6896,11 +7305,11 @@
     },
     {
       "component": "AvatarGroup",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6908,8 +7317,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
+        "avatar-group/usage/pointer-full-60",
         "gallery/avatar-group/custom-styles",
         "gallery/avatar-group/grid",
         "gallery/avatar-group/max",
@@ -6921,11 +7331,11 @@
     },
     {
       "component": "Badge",
-      "specimens": 8,
+      "specimens": 9,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6933,8 +7343,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 8,
+      "outstanding": 9,
       "unresolved_ids": [
+        "badge/usage/pointer-full-60",
         "gallery/badge/colors",
         "gallery/badge/dot-badge",
         "gallery/badge/placements",
@@ -6947,11 +7358,11 @@
     },
     {
       "component": "Breadcrumbs",
-      "specimens": 5,
+      "specimens": 6,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6959,8 +7370,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 5,
+      "outstanding": 6,
       "unresolved_ids": [
+        "breadcrumbs/usage/pointer-full-60",
         "gallery/breadcrumbs/custom-separator",
         "gallery/breadcrumbs/disabled-state",
         "gallery/breadcrumbs/navigation-levels",
@@ -7040,11 +7452,11 @@
     },
     {
       "component": "Calendar",
-      "specimens": 22,
+      "specimens": 23,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7052,8 +7464,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 22,
+      "outstanding": 23,
       "unresolved_ids": [
+        "calendar/usage/pointer-full-60",
         "gallery/calendar/cell-indicators",
         "gallery/calendar/constraints",
         "gallery/calendar/controlled",
@@ -7080,11 +7493,11 @@
     },
     {
       "component": "Card",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7092,8 +7505,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
+        "card/usage/pointer-full-60",
         "gallery/card/horizontal-layout",
         "gallery/card/usage",
         "gallery/card/variants",
@@ -7142,11 +7556,11 @@
     },
     {
       "component": "Checkbox Group",
-      "specimens": 11,
+      "specimens": 12,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7154,8 +7568,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 11,
+      "outstanding": 12,
       "unresolved_ids": [
+        "checkbox-group/usage/pointer-full-60",
         "gallery/checkbox-group/controlled",
         "gallery/checkbox-group/disabled",
         "gallery/checkbox-group/features-and-add-ons-example",
@@ -7171,11 +7586,11 @@
     },
     {
       "component": "Chip",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7183,8 +7598,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
+        "chip/usage/pointer-full-60",
         "gallery/chip/colors",
         "gallery/chip/sizes",
         "gallery/chip/statuses",
@@ -7340,11 +7756,11 @@
     },
     {
       "component": "Color Swatch",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7352,8 +7768,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
+        "color-swatch/usage/pointer-full-60",
         "gallery/color-swatch/accessibility",
         "gallery/color-swatch/alpha",
         "gallery/color-swatch/palette",
@@ -7446,11 +7863,11 @@
     },
     {
       "component": "Date Field",
-      "specimens": 16,
+      "specimens": 17,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7458,8 +7875,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 16,
+      "outstanding": 17,
       "unresolved_ids": [
+        "date-field/usage/pointer-full-60",
         "gallery/date-field/box-customisation",
         "gallery/date-field/controlled",
         "gallery/date-field/disabled-state",
@@ -7637,11 +8055,11 @@
     },
     {
       "component": "Fieldset",
-      "specimens": 2,
+      "specimens": 3,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7649,19 +8067,20 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 2,
+      "outstanding": 3,
       "unresolved_ids": [
+        "fieldset/usage/pointer-full-60",
         "gallery/fieldset/in-surface",
         "gallery/fieldset/usage"
       ]
     },
     {
       "component": "Form",
-      "specimens": 2,
+      "specimens": 3,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7669,8 +8088,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 2,
+      "outstanding": 3,
       "unresolved_ids": [
+        "form/usage/pointer-full-60",
         "gallery/form/server-errors",
         "gallery/form/usage"
       ]
@@ -7705,11 +8125,11 @@
     },
     {
       "component": "Input Group",
-      "specimens": 26,
+      "specimens": 27,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7717,7 +8137,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 26,
+      "outstanding": 27,
       "unresolved_ids": [
         "gallery/input-group/addons",
         "gallery/input-group/badge-suffix",
@@ -7744,7 +8164,8 @@
         "gallery/input-group/with-prefix-and-suffix",
         "gallery/input-group/with-prefix-icon",
         "gallery/input-group/with-suffix-icon",
-        "gallery/input-group/with-textarea"
+        "gallery/input-group/with-textarea",
+        "input-group/usage/pointer-full-60"
       ]
     },
     {
@@ -7781,11 +8202,11 @@
     },
     {
       "component": "Kbd",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7793,7 +8214,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
         "gallery/kbd/inline-usage",
         "gallery/kbd/instructional-text",
@@ -7801,16 +8222,17 @@
         "gallery/kbd/special-keys",
         "gallery/kbd/styling-overrides",
         "gallery/kbd/usage",
-        "gallery/kbd/variants"
+        "gallery/kbd/variants",
+        "kbd/usage/pointer-full-60"
       ]
     },
     {
       "component": "Label & Messages",
-      "specimens": 13,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7818,7 +8240,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 13,
+      "outstanding": 14,
       "unresolved_ids": [
         "gallery/label-messages/basic-validation",
         "gallery/label-messages/custom-validation-logic",
@@ -7832,7 +8254,8 @@
         "gallery/label-messages/with-dynamic-messages",
         "gallery/label-messages/with-form-fields",
         "gallery/label-messages/with-invalid-state",
-        "gallery/label-messages/with-required-indicator"
+        "gallery/label-messages/with-required-indicator",
+        "label-messages/usage/pointer-full-60"
       ]
     },
     {
@@ -7900,11 +8323,11 @@
     },
     {
       "component": "Meter",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7912,14 +8335,15 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
         "gallery/meter/colors",
         "gallery/meter/custom-value-scale",
         "gallery/meter/sizes",
         "gallery/meter/styling-overrides",
         "gallery/meter/usage",
-        "gallery/meter/without-label"
+        "gallery/meter/without-label",
+        "meter/usage/pointer-full-60"
       ]
     },
     {
@@ -7997,11 +8421,11 @@
     },
     {
       "component": "Pagination",
-      "specimens": 12,
+      "specimens": 13,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8009,7 +8433,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 12,
+      "outstanding": 13,
       "unresolved_ids": [
         "gallery/pagination/controlled",
         "gallery/pagination/custom-icons",
@@ -8022,7 +8446,8 @@
         "gallery/pagination/usage",
         "gallery/pagination/with-ellipsis",
         "gallery/pagination/with-summary",
-        "gallery/pagination/without-controls"
+        "gallery/pagination/without-controls",
+        "pagination/usage/pointer-full-60"
       ]
     },
     {
@@ -8053,11 +8478,11 @@
     },
     {
       "component": "Progress Bar",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8065,7 +8490,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
         "gallery/progress-bar/colors",
         "gallery/progress-bar/custom-value-scale",
@@ -8073,7 +8498,8 @@
         "gallery/progress-bar/sizes",
         "gallery/progress-bar/styling-overrides",
         "gallery/progress-bar/usage",
-        "gallery/progress-bar/without-label"
+        "gallery/progress-bar/without-label",
+        "progress-bar/indeterminate/loop-full-60"
       ]
     },
     {
@@ -8136,11 +8562,11 @@
     },
     {
       "component": "Range Calendar",
-      "specimens": 21,
+      "specimens": 22,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8148,7 +8574,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 21,
+      "outstanding": 22,
       "unresolved_ids": [
         "gallery/range-calendar/allows-non-contiguous-ranges",
         "gallery/range-calendar/anchor-based-unavailable-dates",
@@ -8170,16 +8596,17 @@
         "gallery/range-calendar/usage",
         "gallery/range-calendar/week-view",
         "gallery/range-calendar/weeks-in-month",
-        "gallery/range-calendar/year-picker"
+        "gallery/range-calendar/year-picker",
+        "range-calendar/usage/pointer-full-60"
       ]
     },
     {
       "component": "Scroll Shadow",
-      "specimens": 9,
+      "specimens": 10,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8187,7 +8614,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 9,
+      "outstanding": 10,
       "unresolved_ids": [
         "gallery/scroll-shadow/hide-scroll-bar",
         "gallery/scroll-shadow/horizontal",
@@ -8197,7 +8624,8 @@
         "gallery/scroll-shadow/usage",
         "gallery/scroll-shadow/vertical",
         "gallery/scroll-shadow/visibility-change",
-        "gallery/scroll-shadow/with-card"
+        "gallery/scroll-shadow/with-card",
+        "scroll-shadow/usage/pointer-full-60"
       ]
     },
     {
@@ -8286,11 +8714,11 @@
     },
     {
       "component": "Separator",
-      "specimens": 8,
+      "specimens": 9,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8298,7 +8726,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 8,
+      "outstanding": 9,
       "unresolved_ids": [
         "gallery/separator/collapsible-panels",
         "gallery/separator/decorative",
@@ -8307,7 +8735,8 @@
         "gallery/separator/variants",
         "gallery/separator/vertical",
         "gallery/separator/with-content",
-        "gallery/separator/with-surface"
+        "gallery/separator/with-surface",
+        "separator/usage/pointer-full-60"
       ]
     },
     {
@@ -8457,11 +8886,11 @@
     },
     {
       "component": "Surface",
-      "specimens": 3,
+      "specimens": 4,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8469,11 +8898,12 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 3,
+      "outstanding": 4,
       "unresolved_ids": [
         "gallery/surface/usage",
         "gallery/surface/variants",
-        "gallery/surface/with-form-components"
+        "gallery/surface/with-form-components",
+        "surface/usage/pointer-full-60"
       ]
     },
     {
@@ -8515,11 +8945,11 @@
     },
     {
       "component": "Table",
-      "specimens": 21,
+      "specimens": 22,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8527,7 +8957,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 21,
+      "outstanding": 22,
       "unresolved_ids": [
         "gallery/table/async-loading",
         "gallery/table/cell-selection",
@@ -8549,7 +8979,8 @@
         "gallery/table/usage",
         "gallery/table/variable-row-heights",
         "gallery/table/variants",
-        "gallery/table/virtualization"
+        "gallery/table/virtualization",
+        "table/usage/pointer-full-60"
       ]
     },
     {
@@ -8691,11 +9122,11 @@
     },
     {
       "component": "Time Field",
-      "specimens": 16,
+      "specimens": 17,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8703,7 +9134,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 16,
+      "outstanding": 17,
       "unresolved_ids": [
         "gallery/time-field/12-hour-with-seconds",
         "gallery/time-field/24-hour",
@@ -8720,16 +9151,17 @@
         "gallery/time-field/validation",
         "gallery/time-field/with-description",
         "gallery/time-field/with-icons",
-        "gallery/time-field/with-validation"
+        "gallery/time-field/with-validation",
+        "time-field/usage/pointer-full-60"
       ]
     },
     {
       "component": "Toast",
-      "specimens": 15,
+      "specimens": 16,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8737,7 +9169,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 15,
+      "outstanding": 16,
       "unresolved_ids": [
         "gallery/toast/callbacks",
         "gallery/toast/close-reveal",
@@ -8753,7 +9185,8 @@
         "gallery/toast/simple-toasts",
         "gallery/toast/usage",
         "gallery/toast/variants",
-        "gallery/toast/with-action"
+        "gallery/toast/with-action",
+        "toast/usage/pointer-full-60"
       ]
     },
     {
@@ -8796,11 +9229,11 @@
     },
     {
       "component": "Toolbar",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8808,7 +9241,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
         "gallery/toolbar/attached",
         "gallery/toolbar/horizontal",
@@ -8816,7 +9249,8 @@
         "gallery/toolbar/title-bar",
         "gallery/toolbar/usage",
         "gallery/toolbar/vertical",
-        "gallery/toolbar/with-buttongroup"
+        "gallery/toolbar/with-buttongroup",
+        "toolbar/usage/pointer-full-60"
       ]
     },
     {
@@ -8850,11 +9284,11 @@
     },
     {
       "component": "Typography",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8862,7 +9296,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
         "gallery/typography/alignment-truncation",
         "gallery/typography/colors-weights",
@@ -8870,7 +9304,8 @@
         "gallery/typography/prose",
         "gallery/typography/render-props",
         "gallery/typography/scale",
-        "gallery/typography/usage"
+        "gallery/typography/usage",
+        "typography/usage/pointer-full-60"
       ]
     }
   ],

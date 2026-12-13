@@ -948,6 +948,54 @@ fn search_field_custom_clear_icon_preserves_clear_behavior(cx: &mut TestAppConte
 // ---------------------------------------------------------------------------
 
 #[gpui::test]
+fn input_otp_committed_text_and_printable_keys_share_the_slots(cx: &mut TestAppContext) {
+    let changes = events();
+    let recorded = changes.clone();
+    let completes = events();
+    let completed = completes.clone();
+    let state = cx.new(|cx| OtpState::with_length(cx, 6));
+    let view = state.clone();
+    let cx = open_host(cx, move || {
+        let changes = changes.clone();
+        let completes = completes.clone();
+        InputOTP::new(view.clone())
+            .separator()
+            .on_change(move |code, _, _| changes.borrow_mut().push(code.to_owned()))
+            .on_complete(move |code, _, _| completes.borrow_mut().push(code.to_owned()))
+            .into_any_element()
+    });
+    let commit = |cx: &mut VisualTestContext, text: &str| {
+        cx.update(|window, app| {
+            window.dispatch_keystroke(
+                gpui::Keystroke {
+                    key: "unidentified".into(),
+                    key_char: Some(text.into()),
+                    modifiers: Modifiers::default(),
+                },
+                app,
+            );
+        });
+        flush_frame(cx);
+    };
+    click(cx, 19., 20.);
+    commit(cx, "abc");
+    assert!(recorded.borrow().is_empty());
+    commit(cx, "12-3");
+    assert_eq!(state.read_with(cx, |state, _| state.code()), "123");
+    press(cx, "4");
+    commit(cx, "567");
+    assert_eq!(recorded.borrow().as_slice(), ["123", "1234", "123456"]);
+    assert_eq!(completed.borrow().as_slice(), ["123456"]);
+    press(cx, "backspace");
+    assert_eq!(state.read_with(cx, |state, _| state.code()), "12345");
+    // With the separator the fourth slot spans 152..190. The old
+    // pitch-only hit test incorrectly mapped x=188 to the fifth slot.
+    click(cx, 188., 20.);
+    commit(cx, "8");
+    assert_eq!(state.read_with(cx, |state, _| state.code()), "12385");
+}
+
+#[gpui::test]
 fn input_otp_fills_and_advances(cx: &mut TestAppContext) {
     let changes = events();
     let recorded = changes.clone();

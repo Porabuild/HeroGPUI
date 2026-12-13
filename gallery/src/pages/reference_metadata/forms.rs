@@ -1895,7 +1895,8 @@ const INPUT_OTP_API: &[ApiDoc] = &[
         prop: "onChange",
         ty: "(value: string) => void",
         default: "—",
-        description: "Handler called whenever the value changes.",
+        description:
+            "Reports the resulting code once per accepted keyboard edit, text insertion or paste.",
         rust_owner: "InputOTP",
         rust: "on_change(callback)",
         status: ImplementationStatus::Implemented,

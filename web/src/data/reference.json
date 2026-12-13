@@ -10219,7 +10219,7 @@
         "prop": "onChange",
         "type": "(value: string) => void",
         "default": "—",
-        "description": "Handler called whenever the value changes.",
+        "description": "Reports the resulting code once per accepted keyboard edit, text insertion or paste.",
         "rustOwner": "InputOTP",
         "rust": "on_change(callback)",
         "status": "implemented"

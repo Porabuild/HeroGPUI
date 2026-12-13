@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `1dd2926f6377b3ce9654e0c3136d7393d80e63292949b23650e8ccc794acfc4c`
+Inventory verification: `29b6dcd261629e5b3e2184bff616b9a56ec02897eac23d0e4af423a434a6746d`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -12,9 +12,9 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Metric | Count |
 | --- | --- |
-| Specimens | 888 |
+| Specimens | 917 |
 | Verified | 0 |
-| Outstanding | 888 |
+| Outstanding | 917 |
 | Unobserved/unreviewed | 822 |
 | Components | 69 |
 | Gallery sections | 815 |
@@ -25,7 +25,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | --- | --- |
 | implemented-unverified | 7 |
 | intentional-deviation | 0 |
-| measured-gap | 66 |
+| measured-gap | 95 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
@@ -36,11 +36,11 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Surface | With evidence | Missing evidence |
 | --- | --- | --- |
-| upstream | 71 | 817 |
-| native | 67 | 821 |
-| wasm | 67 | 821 |
-| tests | 71 | 817 |
-| all_surfaces | 67 | 821 |
+| upstream | 100 | 817 |
+| native | 96 | 821 |
+| wasm | 96 | 821 |
+| tests | 100 | 817 |
+| all_surfaces | 96 | 821 |
 
 ## Scripted runs
 
@@ -59,80 +59,80 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | Component | Specimens | Verified | Outstanding |
 | --- | --- | --- | --- |
 | Accordion | 12 | 0 | 12 |
-| Alert | 5 | 0 | 5 |
+| Alert | 6 | 0 | 6 |
 | Alert Dialog | 14 | 0 | 14 |
-| Autocomplete | 23 | 0 | 23 |
-| Avatar | 7 | 0 | 7 |
-| AvatarGroup | 7 | 0 | 7 |
-| Badge | 8 | 0 | 8 |
-| Breadcrumbs | 5 | 0 | 5 |
+| Autocomplete | 24 | 0 | 24 |
+| Avatar | 8 | 0 | 8 |
+| AvatarGroup | 8 | 0 | 8 |
+| Badge | 9 | 0 | 9 |
+| Breadcrumbs | 6 | 0 | 6 |
 | Button | 24 | 0 | 24 |
 | Button Group | 10 | 0 | 10 |
-| Calendar | 22 | 0 | 22 |
-| Card | 6 | 0 | 6 |
+| Calendar | 23 | 0 | 23 |
+| Card | 7 | 0 | 7 |
 | Checkbox | 20 | 0 | 20 |
-| Checkbox Group | 11 | 0 | 11 |
-| Chip | 7 | 0 | 7 |
+| Checkbox Group | 12 | 0 | 12 |
+| Chip | 8 | 0 | 8 |
 | Close Button | 8 | 0 | 8 |
 | Color Area | 8 | 0 | 8 |
 | Color Field | 21 | 0 | 21 |
 | Color Picker | 7 | 0 | 7 |
 | Color Slider | 10 | 0 | 10 |
-| Color Swatch | 7 | 0 | 7 |
+| Color Swatch | 8 | 0 | 8 |
 | Color Swatch Picker | 13 | 0 | 13 |
 | Combo Box | 32 | 0 | 32 |
-| Date Field | 16 | 0 | 16 |
+| Date Field | 17 | 0 | 17 |
 | Date Picker | 11 | 0 | 11 |
 | Date Range Picker | 12 | 0 | 12 |
 | Disclosure | 7 | 0 | 7 |
 | Drawer | 10 | 0 | 10 |
 | Dropdown | 27 | 0 | 27 |
-| Fieldset | 2 | 0 | 2 |
-| Form | 2 | 0 | 2 |
+| Fieldset | 3 | 0 | 3 |
+| Form | 3 | 0 | 3 |
 | Input | 10 | 0 | 10 |
-| Input Group | 26 | 0 | 26 |
+| Input Group | 27 | 0 | 27 |
 | Input OTP | 14 | 0 | 14 |
-| Kbd | 7 | 0 | 7 |
-| Label & Messages | 13 | 0 | 13 |
+| Kbd | 8 | 0 | 8 |
+| Label & Messages | 14 | 0 | 14 |
 | Link | 7 | 0 | 7 |
 | List Box | 20 | 0 | 20 |
-| Meter | 6 | 0 | 6 |
+| Meter | 7 | 0 | 7 |
 | Modal | 17 | 0 | 17 |
 | Number Field | 20 | 0 | 20 |
-| Pagination | 12 | 0 | 12 |
+| Pagination | 13 | 0 | 13 |
 | Popover | 8 | 0 | 8 |
-| Progress Bar | 7 | 0 | 7 |
+| Progress Bar | 8 | 0 | 8 |
 | Progress Circle | 8 | 0 | 8 |
 | Radio Group | 14 | 0 | 14 |
-| Range Calendar | 21 | 0 | 21 |
-| Scroll Shadow | 9 | 0 | 9 |
+| Range Calendar | 22 | 0 | 22 |
+| Scroll Shadow | 10 | 0 | 10 |
 | Search Field | 16 | 0 | 16 |
 | Select | 32 | 0 | 32 |
-| Separator | 8 | 0 | 8 |
+| Separator | 9 | 0 | 9 |
 | Shared focus modality | 1 | 0 | 1 |
 | Sheet | 15 | 0 | 15 |
 | Skeleton | 9 | 0 | 9 |
 | Slider | 23 | 0 | 23 |
 | Spinner | 7 | 0 | 7 |
-| Surface | 3 | 0 | 3 |
+| Surface | 4 | 0 | 4 |
 | Switch | 19 | 0 | 19 |
-| Table | 21 | 0 | 21 |
+| Table | 22 | 0 | 22 |
 | Tabs | 21 | 0 | 21 |
 | Tag Group | 20 | 0 | 20 |
 | Text Area | 7 | 0 | 7 |
 | Text Field | 17 | 0 | 17 |
-| Time Field | 16 | 0 | 16 |
-| Toast | 15 | 0 | 15 |
+| Time Field | 17 | 0 | 17 |
+| Toast | 16 | 0 | 16 |
 | Toggle Button | 20 | 0 | 20 |
-| Toolbar | 7 | 0 | 7 |
+| Toolbar | 8 | 0 | 8 |
 | Tooltip | 11 | 0 | 11 |
-| Typography | 7 | 0 | 7 |
+| Typography | 8 | 0 | 8 |
 
 ## Explicit gap queues
 
-- Measured gaps: **66**
+- Measured gaps: **95**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **888**
+- Unresolved specimen records: **917**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

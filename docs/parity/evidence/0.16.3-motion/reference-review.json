@@ -1,10 +1,10 @@
 {
   "status": "measured-gap",
-  "nativeBinarySha256": "23defd18f30183c40c3a8023a731a487e3f7c737556eb73bbeef3616a85dc8f8",
+  "nativeBinarySha256": "95231c0df1e47e6553224fa82a32bd43956be8f71daf8aa255daaaa6698561c8",
   "artifact": {
-    "inputsSha256": "62bf85e3ae13da5be6c2451f2393554f5605b6679fa5ee480ceda44320f1d04b",
-    "artifactSha256": "4b97f45a0d98a3571491f2f43ee419808ae601cd30952ca4d35e53fe6c3431a3",
-    "glueSha256": "adf7329aef00f8f4190a1106d28906aa23f5bdb3cde11bb6276b4a76aaa7f855",
+    "inputsSha256": "e8adb2f444ee98e861e98cb42b4831864c2ff8be58412f0f133b8adb4c96bcde",
+    "artifactSha256": "38ae356d0e6a6ee65c8c82c925d888e4cf025f7dff7e4c6ddfb7b7513921f975",
+    "glueSha256": "713bbd76f53a5f6268ba16480a8b8fd7325b1e8929fba36d2d012f903d108512",
     "commit": null,
     "source": "local"
   },
@@ -19,7 +19,7 @@
       },
       "tagged": {
         "manifestSha256": "5fa826d569a242153f25165ab2af1a71dadd1aa9eb1d075b9c99d4f031961ad1",
-        "comparisonSha256": "d236aa9b304cd392c483c5b63e9637a8ed1f35570746ebd182a47293707ffe38",
+        "comparisonSha256": "86c5ee02d1bd4cbffd1459b30e1a7dc93c56fa65324c41d832fd5e8c273e6816",
         "imageObservations": {
           "none": 1094,
           "failed": 74
@@ -474,21 +474,21 @@
           "frames": 1168,
           "exact": 66,
           "medianChangedPixels": 2712.0,
-          "sumAbsoluteError": 530705607,
+          "sumAbsoluteError": 531275753,
           "maxChannelError": 248
         },
         "nativeReference": {
           "frames": 1168,
           "exact": 0,
-          "medianChangedPixels": 30218.5,
-          "sumAbsoluteError": 10402034574,
+          "medianChangedPixels": 29950.0,
+          "sumAbsoluteError": 10391203169,
           "maxChannelError": 255
         },
         "webReference": {
           "frames": 1168,
           "exact": 0,
-          "medianChangedPixels": 29846.5,
-          "sumAbsoluteError": 10279942125,
+          "medianChangedPixels": 29519.0,
+          "sumAbsoluteError": 10270417832,
           "maxChannelError": 255
         }
       },
@@ -533,7 +533,7 @@
       },
       "tagged": {
         "manifestSha256": "221cc438e79b27d04b2df98548fe0ad25bfca49d4115c03f1cfc721c5b9bee09",
-        "comparisonSha256": "cf6c67275cfe86ccb5b7907877056bf9e8856ab7213153295c67757a99b1b9cd",
+        "comparisonSha256": "045c7c11d1b08d4c87ff90c728164c3a8f177398a7bd42fd1dc15b56cdd40cdf",
         "imageObservations": {
           "none": 1094,
           "failed": 74
@@ -988,21 +988,21 @@
           "frames": 1168,
           "exact": 62,
           "medianChangedPixels": 2782.0,
-          "sumAbsoluteError": 612033571,
+          "sumAbsoluteError": 612603717,
           "maxChannelError": 248
         },
         "nativeReference": {
           "frames": 1168,
           "exact": 0,
-          "medianChangedPixels": 31738.0,
-          "sumAbsoluteError": 9918810503,
+          "medianChangedPixels": 31550.0,
+          "sumAbsoluteError": 9907747006,
           "maxChannelError": 255
         },
         "webReference": {
           "frames": 1168,
           "exact": 0,
-          "medianChangedPixels": 31304.0,
-          "sumAbsoluteError": 9787968848,
+          "medianChangedPixels": 31175.5,
+          "sumAbsoluteError": 9778221335,
           "maxChannelError": 255
         }
       },

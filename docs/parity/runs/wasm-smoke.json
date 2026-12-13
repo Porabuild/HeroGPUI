@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "62bf85e3ae13da5be6c2451f2393554f5605b6679fa5ee480ceda44320f1d04b",
-    "artifactSha256": "4b97f45a0d98a3571491f2f43ee419808ae601cd30952ca4d35e53fe6c3431a3",
-    "glueSha256": "adf7329aef00f8f4190a1106d28906aa23f5bdb3cde11bb6276b4a76aaa7f855",
+    "inputsSha256": "e8adb2f444ee98e861e98cb42b4831864c2ff8be58412f0f133b8adb4c96bcde",
+    "artifactSha256": "38ae356d0e6a6ee65c8c82c925d888e4cf025f7dff7e4c6ddfb7b7513921f975",
+    "glueSha256": "713bbd76f53a5f6268ba16480a8b8fd7325b1e8929fba36d2d012f903d108512",
     "commit": null,
     "source": "local"
   },
@@ -16,12 +16,12 @@
   "stage": "plain",
   "timeFieldLocalTime": "12:00:00",
   "viewport": "1024x681@2",
-  "boot_ms": 292,
+  "boot_ms": 511,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "292 ms"
+      "detail": "511 ms"
     },
     {
       "name": "blank-baseline",
@@ -4232,7 +4232,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "96fea5d9364fe19d0b9d1444fe68a67cb9d3f506c90ddc1e610c8f8d398538c3",
+      "screenshot_sha256": "8d4bb9b440ea493003c7361dff2bbc1f8773e0b35c100884d25ed68335fc6ace",
       "detail": null
     },
     {
@@ -4241,7 +4241,7 @@
       "section": "Variants",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "1e1b2c404c915e1e05fd4f55cf394e4f6814c741822044b0b62341b66431c28a",
+      "screenshot_sha256": "e8983e151da448edc036a36da62e3f17734fdb8e1beffcf320b297ab7912806d",
       "detail": null
     },
     {
@@ -4250,7 +4250,7 @@
       "section": "In Surface",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "1dccafab1e18043478ede628a6754812afeffe2fc804e7de4123948dfea51bee",
+      "screenshot_sha256": "15a5542e23d906f9dc9f182680a7aebd93c38b0c699e6573035e2b7a5d3415af",
       "detail": null
     },
     {
@@ -4259,7 +4259,7 @@
       "section": "Disabled State",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "8a7e86d90fea46284b233f1548750f95a67ad68bd535a82d5f0a0b8ff9666842",
+      "screenshot_sha256": "17e9b5aaec1addb4106462421a1647ea1e6f5597992f536338dfb8f480892d96",
       "detail": null
     },
     {
@@ -4268,7 +4268,7 @@
       "section": "Four Digits",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "a76553f36cbb76c8eb3fae8779faed4f506ea789c0007ed81d0bb88ea0e7a121",
+      "screenshot_sha256": "9ca52f698d2974c42116dcd5928a465a222a2b510882dea578b77c8bfced0cfe",
       "detail": null
     },
     {
@@ -4277,7 +4277,7 @@
       "section": "Controlled",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "63caf34fa81fd8350a745589e65cf4b5ef2be6145e3f9d3915d962cfd4a2af7c",
+      "screenshot_sha256": "e4fc9d23edd867e769036d8b829dfcee5b9ce621d8e10dd1bff30e19dbbf051d",
       "detail": null
     },
     {
@@ -4286,7 +4286,7 @@
       "section": "On Complete",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "ce1574cfb020ec70a79c159e88bc84e260c9163949c34594484f8de4075f00ae",
+      "screenshot_sha256": "00fab21b4166ae59439465e3d68784398e693d828a20493c0bce1c6ccc785ba7",
       "detail": null
     },
     {
@@ -4295,7 +4295,7 @@
       "section": "Form Example",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "29be8383a2a6b78c07542adf0e85f5c18f86c72723cc42124cd0b6120ed99ef5",
+      "screenshot_sha256": "47a99ff68e8507a75f25fc5b75299e6ede13d1cae589bc0df9ae9d74efe4c98a",
       "detail": null
     },
     {
@@ -4304,7 +4304,7 @@
       "section": "With Pattern",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "67a4d01b003d0bdbb0d9fdf311425e0484fdcfc9b1dc9ecff9573d0cb152c411",
+      "screenshot_sha256": "727db90c6ed2e41bde7b2f238edee683374ce9d342927b0e24ac167a60ac5744",
       "detail": null
     },
     {
@@ -4313,7 +4313,7 @@
       "section": "With Validation",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "81ac6180444c42389e093b10e7a180330c16c690bb73bfdd4b498d65cb794eaa",
+      "screenshot_sha256": "39ea92d3d1745e89e53e66d379306fe4b2b7d8423648c62eadd57ca72695d7db",
       "detail": null
     },
     {
@@ -4322,7 +4322,7 @@
       "section": "Filled & Active",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "85101d69113b8949ffb2a53b78b10d3ba436a9b08ee7a4dfcd2f8c4951663d25",
+      "screenshot_sha256": "5c0f5a173a7609c508a3d75e481d0dbf5a523b596104d4dff22ad6d2d6670651",
       "detail": null
     },
     {
@@ -4331,7 +4331,7 @@
       "section": "Custom Slots",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "d2ee05e3d0aaa9d0367dbf321658aad95f85ac1d0a718187a6cbbbd2a272519b",
+      "screenshot_sha256": "88cdf0ecee40f3e55791caf80a4d6fe9db7148a040a29dbbd44be3ffe2399a0b",
       "detail": null
     },
     {
