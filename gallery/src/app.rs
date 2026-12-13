@@ -42,27 +42,37 @@ pub const MONO_FONT: &str = if cfg!(any(target_arch = "wasm32", target_os = "mac
     "Consolas"
 };
 
-/// How many demo toasts have closed.
-///
-/// A toast outlives the button that pushed it, and its `onClose` runs from the
-/// dismissal with no view in hand, so the count cannot live in the `Gallery`
-/// entity's demo state. It lives in a global, and closing a toast refreshes the
-/// windows that show it.
-struct ToastsClosed(usize);
+/// Close callbacks can outlive the trigger that created the notification.
+#[derive(Default)]
+struct ToastsClosed {
+    count: usize,
+    recent: Vec<(&'static str, String)>,
+}
 impl gpui::Global for ToastsClosed {}
 
 pub fn bump_toast_closed(cx: &mut App) {
-    let next = cx.try_global::<ToastsClosed>().map_or(0, |c| c.0) + 1;
-    cx.set_global(ToastsClosed(next));
+    cx.default_global::<ToastsClosed>().count += 1;
     cx.refresh_windows();
 }
 
+pub(crate) fn record_toast_closed(message: &'static str, cx: &mut App) {
+    let time = jiff::Zoned::now().strftime("%H:%M:%S").to_string();
+    let history = cx.default_global::<ToastsClosed>();
+    history.recent.insert(0, (message, time));
+    history.recent.truncate(5);
+    bump_toast_closed(cx);
+}
+
 pub fn toasts_closed(cx: &App) -> usize {
-    cx.try_global::<ToastsClosed>().map_or(0, |c| c.0)
+    cx.try_global::<ToastsClosed>().map_or(0, |c| c.count)
+}
+
+pub(crate) fn toast_history(cx: &App) -> &[(&'static str, String)] {
+    cx.try_global::<ToastsClosed>().map_or(&[], |c| &c.recent)
 }
 
 pub(crate) fn reset_toast_closed(cx: &mut App) {
-    cx.set_global(ToastsClosed(0));
+    cx.set_global(ToastsClosed::default());
 }
 
 /// Root view of the gallery window.

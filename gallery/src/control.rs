@@ -1499,6 +1499,28 @@ mod tests {
     }
 
     #[gpui::test]
+    fn toast_history_tracks_dismissals_and_keeps_only_the_latest_five(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            use crate::app::{
+                record_toast_closed, reset_toast_closed, toast_history, toasts_closed,
+            };
+            for title in ["A", "B", "C", "D", "E", "F"] {
+                let id = herogpui_components::Toast::new(title)
+                    .on_close(move |cx| record_toast_closed(title, cx))
+                    .push(Some(Duration::ZERO), cx);
+                herogpui_components::dismiss_toast(id, cx);
+                herogpui_components::dismiss_toast(id, cx);
+            }
+            assert_eq!(toasts_closed(cx), 6);
+            let messages: Vec<_> = toast_history(cx).iter().map(|entry| entry.0).collect();
+            assert_eq!(messages, ["F", "E", "D", "C", "B"]);
+            reset_toast_closed(cx);
+            assert!(toast_history(cx).is_empty());
+            assert_eq!(toasts_closed(cx), 0);
+        });
+    }
+
+    #[gpui::test]
     fn resetting_replaces_the_root_and_retires_its_demo_state(cx: &mut TestAppContext) {
         let window = open_gallery(cx);
         let old = window.entity(cx).unwrap();

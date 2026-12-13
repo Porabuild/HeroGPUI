@@ -3579,7 +3579,7 @@
         "prop": "onClose",
         "type": "() => void",
         "default": "—",
-        "description": "Reports exactly once for individual timeout, action, close-button, or programmatic dismissal, but not queue clear.",
+        "description": "Reports each individual dismissal once. The Callbacks example records the last five closures. Clearing the queue does not invoke onClose.",
         "rustOwner": "Toast",
         "rust": "on_close(callback)",
         "status": "implemented"

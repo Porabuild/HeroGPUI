@@ -1781,7 +1781,7 @@ impl Gallery {
         )
     }
 
-    fn otp_account(
+    pub(crate) fn otp_account(
         &mut self,
         key: &'static str,
         variant: FieldVariant,

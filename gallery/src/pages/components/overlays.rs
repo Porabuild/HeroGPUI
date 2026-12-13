@@ -1938,7 +1938,50 @@ impl Gallery {
     }
 
     pub fn page_toast(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let toast_closed = crate::app::toasts_closed(cx);
+        let colors = cx.colors().clone();
+        let toast_buttons = || {
+            gpui::div()
+                .w_full()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .justify_center()
+                .gap(px(16.))
+        };
+        let toast_group = |width, gap| {
+            gpui::div()
+                .w(px(width))
+                .max_w_full()
+                .flex()
+                .flex_col()
+                .gap(px(gap))
+        };
+        let loading_section = |title: &'static str, detail: &'static str| {
+            gpui::div().w_full().flex().flex_col().gap(px(12.)).child(
+                gpui::div()
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .text_center()
+                    .child(
+                        gpui::div()
+                            .text_size(px(14.))
+                            .line_height(px(20.))
+                            .font_weight(gpui::FontWeight::MEDIUM)
+                            .child(title),
+                    )
+                    .child(
+                        gpui::div()
+                            .text_size(px(12.))
+                            .line_height(px(16.))
+                            .text_color(colors.muted)
+                            .child(detail),
+                    ),
+            )
+        };
+        let history = crate::app::toast_history(cx).to_vec();
+        let count = crate::app::toasts_closed(cx);
+        let reduce_motion = cx.reduce_motion();
         component_doc_page!(
             "Toast",
             crate::pages::Page::Toast.description(),
@@ -1983,23 +2026,33 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    row(Color::ALL
-                        .iter()
-                        .map(|c| {
-                            let color = *c;
-                            h::Button::new(el_id(format!("toast-v-{c:?}")))
-                                .label(c.label())
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(move |_, _, cx| {
-                                    h::Toast::new(format!("{} toast", color.label()))
-                                        .description("One variant per status colour.")
-                                        .variant(color)
-                                        .closable(true)
-                                        .push(Some(std::time::Duration::from_secs(4)), cx);
-                                })
+                    toast_group(576., 0.).child(toast_buttons().children([
+                        (Color::Default, Variant::Tertiary, "You have been invited to join a team", "Bob sent you an invitation to join HeroUI team", "Dismiss"),
+                        (Color::Accent, Variant::Secondary, "You have 2 credits left", "Get a paid plan for more credits", "Upgrade"),
+                        (Color::Success, Variant::Tertiary, "You have upgraded your plan", "You can continue using HeroUI Chat", "Billing"),
+                        (Color::Warning, Variant::Tertiary, "You have no credits left", "Upgrade to a paid plan to continue", "Upgrade"),
+                        (Color::Danger, Variant::DangerSoft, "Storage is full", "Remove files to release space. Adding more text to demonstrate longer content display", "Remove"),
+                    ].into_iter().map(|(color, variant, title, detail, action)| {
+                        let button = h::Button::new(el_id(format!("toast-v-{color:?}")))
+                            .label(format!("{} toast", color.label())).variant(variant).size(Size::Sm);
+                        let button = if matches!(color, Color::Success | Color::Warning) {
+                            button.sx(|el| el.text_color(colors.role(color).soft_foreground(colors.foreground)))
+                        } else { button };
+                        button.on_press(move |_, _, cx| {
+                            let slot = std::rc::Rc::new(std::cell::Cell::new(None));
+                            let close = slot.clone();
+                            let toast = h::Toast::new(title).description(detail).variant(color)
+                                .action(action, move |cx| {
+                                    if let Some(id) = close.get() { h::dismiss_toast(id, cx); }
+                                });
+                            let toast = match color {
+                                Color::Default => toast.indicator(Some(h::IconName::Users.path().into())),
+                                Color::Danger => toast.indicator(Some(h::IconName::HardDrive.path().into())),
+                                _ => toast,
+                            };
+                            slot.set(Some(toast.push(None, cx)));
                         })
-                        .els()),
+                    }))).into_any_element(),
                 ),
                 (
                     "Placements", "The viewport decides where the stack sits. This gallery mounts one `ToastViewport` in its shell; each button moves it and pushes a toast into that corner.",
@@ -2074,15 +2127,17 @@ impl Gallery {
                 ),
                 (
                     "Simple Toasts",
-                    row(vec![h::Button::new("toast-simple")
-                        .label("Title only")
-                        .variant(Variant::Secondary)
-                        .size(Size::Sm)
-                        .on_press(|_, _, cx| {
-                            h::Toast::new("Copied to the clipboard")
-                                .push(Some(std::time::Duration::from_secs(3)), cx);
-                        })
-                        .into_any_element()]),
+                    toast_buttons().max_w(px(576.)).children([
+                        ("Default", Color::Default, "Simple message"),
+                        ("Success", Color::Success, "Operation completed"),
+                        ("Info", Color::Accent, "New update available"),
+                        ("Warning", Color::Warning, "Please check your settings"),
+                        ("Error", Color::Danger, "Something went wrong"),
+                    ].into_iter().map(|(label, color, title)| {
+                        h::Button::new(el_id(format!("toast-simple-{label}")))
+                            .label(label).variant(Variant::Secondary).size(Size::Sm)
+                            .on_press(move |_, _, cx| { h::Toast::new(title).variant(color).push(None, cx); })
+                    })).into_any_element(),
                 ),
                 (
                     "Custom Indicators", "The variant picks the glyph — success shows a tick, danger a crossed circle. `indicator` overrides it with an asset path, `indicator_content` renders caller-owned GPUI content inside the same box, and `indicator(None)` removes the glyph entirely.",
@@ -2163,66 +2218,98 @@ impl Gallery {
                 ),
                 (
                     "Promise & Loading", "`toast.promise` shows a loading toast while the work runs, then updates it in place. Ok is success, Err is danger, and the default dismiss clock starts at settle. `promise_task` lets the gallery own the pending work and cancel it when resetting the demo.",
-                    col(vec![
-                        row(vec![
-                            h::Button::new("toast-promise")
-                                .label("Upload a file")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(cx.listener(|this, _, _, cx| {
-                                    let executor = cx.background_executor().clone();
-                                    let (_, task) = h::Toast::promise_task(
-                                        async move {
-                                            executor
-                                                .timer(std::time::Duration::from_millis(1500))
-                                                .await;
-                                            Ok("document.pdf uploaded \u{2014} 1 KB".into())
-                                        },
-                                        "Uploading\u{2026}",
-                                        cx,
-                                    );
-                                    this.track_toast_promise(task);
-                                }))
-                                .into_any_element(),
-                            h::Button::new("toast-promise-error")
-                                .label("Create event (error)")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(cx.listener(|this, _, _, cx| {
-                                    let executor = cx.background_executor().clone();
-                                    let (_, task) = h::Toast::promise_task(
-                                        async move {
-                                            executor
-                                                .timer(std::time::Duration::from_millis(1500))
-                                                .await;
-                                            Err("The date is in the past".into())
-                                        },
-                                        "Creating event\u{2026}",
-                                        cx,
-                                    );
-                                    this.track_toast_promise(task);
-                                }))
-                                .into_any_element(),
-                        ]),
-                    ]),
+                    toast_group(672., 32.)
+                        .child(loading_section("Using toast.promise()", "Automatically handles loading, success, and error states")
+                            .child(toast_buttons().children([
+                                ("toast-promise", "Upload file", "Uploading file...", Ok("File document.pdf uploaded (1024KB)")),
+                                ("toast-promise-error", "Create event (error)", "Creating event...", Err("Network error. Please try again.")),
+                                ("toast-promise-save", "Save data (random)", "Saving changes...", Ok("Saved 42 items")),
+                                ("toast-promise-fetch", "Fetch user", "Loading user...", Ok("Welcome back, John Doe!")),
+                            ].into_iter().map(|(id, label, loading, result)| {
+                                h::Button::new(id).label(label).variant(Variant::Secondary).size(Size::Sm)
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        let executor = cx.background_executor().clone();
+                                        let (_, task) = h::Toast::promise_task(async move {
+                                            executor.timer(std::time::Duration::from_secs(2)).await;
+                                            use std::hash::{BuildHasher as _, RandomState};
+                                            if id == "toast-promise-save" && RandomState::new().hash_one(id) & 1 == 0 {
+                                                return Err("Failed to save data".into());
+                                            }
+                                            result.map(SharedString::from).map_err(SharedString::from)
+                                        }, loading, cx);
+                                        this.track_toast_promise(task);
+                                    }))
+                            }))))
+                        .child(loading_section("Manual Loading State", "Manually control loading state with isLoading prop")
+                            .child(toast_buttons().children([
+                                ("Upload with loading", "Uploading file...", Some("Please wait while we upload your file"), 3000, "File uploaded", "Your file has been uploaded successfully", Color::Success),
+                                ("Payment processing", "Processing payment...", None, 2500, "Payment processed", "Your payment has been processed successfully", Color::Success),
+                                ("Loading to error", "Saving changes...", None, 2000, "Failed to save", "Please try again", Color::Danger),
+                            ].into_iter().map(|(label, loading, hint, delay, title, detail, color)| {
+                                h::Button::new(el_id(format!("toast-manual-{label}"))).label(label).variant(Variant::Secondary).size(Size::Sm)
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        let toast = h::Toast::loading(loading);
+                                        let toast = if let Some(hint) = hint { toast.description(hint) } else { toast };
+                                        let id = toast.push(None, cx);
+                                        let task = cx.spawn(async move |_, cx| {
+                                            cx.background_executor().timer(std::time::Duration::from_millis(delay)).await;
+                                            cx.update(|cx| { h::Toast::new(title).description(detail).variant(color).update(id, cx); });
+                                        });
+                                        this.track_toast_promise(task);
+                                    }))
+                            }))))
+                        .into_any_element(),
                 ),
                 (
-                    "Callbacks", "`onClose` runs however the toast goes -- dismissed by hand or timed out -- so the count follows the toast, not the button.",
-                    col(vec![
-                        para(&format!("Toasts closed so far: {toast_closed}"), cx),
-                        row(vec![h::Button::new("toast-callback")
-                            .label("Push a closable toast")
-                            .variant(Variant::Secondary)
-                            .size(Size::Sm)
-                            .on_press(|_, _, cx| {
-                                h::Toast::new("Dismiss me")
-                                    .description("Or wait four seconds.")
-                                    .closable(true)
-                                    .on_close(crate::app::bump_toast_closed)
-                                    .push(None, cx);
-                            })
-                            .into_any_element()]),
-                    ]),
+                    "Callbacks", "Close a notification or let its timer expire. The history keeps the five most recent closures.",
+                    toast_group(672., 24.)
+                        .child(toast_buttons().children([
+                            ("Custom timeout (3s)", "File saved", Some(3), "File saved (closed after 3 seconds)"),
+                            ("Custom timeout (10s)", "Changes saved", Some(10), "Changes saved (closed after 10 seconds)"),
+                            ("With onClose callback", "Event created", None, "Event created (closed after default timeout)"),
+                            ("Persistent toast", "Important notification", Some(0), "Important notification (manually closed)"),
+                        ].into_iter().map(|(label, title, seconds, message)| {
+                            h::Button::new(el_id(format!("toast-callback-{label}"))).label(label)
+                                .variant(Variant::Secondary).size(Size::Sm)
+                                .on_press(move |_, _, cx| {
+                                    let toast = match seconds {
+                                        None => h::Toast::success(title),
+                                        Some(0) => h::Toast::new(title).description("This toast will stay until dismissed"),
+                                        _ => h::Toast::new(title),
+                                    };
+                                    toast.on_close(move |cx| crate::app::record_toast_closed(message, cx))
+                                        .push(seconds.map(std::time::Duration::from_secs), cx);
+                                })
+                        })))
+                        .child(gpui::div().flex().flex_col().gap(px(8.)).text_size(px(14.)).line_height(px(20.))
+                            .child(gpui::div().flex().items_center().justify_between()
+                                .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM).child("Closed History"))
+                                .when(!history.is_empty(), |row| row.child(h::Button::new("toast-clear").label("Clear")
+                                    .size(Size::Sm).variant(Variant::Tertiary).sx(|el| el.h(px(24.)).text_size(px(12.)))
+                                    .on_press(|_, _, cx| { crate::app::reset_toast_closed(cx); cx.refresh_windows(); }))))
+                            .child(gpui::div().flex().flex_col().gap(px(8.)).min_h(px(120.)).rounded(px(8.))
+                                .border_1().border_color(colors.border).bg(colors.surface.background).p(px(16.))
+                                .when(history.is_empty(), |el| el.child(muted_para("No toasts closed yet. Try closing one above!", cx)))
+                                .children(history.into_iter().enumerate().map(|(index, (message, time))| {
+                                    let entry = gpui::div().relative().flex().items_start().gap(px(12.)).rounded(px(6.))
+                                        .border_1().border_color(colors.border).bg(colors.default.color).px(px(12.)).py(px(8.))
+                                        .child(gpui::div().flex_1().flex().flex_wrap().gap_x(px(8.))
+                                            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM).child(message))
+                                            .child(gpui::div().text_size(px(12.)).text_color(colors.muted).child(format!("({time})"))))
+                                        .child(gpui::div().size(px(20.)).flex_none().flex().items_center().justify_center().rounded_full()
+                                            .bg(colors.success.color.opacity(0.1))
+                                            .child(h::Icon::new(h::IconName::Check).size(px(12.)).color(colors.success.soft_foreground(colors.foreground))));
+                                    if reduce_motion { return entry.into_any_element(); }
+                                    use gpui::AnimationExt as _;
+                                    let delay = index as u64 * 50;
+                                    entry.with_animation(el_id(format!("toast-history-{count}-{index}")),
+                                        gpui::Animation::new(std::time::Duration::from_millis(200 + delay)),
+                                        move |el, progress| {
+                                            let t = ((progress * (200 + delay) as f32 - delay as f32) / 200.).clamp(0., 1.);
+                                            el.opacity(t).top(px(-8. * (1. - t)))
+                                        }).into_any_element()
+                                }))))
+                        .into_any_element(),
                 ),
                 (
                     "Custom Queues", "`maxVisibleToasts` caps visibility without dropping overflow: the ones past the cap wait their turn. Push four and watch one queue.",
