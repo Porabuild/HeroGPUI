@@ -1,17 +1,17 @@
 {
   "status": "measured-gap",
-  "nativeBinarySha256": "2a7924c60b52f190340046de58bc1be2729f5716849c3d835739c119c6b1a682",
+  "nativeBinarySha256": "0191cf786c6e6ced710bfb83ac84a04c0aac4bc9917fa3cb23eab5618cffb541",
   "artifact": {
-    "inputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
-    "artifactSha256": "96ba7d9be94b6a228338dcea21c913c086e12bdd0272e314f13affe66282f244",
-    "glueSha256": "93a2f947e2f41c1e2d6c5b7a8f8860ef6ee7dda3cff59602bc51c5434e380d3e",
+    "inputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
+    "artifactSha256": "6fcef2bae1b4e40631b334a71d9b8aaf002e38c134377c5ca2c55aa94a0d990b",
+    "glueSha256": "95fa984b31245b0bffac8114c20f1dc9008aa5ef1a0fcf1cd968d6b992779d0f",
     "commit": null,
     "source": "local"
   },
   "theme": "light",
   "motion": "reduce",
   "viewport": "1024x681",
-  "nativeObservationSha256": "e4f3a61b69140a4710a849a3b7625b065cdbcfb33bc617c7ccd1ec27cc84c6e1",
+  "nativeObservationSha256": "bd5d547d2fb1c4ef25e1a43959ae167fc2feb916951de23021871a7f865aa4b5",
   "chromeObservationSha256": "cc1324b6d6cfe0be55b7010518dc4f74753d4b314c1292dae090bfdea5773921",
   "settledNativePreviews": 815,
   "chromePreviews": 815,

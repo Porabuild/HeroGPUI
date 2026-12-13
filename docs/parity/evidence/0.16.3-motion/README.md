@@ -35,7 +35,7 @@ original web preview was already moving during the 460 ms warm-up.
 Chrome could also present a frame from before the CSS animation reset.
 Starting both at zero raised exact native/web matches from 8 to 115 of
 145 Skeleton frames and from 0 to 46 of 85 Progress Circle frames.
-Skeleton still differs substantially from the tagged composition.
+This baseline predates the Skeleton layout fixes below.
 Replaying the same native sequences in fresh browser sessions produced
 identical comparison files for all four loops. The 418 browser frames on
 each surface repeated exactly. This checks the replay clock and browser
@@ -64,6 +64,57 @@ agreed in 105. All full-frame comparisons retain text and edge pixels.
 - Browser `timerCallbacksByFrame` entries give the zero-based frame index
   and number of delivered callbacks. A wakeup can check a released control
   without changing its value. Use the images to confirm actual changes.
+
+### Skeleton layout and loop timing
+
+[Skeleton measurements](skeleton-layout.json) compare the previous gallery
+with the rebuilt examples. Use the plain stage at 2×, both themes and the
+tagged demos named in the file. For Usage, the tagged fixture has no
+matching shadow rule for `shadow-panel`. Drawing a shadow on the transparent
+wrapper darkened the light gap at physical (1032, 749) from RGB 245 to 208
+on the 1024 × 681 stage. The regression check samples the cover, this gap,
+the three Grid cells and the transparent gutters in both grid examples.
+The single shimmer now crosses the group once over stationary children.
+
+Across the seven paired examples, each renderer matched six of fourteen
+stills at each width. Total absolute RGB error against HeroUI fell by more
+than 98% on each renderer at each width. The native/web error rose from
+210,587 to 276,490 at each width, all in the Animation Types captions.
+Changed rows at 2× are 503–522 at 1024 points, and 46–65, 463–481 and
+879–897 at 360 points, inclusive. The 12 px text uses a 16 px line box.
+At the wide width, light caption ink spans rows 503–522 on macOS, 504–521
+in WASM and 502–521 in Chrome rendering the React example. Preserve the
+shared CSS metrics and compare shaping and glyph placement in the pinned
+text backends before attempting a platform-specific offset.
+
+For `animationTypeBreakpoints`, capture Animation Types with reduced
+motion at 639, 640, 641, 1023, 1024 and 1025 points wide by 681 high.
+Use 2× with the plain stage. On each renderer, mark pixels where any RGB
+channel differs by more than two from the top-left pixel. Take contiguous
+occupied rows taller than 100 physical pixels and measure horizontal spans
+at their midpoints. All three 160-pixel-tall blocks share the same bounds
+on all three renderers, with one, two and three columns at the expected
+breakpoints. The threshold is solely for locating the blocks. Full-frame
+pixel counts retain every difference.
+
+Replay Usage at 512 × 360, light theme, 2× and 60 Hz with
+`move:-1,-1 exit wait:2100` and `--sync-loop`. Both builds used identical
+HeroUI frames. Native and web now agree on 143 of 145 frames. Only two
+frames per renderer match HeroUI exactly. GPUI clips the moving band
+inside the corner radius to avoid painting square corners. The reference
+clips the full-width band to the rounded shape. Compare a rounded clip in
+the renderer against the same sequence before removing that inset.
+
+The separate `loopChecks` use 420 × 240 at 2×, 260 ms settle and the
+recorded input for each story. Run each theme at 60 and 120 Hz with
+full motion and `--sync-loop`, then at 60 Hz with reduced motion and
+without synchronization. Join the two full-motion traces by exact
+`elapsed_us` within each renderer. All 828 common timestamps matched
+in decoded RGB on each renderer. This tests sampling consistency. It
+does not measure display refresh, dropped frames or agreement between
+renderers. Both ports stayed still under reduced motion. The tagged
+Skeleton produced 121 distinct frames per theme even in this mode.
+Keep the accessible static behavior pending review of that difference.
 
 ### Number Field repeat
 

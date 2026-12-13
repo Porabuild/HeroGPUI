@@ -901,7 +901,7 @@ const SKELETON_API: &[ApiDoc] = &[
 const SKELETON_PARTS: &[PartDoc] = &[PartDoc {
     name: "Skeleton",
     slot: "skeleton",
-    description: "Clipped placeholder surface with optional hidden layout content.",
+    description: "Clipped placeholder surface that can contain visible child shapes.",
     rust_owner: "Skeleton",
     status: ImplementationStatus::Implemented,
 }];
@@ -934,23 +934,23 @@ const SKELETON_STATES: &[StateDoc] = &[
 const SKELETON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".skeleton",
-        value: "relative overflow-hidden rounded-lg bg-surface-secondary/50",
+        value: "relative overflow-hidden rounded-sm bg-surface-tertiary/70",
         description: "Theme tertiary-surface placeholder clipped to the shared hairline radius; composed children retain their layout and remain visible under a parent shimmer.",
         rust: "surface_tertiary + hairline_radius + overflow_hidden + child composition",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {
         class_or_token: ".skeleton--shimmer",
-        value: "1.4s highlight sweep",
-        description: "A translucent background-colored band sweeps left to right.",
-        rust: "SkeletonAnimation::Shimmer + 1400ms repeated animation",
+        value: "2s linear highlight sweep",
+        description: "A gradient sweeps from left to right with a tertiary surface color at its center.",
+        rust: "SkeletonAnimation::Shimmer + 2000ms repeated animation",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {
         class_or_token: ".skeleton--pulse",
         value: "animate-pulse",
         description: "Opacity oscillates while motion is enabled.",
-        rust: "SkeletonAnimation::Pulse + 1600ms repeated animation",
+        rust: "SkeletonAnimation::Pulse + 2000ms repeated animation",
         status: ImplementationStatus::Implemented,
     },
 ];

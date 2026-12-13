@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
-    "artifactSha256": "96ba7d9be94b6a228338dcea21c913c086e12bdd0272e314f13affe66282f244",
-    "glueSha256": "93a2f947e2f41c1e2d6c5b7a8f8860ef6ee7dda3cff59602bc51c5434e380d3e",
+    "inputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
+    "artifactSha256": "6fcef2bae1b4e40631b334a71d9b8aaf002e38c134377c5ca2c55aa94a0d990b",
+    "glueSha256": "95fa984b31245b0bffac8114c20f1dc9008aa5ef1a0fcf1cd968d6b992779d0f",
     "commit": null,
     "source": "local"
   },
@@ -16,12 +16,12 @@
   "stage": "plain",
   "timeFieldLocalTime": "12:00:00",
   "viewport": "1024x681@2",
-  "boot_ms": 283,
+  "boot_ms": 460,
   "checks": [
     {
       "name": "boot",
       "result": "pass",
-      "detail": "283 ms"
+      "detail": "460 ms"
     },
     {
       "name": "blank-baseline",
@@ -3395,7 +3395,7 @@
       "section": "Usage",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "3872810ddddf6c31bc4975af237e8271e9c60f2ce3f63a0f0736d81199920ccc",
+      "screenshot_sha256": "48367f761c3553d6b80378edac58cbf826256a4feb88912dacbf8f87ce0ae4a7",
       "detail": null
     },
     {
@@ -3404,7 +3404,7 @@
       "section": "Text Content",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "e90525456064e7196253e9832be0bf68b45c1cf237ae9df9b384e2417d5f9092",
+      "screenshot_sha256": "ae83718c776be448ceb97bf2003321aa2681af66f9ad0ea91d3fb8e5e79cbac4",
       "detail": null
     },
     {
@@ -3413,7 +3413,7 @@
       "section": "User Profile",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "db35ec2b4bde832b28f8b7f3001ece6e5543f86c36d39865e1537ef526b690ab",
+      "screenshot_sha256": "f1e2ecb3c65d4bac95f09732b5f77dd60d7b3a9e30a294eae0bb1f244aea3dae",
       "detail": null
     },
     {
@@ -3422,7 +3422,7 @@
       "section": "List Items",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "a5167c2993de32d1db2c099380fb2ce5fedbf545c99872782081288c1b9f213b",
+      "screenshot_sha256": "15b6b898cf97bd4fb8f91c493212e67e903a469fc10c9ba12e6559ded610a4d1",
       "detail": null
     },
     {
@@ -3431,7 +3431,7 @@
       "section": "Grid",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "a0b6cbd153e5aa2903cc30e69a444b3dda4a3030becd8de6cdd21b944da8f21f",
+      "screenshot_sha256": "0929c57372fbb2873cc9c54029343b1dd79face190763f8519f82030edcda3c3",
       "detail": null
     },
     {
@@ -3440,7 +3440,7 @@
       "section": "Single Shimmer",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "23c488e2a938ef459fee3b404f2fb30550809c844be4476860a986c39c38b63f",
+      "screenshot_sha256": "0929c57372fbb2873cc9c54029343b1dd79face190763f8519f82030edcda3c3",
       "detail": null
     },
     {
@@ -3449,7 +3449,7 @@
       "section": "Animation Types",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "cccbb96d47da45c631250ae18dd3f595cd57e3951f5bbece2040c63862b68f27",
+      "screenshot_sha256": "6d17ca0016c84fe0daaccfda1b8630a33421f9a12e0a3b10d8652ed4de08e851",
       "detail": null
     },
     {

@@ -3,7 +3,7 @@
   "runs": {
     "accordion/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/accordion/basic.tsx",
         "sha256": "1135504a543fd44bfc000c99b307c63741b494769db30e4e1232ccc0fb4d274f"
@@ -162,7 +162,7 @@
     },
     "alert-dialog/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/alert-dialog/default.tsx",
         "sha256": "b7378d381e8716f0f141fb84d231e19f6f40533305c86750ebf6e3796770cf89"
@@ -362,7 +362,7 @@
     },
     "alert/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/alert/basic.tsx",
         "sha256": "7a2a020a26cb11a635722b8d9506349658f9c1779cbe84ce76a1f7b3be5357d1"
@@ -453,7 +453,7 @@
         "web": {
           "timerCallbacksByFrame": [],
           "unique": 52,
-          "sequenceSha256": "62b7e8f726d364b69125fd4a488ef14225756a494cc0c1e322477b8e01eca773",
+          "sequenceSha256": "a2b50e63fdfdb827716a856db3fac7fd53035f6e8866d282ec56f1075e9e477e",
           "changes": [
             1,
             2,
@@ -512,7 +512,7 @@
         "hero": {
           "timerCallbacksByFrame": [],
           "unique": 53,
-          "sequenceSha256": "e66f6dac28e1e93a3160a304975cf58cc4cb9541b1e082f9d772db0cb1411a43",
+          "sequenceSha256": "5f012f472ad93b62c7241ae97d568c37a87020e80c19c4fa29a9558f8d451621",
           "changes": [
             1,
             2,
@@ -572,12 +572,12 @@
       "comparisons": {
         "nativeWeb": {
           "exact": 0,
-          "totalAbsoluteError": 242294465,
+          "totalAbsoluteError": 241239164,
           "peakFrame": 0,
           "peak": {
-            "changedPixels": 60433,
-            "maxChannelError": 234,
-            "absoluteError": 4580192,
+            "changedPixels": 60435,
+            "maxChannelError": 250,
+            "absoluteError": 4562296,
             "bounds": [
               265,
               70,
@@ -588,7 +588,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 422556209,
+          "totalAbsoluteError": 422552568,
           "peakFrame": 14,
           "peak": {
             "changedPixels": 251961,
@@ -604,12 +604,12 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 566746804,
+          "totalAbsoluteError": 565767014,
           "peakFrame": 14,
           "peak": {
-            "changedPixels": 259196,
-            "maxChannelError": 236,
-            "absoluteError": 10743998,
+            "changedPixels": 259185,
+            "maxChannelError": 250,
+            "absoluteError": 10725081,
             "bounds": [
               211,
               27,
@@ -622,7 +622,7 @@
     },
     "autocomplete/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/autocomplete/default.tsx",
         "sha256": "c226b07c26df869ebf56e0023a040e04e2e95a4d7d8616e90a0b50265882b601"
@@ -750,7 +750,7 @@
         "hero": {
           "timerCallbacksByFrame": [],
           "unique": 27,
-          "sequenceSha256": "3b65f5a4aa5e85b0d934c5744f9b58bb6e4b4ec90415a733838ea33b1b952278",
+          "sequenceSha256": "ff43209582797d2075429b52fca0e8066199b341fd2fd9ca4b20931d34065d59",
           "changes": [
             2,
             3,
@@ -777,10 +777,9 @@
             27,
             28,
             29,
-            31,
-            36,
-            43,
-            51
+            35,
+            41,
+            47
           ]
         }
       },
@@ -803,7 +802,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 259875783,
+          "totalAbsoluteError": 259881417,
           "peakFrame": 19,
           "peak": {
             "changedPixels": 314425,
@@ -819,7 +818,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 261118573,
+          "totalAbsoluteError": 261123797,
           "peakFrame": 19,
           "peak": {
             "changedPixels": 314470,
@@ -837,7 +836,7 @@
     },
     "avatar-group/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/avatar-group/basic.tsx",
         "sha256": "a1c4e17510e3b8fb81d1cfd29c78306a36700421e652144ae496b19283844b7e"
@@ -933,7 +932,7 @@
     },
     "avatar/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/avatar/basic.tsx",
         "sha256": "6d3f766ec913325456e720a9efc4abb17912e5372c9d851d8afc79dd03409898"
@@ -1034,7 +1033,7 @@
     },
     "badge/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/badge/basic.tsx",
         "sha256": "26d6aafb99eb15b67378251bafa428490361fcd64a185f2560641cbbddb451cb"
@@ -1135,7 +1134,7 @@
     },
     "breadcrumbs/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/breadcrumbs/basic.tsx",
         "sha256": "6d0ef463ed3e9b39965f996c941c0b83171da250502d8ed97e4fb8cf58ceb709"
@@ -1247,7 +1246,7 @@
     },
     "button/usage/pointer-cancel-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/button/basic.tsx",
         "sha256": "6d95755efe9c17402dd45030b470c09890ac3613a578390996020c0d12788257"
@@ -1425,7 +1424,7 @@
     },
     "button/usage/pointer-full-120": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/button/basic.tsx",
         "sha256": "6d95755efe9c17402dd45030b470c09890ac3613a578390996020c0d12788257"
@@ -1682,7 +1681,7 @@
     },
     "button/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/button/basic.tsx",
         "sha256": "6d95755efe9c17402dd45030b470c09890ac3613a578390996020c0d12788257"
@@ -1871,7 +1870,7 @@
     },
     "button-group/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/button-group/basic.tsx",
         "sha256": "4a14b3805480337765d092760e688046f7bcf97e1306d2a6017686a4c5357cd3"
@@ -2012,7 +2011,7 @@
     },
     "button/usage/pointer-reduce-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/button/basic.tsx",
         "sha256": "6d95755efe9c17402dd45030b470c09890ac3613a578390996020c0d12788257"
@@ -2128,7 +2127,7 @@
     },
     "calendar/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/calendar/basic.tsx",
         "sha256": "a1ef5237206372f6cc98e1f42caf8cb8c56a1e5da75114762718fbc829ece33c"
@@ -2261,7 +2260,7 @@
     },
     "card/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/card/default.tsx",
         "sha256": "e482e6be1b45d108d268c99e44692bd5ab36db433af6ab6c982577f7a9bca897"
@@ -2362,7 +2361,7 @@
     },
     "checkbox/usage/pointer-full-120": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/checkbox/basic.tsx",
         "sha256": "3c3b615dadeb7848c9391e1e7477e830dcbbcbf8ebbc0fa773affb9c3c00b38d"
@@ -2562,7 +2561,7 @@
     },
     "checkbox/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/checkbox/basic.tsx",
         "sha256": "3c3b615dadeb7848c9391e1e7477e830dcbbcbf8ebbc0fa773affb9c3c00b38d"
@@ -2714,7 +2713,7 @@
     },
     "checkbox-group/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/checkbox-group/basic.tsx",
         "sha256": "2292fb4e8ffe51e0ee1080c954383cccc1baa9f4f554c064139d95a40f25f4b4"
@@ -2866,7 +2865,7 @@
     },
     "checkbox/usage/pointer-rapid-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/checkbox/basic.tsx",
         "sha256": "3c3b615dadeb7848c9391e1e7477e830dcbbcbf8ebbc0fa773affb9c3c00b38d"
@@ -3035,7 +3034,7 @@
     },
     "checkbox/usage/pointer-reduce-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/checkbox/basic.tsx",
         "sha256": "3c3b615dadeb7848c9391e1e7477e830dcbbcbf8ebbc0fa773affb9c3c00b38d"
@@ -3153,7 +3152,7 @@
     },
     "chip/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/chip/basic.tsx",
         "sha256": "0ef5a9dfc33424ae0e3c91b1948e5078549fdecc351010788498229dd9288c17"
@@ -3254,7 +3253,7 @@
     },
     "close-button/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/close-button/default.tsx",
         "sha256": "b126470be2da0af85d88e92ffbb16bc902d13904185f37b7af9f78c751ddafb3"
@@ -3435,7 +3434,7 @@
     },
     "color-area/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/color-area/basic.tsx",
         "sha256": "e9bae104163581083bcc88739d5108cd533ca9047f7665fcea31c4cf7ef920d2"
@@ -3583,7 +3582,7 @@
     },
     "color-field/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/color-field/basic.tsx",
         "sha256": "cb5b0b56a16870907616ed7760aae7a880a14e487520cd936b89ecda235db4d8"
@@ -3691,7 +3690,7 @@
         "hero": {
           "timerCallbacksByFrame": [],
           "unique": 18,
-          "sequenceSha256": "fb4be15010988727f7402d1a5b79a17ec5c0e56e04567bd0cf33704cce81605f",
+          "sequenceSha256": "ae52f82577a3ec296c31a62fdb329060cab74b9ab51ca6437951ae8c084c8daa",
           "changes": [
             2,
             3,
@@ -3709,12 +3708,12 @@
             15,
             16,
             17,
-            18,
-            24,
-            30,
-            36,
-            42,
-            48
+            21,
+            27,
+            32,
+            37,
+            43,
+            49
           ]
         }
       },
@@ -3737,7 +3736,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 12146820,
+          "totalAbsoluteError": 12147840,
           "peakFrame": 8,
           "peak": {
             "changedPixels": 54639,
@@ -3753,7 +3752,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 20748790,
+          "totalAbsoluteError": 20749810,
           "peakFrame": 8,
           "peak": {
             "changedPixels": 54849,
@@ -3771,7 +3770,7 @@
     },
     "color-picker/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/color-picker/basic.tsx",
         "sha256": "86dcc862049464dac01c122137645c52ba660a8148c4a7274b125f4947a6fbfd"
@@ -3902,7 +3901,7 @@
     },
     "color-slider/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/color-slider/basic.tsx",
         "sha256": "96bc3c2971f3f6fa547b7d7c2873740ba485508a09f5fedbe994403d61bc5c07"
@@ -4014,7 +4013,7 @@
     },
     "color-swatch-picker/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/color-swatch-picker/basic.tsx",
         "sha256": "bae0fd199b5901ca6546fd37a5f8b762e658cb6e015ffea69a0c878e139fa45a"
@@ -4156,7 +4155,7 @@
     },
     "color-swatch/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/color-swatch/basic.tsx",
         "sha256": "ab4414dd83226c83b93767cedcaccd805ccba30b801cff2fdef57b393214bc63"
@@ -4252,7 +4251,7 @@
     },
     "combo-box/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/combo-box/default.tsx",
         "sha256": "e3450c086f24e37dac62927813676ac95505cf33d4266c49b7e96f98f45728f0"
@@ -4375,7 +4374,7 @@
             ]
           ],
           "unique": 28,
-          "sequenceSha256": "67dcd5b1350ac0da265c7ae25ea5a2c98a282c4db706d02ddec154e713567628",
+          "sequenceSha256": "bbdc0e7b5f792b41b38263ee97b1aa5fe7d443256a2d5f0e890efe6a844704c3",
           "changes": [
             2,
             3,
@@ -4393,9 +4392,10 @@
             15,
             16,
             17,
-            18,
+            20,
             24,
-            30,
+            28,
+            32,
             34,
             35,
             36,
@@ -4405,8 +4405,8 @@
             40,
             41,
             42,
-            45,
-            49
+            43,
+            48
           ]
         }
       },
@@ -4429,7 +4429,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 294754862,
+          "totalAbsoluteError": 294774023,
           "peakFrame": 16,
           "peak": {
             "changedPixels": 344843,
@@ -4445,7 +4445,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 292450393,
+          "totalAbsoluteError": 292469658,
           "peakFrame": 16,
           "peak": {
             "changedPixels": 345053,
@@ -4463,7 +4463,7 @@
     },
     "date-field/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/date-field/basic.tsx",
         "sha256": "0031e013f39f86ec9e23bcf3c464d21f46f400f1fbebc392fe9e1f6d6610f181"
@@ -4597,7 +4597,7 @@
     },
     "date-picker/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/date-picker/basic.tsx",
         "sha256": "cb5b38fd83e6e4b7935ae739b2ffe869b2cec7f17208286a203bde579c3d6541"
@@ -4741,7 +4741,7 @@
     },
     "date-range-picker/usage/pointer-dark-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/date-range-picker/basic.tsx",
         "sha256": "23264c186956b681c3a94b81580211751beb32422f0a46a4231927eed0c58fe0"
@@ -4894,7 +4894,7 @@
     },
     "date-range-picker/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/date-range-picker/basic.tsx",
         "sha256": "23264c186956b681c3a94b81580211751beb32422f0a46a4231927eed0c58fe0"
@@ -5049,7 +5049,7 @@
     },
     "disclosure/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/disclosure/basic.tsx",
         "sha256": "7bc9e387c2cfc9f7df0a0d9e751dbba01a72de22b7f8ebba7987d23bb5b1b54e"
@@ -5118,7 +5118,7 @@
             ]
           ],
           "unique": 26,
-          "sequenceSha256": "18fa394c8ed9ba7de0c365a22ba07fcaa0372ea88d543a745f20f29bfd59a637",
+          "sequenceSha256": "0b6fd322d849ab21bfa491c7c378da04c88f1f08f7bd806a76e014f5c396a39b",
           "changes": [
             2,
             3,
@@ -5195,7 +5195,7 @@
       "comparisons": {
         "nativeWeb": {
           "exact": 0,
-          "totalAbsoluteError": 37631277,
+          "totalAbsoluteError": 37629778,
           "peakFrame": 27,
           "peak": {
             "changedPixels": 14143,
@@ -5227,7 +5227,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 700906512,
+          "totalAbsoluteError": 700905023,
           "peakFrame": 27,
           "peak": {
             "changedPixels": 103342,
@@ -5245,7 +5245,7 @@
     },
     "drawer/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/drawer/basic.tsx",
         "sha256": "15b3151b1fcd11ca8e43fb3e0874b96926979689dee0bc037f18a6f5a9962c3f"
@@ -5443,7 +5443,7 @@
     },
     "drawer/usage/pointer-reduce-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/drawer/basic.tsx",
         "sha256": "15b3151b1fcd11ca8e43fb3e0874b96926979689dee0bc037f18a6f5a9962c3f"
@@ -5562,7 +5562,7 @@
     },
     "dropdown/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/dropdown/default.tsx",
         "sha256": "bd37ddf0da16641596fd62c96909d62fe81748377073c7f901c702ad34ffbc83"
@@ -5738,7 +5738,7 @@
     },
     "fieldset/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/fieldset/basic.tsx",
         "sha256": "380e084f851c32a001c84dfffe7ce6a97be47d58163ef6779dcaad32ea07a1c6"
@@ -5846,7 +5846,7 @@
         "hero": {
           "timerCallbacksByFrame": [],
           "unique": 18,
-          "sequenceSha256": "d240f7675da4365bca4b4dd446236522e2ca3077e7a4c905fd92f0f84bcfb24d",
+          "sequenceSha256": "831a93c585060be050ad0e945976dee03e6c87ab535dea88d99d9c05fb24cde6",
           "changes": [
             2,
             3,
@@ -5864,16 +5864,14 @@
             15,
             16,
             17,
-            20,
-            23,
-            26,
-            29,
+            21,
+            25,
+            28,
             33,
-            36,
-            39,
-            42,
-            47,
-            50
+            38,
+            43,
+            48,
+            52
           ]
         }
       },
@@ -5896,8 +5894,8 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 929644505,
-          "peakFrame": 50,
+          "totalAbsoluteError": 929588755,
+          "peakFrame": 52,
           "peak": {
             "changedPixels": 142955,
             "maxChannelError": 251,
@@ -5912,8 +5910,8 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 906701978,
-          "peakFrame": 50,
+          "totalAbsoluteError": 906645796,
+          "peakFrame": 52,
           "peak": {
             "changedPixels": 141004,
             "maxChannelError": 251,
@@ -5930,7 +5928,7 @@
     },
     "form/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/form/basic.tsx",
         "sha256": "074e591a616932f2b33c7cb029a6d302903dd89e3d32eac3e07a941a151d1f7e"
@@ -6031,7 +6029,7 @@
     },
     "input/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/input/basic.tsx",
         "sha256": "3d19d3a980088e7a72f836d3c94adb06737c4ea7b014f133391af3d379faebd0"
@@ -6143,7 +6141,7 @@
         "hero": {
           "timerCallbacksByFrame": [],
           "unique": 20,
-          "sequenceSha256": "8f22e6c9c792f660cb98962ce3a9dc8d17646d2fec4e7faff663ddb16e8ae03b",
+          "sequenceSha256": "a3bab2dc6b6fb788a4062b14d6165cb928adb84b29b83357e2ab4cd517f846d2",
           "changes": [
             2,
             3,
@@ -6163,11 +6161,11 @@
             17,
             18,
             19,
-            29,
-            35,
-            42,
-            48,
-            56,
+            30,
+            38,
+            44,
+            49,
+            55,
             62
           ]
         }
@@ -6191,7 +6189,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 10485934,
+          "totalAbsoluteError": 10454110,
           "peakFrame": 10,
           "peak": {
             "changedPixels": 49486,
@@ -6207,7 +6205,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 15785492,
+          "totalAbsoluteError": 15753668,
           "peakFrame": 10,
           "peak": {
             "changedPixels": 49760,
@@ -6225,7 +6223,7 @@
     },
     "input-group/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/input-group/default.tsx",
         "sha256": "72562fc769beaed8d237d6ad534221e7fc588871f221c6d49c1e6d1f0b3605be"
@@ -6333,7 +6331,7 @@
         "hero": {
           "timerCallbacksByFrame": [],
           "unique": 18,
-          "sequenceSha256": "37b310dc56df47ffaef3effde864f9d921e6924d2091b94f42766ad477a24094",
+          "sequenceSha256": "30c1c20d2f5265c41ac82237f5d48bf3b72c82852982b767d2d759ec3330ef92",
           "changes": [
             2,
             3,
@@ -6351,11 +6349,11 @@
             15,
             16,
             17,
-            24,
-            31,
+            20,
+            25,
+            32,
             39,
-            45,
-            52
+            46
           ]
         }
       },
@@ -6378,7 +6376,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 16663558,
+          "totalAbsoluteError": 16532320,
           "peakFrame": 8,
           "peak": {
             "changedPixels": 55680,
@@ -6394,7 +6392,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 29707157,
+          "totalAbsoluteError": 29573333,
           "peakFrame": 8,
           "peak": {
             "changedPixels": 56353,
@@ -6412,7 +6410,7 @@
     },
     "input-otp/usage/edit-usage-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/input-otp/basic.tsx",
         "sha256": "e9a6b0d01c50979ea38ad7540597ebc34f2a6fb0b660309a96a84deb680cee95"
@@ -6638,7 +6636,7 @@
     },
     "input-otp/usage/edit-usage-reduce-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/input-otp/basic.tsx",
         "sha256": "e9a6b0d01c50979ea38ad7540597ebc34f2a6fb0b660309a96a84deb680cee95"
@@ -6794,7 +6792,7 @@
     },
     "kbd/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/kbd/basic.tsx",
         "sha256": "defc44946a45710307dd430a2dd82e1c3a4d94ea4e1fa0f6807324c0023914d1"
@@ -6895,7 +6893,7 @@
     },
     "label-messages/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/label/basic.tsx",
         "sha256": "b8a1268ba8a8d007ac7b7c6ef31e1972eb971891a6c4e4efdf84b8cef2477944"
@@ -6939,7 +6937,7 @@
         "hero": {
           "timerCallbacksByFrame": [],
           "unique": 18,
-          "sequenceSha256": "1aef743e275cf30ba1d7714fe63547c7d0d47a39d995d0c234e7c5670774c7cd",
+          "sequenceSha256": "4fb4f472ccc8204c2956ca9ecf7f1732fdd11278ade24d7c13672b977c094fc9",
           "changes": [
             2,
             3,
@@ -6957,8 +6955,9 @@
             15,
             16,
             17,
-            20,
-            29,
+            18,
+            23,
+            30,
             36,
             43,
             50
@@ -6984,8 +6983,8 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 268544748,
-          "peakFrame": 20,
+          "totalAbsoluteError": 268501908,
+          "peakFrame": 18,
           "peak": {
             "changedPixels": 46004,
             "maxChannelError": 251,
@@ -7000,8 +6999,8 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 255089277,
-          "peakFrame": 20,
+          "totalAbsoluteError": 255046437,
+          "peakFrame": 18,
           "peak": {
             "changedPixels": 45913,
             "maxChannelError": 251,
@@ -7018,7 +7017,7 @@
     },
     "link/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/link/basic.tsx",
         "sha256": "30ab9cf2b6665bc63520e42bde0792b18d6f8ca7964448eb217698b6dd0103e5"
@@ -7151,7 +7150,7 @@
     },
     "list-box/usage/pointer-dark-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/list-box/default.tsx",
         "sha256": "a39268be23eeb2502cdb9adb14e605349ea9bd1d421b839e9e8654404cb0dd0a"
@@ -7355,7 +7354,7 @@
     },
     "list-box/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/list-box/default.tsx",
         "sha256": "a39268be23eeb2502cdb9adb14e605349ea9bd1d421b839e9e8654404cb0dd0a"
@@ -7549,7 +7548,7 @@
     },
     "meter/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/meter/basic.tsx",
         "sha256": "a9433e703dc826f760ddb5be0742552dcdb8bb92808483bf8728501c90bf0167"
@@ -7650,7 +7649,7 @@
     },
     "modal/usage/pointer-dismiss-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/modal/default.tsx",
         "sha256": "1efecd9fab43ea190e4bbb577f1bac7c8a7fa85d99a13f3fafc4c1ee6e118d94"
@@ -7869,7 +7868,7 @@
     },
     "modal/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/modal/default.tsx",
         "sha256": "1efecd9fab43ea190e4bbb577f1bac7c8a7fa85d99a13f3fafc4c1ee6e118d94"
@@ -8065,7 +8064,7 @@
     },
     "modal/usage/pointer-reduce-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/modal/default.tsx",
         "sha256": "1efecd9fab43ea190e4bbb577f1bac7c8a7fa85d99a13f3fafc4c1ee6e118d94"
@@ -8183,7 +8182,7 @@
     },
     "number-field/usage/pointer-hold-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/number-field/basic.tsx",
         "sha256": "af34aaeff6ead46a91f43cf9bb4bcc2c57701c88a215086cb4ecde6970d7da36"
@@ -8379,7 +8378,7 @@
             ]
           ],
           "unique": 32,
-          "sequenceSha256": "cdd2867a589b5fff7b0b3aff9a3cb8237423554cf0e713810eff519e4ef785db",
+          "sequenceSha256": "39b45f4603e061c4f6a9cc6739cb906f0541dab15569fd184ef1348fda6fd88b",
           "changes": [
             2,
             3,
@@ -8411,11 +8410,9 @@
             56,
             57,
             58,
-            61,
-            67,
-            73,
-            81,
-            86
+            66,
+            76,
+            85
           ]
         }
       },
@@ -8438,7 +8435,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 258128412,
+          "totalAbsoluteError": 258081492,
           "peakFrame": 50,
           "peak": {
             "changedPixels": 21520,
@@ -8454,7 +8451,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 267775653,
+          "totalAbsoluteError": 267728733,
           "peakFrame": 50,
           "peak": {
             "changedPixels": 21737,
@@ -8472,7 +8469,7 @@
     },
     "number-field/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/number-field/basic.tsx",
         "sha256": "af34aaeff6ead46a91f43cf9bb4bcc2c57701c88a215086cb4ecde6970d7da36"
@@ -8592,7 +8589,7 @@
             ]
           ],
           "unique": 22,
-          "sequenceSha256": "96468a35cc83717beef838f20d2f15b32c2826ab9c5d8c63459ca1f87447f995",
+          "sequenceSha256": "2ae116ae1009628c1e9e5712e52e4b1fb91fd0d701326e252ce25235c02fb641",
           "changes": [
             2,
             3,
@@ -8614,11 +8611,11 @@
             19,
             20,
             21,
-            24,
-            30,
-            35,
-            41,
-            47
+            26,
+            32,
+            38,
+            44,
+            50
           ]
         }
       },
@@ -8641,7 +8638,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 135913740,
+          "totalAbsoluteError": 135866820,
           "peakFrame": 15,
           "peak": {
             "changedPixels": 21537,
@@ -8657,7 +8654,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 141446221,
+          "totalAbsoluteError": 141399301,
           "peakFrame": 15,
           "peak": {
             "changedPixels": 21756,
@@ -8675,7 +8672,7 @@
     },
     "pagination/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/pagination/basic.tsx",
         "sha256": "0fd4595f4b50773e92ab5357f510cc5895290638f75803fc1b531280a17661d1"
@@ -8846,7 +8843,7 @@
     },
     "popover/usage/pointer-dismiss-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/popover/basic.tsx",
         "sha256": "f1f788417789b8b7af0b40e975f6fc0db1b4e603ed56d3fa2d7462c6979dfde2"
@@ -9052,7 +9049,7 @@
     },
     "popover/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/popover/basic.tsx",
         "sha256": "f1f788417789b8b7af0b40e975f6fc0db1b4e603ed56d3fa2d7462c6979dfde2"
@@ -9250,7 +9247,7 @@
         ]
       ],
       "section": "Indeterminate",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
         "sha256": "d4c4ee2f9422f0215bc601a3bb94b855fe904b3875f05ed13d503af025fc86c4"
@@ -9602,7 +9599,7 @@
         ]
       ],
       "section": "Indeterminate",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
         "sha256": "8bef4e525ad08a0510ac3ea1b95cd5fb5d0c330aa33f97aa5c2383173f10a93c"
@@ -9951,7 +9948,7 @@
     },
     "radio-group/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/radio-group/basic.tsx",
         "sha256": "52fff68183191222b2d2fd877caf243fb05d2865a4d34c03b6e540388f36d88c"
@@ -10083,7 +10080,7 @@
     },
     "range-calendar/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/range-calendar/basic.tsx",
         "sha256": "2c085e88cf5d0d6b04426f43dcb9f4a35a0c050ea9409c78c796b75ac0fdc48d"
@@ -10213,7 +10210,7 @@
     },
     "scroll-shadow/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/scroll-shadow/default.tsx",
         "sha256": "f9994f97ca9e08ed3ca95634e617b0cb90e4f4fe8095e92a2e8a680309dbb0d5"
@@ -10314,7 +10311,7 @@
     },
     "search-field/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/search-field/basic.tsx",
         "sha256": "fb9ce76e52b52c1d94d95d1bbbc13df70bd7fd5d94f8ede65fabb13094fe48f7"
@@ -10422,7 +10419,7 @@
         "hero": {
           "timerCallbacksByFrame": [],
           "unique": 18,
-          "sequenceSha256": "8bbd1b932113b5a5f3984a0b59fb57b9981ef003ee0a18ad1d262686977d4220",
+          "sequenceSha256": "3afa7af3ba080eb472046cf18823b232c4d11bed56f4f4564c41741ede80decb",
           "changes": [
             2,
             3,
@@ -10440,12 +10437,12 @@
             15,
             16,
             17,
-            18,
-            24,
-            30,
-            35,
-            41,
-            47
+            22,
+            27,
+            32,
+            38,
+            44,
+            49
           ]
         }
       },
@@ -10468,7 +10465,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 14297238,
+          "totalAbsoluteError": 14309054,
           "peakFrame": 8,
           "peak": {
             "changedPixels": 66145,
@@ -10484,7 +10481,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 17739857,
+          "totalAbsoluteError": 17751679,
           "peakFrame": 8,
           "peak": {
             "changedPixels": 66287,
@@ -10502,7 +10499,7 @@
     },
     "select/usage/pointer-dark-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/select/default.tsx",
         "sha256": "9dd1075a392bb4b3a5b88a7c359f3d77f9644efe5ac067a39d7e406043009e08"
@@ -10659,7 +10656,7 @@
     },
     "select/usage/pointer-light-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/select/default.tsx",
         "sha256": "9dd1075a392bb4b3a5b88a7c359f3d77f9644efe5ac067a39d7e406043009e08"
@@ -10817,7 +10814,7 @@
     },
     "separator/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/separator/basic.tsx",
         "sha256": "4fcc063bdf67c27524c647f78d0f308afd8e17f57c271112005eb876b780364c"
@@ -10918,7 +10915,7 @@
     },
     "sheet/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/sheet/basic.tsx",
         "sha256": "8c3ccae39c5ff18c6e3fdebf0a2e2baacf6101e322ae579d9b457f3d24d6bf5d"
@@ -11033,12 +11030,12 @@
         "hero": {
           "timerCallbacksByFrame": [
             [
-              61,
+              60,
               1
             ]
           ],
           "unique": 27,
-          "sequenceSha256": "2110358f7bcb5078240ef5e60d0b9adcc5d69a4b33e104422124c076d74bf914",
+          "sequenceSha256": "05567d945f41597f30707930e025d437b7ec906e1acd83efba93a1f7ed1cfe16",
           "changes": [
             2,
             3,
@@ -11088,12 +11085,12 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 5790202172,
+          "totalAbsoluteError": 5867685398,
           "peakFrame": 29,
           "peak": {
-            "changedPixels": 859102,
+            "changedPixels": 857160,
             "maxChannelError": 228,
-            "absoluteError": 196273364,
+            "absoluteError": 196661468,
             "bounds": [
               0,
               0,
@@ -11104,12 +11101,12 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 5795635053,
+          "totalAbsoluteError": 5873308097,
           "peakFrame": 29,
           "peak": {
-            "changedPixels": 859102,
+            "changedPixels": 857160,
             "maxChannelError": 228,
-            "absoluteError": 196320111,
+            "absoluteError": 196708215,
             "bounds": [
               0,
               0,
@@ -11148,7 +11145,7 @@
         ]
       ],
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/skeleton/basic.tsx",
         "sha256": "14ed29109b78af1ead00b96f31de608fec99279d3ffec9461234c90e46884bf3"
@@ -11172,10 +11169,9 @@
       "clockSha256": "4ed3a26cddf9121b1489299c0c8b5c789d54a4bc318c066ac6148654c0091dd3",
       "surfaces": {
         "native": {
-          "unique": 78,
-          "sequenceSha256": "03a6d564639373cf95209fa5534bbd07c2b35be43b4e43559991140300eb02ae",
+          "unique": 77,
+          "sequenceSha256": "2f2eb45202edc9ffd07610d8f767e04a7ac87cf004ccb792ea7c0371d8f605de",
           "changes": [
-            2,
             3,
             4,
             5,
@@ -11252,8 +11248,6 @@
             76,
             77,
             78,
-            79,
-            122,
             123,
             124,
             125,
@@ -11280,10 +11274,9 @@
         },
         "web": {
           "timerCallbacksByFrame": [],
-          "unique": 78,
-          "sequenceSha256": "ced708fd6dd12dc8abd6e2aaa4c40eccc53c0541a0c695713c57d45a1fdbf71c",
+          "unique": 76,
+          "sequenceSha256": "7a939dbcf260f7bc6e083f2e28a5370297c4baae8dec0f47cd4f3dce2745fa58",
           "changes": [
-            2,
             3,
             4,
             5,
@@ -11360,8 +11353,6 @@
             76,
             77,
             78,
-            79,
-            122,
             123,
             124,
             125,
@@ -11540,50 +11531,50 @@
       },
       "comparisons": {
         "nativeWeb": {
-          "exact": 115,
-          "totalAbsoluteError": 180,
-          "peakFrame": 15,
+          "exact": 143,
+          "totalAbsoluteError": 372,
+          "peakFrame": 46,
           "peak": {
-            "changedPixels": 6,
+            "changedPixels": 138,
             "maxChannelError": 1,
-            "absoluteError": 6,
+            "absoluteError": 234,
             "bounds": [
-              384,
-              499,
-              385,
-              520
+              360,
+              448,
+              501,
+              472
             ]
           }
         },
         "nativeReference": {
-          "exact": 0,
-          "totalAbsoluteError": 2290579990,
-          "peakFrame": 0,
+          "exact": 2,
+          "totalAbsoluteError": 40086928,
+          "peakFrame": 52,
           "peak": {
-            "changedPixels": 265256,
-            "maxChannelError": 37,
-            "absoluteError": 16507388,
+            "changedPixels": 119637,
+            "maxChannelError": 4,
+            "absoluteError": 657293,
             "bounds": [
-              249,
-              111,
-              775,
-              617
+              294,
+              152,
+              714,
+              568
             ]
           }
         },
         "webReference": {
-          "exact": 0,
-          "totalAbsoluteError": 2290580170,
-          "peakFrame": 0,
+          "exact": 2,
+          "totalAbsoluteError": 40086736,
+          "peakFrame": 52,
           "peak": {
-            "changedPixels": 265256,
-            "maxChannelError": 37,
-            "absoluteError": 16507388,
+            "changedPixels": 119637,
+            "maxChannelError": 4,
+            "absoluteError": 657293,
             "bounds": [
-              249,
-              111,
-              775,
-              617
+              294,
+              152,
+              714,
+              568
             ]
           }
         }
@@ -11591,7 +11582,7 @@
     },
     "slider/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/slider/default.tsx",
         "sha256": "2cb34d2fba5da32521a69f97bf316b1db10a49fb4d652293eb4c75523a5941b8"
@@ -11755,7 +11746,7 @@
         ]
       ],
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/spinner/basic.tsx",
         "sha256": "74c8ddbc3550acfd30ea4ab3ea1a6da269d1ec510d9ee6f072a1b798712471c2"
@@ -12050,7 +12041,7 @@
     },
     "surface/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/surface/basic.tsx",
         "sha256": "858e93de2d8d06cffeb7fc67c76c574bb64d66f0f39bd3d2e6d8f7338f0607a9"
@@ -12151,7 +12142,7 @@
     },
     "switch/usage/pointer-full-120": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/switch/basic.tsx",
         "sha256": "07627794f07ce69f31db656e5d29604b41de70a1c2c927f24f2e81b8f4c57b15"
@@ -12504,7 +12495,7 @@
     },
     "switch/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/switch/basic.tsx",
         "sha256": "07627794f07ce69f31db656e5d29604b41de70a1c2c927f24f2e81b8f4c57b15"
@@ -12740,7 +12731,7 @@
     },
     "switch/usage/pointer-rapid-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/switch/basic.tsx",
         "sha256": "07627794f07ce69f31db656e5d29604b41de70a1c2c927f24f2e81b8f4c57b15"
@@ -12995,7 +12986,7 @@
     },
     "switch/usage/pointer-reduce-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/switch/basic.tsx",
         "sha256": "07627794f07ce69f31db656e5d29604b41de70a1c2c927f24f2e81b8f4c57b15"
@@ -13108,7 +13099,7 @@
     },
     "table/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/table/basic.tsx",
         "sha256": "9897972374ca3d5b0063b9fc78b7bfd65f139fabb5996c6e4924265aa0cb4611"
@@ -13212,7 +13203,7 @@
     },
     "tabs/usage/pointer-analytics-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/tabs/basic.tsx",
         "sha256": "33d0d0183240affebfb324277b85e9da0c02e255cddeca40f1d093b84d01bbd3"
@@ -13447,7 +13438,7 @@
     },
     "tabs/usage/pointer-analytics-reduce-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/tabs/basic.tsx",
         "sha256": "33d0d0183240affebfb324277b85e9da0c02e255cddeca40f1d093b84d01bbd3"
@@ -13570,7 +13561,7 @@
     },
     "tabs/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/tabs/basic.tsx",
         "sha256": "33d0d0183240affebfb324277b85e9da0c02e255cddeca40f1d093b84d01bbd3"
@@ -13671,7 +13662,7 @@
     },
     "tag-group/usage/pointer-dark-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/tag-group/basic.tsx",
         "sha256": "b991a2eef4ab2fbdee09d8526ac8bcda8e91cf99e632762bdc1ffc9aa38a3549"
@@ -13834,7 +13825,7 @@
     },
     "tag-group/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/tag-group/basic.tsx",
         "sha256": "b991a2eef4ab2fbdee09d8526ac8bcda8e91cf99e632762bdc1ffc9aa38a3549"
@@ -13999,7 +13990,7 @@
     },
     "text-area/full-width/pointer-resize-full-60": {
       "section": "Full Width",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/textarea/full-width.tsx",
         "sha256": "a2aba2c1dca280fd2adb752873bd3f2a7e3b1ab3b57c11872873ed52271ec3b7"
@@ -14164,7 +14155,7 @@
     },
     "text-field/controlled/edit-controlled-full-60": {
       "section": "Controlled",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/textfield/controlled.tsx",
         "sha256": "b05c796459a9dc3e77d874eb2fae97808ae8b468e8b0256b41fb5ecf9dff276a"
@@ -14277,7 +14268,7 @@
         "hero": {
           "timerCallbacksByFrame": [],
           "unique": 23,
-          "sequenceSha256": "5bea49e1c8f4a721dfe8c2741c3ba80116e598dde402a59d4041af047a522478",
+          "sequenceSha256": "d5c6b2b913924b0f5aa7aedefbe26e560048fc6ef2c134a3e6ebf8e31b5594ce",
           "changes": [
             1,
             2,
@@ -14290,6 +14281,8 @@
             9,
             10,
             13,
+            17,
+            18,
             19,
             20,
             21,
@@ -14301,9 +14294,10 @@
             27,
             28,
             31,
-            38,
-            45,
-            51
+            37,
+            43,
+            49,
+            55
           ]
         }
       },
@@ -14326,7 +14320,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 35386421,
+          "totalAbsoluteError": 35387764,
           "peakFrame": 8,
           "peak": {
             "changedPixels": 33330,
@@ -14342,12 +14336,12 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 60471729,
-          "peakFrame": 23,
+          "totalAbsoluteError": 60472978,
+          "peakFrame": 8,
           "peak": {
-            "changedPixels": 35995,
-            "maxChannelError": 223,
-            "absoluteError": 1164310,
+            "changedPixels": 34178,
+            "maxChannelError": 231,
+            "absoluteError": 1159663,
             "bounds": [
               531,
               172,
@@ -14360,7 +14354,7 @@
     },
     "text-field/controlled/edit-controlled-reduce-60": {
       "section": "Controlled",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/textfield/controlled.tsx",
         "sha256": "b05c796459a9dc3e77d874eb2fae97808ae8b468e8b0256b41fb5ecf9dff276a"
@@ -14414,19 +14408,22 @@
         },
         "hero": {
           "timerCallbacksByFrame": [],
-          "unique": 7,
-          "sequenceSha256": "83845a8c0d6b82d1b929d6ba2b2661891acea647058991801c885aa1ff3da27e",
+          "unique": 8,
+          "sequenceSha256": "867598d84984170dd2f5b84be4b5a9d091027d2f9976a2e7ba32dd04e71e7243",
           "changes": [
             1,
+            2,
+            4,
             7,
-            15,
+            13,
+            18,
             19,
             25,
-            32,
-            38,
-            44,
-            50,
-            56
+            31,
+            37,
+            43,
+            48,
+            53
           ]
         }
       },
@@ -14449,7 +14446,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 36182880,
+          "totalAbsoluteError": 36094490,
           "peakFrame": 7,
           "peak": {
             "changedPixels": 31758,
@@ -14465,7 +14462,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 60985039,
+          "totalAbsoluteError": 60896649,
           "peakFrame": 7,
           "peak": {
             "changedPixels": 32604,
@@ -14483,7 +14480,7 @@
     },
     "text-field/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/textfield/basic.tsx",
         "sha256": "d34b8391725d73fb2a08b076d796b172d3e3d91253cb0eabf7ff631d575fde09"
@@ -14591,7 +14588,7 @@
         "hero": {
           "timerCallbacksByFrame": [],
           "unique": 18,
-          "sequenceSha256": "7c21fcb7afef715d23d394b1becbdea7d89afa554903343a89941da94da0d5b0",
+          "sequenceSha256": "4565c9820ca1813385491b23c683b37521956eb76548f6811285be985d4b7e6c",
           "changes": [
             2,
             3,
@@ -14609,11 +14606,11 @@
             15,
             16,
             17,
-            18,
+            19,
             24,
             30,
             35,
-            41,
+            40,
             46
           ]
         }
@@ -14671,7 +14668,7 @@
     },
     "text-field/validation/edit-validation-full-60": {
       "section": "Validation",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/textfield/validation.tsx",
         "sha256": "27e7e400285a3aea12fc978d8c8d28a0601d3cab372a12a5d3ddbc7192ca9924"
@@ -14865,8 +14862,8 @@
         },
         "hero": {
           "timerCallbacksByFrame": [],
-          "unique": 58,
-          "sequenceSha256": "665ccc1eb5f4b8b57a9b4d4185649fdf42e7a04e26e127c040d068899e17b416",
+          "unique": 57,
+          "sequenceSha256": "2bc2fcf8f9bf3446b25f933ab02ebf4068812e3dc5e988ded81f2feb5cc04244",
           "changes": [
             1,
             2,
@@ -14884,6 +14881,7 @@
             14,
             15,
             16,
+            17,
             22,
             23,
             24,
@@ -14895,7 +14893,7 @@
             30,
             31,
             32,
-            35,
+            34,
             40,
             41,
             42,
@@ -14923,9 +14921,9 @@
             68,
             69,
             72,
-            73,
-            79,
-            86
+            78,
+            83,
+            89
           ]
         }
       },
@@ -14948,8 +14946,8 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 99755872,
-          "peakFrame": 86,
+          "totalAbsoluteError": 99778672,
+          "peakFrame": 83,
           "peak": {
             "changedPixels": 35076,
             "maxChannelError": 251,
@@ -14964,8 +14962,8 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 153225038,
-          "peakFrame": 86,
+          "totalAbsoluteError": 153245834,
+          "peakFrame": 83,
           "peak": {
             "changedPixels": 36361,
             "maxChannelError": 251,
@@ -14982,7 +14980,7 @@
     },
     "text-field/validation/edit-validation-reduce-60": {
       "section": "Validation",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/textfield/validation.tsx",
         "sha256": "27e7e400285a3aea12fc978d8c8d28a0601d3cab372a12a5d3ddbc7192ca9924"
@@ -15044,25 +15042,28 @@
         },
         "hero": {
           "timerCallbacksByFrame": [],
-          "unique": 13,
-          "sequenceSha256": "3371165f0867dfe7fd03a0494cd872a80978b829e51297a3f8b5b253c502759e",
+          "unique": 14,
+          "sequenceSha256": "638c3c20927664489af324956f8b001434a5ece9026baad5c654f5c8bfaaaef6",
           "changes": [
             1,
+            6,
             7,
-            13,
-            19,
+            9,
+            12,
+            17,
             23,
             29,
-            35,
+            34,
             40,
             45,
             51,
-            58,
+            56,
             60,
             66,
             72,
-            79,
-            86
+            77,
+            83,
+            89
           ]
         }
       },
@@ -15085,7 +15086,7 @@
         },
         "nativeReference": {
           "exact": 0,
-          "totalAbsoluteError": 101448651,
+          "totalAbsoluteError": 101384598,
           "peakFrame": 72,
           "peak": {
             "changedPixels": 35076,
@@ -15101,7 +15102,7 @@
         },
         "webReference": {
           "exact": 0,
-          "totalAbsoluteError": 154405111,
+          "totalAbsoluteError": 154340704,
           "peakFrame": 72,
           "peak": {
             "changedPixels": 36361,
@@ -15119,7 +15120,7 @@
     },
     "time-field/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/time-field/basic.tsx",
         "sha256": "e9968aa20a6305fbfcd912195fdca61dffb3f00cec449a2195cdb63b4e85a86e"
@@ -15253,7 +15254,7 @@
     },
     "toast/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/toast/default.tsx",
         "sha256": "a6607b42baa952fc30180c24eb29e8d4292ed8732aea35c918bf9fbd13551084"
@@ -15456,7 +15457,7 @@
     },
     "toggle-button/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/toggle-button/basic.tsx",
         "sha256": "f3957a567bfa71b2509026156a707ad0a02c4d8aa38af947ddf49b88f2806187"
@@ -15654,7 +15655,7 @@
     },
     "toggle-button/usage/pointer-rapid-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/toggle-button/basic.tsx",
         "sha256": "f3957a567bfa71b2509026156a707ad0a02c4d8aa38af947ddf49b88f2806187"
@@ -15854,7 +15855,7 @@
     },
     "toggle-button/usage/pointer-reduce-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/toggle-button/basic.tsx",
         "sha256": "f3957a567bfa71b2509026156a707ad0a02c4d8aa38af947ddf49b88f2806187"
@@ -15970,7 +15971,7 @@
     },
     "toolbar/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/toolbar/basic.tsx",
         "sha256": "d57256a3fa339ad890d72c2f2c60c1b44d72c7938b156574e8201e49d2050aa6"
@@ -16129,7 +16130,7 @@
     },
     "tooltip/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/tooltip/basic.tsx",
         "sha256": "65e9ddca3b1f23189c152cb76abf569693ec4dc04b07fdc62eabea7f8afc076a"
@@ -16341,7 +16342,7 @@
     },
     "typography/usage/pointer-full-60": {
       "section": "Usage",
-      "webInputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "webInputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
       "source": {
         "path": "apps/docs/src/demos/en/typography/default.tsx",
         "sha256": "3ecdd24fa9d2707805d31235726ab316d4723ebc86c7fef31e6c621e836a993f"
@@ -16441,10 +16442,10 @@
       }
     }
   },
-  "nativeBinarySha256": "2a7924c60b52f190340046de58bc1be2729f5716849c3d835739c119c6b1a682",
+  "nativeBinarySha256": "0191cf786c6e6ced710bfb83ac84a04c0aac4bc9917fa3cb23eab5618cffb541",
   "web": {
-    "artifactSha256": "96ba7d9be94b6a228338dcea21c913c086e12bdd0272e314f13affe66282f244",
-    "glueSha256": "93a2f947e2f41c1e2d6c5b7a8f8860ef6ee7dda3cff59602bc51c5434e380d3e"
+    "artifactSha256": "6fcef2bae1b4e40631b334a71d9b8aaf002e38c134377c5ca2c55aa94a0d990b",
+    "glueSha256": "95fa984b31245b0bffac8114c20f1dc9008aa5ef1a0fcf1cd968d6b992779d0f"
   },
   "pins": {
     "@heroui/react": "3.2.7",

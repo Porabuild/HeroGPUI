@@ -19513,7 +19513,7 @@
       {
         "name": "Skeleton",
         "slot": "skeleton",
-        "description": "Clipped placeholder surface with optional hidden layout content.",
+        "description": "Clipped placeholder surface that can contain visible child shapes.",
         "rustOwner": "Skeleton",
         "status": "implemented"
       }
@@ -19550,14 +19550,14 @@
       },
       {
         "token": ".skeleton--shimmer",
-        "description": "A translucent background-colored band sweeps left to right.",
-        "rust": "SkeletonAnimation::Shimmer + 1400ms repeated animation",
+        "description": "A gradient sweeps from left to right with a tertiary surface color at its center.",
+        "rust": "SkeletonAnimation::Shimmer + 2000ms repeated animation",
         "status": "implemented"
       },
       {
         "token": ".skeleton--pulse",
         "description": "Opacity oscillates while motion is enabled.",
-        "rust": "SkeletonAnimation::Pulse + 1600ms repeated animation",
+        "rust": "SkeletonAnimation::Pulse + 2000ms repeated animation",
         "status": "implemented"
       }
     ]

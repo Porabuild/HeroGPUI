@@ -14,7 +14,7 @@ import {
   replaceLayoutHelpers,
   separateExampleDescription,
 } from "./extract-rust-examples.mjs";
-import { neededBindings, pageBindings, referencedNames } from "./lib/snippet-context.mjs";
+import { helperItems, neededBindings, pageBindings, referencedNames } from "./lib/snippet-context.mjs";
 import {
   MANIFEST_VERSION,
   buildManifest,
@@ -22,6 +22,21 @@ import {
   parseExampleSource,
 } from "./extract-wasm-sections.mjs";
 import { readGalleryComponentSource } from "./lib/gallery-source.mjs";
+
+test("render helpers keep their derives when extracted into Rust snippets", () => {
+  const items = helperItems([
+    "#[derive(gpui::IntoElement)]",
+    "pub(crate) struct Grid(Vec<AnyElement>);",
+    "struct Cell(usize);",
+    "impl RenderOnce for Grid {}",
+  ].join("\n"));
+  assert.equal(items.get("Grid"), [
+    "#[derive(gpui::IntoElement)]",
+    "struct Grid(Vec<AnyElement>);",
+    "impl RenderOnce for Grid {}",
+  ].join("\n"));
+  assert.equal(items.get("Cell"), "struct Cell(usize);");
+});
 
 test("labels bound to field focus handles import the GPUI Focusable trait", () => {
   const imports = addImports(

@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+  "inputsSha256": "0c32aa0ce0b17fce585e2a42205f39347c67ec5cc284ce8b1181c8db84bc944c",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -2467,35 +2467,35 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "skeleton/Animation Types": {
-      "codeSha256": "fd80c5b3156e4587302035f2e8983128e002266ca56292dbe2c40c0fe8a3f745",
+      "codeSha256": "42d23c86988278c0b8812ddda745f36cc06db17406fcb4b97a2f2bb6b6ca19ab",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "skeleton/Grid": {
-      "codeSha256": "15f0c28a576b99806f8c3078dc1632486831e5ef762a13efd41b9a4f18f6f571",
+      "codeSha256": "74cb996ca6171961912b53a80021c6d82ea1442c8ea02482640812e1a7d6049e",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "skeleton/List Items": {
-      "codeSha256": "51563edf0e061e247cb749936bf39d48d29321c73803d62709996cd9ec7a2b92",
+      "codeSha256": "18e78796aa8de564cb14d1165b9476390b2204ddfa19fb6b16ad08547a9b87b0",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "skeleton/Loading": {
-      "codeSha256": "d4ed4d8ba66b60b7c82cf29b0e99a5bb208ccd9d7118f8da7210a16d51e690bc",
+      "codeSha256": "067ba73a8767e4c781268280fb709f0e43942b65f35b1fb57def2fc4a44a7f20",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "skeleton/Single Shimmer": {
-      "codeSha256": "955098d8a2e80c0c8c7204a8d996c866dfa014ac3e48cf80d12faf916cfe0b5b",
-      "descriptionSha256": "d6c3a63d0e8ee4fc74b18df7c134281bab9cc5e112090df5da948d2758c2f5ba"
+      "codeSha256": "99f49b9dcd86504fc2ff677c1b9162bc86de28681b435694d0aeea63f6a67790",
+      "descriptionSha256": "89063dcedcc0a2d1f9cb458c9951b2603399c8597c539412962b05361662bffa"
     },
     "skeleton/Text Content": {
-      "codeSha256": "5bc9300c115313ad94f87523d3a817a59ed0dba39e6493017860c5df4d2c1fbf",
+      "codeSha256": "ef637c3cf465183ed204a2654886a45695ee02e7740af7d008895df23eb11a40",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "skeleton/Usage": {
-      "codeSha256": "257aeef7136e2068f8f8994eb325b630e76cf96180c8a9cda54aa0fba0c92db9",
+      "codeSha256": "5c559a41c3544eb3372413bb35a9b30dc72ae3660cda9ccdbddaf5ebc6129735",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "skeleton/User Profile": {
-      "codeSha256": "39d2e3c6af1c5706bee0bca36212841931cfbfa7a04e773b975b5e3af5e865ae",
+      "codeSha256": "bbdb34357024b05584135384a35ea3c65f538c6128c8d949c474cb97960b87fa",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "slider/Basic Usage": {

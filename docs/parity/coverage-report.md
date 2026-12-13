@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `beb66ec4fe708b69243197da70f4feef898851f069107db39e7e96df804d720f`
+Inventory verification: `90f2dd5b48dc8c9c968a210d33837ddf95447e780c53975a9d307a159ecc9ae1`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -12,9 +12,9 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Metric | Count |
 | --- | --- |
-| Specimens | 917 |
+| Specimens | 941 |
 | Verified | 0 |
-| Outstanding | 917 |
+| Outstanding | 941 |
 | Unobserved/unreviewed | 822 |
 | Components | 69 |
 | Gallery sections | 815 |
@@ -25,7 +25,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | --- | --- |
 | implemented-unverified | 7 |
 | intentional-deviation | 0 |
-| measured-gap | 95 |
+| measured-gap | 119 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
@@ -36,11 +36,11 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Surface | With evidence | Missing evidence |
 | --- | --- | --- |
-| upstream | 100 | 817 |
-| native | 96 | 821 |
-| wasm | 96 | 821 |
-| tests | 100 | 817 |
-| all_surfaces | 96 | 821 |
+| upstream | 124 | 817 |
+| native | 120 | 821 |
+| wasm | 120 | 821 |
+| tests | 124 | 817 |
+| all_surfaces | 120 | 821 |
 
 ## Scripted runs
 
@@ -101,8 +101,8 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | Number Field | 20 | 0 | 20 |
 | Pagination | 13 | 0 | 13 |
 | Popover | 8 | 0 | 8 |
-| Progress Bar | 8 | 0 | 8 |
-| Progress Circle | 8 | 0 | 8 |
+| Progress Bar | 14 | 0 | 14 |
+| Progress Circle | 14 | 0 | 14 |
 | Radio Group | 14 | 0 | 14 |
 | Range Calendar | 22 | 0 | 22 |
 | Scroll Shadow | 10 | 0 | 10 |
@@ -111,9 +111,9 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 | Separator | 9 | 0 | 9 |
 | Shared focus modality | 1 | 0 | 1 |
 | Sheet | 15 | 0 | 15 |
-| Skeleton | 9 | 0 | 9 |
+| Skeleton | 15 | 0 | 15 |
 | Slider | 23 | 0 | 23 |
-| Spinner | 7 | 0 | 7 |
+| Spinner | 13 | 0 | 13 |
 | Surface | 4 | 0 | 4 |
 | Switch | 19 | 0 | 19 |
 | Table | 22 | 0 | 22 |
@@ -130,9 +130,9 @@ Gallery sections with a current passing run: **815** of 815. A run is current wh
 
 ## Explicit gap queues
 
-- Measured gaps: **95**
+- Measured gaps: **119**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **917**
+- Unresolved specimen records: **941**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

@@ -54,6 +54,22 @@ def check(name, image):
         spread = ImageChops.difference(lightest, darkest).getextrema()[1]
         if spread > 12:
             raise ValueError(f"colored fringing on neutral label: {spread}")
+    elif name in ("skeleton/usage", "skeleton/grid", "skeleton/single-shimmer"):
+        # Compare to the same position in the dotted stage one tile multiple
+        # above the group. Its pale fills fall below the general ink threshold.
+        if name == "skeleton/usage":
+            probes = [(1032, 681, True), (1032, 749, False)]
+        else:
+            # Three equal cells separated by two transparent 16 CSS px gaps.
+            probes = [(620, 681, True), (827, 681, False), (1032, 681, True),
+                      (1221, 681, False), (1418, 681, True)]
+        for x, y, filled in probes:
+            stage = image.getpixel((x, y - 352))
+            pixel = image.getpixel((x, y))
+            delta = max(abs(a - b) for a, b in zip(pixel, stage))
+            if (delta > 4) != filled:
+                expected = "placeholder" if filled else "transparent gap"
+                raise ValueError(f"expected {expected} at {(x, y)}, got {pixel} over {stage}")
     elif name == "color-slider/vertical":
         # Sample both halves of the HSL track, away from the thumb.
         for y, expected in [(587, (255, 140, 140)), (778, (109, 0, 0))]:
@@ -115,7 +131,8 @@ def main():
     failures = []
     for name in [*BOUNDS, "color-slider/vertical", "color-slider/disabled",
                  "color-area/disabled", "color-swatch-picker/controlled",
-                 "color-swatch-picker/sizes"]:
+                 "color-swatch-picker/sizes", "skeleton/usage", "skeleton/grid",
+                 "skeleton/single-shimmer"]:
         for theme in ("light", "dark"):
             path = args.shots / f"{name}-{theme}.png"
             try:

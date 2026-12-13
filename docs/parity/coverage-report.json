@@ -3,14 +3,14 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "beb66ec4fe708b69243197da70f4feef898851f069107db39e7e96df804d720f",
-  "source_snapshot_sha256": "2e98c77af730938121a0e707569c2fd7f7f9cabef33148644853ab88ae1d9b46",
+  "inventory_verification_sha256": "90f2dd5b48dc8c9c968a210d33837ddf95447e780c53975a9d307a159ecc9ae1",
+  "source_snapshot_sha256": "e6c3667340232bc1f445cc08a64e5ff5e5bc19e51350a2c6e3f69c9fcadd6543",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 917,
+    "specimens": 941,
     "verified": 0,
-    "outstanding": 917,
+    "outstanding": 941,
     "unobserved": 822,
     "components": 69,
     "gallery_sections": 815
@@ -18,7 +18,7 @@
   "status_counts": {
     "implemented-unverified": 7,
     "intentional-deviation": 0,
-    "measured-gap": 95,
+    "measured-gap": 119,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
@@ -26,30 +26,30 @@
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 99,
+    "component-state": 123,
     "cross-component": 1,
     "gallery-section": 815,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 100,
+      "specimens_with_evidence": 124,
       "specimens_missing_evidence": 817
     },
     "native": {
-      "specimens_with_evidence": 96,
+      "specimens_with_evidence": 120,
       "specimens_missing_evidence": 821
     },
     "wasm": {
-      "specimens_with_evidence": 96,
+      "specimens_with_evidence": 120,
       "specimens_missing_evidence": 821
     },
     "tests": {
-      "specimens_with_evidence": 100,
+      "specimens_with_evidence": 124,
       "specimens_missing_evidence": 817
     },
     "all_surfaces": {
-      "specimens_with_evidence": 96,
+      "specimens_with_evidence": 120,
       "specimens_missing_evidence": 821
     }
   },
@@ -459,8 +459,92 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-full-120",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-reduce-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-full-120",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-reduce-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
       "id": "progress-bar/indeterminate/loop-full-60",
       "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-full-120",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-full-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-reduce-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-full-120",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-full-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-reduce-60",
+      "component": "Progress Circle",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "animation-loop"
@@ -529,6 +613,48 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "skeleton/usage/loop-420x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
       "id": "skeleton/usage/loop-full-60",
       "component": "Skeleton",
       "scope": "component-state",
@@ -541,6 +667,48 @@
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-full-120",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-full-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-reduce-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-full-120",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-full-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-reduce-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
     },
     {
       "id": "spinner/usage/loop-full-60",
@@ -6854,8 +7022,92 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-full-120",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-reduce-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-full-120",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-reduce-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
       "id": "progress-bar/indeterminate/loop-full-60",
       "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-full-120",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-full-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-reduce-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-full-120",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-full-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-reduce-60",
+      "component": "Progress Circle",
       "scope": "component-state",
       "status": "measured-gap",
       "state": "animation-loop"
@@ -6938,6 +7190,48 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "skeleton/usage/loop-420x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
       "id": "skeleton/usage/loop-full-60",
       "component": "Skeleton",
       "scope": "component-state",
@@ -6950,6 +7244,48 @@
       "scope": "component-state",
       "status": "measured-gap",
       "state": "pointer-sequence"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-full-120",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-full-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-reduce-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-full-120",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-full-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-reduce-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
     },
     {
       "id": "spinner/usage/loop-full-60",
@@ -8478,11 +8814,11 @@
     },
     {
       "component": "Progress Bar",
-      "specimens": 8,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 1,
+        "measured-gap": 7,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8490,7 +8826,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 8,
+      "outstanding": 14,
       "unresolved_ids": [
         "gallery/progress-bar/colors",
         "gallery/progress-bar/custom-value-scale",
@@ -8499,16 +8835,22 @@
         "gallery/progress-bar/styling-overrides",
         "gallery/progress-bar/usage",
         "gallery/progress-bar/without-label",
+        "progress-bar/indeterminate/loop-420x240-dark-full-120",
+        "progress-bar/indeterminate/loop-420x240-dark-full-60",
+        "progress-bar/indeterminate/loop-420x240-dark-reduce-60",
+        "progress-bar/indeterminate/loop-420x240-light-full-120",
+        "progress-bar/indeterminate/loop-420x240-light-full-60",
+        "progress-bar/indeterminate/loop-420x240-light-reduce-60",
         "progress-bar/indeterminate/loop-full-60"
       ]
     },
     {
       "component": "Progress Circle",
-      "specimens": 8,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 1,
+        "measured-gap": 7,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8516,7 +8858,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 8,
+      "outstanding": 14,
       "unresolved_ids": [
         "gallery/progress-circle/colors",
         "gallery/progress-circle/custom-svg-props",
@@ -8525,6 +8867,12 @@
         "gallery/progress-circle/usage",
         "gallery/progress-circle/value-transition",
         "gallery/progress-circle/with-label",
+        "progress-circle/indeterminate/loop-420x240-dark-full-120",
+        "progress-circle/indeterminate/loop-420x240-dark-full-60",
+        "progress-circle/indeterminate/loop-420x240-dark-reduce-60",
+        "progress-circle/indeterminate/loop-420x240-light-full-120",
+        "progress-circle/indeterminate/loop-420x240-light-full-60",
+        "progress-circle/indeterminate/loop-420x240-light-reduce-60",
         "progress-circle/indeterminate/loop-full-60"
       ]
     },
@@ -8793,11 +9141,11 @@
     },
     {
       "component": "Skeleton",
-      "specimens": 9,
+      "specimens": 15,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 1,
+        "measured-gap": 7,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8805,7 +9153,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 9,
+      "outstanding": 15,
       "unresolved_ids": [
         "gallery/skeleton/animation-types",
         "gallery/skeleton/grid",
@@ -8815,6 +9163,12 @@
         "gallery/skeleton/text-content",
         "gallery/skeleton/usage",
         "gallery/skeleton/user-profile",
+        "skeleton/usage/loop-420x240-dark-full-120",
+        "skeleton/usage/loop-420x240-dark-full-60",
+        "skeleton/usage/loop-420x240-dark-reduce-60",
+        "skeleton/usage/loop-420x240-light-full-120",
+        "skeleton/usage/loop-420x240-light-full-60",
+        "skeleton/usage/loop-420x240-light-reduce-60",
         "skeleton/usage/loop-full-60"
       ]
     },
@@ -8861,11 +9215,11 @@
     },
     {
       "component": "Spinner",
-      "specimens": 7,
+      "specimens": 13,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 1,
+        "measured-gap": 7,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -8873,7 +9227,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 13,
       "unresolved_ids": [
         "gallery/spinner/colors",
         "gallery/spinner/custom-glyph",
@@ -8881,6 +9235,12 @@
         "gallery/spinner/sizes",
         "gallery/spinner/speed",
         "gallery/spinner/usage",
+        "spinner/usage/loop-420x240-dark-full-120",
+        "spinner/usage/loop-420x240-dark-full-60",
+        "spinner/usage/loop-420x240-dark-reduce-60",
+        "spinner/usage/loop-420x240-light-full-120",
+        "spinner/usage/loop-420x240-light-full-60",
+        "spinner/usage/loop-420x240-light-reduce-60",
         "spinner/usage/loop-full-60"
       ]
     },

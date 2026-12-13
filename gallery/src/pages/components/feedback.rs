@@ -3,6 +3,31 @@
 
 use super::*;
 
+#[derive(gpui::IntoElement)]
+struct SkeletonAnimationGrid(Vec<AnyElement>);
+
+fn skeleton_columns(width: gpui::Pixels) -> u16 {
+    if width >= px(1024.) {
+        3
+    } else if width >= px(640.) {
+        2
+    } else {
+        1
+    }
+}
+
+impl RenderOnce for SkeletonAnimationGrid {
+    fn render(self, window: &mut gpui::Window, _cx: &mut gpui::App) -> impl IntoElement {
+        gpui::div()
+            .w_full()
+            .max_w(px(576.))
+            .grid()
+            .grid_cols(skeleton_columns(window.viewport_size().width))
+            .gap(px(24.))
+            .children(self.0)
+    }
+}
+
 impl Gallery {
     // Feedback
     // -----------------------------------------------------------------------
@@ -447,46 +472,82 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    // v3: a `shadow-panel` `w-[250px] rounded-lg p-4` frame
+                    // The pinned stylesheet has no shadow-panel utility. A transparent frame
                     // holding an `h-32` block and three `h-3` bars at 3/5, 4/5
                     // and 2/5 of the 218px content width.
-                    specimen_body("skeleton-main", col(vec![gpui::div()
-                        .w(px(250.))
-                        .p(px(16.))
-                        .flex()
-                        .flex_col()
-                        .gap(px(20.))
-                        .rounded(px(8.))
-                        .shadow(cx.layout().surface_shadow.clone())
-                        .child(h::Skeleton::new().w(px(218.)).h(px(128.)).radius(px(8.)))
-                        .child(
-                            gpui::div()
-                                .flex()
-                                .flex_col()
-                                .gap(px(12.))
-                                .child(h::Skeleton::new().w(px(130.)).h(px(12.)).radius(px(8.)))
-                                .child(h::Skeleton::new().w(px(174.)).h(px(12.)).radius(px(8.)))
-                                .child(h::Skeleton::new().w(px(87.)).h(px(12.)).radius(px(8.))),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "skeleton-main",
+                        col(vec![gpui::div()
+                            .w(px(250.))
+                            .p(px(16.))
+                            .flex()
+                            .flex_col()
+                            .gap(px(20.))
+                            .rounded(px(8.))
+                            .child(
+                                h::Skeleton::new()
+                                    .id("skeleton-cover")
+                                    .w(px(218.))
+                                    .h(px(128.))
+                                    .radius(px(8.))
+                            )
+                            .child(
+                                gpui::div()
+                                    .flex()
+                                    .flex_col()
+                                    .gap(px(12.))
+                                    .child(
+                                        h::Skeleton::new()
+                                            .id("skeleton-line-0")
+                                            .w(px(218. * 0.6))
+                                            .h(px(12.))
+                                            .radius(px(8.))
+                                    )
+                                    .child(
+                                        h::Skeleton::new()
+                                            .id("skeleton-line-1")
+                                            .w(px(218. * 0.8))
+                                            .h(px(12.))
+                                            .radius(px(8.))
+                                    )
+                                    .child(
+                                        h::Skeleton::new()
+                                            .id("skeleton-line-2")
+                                            .w(px(218. * 0.4))
+                                            .h(px(12.))
+                                            .radius(px(8.))
+                                    ),
+                            )
+                            .into_any_element()]),
+                        cx
+                    ),
                 ),
                 (
                     "Text Content",
-                    specimen_body("skeleton-text", col(vec![gpui::div()
-                        .w(px(420.))
-                        .flex()
-                        .flex_col()
-                        .gap(px(12.))
-                        .children(
-                            [1.0_f32, 0.83, 0.66, 1.0, 0.5]
-                                .into_iter()
-                                .map(|f| h::Skeleton::new().w(px(420. * f)).h(px(16.))),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "skeleton-text",
+                        gpui::div()
+                            .w_full()
+                            .max_w(px(448.))
+                            .flex()
+                            .flex_col()
+                            .gap(px(12.))
+                            .children([6, 5, 4, 6, 3].into_iter().enumerate().map(|(i, sixths)| {
+                                h::Skeleton::new()
+                                    .id(("text-line", i))
+                                    .h(px(16.))
+                                    .radius(px(4.))
+                                    .sx(|el| el.w(gpui::relative(sixths as f32 / 6.)))
+                            }),)
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "User Profile",
-                    specimen_body("skeleton-profile", col(vec![gpui::div()
+                    specimen_body(
+                        "skeleton-profile",
+                        col(vec![gpui::div()
                         .flex()
                         .items_center()
                         .gap(px(12.))
@@ -497,104 +558,198 @@ impl Gallery {
                         .child(
                             gpui::div()
                                 .flex_shrink_0()
-                                .child(h::Skeleton::new().w(px(40.)).h(px(40.)).radius(px(20.))),
+                                .child(h::Skeleton::new().id("skeleton-profile-40").w(px(40.)).h(px(40.)).radius(px(20.))),
                         )
                         .child(
                             gpui::div()
                                 .flex()
                                 .flex_col()
                                 .gap(px(8.))
-                                .child(h::Skeleton::new().w(px(144.)).h(px(12.)))
-                                .child(h::Skeleton::new().w(px(96.)).h(px(12.))),
+                                .child(h::Skeleton::new().id("skeleton-profile-144").w(px(144.)).h(px(12.)).radius(px(8.)))
+                                .child(h::Skeleton::new().id("skeleton-profile-96").w(px(96.)).h(px(12.)).radius(px(8.))),
                         )
-                        .into_any_element()]), cx),
+                        .into_any_element()]),
+                        cx
+                    ),
                 ),
                 (
                     "List Items",
-                    specimen_body("skeleton-list", col((0..3)
-                        .map(|_| {
-                            gpui::div()
-                                .flex()
-                                .items_center()
-                                .gap(px(12.))
-                                .child(h::Skeleton::new().w(px(40.)).h(px(40.)))
-                                .child(
-                                    gpui::div()
-                                        .flex()
-                                        .flex_col()
-                                        .gap(px(8.))
-                                        .child(h::Skeleton::new().w(px(320.)).h(px(12.)))
-                                        .child(h::Skeleton::new().w(px(256.)).h(px(12.))),
-                                )
-                        })
-                        .els()), cx),
+                    specimen_body(
+                        "skeleton-list",
+                        gpui::div()
+                            .w_full()
+                            .max_w(px(384.))
+                            .flex()
+                            .flex_col()
+                            .gap(px(16.))
+                            .children((0..3_usize).map(|i| {
+                                gpui::div()
+                                    .flex()
+                                    .items_center()
+                                    .gap(px(12.))
+                                    .child(
+                                        h::Skeleton::new()
+                                            .id(("list-avatar", i))
+                                            .w(px(40.))
+                                            .h(px(40.))
+                                            .radius(px(8.)),
+                                    )
+                                    .child(
+                                        gpui::div()
+                                            .flex()
+                                            .flex_col()
+                                            .flex_1()
+                                            .min_w_0()
+                                            .gap(px(8.))
+                                            .child(
+                                                h::Skeleton::new()
+                                                    .id(("list-title", i))
+                                                    .h(px(12.))
+                                                    .radius(px(4.)),
+                                            )
+                                            .child(
+                                                h::Skeleton::new()
+                                                    .id(("list-detail", i))
+                                                    .h(px(12.))
+                                                    .radius(px(4.))
+                                                    .sx(|el| el.w(gpui::relative(0.8))),
+                                            ),
+                                    )
+                            }))
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "Grid",
-                    specimen_body("skeleton-grid", col(vec![gpui::div()
-                        .flex()
-                        .flex_wrap()
-                        .gap(px(16.))
-                        .children((0..6).map(|_| h::Skeleton::new().w(px(130.)).h(px(96.))))
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "skeleton-grid",
+                        gpui::div()
+                            .w_full()
+                            .max_w(px(576.))
+                            .grid()
+                            .grid_cols(3)
+                            .gap(px(16.))
+                            .children((0..3_usize).map(|i| {
+                                h::Skeleton::new()
+                                    .id(("grid-cell", i))
+                                    .h(px(96.))
+                                    .radius(px(12.))
+                            }))
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
-                    "Single Shimmer", "One shimmer runs across a whole group: the animation sits on the parent and is turned off on each child.",
-                    specimen_body("skeleton-single-shimmer", col(vec![
+                    "Single Shimmer",
+                    "One shimmer runs across the group. The individual placeholders stay still.",
+                    specimen_body(
+                        "skeleton-single-shimmer",
                         h::Skeleton::new()
-                            .w(px(422.))
+                            .id("shared-shimmer")
                             .h(px(96.))
+                            .radius(px(12.))
+                            .sx(|el| el.w_full().max_w(px(576.)).bg(gpui::transparent_black()))
                             .animation_type(herogpui_theme::SkeletonAnimation::Shimmer)
-                            .child(
-                                gpui::div()
-                                    .flex()
-                                    .gap(px(16.))
-                                    .children((0..3).map(|_| {
-                                        h::Skeleton::new()
-                                            .w(px(130.))
-                                            .h(px(96.))
-                                            .animation_type(herogpui_theme::SkeletonAnimation::None)
-                                    })),
-                            )
+                            .child(gpui::div().grid().grid_cols(3).gap(px(16.)).children(
+                                (0..3_usize).map(|i| {
+                                    h::Skeleton::new()
+                                        .id(("shared-cell", i))
+                                        .h(px(96.))
+                                        .radius(px(12.))
+                                        .animation_type(herogpui_theme::SkeletonAnimation::None)
+                                })
+                            ))
                             .into_any_element(),
-                    ]), cx),
+                        cx
+                    ),
                 ),
                 (
                     "Animation Types",
-                    row(vec![
-                        specimen_body("skeleton-animation-Shimmer", spec(
-                            "Shimmer",
-                            h::Skeleton::new()
-                                .w(px(160.))
-                                .h(px(80.))
-                                .animation_type(herogpui_theme::SkeletonAnimation::Shimmer),
-                            cx,
-                        ), cx),
-                        specimen_body("skeleton-animation-Pulse", spec(
-                            "Pulse",
-                            h::Skeleton::new()
-                                .w(px(160.))
-                                .h(px(80.))
-                                .animation_type(herogpui_theme::SkeletonAnimation::Pulse),
-                            cx,
-                        ), cx),
-                        specimen_body("skeleton-animation-None", spec(
-                            "None",
-                            h::Skeleton::new()
-                                .w(px(160.))
-                                .h(px(80.))
-                                .animation_type(herogpui_theme::SkeletonAnimation::None),
-                            cx,
-                        ), cx),
-                    ]),
+                    SkeletonAnimationGrid(
+                        [
+                            (
+                                "skeleton-animation-Shimmer",
+                                "Shimmer",
+                                herogpui_theme::SkeletonAnimation::Shimmer
+                            ),
+                            (
+                                "skeleton-animation-Pulse",
+                                "Pulse",
+                                herogpui_theme::SkeletonAnimation::Pulse
+                            ),
+                            (
+                                "skeleton-animation-None",
+                                "None",
+                                herogpui_theme::SkeletonAnimation::None
+                            ),
+                        ]
+                        .into_iter()
+                        .map(|(key, title, motion)| {
+                            specimen_body(
+                                key,
+                                gpui::div()
+                                    .flex()
+                                    .flex_col()
+                                    .gap(px(8.))
+                                    .child(
+                                        gpui::div()
+                                            .text_size(px(12.))
+                                            .line_height(px(16.))
+                                            .text_color(cx.colors().muted)
+                                            .child(title),
+                                    )
+                                    .child(
+                                        gpui::div()
+                                            .flex()
+                                            .flex_col()
+                                            .gap(px(12.))
+                                            .p(px(16.))
+                                            .children(
+                                                [(1., 80.), (0.6, 12.), (0.8, 12.)]
+                                                    .into_iter()
+                                                    .enumerate()
+                                                    .map(|(i, (width, height))| {
+                                                        h::Skeleton::new()
+                                                            .id((key, i))
+                                                            .h(px(height))
+                                                            .radius(px(8.))
+                                                            .animation_type(motion)
+                                                            .sx(|el| el.w(gpui::relative(width)))
+                                                    }),
+                                            ),
+                                    )
+                                    .into_any_element(),
+                                cx,
+                            )
+                        })
+                        .collect()
+                    )
+                    .into_any_element(),
                 ),
                 (
                     "Loading",
-                    specimen_body("skeleton-loading", col(vec![
-                        h::Skeleton::new().w(px(320.)).h(px(16.)).into_any_element(),
-                        h::Skeleton::new().w(px(260.)).h(px(16.)).into_any_element(),
-                        h::Skeleton::new().w(px(180.)).h(px(16.)).into_any_element(),
-                    ]), cx),
+                    specimen_body(
+                        "skeleton-loading",
+                        col(vec![
+                            h::Skeleton::new()
+                                .id("skeleton-loading-320")
+                                .w(px(320.))
+                                .h(px(16.))
+                                .into_any_element(),
+                            h::Skeleton::new()
+                                .id("skeleton-loading-260")
+                                .w(px(260.))
+                                .h(px(16.))
+                                .into_any_element(),
+                            h::Skeleton::new()
+                                .id("skeleton-loading-180")
+                                .w(px(180.))
+                                .h(px(16.))
+                                .into_any_element(),
+                        ]),
+                        cx
+                    ),
                 ),
             ],
             cx,
@@ -687,4 +842,16 @@ impl Gallery {
     }
 
     // -----------------------------------------------------------------------
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn skeleton_grid_follows_the_tagged_breakpoints() {
+        for (width, expected) in [(360., 1), (639., 1), (640., 2), (1023., 2), (1024., 3)] {
+            assert_eq!(skeleton_columns(px(width)), expected);
+        }
+    }
 }
