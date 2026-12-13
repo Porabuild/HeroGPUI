@@ -493,7 +493,10 @@ impl RenderOnce for ToggleButton {
                 }),
             );
         } else if let Some(label) = self.label {
-            el = el.child(label.to_string());
+            self.children.insert(0, label.into_any_element());
+        }
+        if is_grouped {
+            crate::button::shape_group_labels(&mut self.children);
         }
         // The interaction tracking belongs on the press slot, like Button:
         // key events dispatch along the focus path, which runs through the

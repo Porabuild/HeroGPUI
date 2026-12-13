@@ -643,6 +643,31 @@ struct ButtonMetrics {
     gap: Pixels,
 }
 
+/// GPUI rounds the intrinsic width of each text element up. In a row of
+/// joined controls those fractions accumulate. Measure inside the button so
+/// the font includes the resolved theme, size and weight of this member.
+#[derive(IntoElement)]
+struct GroupLabel(SharedString);
+
+impl RenderOnce for GroupLabel {
+    fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
+        let style = window.text_style();
+        let size = style.font_size.to_pixels(window.rem_size());
+        let width = util::shape_multiline_max_width(&self.0, &style.font(), size, window);
+        div().w(width).whitespace_nowrap().child(self.0)
+    }
+}
+
+pub(crate) fn shape_group_labels(children: &mut [AnyElement]) {
+    for child in children {
+        if let Some(text) = child.downcast_mut::<SharedString>() {
+            *child = GroupLabel(text.clone()).into_any_element();
+        } else if let Some(text) = child.downcast_mut::<&'static str>() {
+            *child = GroupLabel((*text).into()).into_any_element();
+        }
+    }
+}
+
 /// GPUI 0.3.0 only paints a monochrome SVG with a color on the SVG
 /// itself. Apply the shared Button / ToggleButton defaults to direct
 /// children. Explicit dimensions opt out of the layout defaults.
@@ -1106,7 +1131,10 @@ impl RenderOnce for Button {
                 }),
             );
         } else if let Some(label) = self.label {
-            el = el.child(label.to_string());
+            self.children.insert(0, label.into_any_element());
+        }
+        if self.group_edge.is_some() {
+            shape_group_labels(&mut self.children);
         }
         let icon_color = el
             .style()

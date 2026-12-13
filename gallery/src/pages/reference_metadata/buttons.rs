@@ -356,7 +356,7 @@ const BUTTON_GROUP_STATES: &[StateDoc] = &[
 ];
 
 const BUTTON_GROUP_STYLING: &[StyleDoc] = &[
-    StyleDoc { class_or_token: ".button-group", value: "inline-flex h-auto items-center justify-center gap-0", description: "Flex alignment and zero gap match; GPUI has no inline-flex display mode and relies on the parent layout for intrinsic width.", rust: "div flex items_center justify_center", status: ImplementationStatus::Partial },
+    StyleDoc { class_or_token: ".button-group", value: "inline-flex h-auto items-center justify-center gap-0", description: "Plain member labels use fractional text advances. GPUI relies on the parent layout for intrinsic group width.", rust: "div flex items_center justify_center", status: ImplementationStatus::Partial },
     StyleDoc { class_or_token: ".button-group--horizontal / --vertical", value: "flex-row / flex-col", description: "Both orientations match.", rust: "Orientation + flex_row/flex_col", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".button-group .button edge radii", value: "3xl outer corners; middle corners square; lone member fully rounded", description: "Only the first/last external corners retain the 24px Button radius, and a lone member keeps the full radius.", rust: "GroupEdge + group_radius", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".button-group .button pressed", value: "transform: none", description: "Grouped members skip Button's pressed-scale wrapper.", rust: "group_edge.is_none() gate", status: ImplementationStatus::Implemented },
@@ -1184,7 +1184,7 @@ const TOGGLE_BUTTON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".toggle-button-group",
         value: "inline-flex h-auto w-fit items-center justify-center gap-0",
-        description: "Connected group container.",
+        description: "Connected group with fractional advances for plain member labels.",
         rust: "flex + items_center + justify_center + gap(px(0.))",
         status: ImplementationStatus::Implemented,
     },

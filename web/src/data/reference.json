@@ -5762,7 +5762,7 @@
     "styling": [
       {
         "token": ".button-group",
-        "description": "Flex alignment and zero gap match; GPUI has no inline-flex display mode and relies on the parent layout for intrinsic width.",
+        "description": "Plain member labels use fractional text advances. GPUI relies on the parent layout for intrinsic group width.",
         "rust": "div flex items_center justify_center",
         "status": "partial"
       },
@@ -7762,7 +7762,7 @@
       },
       {
         "token": ".toggle-button-group",
-        "description": "Connected group container.",
+        "description": "Connected group with fractional advances for plain member labels.",
         "rust": "flex + items_center + justify_center + gap(px(0.))",
         "status": "implemented"
       },

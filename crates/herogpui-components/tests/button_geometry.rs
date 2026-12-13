@@ -140,6 +140,40 @@ fn default_geometry_stays_the_size_ladder(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn grouped_labels_keep_fractional_advances(cx: &mut TestAppContext) {
+    use herogpui_components::{ButtonGroup, ToggleButton, ToggleButtonGroup};
+
+    let buttons = sink();
+    let toggles = sink();
+    let (b, t) = (buttons.clone(), toggles.clone());
+    let cx = open_host_geometry(cx, move || {
+        let mut group = ButtonGroup::new();
+        let mut toggle_group = ToggleButtonGroup::new("fractional-toggles");
+        for i in 0_usize..5 {
+            group = group.button(Button::new(("member", i)).label("Search"));
+            toggle_group = toggle_group.child_toggle(
+                ToggleButton::new(("toggle", i))
+                    .aria_label("Search")
+                    .child("Search"),
+            );
+        }
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(gpui::div().flex().child(group).child(marker(&b)))
+            .child(gpui::div().flex().child(toggle_group).child(marker(&t)))
+            .into_any_element()
+    });
+    flush_frame(cx);
+    let expected = cx.update(|window, _| {
+        5. * (MD_PADDING_X + text_width(window.text_system(), "Search", 14., FontWeight::MEDIUM))
+    });
+    for actual in [origin_x(&buttons), origin_x(&toggles)] {
+        assert!(close(actual, expected), "expected {expected}, got {actual}");
+    }
+}
+
+#[gpui::test]
 fn width_fixes_the_box_and_beats_full_width(cx: &mut TestAppContext) {
     let plain_sink = sink();
     let both_sink = sink();
