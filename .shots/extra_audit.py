@@ -497,6 +497,7 @@ EXTRA_OK_SCOPED = {
     'Switch.aria_label': 'accessible-name-override',
     # v3.2.7 tabs/basic.tsx names Tabs.List with aria-label="Options"
     # and applies className="pt-4" to each Tabs.Panel.
+    'Table.aria_label': 'accessible-name-override',
     'Tabs.aria_label': 'accessible-name-override',
     'Tabs.panel_sx': 'no-classname',
     'TagGroup.aria_label': 'accessible-name-override',
@@ -533,6 +534,13 @@ EXTRA_OK_SCOPED = {
     # the repository's snake_case spelling and is documented in Table's
     # reference metadata and llms.txt.
     'Table.selection_behavior': 'documented-in-reference',
+    # Table.Column defaultWidth accepts fractional strings in React Stately
+    # 3.51.0 (private/table/TableUtils.mjs). The typed builder takes shares.
+    'Table.default_width_fr': 'documented-in-reference',
+    # Table.Cell children can be text. Keep it available to AccessKit
+    # without attempting to read it back from an opaque GPUI element.
+    'Table.from_text': 'composition',
+    'Table.from_labeled_cells': 'composition',
     # v3 composes Disclosure children; the monolithic GPUI group names each
     # disclosure and its body in one builder call.
     'DisclosureGroup.item': 'composition',

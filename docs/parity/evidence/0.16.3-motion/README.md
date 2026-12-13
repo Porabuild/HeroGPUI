@@ -811,3 +811,46 @@ At 360 × 640 in light mode, scroll down 1000 points at (180, 310). Both
 ports stop at 304 physical pixels of travel. Compare the first 976 rows
 of the bottom view to the last 976 rows of the top view on each renderer.
 Both overlaps are exact. Scrolling back up restored the original web frame.
+
+## Table sizing and accessibility
+
+[Table comparisons](table-tracks.json) cover both themes at 360 × 640
+and 1024 × 681 with a 2× plain stage and reduced motion. The baseline is
+the 3787c33e archive used above. Each record distinguishes a tagged demo
+from a supplemental composition. The latter is a local reference and
+cannot establish upstream example parity.
+
+Usage and Secondary Variant share the tagged four-column roster. For
+these two examples the header measurement takes the leftmost ink in
+each group of header glyphs. Use the first 35 physical rows starting at
+the first red-channel sample below 180 in light mode or above 113 in
+dark mode. Split columns on gaps over 25 pixels. The two ports agree
+on those positions within one pixel of the tagged examples. Across the
+eight frames, summed absolute RGB error fell 93.35% on macOS and 88.21%
+on web against the tagged reference.
+
+Replay the light Usage example at 360 × 640. Apply a horizontal wheel
+delta of −1000 at (180, 310) in GPUI or +1000 in Chrome. The 600px grid
+travels 248 logical pixels inside a 352px viewport on all three targets.
+Compare the overlapping 208 physical columns in the grid, rows [420, 852)
+and columns [504, 712) before scrolling against [8, 216) after scrolling.
+Changes remain at the rounded edges. The right endpoint is also compared
+directly with the tagged frame. The browser returned to its original
+pixels after the reverse wheel gesture.
+
+The accessibility record compares a foreground macOS AX traversal with
+Chrome's accessibility tree at desktop width. It retains direct cell
+names separately from names taken from a child checkbox. Chrome derives
+the container name from the checkbox, while macOS reports it on the child.
+The Variants example traverses the two grids in different orders. The
+multiset of names including nested checkbox labels matches for every
+example. Web positions are DOM ARIA properties. None of these checks
+measures screen reader speech.
+
+Across the full Table set, summed web-to-native absolute RGB error fell
+50.56%. No full frame matched exactly. Relative to the tagged demos, the
+aggregate improved but both ports still have larger errors in Async
+Loading, Column Resizing, Custom Cells, Empty State, Expandable Rows and
+Selection. Content, row counts, custom controls and text rendering differ.
+The supplemental Loading and Selection Behavior comparisons also worsened
+on both ports, and Variants worsened on macOS. Keep these cases open.

@@ -1171,6 +1171,40 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
       if (JSON.stringify(axes) !== JSON.stringify(expected))
         throw Error(`Separator ${section} orientations ${JSON.stringify(axes)}`);
     }
+    await show("table");
+    await expectNode("grid", "Team members");
+    await expectNode("rowheader", "Kate Moore");
+    await expectNode("gridcell", "kate@acme.com");
+    await show("table", "Narrow Width");
+    // The last track starts beyond this example's 320px viewport.
+    await expectNode("columnheader", "Department");
+    await expectNode("gridcell", "Engineering");
+    await show("table", "Virtualization");
+    await expectNode("grid", "Virtualized table with 1000 rows");
+    const hasPositions = await evaluate(
+      cdp,
+      `!!document.querySelector('[role="grid"][aria-rowcount="1001"][aria-colcount="2"]'
+        + ' [role="row"][aria-rowindex="1"] [role="gridcell"][aria-colindex="2"]')`,
+    );
+    if (!hasPositions) throw Error("Virtual table lost its collection size or cell positions");
+    await show("table", "Selection");
+    const member = "Select Tony Reichert";
+    const widths = () =>
+      evaluate(
+        cdp,
+        `[...document.querySelectorAll('[role="columnheader"]')].map(el=>el.getBoundingClientRect().width)`,
+      );
+    await expectNode("checkbox", member, { checked: "false" });
+    const before = await widths();
+    for (const checked of ["true", "false"]) {
+      await evaluate(
+        cdp,
+        `document.querySelector('[role="checkbox"][aria-label="${member}"]').click()`,
+      );
+      await expectNode("checkbox", member, { checked });
+      if (JSON.stringify(await widths()) !== JSON.stringify(before))
+        throw Error("Selecting a row changed the table column widths");
+    }
     await show("disclosure");
     const disclosure = "Preview HeroUI Native";
     const expectTriggerFirst = async () => {

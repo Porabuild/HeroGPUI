@@ -1,0 +1,27 @@
+{
+  "kind": "native-route-smoke",
+  "schema_version": 1,
+  "recorded_on": "2026-12-13",
+  "source_sha256": "bf0a32725a9bc6ebbacf309bf3f6dacc3d98808a373aa6836b63cce1b29a7d7a",
+  "native_binary_sha256": "9e550a91dae8c2a9561f474154cba69ded38af69701dfc6604c2c201d46e9ea6",
+  "platform": "macOS arm64",
+  "route_list": ".shots/smoke.ps1",
+  "route_list_sha256": "5c1ca9c2013633879d7667a42794ea6ae49ae040af93f79458077d9faea9c2be",
+  "accessibility": "Activated through the native AX client before navigating. One live gallery window.",
+  "request_options": {
+    "reset": true,
+    "preview": "gallery",
+    "theme": "light",
+    "motion": "reduce",
+    "overlays": false
+  },
+  "assertion": "Each route must acknowledge its own frame sequence with the process alive.",
+  "coverage_limit": "Focused full pages only. No individual states, speech or visual assertions.",
+  "routes": [
+    {
+      "page": "Table",
+      "seq": "route-1",
+      "result": "ack"
+    }
+  ]
+}

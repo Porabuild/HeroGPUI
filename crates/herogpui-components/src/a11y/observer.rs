@@ -147,8 +147,19 @@ impl Element for Marker {
         let Some((_, path)) = id.and_then(|id| id.split_last()) else {
             return;
         };
-        let bounds = bounds.intersect(&window.content_mask().bounds);
-        if bounds.size.width > gpui::px(0.) && bounds.size.height > gpui::px(0.) {
+        // A horizontal scroller can hide one column of a visible row.
+        // Keep that cell in reading order with zero hit width. Do not expose
+        // clipped controls or rows outside the vertical viewport.
+        let mask = window.content_mask().bounds;
+        let column = node.column_index().is_some()
+            && matches!(
+                node.role(),
+                super::Role::ColumnHeader | super::Role::RowHeader | super::Role::GridCell
+            )
+            && mask.size.width > gpui::px(0.)
+            && bounds.size.width > gpui::px(0.);
+        let bounds = bounds.intersect(&mask);
+        if (bounds.size.width > gpui::px(0.) || column) && bounds.size.height > gpui::px(0.) {
             cx.global::<Frame>().0.borrow_mut().push(PaintedControl {
                 path: path.to_vec(),
                 is_separator: self.is_separator,

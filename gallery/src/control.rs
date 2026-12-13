@@ -17,7 +17,7 @@
 //!
 //! `input` runs after the requested view draws: space-separated `move`,
 //! `drag` (move with the left button held), `down`, `up`, `click` (each
-//! `:x,y` in window points), `scroll:x,y,dy`, `key:<keystroke>`,
+//! `:x,y` in window points), `scroll:x,y,dy`, `scroll-x:x,y,dx`, `key:<keystroke>`,
 //! `type:<text>` (`_` types a space), `exit` (pointer leaves the window) and
 //! `wait:<ms>`. They are dispatched through `Window::dispatch_event`, so
 //! hover, press and keyboard modality follow real input; the ack follows the
@@ -344,7 +344,7 @@ pub(crate) enum Step {
     Down(gpui::Point<gpui::Pixels>),
     Up(gpui::Point<gpui::Pixels>),
     Click(gpui::Point<gpui::Pixels>),
-    Scroll(gpui::Point<gpui::Pixels>, f32),
+    Scroll(gpui::Point<gpui::Pixels>, gpui::Point<gpui::Pixels>),
     Key(String),
     Type(String),
     Exit,
@@ -376,12 +376,21 @@ fn parse_steps(raw: &str) -> Result<Vec<Step>, String> {
                 "down" => Step::Down(parse_point(arg)?),
                 "up" => Step::Up(parse_point(arg)?),
                 "click" => Step::Click(parse_point(arg)?),
-                "scroll" => {
-                    let (at, dy) = arg
+                "scroll" | "scroll-x" => {
+                    let (at, delta) = arg
                         .rsplit_once(',')
-                        .ok_or_else(|| format!("expected x,y,dy: {arg}"))?;
-                    let dy = dy.parse().map_err(|_| format!("bad delta: {dy}"))?;
-                    Step::Scroll(parse_point(at)?, dy)
+                        .ok_or_else(|| format!("expected x,y,delta: {arg}"))?;
+                    let amount = delta
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|v| v.is_finite())
+                        .ok_or_else(|| format!("bad delta: {delta}"))?;
+                    let (dx, dy) = if verb == "scroll-x" {
+                        (amount, 0.)
+                    } else {
+                        (0., amount)
+                    };
+                    Step::Scroll(parse_point(at)?, gpui::point(gpui::px(dx), gpui::px(dy)))
                 }
                 "key" if !arg.is_empty() => Step::Key(arg.to_owned()),
                 "type" if !arg.is_empty() => Step::Type(arg.replace('_', " ")),
@@ -441,11 +450,11 @@ pub(crate) fn dispatch_step(step: &Step, window: &mut Window, cx: &mut App) -> R
             window.dispatch_event(down(*at), cx);
             window.dispatch_event(up(*at), cx);
         }
-        Step::Scroll(at, dy) => {
+        Step::Scroll(at, delta) => {
             window.dispatch_event(
                 PlatformInput::Scroll(ScrollEvent {
                     position: *at,
-                    delta: ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(*dy))),
+                    delta: ScrollDelta::Pixels(*delta),
                     ..Default::default()
                 }),
                 cx,
@@ -921,6 +930,21 @@ mod tests {
     use super::*;
     use gpui::{prelude::*, Focusable, TestAppContext};
     use herogpui_theme::ThemeProvider;
+
+    #[test]
+    fn scroll_steps_preserve_axis_and_direction() {
+        let at = parse_point("20,50").unwrap();
+        assert_eq!(
+            parse_steps("scroll:20,50,-30 scroll-x:20,50,40").unwrap(),
+            vec![
+                Step::Scroll(at, parse_point("0,-30").unwrap()),
+                Step::Scroll(at, parse_point("40,0").unwrap())
+            ]
+        );
+        for bad in ["scroll-x:20,50", "scroll-x:20,50,NaN", "scroll:20,50,inf"] {
+            assert!(parse_steps(bad).is_err());
+        }
+    }
 
     fn open_gallery(cx: &mut TestAppContext) -> WindowHandle<Gallery> {
         cx.update(|cx| {

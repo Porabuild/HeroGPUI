@@ -88,7 +88,10 @@ python3 .shots/native_capture.py --page Button --section Usage \
 ```
 
 `--input` uses the gallery's `Window::dispatch_event` path, with coordinates
-in logical points. The pointer on the user's desktop stays put. See
+in logical points. Use `scroll:x,y,dy` for vertical wheel input and
+`scroll-x:x,y,dx` for horizontal input. For example, `scroll-x:180,310,-1000`
+reveals the trailing columns of Table Usage in a 360 × 640 window.
+The pointer on the user's desktop stays put. See
 `gallery/src/control.rs` for the step grammar. Each action receives time to
 draw and `wait:<ms>` adds a pause. Increase `--ack-timeout-ms` for long
 sequences. `--settle-ms` defaults to 500 and accepts zero. Intervals are

@@ -3,8 +3,8 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "74845caef2ed7c819384c373e3c448453c3014c8f0a9d5e7a3afd176681c270c",
-  "source_snapshot_sha256": "7df53adaf8eeb26dd02e19ece3d395bdb21e67f5b42ee2b7f4279990734b4f03",
+  "inventory_verification_sha256": "99c4ecac714e76c664ba2075c87956f4d06cd434cc1208051bfdecdf1717f5f9",
+  "source_snapshot_sha256": "bf0a32725a9bc6ebbacf309bf3f6dacc3d98808a373aa6836b63cce1b29a7d7a",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
@@ -10113,7 +10113,7 @@
       "path": "docs/parity/runs/native-alert-routes.json",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 0,
         "fail": 0,
@@ -10175,6 +10175,19 @@
       "failing_ids": []
     },
     {
+      "path": "docs/parity/runs/native-table-routes.json",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "current": true,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 0,
+      "failing_ids": []
+    },
+    {
       "path": "docs/parity/runs/native-tag-group-routes.json",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
@@ -10191,7 +10204,7 @@
       "path": "docs/parity/runs/wasm-alert-639.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 5,
         "fail": 0,
@@ -10204,7 +10217,7 @@
       "path": "docs/parity/runs/wasm-alert-640.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 5,
         "fail": 0,
@@ -10217,7 +10230,7 @@
       "path": "docs/parity/runs/wasm-alert-narrow.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 5,
         "fail": 0,
@@ -10230,7 +10243,7 @@
       "path": "docs/parity/runs/wasm-alert-wide.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 5,
         "fail": 0,
@@ -10305,6 +10318,32 @@
       "failing_ids": []
     },
     {
+      "path": "docs/parity/runs/wasm-table-narrow.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": true,
+      "counts": {
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 21,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-table-wide.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": true,
+      "counts": {
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 21,
+      "failing_ids": []
+    },
+    {
       "path": "docs/parity/runs/wasm-tag-group-narrow.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
@@ -10331,7 +10370,7 @@
       "failing_ids": []
     }
   ],
-  "sections_with_current_passing_run": 5,
+  "sections_with_current_passing_run": 21,
   "notes": [
     "This report summarizes the inventory; it does not establish visual or interaction parity.",
     "Gallery-section seeds must be expanded into concrete variant/state specimens before verification.",

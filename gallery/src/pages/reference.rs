@@ -4264,8 +4264,13 @@ impl Widget {
                 "{owner}::{prop} should stay Partial"
             );
         }
+        assert!(metadata.api.iter().any(|entry| {
+            entry.owner == "Table.Content"
+                && entry.prop == "aria-label"
+                && entry.rust == "aria_label(label)"
+                && entry.status == reference_metadata::ImplementationStatus::Implemented
+        }));
         for (owner, prop) in [
-            ("Table.Content", "aria-label"),
             ("Table.Content", "dragAndDropHooks"),
             ("Table.Content", "keyboardNavigationBehavior"),
             ("Table.Cell", "colSpan"),

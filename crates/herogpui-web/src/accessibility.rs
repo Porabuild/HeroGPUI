@@ -65,6 +65,9 @@ fn publish(controls: Vec<PaintedControl>, window: &Window) {
             "haspopup": n.has_popup().map(|v| format!("{v:?}").to_lowercase()),
             "current": n.aria_current().map(|v| format!("{v:?}").to_lowercase()),
             "orientation": n.orientation().map(|v| format!("{v:?}").to_lowercase()),
+            "level": n.level(), "posinset": n.position_in_set(), "setsize": n.size_of_set(),
+            "rowindex": n.row_index(), "colindex": n.column_index(),
+            "rowcount": n.row_count(), "colcount": n.column_count(),
             "value": n.value(), "valuenow": n.numeric_value(),
             "valuemin": n.min_numeric_value(), "valuemax": n.max_numeric_value()
         })
@@ -88,7 +91,7 @@ pub fn control_action(key: String, click: bool) {
             .controls
             .iter()
             .find(|control| id(&control.path) == key)?;
-        if target.node.is_disabled() {
+        if target.node.is_disabled() || target.bounds.is_empty() {
             return None;
         }
         Some((

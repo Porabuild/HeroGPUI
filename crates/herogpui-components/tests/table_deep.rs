@@ -1836,7 +1836,19 @@ fn table_header_and_cells_keep_pinned_line_heights(cx: &mut TestAppContext) {
                 px(40.),
                 "two 20px cell lines; virtual={virtual_rows}, host={leading:?}"
             );
-            assert_eq!(bounds.origin.y, px(65.), "two 16px header lines, 20px header padding, 1px separator and 12px cell padding; virtual={virtual_rows}, host={leading:?}");
+            assert_eq!(
+                bounds.origin.y,
+                px(if virtual_rows { 65. } else { 64. }),
+                "two 16px lines, 20px header padding, 12px cell padding and a 1px header edge only on virtual divs; virtual={virtual_rows}, host={leading:?}"
+            );
+            if !virtual_rows {
+                let track = cx.debug_bounds("table-row-track-0-0").expect("body cell");
+                assert_eq!(
+                    track.size.height,
+                    px(65.),
+                    "40px text + 24px padding + 1px final cell edge"
+                );
+            }
         }
     }
 }

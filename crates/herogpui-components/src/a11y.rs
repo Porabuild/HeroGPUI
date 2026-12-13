@@ -631,6 +631,10 @@ pub trait A11y: StatefulInteractiveElement + Sized {
     /// ports with the attribute. `index + 1` is applied here so no call site
     /// has to remember that ARIA counts from one.
     fn a11y_set_position(self, index: usize, size: usize) -> Self {
+        record(|node| {
+            node.set_position_in_set(index + 1);
+            node.set_size_of_set(size);
+        });
         self.aria_position_in_set(index + 1).aria_size_of_set(size)
     }
 
@@ -640,6 +644,7 @@ pub trait A11y: StatefulInteractiveElement + Sized {
     /// write `'aria-level': node.level + 1` on a tree row, so the same `+ 1`
     /// happens here.
     fn a11y_level(self, depth: usize) -> Self {
+        record(|node| node.set_level(depth + 1));
         self.aria_level(depth + 1)
     }
 
@@ -653,6 +658,10 @@ pub trait A11y: StatefulInteractiveElement + Sized {
     /// not the rendered window's; a caller that cannot know the total must
     /// not call this.
     fn a11y_grid_size(self, rows: usize, columns: usize) -> Self {
+        record(|node| {
+            node.set_row_count(rows);
+            node.set_column_count(columns);
+        });
         self.aria_row_count(rows).aria_column_count(columns)
     }
 
@@ -661,6 +670,7 @@ pub trait A11y: StatefulInteractiveElement + Sized {
     /// `.../grid/useGridRow.mjs`: `if (isVirtualized) rowProps['aria-rowindex']
     /// = node.index + 1; // aria-rowindex is 1 based`.
     fn a11y_row_index(self, index: usize) -> Self {
+        record(|node| node.set_row_index(index + 1));
         self.aria_row_index(index + 1)
     }
 
@@ -671,6 +681,7 @@ pub trait A11y: StatefulInteractiveElement + Sized {
     /// gated on virtualization — a table collection always knows a cell's
     /// column.
     fn a11y_column_index(self, index: usize) -> Self {
+        record(|node| node.set_column_index(index + 1));
         self.aria_column_index(index + 1)
     }
 

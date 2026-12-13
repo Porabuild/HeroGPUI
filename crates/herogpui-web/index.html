@@ -318,7 +318,8 @@
             const [x, y, width, height] = row.bounds;
             Object.assign(el.style, { left: x+'px', top: y+'px', width: width+'px', height: height+'px' });
             for (const attr of ['label', 'description', 'placeholder', 'expanded', 'selected',
-                                'haspopup', 'current', 'orientation', 'valuemin', 'valuemax', 'valuenow']) {
+                                'haspopup', 'current', 'orientation', 'valuemin', 'valuemax', 'valuenow',
+                                'level', 'posinset', 'setsize', 'rowindex', 'colindex', 'rowcount', 'colcount']) {
               set(el, 'aria-' + attr, row[attr]);
             }
             for (const attr of ['disabled', 'invalid', 'required', 'readonly']) {

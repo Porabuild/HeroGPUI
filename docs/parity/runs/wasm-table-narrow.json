@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "kind": "wasm-smoke",
+  "recorded_on": "2026-12-13",
+  "artifact": {
+    "inputsSha256": "ce45a29054589a83c130fb9946885e56e1c731aa3d71641523c46a6e7ebd5bcd",
+    "artifactSha256": "e4ef045f662aa5d7561189d8a14adf3c5d0505eca026817ae02d0cbb99c9e2af",
+    "glueSha256": "a9cbec45d755f364b58e0ed85b0d58b8eaa4106a339a195c25f4aaaae85b37cf",
+    "commit": null,
+    "source": "local"
+  },
+  "browser": "Chrome/159.0.8154.59",
+  "requestedAngleBackend": "metal",
+  "platform": "darwin-arm64",
+  "stillMotion": "reduce",
+  "stage": "plain",
+  "timeFieldLocalTime": "12:00:00",
+  "viewport": "360x640@2",
+  "boot_ms": 271,
+  "checks": [
+    {
+      "name": "boot",
+      "result": "pass",
+      "detail": "271 ms"
+    },
+    {
+      "name": "blank-baseline",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "motion:button/Loading",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "pointer-exit:button/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "accessibility:live-controls",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:input/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:text-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:text-area/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:search-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:number-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:table-horizontal",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:scroll-shadow-horizontal",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:scroll-shadow-shift",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:table-shift",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:page-vertical",
+      "result": "pass",
+      "detail": null
+    }
+  ],
+  "examples": [
+    {
+      "id": "gallery/table/usage",
+      "story": "table",
+      "section": "Usage",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "19d8a7f68c9f62a5075f3c0ea48d8b0cbb45709a0895bc3651068aca67f4c356",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/secondary-variant",
+      "story": "table",
+      "section": "Secondary Variant",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "c57d1a59d584803131b5b3b0037c9c5eafa8489dd89f3978c5d9c90095d2666f",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/async-loading",
+      "story": "table",
+      "section": "Async Loading",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "3f4cd23d574c25d361ec724a2eecbaca996a150227fe926779a380b572138230",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/sorting",
+      "story": "table",
+      "section": "Sorting",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "a706fe0c9077bb72633e6d8b788637da6797497102eafc2f78c48c80c6150e1a",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/selection",
+      "story": "table",
+      "section": "Selection",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "22f0a98d67f7868a68af01696883f0ccb0c115524be1572c7dcbf0d9ded97f4c",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/expandable-rows",
+      "story": "table",
+      "section": "Expandable Rows",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "aeeb82726272e100ebb783c05b52ce7589cbc71a980be05a8a23e3badf15bbdf",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/pagination",
+      "story": "table",
+      "section": "Pagination",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "e4a0b917955e7cb8c853ccea6002d7217e1cefe61142a77c8aa4401265e9099b",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/column-resizing",
+      "story": "table",
+      "section": "Column Resizing",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "b6d9ba945a0e900f05801196ffb4321cb553c55e15bb70a7ea38c2ef15a4dc2d",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/empty-state",
+      "story": "table",
+      "section": "Empty State",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "2da042c763724197af3256273cc12d951c889631755538eed5705c769f5bd84a",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/virtualization",
+      "story": "table",
+      "section": "Virtualization",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "02825d8393a0979ce32ab9f752a7f259b5d3a55ce50e2f627f4c041fbc976f5b",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/variable-row-heights",
+      "story": "table",
+      "section": "Variable Row Heights",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "0f7d977890d1116744356eca44e2e738ca39b2207672fb1b289acae5ac90836a",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/custom-cells",
+      "story": "table",
+      "section": "Custom Cells",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "f980feb5d3a5501f940fc670cd1136ce358cec8f14f99630eac0908873d2f213",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/row-hover",
+      "story": "table",
+      "section": "Row Hover",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "65b7fa4e4630da642c7ec18b1a1f0a0e8be598c9a1da6ef91923796f9c4d82fb",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/variants",
+      "story": "table",
+      "section": "Variants",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "63aa6738fd98f54f93740e5d15a2e11c9442d5dbaaf08b9cae2e43a63f73048a",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/custom-sort-indicator",
+      "story": "table",
+      "section": "Custom sort indicator",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "2dac2c66ce70a8c0912e35da4b1985311dd2a2c989d43c0f764b3f725e7bbb34",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/selection-behavior",
+      "story": "table",
+      "section": "Selection Behavior",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "1b9907006683c3e34eee9cdb23839b04f94a52859cc72084a72c02b58ce6b562",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/narrow-width",
+      "story": "table",
+      "section": "Narrow Width",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "1a43279df01b56b3ba3a096fdebca147916a3504c3e8196b503f32abbae1c238",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/loading",
+      "story": "table",
+      "section": "Loading",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "775575a19b46dc1ac09899f487cb4c4bd41c9088101cc0e6470f5dace006023c",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/column-reordering",
+      "story": "table",
+      "section": "Column Reordering",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "8e8f392a2112eedb900fe5669c40e92004c25f6661129ae1285a7adfe43b034e",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/cell-selection",
+      "story": "table",
+      "section": "Cell Selection",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "915c4ba98b067fa8d333bdbe57dc15a1919934182ae3316f7c409ef79d75b624",
+      "detail": null
+    },
+    {
+      "id": "gallery/table/frozen-columns",
+      "story": "table",
+      "section": "Frozen Columns",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "bfe2fceeccd372e9aecd83477668c4a3810afe77d6fcfbcc147ebf506943cc50",
+      "detail": null
+    }
+  ],
+  "allowlist": {},
+  "summary": {
+    "examples": 21,
+    "passed": 21,
+    "failed": 0,
+    "checks_failed": 0
+  }
+}
