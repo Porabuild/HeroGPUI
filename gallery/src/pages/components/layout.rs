@@ -320,7 +320,7 @@ impl Gallery {
                     // a heading block and a `Blog | Docs | Source` row.
                     gpui::div()
                         .max_w(px(448.)).flex().flex_col()
-                        .font_family(crate::app::BODY_FONT).text_size(px(16.)).line_height(px(24.))
+                        .font_family(crate::app::FONT_FAMILY).text_size(px(16.)).line_height(px(24.))
                         .child(gpui::div().flex().flex_col().gap(px(4.))
                             .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
                                 .child("HeroUI v3 Components"))
