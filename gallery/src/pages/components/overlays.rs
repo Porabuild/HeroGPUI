@@ -2374,47 +2374,77 @@ impl Gallery {
                     "Placement",
                     specimen_body(
                         "tt-placement",
-                        row(h::TooltipPlacement::ALL
-                            .iter()
-                            .map(|p| {
-                                h::Tooltip::new(p.label())
-                                    .placement(*p)
-                                    .show_arrow(true)
+                        gpui::div()
+                            .grid()
+                            .grid_cols(3)
+                            .gap(px(16.))
+                            .child(
+                                gpui::div()
+                                    .col_start(2)
+                                    .row_start(2)
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .text_size(px(14.))
+                                    .line_height(px(20.))
+                                    .text_color(cx.colors().muted)
+                                    .child("Hover buttons"),
+                            )
+                            .children([
+                                ("Top", h::TooltipPlacement::Top, 2, 1),
+                                ("Left", h::TooltipPlacement::Left, 1, 2),
+                                ("Right", h::TooltipPlacement::Right, 3, 2),
+                                ("Bottom", h::TooltipPlacement::Bottom, 2, 3),
+                            ].into_iter().map(|(label, placement, column, row)| {
+                                gpui::div()
+                                    .col_start(column)
+                                    .row_start(row)
                                     .child(
-                                        h::Button::new(el_id(format!("tip-{}", p.label())))
-                                            .label(p.label())
-                                            .variant(Variant::Secondary)
-                                            .into_any_element(),
+                                        h::Tooltip::new(format!("{label} placement"))
+                                            .delay(0)
+                                            .placement(placement)
+                                            .show_arrow(true)
+                                            .child(
+                                                h::Button::new(el_id(format!("tip-{}", placement.label())))
+                                                    .label(label)
+                                                    .variant(Variant::Tertiary)
+                                                    // Equal grid tracks follow the center label's width.
+                                                    .width(px(93.5)),
+                                            ),
                                     )
-                                    .into_any_element()
-                            })
-                            .collect()),
+                            }))
+                            .into_any_element(),
                         cx,
                     ),
                 ),
                 (
                     "With Arrow",
-                    row(vec![
-                        h::Tooltip::new("With an arrow")
-                            .show_arrow(true)
-                            // `offset` is the gap between trigger and panel.
-                            .offset(px(10.))
-                            .radius(px(4.))
-                            .child(
-                                h::Button::new("tt-arrow-on")
-                                    .label("Arrow")
-                                    .variant(Variant::Secondary),
-                            )
-                            .into_any_element(),
-                        h::Tooltip::new("Without one")
-                            .show_arrow(false)
-                            .child(
-                                h::Button::new("tt-arrow-off")
-                                    .label("No arrow")
-                                    .variant(Variant::Secondary),
-                            )
-                            .into_any_element(),
-                    ]),
+                    gpui::div()
+                        .flex()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::Tooltip::new("Tooltip with arrow indicator")
+                                .delay(0)
+                                .show_arrow(true)
+                                .child(
+                                    h::Button::new("tt-arrow-on")
+                                        .label("With Arrow")
+                                        .variant(Variant::Secondary),
+                                ),
+                        )
+                        .child(
+                            h::Tooltip::new("Custom offset from trigger")
+                                .delay(0)
+                                .show_arrow(true)
+                                .offset(px(12.))
+                                .child(
+                                    h::Button::new("tt-arrow-offset")
+                                        .label("Custom Offset")
+                                        .variant(Variant::Primary),
+                                ),
+                        )
+                        .into_any_element(),
                 ),
                 (
                     "Without Animation",

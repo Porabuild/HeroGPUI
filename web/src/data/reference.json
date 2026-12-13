@@ -20914,7 +20914,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Tooltip body content; the port accepts text rather than arbitrary elements.",
+        "description": "Pass the accessible text to Tooltip::new and optionally render custom content with Tooltip::body.",
         "rustOwner": "Tooltip",
         "rust": "new(content)",
         "status": "partial"

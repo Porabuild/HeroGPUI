@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "3c658f0df424749950d610ca70e7b2d105310930ac0263516be9b85a0b7556c0",
+  "inputsSha256": "9b227d3a766d0e4cb36e41534730044ea0ee01e43af656ad82f37d4440219860",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -3243,7 +3243,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "tooltip/Placement": {
-      "codeSha256": "6ee185f0c7eed5a8312f49c5de783bd4ee36c338b0d1a191e38bd5ece68c6868",
+      "codeSha256": "6dc151bb40d8178a1b8a1b08c344b3b5a84758eae94557f8fcf639cca293bffe",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "tooltip/Presenter Boundary": {
@@ -3259,7 +3259,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "tooltip/With Arrow": {
-      "codeSha256": "9455cf6687841d2960a73d01eb3c1a3db296351202a6d6103f79682b0727402d",
+      "codeSha256": "cd21cde117ddf1a7a8bc12d83e269f213c3410339838c9b84e79067d4a061b68",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "tooltip/Without Animation": {
