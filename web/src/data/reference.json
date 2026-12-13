@@ -5611,7 +5611,7 @@
         "prop": "variant",
         "type": "'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'",
         "default": "—",
-        "description": "Supplies a default variant to direct Button members while preserving explicit child variants; unset members keep Button's own default. The pinned context type is ButtonProps['variant'], so all seven values inherit.",
+        "description": "Supplies a default variant to direct Button members while preserving explicit child variants; unset members keep Button's own default. The pinned context type accepts all seven Button variants. The gallery shows danger-soft separately from the six tagged examples.",
         "rustOwner": "ButtonGroup",
         "rust": "variant(Variant) + Button::group_defaults",
         "status": "implemented"
@@ -5728,7 +5728,7 @@
       {
         "state": "Disabled",
         "selector": "ButtonGroup isDisabled context",
-        "description": "Unset children inherit disabled; an explicit child false overrides it.",
+        "description": "The first group disables every child. In the second group the last button overrides the inherited disabled state.",
         "rust": "Button::group_defaults precedence",
         "status": "implemented"
       },
@@ -24387,7 +24387,7 @@
         "prop": "variant",
         "type": "\"transparent\" | \"default\" | \"secondary\" | \"tertiary\"",
         "default": "\"default\"",
-        "description": "Semantic variant indicating prominence level. Transparent paints nothing — no border, no background, no shadow, the full content box — while every other level fills and carries the surface shadow.",
+        "description": "Transparent keeps the full content box without a fill, border or shadow. Default, secondary and tertiary use their surface fills and the surface shadow. The Variants example shows all four at 320px.",
         "rustOwner": "Card",
         "rust": "variant(CardVariant)",
         "status": "implemented"

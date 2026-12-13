@@ -695,50 +695,119 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    col(Variant::GROUP
-                        .iter()
-                        .filter_map(|v| {
-                            let key = format!("bgroup-v-{v:?}");
-                            crate::control::specimen_wanted(&key, cx).then(|| {
-                                h::ButtonGroup::new()
-                                    .variant(*v)
-                                    .separators(true)
-                                    .button(
-                                        h::Button::new(el_id(format!("bgv-{v:?}-1"))).label("One"),
-                                    )
-                                    .button(
-                                        h::Button::new(el_id(format!("bgv-{v:?}-2"))).label("Two"),
-                                    )
-                            })
-                        })
-                        .els()),
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(24.))
+                        .children(
+                            Variant::GROUP
+                                .into_iter()
+                                .filter(|v| *v != Variant::DangerSoft)
+                                .filter_map(|v| {
+                                    let key = format!("bgroup-v-{v:?}");
+                                    crate::control::specimen_wanted(&key, cx).then(|| {
+                                        gpui::div()
+                                            .flex()
+                                            .flex_col()
+                                            .items_start()
+                                            .gap(px(8.))
+                                            .child(
+                                                gpui::div()
+                                                    .text_size(px(14.))
+                                                    .line_height(px(20.))
+                                                    .text_color(cx.colors().muted)
+                                                    .child(v.label()),
+                                            )
+                                            .child(
+                                                h::ButtonGroup::new()
+                                                    .variant(v)
+                                                    .separators(true)
+                                                    .button(
+                                                        h::Button::new(el_id(format!(
+                                                            "bgv-{v:?}-1"
+                                                        )))
+                                                        .label("First"),
+                                                    )
+                                                    .button(
+                                                        h::Button::new(el_id(format!(
+                                                            "bgv-{v:?}-2"
+                                                        )))
+                                                        .label("Second"),
+                                                    )
+                                                    .button(
+                                                        h::Button::new(el_id(format!(
+                                                            "bgv-{v:?}-3"
+                                                        )))
+                                                        .label("Third"),
+                                                    ),
+                                            )
+                                    })
+                                })
+                        )
+                        .into_any_element(),
+                ),
+                (
+                    "Danger Soft",
+                    "ButtonGroup also inherits the danger-soft variant from Button.",
+                    specimen_body(
+                        "bgroup-v-DangerSoft",
+                        h::ButtonGroup::new()
+                            .variant(Variant::DangerSoft)
+                            .separators(true)
+                            .button(h::Button::new("bgv-DangerSoft-1").label("First"))
+                            .button(h::Button::new("bgv-DangerSoft-2").label("Second"))
+                            .button(h::Button::new("bgv-DangerSoft-3").label("Third"))
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "Sizes",
-                    col(Size::ALL
-                        .iter()
-                        .filter_map(|sz| {
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(16.))
+                        .children(Size::ALL.into_iter().filter_map(|sz| {
                             let key = format!("bgroup-size-{sz:?}");
                             crate::control::specimen_wanted(&key, cx).then(|| {
-                                h::ButtonGroup::new()
-                                    .variant(Variant::Secondary)
-                                    .size(*sz)
-                                    .separators(true)
-                                    .button(
-                                        h::Button::new(el_id(format!("bgs-{sz:?}-1")))
-                                            .label("Left"),
+                                let label = if sz == Size::Md {
+                                    "Medium (default)"
+                                } else {
+                                    sz.label()
+                                };
+                                gpui::div()
+                                    .flex()
+                                    .flex_col()
+                                    .items_start()
+                                    .gap(px(8.))
+                                    .child(
+                                        gpui::div()
+                                            .text_size(px(14.))
+                                            .line_height(px(20.))
+                                            .text_color(cx.colors().muted)
+                                            .child(label),
                                     )
-                                    .button(
-                                        h::Button::new(el_id(format!("bgs-{sz:?}-2")))
-                                            .label("Middle"),
-                                    )
-                                    .button(
-                                        h::Button::new(el_id(format!("bgs-{sz:?}-3")))
-                                            .label("Right"),
+                                    .child(
+                                        h::ButtonGroup::new()
+                                            .variant(Variant::Secondary)
+                                            .size(sz)
+                                            .separators(true)
+                                            .button(
+                                                h::Button::new(el_id(format!("bgs-{sz:?}-1")))
+                                                    .label("First"),
+                                            )
+                                            .button(
+                                                h::Button::new(el_id(format!("bgs-{sz:?}-2")))
+                                                    .label("Second"),
+                                            )
+                                            .button(
+                                                h::Button::new(el_id(format!("bgs-{sz:?}-3")))
+                                                    .label("Third"),
+                                            ),
                                     )
                             })
-                        })
-                        .els()),
+                        }))
+                        .into_any_element(),
                 ),
                 (
                     "Orientation",
@@ -853,13 +922,57 @@ impl Gallery {
                     "Disabled State",
                     specimen_body(
                         "bgroup-disabled",
-                        row(vec![h::ButtonGroup::new()
-                            .variant(Variant::Secondary)
-                            .is_disabled(true)
-                            .separators(true)
-                            .button(h::Button::new("bgd2-1").label("One"))
-                            .button(h::Button::new("bgd2-2").label("Two"))
-                            .into_any_element()]),
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(24.))
+                            .children(
+                                [
+                                    ("All buttons disabled", false),
+                                    ("Group disabled, but one button overrides", true),
+                                ]
+                                .into_iter()
+                                .map(|(label, enabled)| {
+                                    let third = h::Button::new(el_id(format!("bgd-{enabled}-3")));
+                                    gpui::div()
+                                        .flex()
+                                        .flex_col()
+                                        .items_start()
+                                        .gap(px(8.))
+                                        .child(
+                                            gpui::div()
+                                                .text_size(px(14.))
+                                                .line_height(px(20.))
+                                                .text_color(cx.colors().muted)
+                                                .child(label),
+                                        )
+                                        .child(
+                                            h::ButtonGroup::new()
+                                                .is_disabled(true)
+                                                .separators(true)
+                                                .button(
+                                                    h::Button::new(el_id(format!(
+                                                        "bgd-{enabled}-1"
+                                                    )))
+                                                    .label("First"),
+                                                )
+                                                .button(
+                                                    h::Button::new(el_id(format!(
+                                                        "bgd-{enabled}-2"
+                                                    )))
+                                                    .label("Second"),
+                                                )
+                                                .button(if enabled {
+                                                    third
+                                                        .is_disabled(false)
+                                                        .label("Third (enabled)")
+                                                } else {
+                                                    third.label("Third")
+                                                }),
+                                        )
+                                })
+                            )
+                            .into_any_element(),
                         cx
                     ),
                 ),
@@ -867,14 +980,11 @@ impl Gallery {
                     "Without Separator",
                     specimen_body(
                         "bgroup-without-separator",
-                        row(vec![h::ButtonGroup::new()
-                        .variant(Variant::Secondary)
-                        // v3: omit the `<ButtonGroup.Separator />` child
-                        // composition — the port's default draws no dividers.
-                        .button(h::Button::new("bgn-1").label("One"))
-                        .button(h::Button::new("bgn-2").label("Two"))
-                        .button(h::Button::new("bgn-3").label("Three"))
-                        .into_any_element()]),
+                        h::ButtonGroup::new()
+                            .button(h::Button::new("bgn-1").label("First"))
+                            .button(h::Button::new("bgn-2").label("Second"))
+                            .button(h::Button::new("bgn-3").label("Third"))
+                            .into_any_element(),
                         cx
                     ),
                 ),

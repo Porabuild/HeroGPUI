@@ -8,26 +8,6 @@ impl Gallery {
     // -----------------------------------------------------------------------
 
     pub fn page_card(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let card = |variant: h::CardVariant| {
-            h::Card::new()
-                .variant(variant)
-                .w(px(260.))
-                .radius(px(4.))
-                .child(
-                    h::CardHeader::new()
-                        .child(h::CardTitle::new().child("Daily report"))
-                        .child(h::CardDescription::new().child("Traffic summary for the week")),
-                )
-                .child(h::CardContent::new().child("Sessions are up 12% week over week."))
-                .child(
-                    h::CardFooter::new().child(
-                        h::Button::new(el_id(format!("card-{variant:?}-cta")))
-                            .label("View")
-                            .size(Size::Sm)
-                            .variant(Variant::Tertiary),
-                    ),
-                )
-        };
         component_doc_page!(
             "Card",
             crate::pages::Page::Card.description(),
@@ -79,7 +59,62 @@ impl Gallery {
                     "Variants",
                     specimen_body(
                         "card-variants",
-                        row(h::CardVariant::ALL.iter().map(|v| card(*v)).els()),
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(16.))
+                            .children(
+                                [
+                                    (
+                                        h::CardVariant::Transparent,
+                                        "Minimal prominence with transparent background",
+                                        "Use for less important content or nested cards"
+                                    ),
+                                    (
+                                        h::CardVariant::Default,
+                                        "Standard card appearance (bg-surface)",
+                                        "The default card variant for most use cases"
+                                    ),
+                                    (
+                                        h::CardVariant::Secondary,
+                                        "Medium prominence (bg-surface-secondary)",
+                                        "Use to draw moderate attention"
+                                    ),
+                                    (
+                                        h::CardVariant::Tertiary,
+                                        "Higher prominence (bg-surface-tertiary)",
+                                        "Use for primary or featured content"
+                                    ),
+                                ]
+                                .into_iter()
+                                .map(
+                                    |(variant, description, content)| {
+                                        h::Card::new()
+                                            .variant(variant)
+                                            .w(px(320.))
+                                            .child(
+                                                h::CardHeader::new()
+                                                    .child(
+                                                        h::CardTitle::new().child(variant.label()),
+                                                    )
+                                                    .child(
+                                                        h::CardDescription::new()
+                                                            .child(description),
+                                                    ),
+                                            )
+                                            .child(
+                                                h::CardContent::new().child(
+                                                    gpui::div()
+                                                        .text_size(px(16.))
+                                                        .line_height(px(24.))
+                                                        .font_family(crate::app::BODY_FONT)
+                                                        .child(content),
+                                                ),
+                                            )
+                                    }
+                                )
+                            )
+                            .into_any_element(),
                         cx
                     ),
                 ),

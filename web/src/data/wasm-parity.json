@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "c450b0f76af5003bc73d3df080bfbc25affbfce55f41c185adc8b2dd44f4274a",
+  "inputsSha256": "bb69d3d9fdd3491bdfb5a1b3e90fb53829a441cc50c73f045de63c1b91fec9ca",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "ac39d58e626756503af3f2fedbcf0a3a791b32096093d62ca5c6aab77146d75b",
@@ -318,8 +318,12 @@
       "codeSha256": "d21093395a3f47cbe36b8dfd9265d9b027aa8600efeb8ba4a7a7a41f903fee00",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
+    "button-group/Danger Soft": {
+      "codeSha256": "71ae1c83780876084c2c750e5363adddcd7dd6cea363e4cb101b83ca1b376331",
+      "descriptionSha256": "e95df0ec1bcfeec952eda665bb8954ff5e026cad056adb37e51a6005045cb226"
+    },
     "button-group/Disabled State": {
-      "codeSha256": "7c01f64ab86054e695add97194a5d6205a39c778a816a57784a9b9193e453f7e",
+      "codeSha256": "77cf682da128484c748d2e523b09b1069377ed0bea610f114038bdc632910d79",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button-group/Full Width": {
@@ -335,7 +339,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button-group/Sizes": {
-      "codeSha256": "eed33daf9179451d3eb2f40d864c3484a8d0ea76d4d68687382aeea0510b2c78",
+      "codeSha256": "9aee1740283f575ee59362b61e1c07d4e015ae8846374c6b0e1b5614bfec0860",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button-group/Usage": {
@@ -343,7 +347,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button-group/Variants": {
-      "codeSha256": "5f52a837ff42fe02856c38938f4d728f86a4d566bfc8bd73ad9140a71d2f03d3",
+      "codeSha256": "b1999ef2fc702524a8e94f911b9236c42e8a819bb45d9468a27edf4c3937cf49",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button-group/With Icons": {
@@ -351,7 +355,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button-group/Without Separator": {
-      "codeSha256": "ad8f5519f30af53664e118293290ceec4a64e90df818d617a29cd8266cee5012",
+      "codeSha256": "11932dff7f13967c8b1e61347664aa9a491c1a38d696561a62afc017003e41b5",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "button/Adding custom variants": {
@@ -523,7 +527,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "card/Variants": {
-      "codeSha256": "bdd0d2604d65115f1162cdddcffb57fa10813648ec0b8ac472a7665f9c4e1f2b",
+      "codeSha256": "6542c6fb46e74b098970e823a58d6d69876319d936a967fd2b514a1ad4368e25",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "card/With Avatar": {

@@ -1247,6 +1247,46 @@ mod example_quality {
     }
 
     #[test]
+    fn button_group_examples_show_the_inherited_and_overridden_states() {
+        let page = page_fn(SRC, "button_group");
+        for heading in ["Variants", "Sizes", "Danger Soft", "Without Separator"] {
+            let section = section_body(page, heading);
+            for label in ["First", "Second", "Third"] {
+                assert!(
+                    section.contains(&format!(r#".label("{label}")"#)),
+                    "{heading}"
+                );
+            }
+            assert_eq!(
+                section.contains(".separators(true)"),
+                heading != "Without Separator"
+            );
+        }
+        let disabled = section_body(page, "Disabled State");
+        assert!(disabled.contains(".is_disabled(true)"));
+        let compact = disabled.split_whitespace().collect::<String>();
+        assert!(compact.contains(r#"third.is_disabled(false).label("Third(enabled)")"#));
+        assert!(disabled.contains(r#""Third (enabled)""#));
+        assert!(disabled.contains(r#"third.label("Third")"#));
+    }
+
+    #[test]
+    fn card_variants_show_all_four_prominence_levels_in_order() {
+        let variants = section_body(page_fn(SRC, "card"), "Variants");
+        let mut remaining = variants;
+        for variant in ["Transparent", "Default", "Secondary", "Tertiary"] {
+            remaining = remaining
+                .split_once(&format!("h::CardVariant::{variant}"))
+                .unwrap()
+                .1;
+        }
+        assert!(variants.contains(".w(px(320.))"));
+        assert!(variants.contains(".gap(px(16.))"));
+        assert!(!variants.contains(".radius("));
+        assert!(!variants.contains("CardFooter"));
+    }
+
+    #[test]
     fn faq_layout_keeps_each_category_independent() {
         let faq = section_body(page_fn(SRC, "accordion"), "FAQ Layout");
         assert_eq!(faq.matches("h::AccordionItem::new(").count(), 5);

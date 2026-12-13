@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-13`
-Inventory verification: `55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6`
+Inventory verification: `7f1ebdc3ec6a92aa5ae49129cc7b53528da69617ea5cb93827c2c358d0573555`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -12,12 +12,12 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Metric | Count |
 | --- | --- |
-| Specimens | 968 |
+| Specimens | 969 |
 | Verified | 0 |
-| Outstanding | 968 |
-| Unobserved/unreviewed | 822 |
+| Outstanding | 969 |
+| Unobserved/unreviewed | 823 |
 | Components | 69 |
-| Gallery sections | 815 |
+| Gallery sections | 816 |
 
 ## Status distribution
 
@@ -29,36 +29,39 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
-| unreviewed | 815 |
+| unreviewed | 816 |
 | verified | 0 |
 
 ## Evidence surfaces
 
 | Surface | With evidence | Missing evidence |
 | --- | --- | --- |
-| upstream | 151 | 817 |
-| native | 147 | 821 |
-| wasm | 147 | 821 |
-| tests | 151 | 817 |
-| all_surfaces | 147 | 821 |
+| upstream | 151 | 818 |
+| native | 147 | 822 |
+| wasm | 147 | 822 |
+| tests | 151 | 818 |
+| all_surfaces | 147 | 822 |
 
 ## Scripted runs
 
 | Run | Kind | Recorded | Current | Pass | Fail | Sections passing |
 | --- | --- | --- | --- | --- | --- | --- |
 | `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-13 | stale | 815 | 0 | 815 |
-| `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-13 | stale | 815 | 0 | 815 |
+| `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-13 | stale | 816 | 0 | 816 |
+| `docs/parity/runs/native-button-group-card-routes.json` | native-route-smoke | 2026-12-13 | yes | 0 | 0 | 0 |
 | `docs/parity/runs/native-ce7bd3af.json` | native-route-smoke | - | unknown | 0 | 0 | 0 |
-| `docs/parity/runs/native-faq-surface-routes.json` | native-route-smoke | 2026-12-13 | yes | 0 | 0 | 0 |
+| `docs/parity/runs/native-faq-surface-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
 | `docs/parity/runs/native-route-smoke.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
 | `docs/parity/runs/native-tag-group-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
-| `docs/parity/runs/wasm-faq-surface-narrow.json` | wasm-smoke | 2026-12-13 | yes | 14 | 0 | 14 |
-| `docs/parity/runs/wasm-faq-surface-wide.json` | wasm-smoke | 2026-12-13 | yes | 14 | 0 | 14 |
+| `docs/parity/runs/wasm-button-group-card-narrow.json` | wasm-smoke | 2026-12-13 | yes | 16 | 0 | 16 |
+| `docs/parity/runs/wasm-button-group-card-wide.json` | wasm-smoke | 2026-12-13 | yes | 16 | 0 | 16 |
+| `docs/parity/runs/wasm-faq-surface-narrow.json` | wasm-smoke | 2026-12-13 | stale | 14 | 0 | 14 |
+| `docs/parity/runs/wasm-faq-surface-wide.json` | wasm-smoke | 2026-12-13 | stale | 14 | 0 | 14 |
 | `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-13 | stale | 815 | 0 | 815 |
 | `docs/parity/runs/wasm-tag-group-narrow.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 | `docs/parity/runs/wasm-tag-group-wide.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 
-Gallery sections with a current passing run: **14** of 815. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
+Gallery sections with a current passing run: **16** of 816. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 
 ## Component queue
 
@@ -73,7 +76,7 @@ Gallery sections with a current passing run: **14** of 815. A run is current whi
 | Badge | 9 | 0 | 9 |
 | Breadcrumbs | 6 | 0 | 6 |
 | Button | 24 | 0 | 24 |
-| Button Group | 10 | 0 | 10 |
+| Button Group | 11 | 0 | 11 |
 | Calendar | 23 | 0 | 23 |
 | Card | 7 | 0 | 7 |
 | Checkbox | 20 | 0 | 20 |
@@ -139,6 +142,6 @@ Gallery sections with a current passing run: **14** of 815. A run is current whi
 - Measured gaps: **146**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **968**
+- Unresolved specimen records: **969**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

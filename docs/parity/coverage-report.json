@@ -3,17 +3,17 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-  "source_snapshot_sha256": "8b20189a1430f3f0693ec7d057ff1ec0c60e021719cb960dfa986249c4485812",
+  "inventory_verification_sha256": "7f1ebdc3ec6a92aa5ae49129cc7b53528da69617ea5cb93827c2c358d0573555",
+  "source_snapshot_sha256": "c39b2d91c70be60ed2903769321952f39f8b6a0f84d0d45f7c7ec6df6d2949d7",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 968,
+    "specimens": 969,
     "verified": 0,
-    "outstanding": 968,
-    "unobserved": 822,
+    "outstanding": 969,
+    "unobserved": 823,
     "components": 69,
-    "gallery_sections": 815
+    "gallery_sections": 816
   },
   "status_counts": {
     "implemented-unverified": 7,
@@ -22,35 +22,35 @@
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
-    "unreviewed": 815,
+    "unreviewed": 816,
     "verified": 0
   },
   "scope_counts": {
     "component-state": 150,
     "cross-component": 1,
-    "gallery-section": 815,
+    "gallery-section": 816,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
       "specimens_with_evidence": 151,
-      "specimens_missing_evidence": 817
+      "specimens_missing_evidence": 818
     },
     "native": {
       "specimens_with_evidence": 147,
-      "specimens_missing_evidence": 821
+      "specimens_missing_evidence": 822
     },
     "wasm": {
       "specimens_with_evidence": 147,
-      "specimens_missing_evidence": 821
+      "specimens_missing_evidence": 822
     },
     "tests": {
       "specimens_with_evidence": 151,
-      "specimens_missing_evidence": 817
+      "specimens_missing_evidence": 818
     },
     "all_surfaces": {
       "specimens_with_evidence": 147,
-      "specimens_missing_evidence": 821
+      "specimens_missing_evidence": 822
     }
   },
   "unobserved_statuses": [
@@ -1991,6 +1991,13 @@
     {
       "id": "gallery/breadcrumbs/usage",
       "component": "Breadcrumbs",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/button-group/danger-soft",
+      "component": "Button Group",
       "scope": "gallery-section",
       "status": "unreviewed",
       "state": "section-seed"
@@ -8148,7 +8155,7 @@
     },
     {
       "component": "Button Group",
-      "specimens": 10,
+      "specimens": 11,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
@@ -8156,13 +8163,14 @@
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 9,
+        "unreviewed": 10,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 10,
+      "outstanding": 11,
       "unresolved_ids": [
         "button-group/usage/pointer-full-60",
+        "gallery/button-group/danger-soft",
         "gallery/button-group/disabled-state",
         "gallery/button-group/full-width",
         "gallery/button-group/merged",
@@ -10094,11 +10102,24 @@
       "recorded_on": "2026-12-13",
       "current": false,
       "counts": {
-        "pass": 815,
+        "pass": 816,
         "fail": 0,
         "skip": 0
       },
-      "sections_passing": 815,
+      "sections_passing": 816,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/native-button-group-card-routes.json",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "current": true,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 0,
       "failing_ids": []
     },
     {
@@ -10118,7 +10139,7 @@
       "path": "docs/parity/runs/native-faq-surface-routes.json",
       "kind": "native-route-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 0,
         "fail": 0,
@@ -10154,10 +10175,36 @@
       "failing_ids": []
     },
     {
-      "path": "docs/parity/runs/wasm-faq-surface-narrow.json",
+      "path": "docs/parity/runs/wasm-button-group-card-narrow.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
       "current": true,
+      "counts": {
+        "pass": 16,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 16,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-button-group-card-wide.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": true,
+      "counts": {
+        "pass": 16,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 16,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-faq-surface-narrow.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
       "counts": {
         "pass": 14,
         "fail": 0,
@@ -10170,7 +10217,7 @@
       "path": "docs/parity/runs/wasm-faq-surface-wide.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-13",
-      "current": true,
+      "current": false,
       "counts": {
         "pass": 14,
         "fail": 0,
@@ -10219,7 +10266,7 @@
       "failing_ids": []
     }
   ],
-  "sections_with_current_passing_run": 14,
+  "sections_with_current_passing_run": 16,
   "notes": [
     "This report summarizes the inventory; it does not establish visual or interaction parity.",
     "Gallery-section seeds must be expanded into concrete variant/state specimens before verification.",

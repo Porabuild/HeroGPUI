@@ -605,7 +605,7 @@ impl RenderOnce for Accordion {
                 section = section.child(panel);
             }
 
-            // The ::after rule overlays the last pixel of the item, so
+            // `.accordion__item::after` overlays the last pixel of the item, so
             // hiding it must leave subsequent triggers in the same place.
             if !self.hide_separator && !last {
                 let line = gpui::div()

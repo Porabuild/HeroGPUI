@@ -769,3 +769,23 @@ pixels in x = 32 through 687 in 38-row strips starting at y = 906, 946 and
 986, using contrast over 55 against x = 31. The open sample precedes the
 second press. Each sequence hash covers the raw comparison JSON. These
 fixed-clock measurements cover the recorded interactions only.
+
+## Button Group and Card
+
+[Button Group and Card comparisons](button-group-card.json) use the same
+tagged 3.2.7 images for the earlier 3787c33e baseline and the new galleries.
+Danger Soft has its own section and a separate local React fixture. It is
+excluded from the tagged comparison. Both galleries now show the labeled
+groups, the explicit enabled child and the four stacked 320px cards.
+The changed examples have less error against the tag and more text pixels
+that differ between ports.
+
+The macOS and Chrome control arrays agree on names, order and enabled
+states. In Disabled State the last button alone is enabled. The visual
+comparison still shows disabled ink differences. At 1024 × 681, inspect
+the First label in physical x = 807 through 883 and y = 610 through 643.
+The brightest light-theme label pixel is RGB (189, 221, 249) on the two
+ports and (249, 249, 249) in the tagged capture. In dark mode the values
+are (129, 161, 190) and (129, 129, 129). GPUI multiplies opacity for
+individual paint operations, leaving part of the accent fill visible
+through the text. CSS applies opacity to the composited button.

@@ -314,7 +314,7 @@ const CARD_API: &[ApiDoc] = &[
         prop: "variant",
         ty: "\"transparent\" | \"default\" | \"secondary\" | \"tertiary\"",
         default: "\"default\"",
-        description: "Semantic variant indicating prominence level. Transparent paints nothing — no border, no background, no shadow, the full content box — while every other level fills and carries the surface shadow.",
+        description: "Transparent keeps the full content box without a fill, border or shadow. Default, secondary and tertiary use their surface fills and the surface shadow. The Variants example shows all four at 320px.",
         rust_owner: "Card",
         rust: "variant(CardVariant)",
         status: ImplementationStatus::Implemented,

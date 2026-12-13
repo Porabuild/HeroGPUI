@@ -1324,6 +1324,7 @@ mod tests {
             ),
             ("Button Group", "Usage", "bgroup-usage", true),
             ("Button Group", "Variants", "bgroup-v-Outline", true),
+            ("Button Group", "Danger Soft", "bgroup-v-DangerSoft", true),
             ("Button Group", "Sizes", "bgroup-size-Lg", true),
             ("Date Field", "Granularity", "df-gran-day", true),
             ("Date Field", "Granularity", "df-gran-hour", true),
