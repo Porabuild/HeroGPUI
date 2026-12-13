@@ -4276,11 +4276,16 @@ impl Widget {
                 && entry.rust == "aria_label(label)"
                 && entry.status == reference_metadata::ImplementationStatus::Implemented
         }));
+        assert!(metadata.api.iter().any(|entry| {
+            entry.owner == "TableLayout"
+                && entry.prop == "headingHeight"
+                && entry.rust == "heading_height(height)"
+                && entry.status == reference_metadata::ImplementationStatus::Implemented
+        }));
         for (owner, prop) in [
             ("Table.Content", "dragAndDropHooks"),
             ("Table.Content", "keyboardNavigationBehavior"),
             ("Table.Cell", "colSpan"),
-            ("TableLayout", "headingHeight"),
             ("TableLayout", "dropIndicatorThickness"),
         ] {
             assert!(

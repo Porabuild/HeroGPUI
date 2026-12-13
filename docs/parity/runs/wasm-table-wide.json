@@ -3,9 +3,9 @@
   "kind": "wasm-smoke",
   "recorded_on": "2026-12-13",
   "artifact": {
-    "inputsSha256": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
-    "artifactSha256": "d1d0075d3a931695d038da3dfcece9c7ffa057822cc7c53c930128a4b98be3df",
-    "glueSha256": "938efbd5179cf44fb2925b52f46f4ae20e32361d4331b1e7d62568fcc5db4f4c",
+    "inputsSha256": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
+    "artifactSha256": "af34af15bf3b73ece9adadccb6a8b1f66df32a9de5c7311f7df60cb55458dcd8",
+    "glueSha256": "5cabdd5d6ad2b6cbf96f8043bf19696dd377aa6fa76e04abbda4e2ec91eab35c",
     "commit": null,
     "source": "local"
   },
@@ -182,7 +182,7 @@
       "section": "Virtualization",
       "light": "pass",
       "dark": "pass",
-      "screenshot_sha256": "208ad853d764aac88e7798643cee2cc210dc8b18d9db584b3755387abb76b20e",
+      "screenshot_sha256": "bed91ac27e56c901bd7e885b70f5fea152a8ea7834ba1f343db6be3b1cfed614",
       "detail": null
     },
     {

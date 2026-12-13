@@ -1183,8 +1183,15 @@ async function checkAccessibility(cdp, checks, ctx, blank) {
     await expectNode("grid", "Virtualized table with 1000 rows");
     const hasPositions = await evaluate(
       cdp,
-      `!!document.querySelector('[role="grid"][aria-rowcount="1001"][aria-colcount="2"]'
-        + ' [role="row"][aria-rowindex="1"] [role="gridcell"][aria-colindex="2"]')`,
+      `(() => {
+        const grid = document.querySelector('[role="grid"][aria-rowcount="1001"][aria-colcount="3"]');
+        const heading = grid?.querySelector('[role="row"][aria-rowindex="1"]');
+        const first = grid?.querySelector('[role="row"][aria-rowindex="2"]');
+        return heading?.querySelectorAll('[role="columnheader"]').length === 3
+          && first?.querySelector('[role="rowheader"][aria-colindex="1"]')?.ariaLabel === 'Emma Smith'
+          && first.querySelector('[role="gridcell"][aria-colindex="2"]')?.ariaLabel === 'Software Engineer'
+          && first.querySelector('[role="gridcell"][aria-colindex="3"]')?.ariaLabel === 'emma.smith@acme.com';
+      })()`,
     );
     if (!hasPositions) throw Error("Virtual table lost its collection size or cell positions");
     await show("table", "Async Loading");

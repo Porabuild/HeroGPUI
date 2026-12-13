@@ -510,7 +510,7 @@ EXPOSES_A_ROLE = {
         '`if (state.treeColumn != null)`; `.../table/useTableCell.mjs` swaps '
         '`gridcell` for `rowheader` on a `rowHeaderColumnKeys` column; '
         '`aria-rowcount` and `aria-colcount` describe virtual grids. '
-        '`useTableRow.mjs` keeps `aria-rowindex` only on flat virtual rows. '
+        '`useTableHeaderRow.mjs` and `useTableRow.mjs` index the header first in flat virtual grids. '
         'Tree rows report level and position among direct siblings and '
         'expandable rows report their expanded state. The web observer '
         'forwards sort direction. Native sort direction and multiselectable '

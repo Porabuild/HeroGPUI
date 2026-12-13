@@ -352,9 +352,15 @@ fn table_observer_retains_offscreen_column_names_and_grid_indices(cx: &mut TestA
             .unwrap();
         assert_eq!(roster.node.row_count(), Some(1001));
         assert_eq!(roster.node.column_count(), Some(1));
-        assert!(controls
+        let positions: Vec<_> = controls
             .iter()
-            .any(|entry| entry.node.role() == Role::Row && entry.node.row_index() == Some(1)));
+            .filter(|entry| entry.node.role() == Role::Row)
+            .filter_map(|entry| entry.node.row_index())
+            .collect();
+        assert!(
+            positions.starts_with(&[1, 2, 3]),
+            "virtual header then two data rows: {positions:?}"
+        );
         for selector in ["table-row-track-0-1", "table-header-track-1"] {
             assert_eq!(
                 cx.debug_bounds(selector).unwrap().size.width,
@@ -518,6 +524,103 @@ fn table_primary_selection_and_hover_show_the_tray_through_the_cells(cx: &mut Te
         .map(|b| b.right())
         .collect::<Vec<_>>();
     assert_eq!(rules, [header.left()]);
+}
+
+#[gpui::test]
+fn table_horizontal_wheel_preserves_the_virtual_row_window(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(360.))
+            .child(
+                Table::new(vec![])
+                    .id("staff")
+                    .column(TableColumn::new("Name").min_width(px(230.)))
+                    .column(TableColumn::new("Role").min_width(px(230.)))
+                    .column(TableColumn::new("Email").min_width(px(240.)))
+                    .row_height(px(42.))
+                    .max_h(px(258.))
+                    .virtual_rows(
+                        1000,
+                        "staff-list",
+                        |i| i.to_string().into(),
+                        |i| {
+                            // An oversized value entering the viewport must
+                            // not move an explicitly sized virtual track.
+                            TableRow::new(vec![
+                                gpui::div().child(format!("User {i}")).into_any_element(),
+                                gpui::div().child("Engineer").into_any_element(),
+                                gpui::div()
+                                    .w(px(if i == 11 { 209. } else { 160. }))
+                                    .flex_shrink_0()
+                                    .child("user@acme.com")
+                                    .into_any_element(),
+                            ])
+                        },
+                    ),
+            )
+            .into_any_element()
+    });
+    frame(cx);
+    let at = point(px(150.), px(118.));
+    cx.simulate_event(gpui::ScrollEvent {
+        position: at,
+        delta: gpui::ScrollDelta::Pixels(point(px(0.), px(-250.))),
+        ..Default::default()
+    });
+    frame(cx);
+    frame(cx);
+    let track = "table-row-track-6-2";
+    let before = cx.debug_bounds(track).unwrap();
+    assert_eq!(before.left(), px(464.));
+    assert_eq!(before.size.width, px(240.));
+    wheel_x(cx, at, -500.);
+    let after = cx
+        .debug_bounds(track)
+        .expect("horizontal motion must keep row 6 visible");
+    assert_eq!(after.top(), before.top());
+    assert_eq!(after.right(), px(356.));
+    assert_eq!(
+        after.left(),
+        cx.debug_bounds("table-header-track-2").unwrap().left()
+    );
+    wheel_x(cx, at, 500.);
+    assert_eq!(cx.debug_bounds(track), Some(before));
+}
+
+#[gpui::test]
+fn table_layout_heading_height_reserves_space_outside_the_virtual_viewport(
+    cx: &mut TestAppContext,
+) {
+    still();
+    let override_height = Rc::new(std::cell::Cell::new(None::<f32>));
+    let value = override_height.clone();
+    let cx = open_host(cx, move || {
+        let table = Table::new(vec!["Name".into()])
+            .id("virtual-heading")
+            .row_height(px(42.))
+            .max_h(px(258.))
+            .virtual_rows(
+                1000,
+                "people",
+                |i| i.to_string().into(),
+                |i| TableRow::from_text([format!("User {i}")]),
+            );
+        match value.get() {
+            Some(height) => table.heading_height(px(height)),
+            None => table,
+        }
+        .into_any_element()
+    });
+    for height in [None, Some(56.)] {
+        override_height.set(height);
+        frame(cx);
+        let header = cx.debug_bounds("table-header-track-0").unwrap();
+        let rows = cx.debug_bounds("virtual-heading-virtual-rows").unwrap();
+        assert_eq!(rows.top() - header.top(), px(height.unwrap_or(42.)));
+        assert_eq!(rows.size.height, px(258.));
+        assert_eq!(header.size.height, px(36.));
+    }
 }
 
 #[gpui::test]

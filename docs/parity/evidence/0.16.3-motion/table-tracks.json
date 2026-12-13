@@ -14,11 +14,11 @@
     }
   },
   "after": {
-    "nativeBinarySha256": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
+    "nativeBinarySha256": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
     "artifact": {
-      "inputsSha256": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
-      "artifactSha256": "d1d0075d3a931695d038da3dfcece9c7ffa057822cc7c53c930128a4b98be3df",
-      "glueSha256": "938efbd5179cf44fb2925b52f46f4ae20e32361d4331b1e7d62568fcc5db4f4c",
+      "inputsSha256": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
+      "artifactSha256": "af34af15bf3b73ece9adadccb6a8b1f66df32a9de5c7311f7df60cb55458dcd8",
+      "glueSha256": "5cabdd5d6ad2b6cbf96f8043bf19696dd377aa6fa76e04abbda4e2ec91eab35c",
       "commit": null,
       "source": "local"
     }
@@ -3421,40 +3421,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "16364895742562b557d03233317ac078bb497481f9d9ec457900eca537ed21b9",
-          "webSHA256": "4ff50973b7579d8ec84ca91e29798ee2632d7ab3fddd9e58f75243946f14cbec",
+          "nativeSHA256": "fb4d01f57309a88a8888921c1f703069bd2cf915012b71983bbb4fd3c48b5b82",
+          "webSHA256": "2040b4172796bc76622069425aec05baf657483be8364bfdcd1ce18d07dda5be",
           "referenceSHA256": "3aecb6beeff8340f7296c41acad9b6426dcb492aff5085d28266a45527cde7f6",
           "nativeReference": {
-            "changedPixels": 504253,
-            "maxChannelError": 246,
-            "absoluteError": 62406044,
+            "changedPixels": 77636,
+            "maxChannelError": 228,
+            "absoluteError": 23426955,
             "bounds": [
-              0,
-              320,
-              2048,
-              1042
+              8,
+              377,
+              2040,
+              977
             ]
           },
           "webReference": {
-            "changedPixels": 499522,
-            "maxChannelError": 246,
-            "absoluteError": 60155276,
+            "changedPixels": 76214,
+            "maxChannelError": 228,
+            "absoluteError": 23115125,
             "bounds": [
-              0,
-              320,
-              2048,
-              1042
+              8,
+              377,
+              2040,
+              977
             ]
           },
           "nativeWeb": {
-            "changedPixels": 29308,
+            "changedPixels": 30790,
             "maxChannelError": 228,
-            "absoluteError": 3511000,
+            "absoluteError": 3658878,
             "bounds": [
               40,
-              346,
-              1387,
-              1009
+              403,
+              1720,
+              938
             ]
           }
         },
@@ -3501,40 +3501,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "136c62782889e680b687de7f410d4b382bf66474c282f1b9c51b570c165f63b4",
-          "webSHA256": "208ad853d764aac88e7798643cee2cc210dc8b18d9db584b3755387abb76b20e",
+          "nativeSHA256": "8e17688efccc71a940fe5b6419d6692864f1682789ad21a5395d5f9ce2c5b7d1",
+          "webSHA256": "bed91ac27e56c901bd7e885b70f5fea152a8ea7834ba1f343db6be3b1cfed614",
           "referenceSHA256": "566351d8068bb2700c324c74b880c963050684f4dc557e0008fa05fd77727393",
           "nativeReference": {
-            "changedPixels": 502161,
+            "changedPixels": 75814,
             "maxChannelError": 231,
-            "absoluteError": 50008364,
+            "absoluteError": 21857786,
             "bounds": [
-              0,
-              320,
-              2048,
-              1042
+              8,
+              377,
+              2040,
+              977
             ]
           },
           "webReference": {
-            "changedPixels": 499473,
+            "changedPixels": 76154,
             "maxChannelError": 231,
-            "absoluteError": 48294923,
+            "absoluteError": 21761642,
             "bounds": [
-              0,
-              320,
-              2048,
-              1042
+              8,
+              377,
+              2040,
+              977
             ]
           },
           "nativeWeb": {
-            "changedPixels": 26813,
+            "changedPixels": 28292,
             "maxChannelError": 217,
-            "absoluteError": 3452029,
+            "absoluteError": 3650008,
             "bounds": [
               40,
-              346,
-              1387,
-              1009
+              403,
+              1720,
+              938
             ]
           }
         },
@@ -6919,40 +6919,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "d541433372f25ed60544ac051586a40f2d02d0ca3afae721f79a8c304619b0d9",
-          "webSHA256": "0169f946d01977b8fff943cdf11db82bb0ff3146bfc5caee7bf61358389ccf15",
+          "nativeSHA256": "9d339eeee412d054983335c73b52e996abe68e13b7b19f171d2145dba3d5760d",
+          "webSHA256": "514886ae4187fe8b8ff17b414dd442e066b7ad68c03f47e74419eb8a9e9c899a",
           "referenceSHA256": "004eb63b2f5a1f1920316f1cd396159000429d63c3d7adb8f8bd4eec7df25365",
           "nativeReference": {
-            "changedPixels": 195344,
-            "maxChannelError": 246,
-            "absoluteError": 34328412,
+            "changedPixels": 33711,
+            "maxChannelError": 228,
+            "absoluteError": 10455908,
             "bounds": [
-              0,
-              279,
-              720,
-              1001
+              8,
+              336,
+              712,
+              936
             ]
           },
           "webReference": {
-            "changedPixels": 191434,
-            "maxChannelError": 246,
-            "absoluteError": 32397080,
+            "changedPixels": 33547,
+            "maxChannelError": 228,
+            "absoluteError": 10614047,
             "bounds": [
-              0,
-              279,
-              720,
-              1001
+              8,
+              336,
+              712,
+              936
             ]
           },
           "nativeWeb": {
-            "changedPixels": 29308,
-            "maxChannelError": 228,
-            "absoluteError": 3511000,
+            "changedPixels": 15648,
+            "maxChannelError": 205,
+            "absoluteError": 1826661,
             "bounds": [
               40,
-              305,
-              677,
-              968
+              363,
+              712,
+              897
             ]
           }
         },
@@ -6999,40 +6999,40 @@
           }
         },
         "after": {
-          "nativeSHA256": "2942fc7a30b191a400636f9c7a0900adaeb47e711e70a6132a84086791c9a63d",
-          "webSHA256": "83457df75f919932739d0ad5cd3558ffa99093f79f096407b3bb49575025ee5d",
+          "nativeSHA256": "fe10b331d78ee1d46f2b9c04afa54b1e4ae2c535ff1a5b9262be87f790d98811",
+          "webSHA256": "553e352768aeea08c25584c879060ff0ecf6b2348ef96f220c1171e5d79b868d",
           "referenceSHA256": "12a645ed78f5fe9fba5e96bd71a76e93ea171658fead16053f4c3dc7abf5c7c7",
           "nativeReference": {
-            "changedPixels": 193641,
+            "changedPixels": 32570,
             "maxChannelError": 231,
-            "absoluteError": 28828833,
+            "absoluteError": 9643803,
             "bounds": [
-              0,
-              279,
-              720,
-              1001
+              8,
+              336,
+              712,
+              936
             ]
           },
           "webReference": {
-            "changedPixels": 191381,
+            "changedPixels": 33500,
             "maxChannelError": 231,
-            "absoluteError": 27329140,
+            "absoluteError": 9938342,
             "bounds": [
-              0,
-              279,
-              720,
-              1001
+              8,
+              336,
+              712,
+              936
             ]
           },
           "nativeWeb": {
-            "changedPixels": 26813,
-            "maxChannelError": 217,
-            "absoluteError": 3452029,
+            "changedPixels": 14392,
+            "maxChannelError": 199,
+            "absoluteError": 1843125,
             "bounds": [
               40,
-              305,
-              677,
-              968
+              363,
+              712,
+              897
             ]
           }
         },
@@ -7964,8 +7964,8 @@
       ],
       "nativeCheckboxes": [],
       "webCheckboxes": [],
-      "nativeCellCount": 18,
-      "webCellCount": 18,
+      "nativeCellCount": 24,
+      "webCellCount": 24,
       "nativeUnnamedCells": 0,
       "webUnnamedCells": 0,
       "orderedCellNamesMatch": true
@@ -9478,22 +9478,15 @@
       {
         "name": "Virtualized table with 1000 rows",
         "totalRows": "1001",
-        "totalColumns": "2",
+        "totalColumns": "3",
         "rows": [
-          {
-            "level": null,
-            "index": null,
-            "columns": [
-              "1",
-              "2"
-            ]
-          },
           {
             "level": null,
             "index": "1",
             "columns": [
               "1",
-              "2"
+              "2",
+              "3"
             ]
           },
           {
@@ -9501,7 +9494,8 @@
             "index": "2",
             "columns": [
               "1",
-              "2"
+              "2",
+              "3"
             ]
           },
           {
@@ -9509,7 +9503,8 @@
             "index": "3",
             "columns": [
               "1",
-              "2"
+              "2",
+              "3"
             ]
           },
           {
@@ -9517,7 +9512,8 @@
             "index": "4",
             "columns": [
               "1",
-              "2"
+              "2",
+              "3"
             ]
           },
           {
@@ -9525,7 +9521,8 @@
             "index": "5",
             "columns": [
               "1",
-              "2"
+              "2",
+              "3"
             ]
           },
           {
@@ -9533,7 +9530,8 @@
             "index": "6",
             "columns": [
               "1",
-              "2"
+              "2",
+              "3"
             ]
           },
           {
@@ -9541,7 +9539,8 @@
             "index": "7",
             "columns": [
               "1",
-              "2"
+              "2",
+              "3"
             ]
           },
           {
@@ -9549,7 +9548,8 @@
             "index": "8",
             "columns": [
               "1",
-              "2"
+              "2",
+              "3"
             ]
           }
         ]
@@ -14472,8 +14472,8 @@
         }
       },
       "cellFill": {
-        "nativeBinary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
-        "inputsSha256": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+        "nativeBinary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
+        "inputsSha256": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
         "nativeSHA256": "4438def7c195976aad32d26550c464ef8a5f0e612429ab1a226c494cbb689f7c",
         "webSHA256": "fd6f4faa41d591e2e85603143a7e055305f66d6eeb50dd199d321a556c97f7d2",
         "nativeReference": {
@@ -14556,6 +14556,1222 @@
           ]
         }
       }
+    }
+  },
+  "virtualization": {
+    "reference": "table/virtualization",
+    "scale": 2,
+    "theme": "light",
+    "motion": "reduce",
+    "point": [
+      180,
+      310
+    ],
+    "wheelDeltas": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        250
+      ],
+      [
+        500,
+        0
+      ],
+      [
+        0,
+        50000
+      ],
+      [
+        -500,
+        -50000
+      ]
+    ],
+    "viewports": {
+      "360": [
+        {
+          "nativeWidthErrors": [
+            0,
+            0,
+            0
+          ],
+          "nativeRequest": [
+            "seq=1",
+            "page=Table",
+            "section=Virtualization",
+            "theme=light",
+            "overlays=0",
+            "reset=1",
+            "preview=component",
+            "motion=reduce",
+            "input=move:-1,-1 exit"
+          ],
+          "names": [
+            "Emma Smith",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith",
+            "Ava Smith",
+            "James Smith",
+            "Sophia Smith"
+          ],
+          "indices": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "nativeWidths": [
+            230,
+            230,
+            240
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              168,
+              230,
+              36
+            ],
+            [
+              234,
+              168,
+              122,
+              36
+            ],
+            [
+              464,
+              168,
+              0,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              168,
+              230,
+              36
+            ],
+            [
+              234,
+              168,
+              230,
+              36
+            ],
+            [
+              464,
+              168,
+              240,
+              36
+            ]
+          ],
+          "nativeSHA256": "fe10b331d78ee1d46f2b9c04afa54b1e4ae2c535ff1a5b9262be87f790d98811",
+          "webSHA256": "553e352768aeea08c25584c879060ff0ecf6b2348ef96f220c1171e5d79b868d",
+          "heroSHA256": "12a645ed78f5fe9fba5e96bd71a76e93ea171658fead16053f4c3dc7abf5c7c7",
+          "nativeWeb": {
+            "changedPixels": 14392,
+            "maxChannelError": 199,
+            "absoluteError": 1843125,
+            "bounds": [
+              40,
+              363,
+              712,
+              897
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 32570,
+            "maxChannelError": 231,
+            "absoluteError": 9643803,
+            "bounds": [
+              8,
+              336,
+              712,
+              936
+            ]
+          },
+          "webReference": {
+            "changedPixels": 33500,
+            "maxChannelError": 231,
+            "absoluteError": 9938342,
+            "bounds": [
+              8,
+              336,
+              712,
+              936
+            ]
+          }
+        },
+        {
+          "nativeWidthErrors": [
+            0,
+            0,
+            0
+          ],
+          "nativeRequest": [
+            "seq=2",
+            "page=Table",
+            "section=Virtualization",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,-250 wait:300 move:-1,-1 exit"
+          ],
+          "names": [
+            "James Smith",
+            "Sophia Smith",
+            "Oliver Smith",
+            "Isabella Smith",
+            "Lucas Smith",
+            "Mia Smith",
+            "Ethan Smith",
+            "Charlotte Smith"
+          ],
+          "indices": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14"
+          ],
+          "nativeWidths": [
+            230,
+            230,
+            240
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              168,
+              230,
+              36
+            ],
+            [
+              234,
+              168,
+              122,
+              36
+            ],
+            [
+              464,
+              168,
+              0,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              168,
+              230,
+              36
+            ],
+            [
+              234,
+              168,
+              230,
+              36
+            ],
+            [
+              464,
+              168,
+              240,
+              36
+            ]
+          ],
+          "nativeSHA256": "992f137b6e22a7eaf8c6da8aa10d7dc65b4b1ec88f10dbb6be3fda33b015d4f5",
+          "webSHA256": "9b25161857f8198b6be20aba150d5d72f405c974413833eba5b00a10afbd4f64",
+          "heroSHA256": "956bf71a5c60282fb3279bf178e3cc506b789c01cb40b3267edc83afa0fff01b",
+          "nativeWeb": {
+            "changedPixels": 15742,
+            "maxChannelError": 199,
+            "absoluteError": 1983600,
+            "bounds": [
+              41,
+              363,
+              712,
+              902
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 36307,
+            "maxChannelError": 231,
+            "absoluteError": 10672503,
+            "bounds": [
+              8,
+              336,
+              712,
+              936
+            ]
+          },
+          "webReference": {
+            "changedPixels": 37349,
+            "maxChannelError": 231,
+            "absoluteError": 10985521,
+            "bounds": [
+              8,
+              336,
+              712,
+              936
+            ]
+          }
+        },
+        {
+          "nativeWidthErrors": [
+            0,
+            0,
+            0
+          ],
+          "nativeRequest": [
+            "seq=3",
+            "page=Table",
+            "section=Virtualization",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll-x:180,310,-500 wait:300 move:-1,-1 exit"
+          ],
+          "names": [
+            "James Smith",
+            "Sophia Smith",
+            "Oliver Smith",
+            "Isabella Smith",
+            "Lucas Smith",
+            "Mia Smith",
+            "Ethan Smith",
+            "Charlotte Smith"
+          ],
+          "indices": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14"
+          ],
+          "nativeWidths": [
+            230,
+            230,
+            240
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              168,
+              0,
+              36
+            ],
+            [
+              4,
+              168,
+              112,
+              36
+            ],
+            [
+              116,
+              168,
+              240,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              -344,
+              168,
+              230,
+              36
+            ],
+            [
+              -114,
+              168,
+              230,
+              36
+            ],
+            [
+              116,
+              168,
+              240,
+              36
+            ]
+          ],
+          "nativeSHA256": "d73ff79149ea1a58cd1206d97f4d9126efea167a722295f8c026c603f2f7b574",
+          "webSHA256": "ecad065b55f3ae638ef87071dda81ccfb1b6f67088d903b6fafdce6e688fa04d",
+          "heroSHA256": "3e247e4b864c2e6bf0a1975221341a2143ef0202408e9688b36dfc74239f5618",
+          "nativeWeb": {
+            "changedPixels": 15425,
+            "maxChannelError": 217,
+            "absoluteError": 2021669,
+            "bounds": [
+              8,
+              362,
+              607,
+              901
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 35416,
+            "maxChannelError": 231,
+            "absoluteError": 10478132,
+            "bounds": [
+              8,
+              336,
+              712,
+              936
+            ]
+          },
+          "webReference": {
+            "changedPixels": 36361,
+            "maxChannelError": 231,
+            "absoluteError": 10665047,
+            "bounds": [
+              8,
+              336,
+              712,
+              936
+            ]
+          }
+        },
+        {
+          "nativeWidthErrors": [
+            0,
+            0,
+            0
+          ],
+          "nativeRequest": [
+            "seq=4",
+            "page=Table",
+            "section=Virtualization",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,-50000 wait:300 move:-1,-1 exit"
+          ],
+          "names": [
+            "Mason Martinez",
+            "Amelia Martinez",
+            "Logan Martinez",
+            "Harper Martinez",
+            "Alexander Martinez",
+            "Ella Martinez",
+            "Benjamin Martinez"
+          ],
+          "indices": [
+            "995",
+            "996",
+            "997",
+            "998",
+            "999",
+            "1000",
+            "1001"
+          ],
+          "nativeWidths": [
+            230,
+            230,
+            240
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              168,
+              0,
+              36
+            ],
+            [
+              4,
+              168,
+              112,
+              36
+            ],
+            [
+              116,
+              168,
+              240,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              -344,
+              168,
+              230,
+              36
+            ],
+            [
+              -114,
+              168,
+              230,
+              36
+            ],
+            [
+              116,
+              168,
+              240,
+              36
+            ]
+          ],
+          "nativeSHA256": "d6de07c987f9b8b761b5371a1f6cc27cac695192ba1d28597666100aac00819c",
+          "webSHA256": "e91577112b0f0031ed328bec4448ecc8b4978a3d88dbed7462dff57592f49719",
+          "heroSHA256": "60bc3cccbecd8b4bb217bb4970ab9e797dccf8845bc562ce4c9ab935650d00c2",
+          "nativeWeb": {
+            "changedPixels": 17421,
+            "maxChannelError": 217,
+            "absoluteError": 2344284,
+            "bounds": [
+              8,
+              362,
+              679,
+              910
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 38122,
+            "maxChannelError": 231,
+            "absoluteError": 11534189,
+            "bounds": [
+              8,
+              336,
+              712,
+              936
+            ]
+          },
+          "webReference": {
+            "changedPixels": 39295,
+            "maxChannelError": 231,
+            "absoluteError": 11887159,
+            "bounds": [
+              8,
+              336,
+              712,
+              936
+            ]
+          }
+        },
+        {
+          "nativeWidthErrors": [
+            0,
+            0,
+            0
+          ],
+          "nativeRequest": [
+            "seq=5",
+            "page=Table",
+            "section=Virtualization",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll-x:180,310,500 wait:80 scroll:180,310,50000 wait:300 move:-1,-1 exit"
+          ],
+          "names": [
+            "Emma Smith",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith",
+            "Ava Smith",
+            "James Smith",
+            "Sophia Smith"
+          ],
+          "indices": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "nativeWidths": [
+            230,
+            230,
+            240
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              168,
+              230,
+              36
+            ],
+            [
+              234,
+              168,
+              122,
+              36
+            ],
+            [
+              464,
+              168,
+              0,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              168,
+              230,
+              36
+            ],
+            [
+              234,
+              168,
+              230,
+              36
+            ],
+            [
+              464,
+              168,
+              240,
+              36
+            ]
+          ],
+          "nativeSHA256": "fe10b331d78ee1d46f2b9c04afa54b1e4ae2c535ff1a5b9262be87f790d98811",
+          "webSHA256": "553e352768aeea08c25584c879060ff0ecf6b2348ef96f220c1171e5d79b868d",
+          "heroSHA256": "12a645ed78f5fe9fba5e96bd71a76e93ea171658fead16053f4c3dc7abf5c7c7",
+          "nativeWeb": {
+            "changedPixels": 14392,
+            "maxChannelError": 199,
+            "absoluteError": 1843125,
+            "bounds": [
+              40,
+              363,
+              712,
+              897
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 32570,
+            "maxChannelError": 231,
+            "absoluteError": 9643803,
+            "bounds": [
+              8,
+              336,
+              712,
+              936
+            ]
+          },
+          "webReference": {
+            "changedPixels": 33500,
+            "maxChannelError": 231,
+            "absoluteError": 9938342,
+            "bounds": [
+              8,
+              336,
+              712,
+              936
+            ]
+          }
+        }
+      ],
+      "1024": [
+        {
+          "nativeWidthErrors": [
+            -0.5,
+            1,
+            -0.5
+          ],
+          "nativeRequest": [
+            "seq=1",
+            "page=Table",
+            "section=Virtualization",
+            "theme=light",
+            "overlays=0",
+            "reset=1",
+            "preview=component",
+            "motion=reduce",
+            "input=move:-1,-1 exit"
+          ],
+          "names": [
+            "Emma Smith",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith",
+            "Ava Smith",
+            "James Smith",
+            "Sophia Smith"
+          ],
+          "indices": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "nativeWidths": [
+            338.5,
+            339,
+            338.5
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              188.5,
+              338.5,
+              36
+            ],
+            [
+              342.5,
+              188.5,
+              339,
+              36
+            ],
+            [
+              681.5,
+              188.5,
+              338.5,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              188.5,
+              339,
+              36
+            ],
+            [
+              343,
+              188.5,
+              338,
+              36
+            ],
+            [
+              681,
+              188.5,
+              339,
+              36
+            ]
+          ],
+          "nativeSHA256": "8e17688efccc71a940fe5b6419d6692864f1682789ad21a5395d5f9ce2c5b7d1",
+          "webSHA256": "bed91ac27e56c901bd7e885b70f5fea152a8ea7834ba1f343db6be3b1cfed614",
+          "heroSHA256": "566351d8068bb2700c324c74b880c963050684f4dc557e0008fa05fd77727393",
+          "nativeWeb": {
+            "changedPixels": 28292,
+            "maxChannelError": 217,
+            "absoluteError": 3650008,
+            "bounds": [
+              40,
+              403,
+              1720,
+              938
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 75814,
+            "maxChannelError": 231,
+            "absoluteError": 21857786,
+            "bounds": [
+              8,
+              377,
+              2040,
+              977
+            ]
+          },
+          "webReference": {
+            "changedPixels": 76154,
+            "maxChannelError": 231,
+            "absoluteError": 21761642,
+            "bounds": [
+              8,
+              377,
+              2040,
+              977
+            ]
+          }
+        },
+        {
+          "nativeWidthErrors": [
+            -0.5,
+            1,
+            -0.5
+          ],
+          "nativeRequest": [
+            "seq=2",
+            "page=Table",
+            "section=Virtualization",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,-250 wait:300 move:-1,-1 exit"
+          ],
+          "names": [
+            "James Smith",
+            "Sophia Smith",
+            "Oliver Smith",
+            "Isabella Smith",
+            "Lucas Smith",
+            "Mia Smith",
+            "Ethan Smith",
+            "Charlotte Smith"
+          ],
+          "indices": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14"
+          ],
+          "nativeWidths": [
+            338.5,
+            339,
+            338.5
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              188.5,
+              338.5,
+              36
+            ],
+            [
+              342.5,
+              188.5,
+              339,
+              36
+            ],
+            [
+              681.5,
+              188.5,
+              338.5,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              188.5,
+              339,
+              36
+            ],
+            [
+              343,
+              188.5,
+              338,
+              36
+            ],
+            [
+              681,
+              188.5,
+              339,
+              36
+            ]
+          ],
+          "nativeSHA256": "66d363a83329242a927483501176e7e652627a94db063702a3b6f05a56387f13",
+          "webSHA256": "0c35b45fc889dcf968ca59029ad5e62f67a5055c31b98ac1ce37c0b14300c14a",
+          "heroSHA256": "734b66bb57f8dab401d3ecf99eae0c3caabbb07376915d21586a2c39c6f62a0b",
+          "nativeWeb": {
+            "changedPixels": 30868,
+            "maxChannelError": 217,
+            "absoluteError": 3963952,
+            "bounds": [
+              41,
+              403,
+              1738,
+              943
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 84733,
+            "maxChannelError": 231,
+            "absoluteError": 24036370,
+            "bounds": [
+              8,
+              377,
+              2040,
+              977
+            ]
+          },
+          "webReference": {
+            "changedPixels": 85243,
+            "maxChannelError": 231,
+            "absoluteError": 23984266,
+            "bounds": [
+              8,
+              377,
+              2040,
+              977
+            ]
+          }
+        },
+        {
+          "nativeWidthErrors": [
+            -0.5,
+            1,
+            -0.5
+          ],
+          "nativeRequest": [
+            "seq=3",
+            "page=Table",
+            "section=Virtualization",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll-x:180,310,-500 wait:300 move:-1,-1 exit"
+          ],
+          "names": [
+            "James Smith",
+            "Sophia Smith",
+            "Oliver Smith",
+            "Isabella Smith",
+            "Lucas Smith",
+            "Mia Smith",
+            "Ethan Smith",
+            "Charlotte Smith"
+          ],
+          "indices": [
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14"
+          ],
+          "nativeWidths": [
+            338.5,
+            339,
+            338.5
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              188.5,
+              338.5,
+              36
+            ],
+            [
+              342.5,
+              188.5,
+              339,
+              36
+            ],
+            [
+              681.5,
+              188.5,
+              338.5,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              188.5,
+              339,
+              36
+            ],
+            [
+              343,
+              188.5,
+              338,
+              36
+            ],
+            [
+              681,
+              188.5,
+              339,
+              36
+            ]
+          ],
+          "nativeSHA256": "66d363a83329242a927483501176e7e652627a94db063702a3b6f05a56387f13",
+          "webSHA256": "0c35b45fc889dcf968ca59029ad5e62f67a5055c31b98ac1ce37c0b14300c14a",
+          "heroSHA256": "734b66bb57f8dab401d3ecf99eae0c3caabbb07376915d21586a2c39c6f62a0b",
+          "nativeWeb": {
+            "changedPixels": 30868,
+            "maxChannelError": 217,
+            "absoluteError": 3963952,
+            "bounds": [
+              41,
+              403,
+              1738,
+              943
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 84733,
+            "maxChannelError": 231,
+            "absoluteError": 24036370,
+            "bounds": [
+              8,
+              377,
+              2040,
+              977
+            ]
+          },
+          "webReference": {
+            "changedPixels": 85243,
+            "maxChannelError": 231,
+            "absoluteError": 23984266,
+            "bounds": [
+              8,
+              377,
+              2040,
+              977
+            ]
+          }
+        },
+        {
+          "nativeWidthErrors": [
+            -0.5,
+            1,
+            -0.5
+          ],
+          "nativeRequest": [
+            "seq=4",
+            "page=Table",
+            "section=Virtualization",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll:180,310,-50000 wait:300 move:-1,-1 exit"
+          ],
+          "names": [
+            "Mason Martinez",
+            "Amelia Martinez",
+            "Logan Martinez",
+            "Harper Martinez",
+            "Alexander Martinez",
+            "Ella Martinez",
+            "Benjamin Martinez"
+          ],
+          "indices": [
+            "995",
+            "996",
+            "997",
+            "998",
+            "999",
+            "1000",
+            "1001"
+          ],
+          "nativeWidths": [
+            338.5,
+            339,
+            338.5
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              188.5,
+              338.5,
+              36
+            ],
+            [
+              342.5,
+              188.5,
+              339,
+              36
+            ],
+            [
+              681.5,
+              188.5,
+              338.5,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              188.5,
+              339,
+              36
+            ],
+            [
+              343,
+              188.5,
+              338,
+              36
+            ],
+            [
+              681,
+              188.5,
+              339,
+              36
+            ]
+          ],
+          "nativeSHA256": "60d3005882843407a11d5d14f092c9d2c97b1b11bb20c289f35067497144795c",
+          "webSHA256": "1bc0bc284887568a6b92e34b786832148e6554d634d7f0fbdb76fb9887b45219",
+          "heroSHA256": "f523fb2cede25b34e64a49de600106e6ad814ee8c51b57fbe2c3773bc81582cf",
+          "nativeWeb": {
+            "changedPixels": 34374,
+            "maxChannelError": 217,
+            "absoluteError": 4517888,
+            "bounds": [
+              40,
+              403,
+              1810,
+              951
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 89483,
+            "maxChannelError": 231,
+            "absoluteError": 25859858,
+            "bounds": [
+              8,
+              377,
+              2040,
+              977
+            ]
+          },
+          "webReference": {
+            "changedPixels": 90056,
+            "maxChannelError": 231,
+            "absoluteError": 25998086,
+            "bounds": [
+              8,
+              377,
+              2040,
+              977
+            ]
+          }
+        },
+        {
+          "nativeWidthErrors": [
+            -0.5,
+            1,
+            -0.5
+          ],
+          "nativeRequest": [
+            "seq=5",
+            "page=Table",
+            "section=Virtualization",
+            "theme=light",
+            "overlays=0",
+            "reset=0",
+            "preview=component",
+            "motion=reduce",
+            "input=move:180,310 scroll-x:180,310,500 wait:80 scroll:180,310,50000 wait:300 move:-1,-1 exit"
+          ],
+          "names": [
+            "Emma Smith",
+            "Liam Smith",
+            "Olivia Smith",
+            "Noah Smith",
+            "Ava Smith",
+            "James Smith",
+            "Sophia Smith"
+          ],
+          "indices": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "nativeWidths": [
+            338.5,
+            339,
+            338.5
+          ],
+          "webClippedHeaders": [
+            [
+              4,
+              188.5,
+              338.5,
+              36
+            ],
+            [
+              342.5,
+              188.5,
+              339,
+              36
+            ],
+            [
+              681.5,
+              188.5,
+              338.5,
+              36
+            ]
+          ],
+          "referenceHeaders": [
+            [
+              4,
+              188.5,
+              339,
+              36
+            ],
+            [
+              343,
+              188.5,
+              338,
+              36
+            ],
+            [
+              681,
+              188.5,
+              339,
+              36
+            ]
+          ],
+          "nativeSHA256": "8e17688efccc71a940fe5b6419d6692864f1682789ad21a5395d5f9ce2c5b7d1",
+          "webSHA256": "bed91ac27e56c901bd7e885b70f5fea152a8ea7834ba1f343db6be3b1cfed614",
+          "heroSHA256": "566351d8068bb2700c324c74b880c963050684f4dc557e0008fa05fd77727393",
+          "nativeWeb": {
+            "changedPixels": 28292,
+            "maxChannelError": 217,
+            "absoluteError": 3650008,
+            "bounds": [
+              40,
+              403,
+              1720,
+              938
+            ]
+          },
+          "nativeReference": {
+            "changedPixels": 75814,
+            "maxChannelError": 231,
+            "absoluteError": 21857786,
+            "bounds": [
+              8,
+              377,
+              2040,
+              977
+            ]
+          },
+          "webReference": {
+            "changedPixels": 76154,
+            "maxChannelError": 231,
+            "absoluteError": 21761642,
+            "bounds": [
+              8,
+              377,
+              2040,
+              977
+            ]
+          }
+        }
+      ]
     }
   },
   "expandableMotion": {
@@ -15004,8 +16220,8 @@
         },
         "after": {
           "frames": 133,
-          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
-          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
+          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
           "comparisonSha256": "c93ccce3b757a9425bc79666aea95fba44f07402289a83a4f2b380cd87f70abb",
           "absoluteError": {
             "nativeWeb": 102573737,
@@ -15646,8 +16862,8 @@
         },
         "after": {
           "frames": 72,
-          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
-          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
+          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
           "comparisonSha256": "e393724cb53073f971811d6afa34530bc10f0b97871280fee0fa405f35f5e036",
           "absoluteError": {
             "nativeWeb": 55396314,
@@ -16096,8 +17312,8 @@
         },
         "after": {
           "frames": 72,
-          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
-          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
+          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
           "comparisonSha256": "7fc7ff30d4cdde14368779437747d99badafab1a659959ca0af8f5ac38ab7026",
           "absoluteError": {
             "nativeWeb": 55744803,
@@ -16738,8 +17954,8 @@
         },
         "after": {
           "frames": 133,
-          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
-          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
+          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
           "comparisonSha256": "20642e4bf15f77b8fecd8bf375db647e70c72c5a4e6588ce3bb39daa027966dd",
           "absoluteError": {
             "nativeWeb": 102946875,
@@ -17380,8 +18596,8 @@
         },
         "after": {
           "frames": 72,
-          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
-          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
+          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
           "comparisonSha256": "7f96176e9ac80e767429bc82a88d46deb06c5f67a8d933359740a35908ea4e22",
           "absoluteError": {
             "nativeWeb": 55611813,
@@ -17830,8 +19046,8 @@
         },
         "after": {
           "frames": 72,
-          "binary": "23174a1c02d82462a07da6ff8298801d44b4eb4134b71ea942ee1266783d39db",
-          "inputs": "28cc91d9e73c2b1df0b6030a82d0b5e1f6c935add12153432f0397f035577fb4",
+          "binary": "b4faa5b3eb47496234364ff0ddea65290f3a3695cefe99eb3e563a79e518b6a3",
+          "inputs": "53c7ac2cbf3879ee6ad26cb46ddeff058bd996f02af15b5d43bf9b1329646903",
           "comparisonSha256": "88dcf1239bb5f95125e075954bda8e22ee201dafe298cced115eaa364cf927c8",
           "absoluteError": {
             "nativeWeb": 56073555,

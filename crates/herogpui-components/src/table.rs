@@ -914,6 +914,7 @@ pub struct Table {
     /// virtualizes the body: a fixed row height is what lets the scroll geometry
     /// be computed rather than laid out.
     row_height: Option<Pixels>,
+    heading_height: Option<Pixels>,
     /// `TableLayout`'s `estimatedRowHeight` — virtualizes rows whose heights
     /// differ, where `rowHeight` needs them all the same.
     estimated_row_height: Option<Pixels>,
@@ -983,6 +984,7 @@ impl Table {
             expanded_keys: Vec::new(),
             on_expanded_change: None,
             row_height: None,
+            heading_height: None,
             estimated_row_height: None,
             loader_height: None,
             load_more_offset: 1.0,
@@ -1076,6 +1078,14 @@ impl Table {
     /// that because every row is this tall.
     pub fn row_height(mut self, height: impl Into<Pixels>) -> Self {
         self.row_height = Some(height.into());
+        self
+    }
+
+    /// `TableLayout.headingHeight` reserves the column header band above
+    /// the virtual viewport. It defaults to the fixed row height or the
+    /// natural header height when the rows are measured individually.
+    pub fn heading_height(mut self, height: impl Into<Pixels>) -> Self {
+        self.heading_height = Some(height.into());
         self
     }
 
@@ -1697,6 +1707,8 @@ impl RenderOnce for Table {
             colors: &colors,
             secondary,
             selectable,
+            virtualized: virtual_body.projection.is_some(),
+            is_tree,
             effective_widths: &tracks.effective_widths,
             layout_width_bounds: &tracks.layout_width_bounds,
             measured_widths: &state.measured_widths,
@@ -1975,6 +1987,7 @@ impl Table {
         for column in &self.columns {
             column.label.hash(&mut state);
             column.allows_resizing.hash(&mut state);
+            column.min_width.is_some().hash(&mut state);
         }
         if let Some((count, identity, _, _)) = &self.virtual_rows {
             (count, identity).hash(&mut state);
@@ -2419,18 +2432,21 @@ impl Table {
         };
         let mut header = measured
             .id(element_id::scoped(base_id, "header"))
-            // `useTableHeaderRow.mjs` is a bare `role: 'row'`. Upstream wraps
-            // it in a `<TableHeader>` whose `useTableRowGroup` gives it
-            // `role: 'rowgroup'`; this port draws the single header row
-            // directly into the table, so there is no second element for that
-            // node to sit on. The body below *is* a container of rows, and it
-            // carries the rowgroup.
-            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Row)))
+            // useTableHeaderRow and useTableRow count this header first.
+            // Both omit row indices in a tree grid.
+            .map(|el| a11y::observe(el, cx, None, |el| {
+                el.a11y(a11y::Role::Row).when(hx.virtualized && !hx.is_tree, |row| row.a11y_row_index(0))
+            }))
             .flex()
+            // TableLayout.buildColumn reserves the heading height, while
+            // the tagged header cells retain their own padding and line box.
+            .when(hx.virtualized, |h| h.when_some(self.heading_height.or(self.row_height), |h,height| {
+                h.h(height).flex_shrink_0().items_start()
+            }))
             // In border-separate HTML tables the thead border occupies no
             // space. Only virtual div headers paint it. The tray already
             // supplies the primary fill, including its curved top corners.
-            .when(!secondary && self.virtual_rows.is_some(), |h| {
+            .when(!secondary && hx.virtualized, |h| {
                 h.border_b_1().border_color(colors.separator.alpha(0.5))
             });
 
@@ -2575,9 +2591,10 @@ impl Table {
             measure_intrinsic: self
                 .columns
                 .iter()
-                // The same intrinsic children are measured on both targets.
-                // data_cell appends semantic markers after those children.
-                .map(|column| !column.allows_resizing)
+                // A virtual window is not a representative sample of the
+                // collection. Keep configured floors stable as longer values
+                // enter the viewport. Unspecified tracks still fit content.
+                .map(|column| !column.allows_resizing && (!rows.virtualized || column.min_width.is_none()))
                 .collect(),
             widths: self
                 .columns
@@ -2775,6 +2792,8 @@ struct HeaderParts<'a> {
     colors: &'a herogpui_theme::ThemeColors,
     secondary: bool,
     selectable: bool,
+    virtualized: bool,
+    is_tree: bool,
     effective_widths: &'a [Option<Pixels>],
     layout_width_bounds: &'a [(Option<Pixels>, Option<Pixels>)],
     measured_widths: &'a gpui::Entity<Vec<Option<Pixels>>>,
@@ -4739,10 +4758,9 @@ impl Table {
                 )
                 .height(height)
                 .debug_selector(rows_selector)
-                .when(
-                    ctx.frozen.is_some(),
-                    crate::VirtualList::restrict_scroll_to_axis,
-                ),
+                // The horizontal scroller owns x even without frozen
+                // columns. GPUI otherwise maps a pure x wheel to y as well.
+                .restrict_scroll_to_axis(),
             );
         } else if let (Some(state), Some((_, _, _, factory))) =
             (virtual_list_state, self.virtual_rows.clone())
@@ -5169,7 +5187,7 @@ impl RowCtx {
                         .when(self.selection_mode != SelectionMode::None, |row| {
                             row.a11y_selected(is_selected)
                         })
-                        .when(self.virtualized && !self.is_tree, |row| row.a11y_row_index(i))
+                        .when(self.virtualized && !self.is_tree, |row| row.a11y_row_index(i + 1))
                         .when_some(self.sibling_positions.as_ref(), |row, positions| {
                             let (index, count) = positions[i];
                             row.a11y_set_position(index, count)

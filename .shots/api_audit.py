@@ -381,11 +381,10 @@ WONT_PORT = {
     #
     # * A section header here is one line of text, so there is no *variable*
     #   heading height to estimate.
-    # * `Table` has no section rows at all -- its groups are expandable rows --
-    #   so `headingHeight` has nothing to size; `ListBox` accepts it.
+    # * TableLayout uses headingHeight for column headers, including in
+    #   a flat virtual table (React Stately 3.51.0 buildColumn).
     # * `Table`'s load-more row takes `loaderHeight`; `ListBox` has no loader.
     'estimatedHeadingHeight': 'single-line-headings',
-    'Table.headingHeight': 'no-section-rows',
     'ListBox.loaderHeight': 'no-loader-row',
     # The thickness of a drop indicator, on a layout whose drag-and-drop v3
     # itself does not expose: `dragAndDropHooks`, `onReorder` and every other

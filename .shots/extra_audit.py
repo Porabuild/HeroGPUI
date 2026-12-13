@@ -566,6 +566,13 @@ EXTRA_OK_SCOPED = {
     'Menu.row_hover_bg': 'no-classname',
     'Dropdown.row_hover_bg': 'no-classname',
     'Table.row_hover_bg': 'no-classname',
+    # The pinned table/custom-cells.tsx uses after:hidden on Worker ID,
+    # text-end on Actions and pe-0 on the flexible selection column.
+    'Table.hide_separator': 'no-classname',
+    'Table.align_header_end': 'no-classname',
+    # RAC can size a separate Table.Column for selection. The port owns
+    # the checkbox column, so its fractional width lives on Table.
+    'Table.selection_column_width_fr': 'composition',
     'Accordion.hover_bg': 'no-classname',
     'TimeField.stepper_hover_bg': 'no-classname',
     'InputOTP.slot_hover_bg': 'no-classname',

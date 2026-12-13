@@ -1228,21 +1228,30 @@ impl Gallery {
                     ]),
                 ),
                 (
-                    "Virtualization", "Cells are built elements, which cannot be handed out twice, so a virtual table takes a row factory and asks for the rows the viewport shows — one thousand of them, forty pixels each. The fixed-row body caps at `max_h`, shrinks below it in a bounded parent, and PageUp/PageDown move by the visible viewport, including after resize, while skipping disabled stops.",
+                    "Virtualization", "The table builds visible rows from a thousand workers. The header and each row take 42px inside a 300px viewport. PageUp and PageDown move by the visible body height.",
                     stretch_col(vec![
                         h::Table::new(vec![])
                             .id("tbl-virtualization").aria_label("Virtualized table with 1000 rows")
-                            .column(h::TableColumn::new("Name").is_row_header(true))
-                            .column("Email")
-                            .row_height(px(40.))
-                            .max_h(px(320.))
+                            // At the tagged 700px content minimum, Email takes
+                            // 240px and the other two tracks split the rest.
+                            .column(h::TableColumn::new("Name").is_row_header(true).min_width(px(230.)))
+                            .column(h::TableColumn::new("Role").min_width(px(230.)))
+                            .column(h::TableColumn::new("Email").min_width(px(240.)))
+                            .heading_height(px(42.))
+                            .row_height(px(42.))
+                            .max_h(px(258.))
                             .virtual_rows(
                                 1000,
                                 "virtual-users",
-                                |i| i.to_string().into(),
+                                |i| (i + 1).to_string().into(),
                                 |i| {
+                                    const ROLES: [&str;10] = [
+                                        "Software Engineer", "Senior Engineer", "Staff Engineer",
+                                        "Product Manager", "Designer", "Data Analyst", "QA Engineer",
+                                        "DevOps Engineer", "Marketing Manager", "Sales Representative",
+                                    ];
                                     let (name, email) = virtual_user(i);
-                                    h::TableRow::from_text([name, email])
+                                    h::TableRow::from_text([name, ROLES[i % ROLES.len()].to_owned(), email])
                                 },
                             )
                             .virtual_text_value(|i| virtual_user(i).0.into())

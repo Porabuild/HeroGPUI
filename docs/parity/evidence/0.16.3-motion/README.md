@@ -941,9 +941,21 @@ divider at (86, 390) now reads (228, 228, 231) on all three surfaces.
 The focused tests in `table_extras.rs` check the painted layers and
 verify that hovering a frozen cell also changes the scrolling portion.
 
+Virtualization uses the tagged 1,000-person data set and three columns.
+The 300px table reserves a 42px header band and a 258px viewport. The
+header is row 1 and the rendered data rows expose indices 2 through
+1001 on web. At (180, 310), scroll down 250px, right 500px and down
+50,000px. Scroll back left and up in separate events 80ms apart. See
+`virtualization.viewports` for the inputs and the names visible at each
+step. On all three surfaces the horizontal wheel kept James Smith at the
+top, the last row was Benjamin Martinez and the final frame matched the
+initial pixels on the same surface. The narrow columns stayed at 230,
+230 and 240px. At desktop width the interior column boundaries differ
+from the tagged example by half a logical pixel. Body text sits high.
+
 Across the full Table set, summed web-to-native absolute RGB error fell
-35.88% from the archive. No full frame matched exactly. Against the tagged
-demos, error fell 82.22% on macOS and 79.81% on web. The resting error
+37.30% from the archive. No full frame matched exactly. Against the tagged
+demos, error fell 90.04% on macOS and 87.27% on web. The resting error
 reductions for individual examples are shown below.
 
 | Example | macOS vs HeroUI | Web vs HeroUI |
@@ -956,11 +968,12 @@ reductions for individual examples are shown below.
 | Pagination | 94.82% | 91.38% |
 | Expandable Rows | 95.89% | 94.34% |
 | Custom Cells | 88.39% | 84.71% |
+| Virtualization | 62.84% | 61.05% |
 
 Sorting, Empty State, Pagination, Custom Cells and Column Resizing have
-larger web-to-native errors than the archive. Relative to 2c35f355, the
-total web-to-native error grew 7.56% while tagged-reference errors fell
-41.07% on macOS and 37.23% on web. Against the archived comparisons,
-the supplemental Loading example worsened on both ports, Variants on
-macOS and Virtualization on web. Content, row counts, custom controls
-and text rendering still differ.
+larger web-to-native errors than the archive. Relative to cd0303c3, the
+total web-to-native error fell 2.22% and tagged-reference errors fell
+43.99% on macOS and 36.94% on web. Against the archived comparisons,
+the supplemental Loading example worsened on both ports and Variants
+on macOS. Content, row counts, custom controls and text rendering
+still differ.

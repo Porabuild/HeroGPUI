@@ -21455,7 +21455,7 @@
         "prop": "minWidth",
         "type": "number",
         "default": "75",
-        "description": "Pinned RAC resize floor; the port also applies this 75px default when resizing.",
+        "description": "The default resize floor is 75px. For virtual tables an explicit minimum prevents new rows from moving the track as they scroll into view.",
         "rustOwner": "TableColumn",
         "rust": "min_width(width)",
         "status": "implemented"
@@ -21965,10 +21965,10 @@
         "prop": "headingHeight",
         "type": "number | undefined",
         "default": "48",
-        "description": "Section-header height; this table has expandable rows, not section rows to size.",
+        "description": "Space for the virtual column header above the body. Defaults to the fixed row height or the natural heading height for measured rows. Flat virtual tables count the header as row 1.",
         "rustOwner": "Table",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "heading_height(height)",
+        "status": "implemented"
       },
       {
         "owner": "TableLayout",
