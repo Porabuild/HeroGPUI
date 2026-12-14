@@ -758,18 +758,24 @@ impl Gallery {
                             )
                             .trigger_child(
                                 h::Button::new("disclosure-usage-trigger")
-                                    .variant(h::Variant::Secondary)
-                                    .child(h::Icon::new(h::IconName::QrCode).size(px(16.))
-                                        .color(cx.colors().role(h::Color::Accent).soft_foreground(cx.colors().foreground)))
+                                    .variant(Variant::Secondary)
+                                    // Lucide qr-code inline: adding it to the
+                                    // embedded IconName enum would renumber every
+                                    // later variant (a semver break), so the
+                                    // gallery inlines the glyph instead.
+                                    .child(gpui::svg()
+                                        .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='5' height='5' x='3' y='3' rx='1'/><rect width='5' height='5' x='16' y='3' rx='1'/><rect width='5' height='5' x='3' y='16' rx='1'/><path d='M21 16h-3a2 2 0 0 0-2 2v3'/><path d='M21 21v.01'/><path d='M12 7v3a2 2 0 0 1-2 2H7'/><path d='M3 12h.01'/><path d='M12 3h.01'/><path d='M12 16v.01'/><path d='M16 12h1'/><path d='M21 12v.01'/><path d='M12 21v-1'/></svg>")
+                                        .size(px(16.)).flex_shrink_0()
+                                        .text_color(cx.colors().role(Color::Accent).soft_foreground(cx.colors().foreground)))
                                     .child(gpui::div().child("Preview HeroUI Native"))
                                     .child(if self.disclosure_usage_expanded {
                                         gpui::svg()
                                             .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6' transform='rotate(180 12 12)'/></svg>")
-                                            .size(px(16.)).flex_shrink_0().text_color(cx.colors().role(h::Color::Accent).soft_foreground(cx.colors().foreground)).into_any_element()
+                                            .size(px(16.)).flex_shrink_0().text_color(cx.colors().role(Color::Accent).soft_foreground(cx.colors().foreground)).into_any_element()
                                     } else {
                                         gpui::svg()
                                             .path(h::icons::CHEVRON_DOWN)
-                                            .size(px(16.)).flex_shrink_0().text_color(cx.colors().role(h::Color::Accent).soft_foreground(cx.colors().foreground)).into_any_element()
+                                            .size(px(16.)).flex_shrink_0().text_color(cx.colors().role(Color::Accent).soft_foreground(cx.colors().foreground)).into_any_element()
                                     }),
                             )
                             .sx(|el| el.w_full().min_w(px(0.)).text_center())

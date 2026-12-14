@@ -158,7 +158,7 @@ impl RenderOnce for Disclosure {
         // to it) and carries the expanded state, while the title stays
         // the accessible name.
         let trigger = if let Some(child) = self.trigger_child.take() {
-            let toggle_own = expanded_own.clone();
+            let toggle_own = expanded_own;
             let toggle_cb = cb.clone();
             let disabled = self.is_disabled;
             gpui::div()

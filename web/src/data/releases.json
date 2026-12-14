@@ -3,6 +3,14 @@
   "repository": "Porabuild/HeroGPUI",
   "releases": [
     {
+      "tag": "v0.16.3",
+      "name": "v0.16.3",
+      "publishedAt": "2026-12-14",
+      "prerelease": false,
+      "url": "https://github.com/Porabuild/HeroGPUI/releases/tag/v0.16.3",
+      "body": "### Added\n\n- `Button::is_pressed(bool)` forced pressed presentation for owned triggers (the state RAC's PopoverTrigger holds while open), `SearchField::aria_label`, `Modal::header_child`, and `Disclosure::trigger_child` composed-heading seam. All additive; recorded in `extra_audit.py`.\n\n### Fixed\n\n- Sheet occupation picker: search field carries its `aria-label` (\"Search occupations\") and the empty state paints the upstream magnifier composition.\n- Modal scroll-behavior explanation now lives in the header and stays pinned under inside scrolling.\n- Accordion trigger hover wash returns immediately after close under a stationary pointer (fade stays mounted while open).\n- ColorPicker area is the upstream 224px square in a 248px popover; disabled ColorArea gradient texture raised to 1024px.\n- Chip Variants dashed-circle placeholder replaced with the verbatim gravity-ui CircleDashed path; Label & Messages Usage now mirrors upstream's Basic demo.\n\n### Parity work\n\n- Continued the 0.16.3 stabilization matrix (batches 191-228 in `docs/parity/checkpoint-0.16.3/`): pointer/keyboard/loop replays re-verified across Button, Checkbox, Tag Group, Skeleton, Spinner, Progress, Accordion, Popover, Table, Select, ListBox, DateRangePicker, Switch/Toggle, TextField, InputOTP and the single-specimen tail. Remaining differences are the recorded platform rasterizer classes (glyph stem-darkening, shadow blur, fractional glyph positioning) and entry-animation phase in the replay harness; no specimen is counted verified without bound evidence."
+    },
+    {
       "tag": "v0.16.2",
       "name": "v0.16.2",
       "publishedAt": "2026-12-12",

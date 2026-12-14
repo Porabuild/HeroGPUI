@@ -23,8 +23,8 @@ fn color_picker_readout_does_not_flip_a_fitting_panel(cx: &mut TestAppContext) {
     let cx = open_host(cx, || {
         gpui::div()
             .absolute()
-            // Inline label and 36px swatch leave exactly 274px below the 8px gap.
-            .top(px(310.))
+            // Inline label and 36px swatch leave 384px below the 8px gap.
+            .top(px(200.))
             .left(px(132.))
             .line_height(px(32.))
             .child(
@@ -40,10 +40,10 @@ fn color_picker_readout_does_not_flip_a_fitting_panel(cx: &mut TestAppContext) {
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
     let panel = cx.debug_bounds(r#"Name("fitting-picker")-panel"#).unwrap();
-    // Area 160, tracks 40, readout 16, gaps 36 and vertical padding 20.
-    assert_eq!(panel.size.height, px(272.), "{panel:?}");
-    assert_eq!(panel.top(), px(354.), "{panel:?}");
-    assert_eq!(panel.bottom(), px(626.), "{panel:?}");
+    // Area 224 (square), tracks 40, readout 16, gaps 36 and vertical padding 20.
+    assert_eq!(panel.size.height, px(336.), "{panel:?}");
+    assert_eq!(panel.top(), px(244.), "{panel:?}");
+    assert_eq!(panel.bottom(), px(580.), "{panel:?}");
 }
 
 #[gpui::test]

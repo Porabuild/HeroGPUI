@@ -95,7 +95,7 @@ fn every_hover_override_reaches_its_painted_fill() {
             "accordion.rs",
             "hover_bg",
             "let hover_bg = self.hover_bg.unwrap_or_else(|| match self.variant {",
-            "(idle_bg, hover_bg),",
+            "(idle_bg, if is_open { idle_bg } else { hover_bg }),",
         ),
         (
             "time_field.rs",
