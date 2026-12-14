@@ -30225,7 +30225,7 @@
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "1b6f9891586325b23e0790d8e40bf58387ee74860b79485249321969942b2c62",
+    "sha256": "9f577c3dff866c4837ffa31ce7bdfae55681267083d96d336674af80b4bd88a6",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -31098,7 +31098,7 @@
       "web/src/data/reference.json": "c034da2771b5adf3df2cc7a8a30b7a65ded804b8dd162fa96ea624499867961e",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
       "web/src/data/rust-examples.json": "1088b87b64e804b64550d17f696fd36403ed1b0deaca4d5e8e39b4d1ed03a246",
-      "web/src/data/wasm-parity.json": "261360d190088a680323ec3767ff4fee161b7a6ec0af3301cfe7fb6cdfc1778b",
+      "web/src/data/wasm-parity.json": "68a241a2d0544c02ea45c3d04744672e87dc3c9bb1e7e42a6dd509b01d649dbf",
       "web/src/data/wasm-sections.json": "33e4331f2c80dd41a43432483e4be0ab3ff66569ce5abfb62bebff80bd7e1ede",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -201888,7 +201888,7 @@
       ]
     }
   ],
-  "verification_sha256": "97482386a9b0801a5b3ea2ca7d137c6deb2587b0ca55175f9c63b6b12c005141",
+  "verification_sha256": "257f16f5184868e86a6a069455ad443f6be245d6efc34bc4a2a0551cfe05395b",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
