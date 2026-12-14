@@ -30225,7 +30225,7 @@
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "ceedbd2e10e88c63b054a375939df2643b77216ed0a0245cab9d350bf148f96c",
+    "sha256": "57ba176555c96c3003be6ee57ae565f4d7e4225feba9587d0610692c32acc41c",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -30660,7 +30660,7 @@
       "crates/herogpui-components/tests/avatar_group_deep.rs": "0ad55ea8dcd422dfe153673ca77ad53c0ff09439d58adda999480b901eca8523",
       "crates/herogpui-components/tests/badge_parts.rs": "de8f941a44db760defe3dd540371e7dc0769d5ed240fecd4b700257c488b25a1",
       "crates/herogpui-components/tests/button_geometry.rs": "71de5f492efdb26b21f8dc01773918aae3c1da8c9edeeb368c942e02daf012d4",
-      "crates/herogpui-components/tests/buttons.rs": "c715ac15327ba8d997a4e9a883df81d1cabab8ade9f474da283a96c09a6379b9",
+      "crates/herogpui-components/tests/buttons.rs": "529d481a44712397622a1ae3256c8393995f54f4457c6dd207ee6e89565f08e4",
       "crates/herogpui-components/tests/calendars_and_more.rs": "41d29a0eafcc753a2b0827990e433b1e9024c9e76b06cc2736a7ae645d12f563",
       "crates/herogpui-components/tests/calendars_deep.rs": "d06b2694111fca3f609e0788ee6e692a336e1f655e59e559801899d59ec2c27f",
       "crates/herogpui-components/tests/capability_hooks_deep.rs": "2f2b1883699be4135caa4fe934968cc772536f20f0371fa3500b1a3c49907359",
@@ -201888,7 +201888,7 @@
       ]
     }
   ],
-  "verification_sha256": "f18322f44edd0a8228b828ab1e0331eff141409ec104eff94f073161efca5daa",
+  "verification_sha256": "f593370288b0f47ca5817a63e99c0b740ac42d63ffd56823bd99b3d539a22774",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
