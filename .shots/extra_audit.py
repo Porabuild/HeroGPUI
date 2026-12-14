@@ -484,6 +484,7 @@ EXTRA_OK_SCOPED = {
     'CloseButton.aria_label': 'accessible-name-override',
     'Sheet.aria_label': 'accessible-name-override',
     'Button.aria_label': 'accessible-name-override',
+    'Button.is_pressed': 'forced-pressed-presentation',
     # Both v3.2.7 international-calendar demos name the root application.
     'Calendar.aria_label': 'accessible-name-override',
     'RangeCalendar.aria_label': 'accessible-name-override',

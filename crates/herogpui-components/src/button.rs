@@ -72,6 +72,10 @@ pub struct Button {
     is_disabled: bool,
     is_disabled_is_set: bool,
     is_pending: bool,
+    /// Forced pressed presentation (`data-pressed`): owned triggers whose
+    /// owner holds the press — RAC's PopoverTrigger keeps the trigger
+    /// pressed while its popover is open. See [`Button::is_pressed`].
+    forced_pressed: Option<bool>,
     children: Vec<AnyElement>,
     on_press: Option<OnPress>,
     /// The `sx` slot, refined over the root style at the end of render.
@@ -121,6 +125,7 @@ impl Button {
             is_disabled: false,
             is_disabled_is_set: false,
             is_pending: false,
+            forced_pressed: None,
             children: Vec::new(),
             on_press: None,
             sx: None,
@@ -154,6 +159,18 @@ impl Button {
 
     pub(crate) fn disclosure_expanded(mut self, expanded: bool) -> Self {
         self.expanded = Some(expanded);
+        self
+    }
+
+    /// Forces the pressed presentation (`[data-pressed="true"]`: pressed
+    /// background endpoint and press scale) independent of the pointer,
+    /// or suppresses it with `false`. This is the state RAC's
+    /// PopoverTrigger puts on its trigger while the popover is open
+    /// (`isPressed = isOpen`), which a caller-composed trigger must mirror.
+    /// Not a v3 Button prop — v3 receives it as a composed attribute — so
+    /// this builder is recorded in `extra_audit.py` as the port's seam.
+    pub fn is_pressed(mut self, pressed: bool) -> Self {
+        self.forced_pressed = Some(pressed);
         self
     }
 
@@ -861,6 +878,14 @@ impl RenderOnce for Button {
             window,
             cx,
         ));
+        // A forced press (an owned trigger held open by its owner) drives
+        // the same slot the pointer does, so the fade endpoint, the press
+        // ramp and the render-prop state all read one pressed bit.
+        if let (Some(slot), Some(forced)) = (&interaction, self.forced_pressed) {
+            if slot.read(cx).1 != forced {
+                slot.update(cx, |state, _| state.1 = forced);
+            }
+        }
         let layout = cx.layout();
         let button_theme = cx
             .theme()

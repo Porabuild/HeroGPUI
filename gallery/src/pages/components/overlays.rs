@@ -1681,7 +1681,9 @@ impl Gallery {
                     "Panel text and headings use a 20px line height independently of surrounding text.",
                     col(vec![usage_slot
                         .child(
-                            h::Popover::new(h::Button::new("po-trigger").label("Click me"))
+                            // RAC's PopoverTrigger keeps the trigger
+                            // data-pressed while open (accent-hover fill).
+                            h::Popover::new(h::Button::new("po-trigger").label("Click me").is_pressed(is_open))
                             .is_open(is_open)
                             .panel_width(px(256.))
                             .title("Popover Title")
