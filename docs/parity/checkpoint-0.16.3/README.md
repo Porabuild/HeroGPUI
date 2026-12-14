@@ -105,3 +105,16 @@ The final probe correction checks four grid midpoints instead of sampling the st
 | 2026-12-14 | batches 229-230 (remaining Skeleton variants + dark rests; no code change) | target/batch229, target/batch230 (local) | All remaining Skeleton loop variants replay with mac-web 0 (dark/120fps/sections); reduced-motion variants frame-static (1 unique hash). Dark rest specimens match tagged geometry (glyph class). | Explicit acceptance + push decision pending maintainer |
 | 2026-12-14 | batch 231 (Sheet Usage centered-panel fix; tail replays) | target/batch231 (local) | Gallery Sheet Usage now applies upstream mx-auto max-w-[420px]: final frames match HeroUI panel geometry (was full-width). Fieldset/Kbd/ColorSlider/Progress420/Spinner420 replays recorded; Progress Circle reduce static. | Remaining: Table custom-cells clicks verify, skeleton 420 variants sampled, then acceptance decision |
 | 2026-12-14 | batch 232 (remaining Skeleton/Table/Progress variants; no code change) | target/batch229-232 (local) | All remaining loop variants replay mac-web ~0; reduced variants frame-static; expand-collapse dark/120 done (120fps retries at settle 120 under the trace cap). | Maintainer acceptance + push decision |
+
+## Acceptance requests (maintainer decision required — NOT granted by this record)
+
+The following recorded platform exceptions need explicit maintainer acceptance before the release plan can count them as accepted. This list does not grant acceptance:
+
+1. **Glyph stem-darkening (macOS CoreText vs canvas):** identical geometry, ~20% heavier ink on macOS (batches 196, 209-232).
+2. **Shadow/gradient rasterization:** GPUI shadow blur and gradient filtering vs browser (batches 195, 197, 199, 204, 216).
+3. **Fractional glyph positioning:** subpixel text placement differs by rasterizer (batches 204, 207).
+4. **Replay mount-animation phase:** the replay driver does not sync mount animations, so mid-entry frames diverge while settled endpoints match (batches 216, 222).
+5. **Remote images:** Avatar/QR/App-Store imagery has no local asset; ports render initials/omitted image where HeroUI loads remote photos (batches 220-221).
+6. **Capture-date highlight:** calendar "today" differs by capture date (batch 193); date-pinned capture is open infrastructure work.
+
+Until acceptance is recorded by the maintainer, all 192 measured-gap specimens stay measured-gap and coverage stays 0/1026 verified. Push/merge/tag/publish remain withheld.
