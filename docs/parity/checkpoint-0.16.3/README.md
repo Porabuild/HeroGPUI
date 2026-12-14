@@ -118,3 +118,4 @@ The following recorded platform exceptions need explicit maintainer acceptance b
 6. **Capture-date highlight:** calendar "today" differs by capture date (batch 193); date-pinned capture is open infrastructure work.
 
 Until acceptance is recorded by the maintainer, all 192 measured-gap specimens stay measured-gap and coverage stays 0/1026 verified. Push/merge/tag/publish remain withheld.
+| 2026-12-14 | batch 234 (Table expand dark-reduce + virtual scroll-1024; sheet format corrected) | [Number Field 5-panel sheet](batch234-numberfield-5panel.png); target/batch234 (local) | Expand dark-reduce replays; virtual1024 bottom-scroll renders last rows. Comparison sheets now always carry all five labeled panels (Reference, macOS Before/After, Web Before/After) in one image. | Maintainer acceptance + push decision |
