@@ -120,3 +120,10 @@ The following recorded platform exceptions need explicit maintainer acceptance b
 Until acceptance is recorded by the maintainer, all 192 measured-gap specimens stay measured-gap and coverage stays 0/1026 verified. Push/merge/tag/publish remain withheld.
 | 2026-12-14 | batch 234 (Table expand dark-reduce + virtual scroll-1024; sheet format corrected) | [Number Field 5-panel sheet](batch234-numberfield-5panel.png); target/batch234 (local) | Expand dark-reduce replays; virtual1024 bottom-scroll renders last rows. Comparison sheets now always carry all five labeled panels (Reference, macOS Before/After, Web Before/After) in one image. | Maintainer acceptance + push decision |
 | 2026-12-14 | batch 235 (last Skeleton variants; gates re-verified) | [5-panel sheet](batch235-skeleton-5panel.png); target/batch235 (local) | Usage 512/420/360 loops mac-web 0; reduced variants frame-static. fmt/parity/extract/inventory checks pass on current tree; lint re-run clean. Every measured-gap cluster has now been replayed at least once locally. | Maintainer acceptance + push decision |
+
+## SwiftVM platform verification (2026-12-14)
+
+Two VMs are available on this Mac via SwiftVM (`swiftvm list`): `Poracode Windows QA` (Windows 11 Pro, running) and `poracode-linux-arm64-qa` (Ubuntu 24.04 arm64, running). Snapshot `pre-0.16.3-verify` taken on the Linux VM before copying sources.
+
+- **Linux (arm64):** Rust 1.100.1 toolchain present; GPUI 0.3.0 in the offline registry cache. `cargo test -p herogpui-components --offline` passes all suites (12 binaries). Full-workspace/gallery builds are blocked in this VM: `yeslogic-fontconfig-sys` needs `libfontconfig1-dev`, which is not installed and cannot be fetched (VM has no external network). Copying the tree via macOS `tar` also drops `._*` AppleDouble files that trip `icon::every_asset_file_has_a_variant` — remove them after unpack (`find . -name '._*' -delete`).
+- **Windows:** VM is at a logged-out screen; `swiftvm exec` requires a logged-in session ("Nobody is logged in at the screen"), so Windows verification is blocked until someone logs in at the guest screen. No credentials were guessed.
