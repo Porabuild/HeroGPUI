@@ -3,7 +3,7 @@
  "kind": "native-a11y",
  "recorded_on": "2026-12-14",
  "native_binary_sha256": "10e9eaeef63d7fd8d41a9e4c1c75656ebdb4b74554fe2a90172c68dcbb900c70",
- "source_sha256": "5846e23e5c4c18e99ab44fc5fecf1c6bcb7882fffde82343053d712d534696bb",
+ "source_sha256": "6bb15e4d4bb020ed3e33b610db0e9e9ae80210c14330e2478227d7b1bb6a28f1",
  "platform": "macOS 27.2 arm64",
  "window_size": "1280x6000",
  "pages": [

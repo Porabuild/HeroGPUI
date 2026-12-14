@@ -3,8 +3,8 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-14",
-  "inventory_verification_sha256": "3f181e5ac204b84a04d93049e30c0d0473f9d4d1fa2fafe2b6556e5ecd8c0f14",
-  "source_snapshot_sha256": "435d362705e35e1b17d5fb15430ab48df15a38d4a84ce8fd89ef5500bc7ff783",
+  "inventory_verification_sha256": "2914d11f24c34c2c0d46035b1753596891c62930596360342d58f4b862bb3d2a",
+  "source_snapshot_sha256": "6bb15e4d4bb020ed3e33b610db0e9e9ae80210c14330e2478227d7b1bb6a28f1",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
@@ -10865,7 +10865,7 @@
       "path": "docs/parity/runs/interaction-sweep.json",
       "kind": "interaction-sweep",
       "recorded_on": "2026-12-14",
-      "current": false,
+      "current": true,
       "counts": {
         "pass": 825,
         "fail": 0,
@@ -10878,7 +10878,7 @@
       "path": "docs/parity/runs/native-a11y.json",
       "kind": "native-a11y",
       "recorded_on": "2026-12-14",
-      "current": false,
+      "current": true,
       "counts": {
         "pass": 825,
         "fail": 0,
@@ -11086,7 +11086,7 @@
       "path": "docs/parity/runs/wasm-smoke.json",
       "kind": "wasm-smoke",
       "recorded_on": "2026-12-14",
-      "current": false,
+      "current": true,
       "counts": {
         "pass": 825,
         "fail": 0,
@@ -11148,7 +11148,7 @@
       "failing_ids": []
     }
   ],
-  "sections_with_current_passing_run": 0,
+  "sections_with_current_passing_run": 825,
   "notes": [
     "This report summarizes the inventory; it does not establish visual or interaction parity.",
     "Gallery-section seeds must be expanded into concrete variant/state specimens before verification.",
