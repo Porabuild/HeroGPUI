@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-14`
-Inventory verification: `4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890`
+Inventory verification: `38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -15,7 +15,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | Specimens | 1026 |
 | Verified | 0 |
 | Outstanding | 1026 |
-| Unobserved/unreviewed | 825 |
+| Unobserved/unreviewed | 1026 |
 | Components | 69 |
 | Gallery sections | 825 |
 
@@ -23,11 +23,11 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Status | Specimens |
 | --- | --- |
-| implemented-unverified | 0 |
+| implemented-unverified | 201 |
 | intentional-deviation | 0 |
 | measured-gap | 0 |
 | not-applicable | 0 |
-| platform-limited | 201 |
+| platform-limited | 0 |
 | specified | 0 |
 | unreviewed | 825 |
 | verified | 0 |
@@ -149,7 +149,7 @@ Gallery sections with a current passing run: **0** of 825. A run is current whil
 
 - Measured gaps: **0**
 - Intentional deviations: **0**
-- Platform limits: **201**
+- Platform limits: **0**
 - Unresolved specimen records: **1026**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.
