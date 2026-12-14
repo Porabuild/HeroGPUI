@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "780a1110f11a3bef09a699dc20b168d2731ee980f8b396dcd0afdbd8919e9a00",
+  "inputsSha256": "ac94a2334ba902367a9d40c8d6e4dae7426b78f004cabf74924adc75fcd56fb1",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -3283,15 +3283,15 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "typography/Primitives": {
-      "codeSha256": "fd64a294dddda9aafc70de347428a54bb550f6b035f02cf915b55aaa0519adcf",
+      "codeSha256": "7b01486223f16443388d8a7e593857c6cd7217567eb5dce2b0917040ae0ddd5c",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "typography/Prose": {
-      "codeSha256": "5578e121e1d592db5c88921cb481297700de5162305be410ae76c528ef6de0b7",
+      "codeSha256": "69b6f4ae6203700e813d808258d852c9a2c6df737abe5df6d074ccba4b66bdea",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "typography/Render Props": {
-      "codeSha256": "03894a4e96ee047a208427f163bf106bc67edcdfa38401afd9c769f1c971c790",
+      "codeSha256": "84787075bafdac4e6ccd6d4372450f4f294fd6cbe6c722dcb66eb5effa2e72a5",
       "descriptionSha256": "c9d20a23b75f99fc0ca79d1e636b4c1f8904a4d0e822524e8d3b5699b77b5de1"
     },
     "typography/Scale": {
@@ -3299,7 +3299,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "typography/Usage": {
-      "codeSha256": "ccc6924d4770bedcc2e237c7878cdae9a4e785b8155f999f8baf9f9b4280194d",
+      "codeSha256": "695144422bb14ad0ba6041ef483b1fee1ae4657b3f989cf0f467197fcb7ddc67",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   }

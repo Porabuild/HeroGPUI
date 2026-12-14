@@ -338,6 +338,24 @@ impl Gallery {
             ),
         ];
         let muted = cx.colors().muted;
+        // Like the scale samples, allow the space at a line break to hang
+        // outside the column. The final space keeps the last word subject
+        // to the same width limit as every other word.
+        let text = cx.text_system();
+        let body_space = text.layout_width(
+            text.resolve_font(&gpui::font(crate::app::BODY_FONT)),
+            h::TypographyType::Body.metrics().0,
+            ' ',
+        );
+        let paragraph = |copy: &'static str| {
+            BodyCopy(
+                gpui::div().flex().flex_col().child(
+                    h::Typography::paragraph(h::ParagraphSize::Base, format!("{copy} "))
+                        .font_family(crate::app::BODY_FONT)
+                        .sx(|el| el.mr(-body_space)),
+                ),
+            )
+        };
         component_doc_page!(
             "Typography",
             crate::pages::Page::Typography.description(),
@@ -358,11 +376,9 @@ impl Gallery {
                         h::Typography::new("Small heading")
                             .kind(h::TypographyType::H4).font_family(crate::app::HEADING_FONT)
                             .into_any_element(),
-                        h::Typography::new(
-                            "HeroUI Typography uses React Aria Components Text as the \
+                        paragraph("HeroUI Typography uses React Aria Components Text as the \
                              primitive, with semantic typography types and render-prop \
-                             polymorphism.",
-                        ).font_family(crate::app::BODY_FONT)
+                             polymorphism.")
                         .into_any_element(),
                         h::Typography::new("Smaller muted body copy for secondary descriptions.")
                             .kind(h::TypographyType::BodySm)
@@ -414,9 +430,7 @@ impl Gallery {
                     "Primitives",
                     wide_col(vec![
                         h::Typography::heading(1, "Dashboard").font_family(crate::app::HEADING_FONT).into_any_element(),
-                        h::Typography::paragraph(h::ParagraphSize::Base,
-                            "Convenience primitives are thin wrappers over Typography, so you can choose explicit composition without learning a second styling system.")
-                            .font_family(crate::app::BODY_FONT).into_any_element(),
+                        paragraph("Convenience primitives are thin wrappers over Typography, so you can choose explicit composition without learning a second styling system.").into_any_element(),
                         h::Typography::paragraph(h::ParagraphSize::Sm,
                             "Paragraph supports base, sm, and xs sizes.")
                             .color(h::TextColor::Muted).into_any_element(),
@@ -428,20 +442,18 @@ impl Gallery {
                     h::Prose::new()
                         .sx(|el| el.w_full().max_w(px(576.)).flex().flex_col().gap(px(12.)))
                         .child(h::Typography::heading(1, "Prose title").font_family(crate::app::HEADING_FONT))
-                        .child(h::Typography::paragraph(h::ParagraphSize::Base,
-                            "Prose is for authored content where the markup is already semantic and HeroUI applies the default typography rhythm.")
-                            .font_family(crate::app::BODY_FONT))
+                        .child(paragraph("Prose is for authored content where the markup is already semantic and HeroUI applies the default typography rhythm."))
                         .child(h::Typography::heading(2, "Section title").font_family(crate::app::HEADING_FONT))
                         .child(
-                            gpui::div().flex().flex_wrap().items_center().gap_x(px(4.))
+                            BodyCopy(gpui::div().flex().flex_wrap().items_center().gap_x(px(4.))
                                 .children("Inline code like render receives the same code treatment as the Typography primitive."
                                     .split_whitespace().map(|word| {
                                         if word == "render" {
-                                            h::Typography::code(word)
+                                            h::Typography::code(word).sx(|el| el.py_0().relative().top(px(1.)))
                                         } else {
                                             h::Typography::new(word).font_family(crate::app::BODY_FONT)
                                         }
-                                    })),
+                                    }))),
                         )
                         .into_any_element(),
                 ),
@@ -449,8 +461,7 @@ impl Gallery {
                     "Render Props", "In GPUI the parent supplies semantics separately from the visual type.",
                     wide_col(vec![
                         h::Typography::heading(1, "H1 visual style, h2 semantic element").font_family(crate::app::HEADING_FONT).into_any_element(),
-                        h::Typography::new("The render prop can swap the underlying element while preserving HeroUI props and styles.")
-                            .font_family(crate::app::BODY_FONT).into_any_element(),
+                        paragraph("The render prop can swap the underlying element while preserving HeroUI props and styles.").into_any_element(),
                     ]),
                 ),
                 (
