@@ -2600,7 +2600,9 @@ fn disclosure_composed_trigger_exposes_expanded_state(cx: &mut TestAppContext) {
     cx.simulate_accessibility_activation();
     cx.update(|window, cx| {
         window.draw(cx).clear(cx);
-        let json = window.debug_a11y_tree_json().expect("active AccessKit tree");
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
         assert!(
             json.contains("\"expanded\":true") || json.contains("\"expanded\": true"),
             "composed trigger must expose expanded=true: {json}"

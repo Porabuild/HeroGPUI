@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-14`
-Inventory verification: `fa669c950b2c4fd7620dd28f372977affc5977a7cadf29246548f14e3eb12d40`
+Inventory verification: `3f181e5ac204b84a04d93049e30c0d0473f9d4d1fa2fafe2b6556e5ecd8c0f14`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -46,8 +46,8 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Run | Kind | Recorded | Current | Pass | Fail | Sections passing |
 | --- | --- | --- | --- | --- | --- | --- |
-| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-14 | yes | 825 | 0 | 825 |
-| `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-14 | yes | 825 | 0 | 825 |
+| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-14 | stale | 825 | 0 | 825 |
+| `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-14 | stale | 825 | 0 | 825 |
 | `docs/parity/runs/native-alert-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
 | `docs/parity/runs/native-button-group-card-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
 | `docs/parity/runs/native-ce7bd3af.json` | native-route-smoke | - | unknown | 0 | 0 | 0 |
@@ -69,7 +69,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | `docs/parity/runs/wasm-tag-group-narrow.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 | `docs/parity/runs/wasm-tag-group-wide.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 
-Gallery sections with a current passing run: **825** of 825. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
+Gallery sections with a current passing run: **0** of 825. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 
 ## Component queue
 
