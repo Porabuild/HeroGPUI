@@ -3,24 +3,24 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-14",
-  "inventory_verification_sha256": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc",
-  "source_snapshot_sha256": "2b339ad5bc51bfc480c8e0df0540926037a2998d7f015a2b419898e4b626320d",
+  "inventory_verification_sha256": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+  "source_snapshot_sha256": "07c76068b7d6f443077b054ec1b6a11cf082446f7cc21409ed781d6cf6b53dd3",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
     "specimens": 1026,
     "verified": 0,
     "outstanding": 1026,
-    "unobserved": 834,
+    "unobserved": 825,
     "components": 69,
     "gallery_sections": 825
   },
   "status_counts": {
-    "implemented-unverified": 9,
+    "implemented-unverified": 0,
     "intentional-deviation": 0,
     "measured-gap": 0,
     "not-applicable": 0,
-    "platform-limited": 192,
+    "platform-limited": 201,
     "specified": 0,
     "unreviewed": 825,
     "verified": 0
@@ -221,6 +221,20 @@
       "scope": "component-state",
       "status": "platform-limited",
       "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/press-motion",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "platform-limited",
+      "state": "press-motion"
+    },
+    {
+      "id": "button/usage/rest-geometry",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "platform-limited",
+      "state": "rest-geometry"
     },
     {
       "id": "calendar/usage/pointer-full-60",
@@ -496,6 +510,13 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "native/tag-remove/input-dispatch",
+      "component": "Tag Group",
+      "scope": "platform-harness",
+      "status": "platform-limited",
+      "state": "native-pointer-dispatch"
+    },
+    {
       "id": "number-field/usage/pointer-full-60",
       "component": "Number Field",
       "scope": "component-state",
@@ -720,6 +741,13 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "select/clear/custom-child-scaling",
+      "component": "Select",
+      "scope": "component-state",
+      "status": "platform-limited",
+      "state": "clear-custom-content"
+    },
+    {
       "id": "select/usage/pointer-dark-full-60",
       "component": "Select",
       "scope": "component-state",
@@ -739,6 +767,13 @@
       "scope": "component-state",
       "status": "platform-limited",
       "state": "pointer-sequence"
+    },
+    {
+      "id": "shared/focus-modality/escape",
+      "component": "Shared focus modality",
+      "scope": "cross-component",
+      "status": "platform-limited",
+      "state": "escape-focus-restoration"
     },
     {
       "id": "sheet/usage/pointer-full-60",
@@ -886,6 +921,20 @@
       "scope": "component-state",
       "status": "platform-limited",
       "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/initial-layout-dark",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "platform-limited",
+      "state": "initial-layout"
+    },
+    {
+      "id": "skeleton/text-content/initial-layout-light",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "platform-limited",
+      "state": "initial-layout"
     },
     {
       "id": "skeleton/text-content/loop-360x240-dark-full-120",
@@ -1294,6 +1343,13 @@
       "state": "pointer-sequence"
     },
     {
+      "id": "tabs/vertical/wrapping",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "platform-limited",
+      "state": "constrained-label-wrapping"
+    },
+    {
       "id": "tag-group/usage/pointer-dark-full-60",
       "component": "Tag Group",
       "scope": "component-state",
@@ -1404,6 +1460,13 @@
       "scope": "component-state",
       "status": "platform-limited",
       "state": "pointer-sequence"
+    },
+    {
+      "id": "web/modal/open-state-url",
+      "component": "Modal",
+      "scope": "platform-harness",
+      "status": "platform-limited",
+      "state": "open-url-addressing"
     }
   ],
   "unresolved": [
@@ -1572,14 +1635,14 @@
       "id": "button/usage/press-motion",
       "component": "Button",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "state": "press-motion"
     },
     {
       "id": "button/usage/rest-geometry",
       "component": "Button",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "state": "rest-geometry"
     },
     {
@@ -7634,7 +7697,7 @@
       "id": "native/tag-remove/input-dispatch",
       "component": "Tag Group",
       "scope": "platform-harness",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "state": "native-pointer-dispatch"
     },
     {
@@ -7865,7 +7928,7 @@
       "id": "select/clear/custom-child-scaling",
       "component": "Select",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "state": "clear-custom-content"
     },
     {
@@ -7893,7 +7956,7 @@
       "id": "shared/focus-modality/escape",
       "component": "Shared focus modality",
       "scope": "cross-component",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "state": "escape-focus-restoration"
     },
     {
@@ -8047,14 +8110,14 @@
       "id": "skeleton/text-content/initial-layout-dark",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "state": "initial-layout"
     },
     {
       "id": "skeleton/text-content/initial-layout-light",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "state": "initial-layout"
     },
     {
@@ -8467,7 +8530,7 @@
       "id": "tabs/vertical/wrapping",
       "component": "Tabs",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "state": "constrained-label-wrapping"
     },
     {
@@ -8586,7 +8649,7 @@
       "id": "web/modal/open-state-url",
       "component": "Modal",
       "scope": "platform-harness",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "state": "open-url-addressing"
     }
   ],
@@ -8836,11 +8899,11 @@
       "component": "Button",
       "specimens": 25,
       "statuses": {
-        "implemented-unverified": 2,
+        "implemented-unverified": 0,
         "intentional-deviation": 0,
         "measured-gap": 0,
         "not-applicable": 0,
-        "platform-limited": 4,
+        "platform-limited": 6,
         "specified": 0,
         "unreviewed": 19,
         "verified": 0
@@ -9809,11 +9872,11 @@
       "component": "Modal",
       "specimens": 17,
       "statuses": {
-        "implemented-unverified": 1,
+        "implemented-unverified": 0,
         "intentional-deviation": 0,
         "measured-gap": 0,
         "not-applicable": 0,
-        "platform-limited": 3,
+        "platform-limited": 4,
         "specified": 0,
         "unreviewed": 13,
         "verified": 0
@@ -10149,11 +10212,11 @@
       "component": "Select",
       "specimens": 32,
       "statuses": {
-        "implemented-unverified": 1,
+        "implemented-unverified": 0,
         "intentional-deviation": 0,
         "measured-gap": 0,
         "not-applicable": 0,
-        "platform-limited": 2,
+        "platform-limited": 3,
         "specified": 0,
         "unreviewed": 29,
         "verified": 0
@@ -10226,11 +10289,11 @@
       "component": "Shared focus modality",
       "specimens": 1,
       "statuses": {
-        "implemented-unverified": 1,
+        "implemented-unverified": 0,
         "intentional-deviation": 0,
         "measured-gap": 0,
         "not-applicable": 0,
-        "platform-limited": 0,
+        "platform-limited": 1,
         "specified": 0,
         "unreviewed": 0,
         "verified": 0
@@ -10278,11 +10341,11 @@
       "component": "Skeleton",
       "specimens": 52,
       "statuses": {
-        "implemented-unverified": 2,
+        "implemented-unverified": 0,
         "intentional-deviation": 0,
         "measured-gap": 0,
         "not-applicable": 0,
-        "platform-limited": 42,
+        "platform-limited": 44,
         "specified": 0,
         "unreviewed": 8,
         "verified": 0
@@ -10538,11 +10601,11 @@
       "component": "Tabs",
       "specimens": 21,
       "statuses": {
-        "implemented-unverified": 1,
+        "implemented-unverified": 0,
         "intentional-deviation": 0,
         "measured-gap": 0,
         "not-applicable": 0,
-        "platform-limited": 3,
+        "platform-limited": 4,
         "specified": 0,
         "unreviewed": 17,
         "verified": 0
@@ -10577,11 +10640,11 @@
       "component": "Tag Group",
       "specimens": 20,
       "statuses": {
-        "implemented-unverified": 1,
+        "implemented-unverified": 0,
         "intentional-deviation": 0,
         "measured-gap": 0,
         "not-applicable": 0,
-        "platform-limited": 2,
+        "platform-limited": 3,
         "specified": 0,
         "unreviewed": 17,
         "verified": 0
