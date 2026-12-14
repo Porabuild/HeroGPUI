@@ -15,7 +15,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | Specimens | 1026 |
 | Verified | 0 |
 | Outstanding | 1026 |
-| Unobserved/unreviewed | 1026 |
+| Unobserved/unreviewed | 834 |
 | Components | 69 |
 | Gallery sections | 825 |
 
@@ -23,11 +23,11 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Status | Specimens |
 | --- | --- |
-| implemented-unverified | 201 |
+| implemented-unverified | 9 |
 | intentional-deviation | 0 |
 | measured-gap | 0 |
 | not-applicable | 0 |
-| platform-limited | 0 |
+| platform-limited | 192 |
 | specified | 0 |
 | unreviewed | 825 |
 | verified | 0 |
@@ -149,7 +149,7 @@ Gallery sections with a current passing run: **0** of 825. A run is current whil
 
 - Measured gaps: **0**
 - Intentional deviations: **0**
-- Platform limits: **0**
+- Platform limits: **192**
 - Unresolved specimen records: **1026**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

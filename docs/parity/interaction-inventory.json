@@ -31944,7 +31944,7 @@
       "id": "alert-dialog/usage/pointer-full-60",
       "component": "Alert Dialog",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/alert-dialog/default.tsx",
@@ -32029,7 +32029,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "alert-dialog/usage/pointer-full-60",
@@ -32221,7 +32221,7 @@
       "id": "button/usage/pointer-cancel-full-60",
       "component": "Button",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/button/basic.tsx",
@@ -32308,7 +32308,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "button/usage/pointer-cancel-full-60",
@@ -32504,7 +32504,7 @@
       "id": "button/usage/pointer-full-120",
       "component": "Button",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/button/basic.tsx",
@@ -32589,7 +32589,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "button/usage/pointer-full-120",
@@ -32781,7 +32781,7 @@
       "id": "button/usage/pointer-full-60",
       "component": "Button",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/button/basic.tsx",
@@ -32866,7 +32866,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "button/usage/pointer-full-60",
@@ -33058,7 +33058,7 @@
       "id": "button/usage/pointer-reduce-60",
       "component": "Button",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/button/basic.tsx",
@@ -33143,7 +33143,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "button/usage/pointer-reduce-60",
@@ -33335,7 +33335,7 @@
       "id": "checkbox/usage/pointer-full-120",
       "component": "Checkbox",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/checkbox/basic.tsx",
@@ -33420,7 +33420,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "checkbox/usage/pointer-full-120",
@@ -33612,7 +33612,7 @@
       "id": "checkbox/usage/pointer-full-60",
       "component": "Checkbox",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/checkbox/basic.tsx",
@@ -33697,7 +33697,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "checkbox/usage/pointer-full-60",
@@ -33889,7 +33889,7 @@
       "id": "checkbox/usage/pointer-rapid-full-60",
       "component": "Checkbox",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/checkbox/basic.tsx",
@@ -33978,7 +33978,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "checkbox/usage/pointer-rapid-full-60",
@@ -34178,7 +34178,7 @@
       "id": "checkbox/usage/pointer-reduce-60",
       "component": "Checkbox",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/checkbox/basic.tsx",
@@ -34263,7 +34263,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "checkbox/usage/pointer-reduce-60",
@@ -34455,7 +34455,7 @@
       "id": "close-button/usage/pointer-full-60",
       "component": "Close Button",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/close-button/default.tsx",
@@ -34540,7 +34540,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "close-button/usage/pointer-full-60",
@@ -34732,7 +34732,7 @@
       "id": "color-slider/usage/pointer-full-60",
       "component": "Color Slider",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-slider/basic.tsx",
@@ -34819,7 +34819,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "color-slider/usage/pointer-full-60",
@@ -35015,7 +35015,7 @@
       "id": "disclosure/usage/pointer-full-60",
       "component": "Disclosure",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/disclosure/basic.tsx",
@@ -35100,7 +35100,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "disclosure/usage/pointer-full-60",
@@ -35292,7 +35292,7 @@
       "id": "drawer/usage/pointer-full-60",
       "component": "Drawer",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/drawer/basic.tsx",
@@ -35377,7 +35377,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "drawer/usage/pointer-full-60",
@@ -35569,7 +35569,7 @@
       "id": "drawer/usage/pointer-reduce-60",
       "component": "Drawer",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/drawer/basic.tsx",
@@ -35654,7 +35654,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "drawer/usage/pointer-reduce-60",
@@ -35846,7 +35846,7 @@
       "id": "dropdown/usage/pointer-full-60",
       "component": "Dropdown",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/dropdown/default.tsx",
@@ -35931,7 +35931,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "dropdown/usage/pointer-full-60",
@@ -36123,7 +36123,7 @@
       "id": "input/usage/pointer-full-60",
       "component": "Input",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/input/basic.tsx",
@@ -36208,7 +36208,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "input/usage/pointer-full-60",
@@ -36400,7 +36400,7 @@
       "id": "link/usage/pointer-full-60",
       "component": "Link",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/link/basic.tsx",
@@ -36485,7 +36485,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "link/usage/pointer-full-60",
@@ -36677,7 +36677,7 @@
       "id": "modal/usage/pointer-dismiss-full-60",
       "component": "Modal",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/modal/default.tsx",
@@ -36767,7 +36767,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "modal/usage/pointer-dismiss-full-60",
@@ -36969,7 +36969,7 @@
       "id": "modal/usage/pointer-full-60",
       "component": "Modal",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/modal/default.tsx",
@@ -37054,7 +37054,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "modal/usage/pointer-full-60",
@@ -37246,7 +37246,7 @@
       "id": "modal/usage/pointer-reduce-60",
       "component": "Modal",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/modal/default.tsx",
@@ -37331,7 +37331,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "modal/usage/pointer-reduce-60",
@@ -37523,7 +37523,7 @@
       "id": "popover/usage/pointer-dismiss-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/basic.tsx",
@@ -37613,7 +37613,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/usage/pointer-dismiss-full-60",
@@ -37815,7 +37815,7 @@
       "id": "popover/usage/pointer-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/basic.tsx",
@@ -37900,7 +37900,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/usage/pointer-full-60",
@@ -38092,7 +38092,7 @@
       "id": "select/usage/pointer-dark-full-60",
       "component": "Select",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/select/default.tsx",
@@ -38177,7 +38177,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "select/usage/pointer-dark-full-60",
@@ -38369,7 +38369,7 @@
       "id": "select/usage/pointer-light-full-60",
       "component": "Select",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/select/default.tsx",
@@ -38454,7 +38454,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "select/usage/pointer-light-full-60",
@@ -38646,7 +38646,7 @@
       "id": "sheet/usage/pointer-full-60",
       "component": "Sheet",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/sheet/basic.tsx",
@@ -38731,7 +38731,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "sheet/usage/pointer-full-60",
@@ -38923,7 +38923,7 @@
       "id": "slider/usage/pointer-full-60",
       "component": "Slider",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/slider/default.tsx",
@@ -39010,7 +39010,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "slider/usage/pointer-full-60",
@@ -39206,7 +39206,7 @@
       "id": "switch/usage/pointer-full-120",
       "component": "Switch",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/switch/basic.tsx",
@@ -39291,7 +39291,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "switch/usage/pointer-full-120",
@@ -39483,7 +39483,7 @@
       "id": "switch/usage/pointer-full-60",
       "component": "Switch",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/switch/basic.tsx",
@@ -39568,7 +39568,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "switch/usage/pointer-full-60",
@@ -39760,7 +39760,7 @@
       "id": "switch/usage/pointer-rapid-full-60",
       "component": "Switch",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/switch/basic.tsx",
@@ -39849,7 +39849,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "switch/usage/pointer-rapid-full-60",
@@ -40049,7 +40049,7 @@
       "id": "switch/usage/pointer-reduce-60",
       "component": "Switch",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/switch/basic.tsx",
@@ -40134,7 +40134,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "switch/usage/pointer-reduce-60",
@@ -40326,7 +40326,7 @@
       "id": "toggle-button/usage/pointer-full-60",
       "component": "Toggle Button",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/toggle-button/basic.tsx",
@@ -40411,7 +40411,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "toggle-button/usage/pointer-full-60",
@@ -40603,7 +40603,7 @@
       "id": "toggle-button/usage/pointer-rapid-full-60",
       "component": "Toggle Button",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/toggle-button/basic.tsx",
@@ -40692,7 +40692,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "toggle-button/usage/pointer-rapid-full-60",
@@ -40892,7 +40892,7 @@
       "id": "toggle-button/usage/pointer-reduce-60",
       "component": "Toggle Button",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/toggle-button/basic.tsx",
@@ -40977,7 +40977,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "toggle-button/usage/pointer-reduce-60",
@@ -41169,7 +41169,7 @@
       "id": "tooltip/usage/pointer-full-60",
       "component": "Tooltip",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tooltip/basic.tsx",
@@ -41254,7 +41254,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "tooltip/usage/pointer-full-60",
@@ -41446,7 +41446,7 @@
       "id": "date-range-picker/usage/pointer-dark-full-60",
       "component": "Date Range Picker",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/date-range-picker/basic.tsx",
@@ -41531,7 +41531,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "date-range-picker/usage/pointer-dark-full-60",
@@ -41723,7 +41723,7 @@
       "id": "date-range-picker/usage/pointer-full-60",
       "component": "Date Range Picker",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/date-range-picker/basic.tsx",
@@ -41808,7 +41808,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "date-range-picker/usage/pointer-full-60",
@@ -42000,7 +42000,7 @@
       "id": "list-box/usage/pointer-dark-full-60",
       "component": "List Box",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/list-box/default.tsx",
@@ -42085,7 +42085,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "list-box/usage/pointer-dark-full-60",
@@ -42277,7 +42277,7 @@
       "id": "list-box/usage/pointer-full-60",
       "component": "List Box",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/list-box/default.tsx",
@@ -42362,7 +42362,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "list-box/usage/pointer-full-60",
@@ -42554,7 +42554,7 @@
       "id": "tag-group/usage/pointer-dark-full-60",
       "component": "Tag Group",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tag-group/basic.tsx",
@@ -42639,7 +42639,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "tag-group/usage/pointer-dark-full-60",
@@ -42831,7 +42831,7 @@
       "id": "tag-group/usage/pointer-full-60",
       "component": "Tag Group",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tag-group/basic.tsx",
@@ -42916,7 +42916,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "tag-group/usage/pointer-full-60",
@@ -43108,7 +43108,7 @@
       "id": "accordion/usage/pointer-full-60",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/basic.tsx",
@@ -43193,7 +43193,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/usage/pointer-full-60",
@@ -43385,7 +43385,7 @@
       "id": "button-group/usage/pointer-full-60",
       "component": "Button Group",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/button-group/basic.tsx",
@@ -43470,7 +43470,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "button-group/usage/pointer-full-60",
@@ -43662,7 +43662,7 @@
       "id": "color-area/usage/pointer-full-60",
       "component": "Color Area",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-area/basic.tsx",
@@ -43749,7 +43749,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "color-area/usage/pointer-full-60",
@@ -43945,7 +43945,7 @@
       "id": "color-field/usage/pointer-full-60",
       "component": "Color Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-field/basic.tsx",
@@ -44030,7 +44030,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "color-field/usage/pointer-full-60",
@@ -44222,7 +44222,7 @@
       "id": "color-picker/usage/pointer-full-60",
       "component": "Color Picker",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-picker/basic.tsx",
@@ -44307,7 +44307,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "color-picker/usage/pointer-full-60",
@@ -44499,7 +44499,7 @@
       "id": "color-swatch-picker/usage/pointer-full-60",
       "component": "Color Swatch Picker",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-swatch-picker/basic.tsx",
@@ -44584,7 +44584,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "color-swatch-picker/usage/pointer-full-60",
@@ -44776,7 +44776,7 @@
       "id": "combo-box/usage/pointer-full-60",
       "component": "Combo Box",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/combo-box/default.tsx",
@@ -44861,7 +44861,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "combo-box/usage/pointer-full-60",
@@ -45053,7 +45053,7 @@
       "id": "date-picker/usage/pointer-full-60",
       "component": "Date Picker",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/date-picker/basic.tsx",
@@ -45138,7 +45138,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "date-picker/usage/pointer-full-60",
@@ -45330,7 +45330,7 @@
       "id": "number-field/usage/pointer-full-60",
       "component": "Number Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/number-field/basic.tsx",
@@ -45415,7 +45415,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "number-field/usage/pointer-full-60",
@@ -45607,7 +45607,7 @@
       "id": "progress-circle/indeterminate/loop-full-60",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -45687,7 +45687,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-circle/indeterminate/loop-full-60",
@@ -45869,7 +45869,7 @@
       "id": "radio-group/usage/pointer-full-60",
       "component": "Radio Group",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/radio-group/basic.tsx",
@@ -45954,7 +45954,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "radio-group/usage/pointer-full-60",
@@ -46146,7 +46146,7 @@
       "id": "search-field/usage/pointer-full-60",
       "component": "Search Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/search-field/basic.tsx",
@@ -46231,7 +46231,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "search-field/usage/pointer-full-60",
@@ -46423,7 +46423,7 @@
       "id": "skeleton/usage/loop-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -46531,7 +46531,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-full-60",
@@ -46769,7 +46769,7 @@
       "id": "spinner/usage/loop-full-60",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -46849,7 +46849,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "spinner/usage/loop-full-60",
@@ -47031,7 +47031,7 @@
       "id": "tabs/usage/pointer-full-60",
       "component": "Tabs",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tabs/basic.tsx",
@@ -47116,7 +47116,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "tabs/usage/pointer-full-60",
@@ -47308,7 +47308,7 @@
       "id": "text-field/usage/pointer-full-60",
       "component": "Text Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textfield/basic.tsx",
@@ -47393,7 +47393,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "text-field/usage/pointer-full-60",
@@ -47585,7 +47585,7 @@
       "id": "number-field/usage/pointer-hold-full-60",
       "component": "Number Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/number-field/basic.tsx",
@@ -47670,7 +47670,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "number-field/usage/pointer-hold-full-60",
@@ -47862,7 +47862,7 @@
       "id": "text-area/full-width/pointer-resize-full-60",
       "component": "Text Area",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textarea/full-width.tsx",
@@ -47952,7 +47952,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "text-area/full-width/pointer-resize-full-60",
@@ -48154,7 +48154,7 @@
       "id": "tabs/usage/pointer-analytics-full-60",
       "component": "Tabs",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tabs/basic.tsx",
@@ -48245,7 +48245,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "tabs/usage/pointer-analytics-full-60",
@@ -48449,7 +48449,7 @@
       "id": "tabs/usage/pointer-analytics-reduce-60",
       "component": "Tabs",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tabs/basic.tsx",
@@ -48540,7 +48540,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "tabs/usage/pointer-analytics-reduce-60",
@@ -48744,7 +48744,7 @@
       "id": "text-field/controlled/edit-controlled-full-60",
       "component": "Text Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textfield/controlled.tsx",
@@ -48829,7 +48829,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "text-field/controlled/edit-controlled-full-60",
@@ -49021,7 +49021,7 @@
       "id": "text-field/controlled/edit-controlled-reduce-60",
       "component": "Text Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textfield/controlled.tsx",
@@ -49106,7 +49106,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "text-field/controlled/edit-controlled-reduce-60",
@@ -49298,7 +49298,7 @@
       "id": "text-field/validation/edit-validation-full-60",
       "component": "Text Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textfield/validation.tsx",
@@ -49387,7 +49387,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "text-field/validation/edit-validation-full-60",
@@ -49587,7 +49587,7 @@
       "id": "text-field/validation/edit-validation-reduce-60",
       "component": "Text Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textfield/validation.tsx",
@@ -49676,7 +49676,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "text-field/validation/edit-validation-reduce-60",
@@ -49876,7 +49876,7 @@
       "id": "input-otp/usage/edit-usage-full-60",
       "component": "Input OTP",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/input-otp/basic.tsx",
@@ -49959,7 +49959,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "input-otp/usage/edit-usage-full-60",
@@ -50147,7 +50147,7 @@
       "id": "input-otp/usage/edit-usage-reduce-60",
       "component": "Input OTP",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/input-otp/basic.tsx",
@@ -50230,7 +50230,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "input-otp/usage/edit-usage-reduce-60",
@@ -50418,7 +50418,7 @@
       "id": "alert/usage/pointer-full-60",
       "component": "Alert",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/alert/basic.tsx",
@@ -50503,7 +50503,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "alert/usage/pointer-full-60",
@@ -50695,7 +50695,7 @@
       "id": "autocomplete/usage/pointer-full-60",
       "component": "Autocomplete",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/autocomplete/default.tsx",
@@ -50780,7 +50780,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "autocomplete/usage/pointer-full-60",
@@ -50972,7 +50972,7 @@
       "id": "avatar-group/usage/pointer-full-60",
       "component": "AvatarGroup",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/avatar-group/basic.tsx",
@@ -51057,7 +51057,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "avatar-group/usage/pointer-full-60",
@@ -51249,7 +51249,7 @@
       "id": "avatar/usage/pointer-full-60",
       "component": "Avatar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/avatar/basic.tsx",
@@ -51334,7 +51334,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "avatar/usage/pointer-full-60",
@@ -51526,7 +51526,7 @@
       "id": "badge/usage/pointer-full-60",
       "component": "Badge",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/badge/basic.tsx",
@@ -51611,7 +51611,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "badge/usage/pointer-full-60",
@@ -51803,7 +51803,7 @@
       "id": "breadcrumbs/usage/pointer-full-60",
       "component": "Breadcrumbs",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/breadcrumbs/basic.tsx",
@@ -51888,7 +51888,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "breadcrumbs/usage/pointer-full-60",
@@ -52080,7 +52080,7 @@
       "id": "calendar/usage/pointer-full-60",
       "component": "Calendar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/calendar/basic.tsx",
@@ -52165,7 +52165,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "calendar/usage/pointer-full-60",
@@ -52357,7 +52357,7 @@
       "id": "card/usage/pointer-full-60",
       "component": "Card",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/card/default.tsx",
@@ -52442,7 +52442,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "card/usage/pointer-full-60",
@@ -52634,7 +52634,7 @@
       "id": "checkbox-group/usage/pointer-full-60",
       "component": "Checkbox Group",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/checkbox-group/basic.tsx",
@@ -52719,7 +52719,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "checkbox-group/usage/pointer-full-60",
@@ -52911,7 +52911,7 @@
       "id": "chip/usage/pointer-full-60",
       "component": "Chip",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/chip/basic.tsx",
@@ -52996,7 +52996,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "chip/usage/pointer-full-60",
@@ -53188,7 +53188,7 @@
       "id": "color-swatch/usage/pointer-full-60",
       "component": "Color Swatch",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-swatch/basic.tsx",
@@ -53273,7 +53273,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "color-swatch/usage/pointer-full-60",
@@ -53465,7 +53465,7 @@
       "id": "date-field/usage/pointer-full-60",
       "component": "Date Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/date-field/basic.tsx",
@@ -53550,7 +53550,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "date-field/usage/pointer-full-60",
@@ -53742,7 +53742,7 @@
       "id": "fieldset/usage/pointer-full-60",
       "component": "Fieldset",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/fieldset/basic.tsx",
@@ -53827,7 +53827,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "fieldset/usage/pointer-full-60",
@@ -54019,7 +54019,7 @@
       "id": "form/usage/pointer-full-60",
       "component": "Form",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/form/basic.tsx",
@@ -54104,7 +54104,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "form/usage/pointer-full-60",
@@ -54296,7 +54296,7 @@
       "id": "input-group/usage/pointer-full-60",
       "component": "Input Group",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/input-group/default.tsx",
@@ -54381,7 +54381,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "input-group/usage/pointer-full-60",
@@ -54573,7 +54573,7 @@
       "id": "kbd/usage/pointer-full-60",
       "component": "Kbd",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/kbd/basic.tsx",
@@ -54658,7 +54658,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "kbd/usage/pointer-full-60",
@@ -54850,7 +54850,7 @@
       "id": "label-messages/usage/pointer-full-60",
       "component": "Label & Messages",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/label/basic.tsx",
@@ -54935,7 +54935,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "label-messages/usage/pointer-full-60",
@@ -55127,7 +55127,7 @@
       "id": "meter/usage/pointer-full-60",
       "component": "Meter",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/meter/basic.tsx",
@@ -55212,7 +55212,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "meter/usage/pointer-full-60",
@@ -55404,7 +55404,7 @@
       "id": "pagination/usage/pointer-full-60",
       "component": "Pagination",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/pagination/basic.tsx",
@@ -55489,7 +55489,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "pagination/usage/pointer-full-60",
@@ -55681,7 +55681,7 @@
       "id": "progress-bar/indeterminate/loop-full-60",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -55761,7 +55761,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-bar/indeterminate/loop-full-60",
@@ -55943,7 +55943,7 @@
       "id": "range-calendar/usage/pointer-full-60",
       "component": "Range Calendar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/range-calendar/basic.tsx",
@@ -56028,7 +56028,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "range-calendar/usage/pointer-full-60",
@@ -56220,7 +56220,7 @@
       "id": "scroll-shadow/usage/pointer-full-60",
       "component": "Scroll Shadow",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/scroll-shadow/default.tsx",
@@ -56305,7 +56305,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "scroll-shadow/usage/pointer-full-60",
@@ -56497,7 +56497,7 @@
       "id": "separator/usage/pointer-full-60",
       "component": "Separator",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/separator/basic.tsx",
@@ -56582,7 +56582,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "separator/usage/pointer-full-60",
@@ -56774,7 +56774,7 @@
       "id": "surface/usage/pointer-full-60",
       "component": "Surface",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/basic.tsx",
@@ -56859,7 +56859,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "surface/usage/pointer-full-60",
@@ -57051,7 +57051,7 @@
       "id": "table/usage/pointer-full-60",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/basic.tsx",
@@ -57136,7 +57136,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/usage/pointer-full-60",
@@ -57328,7 +57328,7 @@
       "id": "time-field/usage/pointer-full-60",
       "component": "Time Field",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/time-field/basic.tsx",
@@ -57413,7 +57413,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "time-field/usage/pointer-full-60",
@@ -57605,7 +57605,7 @@
       "id": "toast/usage/pointer-full-60",
       "component": "Toast",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/toast/default.tsx",
@@ -57690,7 +57690,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "toast/usage/pointer-full-60",
@@ -57882,7 +57882,7 @@
       "id": "toolbar/usage/pointer-full-60",
       "component": "Toolbar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/toolbar/basic.tsx",
@@ -57967,7 +57967,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "toolbar/usage/pointer-full-60",
@@ -58159,7 +58159,7 @@
       "id": "typography/usage/pointer-full-60",
       "component": "Typography",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/typography/default.tsx",
@@ -58244,7 +58244,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "typography/usage/pointer-full-60",
@@ -58436,7 +58436,7 @@
       "id": "progress-bar/indeterminate/loop-420x240-dark-full-120",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -58516,7 +58516,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-bar/indeterminate/loop-420x240-dark-full-120",
@@ -58698,7 +58698,7 @@
       "id": "progress-bar/indeterminate/loop-420x240-dark-full-60",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -58778,7 +58778,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-bar/indeterminate/loop-420x240-dark-full-60",
@@ -58960,7 +58960,7 @@
       "id": "progress-bar/indeterminate/loop-420x240-dark-reduce-60",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -59040,7 +59040,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-bar/indeterminate/loop-420x240-dark-reduce-60",
@@ -59222,7 +59222,7 @@
       "id": "progress-bar/indeterminate/loop-420x240-light-full-120",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -59302,7 +59302,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-bar/indeterminate/loop-420x240-light-full-120",
@@ -59484,7 +59484,7 @@
       "id": "progress-bar/indeterminate/loop-420x240-light-full-60",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -59564,7 +59564,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-bar/indeterminate/loop-420x240-light-full-60",
@@ -59746,7 +59746,7 @@
       "id": "progress-bar/indeterminate/loop-420x240-light-reduce-60",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -59826,7 +59826,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-bar/indeterminate/loop-420x240-light-reduce-60",
@@ -60008,7 +60008,7 @@
       "id": "progress-circle/indeterminate/loop-420x240-dark-full-120",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -60088,7 +60088,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-circle/indeterminate/loop-420x240-dark-full-120",
@@ -60270,7 +60270,7 @@
       "id": "progress-circle/indeterminate/loop-420x240-dark-full-60",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -60350,7 +60350,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-circle/indeterminate/loop-420x240-dark-full-60",
@@ -60532,7 +60532,7 @@
       "id": "progress-circle/indeterminate/loop-420x240-dark-reduce-60",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -60612,7 +60612,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-circle/indeterminate/loop-420x240-dark-reduce-60",
@@ -60794,7 +60794,7 @@
       "id": "progress-circle/indeterminate/loop-420x240-light-full-120",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -60874,7 +60874,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-circle/indeterminate/loop-420x240-light-full-120",
@@ -61056,7 +61056,7 @@
       "id": "progress-circle/indeterminate/loop-420x240-light-full-60",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -61136,7 +61136,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-circle/indeterminate/loop-420x240-light-full-60",
@@ -61318,7 +61318,7 @@
       "id": "progress-circle/indeterminate/loop-420x240-light-reduce-60",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -61398,7 +61398,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "progress-circle/indeterminate/loop-420x240-light-reduce-60",
@@ -61580,7 +61580,7 @@
       "id": "skeleton/usage/loop-420x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -61660,7 +61660,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-420x240-dark-full-120",
@@ -61842,7 +61842,7 @@
       "id": "skeleton/usage/loop-420x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -61922,7 +61922,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-420x240-dark-full-60",
@@ -62104,7 +62104,7 @@
       "id": "skeleton/usage/loop-420x240-dark-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -62184,7 +62184,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-420x240-dark-reduce-60",
@@ -62366,7 +62366,7 @@
       "id": "skeleton/usage/loop-420x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -62446,7 +62446,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-420x240-light-full-120",
@@ -62628,7 +62628,7 @@
       "id": "skeleton/usage/loop-420x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -62708,7 +62708,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-420x240-light-full-60",
@@ -62890,7 +62890,7 @@
       "id": "skeleton/usage/loop-420x240-light-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -62970,7 +62970,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-420x240-light-reduce-60",
@@ -63152,7 +63152,7 @@
       "id": "spinner/usage/loop-420x240-dark-full-120",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -63232,7 +63232,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "spinner/usage/loop-420x240-dark-full-120",
@@ -63414,7 +63414,7 @@
       "id": "spinner/usage/loop-420x240-dark-full-60",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -63494,7 +63494,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "spinner/usage/loop-420x240-dark-full-60",
@@ -63676,7 +63676,7 @@
       "id": "spinner/usage/loop-420x240-dark-reduce-60",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -63756,7 +63756,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "spinner/usage/loop-420x240-dark-reduce-60",
@@ -63938,7 +63938,7 @@
       "id": "spinner/usage/loop-420x240-light-full-120",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -64018,7 +64018,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "spinner/usage/loop-420x240-light-full-120",
@@ -64200,7 +64200,7 @@
       "id": "spinner/usage/loop-420x240-light-full-60",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -64280,7 +64280,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "spinner/usage/loop-420x240-light-full-60",
@@ -64462,7 +64462,7 @@
       "id": "spinner/usage/loop-420x240-light-reduce-60",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -64542,7 +64542,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "spinner/usage/loop-420x240-light-reduce-60",
@@ -64724,7 +64724,7 @@
       "id": "popover/with-arrow/pointer-arrow-default-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/with-arrow.tsx",
@@ -64814,7 +64814,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/with-arrow/pointer-arrow-default-full-60",
@@ -65016,7 +65016,7 @@
       "id": "popover/with-arrow/pointer-arrow-offset-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/with-arrow.tsx",
@@ -65106,7 +65106,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/with-arrow/pointer-arrow-offset-full-60",
@@ -65308,7 +65308,7 @@
       "id": "popover/custom-styles/pointer-custom-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/custom-styles.tsx",
@@ -65398,7 +65398,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/custom-styles/pointer-custom-full-60",
@@ -65600,7 +65600,7 @@
       "id": "popover/interactive-content/pointer-interactive-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/interactive.tsx",
@@ -65690,7 +65690,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/interactive-content/pointer-interactive-full-60",
@@ -65892,7 +65892,7 @@
       "id": "popover/placement/pointer-place-bottom-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/placement.tsx",
@@ -65982,7 +65982,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/placement/pointer-place-bottom-full-60",
@@ -66184,7 +66184,7 @@
       "id": "popover/placement/pointer-place-left-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/placement.tsx",
@@ -66274,7 +66274,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/placement/pointer-place-left-full-60",
@@ -66476,7 +66476,7 @@
       "id": "popover/placement/pointer-place-right-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/placement.tsx",
@@ -66566,7 +66566,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/placement/pointer-place-right-full-60",
@@ -66768,7 +66768,7 @@
       "id": "popover/placement/pointer-place-top-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/placement.tsx",
@@ -66858,7 +66858,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/placement/pointer-place-top-full-60",
@@ -67060,7 +67060,7 @@
       "id": "popover/render-function/pointer-render-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/render-function.tsx",
@@ -67150,7 +67150,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "popover/render-function/pointer-render-full-60",
@@ -67352,7 +67352,7 @@
       "id": "accordion/faq-layout/rest-light-1024x681",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -67430,7 +67430,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/faq-layout/rest-light-1024x681",
@@ -67608,7 +67608,7 @@
       "id": "accordion/faq-layout/rest-dark-1024x681",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -67686,7 +67686,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/faq-layout/rest-dark-1024x681",
@@ -67864,7 +67864,7 @@
       "id": "surface/usage/rest-light-1024x681",
       "component": "Surface",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/basic.tsx",
@@ -67938,7 +67938,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "surface/usage/rest-light-1024x681",
@@ -68108,7 +68108,7 @@
       "id": "surface/usage/rest-dark-1024x681",
       "component": "Surface",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/basic.tsx",
@@ -68182,7 +68182,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "surface/usage/rest-dark-1024x681",
@@ -68352,7 +68352,7 @@
       "id": "surface/variants/rest-light-1024x681",
       "component": "Surface",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/variants.tsx",
@@ -68426,7 +68426,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "surface/variants/rest-light-1024x681",
@@ -68596,7 +68596,7 @@
       "id": "surface/variants/rest-dark-1024x681",
       "component": "Surface",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/variants.tsx",
@@ -68670,7 +68670,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "surface/variants/rest-dark-1024x681",
@@ -68840,7 +68840,7 @@
       "id": "accordion/faq-layout/rest-light-360x640",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -68918,7 +68918,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/faq-layout/rest-light-360x640",
@@ -69096,7 +69096,7 @@
       "id": "accordion/faq-layout/rest-dark-360x640",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -69174,7 +69174,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/faq-layout/rest-dark-360x640",
@@ -69352,7 +69352,7 @@
       "id": "surface/usage/rest-light-360x640",
       "component": "Surface",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/basic.tsx",
@@ -69426,7 +69426,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "surface/usage/rest-light-360x640",
@@ -69596,7 +69596,7 @@
       "id": "surface/usage/rest-dark-360x640",
       "component": "Surface",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/basic.tsx",
@@ -69670,7 +69670,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "surface/usage/rest-dark-360x640",
@@ -69840,7 +69840,7 @@
       "id": "surface/variants/rest-light-360x640",
       "component": "Surface",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/variants.tsx",
@@ -69914,7 +69914,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "surface/variants/rest-light-360x640",
@@ -70084,7 +70084,7 @@
       "id": "surface/variants/rest-dark-360x640",
       "component": "Surface",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/variants.tsx",
@@ -70158,7 +70158,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "surface/variants/rest-dark-360x640",
@@ -70328,7 +70328,7 @@
       "id": "accordion/faq-layout/faq-dark-full-120",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -70435,7 +70435,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/faq-layout/faq-dark-full-120",
@@ -70671,7 +70671,7 @@
       "id": "accordion/faq-layout/faq-dark-full-60",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -70778,7 +70778,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/faq-layout/faq-dark-full-60",
@@ -71014,7 +71014,7 @@
       "id": "accordion/faq-layout/faq-dark-reduce-60",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -71121,7 +71121,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/faq-layout/faq-dark-reduce-60",
@@ -71357,7 +71357,7 @@
       "id": "accordion/faq-layout/faq-light-full-120",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -71464,7 +71464,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/faq-layout/faq-light-full-120",
@@ -71700,7 +71700,7 @@
       "id": "accordion/faq-layout/faq-light-full-60",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -71807,7 +71807,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/faq-layout/faq-light-full-60",
@@ -72043,7 +72043,7 @@
       "id": "accordion/faq-layout/faq-light-reduce-60",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -72150,7 +72150,7 @@
         ]
       },
       "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "accordion/faq-layout/faq-light-reduce-60",
@@ -72386,7 +72386,7 @@
       "id": "table/expandable-rows/project-dark-full-120",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -72470,7 +72470,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/expandable-rows/project-dark-full-120",
@@ -72660,7 +72660,7 @@
       "id": "table/expandable-rows/project-dark-full-60",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -72744,7 +72744,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/expandable-rows/project-dark-full-60",
@@ -72934,7 +72934,7 @@
       "id": "table/expandable-rows/project-dark-reduce-60",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -73018,7 +73018,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/expandable-rows/project-dark-reduce-60",
@@ -73208,7 +73208,7 @@
       "id": "table/expandable-rows/project-light-full-120",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -73292,7 +73292,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/expandable-rows/project-light-full-120",
@@ -73482,7 +73482,7 @@
       "id": "table/expandable-rows/project-light-full-60",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -73566,7 +73566,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/expandable-rows/project-light-full-60",
@@ -73756,7 +73756,7 @@
       "id": "table/expandable-rows/project-light-reduce-60",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -73840,7 +73840,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/expandable-rows/project-light-reduce-60",
@@ -74030,7 +74030,7 @@
       "id": "table/custom-cells/selection-and-sort",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/custom-cells.tsx",
@@ -74106,7 +74106,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/custom-cells/selection-and-sort",
@@ -74280,7 +74280,7 @@
       "id": "table/virtualization/scroll-360",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/virtualization.tsx",
@@ -74353,7 +74353,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/virtualization/scroll-360",
@@ -74521,7 +74521,7 @@
       "id": "table/variable-row-heights/scroll-360",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": ".shots/reference/supplemental/table/variable-row-heights.tsx",
@@ -74599,7 +74599,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/variable-row-heights/scroll-360",
@@ -74777,7 +74777,7 @@
       "id": "table/virtualization/scroll-1024",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/virtualization.tsx",
@@ -74850,7 +74850,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/virtualization/scroll-1024",
@@ -75018,7 +75018,7 @@
       "id": "table/variable-row-heights/scroll-1024",
       "component": "Table",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": ".shots/reference/supplemental/table/variable-row-heights.tsx",
@@ -75096,7 +75096,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "table/variable-row-heights/scroll-1024",
@@ -75274,7 +75274,7 @@
       "id": "skeleton/animation-types/loop-180x640-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -75342,7 +75342,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/animation-types/loop-180x640-dark-full-120",
@@ -75500,7 +75500,7 @@
       "id": "skeleton/animation-types/loop-180x640-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -75568,7 +75568,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/animation-types/loop-180x640-dark-full-60",
@@ -75726,7 +75726,7 @@
       "id": "skeleton/animation-types/loop-180x640-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -75794,7 +75794,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/animation-types/loop-180x640-light-full-120",
@@ -75952,7 +75952,7 @@
       "id": "skeleton/animation-types/loop-180x640-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -76020,7 +76020,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/animation-types/loop-180x640-light-full-60",
@@ -76178,7 +76178,7 @@
       "id": "skeleton/animation-types/loop-180x640-dark-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -76246,7 +76246,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/animation-types/loop-180x640-dark-reduce-60",
@@ -76404,7 +76404,7 @@
       "id": "skeleton/animation-types/loop-180x640-light-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -76472,7 +76472,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/animation-types/loop-180x640-light-reduce-60",
@@ -76630,7 +76630,7 @@
       "id": "skeleton/grid/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
@@ -76698,7 +76698,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/grid/loop-360x240-dark-full-120",
@@ -76856,7 +76856,7 @@
       "id": "skeleton/grid/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
@@ -76924,7 +76924,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/grid/loop-360x240-dark-full-60",
@@ -77082,7 +77082,7 @@
       "id": "skeleton/grid/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
@@ -77150,7 +77150,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/grid/loop-360x240-light-full-120",
@@ -77308,7 +77308,7 @@
       "id": "skeleton/grid/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
@@ -77376,7 +77376,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/grid/loop-360x240-light-full-60",
@@ -77534,7 +77534,7 @@
       "id": "skeleton/list/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/list.tsx",
@@ -77602,7 +77602,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/list/loop-360x240-dark-full-120",
@@ -77760,7 +77760,7 @@
       "id": "skeleton/list/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/list.tsx",
@@ -77828,7 +77828,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/list/loop-360x240-dark-full-60",
@@ -77986,7 +77986,7 @@
       "id": "skeleton/list/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/list.tsx",
@@ -78054,7 +78054,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/list/loop-360x240-light-full-120",
@@ -78212,7 +78212,7 @@
       "id": "skeleton/list/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/list.tsx",
@@ -78280,7 +78280,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/list/loop-360x240-light-full-60",
@@ -78438,7 +78438,7 @@
       "id": "skeleton/single-shimmer/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -78506,7 +78506,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/single-shimmer/loop-360x240-dark-full-120",
@@ -78664,7 +78664,7 @@
       "id": "skeleton/single-shimmer/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -78732,7 +78732,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/single-shimmer/loop-360x240-dark-full-60",
@@ -78890,7 +78890,7 @@
       "id": "skeleton/single-shimmer/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -78958,7 +78958,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/single-shimmer/loop-360x240-light-full-120",
@@ -79116,7 +79116,7 @@
       "id": "skeleton/single-shimmer/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -79184,7 +79184,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/single-shimmer/loop-360x240-light-full-60",
@@ -79342,7 +79342,7 @@
       "id": "skeleton/single-shimmer/loop-360x240-dark-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -79410,7 +79410,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/single-shimmer/loop-360x240-dark-reduce-60",
@@ -79568,7 +79568,7 @@
       "id": "skeleton/single-shimmer/loop-360x240-light-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -79636,7 +79636,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/single-shimmer/loop-360x240-light-reduce-60",
@@ -79794,7 +79794,7 @@
       "id": "skeleton/text-content/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
@@ -79862,7 +79862,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/text-content/loop-360x240-dark-full-120",
@@ -80020,7 +80020,7 @@
       "id": "skeleton/text-content/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
@@ -80088,7 +80088,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/text-content/loop-360x240-dark-full-60",
@@ -80482,7 +80482,7 @@
       "id": "skeleton/text-content/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
@@ -80550,7 +80550,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/text-content/loop-360x240-light-full-120",
@@ -80708,7 +80708,7 @@
       "id": "skeleton/text-content/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
@@ -80776,7 +80776,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/text-content/loop-360x240-light-full-60",
@@ -81170,7 +81170,7 @@
       "id": "skeleton/usage/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -81243,7 +81243,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-360x240-dark-full-120",
@@ -81411,7 +81411,7 @@
       "id": "skeleton/usage/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -81484,7 +81484,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-360x240-dark-full-60",
@@ -81652,7 +81652,7 @@
       "id": "skeleton/usage/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -81725,7 +81725,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-360x240-light-full-120",
@@ -81893,7 +81893,7 @@
       "id": "skeleton/usage/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -81966,7 +81966,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-360x240-light-full-60",
@@ -82134,7 +82134,7 @@
       "id": "skeleton/usage/loop-360x240-dark-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -82202,7 +82202,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-360x240-dark-reduce-60",
@@ -82360,7 +82360,7 @@
       "id": "skeleton/usage/loop-360x240-light-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -82428,7 +82428,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-360x240-light-reduce-60",
@@ -82586,7 +82586,7 @@
       "id": "skeleton/user-profile/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
@@ -82654,7 +82654,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/user-profile/loop-360x240-dark-full-120",
@@ -82812,7 +82812,7 @@
       "id": "skeleton/user-profile/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
@@ -82880,7 +82880,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/user-profile/loop-360x240-dark-full-60",
@@ -83038,7 +83038,7 @@
       "id": "skeleton/user-profile/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
@@ -83106,7 +83106,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/user-profile/loop-360x240-light-full-120",
@@ -83264,7 +83264,7 @@
       "id": "skeleton/user-profile/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
@@ -83332,7 +83332,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/user-profile/loop-360x240-light-full-60",
@@ -83490,7 +83490,7 @@
       "id": "skeleton/usage/loop-512x360-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -83563,7 +83563,7 @@
           }
         ]
       },
-      "verified_snapshot": "4c24d1134e812b3acd9afd5e663043342401a29972d08082418be5f6b2894890",
+      "verified_snapshot": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
       "review_history": [
         {
           "id": "skeleton/usage/loop-512x360-dark-full-60",
