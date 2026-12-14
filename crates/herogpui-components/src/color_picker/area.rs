@@ -374,7 +374,7 @@ impl RenderOnce for ColorArea {
                     |_, _, _| (),
                     move |bounds, (), window, _| {
                         // Keep the visible rounded rect unchanged. GPUI maps the
-                        // intersection to the interior 256 x 256 atlas sub-tile.
+                        // intersection to the interior atlas sub-tile.
                         let full_image = DisabledPlane::image_bounds(bounds);
                         if let Err(error) = window.paint_image(
                             bounds,
@@ -895,7 +895,7 @@ impl DisabledPlane {
         }
     }
 
-    const SIDE: u32 = 256;
+    const SIDE: u32 = 1024;
 
     fn image_bounds(bounds: Bounds<Pixels>) -> Bounds<Pixels> {
         let guard = bounds.size / Self::SIDE as f32;

@@ -69,3 +69,4 @@ The final probe correction checks four grid midpoints instead of sampling the st
 - **Impact:** glyph edge pixels only; no layout, wrapping or legibility difference measured.
 - **Reproducer:** `target/batch196` captures (Slider Marks, Modal Scroll Behavior closed) plus this sheet.
 - **Status:** measured-gap remains; requires explicit acceptance per the release plan before it may be counted platform-limited.
+| 2026-12-14 | batch 197 (disabled ColorArea texture 256→1024) | [Labeled sheet](batch197-color-disabled.png); inputs target/batch197 (local) | Light ref diff 215631→190508 (-12%), dark 309558→288052 (-7%); mac-web identical before and after (0). Residual vs browser = texture filtering rounding (±1-2/channel, max at thumb ring top edge y441-469). 11 color_area tests pass. | Explicit acceptance for rasterizer residuals; PR #60 CI |
