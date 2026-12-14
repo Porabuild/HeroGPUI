@@ -130,4 +130,4 @@ Two VMs are available on this Mac via SwiftVM (`swiftvm list`): `Poracode Window
 
 ### SwiftVM follow-up (2026-12-14, later)
 
-Linux VM unblocked by installing host-downloaded dev packages (fontconfig/freetype2/zlib/libpng/libbrotli/libexpat/libxcb-xkb/libxkbcommon-x11): `cargo test --workspace --offline` on Rust 1.100.1 arm64 passes every binary, including the gallery lib tests. Windows VM remains at a logged-out screen; no credentials were available, so Windows verification is still pending a guest login.
+Linux VM unblocked by installing host-downloaded dev packages (fontconfig/freetype2/zlib/libpng/libbrotli/libexpat/libxcb-xkb/libxkbcommon-x11): `cargo test --workspace --offline` on Rust 1.100.1 arm64 passes every binary, including the gallery lib tests. Windows VM remains at a logged-out screen; no credentials were available, so Windows verification is still pending a guest login. The Linux desktop is likewise logged out (exec works over the hypervisor channel), so no in-guest gallery screenshot was taken on either VM; Linux evidence is the offline workspace test run above.
