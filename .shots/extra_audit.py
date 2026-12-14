@@ -492,6 +492,7 @@ EXTRA_OK_SCOPED = {
     'ColorSlider.aria_label': 'accessible-name-override',
     'ColorSwatchPicker.aria_label': 'accessible-name-override',
     'Input.aria_label': 'accessible-name-override',
+    'SearchField.aria_label': 'accessible-name-override',
     # Rust's per-character alternative to the documented pattern string.
     'InputOTP.pattern_filter': 'pattern-predicate',
     'InputOTP.aria_label': 'accessible-name-override',

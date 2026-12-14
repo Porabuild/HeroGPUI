@@ -159,13 +159,12 @@ fn linear_tracks_expose_names_without_visible_labels(cx: &mut TestAppContext) {
 #[gpui::test]
 fn search_field_aria_label_names_the_box_without_a_visible_label(cx: &mut TestAppContext) {
     let state = cx.new(|cx| InputState::new(cx));
-    let state_for_view = state.clone();
     let cx = open_host(cx, move || {
         gpui::div()
             .flex()
             .flex_col()
             .child(
-                SearchField::new(state_for_view.clone())
+                SearchField::new(state.clone())
                     .aria_label("Search occupations")
                     .placeholder("Search"),
             )

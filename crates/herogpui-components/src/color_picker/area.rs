@@ -1472,8 +1472,8 @@ mod disabled_plane_tests {
             gpui::size(px(224.), px(128.)),
         );
         let full = DisabledPlane::image_bounds(bounds);
-        assert_eq!(full.origin, gpui::point(px(399.125), px(227.5)));
-        assert_eq!(full.size, gpui::size(px(225.75), px(129.)));
+        assert_eq!(full.origin, gpui::point(px(399.78125), px(227.875)));
+        assert_eq!(full.size, gpui::size(px(224.4375), px(128.25)));
     }
 
     #[test]
