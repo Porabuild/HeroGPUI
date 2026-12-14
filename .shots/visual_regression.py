@@ -129,11 +129,15 @@ def check(name, image):
     elif name == "color-area/disabled":
         # The 1px inset shade darkens the neutral floor. A theme border
         # brightens this edge in light mode and over-darkens it in dark mode.
-        floor = image.getpixel((1024, 901))
-        for y in (903, 904):
-            edge = image.getpixel((1024, y))
-            if not all(1 <= a - b <= 12 for a, b in zip(floor, edge)):
-                raise ValueError(f"unexpected disabled area inset at {y}: {floor} -> {edge}")
+        # The translucent plane shows the stage dots through its edge.
+        # At 2x, (1024, 905) is a dot center. Probe the four adjacent
+        # midpoints on the 32px grid, keeping both rows of the 1px inset.
+        for x in (976, 1008, 1040, 1072):
+            floor = image.getpixel((x, 901))
+            for y in (903, 904):
+                edge = image.getpixel((x, y))
+                if not all(1 <= a - b <= 12 for a, b in zip(floor, edge)):
+                    raise ValueError(f"unexpected disabled area inset at {(x, y)}: {floor} -> {edge}")
         # Hue must vary at the top and converge to gray at zero saturation.
         for y, vivid in [(480, True), (898, False)]:
             for x in range(856, 1200, 64):

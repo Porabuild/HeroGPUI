@@ -53,3 +53,5 @@ For future work append a dated row per batch. Keep stable IDs, revisions, captur
 | Date | Revision and scope | Inputs and evidence | Checks and three-way result | Remaining work |
 | --- | --- | --- | --- | --- |
 | 2026-12-14 | 9b98585d, batches 183–190 | [CSV](measurements.csv), linked sheets above | See per-batch results | Reconcile references, reproduce residuals, qualify candidate |
+
+The final probe correction checks four grid midpoints instead of sampling the stage dot through disabled Color Area. Both tagged HeroUI and CI captures passed the unchanged tolerance in both themes. At y=903 the red channel still differs by 2 in light and 3 in dark. Keep that difference open. Check PR #59 for final CI and merge status before continuing.
