@@ -95,7 +95,7 @@ fn every_hover_override_reaches_its_painted_fill() {
             "accordion.rs",
             "hover_bg",
             "let hover_bg = self.hover_bg.unwrap_or_else(|| match self.variant {",
-            "(idle_bg, hover_bg),",
+            "(idle_bg, if is_open { idle_bg } else { hover_bg }),",
         ),
         (
             "time_field.rs",
@@ -633,5 +633,39 @@ fn a_page_label_paints_over_the_hover_fill(cx: &mut TestAppContext) {
         label > fill,
         "the label must paint after — over — the fade's fill; scene {}",
         scene.describe()
+    );
+}
+
+/// A just-closed accordion row under a stationary pointer must take its
+/// hover wash back without any pointer movement: browsers recompute
+/// `:hover` every frame, but GPUI only delivers `on_hover` on crossings,
+/// so the fade has to stay mounted (hover bit live) while the row is
+/// open, with both endpoints at idle.
+#[gpui::test]
+fn accordion_hover_wash_returns_after_close_without_pointer_move(cx: &mut TestAppContext) {
+    use herogpui_components::{Accordion, AccordionItem, AccordionVariant};
+    let cx = open(cx, || {
+        Accordion::new(vec![AccordionItem::new("only", "Only row")
+            .content(gpui::div().child("Body copy").into_any_element())])
+        .id("acc-hover-remount")
+        .variant(AccordionVariant::Surface)
+        .hover_bg(OVERRIDE)
+        .into_any_element()
+    });
+    // Hovered and closed: the override fill paints.
+    assert!(hover_paints_override(cx, 100., 26.));
+    // Open the row by clicking under the stationary pointer: open rows
+    // never hover, so the wash must lift.
+    harness::click(cx, 100., 26.);
+    assert!(
+        eventually(cx, false),
+        "an open row must not paint the hover wash"
+    );
+    // Close it again without moving the pointer: the wash must return
+    // on the remounted fade's live hover bit alone.
+    harness::click(cx, 100., 26.);
+    assert!(
+        eventually(cx, true),
+        "the just-closed row under the pointer must take its hover wash back without a pointer move"
     );
 }

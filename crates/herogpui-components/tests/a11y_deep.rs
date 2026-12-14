@@ -32,8 +32,8 @@ use std::collections::HashSet;
 
 use gpui::{prelude::*, px, SharedString, TestAppContext};
 use herogpui_components::{
-    Checkbox, CheckboxGroup, CheckboxOption, NumberField, NumberState, RadioGroup, RadioOption,
-    Slider, ToggleButton, ToggleButtonGroup,
+    Checkbox, CheckboxGroup, CheckboxOption, InputState, NumberField, NumberState, RadioGroup,
+    RadioOption, SearchField, Slider, ToggleButton, ToggleButtonGroup,
 };
 
 use harness::{click, events, open_host, press};
@@ -150,6 +150,43 @@ fn linear_tracks_expose_names_without_visible_labels(cx: &mut TestAppContext) {
                 "{json}"
             );
         }
+    });
+}
+
+/// v3's professions picker composes a label-less `SearchField` with only
+/// `aria-label="Search occupations"`. The explicit name must reach the
+/// accessibility tree without drawing a visible label next to the search box.
+#[gpui::test]
+fn search_field_aria_label_names_the_box_without_a_visible_label(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| InputState::new(cx));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                SearchField::new(state.clone())
+                    .aria_label("Search occupations")
+                    .placeholder("Search"),
+            )
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        let tree: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let nodes = tree["nodes"].as_object().unwrap();
+        let named: Vec<&serde_json::Value> = nodes
+            .values()
+            .filter(|n| n["aria"]["label"] == "Search occupations")
+            .collect();
+        assert_eq!(named.len(), 1, "{json}");
+        assert_eq!(
+            named[0]["aria"]["role"], "SearchInput",
+            "the named node must be the search input itself: {json}"
+        );
     });
 }
 

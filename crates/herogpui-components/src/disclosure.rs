@@ -39,6 +39,9 @@ pub struct Disclosure {
     is_disabled: bool,
     children: Vec<AnyElement>,
     content: Option<DisclosureContent>,
+    /// A composed heading trigger replacing the built-in button — v3's
+    /// `Disclosure.Heading` child (`<Button slot="trigger">` in its demos).
+    trigger_child: Option<crate::button::Button>,
     on_toggle: Option<std::sync::Arc<dyn Fn(&bool, &mut Window, &mut App) + 'static>>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
@@ -64,6 +67,7 @@ impl Disclosure {
             is_disabled: false,
             children: Vec::new(),
             content: None,
+            trigger_child: None,
             on_toggle: None,
             sx: None,
         }
@@ -84,6 +88,17 @@ impl Disclosure {
     /// Sets whether the disclosure is disabled.
     pub fn is_disabled(mut self, v: bool) -> Self {
         self.is_disabled = v;
+        self
+    }
+
+    /// Composes the heading trigger instead of the built-in button — v3's
+    /// `Disclosure.Heading` child (its demos pass `<Button slot="trigger">`).
+    /// The disclosure still owns the toggle: it injects the expanded state
+    /// into the button and installs the toggle press when the caller did
+    /// not install one. Not a v3 prop — v3 composes the part — so this is
+    /// recorded in `extra_audit.py`.
+    pub fn trigger_child(mut self, trigger: crate::button::Button) -> Self {
+        self.trigger_child = Some(trigger);
         self
     }
 
@@ -114,7 +129,7 @@ impl ParentElement for Disclosure {
 }
 
 impl RenderOnce for Disclosure {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // A v3 Disclosure is not a small Accordion: `.disclosure` is `relative`,
         // its trigger is whatever the caller passes (`<Button slot="trigger">`
         // in v3's own examples) with a `.disclosure__indicator` chevron, and
@@ -137,9 +152,35 @@ impl RenderOnce for Disclosure {
             })],
             None => self.children,
         };
-        // `.disclosure__trigger` is `inline-block` with the focus ring on it;
-        // v3 passes a Button, which is what this builds.
-        let trigger = crate::button::Button::new(element_id::scoped(&self.id, "trigger"))
+        // A composed heading button replaces the built-in one: inject the
+        // expanded state into it and install the toggle press when the
+        // caller left the button's own press empty (RAC hands the trigger
+        // its toggle the same way). One button node, in tree order.
+        let trigger = if let Some(child) = self.trigger_child.take() {
+            let mut trigger = child.disclosure_expanded(expanded);
+            if self.is_disabled {
+                trigger = trigger.is_disabled(true);
+            }
+            if !trigger.has_on_press() {
+                let toggle_own = expanded_own;
+                let toggle_cb = cb.clone();
+                trigger = trigger.on_press(move |_, w, cx| {
+                    if let Some(held) = &toggle_own {
+                        held.update(cx, |expanded, cx| {
+                            *expanded = !*expanded;
+                            cx.notify();
+                        });
+                    }
+                    if let Some(f) = &toggle_cb {
+                        f(&!expanded, w, cx);
+                    }
+                });
+            }
+            trigger.into_any_element()
+        } else {
+            // `.disclosure__trigger` is `inline-block` with the focus ring on it;
+            // v3 passes a Button, which is what this builds.
+            crate::button::Button::new(element_id::scoped(&self.id, "trigger"))
         .variant(if expanded {
             herogpui_core::Variant::Secondary
         } else {
@@ -171,7 +212,9 @@ impl RenderOnce for Disclosure {
             if let Some(f) = &cb {
                 f(&!expanded, w, cx);
             }
-        });
+        })
+        .into_any_element()
+        };
 
         // The panel can be wider than its inline trigger. Stretch only the
         // heading row, leaving the button's hit target and focus ring at its

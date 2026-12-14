@@ -443,7 +443,13 @@ impl RenderOnce for Accordion {
             let (first, last) = (i == 0, i + 1 == count);
             if item_disabled {
                 header = header.opacity(layout.disabled_opacity);
-            } else if !is_open {
+            } else {
+                // The fade stays mounted while the row is open (both
+                // endpoints at idle): unmounting it on toggle loses the
+                // hover bit, because GPUI does not re-deliver `on_hover`
+                // to a remounted element under a stationary pointer —
+                // the browser's `:hover` recomputes every frame, so a
+                // just-closed row under the pointer washes immediately.
                 // v3 hovers the row surface rather than dimming its text. The
                 // default trigger washes the page foreground over the row —
                 // `color-mix(in oklab, var(--foreground) 3%, transparent 90%)`,
@@ -481,7 +487,7 @@ impl RenderOnce for Accordion {
                 header = crate::anim::hover_fade_with_duration(
                     header.cursor(crate::util::interactive_cursor(cx)),
                     element_id::scoped(&element_id::scoped(&id, item.key.clone()), "hover-fade"),
-                    (idle_bg, hover_bg),
+                    (idle_bg, if is_open { idle_bg } else { hover_bg }),
                     None,
                     None,
                     |fill| {
@@ -496,8 +502,6 @@ impl RenderOnce for Accordion {
                     window,
                     cx,
                 );
-            } else {
-                header = crate::util::cursor_interactive(header, cx);
             }
             // The header's own resting background paints square: round the
             // element itself, not just the hover overlay above (which only

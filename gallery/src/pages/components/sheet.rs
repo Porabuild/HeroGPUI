@@ -306,6 +306,8 @@ impl Gallery {
                     "Usage",
                     col(vec![h::Sheet::new("sheet-basic")
                         .title("Sheet Title")
+                        // v3 Basic: Content className "mx-auto max-h-[95vh] max-w-[420px]".
+                        .sx(centered)
                         .default_open(self.demo_overlay("sheet-basic"))
                         .trigger(h::Button::new("sheet-basic-trigger")
                             .label("Open Sheet")
@@ -594,10 +596,15 @@ impl Gallery {
                             .sx(centered)
                             .snap_points([355.])
                             .child(h::SearchField::new(profession_query)
+                                .aria_label("Search occupations")
                                 .placeholder("Search").variant(FieldVariant::Secondary).full_width()
                                 .on_change(cx.listener(|_, _: &str, _, cx| cx.notify())))
                             .child(if professions.is_empty() {
-                                copy("No occupations found.").min_h(px(128.)).flex().items_center().justify_center().into_any_element()
+                                // v3's EmptyState: magnifier over the muted
+                                // copy, 8px apart, filling the sheet body.
+                                gpui::div().min_h(px(128.)).flex().flex_col().items_center().justify_center().gap(px(8.))
+                                    .child(gpui::svg().path(h::icons::SEARCH).size(px(20.)).text_color(muted))
+                                    .child(copy("No occupations found.")).into_any_element()
                             } else {
                                 h::ListBox::new("sheet-profession-list", professions)
                                     .aria_label("Occupations")

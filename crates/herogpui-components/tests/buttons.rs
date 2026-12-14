@@ -1407,6 +1407,40 @@ fn button_content_render_prop_sees_keyboard_press(cx: &mut TestAppContext) {
     );
 }
 
+/// `Button::is_pressed(true)` is the owned-trigger seam RAC's
+/// PopoverTrigger uses (`data-pressed` while open): the render prop must
+/// report the held press with no pointer anywhere near the button, and
+/// `is_pressed(false)` must keep it lifted.
+#[gpui::test]
+fn button_forced_pressed_reports_held_without_pointer(cx: &mut TestAppContext) {
+    let seen = Rc::new(RefCell::new((false, false)));
+    let record = seen.clone();
+    let cx = open_host(cx, move || {
+        let held = record.clone();
+        let free = record.clone();
+        gpui::div()
+            .child(Button::new("btn-forced-held").is_pressed(true).content(
+                move |state: InteractiveState| {
+                    held.borrow_mut().0 = state.is_pressed;
+                    gpui::div().child("held".to_owned()).into_any_element()
+                },
+            ))
+            .child(Button::new("btn-forced-free").is_pressed(false).content(
+                move |state: InteractiveState| {
+                    free.borrow_mut().1 = state.is_pressed;
+                    gpui::div().child("free".to_owned()).into_any_element()
+                },
+            ))
+            .into_any_element()
+    });
+    flush_frame(cx);
+    assert_eq!(
+        *seen.borrow(),
+        (true, false),
+        "the forced button must report held and the suppressed one lifted, with no pointer input"
+    );
+}
+
 #[gpui::test]
 fn button_content_render_prop_tracks_interleaved_keyboard_presses(cx: &mut TestAppContext) {
     let seen = Rc::new(RefCell::new((false, false)));

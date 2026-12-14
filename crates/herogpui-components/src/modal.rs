@@ -174,6 +174,10 @@ pub struct Modal {
     id: gpui::ElementId,
     is_open: bool,
     title: Option<SharedString>,
+    /// Extra content appended inside the header column, after the heading —
+    /// v3 composes `Modal.Header` children freely (the scroll-behavior
+    /// demo's explanation paragraph). See [`Modal::header_child`].
+    header_child: Option<AnyElement>,
     icon: Option<SharedString>,
     icon_color: Option<herogpui_core::Color>,
     size: ModalSize,
@@ -461,6 +465,7 @@ impl Modal {
             id: gpui::ElementId::Name("modal".into()),
             is_open: false,
             title: None,
+            header_child: None,
             icon: None,
             icon_color: None,
             size: ModalSize::Md,
@@ -489,6 +494,17 @@ impl Modal {
     /// Sets the title text.
     pub fn title(mut self, t: impl Into<SharedString>) -> Self {
         self.title = Some(t.into());
+        self
+    }
+
+    /// Appends content inside the header column, below the heading — the
+    /// slot v3's composed `Modal.Header` gives arbitrary children (the
+    /// scroll-behavior demo's muted explanation paragraph). Unlike body
+    /// children it stays pinned when `scroll` is `Inside`. Not a v3 prop:
+    /// v3 composes the part; this is the port's named seam for it, recorded
+    /// in `extra_audit.py` like `AlertDialog::header_child`.
+    pub fn header_child(mut self, content: impl IntoElement) -> Self {
+        self.header_child = Some(content.into_any_element());
         self
     }
 
@@ -706,27 +722,29 @@ impl RenderOnce for Modal {
                 .bg(bg)
                 .child(gpui::svg().size(px(20.)).path(path.clone()).text_color(fg))
         });
-        let header = if self.title.is_some() || icon.is_some() {
-            Some(
-                gpui::div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(12.))
-                    .children(icon)
-                    .when_some(self.title.as_ref(), |el, title| {
-                        el.child(
-                            gpui::div()
-                                .text_size(px(16.))
-                                // `.modal__heading` is `text-base`, paired
-                                // with a 24px leading. `Drawer` and
-                                // `AlertDialog` always had the pair; without
-                                // it this inherited the shell's 20px.
-                                .line_height(px(24.))
-                                .font_weight(gpui::FontWeight::MEDIUM)
-                                .child(title.to_string()),
-                        )
-                    }),
-            )
+        let header = if self.title.is_some() || icon.is_some() || self.header_child.is_some() {
+            let mut header = gpui::div()
+                .flex()
+                .flex_col()
+                .gap(px(12.))
+                .children(icon)
+                .when_some(self.title.as_ref(), |el, title| {
+                    el.child(
+                        gpui::div()
+                            .text_size(px(16.))
+                            // `.modal__heading` is `text-base`, paired
+                            // with a 24px leading. `Drawer` and
+                            // `AlertDialog` always had the pair; without
+                            // it this inherited the shell's 20px.
+                            .line_height(px(24.))
+                            .font_weight(gpui::FontWeight::MEDIUM)
+                            .child(title.to_string()),
+                    )
+                });
+            if let Some(child) = self.header_child.take() {
+                header = header.child(child);
+            }
+            Some(header)
         } else {
             None
         };

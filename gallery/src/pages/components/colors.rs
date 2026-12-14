@@ -174,7 +174,7 @@ fn picker_example(
     if !sliders {
         panel = panel.child(
             h::ColorArea::new(el_id(format!("{key}-plane")), color)
-                .size(px(232.), px(160.))
+                .size(px(224.), px(224.))
                 .on_change(cx.listener(change)),
         );
         let hue = h::ColorSlider::new(el_id(format!("{key}-hue")), color, h::ColorChannel::Hue)

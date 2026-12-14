@@ -1180,11 +1180,17 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    col(vec![
-                        h::Label::new("Email").into_any_element(),
-                        h::Description::new("We will never share your address.").into_any_element(),
-                        h::ErrorMessage::new("Enter a valid email address.").into_any_element(),
-                    ]),
+                    // v3's Basic demo: a Label over a w-64 Input.
+                    gpui::div().flex().flex_col().gap(px(4.)).child(
+                        h::Label::new("Name").into_any_element(),
+                    ).child(
+                        gpui::div().w(px(256.)).child(
+                            h::Input::new(self.demo_text("fs-usage", "", cx))
+                                .aria_label("Name")
+                                .placeholder("Enter your name")
+                                .into_any_element(),
+                        ),
+                    ).into_any_element(),
                 ),
                 (
                     "With Form Fields",

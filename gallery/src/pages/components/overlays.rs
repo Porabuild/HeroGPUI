@@ -1420,9 +1420,14 @@ impl Gallery {
                             .child(overlay_demo(key, &format!("Open Modal ({label})"),
                                 h::Modal::new().id(key).is_open(self.demo_overlay(key))
                                     .scroll(scroll).panel_width(px(360.)).title(format!("Scroll: {label}"))
+                                    // v3 puts the explanation inside Modal.Header
+                                    // (pinned with the heading); in the body it
+                                    // would scroll away under `Inside`.
+                                    .header_child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                        .text_color(cx.colors().muted)
+                                        .child("Compare scroll behaviors - inside keeps content scrollable within the modal, outside allows page scrolling"))
                                     .child(h::ModalCloseTrigger::new())
                                     .child(gpui::div().flex().flex_col().gap(px(12.))
-                                        .child("Compare scroll behaviors - inside keeps content scrollable within the modal, outside allows page scrolling")
                                         .children((1..=30).map(|n| gpui::div().flex_shrink_0()
                                             .child(format!("Paragraph {n}: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam pulvinar risus non risus hendrerit venenatis. Pellentesque sit amet hendrerit risus, sed porttitor quam.")))))
                                     .close_child(h::Button::new("md-scroll-cancel").label("Cancel").variant(Variant::Secondary))
@@ -1676,7 +1681,9 @@ impl Gallery {
                     "Panel text and headings use a 20px line height independently of surrounding text.",
                     col(vec![usage_slot
                         .child(
-                            h::Popover::new(h::Button::new("po-trigger").label("Click me"))
+                            // RAC's PopoverTrigger keeps the trigger
+                            // data-pressed while open (accent-hover fill).
+                            h::Popover::new(h::Button::new("po-trigger").label("Click me").is_pressed(is_open))
                             .is_open(is_open)
                             .panel_width(px(256.))
                             .title("Popover Title")

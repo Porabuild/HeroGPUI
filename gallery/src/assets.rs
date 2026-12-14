@@ -152,4 +152,5 @@ assets! {
     "herogpui/icons/circle_exclamation.svg" => "herogpui/icons/circle_exclamation.svg",
     "herogpui/icons/warning_triangle.svg" => "herogpui/icons/warning_triangle.svg",
     "herogpui/sample.png" => "herogpui/sample.png",
+    "herogpui/qr-code-native.png" => "herogpui/qr-code-native.png",
 }

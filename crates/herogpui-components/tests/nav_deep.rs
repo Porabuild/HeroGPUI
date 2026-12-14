@@ -844,6 +844,46 @@ fn disclosure_uncontrolled_press_opens_and_closes_its_body(cx: &mut TestAppConte
 /// transition finishes, then applies `hidden`. The GPUI port must preserve
 /// that lifetime so an in-flight close does not tear down measured content or
 /// leave the keyed animation without a child tree.
+/// A composed heading trigger (`Disclosure::trigger_child`, v3's
+/// `<Button slot="trigger">`) still toggles through the disclosure's own
+/// press handling: the child's clicks bubble to the heading wrapper.
+#[gpui::test]
+fn disclosure_composed_trigger_toggles_its_body(cx: &mut TestAppContext) {
+    let pressed = events();
+    let probes = pressed.clone();
+    let cx = open_host(cx, move || {
+        let pressed = pressed.clone();
+        Disclosure::new("nav-composed-disclosure", "Details")
+            .trigger_child(
+                Button::new("nav-composed-trigger")
+                    .label("Details")
+                    .variant(herogpui_core::Variant::Secondary),
+            )
+            .child(probe("nvd-composed-body", "body", pressed))
+            .into_any_element()
+    });
+
+    click(cx, 60., 18.);
+    flush_frame(cx);
+    settle_collapsible(cx);
+    click(cx, 60., 62.);
+    assert_eq!(
+        probes.borrow().as_slice(),
+        ["body"],
+        "the composed trigger's press must open the body"
+    );
+
+    click(cx, 60., 18.);
+    flush_frame(cx);
+    settle_collapsible(cx);
+    click(cx, 60., 62.);
+    assert_eq!(
+        probes.borrow().as_slice(),
+        ["body"],
+        "the composed trigger's second press must close the body again"
+    );
+}
+
 #[gpui::test]
 fn disclosure_panel_retains_body_until_exit_motion_finishes(cx: &mut TestAppContext) {
     let cx = open_host(cx, || {
@@ -2546,4 +2586,26 @@ fn toolbar_vertical_children_hug_the_start_edge(cx: &mut TestAppContext) {
         narrow.origin.y > wide.origin.y,
         "vertical toolbar children must stack down the column (grid-flow-row)"
     );
+}
+
+#[gpui::test]
+fn disclosure_composed_trigger_exposes_expanded_state(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        Disclosure::new("nav-composed-ax", "Details")
+            .default_expanded(true)
+            .trigger_child(Button::new("nav-composed-ax-trigger").label("Details"))
+            .child(gpui::div().child("Body"))
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        assert!(
+            json.contains("\"expanded\":true") || json.contains("\"expanded\": true"),
+            "composed trigger must expose expanded=true: {json}"
+        );
+    });
 }

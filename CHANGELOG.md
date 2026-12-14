@@ -8,6 +8,24 @@ version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
 
 ## [Unreleased]
 
+## [0.16.3] - 2026-12-14
+
+### Added
+
+- `Button::is_pressed(bool)` forced pressed presentation for owned triggers (the state RAC's PopoverTrigger holds while open), `SearchField::aria_label`, `Modal::header_child`, and `Disclosure::trigger_child` composed-heading seam. All additive; recorded in `extra_audit.py`.
+
+### Fixed
+
+- Sheet occupation picker: search field carries its `aria-label` ("Search occupations") and the empty state paints the upstream magnifier composition.
+- Modal scroll-behavior explanation now lives in the header and stays pinned under inside scrolling.
+- Accordion trigger hover wash returns immediately after close under a stationary pointer (fade stays mounted while open).
+- ColorPicker area is the upstream 224px square in a 248px popover; disabled ColorArea gradient texture raised to 1024px.
+- Chip Variants dashed-circle placeholder replaced with the verbatim gravity-ui CircleDashed path; Label & Messages Usage now mirrors upstream's Basic demo.
+
+### Parity work
+
+- Continued the 0.16.3 stabilization matrix (batches 191-228 in `docs/parity/checkpoint-0.16.3/`): pointer/keyboard/loop replays re-verified across Button, Checkbox, Tag Group, Skeleton, Spinner, Progress, Accordion, Popover, Table, Select, ListBox, DateRangePicker, Switch/Toggle, TextField, InputOTP and the single-specimen tail. Remaining differences are the recorded platform rasterizer classes (glyph stem-darkening, shadow blur, fractional glyph positioning) and entry-animation phase in the replay harness; no specimen is counted verified without bound evidence.
+
 ## [0.16.2] - 2026-12-12
 
 ### Fixed
@@ -1034,7 +1052,8 @@ for each breaking change with before/after code.
   `herogpui-components` and the `herogpui-gallery` CLI, built on the
   published `gpui-pre` 0.3.5 crates with no GPUI fork.
 
-[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.2...HEAD
+[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.3...HEAD
+[0.16.3]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.2...v0.16.3
 [0.16.2]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.5...v0.16.0

@@ -476,6 +476,7 @@ EXTRA_OK_SCOPED = {
     # Native composition points for JSX slots, style overrides and provider identity.
     'AlertDialog.backdrop_child': 'custom-backdrop-content',
     'AlertDialog.header_child': 'custom-header-content',
+    'Modal.header_child': 'custom-header-content',
     'Slider.vertical_track_height': 'vertical-track-layout',
     'Switch.selected_bg': 'selected-track-color',
     'Toast.push_to': 'address-a-provider-queue',
@@ -483,6 +484,8 @@ EXTRA_OK_SCOPED = {
     'CloseButton.aria_label': 'accessible-name-override',
     'Sheet.aria_label': 'accessible-name-override',
     'Button.aria_label': 'accessible-name-override',
+    'Button.is_pressed': 'forced-pressed-presentation',
+    'Disclosure.trigger_child': 'custom-trigger-content',
     # Both v3.2.7 international-calendar demos name the root application.
     'Calendar.aria_label': 'accessible-name-override',
     'RangeCalendar.aria_label': 'accessible-name-override',
@@ -491,6 +494,7 @@ EXTRA_OK_SCOPED = {
     'ColorSlider.aria_label': 'accessible-name-override',
     'ColorSwatchPicker.aria_label': 'accessible-name-override',
     'Input.aria_label': 'accessible-name-override',
+    'SearchField.aria_label': 'accessible-name-override',
     # Rust's per-character alternative to the documented pattern string.
     'InputOTP.pattern_filter': 'pattern-predicate',
     'InputOTP.aria_label': 'accessible-name-override',
