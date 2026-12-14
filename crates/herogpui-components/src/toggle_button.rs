@@ -504,7 +504,7 @@ impl RenderOnce for ToggleButton {
         let (mut skin_style, slot_style) =
             crate::util::split_press_style(&self.sx.clone().unwrap_or_default());
         // The fade already incorporates the solid sx background at rest.
-        if fade.is_some() && sx_background.is_some() {
+        if self.hover_bg.is_some() && fade.is_some() && sx_background.is_some() {
             skin_style.background = None;
         }
         el.style().refine(&skin_style);

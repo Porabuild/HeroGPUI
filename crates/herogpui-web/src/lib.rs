@@ -388,8 +388,12 @@ fn set_preview(page: Option<Page>, section: String) {
             handle.update(|cx| {
                 WINDOW.with(|window| {
                     if let Some(window) = window.borrow().as_ref() {
-                        let _ = window.update(cx, |gallery, _, cx| {
-                            control::switch_preview(gallery, page, &section, cx);
+                        let _ = window.update(cx, |gallery, window, cx| {
+                            if control::switch_preview(gallery, page, &section, cx) {
+                                // A retained input entity can still own the previous
+                                // preview's focus and swallow the first Tab.
+                                window.blur(cx);
+                            }
                             cx.notify();
                         });
                     }

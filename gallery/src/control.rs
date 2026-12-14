@@ -110,16 +110,21 @@ fn install_sections(sections: Vec<String>, cx: &mut App) {
 }
 
 /// The web host reuses a window across examples. Leave notifications alone on
-/// a repeat message, but retire them when their originating preview unmounts.
+/// a repeat message. Return true when the old preview unmounts.
 #[cfg(any(target_family = "wasm", test))]
-pub fn switch_preview(gallery: &mut Gallery, page: Option<Page>, section: &str, cx: &mut App) {
+pub fn switch_preview(
+    gallery: &mut Gallery,
+    page: Option<Page>,
+    section: &str,
+    cx: &mut App,
+) -> bool {
     let sections = parse_sections(section);
     let page = page.unwrap_or(gallery.page);
-    if gallery.page != page
+    let changed = gallery.page != page
         || cx
             .try_global::<SectionFilter>()
-            .is_none_or(|filter| filter.sections != sections)
-    {
+            .is_none_or(|filter| filter.sections != sections);
+    if changed {
         gallery.reset_demo_toasts();
         gallery.picker_loads.clear();
         gallery.order_submission = None;
@@ -134,6 +139,7 @@ pub fn switch_preview(gallery: &mut Gallery, page: Option<Page>, section: &str, 
     }
     install_sections(sections, cx);
     gallery.set_initial_page(page);
+    changed
 }
 
 pub fn set_preview_only(preview: bool, cx: &mut App) {
@@ -1519,13 +1525,18 @@ mod tests {
         let window = open_gallery(cx);
         let gallery = window.entity(cx).unwrap();
         gallery.update(cx, |gallery, cx| {
-            switch_preview(gallery, Some(Page::Table), "Async Loading", cx);
+            assert!(switch_preview(
+                gallery,
+                Some(Page::Table),
+                "Async Loading",
+                cx
+            ));
             gallery.table_batches = 2;
             gallery.table_load = Some(cx.spawn(async |_, _| std::future::pending().await));
-            switch_preview(gallery, None, "Async Loading", cx);
+            assert!(!switch_preview(gallery, None, "Async Loading", cx));
             assert_eq!(gallery.table_batches, 2);
             assert!(gallery.table_load.is_some());
-            switch_preview(gallery, None, "Usage", cx);
+            assert!(switch_preview(gallery, None, "Usage", cx));
             assert_eq!(gallery.table_batches, 1);
             assert!(gallery.table_load.is_none());
         });

@@ -8,6 +8,8 @@ This is an implementation checkpoint for integration into master. The measuremen
 
 After the screenshot batches, PR #59 corrected solid hover overrides, invalid picker height, browser listbox focus and ToastViewport unwind compatibility. The gallery changes cover editable validation examples, date and time segments, color picker defaults and metadata. The audit readers now follow local demo helpers and updated design and interaction code. The previous screenshots predate these changes. Recheck affected cases on the next measured tree.
 
+The next CI run exposed two sequence-dependent regressions. Button and ToggleButton now preserve custom press paint when no explicit hover color is supplied. Switching the web preview releases the previous control’s focus only when the story or section changes. The focused button tests and full Chrome live-controls sequence passed locally, including Card password submission followed by ListBox keyboard selection and virtualization. Retain that order in future tests. Running the list in isolation missed the failure.
+
 The [inventory summary](../coverage-report.md) covers 69 components and 825 sections. All 1,026 tracked specimens remain outstanding on the refreshed fingerprint. Of these, 192 have measured gaps, 9 are implemented but unverified and 825 await review. Earlier measurements remain historical evidence. Do not carry verified status across changed inputs without reproducing it.
 
 ## Milestone ledger
