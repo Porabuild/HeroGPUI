@@ -3,8 +3,8 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-14",
-  "inventory_verification_sha256": "38f558e9a214f5b539b3f73e91bc1a3a43716e21e34b61a41595fede88c0545d",
-  "source_snapshot_sha256": "36a33baa99e7c95a7c5c8fff5b0abd7e783bab0896f0d0a4f3abcf0301baef6d",
+  "inventory_verification_sha256": "fa669c950b2c4fd7620dd28f372977affc5977a7cadf29246548f14e3eb12d40",
+  "source_snapshot_sha256": "5846e23e5c4c18e99ab44fc5fecf1c6bcb7882fffde82343053d712d534696bb",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
@@ -10864,21 +10864,21 @@
     {
       "path": "docs/parity/runs/interaction-sweep.json",
       "kind": "interaction-sweep",
-      "recorded_on": "2026-12-13",
-      "current": false,
+      "recorded_on": "2026-12-14",
+      "current": true,
       "counts": {
-        "pass": 815,
+        "pass": 825,
         "fail": 0,
         "skip": 0
       },
-      "sections_passing": 815,
+      "sections_passing": 825,
       "failing_ids": []
     },
     {
       "path": "docs/parity/runs/native-a11y.json",
       "kind": "native-a11y",
-      "recorded_on": "2026-12-13",
-      "current": false,
+      "recorded_on": "2026-12-14",
+      "current": true,
       "counts": {
         "pass": 825,
         "fail": 0,
@@ -11085,14 +11085,14 @@
     {
       "path": "docs/parity/runs/wasm-smoke.json",
       "kind": "wasm-smoke",
-      "recorded_on": "2026-12-13",
+      "recorded_on": "2026-12-14",
       "current": false,
       "counts": {
-        "pass": 815,
+        "pass": 825,
         "fail": 0,
         "skip": 0
       },
-      "sections_passing": 815,
+      "sections_passing": 825,
       "failing_ids": []
     },
     {
@@ -11148,7 +11148,7 @@
       "failing_ids": []
     }
   ],
-  "sections_with_current_passing_run": 0,
+  "sections_with_current_passing_run": 825,
   "notes": [
     "This report summarizes the inventory; it does not establish visual or interaction parity.",
     "Gallery-section seeds must be expanded into concrete variant/state specimens before verification.",

@@ -1,16 +1,16 @@
 {
  "schema_version": 1,
  "kind": "native-a11y",
- "recorded_on": "2026-12-13",
- "native_binary_sha256": "0ddc2ba783d1b688ca4a90916e50ba96723b3721cf7229c4fc8adc6e08b24192",
- "source_sha256": "5bf156ddd4dc6c3a05e835a2d048bb1ead68d7e44b9ccac28d8cfd09f5760ac8",
+ "recorded_on": "2026-12-14",
+ "native_binary_sha256": "10e9eaeef63d7fd8d41a9e4c1c75656ebdb4b74554fe2a90172c68dcbb900c70",
+ "source_sha256": "5846e23e5c4c18e99ab44fc5fecf1c6bcb7882fffde82343053d712d534696bb",
  "platform": "macOS 27.2 arm64",
  "window_size": "1280x6000",
  "pages": [
   {
    "page": "Button",
-   "nodes": 98,
-   "interactive": 49,
+   "nodes": 105,
+   "interactive": 51,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -34,12 +34,12 @@
    },
    "result": "pass",
    "detail": null,
-   "disabled": 8
+   "disabled": 7
   },
   {
    "page": "Button Group",
-   "nodes": 100,
-   "interactive": 70,
+   "nodes": 118,
+   "interactive": 86,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -52,7 +52,7 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 2
+   "disabled": 5
   },
   {
    "page": "Close Button",
@@ -74,8 +74,8 @@
   },
   {
    "page": "Toggle Button",
-   "nodes": 116,
-   "interactive": 55,
+   "nodes": 122,
+   "interactive": 62,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -110,7 +110,7 @@
   },
   {
    "page": "List Box",
-   "nodes": 138,
+   "nodes": 207,
    "interactive": 2,
    "unnamed": [],
    "state_violations": [],
@@ -128,8 +128,8 @@
   },
   {
    "page": "Tag Group",
-   "nodes": 166,
-   "interactive": 16,
+   "nodes": 179,
+   "interactive": 22,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -164,8 +164,8 @@
   },
   {
    "page": "Color Field",
-   "nodes": 80,
-   "interactive": 28,
+   "nodes": 87,
+   "interactive": 35,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -178,12 +178,12 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 1
+   "disabled": 3
   },
   {
    "page": "Color Picker",
-   "nodes": 48,
-   "interactive": 21,
+   "nodes": 37,
+   "interactive": 10,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -218,7 +218,7 @@
   },
   {
    "page": "Color Swatch",
-   "nodes": 27,
+   "nodes": 46,
    "interactive": 0,
    "unnamed": [],
    "state_violations": [],
@@ -251,8 +251,8 @@
   },
   {
    "page": "Slider",
-   "nodes": 115,
-   "interactive": 33,
+   "nodes": 113,
+   "interactive": 32,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -269,8 +269,8 @@
   },
   {
    "page": "Switch",
-   "nodes": 68,
-   "interactive": 26,
+   "nodes": 71,
+   "interactive": 29,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -295,7 +295,7 @@
    },
    "result": "pass",
    "detail": null,
-   "disabled": 2
+   "disabled": 1
   },
   {
    "page": "Badge",
@@ -314,7 +314,7 @@
   },
   {
    "page": "Chip",
-   "nodes": 26,
+   "nodes": 88,
    "interactive": 0,
    "unnamed": [],
    "state_violations": [],
@@ -329,8 +329,8 @@
   },
   {
    "page": "Table",
-   "nodes": 483,
-   "interactive": 20,
+   "nodes": 638,
+   "interactive": 49,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -347,8 +347,8 @@
   },
   {
    "page": "Calendar",
-   "nodes": 1017,
-   "interactive": 912,
+   "nodes": 1092,
+   "interactive": 954,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -361,7 +361,7 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 0
+   "disabled": 229
   },
   {
    "page": "Date Field",
@@ -383,8 +383,8 @@
   },
   {
    "page": "Date Picker",
-   "nodes": 88,
-   "interactive": 38,
+   "nodes": 102,
+   "interactive": 50,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -397,12 +397,12 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 3
+   "disabled": 5
   },
   {
    "page": "Date Range Picker",
-   "nodes": 124,
-   "interactive": 65,
+   "nodes": 165,
+   "interactive": 98,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -415,12 +415,12 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 6
+   "disabled": 8
   },
   {
    "page": "Range Calendar",
-   "nodes": 1165,
-   "interactive": 1064,
+   "nodes": 1049,
+   "interactive": 913,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -433,7 +433,7 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 0
+   "disabled": 226
   },
   {
    "page": "Time Field",
@@ -488,18 +488,21 @@
   },
   {
    "page": "Progress Bar",
-   "nodes": 39,
-   "interactive": 0,
+   "nodes": 52,
+   "interactive": 10,
    "unnamed": [],
    "state_violations": [],
    "focus": {
-    "tried": 0,
-    "landed": 0
+    "tried": 9,
+    "landed": 0,
+    "results": {
+     "0": 9
+    }
    },
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 0
+   "disabled": 1
   },
   {
    "page": "Progress Circle",
@@ -521,7 +524,7 @@
   },
   {
    "page": "Skeleton",
-   "nodes": 28,
+   "nodes": 31,
    "interactive": 0,
    "unnamed": [],
    "state_violations": [],
@@ -551,8 +554,8 @@
   },
   {
    "page": "Checkbox",
-   "nodes": 65,
-   "interactive": 21,
+   "nodes": 70,
+   "interactive": 26,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -581,7 +584,7 @@
   },
   {
    "page": "Checkbox Group",
-   "nodes": 77,
+   "nodes": 79,
    "interactive": 33,
    "unnamed": [],
    "state_violations": [],
@@ -595,19 +598,19 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 9
+   "disabled": 5
   },
   {
    "page": "Fieldset",
-   "nodes": 24,
-   "interactive": 8,
+   "nodes": 28,
+   "interactive": 10,
    "unnamed": [],
    "state_violations": [],
    "focus": {
-    "tried": 8,
+    "tried": 10,
     "landed": 0,
     "results": {
-     "0": 8
+     "0": 10
     }
    },
    "press": null,
@@ -617,15 +620,15 @@
   },
   {
    "page": "Label & Messages",
-   "nodes": 44,
-   "interactive": 6,
+   "nodes": 45,
+   "interactive": 7,
    "unnamed": [],
    "state_violations": [],
    "focus": {
-    "tried": 6,
+    "tried": 7,
     "landed": 0,
     "results": {
-     "0": 6
+     "0": 7
     }
    },
    "press": null,
@@ -653,8 +656,8 @@
   },
   {
    "page": "Input",
-   "nodes": 49,
-   "interactive": 19,
+   "nodes": 47,
+   "interactive": 17,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -671,44 +674,8 @@
   },
   {
    "page": "Input Group",
-   "nodes": 96,
-   "interactive": 29,
-   "unnamed": [],
-   "state_violations": [],
-   "focus": {
-    "tried": 10,
-    "landed": 0,
-    "results": {
-     "0": 10
-    }
-   },
-   "press": null,
-   "result": "pass",
-   "detail": null,
-   "disabled": 1
-  },
-  {
-   "page": "Input OTP",
-   "nodes": 54,
-   "interactive": 18,
-   "unnamed": [],
-   "state_violations": [],
-   "focus": {
-    "tried": 10,
-    "landed": 0,
-    "results": {
-     "0": 10
-    }
-   },
-   "press": null,
-   "result": "pass",
-   "detail": null,
-   "disabled": 0
-  },
-  {
-   "page": "Number Field",
-   "nodes": 127,
-   "interactive": 59,
+   "nodes": 105,
+   "interactive": 38,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -724,9 +691,9 @@
    "disabled": 3
   },
   {
-   "page": "Radio Group",
-   "nodes": 109,
-   "interactive": 53,
+   "page": "Input OTP",
+   "nodes": 55,
+   "interactive": 19,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -742,9 +709,9 @@
    "disabled": 4
   },
   {
-   "page": "Search Field",
-   "nodes": 62,
-   "interactive": 20,
+   "page": "Number Field",
+   "nodes": 169,
+   "interactive": 91,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -757,7 +724,43 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 1
+   "disabled": 13
+  },
+  {
+   "page": "Radio Group",
+   "nodes": 105,
+   "interactive": 47,
+   "unnamed": [],
+   "state_violations": [],
+   "focus": {
+    "tried": 10,
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
+   },
+   "press": null,
+   "result": "pass",
+   "detail": null,
+   "disabled": 3
+  },
+  {
+   "page": "Search Field",
+   "nodes": 69,
+   "interactive": 27,
+   "unnamed": [],
+   "state_violations": [],
+   "focus": {
+    "tried": 10,
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
+   },
+   "press": null,
+   "result": "pass",
+   "detail": null,
+   "disabled": 3
   },
   {
    "page": "Text Area",
@@ -797,15 +800,15 @@
   },
   {
    "page": "Card",
-   "nodes": 32,
-   "interactive": 8,
+   "nodes": 29,
+   "interactive": 5,
    "unnamed": [],
    "state_violations": [],
    "focus": {
-    "tried": 8,
+    "tried": 5,
     "landed": 0,
     "results": {
-     "0": 8
+     "0": 5
     }
    },
    "press": null,
@@ -866,13 +869,16 @@
   },
   {
    "page": "Avatar",
-   "nodes": 27,
-   "interactive": 0,
+   "nodes": 28,
+   "interactive": 1,
    "unnamed": [],
    "state_violations": [],
    "focus": {
-    "tried": 0,
-    "landed": 0
+    "tried": 1,
+    "landed": 0,
+    "results": {
+     "0": 1
+    }
    },
    "press": null,
    "result": "pass",
@@ -896,8 +902,8 @@
   },
   {
    "page": "Accordion",
-   "nodes": 80,
-   "interactive": 38,
+   "nodes": 83,
+   "interactive": 46,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -968,8 +974,8 @@
   },
   {
    "page": "Pagination",
-   "nodes": 123,
-   "interactive": 74,
+   "nodes": 120,
+   "interactive": 70,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -982,12 +988,12 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 19
+   "disabled": 15
   },
   {
    "page": "Tabs",
-   "nodes": 181,
-   "interactive": 91,
+   "nodes": 154,
+   "interactive": 70,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1004,8 +1010,8 @@
   },
   {
    "page": "Alert Dialog",
-   "nodes": 65,
-   "interactive": 27,
+   "nodes": 84,
+   "interactive": 30,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1022,8 +1028,8 @@
   },
   {
    "page": "Drawer",
-   "nodes": 41,
-   "interactive": 13,
+   "nodes": 52,
+   "interactive": 16,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1040,8 +1046,8 @@
   },
   {
    "page": "Sheet",
-   "nodes": 59,
-   "interactive": 19,
+   "nodes": 65,
+   "interactive": 23,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1058,8 +1064,8 @@
   },
   {
    "page": "Modal",
-   "nodes": 62,
-   "interactive": 24,
+   "nodes": 85,
+   "interactive": 30,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1094,8 +1100,8 @@
   },
   {
    "page": "Toast",
-   "nodes": 76,
-   "interactive": 33,
+   "nodes": 85,
+   "interactive": 42,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1112,8 +1118,8 @@
   },
   {
    "page": "Tooltip",
-   "nodes": 66,
-   "interactive": 34,
+   "nodes": 48,
+   "interactive": 16,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1130,8 +1136,8 @@
   },
   {
    "page": "Autocomplete",
-   "nodes": 108,
-   "interactive": 49,
+   "nodes": 121,
+   "interactive": 58,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1148,8 +1154,8 @@
   },
   {
    "page": "Combo Box",
-   "nodes": 178,
-   "interactive": 69,
+   "nodes": 190,
+   "interactive": 76,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1162,12 +1168,12 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 1
+   "disabled": 3
   },
   {
    "page": "Select",
-   "nodes": 103,
-   "interactive": 32,
+   "nodes": 109,
+   "interactive": 36,
    "unnamed": [],
    "state_violations": [],
    "focus": {
@@ -1180,7 +1186,7 @@
    "press": null,
    "result": "pass",
    "detail": null,
-   "disabled": 1
+   "disabled": 2
   },
   {
    "page": "Kbd",
@@ -1214,13 +1220,16 @@
   },
   {
    "page": "Scroll Shadow",
-   "nodes": 30,
-   "interactive": 0,
+   "nodes": 190,
+   "interactive": 2,
    "unnamed": [],
    "state_violations": [],
    "focus": {
-    "tried": 0,
-    "landed": 0
+    "tried": 2,
+    "landed": 0,
+    "results": {
+     "0": 2
+    }
    },
    "press": null,
    "result": "pass",

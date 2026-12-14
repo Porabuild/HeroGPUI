@@ -759,6 +759,7 @@ impl Gallery {
                             .trigger_child(
                                 h::Button::new("disclosure-usage-trigger")
                                     .variant(Variant::Secondary)
+                                    .aria_label("Preview HeroUI Native")
                                     // Lucide qr-code inline: adding it to the
                                     // embedded IconName enum would renumber every
                                     // later variant (a semver break), so the

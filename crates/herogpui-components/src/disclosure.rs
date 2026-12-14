@@ -9,12 +9,12 @@ use std::collections::HashSet;
 
 use gpui::{
     prelude::FluentBuilder as _, px, AnyElement, App, ElementId, InteractiveElement, IntoElement,
-    ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window,
+    ParentElement, RenderOnce, SharedString, Styled, Window,
 };
 use herogpui_core::element_id;
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::{self, A11y as _, ControlA11y as _};
+use crate::a11y::{self, A11y as _};
 
 /// The values HeroUI passes to a Disclosure children render function.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,7 +41,7 @@ pub struct Disclosure {
     content: Option<DisclosureContent>,
     /// A composed heading trigger replacing the built-in button — v3's
     /// `Disclosure.Heading` child (`<Button slot="trigger">` in its demos).
-    trigger_child: Option<AnyElement>,
+    trigger_child: Option<crate::button::Button>,
     on_toggle: Option<std::sync::Arc<dyn Fn(&bool, &mut Window, &mut App) + 'static>>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
@@ -93,13 +93,12 @@ impl Disclosure {
 
     /// Composes the heading trigger instead of the built-in button — v3's
     /// `Disclosure.Heading` child (its demos pass `<Button slot="trigger">`).
-    /// The disclosure still owns the toggle: presses on the composed child
-    /// bubble to the heading wrapper, which flips expansion and reports
-    /// `on_expanded_change`; the constructor title remains the accessible
-    /// name and the wrapper carries the expanded state. Not a v3 prop —
-    /// v3 composes the part — so this is recorded in `extra_audit.py`.
-    pub fn trigger_child(mut self, content: impl IntoElement) -> Self {
-        self.trigger_child = Some(content.into_any_element());
+    /// The disclosure still owns the toggle: it injects the expanded state
+    /// into the button and installs the toggle press when the caller did
+    /// not install one. Not a v3 prop — v3 composes the part — so this is
+    /// recorded in `extra_audit.py`.
+    pub fn trigger_child(mut self, trigger: crate::button::Button) -> Self {
+        self.trigger_child = Some(trigger);
         self
     }
 
@@ -153,41 +152,31 @@ impl RenderOnce for Disclosure {
             })],
             None => self.children,
         };
-        // A composed heading child replaces the built-in button: the
-        // wrapper owns the toggle click (the child's own presses bubble
-        // to it) and carries the expanded state, while the title stays
-        // the accessible name.
+        // A composed heading button replaces the built-in one: inject the
+        // expanded state into it and install the toggle press when the
+        // caller left the button's own press empty (RAC hands the trigger
+        // its toggle the same way). One button node, in tree order.
         let trigger = if let Some(child) = self.trigger_child.take() {
-            let toggle_own = expanded_own;
-            let toggle_cb = cb.clone();
-            let disabled = self.is_disabled;
-            gpui::div()
-                .id(element_id::scoped(&self.id, "trigger"))
-                .map(|el| {
-                    a11y::observe(el, cx, None, |el| {
-                        el.a11y_named(
-                            a11y::Role::Button,
-                            &a11y::Name::labelled(self.title.clone()),
-                        )
-                        .a11y_expanded(expanded)
-                        .a11y_state(a11y::ControlState::disabled(disabled))
-                    })
-                })
-                .when(!disabled, |el| {
-                    el.on_click(move |_, w, cx| {
-                        if let Some(held) = &toggle_own {
-                            held.update(cx, |expanded, cx| {
-                                *expanded = !*expanded;
-                                cx.notify();
-                            });
-                        }
-                        if let Some(f) = &toggle_cb {
-                            f(&!expanded, w, cx);
-                        }
-                    })
-                })
-                .child(child)
-                .into_any_element()
+            let mut trigger = child.disclosure_expanded(expanded);
+            if self.is_disabled {
+                trigger = trigger.is_disabled(true);
+            }
+            if !trigger.has_on_press() {
+                let toggle_own = expanded_own;
+                let toggle_cb = cb.clone();
+                trigger = trigger.on_press(move |_, w, cx| {
+                    if let Some(held) = &toggle_own {
+                        held.update(cx, |expanded, cx| {
+                            *expanded = !*expanded;
+                            cx.notify();
+                        });
+                    }
+                    if let Some(f) = &toggle_cb {
+                        f(&!expanded, w, cx);
+                    }
+                });
+            }
+            trigger.into_any_element()
         } else {
             // `.disclosure__trigger` is `inline-block` with the focus ring on it;
             // v3 passes a Button, which is what this builds.

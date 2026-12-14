@@ -85,8 +85,7 @@ HEADER_BUTTON_NAMES = {"Theme", "Switch to dark mode", "Switch to light mode"}
 # the audit must keep flagging, not whitelist.
 NON_INTERACTIVE_PAGES = {
     "Typography", "Separator", "Skeleton", "Spinner", "Kbd",
-    "Badge", "Chip", "Meter", "Progress Bar", "Avatar", "AvatarGroup",
-    "Color Swatch", "Scroll Shadow",
+    "Badge", "Chip", "Meter", "AvatarGroup", "Color Swatch",
 }
 
 # Allowlist of accepted unnamed interactive nodes, keyed by

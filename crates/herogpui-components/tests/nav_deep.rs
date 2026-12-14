@@ -2587,3 +2587,23 @@ fn toolbar_vertical_children_hug_the_start_edge(cx: &mut TestAppContext) {
         "vertical toolbar children must stack down the column (grid-flow-row)"
     );
 }
+
+#[gpui::test]
+fn disclosure_composed_trigger_exposes_expanded_state(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        Disclosure::new("nav-composed-ax", "Details")
+            .default_expanded(true)
+            .trigger_child(Button::new("nav-composed-ax-trigger").label("Details"))
+            .child(gpui::div().child("Body"))
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window.debug_a11y_tree_json().expect("active AccessKit tree");
+        assert!(
+            json.contains("\"expanded\":true") || json.contains("\"expanded\": true"),
+            "composed trigger must expose expanded=true: {json}"
+        );
+    });
+}

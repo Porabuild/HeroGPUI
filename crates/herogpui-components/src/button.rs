@@ -162,6 +162,13 @@ impl Button {
         self
     }
 
+    /// Whether the caller installed a press handler. `Disclosure` reads it
+    /// to decide whether its composed trigger still needs the toggle press
+    /// installed for it.
+    pub(crate) fn has_on_press(&self) -> bool {
+        self.on_press.is_some()
+    }
+
     /// Forces the pressed presentation (`[data-pressed="true"]`: pressed
     /// background endpoint and press scale) independent of the pointer,
     /// or suppresses it with `false`. This is the state RAC's
