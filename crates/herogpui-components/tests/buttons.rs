@@ -1419,22 +1419,18 @@ fn button_forced_pressed_reports_held_without_pointer(cx: &mut TestAppContext) {
         let held = record.clone();
         let free = record.clone();
         gpui::div()
-            .child(
-                Button::new("btn-forced-held")
-                    .is_pressed(true)
-                    .content(move |state: InteractiveState| {
-                        held.borrow_mut().0 = state.is_pressed;
-                        gpui::div().child("held".to_owned()).into_any_element()
-                    }),
-            )
-            .child(
-                Button::new("btn-forced-free")
-                    .is_pressed(false)
-                    .content(move |state: InteractiveState| {
-                        free.borrow_mut().1 = state.is_pressed;
-                        gpui::div().child("free".to_owned()).into_any_element()
-                    }),
-            )
+            .child(Button::new("btn-forced-held").is_pressed(true).content(
+                move |state: InteractiveState| {
+                    held.borrow_mut().0 = state.is_pressed;
+                    gpui::div().child("held".to_owned()).into_any_element()
+                },
+            ))
+            .child(Button::new("btn-forced-free").is_pressed(false).content(
+                move |state: InteractiveState| {
+                    free.borrow_mut().1 = state.is_pressed;
+                    gpui::div().child("free".to_owned()).into_any_element()
+                },
+            ))
             .into_any_element()
     });
     flush_frame(cx);
