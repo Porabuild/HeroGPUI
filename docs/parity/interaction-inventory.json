@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "eae507024888919012059595cb36ddc09f3f207bd9f3d358e4a2618e321b687e"
+    "sha256": "8a94ab6fd734e247897ddc7987b07e7cb43d901299984a1f49f21713a55708d4"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -20290,8 +20290,8 @@
     "sheet": [
       {
         "heading": "Usage",
-        "code_sha256": "004360e5e381e469ffe956658895fc67994559b7707685b4098b57b71dd8a9da",
-        "content_sha256": "ae9d8c00025ac90c8c82fee032f41779b0ceb1b1c470eff7b29a9467fba1d364",
+        "code_sha256": "53e716018e65edacaa90353c3788a16c4d403ef74e935731f9d5b95acd61231b",
+        "content_sha256": "774164cb8cbac9f4bdb0b5026019e7a2b617ccde0ab7ea5f03246167bc1a058d",
         "status": "unreviewed",
         "history": [
           {
@@ -20304,6 +20304,12 @@
             "heading": "Usage",
             "code_sha256": "3bc8b3557c81e2fdf9cf6c433da05b7b7ad69f266eca7b45abe6ff6a5951a057",
             "content_sha256": "3f08a4a17af7ed98f6f6ac2502998f84f6101f3a782395a7b86f0b0dbe0a993b",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Usage",
+            "code_sha256": "004360e5e381e469ffe956658895fc67994559b7707685b4098b57b71dd8a9da",
+            "content_sha256": "ae9d8c00025ac90c8c82fee032f41779b0ceb1b1c470eff7b29a9467fba1d364",
             "status": "unreviewed"
           }
         ]
@@ -30279,7 +30285,7 @@
     "sha256": "4b475ba6eb4ef240e23709da69206bac5e75a2f9112296d27533da103fe67cf0"
   },
   "source_snapshot": {
-    "sha256": "f270df9661572af96268365c5c59fb09c479bbf71b453ac914e04b7342a26f71",
+    "sha256": "f188c81ea657503383c499cf3fb209fdb48839b5f9e8e51f76b1528ce2d693e8",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -31013,7 +31019,7 @@
       "gallery/src/pages/components/navigation.rs": "230c4ad45b10412880722143aa0e6c639c2cf0d0da6da77487967dd4970926d3",
       "gallery/src/pages/components/overlays.rs": "0c97b7f68e82bc133736d47a272ab8c606a8589b35090c5c75ba329be12da743",
       "gallery/src/pages/components/pickers.rs": "a0097222992883faa97c16f21cfea3c225828e67ec35cf968a4a536fbaf12d52",
-      "gallery/src/pages/components/sheet.rs": "60588578fb063aa8b4df3cfccee8b1c0af8f663011aa963b2e7bd4d6713b590d",
+      "gallery/src/pages/components/sheet.rs": "a272813a134540bc830c7bcc3f583ca518119a1939553c81de65cb7988c62d4e",
       "gallery/src/pages/components/typography.rs": "abe2b72b9ff325568ec739a4c4403f5cd18f28f18607fa05e33a5b94368ca8f0",
       "gallery/src/pages/components/utilities.rs": "d42f5abff97e71163841c8cb4ad81da32f552150d7ddc73351daffa47e6f04dc",
       "gallery/src/pages/docs.rs": "a3020e95ec36317c769fa62e0feb430ccf073a3e821b139edcef703b7fc00505",
@@ -31151,8 +31157,8 @@
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
       "web/src/data/reference.json": "c034da2771b5adf3df2cc7a8a30b7a65ded804b8dd162fa96ea624499867961e",
       "web/src/data/releases.json": "cc3bb5c7b95025869b40c1f519e2802b726691ae6888c9a8bd2999e13bbaa6da",
-      "web/src/data/rust-examples.json": "eae507024888919012059595cb36ddc09f3f207bd9f3d358e4a2618e321b687e",
-      "web/src/data/wasm-parity.json": "b6921b33fea41197e03fb939497a3fcc304bfcb35f5a632a4c935676d95c2c67",
+      "web/src/data/rust-examples.json": "8a94ab6fd734e247897ddc7987b07e7cb43d901299984a1f49f21713a55708d4",
+      "web/src/data/wasm-parity.json": "1f019d9e4b01360b6b9b13279c3377257e51d457d52009a2e1ddb2e26839b538",
       "web/src/data/wasm-sections.json": "33e4331f2c80dd41a43432483e4be0ab3ff66569ce5abfb62bebff80bd7e1ede",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -162744,8 +162750,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "004360e5e381e469ffe956658895fc67994559b7707685b4098b57b71dd8a9da",
-        "contentSha256": "ae9d8c00025ac90c8c82fee032f41779b0ceb1b1c470eff7b29a9467fba1d364",
+        "codeSha256": "53e716018e65edacaa90353c3788a16c4d403ef74e935731f9d5b95acd61231b",
+        "contentSha256": "774164cb8cbac9f4bdb0b5026019e7a2b617ccde0ab7ea5f03246167bc1a058d",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(overlays)/sheet.mdx"
       },
       "history": [
@@ -162820,6 +162826,43 @@
             "reference": "web/src/data/reference.json",
             "codeSha256": "3bc8b3557c81e2fdf9cf6c433da05b7b7ad69f266eca7b45abe6ff6a5951a057",
             "contentSha256": "3f08a4a17af7ed98f6f6ac2502998f84f6101f3a782395a7b86f0b0dbe0a993b",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(overlays)/sheet.mdx"
+          }
+        },
+        {
+          "id": "gallery/sheet/usage",
+          "component": "Sheet",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Usage"
+          },
+          "port": {
+            "module": "sheet",
+            "galleryPage": "Sheet",
+            "gallerySection": "Usage",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "004360e5e381e469ffe956658895fc67994559b7707685b4098b57b71dd8a9da",
+            "contentSha256": "ae9d8c00025ac90c8c82fee032f41779b0ceb1b1c470eff7b29a9467fba1d364",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(overlays)/sheet.mdx"
           }
         }
@@ -202275,7 +202318,7 @@
       ]
     }
   ],
-  "verification_sha256": "efaa7b5e1ca771051acc4ab5fc430c3a902d48358a001eb2f9fa023c62cb6d45",
+  "verification_sha256": "fea5a7b647335af6ebaf96ddbf11afef712509122ebc618b57fd9bc54268496f",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",

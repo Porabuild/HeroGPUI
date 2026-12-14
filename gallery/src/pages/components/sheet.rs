@@ -306,6 +306,8 @@ impl Gallery {
                     "Usage",
                     col(vec![h::Sheet::new("sheet-basic")
                         .title("Sheet Title")
+                        // v3 Basic: Content className "mx-auto max-h-[95vh] max-w-[420px]".
+                        .sx(centered)
                         .default_open(self.demo_overlay("sheet-basic"))
                         .trigger(h::Button::new("sheet-basic-trigger")
                             .label("Open Sheet")
