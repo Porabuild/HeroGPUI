@@ -740,8 +740,8 @@ impl Gallery {
                 // Disclosure indicator) and whose body carries a QR image,
                 // two muted paragraphs and a primary App Store button. The
                 // trigger composes through Disclosure::trigger_child; the
-                // remote QR image has no local asset, so the body ports
-                // v3's text and button without the image.
+                // QR image is bundled locally (gallery/assets) so the body
+                // renders offline.
                 (
                     "Usage",
                     "The trigger reports its expanded state immediately. The panel animates height and opacity over 200ms and stays mounted until it finishes closing.",
@@ -801,6 +801,14 @@ impl Gallery {
                                         "Scan this QR code with your camera app to preview the HeroUI native components.",
                                         cx,
                                     ))
+                                    // Upstream's QR image, bundled so the demo
+                                    // renders offline like the reference captures'
+                                    // blocked-network fallback cannot.
+                                    .child(
+                                        gpui::img("herogpui/qr-code-native.png")
+                                            .size(px(216.))
+                                            .flex_shrink_0(),
+                                    )
                                     .child(muted_para(
                                         "Expo must be installed on your device.",
                                         cx,
