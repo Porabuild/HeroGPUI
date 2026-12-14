@@ -966,7 +966,7 @@ impl RenderOnce for Button {
             resolved_style.size.width,
             Some(gpui::Length::Definite(gpui::DefiniteLength::Fraction(_)))
         );
-        let (skin_style, slot_style) = util::split_press_style(&resolved_style);
+        let (mut skin_style, slot_style) = util::split_press_style(&resolved_style);
         let sx_corners = util::sx_radius(&Some(resolved_style.clone()));
         // The resting box, the hover fade's fill and the press box all take
         // the same resolved corner, so it is resolved once.
@@ -1088,6 +1088,10 @@ impl RenderOnce for Button {
             );
         }
 
+        // The fade already incorporates the solid sx background at rest.
+        if fade.is_some() && sx_background.is_some() {
+            skin_style.background = None;
+        }
         el.style().refine(&skin_style);
         let (hovered, pressed) = interaction.as_ref().map_or_default(|slot| *slot.read(cx));
         let foreground = if !interactive {

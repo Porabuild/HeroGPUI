@@ -218,7 +218,7 @@ impl NumberState {
 
     fn bump(&mut self, dir: f64, cx: &mut App) -> Option<f64> {
         let next = self.next_step(dir);
-        if next == self.value {
+        if next.partial_cmp(&self.value) == Some(std::cmp::Ordering::Equal) {
             return None;
         }
         self.set_value(next, cx);
@@ -1402,7 +1402,10 @@ fn stepper_btn(
     window: &mut Window,
     cx: &mut App,
 ) -> gpui::Stateful<gpui::Div> {
-    let at_limit = state.read(cx).next_step(dir) == state.read(cx).value();
+    // A tiny valid step must not be mistaken for a clamped endpoint.
+    let current = state.read(cx);
+    let at_limit =
+        current.next_step(dir).partial_cmp(&current.value()) == Some(std::cmp::Ordering::Equal);
     let is_disabled = is_disabled || at_limit;
     let st = state.clone();
     let on_change = on_change.clone();

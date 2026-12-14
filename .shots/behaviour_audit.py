@@ -952,7 +952,7 @@ EVIDENCE = {
     ('ListBox', 'select-all'): (
         'list_box.rs',
         r'(?s)key_name == "a".*?modifiers\.secondary\(cx\).*?modifiers\.platform'
-        r'.*?mode == SelectionMode::Multiple.*?stops_for_keys.*?filter_map'
+        r'.*?mode == SelectionMode::Multiple.*?let next = &frame\.selectable;'
         r'.*?next\.iter\(\)\.all.*?selected_now\.contains.*?if !all_selected'
         r'.*?on_selection_change.*?stop_propagation\(\)',
     ),
@@ -964,7 +964,7 @@ EVIDENCE = {
     ),
     ('ListBox', 'escape-clear'): (
         'list_box.rs',
-        r'(?s)if !stops\.is_empty\(\) \|\| !self\.selected_keys\.is_empty\(\)'
+        r'(?s)if !stops\.is_empty\(\) \|\| !frame\.selected\.is_empty\(\)'
         r'.*?key_name == "escape".*?!event\.keystroke\.modifiers\.modified\(\)'
         r'.*?reports_changes\(mode\).*?!disallow_empty'
         r'.*?!selected_now\.is_empty\(\).*?let next = HashSet::new\(\)'
@@ -1137,7 +1137,7 @@ EVIDENCE = {
         r'(?=.*on_mouse_down\(gpui::MouseButton::Left, move \|_, window, cx\| \{)'
         r'(?=.*window\.focus\(&focus_for_seat[^)]*\);)'
         r'(?=.*window\.prevent_default\(\);)'
-        r'(?=.*on_mouse_down\(gpui::MouseButton::Left, \|_, _, cx\| \{\s*\n\s*cx\.stop_propagation\(\);)'
+        r'(?=.*track_interaction_on_mouse_down\(\s*close, &removal, \|_, cx\| cx\.stop_propagation\(\),)'
         r'(?=.*on_remove\(&HashSet::from\(\[key\.clone\(\)\]\), window, cx\);)'
         r'(?=.*window\.focus\(&focus_for_remove[^)]*\);)'
         r'(?=.*cursor_for_remove\.update\(cx, \|v, cx\| \{\s*\n\s*\*v = index;)',
@@ -1436,6 +1436,9 @@ def delegation_matches(key, component_source=None):
 
 
 def evidence_matches(key, evidence, source):
+    if key == ('ListBox', 'select-all'):
+        if not re.search(r'let selectable = if multiple \{\s*stops\.iter\(\)\.map\(\|&i\| order\[positions\[i\]\]\.clone\(\)\)\.collect\(\)', mask_literals(strip_cfg_test(source))):
+            return False
     if key == ('Table', 'resize-keys'):
         return table_resize_keys_evidence(source)
     if key in DELEGATED_EVIDENCE:

@@ -92,14 +92,13 @@ impl DateSegment {
         };
         system
             .to_gregorian(year, month, day.min(system.days_in_month(year, month)))
-            .map(|result| {
+            .map_or(date, |result| {
                 if result.year > 9999 {
                     Date::new(9999, 12, 31)
                 } else {
                     result
                 }
             })
-            .unwrap_or(date)
     }
 }
 

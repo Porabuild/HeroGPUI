@@ -1790,7 +1790,7 @@ impl Select {
             .min_h(h)
             .when_some(field_box.height, |el, h| el.h(h))
             .px(field_box.resolved_padding_x())
-            .when_some(field_box.picker_padding_y(), |el, p| el.py(p))
+            .when_some(field_box.picker_padding_y(self.is_invalid, cx), |el, p| el.py(p))
             // HeroUI's trigger reserves `pe-7` for its always-present
             // `.select__indicator`, whether or not a clear button is composed.
             // The indicator is taken out of flex flow below, so the value and

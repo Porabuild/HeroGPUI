@@ -1181,10 +1181,12 @@ impl Gallery {
                 ),
                 (
                     "Styling Overrides",
-                    "`radius(px)` replaces the field's default corner.",
+                    "Render each segment in medium weight and use a smaller corner radius.",
                     specimen_body("df-styling", field_col(vec![h::DateField::new(self.demo_text("df-styling", "", cx))
                         .label("Date")
                         .radius(px(4.))
+                        .segment(|_, text| gpui::div().font_weight(gpui::FontWeight::MEDIUM)
+                            .child(text).into_any_element())
                         .into_any_element()]), cx),
                 ),
             ],
@@ -1228,7 +1230,7 @@ impl Gallery {
                     specimen_body("dp-disabled", fixed_demo(288.,
                         gpui::div().flex().flex_col().gap(px(4.))
                             .child(h::DatePicker::new(self.demo_calendar("dp-disabled", cx))
-                                .name("date").label("Date").value(Some(h::Date::today())).is_disabled(true))
+                                .name("date").label("Date").default_value(h::Date::today()).is_disabled(true))
                             .child(h::Description::new("This date picker is disabled."))), cx),
                 ),
                 (
@@ -1399,7 +1401,7 @@ impl Gallery {
                         gpui::div().flex().flex_col().gap(px(4.))
                             .child(h::DateRangePicker::new(self.demo_range("drp-disabled", cx))
                                 .label("Trip dates").start_name("startDate").end_name("endDate")
-                                .value(Some(today), Some(h::add_days(&today, 4))).is_disabled(true))
+                                .default_value((today, h::add_days(&today, 4))).is_disabled(true))
                             .child(h::Description::new("This date range picker is disabled."))), cx),
                 ),
                 (
@@ -2279,11 +2281,13 @@ impl Gallery {
                 ),
                 (
                     "Styling Overrides",
-                    "`radius(px)` replaces the field's default corner.",
+                    "Render each segment in medium weight and use a smaller corner radius.",
                     specimen_body("tmf-styling", field_col(vec![h::TimeField::new(self.demo_time("tmf-styling", cx))
                         .default_value(h::Time::new(9, 30))
                         .label("Time")
                         .radius(px(4.))
+                        .segment(|_, text| gpui::div().font_weight(gpui::FontWeight::MEDIUM)
+                            .child(text).into_any_element())
                         .into_any_element()]), cx),
                 ),
             ],

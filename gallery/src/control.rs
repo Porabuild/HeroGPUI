@@ -1619,18 +1619,27 @@ mod tests {
         let window = open_gallery(cx);
         let old = window.entity(cx).unwrap();
         let input = old.read_with(cx, |gallery, _| gallery.input_name.clone());
-        old.update(cx, |gallery, cx| {
+        let expanded = old.update(cx, |gallery, cx| {
             gallery.button_clicks = 42;
             gallery.modal_open = true;
             gallery.set_demo_flag("example", true);
-            gallery.set_demo_flag("toast-expanded", true);
             gallery
                 .input_name
                 .update(cx, |input, _| input.set_value("old value"));
+            gallery.demo_toast_queue(
+                "expanded",
+                herogpui_components::ToastPlacement::Bottom,
+                3,
+                true,
+                cx,
+            )
         });
         let completion = FrameAck::default();
         cx.update(|cx| {
             crate::app::bump_toast_closed(cx);
+            for title in ["First", "Second"] {
+                herogpui_components::Toast::new(title).push_to(&expanded, Some(Duration::ZERO), cx);
+            }
             herogpui_components::Toast::new("Old toast").push(None, cx);
             herogpui_components::Toast::new("Another old toast").push(None, cx);
             herogpui_components::extend::set_focus_visible(true, cx);
@@ -1643,7 +1652,7 @@ mod tests {
             cx.update_window(window.into(), |_, window, cx| window.draw(cx).clear(cx))
                 .unwrap();
             assert!(
-                old.read(cx).toasts.read(cx).is_expanded(),
+                expanded.read(cx).is_expanded(),
                 "component previews must render the toast region"
             );
             let request = Request::parse("seq=reset\npage=Select\nsection=Usage\nreset=1").unwrap();

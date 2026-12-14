@@ -37,7 +37,7 @@ pub(crate) fn field_text_offset(window: &gpui::Window, size: Pixels) -> Pixels {
         feature = "gallery-source",
         any(target_family = "wasm", target_os = "macos")
     )) && (size == gpui::px(12.) || size == gpui::px(16.))
-        && window.scale_factor() == 2.
+        && (window.scale_factor() - 2.).abs() < f32::EPSILON
         && window.text_style().font_family.as_ref() == "Inter Variable"
         && window.text_style().font_weight == gpui::FontWeight::NORMAL
     {
@@ -208,9 +208,18 @@ impl FieldBox {
 
     /// HeroUI py-2 leaves breathing room on both edges of a wrapped value.
     /// Preserve custom heights and bare layouts unless explicitly padded.
-    pub(crate) fn picker_padding_y(&self) -> Option<Pixels> {
-        self.padding_y
-            .or_else(|| (self.height.is_none() && !self.is_bare).then_some(gpui::px(8.)))
+    pub(crate) fn picker_padding_y(&self, invalid: bool, cx: &App) -> Option<Pixels> {
+        self.padding_y.or_else(|| {
+            (self.height.is_none() && !self.is_bare).then(|| {
+                // Keep the trigger height stable when chrome paints a border.
+                let border = if invalid {
+                    cx.layout().border_width.max(gpui::px(1.))
+                } else {
+                    cx.layout().field_border_width
+                };
+                (gpui::px(8.) - border).max(gpui::px(0.))
+            })
+        })
     }
 
     /// The explicit horizontal padding, or v3's `px-3`.

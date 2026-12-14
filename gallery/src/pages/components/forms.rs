@@ -547,7 +547,10 @@ impl Gallery {
                         ("cb-variant-Primary", "primary", FieldVariant::Primary, "Primary variant", "Primary checkbox", "Standard styling with default background"),
                         ("cb-variant-Secondary", "secondary", FieldVariant::Secondary, "Secondary variant", "Secondary checkbox", "Lower emphasis variant for use in surfaces"),
                     ].into_iter().filter_map(|(key, name, variant, caption, label, description)| {
-                        crate::control::specimen_wanted(key, cx).then(|| {
+                        if !crate::control::specimen_wanted(key, cx) {
+                            return None;
+                        }
+                        Some({
                             gpui::div().flex().flex_col().gap(px(8.))
                                 .child(gpui::div().text_size(px(14.)).line_height(px(20.))
                                     .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().muted).child(caption))
@@ -564,7 +567,10 @@ impl Gallery {
                         ("cb-rounded-large", "large-rounded", "Large size", 20., 10.),
                         ("cb-rounded-xl", "xl-rounded", "Extra large size", 24., 16.),
                     ].into_iter().filter_map(|(key, name, label, edge, mark)| {
-                        crate::control::specimen_wanted(key, cx).then(|| {
+                        if !crate::control::specimen_wanted(key, cx) {
+                            return None;
+                        }
+                        Some({
                             gpui::div().flex().flex_col().items_start().gap(px(12.))
                                 .when(name == "small-rounded", |row| row.child(gpui::div()
                                     .text_size(px(14.)).line_height(px(20.)).font_weight(gpui::FontWeight::MEDIUM)
@@ -796,7 +802,7 @@ impl Gallery {
             .or_insert_with(|| vec!["coding".into(), "design".into()])
             .clone();
         let caption = if controlled.is_empty() {
-            "None".to_string()
+            "None".to_owned()
         } else {
             controlled
                 .iter()
@@ -2258,10 +2264,10 @@ impl Gallery {
                 (
                     "Validation",
                     specimen_body("nf-validation", number_stack()
-                        .child(h::NumberField::new(self.demo_number("nf-invalid",-5.,0.,f64::MAX,1.,cx)).value(-5.)
+                        .child(h::NumberField::new(self.demo_number("nf-invalid",-5.,0.,f64::MAX,1.,cx)).default_value(-5.)
                             .name("quantity").label("Quantity").full_width(true).is_required(true).is_invalid(true)
                             .validation_errors(["Quantity must be greater than or equal to 0"]))
-                        .child(h::NumberField::new(self.demo_number("nf-invalid-percent",1.5,0.,1.,0.1,cx)).value(1.5)
+                        .child(h::NumberField::new(self.demo_number("nf-invalid-percent",1.5,0.,1.,0.1,cx)).default_value(1.5).max_value(1.)
                             .name("percentage").label("Percentage").full_width(true).format_options(h::NumberFormat::percent()).is_invalid(true)
                             .validation_errors(["Percentage must be between 0 and 100"])).into_any_element(), cx),
                 ),
@@ -2736,7 +2742,7 @@ impl Gallery {
                 (
                     "Validation",
                     specimen_body("sf-validation", search_stack()
-                        .child(h::SearchField::new(invalid).name("search").label("Search").placeholder("Search...").value("ab").is_required(true).is_invalid(true).validation_errors(["Search query must be at least 3 characters"]).full_width())
+                        .child(h::SearchField::new(invalid).name("search").label("Search").placeholder("Search...").is_required(true).is_invalid(true).validation_errors(["Search query must be at least 3 characters"]).full_width())
                         .child(h::SearchField::new(self.demo_text("sf-invalid-symbol","invalid@query",cx)).name("search-invalid").label("Search").placeholder("Search...").is_invalid(true).validation_errors(["Invalid characters in search query"]).full_width())
                         .into_any_element(),cx),
                 ),

@@ -40,13 +40,20 @@ fn id(path: &[ElementId]) -> String {
 }
 
 fn publish(controls: Vec<PaintedControl>, window: &Window) {
-    let focused = controls.iter().position(|control| {
-        control
-            .focus
-            .as_ref()
-            .and_then(|weak| weak.upgrade())
-            .is_some_and(|f| f.is_focused(window))
-    });
+    // A list and its active option share a keyboard handle. Expose the
+    // active descendant even when the viewport was observed first.
+    let focused = controls
+        .iter()
+        .enumerate()
+        .filter(|(_, control)| {
+            control
+                .focus
+                .as_ref()
+                .and_then(|weak| weak.upgrade())
+                .is_some_and(|f| f.is_focused(window))
+        })
+        .min_by_key(|(_, control)| control.node.role() != gpui::accesskit::Role::ListBoxOption)
+        .map(|(index, _)| index);
     // The first frame also names the platform's keyboard input. Publish
     // it even for decorative previews that have no semantic controls.
     if TREE

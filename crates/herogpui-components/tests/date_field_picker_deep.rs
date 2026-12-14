@@ -217,18 +217,18 @@ fn indian_date_field_edits_visible_segments_and_commits_iso(cx: &mut TestAppCont
     press(cx, "tab");
     press(cx, "end");
     assert_eq!(
-        cx.update(|_, cx| state.read(cx).value().to_string()),
+        cx.update(|_, cx| state.read(cx).value().to_owned()),
         "2026-12-21"
     );
     press(cx, "up");
     assert_eq!(
-        cx.update(|_, cx| state.read(cx).value().to_string()),
+        cx.update(|_, cx| state.read(cx).value().to_owned()),
         "2026-11-22"
     );
     press(cx, "right");
     press(cx, "up");
     assert_eq!(
-        cx.update(|_, cx| state.read(cx).value().to_string()),
+        cx.update(|_, cx| state.read(cx).value().to_owned()),
         "2026-12-22"
     );
 }
@@ -843,7 +843,7 @@ fn date_range_picker_edits_and_resets_both_clock_endpoints(cx: &mut TestAppConte
         end.update(cx, |s, cx| {
             s.bump_focused(1);
             cx.notify();
-        })
+        });
     });
     refresh(cx);
     press(cx, "tab");

@@ -1922,7 +1922,8 @@ fn choice_content_keeps_twenty_pixel_lines(cx: &mut TestAppContext) {
                     .size
                     .height,
                 px(match kind {
-                    3 => 56.,
+                    1 => 16. + 40., // Vertical groups add 16px above their rows.
+                    3 => 16. + 56.,
                     _ => 40.,
                 }),
                 "pinned label/description lines; kind={kind}, host={leading:?}"

@@ -376,7 +376,7 @@ const CALENDAR_REQUIRED_PARTS: &[&str] = &[
 ];
 
 const CALENDAR_API: &[ApiDoc] = &[
-    ApiDoc { owner: "Calendar", prop: "aria-label", ty: "string", default: "—", description: "The accessible name includes this label followed by the current date heading.", rust_owner: "Calendar", rust: "aria_label", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "Calendar", prop: "aria-label", ty: "string", default: "—", description: "The accessible name includes this label followed by the current date heading.", rust_owner: "Calendar", rust: "aria_label(text)", status: ImplementationStatus::Implemented },
     ApiDoc {
         owner: "Calendar",
         prop: "selectionMode",
@@ -1082,7 +1082,7 @@ const RANGE_CALENDAR_REQUIRED_PARTS: &[&str] = &[
 ];
 
 const RANGE_CALENDAR_API: &[ApiDoc] = &[
-    ApiDoc { owner: "RangeCalendar", prop: "aria-label", ty: "string", default: "—", description: "The accessible name includes this label followed by the current date heading.", rust_owner: "RangeCalendar", rust: "aria_label", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "RangeCalendar", prop: "aria-label", ty: "string", default: "—", description: "The accessible name includes this label followed by the current date heading.", rust_owner: "RangeCalendar", rust: "aria_label(text)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "RangeCalendar", prop: "value", ty: "RangeValue<DateValue> | null", default: "—", description: "Controlled selected range seeded into the bound state entity on the first render.", rust_owner: "RangeCalendar", rust: "value(start, end)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "RangeCalendar", prop: "defaultValue", ty: "RangeValue<DateValue> | null", default: "—", description: "Seeds the uncontrolled range once.", rust_owner: "RangeCalendar", rust: "default_value((start, end))", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "RangeCalendar", prop: "onChange", ty: "(value: RangeValue<DateValue>) => void", default: "—", description: "Reports only completed ranges; the pending first endpoint remains internal anchor state.", rust_owner: "RangeCalendar", rust: "on_change(callback)", status: ImplementationStatus::Implemented },

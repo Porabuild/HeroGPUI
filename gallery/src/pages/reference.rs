@@ -4366,7 +4366,7 @@ impl Widget {
         assert!(metadata.api.iter().any(|entry| {
             entry.owner == "Accordion.Indicator"
                 && entry.prop == "children"
-                && entry.rust == "indicator(render)"
+                && entry.rust == "indicator_icon(render) or AccordionItem::indicator(render)"
                 && entry.status == reference_metadata::ImplementationStatus::Implemented
         }));
         assert!(metadata.states.iter().any(|entry| {

@@ -979,7 +979,9 @@ pub fn pause_toasts(paused: bool, cx: &mut App) {
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct ToastViewport {
-    queue: Option<Entity<ToastStore>>,
+    // Only the opaque handle crosses unwind boundaries. Accessing the store
+    // still requires a separate App borrow. Preserve the viewport's auto traits.
+    queue: Option<std::panic::AssertUnwindSafe<Entity<ToastStore>>>,
     placement: ToastPlacement,
     gap: Pixels,
     max_visible_toasts: usize,
@@ -1027,7 +1029,7 @@ impl ToastViewport {
 
     /// Render an independent queue instead of the application-wide store.
     pub fn queue(mut self, queue: Entity<ToastStore>) -> Self {
-        self.queue = Some(queue);
+        self.queue = Some(std::panic::AssertUnwindSafe(queue));
         self
     }
 
@@ -1114,7 +1116,7 @@ impl Default for ToastViewport {
 
 impl RenderOnce for ToastViewport {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let store = self.queue.unwrap_or_else(|| toast_store(cx));
+        let store = self.queue.map_or_else(|| toast_store(cx), |queue| queue.0);
         let snap = store.read(cx);
         let mut toasts = snap.toasts().to_vec();
         let exiting = snap.exiting().to_vec();

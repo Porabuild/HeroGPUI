@@ -587,7 +587,7 @@ impl RenderOnce for Pagination {
                 .overflow_x_scroll()
                 .track_scroll(&scroll)
                 .on_scroll(move |event, window, _| {
-                    crate::util::shift_wheel_scroll_x(&scroll, event, window)
+                    crate::util::shift_wheel_scroll_x(&scroll, event, window);
                 })
                 .into_any_element()
         } else {

@@ -53,6 +53,7 @@ from urllib.parse import urlsplit, urlunsplit
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import api_audit  # noqa: E402  (reads the bundle and the sources on import)
+from design_audit import _balanced_block_end, mask_comments, mask_literals, strip_cfg_test
 import example_audit as ex  # noqa: E402
 from bundle import PINNED_RELEASE
 
@@ -352,6 +353,16 @@ def self_test():
     """
     failures = []
 
+    fixture = dict(page_bodies("""
+fn shared() { leaf(); }
+fn leaf() { widget.on_press(); }
+fn unused() { widget.is_disabled(); }
+    pub fn page_a() { shared(); let s = "unused()"; }
+    pub fn page_b() { unused(); }
+"""))
+    assert 'on_press' in fixture['a'] and 'is_disabled' not in fixture['a']
+    assert 'on_press' not in fixture['b'] and 'is_disabled' in fixture['b']
+
     def expect(condition, message):
         if not condition:
             failures.append(message)
@@ -449,14 +460,38 @@ def self_test():
     return 0
 
 
+def page_bodies(source):
+    """Include same-module helpers reached from a page, never sibling pages."""
+    src = mask_literals(mask_comments(strip_cfg_test(source)))
+    functions = {}
+    for match in re.finditer(r'^(?:    )?(?:pub(?:\(crate\))? )?fn (\w+)\(', src, re.M):
+        start = src.find('{', match.end())
+        end = _balanced_block_end(src, start) if start >= 0 else None
+        if end is None:
+            raise ValueError('Unclosed gallery function ' + match[1])
+        functions[match[1]] = src[start:end]
+    for page, body in functions.items():
+        if not page.startswith('page_'):
+            continue
+        seen = {page}
+        pending = [body]
+        bodies = []
+        while pending:
+            block = pending.pop()
+            bodies.append(block)
+            for name in re.findall(r'(?<![\w.:])(?:self\.)?(\w+)\s*\(', block):
+                if name in functions and name not in seen and not name.startswith('page_'):
+                    seen.add(name)
+                    pending.append(functions[name])
+        yield page[5:], '\n'.join(bodies)
+
+
 def our_pages():
-    """`{page_fn_suffix: rust source of every demo section}`."""
     out = {}
     for path in ex.PAGES:
-        src = io.open(path, encoding='utf-8', errors='replace').read()
-        parts = re.split(r'\n    pub fn page_([a-z0-9_]+)\(', src)
-        for name, body in zip(parts[1::2], parts[2::2]):
-            out[name] = out.get(name, '') + body
+        with io.open(path, encoding='utf-8') as source:
+            for name, body in page_bodies(source.read()):
+                out[name] = out.get(name, '') + body
     return out
 
 

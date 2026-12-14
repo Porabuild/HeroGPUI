@@ -397,3 +397,9 @@ fn independent_toast_queue_timeout_and_fallback_stay_local(cx: &mut TestAppConte
         assert_eq!(toast_store(cx).read(cx).toasts().len(), 1);
     });
 }
+
+#[test]
+fn toast_viewport_preserves_unwind_traits() {
+    fn check<T: std::panic::UnwindSafe + std::panic::RefUnwindSafe>() {}
+    check::<ToastViewport>();
+}

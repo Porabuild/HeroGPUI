@@ -2,7 +2,13 @@
 
 [Continuation prompt](CONTINUE.md) · [Release plan](../../release-0.16.3.md) · [PR #59](https://github.com/Porabuild/HeroGPUI/pull/59) · [Measurements](measurements.csv)
 
-This is an implementation checkpoint for integration into master. The last code commit on the PR branch is `9b98585d149b6c8f4a18d50be919de419bf8a384`. The base is `7e26c2bc` (v0.16.2). The PR contains 93 commits before this documentation update. Check GitHub for the actual merge and CI outcome. A squash will give master a new commit ID. No release candidate has been frozen, no exceptions have been accepted and version numbers remain at 0.16.2. A master push can update the website and its WASM artifact independently of package releases.
+This is an implementation checkpoint for integration into master. The measurement batches end at `9b98585d`. The base is `7e26c2bc` (v0.16.2). Check GitHub for the actual merge and CI outcome. A squash will give master a new commit ID. No release candidate has been frozen, no exceptions have been accepted and version numbers remain at 0.16.2. A master push can update the website and its WASM artifact independently of package releases.
+
+## 14 December integration follow-up
+
+After the screenshot batches, PR #59 corrected solid hover overrides, invalid picker height, browser listbox focus and ToastViewport unwind compatibility. The gallery changes cover editable validation examples, date and time segments, color picker defaults and metadata. The audit readers now follow local demo helpers and updated design and interaction code. The previous screenshots predate these changes. Recheck affected cases on the next measured tree.
+
+The [inventory summary](../coverage-report.md) covers 69 components and 825 sections. All 1,026 tracked specimens remain outstanding on the refreshed fingerprint. Of these, 192 have measured gaps, 9 are implemented but unverified and 825 await review. Earlier measurements remain historical evidence. Do not carry verified status across changed inputs without reproducing it.
 
 ## Milestone ledger
 

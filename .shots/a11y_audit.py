@@ -159,6 +159,9 @@ WAVE = ('waves 1-5 — form controls, overlays and disclosure, '
 # per-component inherited-behavior review during that migration.
 # --------------------------------------------------------------------------
 EXPOSES_A_ROLE = {
+    ('field.rs', 'Description'):
+        'Role::Label only for an explicitly identified standalone description. '
+        'Otherwise the control carries its description through Name::field.',
     ('sheet.rs', 'Sheet'): 'Role::Dialog or Role::AlertDialog, named by the heading or literal aria_label; SheetContent in react-aria-components 1.22.1 delegates to useDialog.',
 
     ('button.rs', 'Button'):
@@ -620,6 +623,9 @@ DELEGATES = {
 # or text upstream, so a node here would be an invention rather than parity.
 # --------------------------------------------------------------------------
 NO_NODE = {
+    ('button.rs', 'GroupLabel'):
+        'Measures text within a named button. The parent exposes the button '
+        'name, so another node would duplicate the label.',
     ('toggle_button.rs', 'ToggleSeparator'):
         'v3 renders the group separator with `aria-hidden` '
         '(`toggle-button-group/toggle-button-group.js`); it is a 1px rule '
@@ -637,12 +643,8 @@ NO_NODE = {
         'gpui has no id-reference graph, so the text reaches the control '
         'through `a11y::Name::field`, which is where `useField`\'s '
         '`aria-labelledby` lands in this port.',
-    ('field.rs', 'Description'):
-        'the description text is announced as part of the control\'s '
-        'description, not as a node: `useField.js` folds its id into the '
-        'control\'s `aria-describedby`, which `a11y::Name::field` inlines.',
     ('field.rs', 'ErrorMessage'):
-        'same as `Description` — `useField.js` folds the error id into the '
+        'as with an inline description, `useField.js` folds the error id into the '
         'control\'s `aria-describedby`.',
     ('field.rs', 'FieldError'):
         'the visibility-managing wrapper around `ErrorMessage`; it renders an '
@@ -1315,6 +1317,11 @@ def self_test():
            'a module recorded in PENDING_MODULES is out of scope for this '
            'wave and must not be flagged')
     del PENDING_MODULES['__pending__.rs']
+
+    expect('STALE NO_NODE' in verdicts({'button.rs': SAMPLE_GOOD.replace('for Button', 'for GroupLabel')}),
+           'a measurement wrapper must not create a second button')
+    expect('NO ROLE' in verdicts({'field.rs': SAMPLE_MISSING.replace('for Button', 'for Description')}),
+           'standalone descriptions must preserve their accessible label')
 
     # --- a stale NO_NODE / PENDING reason ----------------------------------
     stale_pending = {'separator.rs':

@@ -1367,7 +1367,7 @@ impl Autocomplete {
             .min_h(field_box.height.unwrap_or(height))
             .when_some(field_box.height, |el, h| el.h(h))
             .px(field_box.resolved_padding_x())
-            .when_some(field_box.picker_padding_y(), |el, p| el.py(p))
+            .when_some(field_box.picker_padding_y(is_invalid, cx), |el, p| el.py(p))
             .pr(px(28.))
             .text_size(text)
             .line_height(line_height);

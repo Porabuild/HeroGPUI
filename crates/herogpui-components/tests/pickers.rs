@@ -929,7 +929,7 @@ fn combo_box_custom_enter_preserves_multiple_selection(cx: &mut TestAppContext) 
     );
     assert_eq!(
         values.borrow().last().map(String::as_str),
-        Some("Alpha, Beta"),
+        Some("Alpha and Beta"),
         "custom text must not replace the existing multiple selection"
     );
     assert_eq!(
@@ -1707,7 +1707,7 @@ fn combo_box_virtual_rows_stay_distinct_under_duplicate_labels(cx: &mut TestAppC
 }
 
 /// The selection keeps the owner's key order, the way pinned react-stately
-/// 3.49.0's `Set` iterates: `ComboBox.Value` reports `Gamma, Alpha` exactly as
+/// 3.49.0's `Set` iterates: `ComboBox.Value` reports `Gamma and Alpha` exactly as
 /// listed, not sorted.
 #[gpui::test]
 fn combo_box_multiple_keeps_the_owner_s_key_order(cx: &mut TestAppContext) {
@@ -1731,7 +1731,7 @@ fn combo_box_multiple_keeps_the_owner_s_key_order(cx: &mut TestAppContext) {
 
     assert_eq!(
         seen.borrow().last().map(String::as_str),
-        Some("Gamma, Alpha"),
+        Some("Gamma and Alpha"),
         "the default selection must keep the owner's key order everywhere it is read"
     );
 }

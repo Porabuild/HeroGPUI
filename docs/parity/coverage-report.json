@@ -2,55 +2,55 @@
   "schema_version": 1,
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
-  "inventory_recorded_on": "2026-12-13",
-  "inventory_verification_sha256": "f0c0d0c4cbc3346a5a7aa622c1d4a44a5231b09afeb898d34b3ca5a8f3973c0c",
-  "source_snapshot_sha256": "c4abfed1c0f86c60aac7e244c1c6d865cd10130ea5660a9e9de7ba6cbd6a1cf5",
+  "inventory_recorded_on": "2026-12-14",
+  "inventory_verification_sha256": "3bde218e938fed561321cae69da0dc2dfd2b96a0797a0ed515431efd0ed72d83",
+  "source_snapshot_sha256": "79df44bebb2dc09d34afcf6299b6e4dd1be42337e13536c052624c55feae315c",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 1017,
-    "verified": 2,
-    "outstanding": 1015,
-    "unobserved": 823,
+    "specimens": 1026,
+    "verified": 0,
+    "outstanding": 1026,
+    "unobserved": 834,
     "components": 69,
-    "gallery_sections": 816
+    "gallery_sections": 825
   },
   "status_counts": {
-    "implemented-unverified": 7,
+    "implemented-unverified": 9,
     "intentional-deviation": 0,
     "measured-gap": 192,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
-    "unreviewed": 816,
-    "verified": 2
+    "unreviewed": 825,
+    "verified": 0
   },
   "scope_counts": {
     "component-state": 198,
     "cross-component": 1,
-    "gallery-section": 816,
+    "gallery-section": 825,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
       "specimens_with_evidence": 199,
-      "specimens_missing_evidence": 818
+      "specimens_missing_evidence": 827
     },
     "native": {
       "specimens_with_evidence": 195,
-      "specimens_missing_evidence": 822
+      "specimens_missing_evidence": 831
     },
     "wasm": {
       "specimens_with_evidence": 195,
-      "specimens_missing_evidence": 822
+      "specimens_missing_evidence": 831
     },
     "tests": {
       "specimens_with_evidence": 199,
-      "specimens_missing_evidence": 818
+      "specimens_missing_evidence": 827
     },
     "all_surfaces": {
       "specimens_with_evidence": 195,
-      "specimens_missing_evidence": 822
+      "specimens_missing_evidence": 831
     }
   },
   "unobserved_statuses": [
@@ -2444,6 +2444,13 @@
       "state": "section-seed"
     },
     {
+      "id": "gallery/button/outline-variant",
+      "component": "Button",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
       "id": "gallery/button/pixel-geometry",
       "component": "Button",
       "scope": "gallery-section",
@@ -2509,6 +2516,13 @@
     {
       "id": "gallery/button/with-icons",
       "component": "Button",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/calendar/calendar-systems",
+      "component": "Calendar",
       "scope": "gallery-section",
       "status": "unreviewed",
       "state": "section-seed"
@@ -2935,6 +2949,13 @@
     },
     {
       "id": "gallery/chip/variants",
+      "component": "Chip",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/chip/vibrant-palette",
       "component": "Chip",
       "scope": "gallery-section",
       "status": "unreviewed",
@@ -3852,6 +3873,13 @@
     },
     {
       "id": "gallery/date-range-picker/format-options",
+      "component": "Date Range Picker",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/date-range-picker/input-container",
       "component": "Date Range Picker",
       "scope": "gallery-section",
       "status": "unreviewed",
@@ -4789,6 +4817,13 @@
       "state": "section-seed"
     },
     {
+      "id": "gallery/list-box/scrollbar-modes",
+      "component": "List Box",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
       "id": "gallery/list-box/single-selection",
       "component": "List Box",
       "scope": "gallery-section",
@@ -4804,6 +4839,13 @@
     },
     {
       "id": "gallery/list-box/usage",
+      "component": "List Box",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/list-box/variable-row-heights",
       "component": "List Box",
       "scope": "gallery-section",
       "status": "unreviewed",
@@ -5503,6 +5545,13 @@
       "state": "section-seed"
     },
     {
+      "id": "gallery/range-calendar/range-alignment-in-the-indian-calendar",
+      "component": "Range Calendar",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
       "id": "gallery/range-calendar/read-only",
       "component": "Range Calendar",
       "scope": "gallery-section",
@@ -5554,6 +5603,20 @@
     {
       "id": "gallery/range-calendar/year-picker",
       "component": "Range Calendar",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/scroll-shadow/custom-styles",
+      "component": "Scroll Shadow",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/scroll-shadow/fixed-visibility",
+      "component": "Scroll Shadow",
       "scope": "gallery-section",
       "status": "unreviewed",
       "state": "section-seed"
@@ -7981,6 +8044,20 @@
       "state": "animation-loop"
     },
     {
+      "id": "skeleton/text-content/initial-layout-dark",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "implemented-unverified",
+      "state": "initial-layout"
+    },
+    {
+      "id": "skeleton/text-content/initial-layout-light",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "implemented-unverified",
+      "state": "initial-layout"
+    },
+    {
       "id": "skeleton/text-content/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
@@ -8757,7 +8834,7 @@
     },
     {
       "component": "Button",
-      "specimens": 24,
+      "specimens": 25,
       "statuses": {
         "implemented-unverified": 2,
         "intentional-deviation": 0,
@@ -8765,11 +8842,11 @@
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 18,
+        "unreviewed": 19,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 24,
+      "outstanding": 25,
       "unresolved_ids": [
         "button/usage/pointer-cancel-full-60",
         "button/usage/pointer-full-120",
@@ -8785,6 +8862,7 @@
         "gallery/button/icon-only",
         "gallery/button/loading",
         "gallery/button/loading-state",
+        "gallery/button/outline-variant",
         "gallery/button/pixel-geometry",
         "gallery/button/press-handler",
         "gallery/button/sizes",
@@ -8828,7 +8906,7 @@
     },
     {
       "component": "Calendar",
-      "specimens": 23,
+      "specimens": 24,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
@@ -8836,13 +8914,14 @@
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 22,
+        "unreviewed": 23,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 23,
+      "outstanding": 24,
       "unresolved_ids": [
         "calendar/usage/pointer-full-60",
+        "gallery/calendar/calendar-systems",
         "gallery/calendar/cell-indicators",
         "gallery/calendar/constraints",
         "gallery/calendar/controlled",
@@ -8962,7 +9041,7 @@
     },
     {
       "component": "Chip",
-      "specimens": 8,
+      "specimens": 9,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
@@ -8970,11 +9049,11 @@
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 7,
+        "unreviewed": 8,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 8,
+      "outstanding": 9,
       "unresolved_ids": [
         "chip/usage/pointer-full-60",
         "gallery/chip/colors",
@@ -8983,6 +9062,7 @@
         "gallery/chip/styling-overrides",
         "gallery/chip/usage",
         "gallery/chip/variants",
+        "gallery/chip/vibrant-palette",
         "gallery/chip/with-icons"
       ]
     },
@@ -9303,7 +9383,7 @@
     },
     {
       "component": "Date Range Picker",
-      "specimens": 12,
+      "specimens": 13,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
@@ -9311,11 +9391,11 @@
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 10,
+        "unreviewed": 11,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 12,
+      "outstanding": 13,
       "unresolved_ids": [
         "date-range-picker/usage/pointer-dark-full-60",
         "date-range-picker/usage/pointer-full-60",
@@ -9324,6 +9404,7 @@
         "gallery/date-range-picker/disabled",
         "gallery/date-range-picker/form-example",
         "gallery/date-range-picker/format-options",
+        "gallery/date-range-picker/input-container",
         "gallery/date-range-picker/international-calendar",
         "gallery/date-range-picker/placement",
         "gallery/date-range-picker/render-function",
@@ -9661,7 +9742,7 @@
     },
     {
       "component": "List Box",
-      "specimens": 20,
+      "specimens": 22,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
@@ -9669,11 +9750,11 @@
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 18,
+        "unreviewed": 20,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 20,
+      "outstanding": 22,
       "unresolved_ids": [
         "gallery/list-box/basic-usage",
         "gallery/list-box/controlled",
@@ -9686,9 +9767,11 @@
         "gallery/list-box/multi-select",
         "gallery/list-box/multiple-selection",
         "gallery/list-box/row-padding",
+        "gallery/list-box/scrollbar-modes",
         "gallery/list-box/single-selection",
         "gallery/list-box/tree-view",
         "gallery/list-box/usage",
+        "gallery/list-box/variable-row-heights",
         "gallery/list-box/virtual-list",
         "gallery/list-box/virtualization",
         "gallery/list-box/with-disabled-items",
@@ -9959,7 +10042,7 @@
     },
     {
       "component": "Range Calendar",
-      "specimens": 22,
+      "specimens": 23,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
@@ -9967,11 +10050,11 @@
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 21,
+        "unreviewed": 22,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 22,
+      "outstanding": 23,
       "unresolved_ids": [
         "gallery/range-calendar/allows-non-contiguous-ranges",
         "gallery/range-calendar/anchor-based-unavailable-dates",
@@ -9986,6 +10069,7 @@
         "gallery/range-calendar/invalid",
         "gallery/range-calendar/min-and-max-dates",
         "gallery/range-calendar/multiple-months",
+        "gallery/range-calendar/range-alignment-in-the-indian-calendar",
         "gallery/range-calendar/read-only",
         "gallery/range-calendar/real-world-example",
         "gallery/range-calendar/styling-overrides",
@@ -9999,7 +10083,7 @@
     },
     {
       "component": "Scroll Shadow",
-      "specimens": 10,
+      "specimens": 12,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
@@ -10007,12 +10091,14 @@
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 9,
+        "unreviewed": 11,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 10,
+      "outstanding": 12,
       "unresolved_ids": [
+        "gallery/scroll-shadow/custom-styles",
+        "gallery/scroll-shadow/fixed-visibility",
         "gallery/scroll-shadow/hide-scroll-bar",
         "gallery/scroll-shadow/horizontal",
         "gallery/scroll-shadow/orientation",
@@ -10192,17 +10278,17 @@
       "component": "Skeleton",
       "specimens": 52,
       "statuses": {
-        "implemented-unverified": 0,
+        "implemented-unverified": 2,
         "intentional-deviation": 0,
         "measured-gap": 42,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
         "unreviewed": 8,
-        "verified": 2
+        "verified": 0
       },
-      "verified": 2,
-      "outstanding": 50,
+      "verified": 0,
+      "outstanding": 52,
       "unresolved_ids": [
         "gallery/skeleton/animation-types",
         "gallery/skeleton/grid",
@@ -10232,6 +10318,8 @@
         "skeleton/single-shimmer/loop-360x240-light-full-120",
         "skeleton/single-shimmer/loop-360x240-light-full-60",
         "skeleton/single-shimmer/loop-360x240-light-reduce-60",
+        "skeleton/text-content/initial-layout-dark",
+        "skeleton/text-content/initial-layout-light",
         "skeleton/text-content/loop-360x240-dark-full-120",
         "skeleton/text-content/loop-360x240-dark-full-60",
         "skeleton/text-content/loop-360x240-light-full-120",
@@ -10792,11 +10880,11 @@
       "recorded_on": "2026-12-13",
       "current": false,
       "counts": {
-        "pass": 816,
+        "pass": 825,
         "fail": 0,
         "skip": 0
       },
-      "sections_passing": 816,
+      "sections_passing": 825,
       "failing_ids": []
     },
     {

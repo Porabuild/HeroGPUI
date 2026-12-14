@@ -305,7 +305,7 @@ impl RenderOnce for BodyCopy {
             .line_height(px(24.))
             .when(
                 cfg!(any(target_os = "macos", target_arch = "wasm32"))
-                    && window.scale_factor() == 2.,
+                    && (window.scale_factor() - 2.).abs() < f32::EPSILON,
                 |el| el.relative().top(px(-0.5)),
             )
     }
@@ -1106,12 +1106,8 @@ mod example_quality {
             ("slider", "Form Example", "fixed_demo("),
             ("calendar", "Cell Indicators", "h::Calendar::new"),
             ("calendar", "Constraints", "h::Calendar::new"),
-            ("date_field", "Granularity", "h::Select::new("),
-            (
-                "date_range_picker",
-                "Format Options",
-                "h::DateRangePicker::new",
-            ),
+            ("date_field", "Granularity", "h::Granularity::Day"),
+            ("date_range_picker", "Format Options", "specimen_body("),
             (
                 "date_range_picker",
                 "Custom Indicator",
@@ -1133,7 +1129,9 @@ mod example_quality {
         ] {
             let section = section_body(page_fn(SRC, name), title);
             let after_heading = &section[section.find("\",").unwrap() + 2..];
-            let marker = after_heading.find(marker).unwrap();
+            let marker = after_heading
+                .find(marker)
+                .unwrap_or_else(|| panic!("{name} {title} missing {marker}"));
             assert!(
                 after_heading.trim_start().starts_with('"'),
                 "{name} {title} should declare explanatory copy as section metadata"

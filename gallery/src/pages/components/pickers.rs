@@ -17,8 +17,8 @@ fn options(names: &[&'static str]) -> Vec<h::PickerItem> {
         .iter()
         .map(|&name| {
             let key = match name {
-                "United States" => "usa".to_string(),
-                "United Kingdom" => "uk".to_string(),
+                "United States" => "usa".to_owned(),
+                "United Kingdom" => "uk".to_owned(),
                 _ => name.to_lowercase().replace(' ', "-"),
             };
             h::PickerItem::new(key, name)
@@ -516,6 +516,8 @@ impl Gallery {
             .get("ac-picked")
             .cloned()
             .unwrap_or_else(|| "california".into());
+        let ac_query = self.demo_text("ac-controlled", "", cx);
+        let ac_input = ac_query.read(cx).value().to_owned();
         let ac_multi = self
             .demo_selections
             .get("ac-controlled-multi")
@@ -690,9 +692,11 @@ impl Gallery {
                         picker_stack(8.)
                             .child(
                                 h::Autocomplete::new(
-                                    self.demo_text("ac-controlled", "", cx),
+                                    ac_query,
                                     controlled_states(),
                                 )
+                                .input_value(ac_input)
+                                .on_input_change(cx.listener(|_, _: &str, _, cx| cx.notify()))
                                 .label("State (controlled)")
                                 .placeholder("Select a state")
                                 .value([ac_picked.clone()])

@@ -11664,7 +11664,7 @@
         "default": "—",
         "description": "The accessible name includes this label followed by the current date heading.",
         "rustOwner": "Calendar",
-        "rust": "aria_label",
+        "rust": "aria_label(text)",
         "status": "implemented"
       },
       {
@@ -14933,7 +14933,7 @@
         "default": "—",
         "description": "The accessible name includes this label followed by the current date heading.",
         "rustOwner": "RangeCalendar",
-        "rust": "aria_label",
+        "rust": "aria_label(text)",
         "status": "implemented"
       },
       {

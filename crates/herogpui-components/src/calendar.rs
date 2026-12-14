@@ -277,7 +277,7 @@ impl CellDates {
 /// fallback is high for both weekdays and the mixed-script 14px heading.
 pub(crate) fn calendar_text_offset(window: &Window, text: &str, weekday: bool) -> gpui::Pixels {
     if cfg!(feature = "gallery-source")
-        && window.scale_factor() == 2.
+        && (window.scale_factor() - 2.).abs() < f32::EPSILON
         && window.text_style().font_family.as_ref() == "Inter Variable"
         && text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c))
     {

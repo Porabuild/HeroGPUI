@@ -153,9 +153,9 @@ fn controlled_examples(
         let (heading, help, title, body) = if second {
             (
                 "With useOverlayState()",
-                "Use the useOverlayState hook for a cleaner API with convenient methods like open(), close(), and toggle().".to_string(),
+                "Use the useOverlayState hook for a cleaner API with convenient methods like open(), close(), and toggle().".to_owned(),
                 "Controlled with useOverlayState()",
-                "The useOverlayState hook provides dedicated methods for common operations. No need to manually create callbacks—just use state.open(), state.close(), or state.toggle().".to_string(),
+                "The useOverlayState hook provides dedicated methods for common operations. No need to manually create callbacks—just use state.open(), state.close(), or state.toggle().".to_owned(),
             )
         } else {
             let extra = if kind == "Drawer" {

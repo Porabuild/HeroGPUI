@@ -473,6 +473,13 @@ EXTRA_OK = {
 
 # Scoped exceptions, when a bare name would excuse the wrong component.
 EXTRA_OK_SCOPED = {
+    # Native composition points for JSX slots, style overrides and provider identity.
+    'AlertDialog.backdrop_child': 'custom-backdrop-content',
+    'AlertDialog.header_child': 'custom-header-content',
+    'Slider.vertical_track_height': 'vertical-track-layout',
+    'Switch.selected_bg': 'selected-track-color',
+    'Toast.push_to': 'address-a-provider-queue',
+    'Toast.update_in': 'update-in-a-provider-queue',
     'CloseButton.aria_label': 'accessible-name-override',
     'Sheet.aria_label': 'accessible-name-override',
     'Button.aria_label': 'accessible-name-override',

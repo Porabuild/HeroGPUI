@@ -383,16 +383,14 @@ impl Gallery {
                 h::ColorChannel::Lightness,
             ),
         ] {
-            let number = value
-                .map(|v| {
-                    let n = v.channel_in(channel, h::ColorSpace::Hsl);
-                    if channel == h::ColorChannel::Hue {
-                        format!("{}°", n.round())
-                    } else {
-                        format!("{}%", (n * 100.).round())
-                    }
-                })
-                .unwrap_or_default();
+            let number = value.map_or_else(String::new, |v| {
+                let n = v.channel_in(channel, h::ColorSpace::Hsl);
+                if channel == h::ColorChannel::Hue {
+                    format!("{}°", n.round())
+                } else {
+                    format!("{}%", (n * 100.).round())
+                }
+            });
             let field = h::ColorField::new(id, value)
                 .state(self.demo_text(id, &number, cx))
                 .name(name)
@@ -409,9 +407,7 @@ impl Gallery {
                 );
             fields = fields.child(color_stack(100.).child(field));
         }
-        let current = value
-            .map(|c| c.to_hex())
-            .unwrap_or_else(|| "(empty)".into());
+        let current = value.map_or_else(|| "(empty)".into(), |c| c.to_hex());
         gpui::div()
             .flex()
             .flex_col()
@@ -434,9 +430,7 @@ impl Gallery {
     pub(crate) fn controlled_hex(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let state = self.demo_text("cf-ctl", "#0485F7", cx);
         let value = h::PickerColor::from_hex(state.read(cx).value());
-        let current = value
-            .map(|c| c.to_hex())
-            .unwrap_or_else(|| "(empty)".into());
+        let current = value.map_or_else(|| "(empty)".into(), |c| c.to_hex());
         let buttons = [
             ("Set Red", "#EF4444"),
             ("Set Green", "#10B981"),
@@ -972,6 +966,7 @@ impl Gallery {
                     "Open / Placement",
                     "A controlled-open picker exercises the initial overlay mount and placement resolver without requiring a trigger press.",
                     specimen_body("cp-open", col(vec![h::ColorPicker::new("cp-open", value)
+                        .default_value(value)
                         .is_open(true)
                         .placement(h::Placement::BottomStart)
                         .label("Accent")

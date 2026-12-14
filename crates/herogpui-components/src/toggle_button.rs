@@ -501,8 +501,12 @@ impl RenderOnce for ToggleButton {
         // The interaction tracking belongs on the press slot, like Button:
         // key events dispatch along the focus path, which runs through the
         // slot the focus handle below tracks.
-        let (skin_style, slot_style) =
+        let (mut skin_style, slot_style) =
             crate::util::split_press_style(&self.sx.clone().unwrap_or_default());
+        // The fade already incorporates the solid sx background at rest.
+        if fade.is_some() && sx_background.is_some() {
+            skin_style.background = None;
+        }
         el.style().refine(&skin_style);
         let icon_color = el.style().text.color.unwrap_or(colors.foreground);
         crate::button::style_button_icons(&mut self.children, self.size, icon_color, window);
