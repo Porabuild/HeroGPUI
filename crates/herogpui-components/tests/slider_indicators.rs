@@ -330,3 +330,46 @@ fn inferred_scripts_reverse_pointer_and_arrow_input_together(cx: &mut TestAppCon
         );
     }
 }
+
+#[gpui::test]
+fn vertical_captions_frame_the_configured_track_and_follow_its_input(cx: &mut TestAppContext) {
+    harness::still();
+    let value = Rc::new(Cell::new(0.4_f32));
+    let seen = value.clone();
+    let cx = open_host(cx, move || {
+        let seen = seen.clone();
+        gpui::div()
+            .flex()
+            .items_start()
+            .child(
+                Slider::new("vertical-decimal", 0.4)
+                    .default_value(0.4)
+                    .max_value(1.)
+                    .step(0.1)
+                    .label("Volume")
+                    .show_value(true)
+                    .orientation(herogpui_core::Orientation::Vertical)
+                    .vertical_track_height(px(200.))
+                    .show_steps(true)
+                    .marks([
+                        SliderMark::new(0.),
+                        SliderMark::new(0.5),
+                        SliderMark::new(1.),
+                    ])
+                    .on_change(move |v, _, _| seen.set(*v)),
+            )
+            .into_any_element()
+    });
+    let output = cx.debug_bounds("slider-output").unwrap();
+    let label = cx.debug_bounds("slider-label").unwrap();
+    let low = cx.debug_bounds("slider-step-0").unwrap().center();
+    let high = cx.debug_bounds("slider-step-10").unwrap().center();
+    assert_eq!(label.bottom() - output.top(), px(256.));
+    assert!((f32::from(label.center().x - output.center().x)).abs() < 1.);
+    assert!((f32::from(high.y - output.bottom()) - 20.).abs() < 1.);
+    assert!((f32::from(label.top() - low.y) - 20.).abs() < 1.);
+    click(cx, low.x.into(), f32::from(high.y) + 28.);
+    assert!((value.get() - 0.8).abs() < 0.001);
+    press(cx, "down");
+    assert!((value.get() - 0.7).abs() < 0.001);
+}

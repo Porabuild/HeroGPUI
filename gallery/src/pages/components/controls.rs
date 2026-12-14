@@ -10,7 +10,8 @@ impl Gallery {
     pub fn page_slider(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let seek_start = cx.entity().downgrade();
         let seek_end = seek_start.clone();
-        let volume = self.demo_value("sl-controlled", 40.);
+        let volume = self.demo_value("sl-controlled", 25.);
+        let brightness = self.demo_value("sl-output", 40.);
         let value = self.slider_value;
         component_doc_page!(
             "Slider",
@@ -32,10 +33,40 @@ impl Gallery {
                         .into_any_element()]),
                 ),
                 ("Steps", col(vec![fixed_demo(320., h::Slider::new("sl-indicators-0", 40.).default_value(40.).label("Volume").show_value(true).step(10.).show_steps(true))])),
-                ("Marks", col(vec![fixed_demo(320., h::Slider::new("sl-indicators-1", 40.).default_value(40.).label("Volume").show_value(true).marks([h::SliderMark::new(0.), h::SliderMark::new(35.).child("Low"), h::SliderMark::new(100.)]))])),
-                ("Steps and Marks", col(vec![fixed_demo(320., h::Slider::new("sl-indicators-2", 40.).default_value(40.).label("Volume").show_value(true).step(10.).show_steps(true).marks([h::SliderMark::new(0.), h::SliderMark::new(50.), h::SliderMark::new(100.)]))])),
-                ("Range with Steps and Marks", col(vec![fixed_demo(320., h::Slider::new("sl-indicators-3", 40.).default_value(40.).label("Volume").show_value(true).default_values([20., 80.]).step(10.).show_steps(true).marks([h::SliderMark::new(0.), h::SliderMark::new(50.), h::SliderMark::new(100.)]))])),
-                ("Vertical Steps and Marks", col(vec![fixed_demo(320., h::Slider::new("sl-indicators-4", 40.).default_value(40.).label("Volume").show_value(true).orientation(Orientation::Vertical).step(20.).show_steps(true).marks([h::SliderMark::new(0.), h::SliderMark::new(50.), h::SliderMark::new(100.)]))])),
+                (
+                    "Marks",
+                    fixed_demo(320., h::Slider::new("sl-indicators-1", 40.)
+                        .default_value(40.).label("Volume").show_value(true)
+                        .marks([
+                            h::SliderMark::new(0.).child("Off"),
+                            h::SliderMark::new(20.).child("Quiet"),
+                            h::SliderMark::new(60.).child("Loud"),
+                            h::SliderMark::new(100.).child("Max"),
+                        ])),
+                ),
+                (
+                    "Steps and Marks",
+                    fixed_demo(320., h::Slider::new("sl-indicators-2", 0.4)
+                        .default_value(0.4).max_value(1.).step(0.1)
+                        .label("Volume").show_value(true).show_steps(true)
+                        .marks([h::SliderMark::new(0.), h::SliderMark::new(0.5), h::SliderMark::new(1.)])),
+                ),
+                (
+                    "Range with Steps and Marks",
+                    fixed_demo(320., h::Slider::new("sl-indicators-3", 0.2)
+                        .default_values([0.2, 0.8]).max_value(1.).step(0.1)
+                        .label("Range").show_value(true).show_steps(true)
+                        .marks([h::SliderMark::new(0.), h::SliderMark::new(0.5), h::SliderMark::new(1.)])),
+                ),
+                (
+                    "Vertical Steps and Marks",
+                    h::Slider::new("sl-indicators-4", 0.4)
+                        .default_value(0.4).max_value(1.).step(0.1)
+                        .label("Volume").show_value(true).show_steps(true)
+                        .orientation(Orientation::Vertical).vertical_track_height(px(200.))
+                        .marks([h::SliderMark::new(0.), h::SliderMark::new(0.5), h::SliderMark::new(1.)])
+                        .into_any_element(),
+                ),
                 (
                     "Disabled", "A disabled slider keeps its value readable but answers no drag, wheel, or keys.",
                     col(vec![fixed_demo(
@@ -110,19 +141,16 @@ impl Gallery {
                 ),
                 (
                     "Controlled Value",
-                    col(vec![
-                        fixed_demo(
-                            320.,
-                            h::Slider::new("sl-controlled", volume)
-                                .label("Volume")
-                                .show_value(true)
-                                .on_change(cx.listener(|this, v: &f32, _, cx| {
-                                    this.set_demo_value("sl-controlled", *v);
-                                    cx.notify();
-                                })),
-                        ),
-                        para(&format!("Value: {volume:.0}"), cx),
-                    ]),
+                    gpui::div().flex().flex_col().gap(px(16.)).w(px(320.)).max_w_full()
+                        .child(h::Slider::new("sl-controlled", volume)
+                            .label("Volume").show_value(true)
+                            .on_change(cx.listener(|this, v: &f32, _, cx| {
+                                this.set_demo_value("sl-controlled", *v);
+                                cx.notify();
+                            })))
+                        .child(gpui::div().text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted)
+                            .child(format!("Current value: {volume:.0}")))
+                        .into_any_element(),
                 ),
                 (
                     "Custom Value Formatting",
@@ -155,7 +183,7 @@ impl Gallery {
                         gpui::div()
                             .w(px(320.))
                             .child(
-                                h::Slider::new("sl-output", volume)
+                                h::Slider::new("sl-output", brightness)
                                     .label("Brightness")
                                     .output(|values, labels| {
                                         h::Chip::new()
@@ -170,7 +198,7 @@ impl Gallery {
                                             .into_any_element()
                                     })
                                     .on_change(cx.listener(|this, v: &f32, _, cx| {
-                                        this.set_demo_value("sl-controlled", *v);
+                                        this.set_demo_value("sl-output", *v);
                                         cx.notify();
                                     })),
                             )
@@ -239,14 +267,10 @@ impl Gallery {
                 ),
                 (
                     "Vertical Orientation", "The vertical specimen grows upward with its label attached.",
-                    col(vec![fixed_demo(
-                        320.,
-                        h::Slider::new("sl-vert-orientation", 30.)
-                            .default_value(30.)
-                            .label("Volume")
-                            .show_value(true)
-                            .orientation(Orientation::Vertical),
-                    )]),
+                    h::Slider::new("sl-vert-orientation", 30.)
+                        .default_value(30.).label("Volume").show_value(true)
+                        .orientation(Orientation::Vertical).vertical_track_height(px(200.))
+                        .into_any_element(),
                 ),
                 (
                     "Disabled Thumb", "`Slider.Thumb.isDisabled` fixes one thumb — dimmed, out of the roving tab stop, answering no drag or keys — while the other thumb keeps moving: the contrast a whole-slider `isDisabled` cannot show.",

@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "845ac640386749faaa84481dc1ca6aa792be6dfb86e4cc270515b8dafae90a58",
+  "inputsSha256": "780a1110f11a3bef09a699dc20b168d2731ee980f8b396dcd0afdbd8919e9a00",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -2543,11 +2543,11 @@
       "descriptionSha256": "13879bf87b548e43c6159c1c025f24b279bb6d8c3601a6a986251f0967d6e976"
     },
     "slider/Controlled Value": {
-      "codeSha256": "6f99ae8e3419d52de748cdaf4ee9640690b2b6e9474811ef32e390b77cf1456c",
+      "codeSha256": "f5bcf3262947339fbae1a514309abe62b061bf55dfd1067b03344d5578febbea",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "slider/Custom Output Display": {
-      "codeSha256": "4116a91f2d2d8128d6e68941a1dc4e672028a7f96ad80ad51ba3623f779b30b1",
+      "codeSha256": "c16e022c628845c17bd397f5af127f8d2be0e7eae4557b7858d6ebd661d6c8f8",
       "descriptionSha256": "ee627c42f7d6c9116a9007042b386346f44c7ee8b0f127d35ffc6df579936442"
     },
     "slider/Custom Value Formatting": {
@@ -2571,7 +2571,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "slider/Marks": {
-      "codeSha256": "9c15e658205cc2d2663821d6e2475c3237bc041a502457ae9bccc813f81e6201",
+      "codeSha256": "bd5dea1a2b34c43a3624f5b0178525b4e80d9b752ffbf28b7a15d2fe10256966",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "slider/Native Seeking": {
@@ -2591,7 +2591,7 @@
       "descriptionSha256": "8adebe86a59ed191133a85b1d9c6f932ae3044844bb61c03d3372c1ec91b6723"
     },
     "slider/Range with Steps and Marks": {
-      "codeSha256": "6f82f82103577996e125cb9f4dfcefe71cf9cede2e7017034c862f75262d8220",
+      "codeSha256": "a6c3af7d294f0eec629a75ea5ee15d73172b805604b9b68b1b258213b2a9b08f",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "slider/Sizes": {
@@ -2607,7 +2607,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "slider/Steps and Marks": {
-      "codeSha256": "c19719b4982583e9cbd7ffc131673e468c8c13a29d66bb63d6fb8eeb861db393",
+      "codeSha256": "e52d0c26c361f6f08145f9fba7b7554f7adc8cffffddce28ff5256b267f25b93",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "slider/Usage": {
@@ -2619,11 +2619,11 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "slider/Vertical Orientation": {
-      "codeSha256": "3cab4b5a269f2f1da9199cdecc5a8ad1cbd8e8cf85178532ea5a2d9d243ae952",
+      "codeSha256": "354baa791c5ef7ae312dc4ad35012017349f3764f743c091406adce34078206c",
       "descriptionSha256": "e3370574e2013a1ea507f80c25d61989047476b25315a5d65de13958698797a3"
     },
     "slider/Vertical Steps and Marks": {
-      "codeSha256": "73700fd71ef6f55e162b29a6352c732a9e59d609631d17dda903fb3c2ddfad01",
+      "codeSha256": "f7b6d865775fb1ce1957d91ca69717980fac3346932faff55bdce27021fd8f35",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "spinner/Colors": {

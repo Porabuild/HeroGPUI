@@ -1234,25 +1234,25 @@
       "heading": "Marks",
       "imports": "use herogpui::prelude::{Slider, SliderMark};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .w(px(320.))\n    .child(Slider::new(\"slider-indicators-1\", 40.).default_value(40.).label(\"Volume\").show_value(true).marks([SliderMark::new(0.), SliderMark::new(35.).child(\"Low\"), SliderMark::new(100.)]))"
+      "code": "gpui::div()\n    .w(px(320.))\n    .child(Slider::new(\"slider-indicators-1\", 40.)\n        .default_value(40.).label(\"Volume\").show_value(true)\n        .marks([\n            SliderMark::new(0.).child(\"Off\"),\n            SliderMark::new(20.).child(\"Quiet\"),\n            SliderMark::new(60.).child(\"Loud\"),\n            SliderMark::new(100.).child(\"Max\"),\n        ]))"
     },
     {
       "heading": "Steps and Marks",
       "imports": "use herogpui::prelude::{Slider, SliderMark};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .w(px(320.))\n    .child(Slider::new(\"slider-indicators-2\", 40.).default_value(40.).label(\"Volume\").show_value(true).step(10.).show_steps(true).marks([SliderMark::new(0.), SliderMark::new(50.), SliderMark::new(100.)]))"
+      "code": "gpui::div()\n    .w(px(320.))\n    .child(Slider::new(\"slider-indicators-2\", 0.4)\n        .default_value(0.4).max_value(1.).step(0.1)\n        .label(\"Volume\").show_value(true).show_steps(true)\n        .marks([SliderMark::new(0.), SliderMark::new(0.5), SliderMark::new(1.)]))"
     },
     {
       "heading": "Range with Steps and Marks",
       "imports": "use herogpui::prelude::{Slider, SliderMark};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div()\n    .w(px(320.))\n    .child(Slider::new(\"slider-indicators-3\", 40.).default_value(40.).label(\"Volume\").show_value(true).default_values([20., 80.]).step(10.).show_steps(true).marks([SliderMark::new(0.), SliderMark::new(50.), SliderMark::new(100.)]))"
+      "code": "gpui::div()\n    .w(px(320.))\n    .child(Slider::new(\"slider-indicators-3\", 0.2)\n        .default_values([0.2, 0.8]).max_value(1.).step(0.1)\n        .label(\"Range\").show_value(true).show_steps(true)\n        .marks([SliderMark::new(0.), SliderMark::new(0.5), SliderMark::new(1.)]))"
     },
     {
       "heading": "Vertical Steps and Marks",
-      "imports": "use herogpui::prelude::{Orientation, Slider, SliderMark};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Orientation, Slider, SliderMark};\nuse herogpui::gpui::px;",
       "context": "app",
-      "code": "gpui::div()\n    .w(px(320.))\n    .child(Slider::new(\"slider-indicators-4\", 40.).default_value(40.).label(\"Volume\").show_value(true).orientation(Orientation::Vertical).step(20.).show_steps(true).marks([SliderMark::new(0.), SliderMark::new(50.), SliderMark::new(100.)]))"
+      "code": "Slider::new(\"slider-indicators-4\", 0.4)\n    .default_value(0.4).max_value(1.).step(0.1)\n    .label(\"Volume\").show_value(true).show_steps(true)\n    .orientation(Orientation::Vertical).vertical_track_height(px(200.))\n    .marks([SliderMark::new(0.), SliderMark::new(0.5), SliderMark::new(1.)])"
     },
     {
       "heading": "Disabled",
@@ -1282,10 +1282,9 @@
     },
     {
       "heading": "Controlled Value",
-      "imports": "use herogpui::prelude::{ActiveTheme, Slider};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{App, px};\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ActiveTheme, Slider};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "let volume = self.demo_value(\"sl-controlled\", 40.);\n\ngpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        gpui::div()\n            .w(px(320.))\n            .child(Slider::new(\"slider-controlled\", volume)\n                        .label(\"Volume\")\n                        .show_value(true)\n                        .on_change(cx.listener(|this, v: &f32, _, cx| {\n                            this.set_demo_value(\"sl-controlled\", *v);\n                            cx.notify();\n                        })))\n            .into_any_element(),\n        para(&format!(\"Value: {volume:.0}\"), cx),\n    ])",
-      "helpers": "fn para(text: &str, cx: &App) -> gpui::AnyElement {\n    let colors = cx.colors();\n    gpui::div()\n        .text_size(px(14.5))\n        .line_height(px(24.))\n        .text_color(colors.foreground)\n        .max_w(px(720.))\n        .child(text.to_owned())\n        .into_any_element()\n}"
+      "code": "let volume = self.demo_value(\"sl-controlled\", 25.);\n\ngpui::div().flex().flex_col().gap(px(16.)).w(px(320.)).max_w_full()\n    .child(Slider::new(\"slider-controlled\", volume)\n        .label(\"Volume\").show_value(true)\n        .on_change(cx.listener(|this, v: &f32, _, cx| {\n            this.set_demo_value(\"sl-controlled\", *v);\n            cx.notify();\n        })))\n    .child(gpui::div().text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted)\n        .child(format!(\"Current value: {volume:.0}\")))"
     },
     {
       "heading": "Custom Value Formatting",
@@ -1304,7 +1303,7 @@
       "description": "The output closure receives every live value and its formatted thumb label.",
       "imports": "use herogpui::prelude::{Chip, ChipLabel, ChipVariant, Color, Slider};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "view",
-      "code": "let volume = self.demo_value(\"sl-controlled\", 40.);\n\ngpui::div()\n    .w(px(320.))\n    .child(\n        Slider::new(\"slider-output\", volume)\n            .label(\"Brightness\")\n            .output(|values, labels| {\n                Chip::new()\n                    .variant(ChipVariant::Soft)\n                    .color(Color::Accent)\n                    .radius(px(4.))\n                    .text_size(px(12.))\n                    .child(ChipLabel::new().child(format!(\n                        \"{:.0}% ({})\",\n                        values[0], labels[0]\n                    )))\n                    .into_any_element()\n            })\n            .on_change(cx.listener(|this, v: &f32, _, cx| {\n                this.set_demo_value(\"sl-controlled\", *v);\n                cx.notify();\n            })),\n    )"
+      "code": "let brightness = self.demo_value(\"sl-output\", 40.);\n\ngpui::div()\n    .w(px(320.))\n    .child(\n        Slider::new(\"slider-output\", brightness)\n            .label(\"Brightness\")\n            .output(|values, labels| {\n                Chip::new()\n                    .variant(ChipVariant::Soft)\n                    .color(Color::Accent)\n                    .radius(px(4.))\n                    .text_size(px(12.))\n                    .child(ChipLabel::new().child(format!(\n                        \"{:.0}% ({})\",\n                        values[0], labels[0]\n                    )))\n                    .into_any_element()\n            })\n            .on_change(cx.listener(|this, v: &f32, _, cx| {\n                this.set_demo_value(\"sl-output\", *v);\n                cx.notify();\n            })),\n    )"
     },
     {
       "heading": "Range Slider",
@@ -1337,9 +1336,9 @@
     {
       "heading": "Vertical Orientation",
       "description": "The vertical specimen grows upward with its label attached.",
-      "imports": "use herogpui::prelude::{Orientation, Slider};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Orientation, Slider};\nuse herogpui::gpui::px;",
       "context": "app",
-      "code": "gpui::div()\n    .w(px(320.))\n    .child(Slider::new(\"slider-vert-orientation\", 30.)\n            .default_value(30.)\n            .label(\"Volume\")\n            .show_value(true)\n            .orientation(Orientation::Vertical))"
+      "code": "Slider::new(\"slider-vert-orientation\", 30.)\n    .default_value(30.).label(\"Volume\").show_value(true)\n    .orientation(Orientation::Vertical).vertical_track_height(px(200.))"
     },
     {
       "heading": "Disabled Thumb",

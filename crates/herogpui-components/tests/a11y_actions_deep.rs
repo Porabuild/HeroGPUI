@@ -64,7 +64,10 @@ fn slider_wires_set_value_increment_and_decrement_a11y_actions_per_enabled_thumb
         source.contains("!min.is_finite() || !max.is_finite() || min > max")
             && source.contains("thumb_min")
             && source.contains("thumb_max")
-            && source.contains("Range::new(thumb_min as f64, thumb_max as f64")
+            && source.split_whitespace().collect::<String>().contains(
+                "Range::new(slider_decimal(thumb_min),slider_decimal(thumb_max),slider_decimal(thumbs[index])"
+            )
+            && source.contains(".step(slider_decimal(self.step))")
             && source.contains("sync_form_values")
             && source.contains("on_change_end_all")
             && source.contains("on_change_end"),
