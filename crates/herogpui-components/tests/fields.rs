@@ -17,16 +17,8 @@
 //!   field's own `px(12)` padding leaves a 20px `size-5` clear button in
 //!   x 288..308, centre (298, 18) — the same maths as ComboBox's chevron in
 //!   pickers.rs.
-//! - The checkbox control is `size-4` = 16px (`checkbox.rs` `box_px`); the
-//!   group rows are `gap(16)` apart and text-sized. A row's height is
-//!   `max(16px, the label line)`, and gpui's *default* line height is `phi()`
-//!   = 1.618034 × font size (gpui `style.rs`, `Default for TextStyle`; the
-//!   port never overrides `line_height` on these rows), so a 14px label line
-//!   is 22.65px. Row 1's 16px box therefore centres at
-//!   22.65 + 16 + 22.65/2 ≈ 50. The clicks below land at (8, 11) and (8, 46);
-//!   row *i*'s box is `[i·(H+16) + (H-16)/2, +16]` tall, so (8, 46) stays
-//!   inside row 1's box for any line height H in ~15..25px — the assertion
-//!   does not trust the exact default.
+//! - Vertical checkbox and radio groups put 16px above each 20px
+//!   option. Without a heading the 16px controls centre at y=26 and y=62.
 //! - A switch track is 40x20 (`switch.rs` `Size::Md`); a `SwitchGroup`'s rows
 //!   are `gap(16)` apart with a 16px label line (25.89px at phi), so the two
 //!   tracks centre at y ≈ 13 and y ≈ 54.8. Clicks at (20, 13) and (20, 52)
@@ -98,6 +90,85 @@ fn record_data(data: &FormData) -> String {
 // ---------------------------------------------------------------------------
 
 #[gpui::test]
+fn choice_layout_keeps_the_control_live_across_keyboard_selection(cx: &mut TestAppContext) {
+    let changes = events();
+    let recorded = changes.clone();
+    let cx = open_host(cx, move || {
+        let checks = changes.clone();
+        let radios = changes.clone();
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                CheckboxGroup::new("layout-check", vec![CheckboxOption::new("email", "Email")])
+                    .control_size(px(20.))
+                    .is_round(true)
+                    .option_layout(|key, state, control| {
+                        assert_eq!(key.as_ref(), "email");
+                        gpui::div()
+                            .child(if state.is_selected {
+                                "Subscribed"
+                            } else {
+                                "Subscribe"
+                            })
+                            .child(control)
+                            .into_any_element()
+                    })
+                    .on_change(move |keys, _, _| checks.borrow_mut().push(sorted_join(keys))),
+            )
+            .child(
+                RadioGroup::new(
+                    "layout-radio",
+                    vec![
+                        RadioOption::new("One").value("first"),
+                        RadioOption::new("Two").value("second"),
+                    ],
+                )
+                .default_value("first")
+                .options_sx(|el| el.grid().grid_cols(2))
+                .option_layout(|value, _, control| {
+                    gpui::div()
+                        .child(control)
+                        .child(value.clone())
+                        .into_any_element()
+                })
+                .on_change(move |value, _, _| radios.borrow_mut().push(value.to_string())),
+            )
+            .into_any_element()
+    });
+    for key in ["tab", "space", "tab", "right", "left"] {
+        press(cx, key);
+    }
+    assert_eq!(recorded.borrow().as_slice(), ["email", "second", "first"]);
+}
+
+#[gpui::test]
+fn checkbox_group_description_is_outside_the_content_hit_target(cx: &mut TestAppContext) {
+    let changes = events();
+    let recorded = changes.clone();
+    let cx = open_host(cx, move || {
+        let changes = changes.clone();
+        CheckboxGroup::new(
+            "help",
+            vec![
+                CheckboxOption::new("a", "Alpha").description("Help"),
+                CheckboxOption::new("b", "Beta"),
+            ],
+        )
+        .label("Group")
+        .description("Select one")
+        .on_change(move |set, _, _| changes.borrow_mut().push(sorted_join(set)))
+        .into_any_element()
+    });
+    // Label 20, description 16, margin 16, control 20, gap 4, help 16.
+    click(cx, 30., 84.);
+    assert!(recorded.borrow().is_empty());
+    click(cx, 8., 62.);
+    click(cx, 8., 118.);
+    assert_eq!(recorded.borrow().as_slice(), ["a", "a,b"]);
+}
+
+#[gpui::test]
 fn checkbox_group_toggles_two_keys(cx: &mut TestAppContext) {
     let changes = events();
     let recorded = changes.clone();
@@ -116,22 +187,20 @@ fn checkbox_group_toggles_two_keys(cx: &mut TestAppContext) {
         .into_any_element()
     });
 
-    // Row 0's 16px box centre is (8, 11) and row 1's (8, 46) — see the file
-    // doc comment; the click lands inside row 1's box for any line height
-    // in ~15..25px.
-    click(cx, 8., 11.);
+    // Each row starts after a 16px margin, including the first.
+    click(cx, 8., 27.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["alpha"],
         "clicking the first box must select its key"
     );
-    click(cx, 8., 46.);
+    click(cx, 8., 62.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["alpha", "alpha,beta"],
         "clicking the second box must keep the first pick"
     );
-    click(cx, 8., 11.);
+    click(cx, 8., 27.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["alpha", "alpha,beta", "beta"],
@@ -419,17 +488,17 @@ fn radio_group_disabled_option_is_skipped(cx: &mut TestAppContext) {
 
     // A pointer press on the disabled option must select nothing: v3's
     // `status-disabled` is `pointer-events: none`, and this port leaves the
-    // row without a click handler. Row 1's 16px box centre is (8, 46) — see
+    // row without a click handler. Row 1's 16px box centre is (8, 62) — see
     // the file doc comment.
-    click(cx, 8., 46.);
+    click(cx, 8., 62.);
     assert_eq!(
         picked.borrow().as_slice(),
         ["Three", "One"],
         "the disabled option must not answer a click"
     );
 
-    // The enabled row beside it still does: row 0's box centre is (8, 11).
-    click(cx, 8., 11.);
+    // The enabled row beside it still does: row 0's box centre is (8, 26).
+    click(cx, 8., 27.);
     assert_eq!(
         picked.borrow().as_slice(),
         ["Three", "One", "One"],

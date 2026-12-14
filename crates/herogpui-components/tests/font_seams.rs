@@ -1,5 +1,5 @@
-//! Phase 5 field font seam: the mono token stays the default and an explicit
-//! `font_family` overrides it on the box only when set.
+//! Segmented fields inherit the parent family. Code and color readouts
+//! keep their mono default. Explicit family overrides take precedence.
 //!
 //! Observed through the inherited text style: a style probe placed in a slot
 //! the component renders *inside* the part that owns the family (a field's
@@ -49,29 +49,36 @@ fn items() -> Vec<PickerItem> {
 }
 
 #[gpui::test]
-fn time_and_date_fields_keep_mono_and_accept_a_family_override(cx: &mut TestAppContext) {
+fn time_and_date_fields_inherit_and_accept_a_family_override(cx: &mut TestAppContext) {
+    const PARENT: &str = "Parent Family";
     for custom in [None, Some(CUSTOM)] {
         let state = cx.new(|cx| TimeState::new(cx));
         let seen = family(cx, move |sink| {
             let field = TimeField::new(state.clone()).prefix(style_probe(&sink));
-            match custom {
+            let field = match custom {
                 Some(f) => field.font_family(f),
                 None => field,
-            }
-            .into_any_element()
+            };
+            gpui::div()
+                .font_family(PARENT)
+                .child(field)
+                .into_any_element()
         });
-        assert_eq!(seen, custom.unwrap_or(MONO), "TimeField segment group");
+        assert_eq!(seen, custom.unwrap_or(PARENT), "TimeField segment group");
 
         let state = cx.new(|cx| InputState::new(cx));
         let seen = family(cx, move |sink| {
             let field = DateField::new(state.clone()).prefix(style_probe(&sink));
-            match custom {
+            let field = match custom {
                 Some(f) => field.font_family(f),
                 None => field,
-            }
-            .into_any_element()
+            };
+            gpui::div()
+                .font_family(PARENT)
+                .child(field)
+                .into_any_element()
         });
-        assert_eq!(seen, custom.unwrap_or(MONO), "DateField segment group");
+        assert_eq!(seen, custom.unwrap_or(PARENT), "DateField segment group");
     }
 }
 

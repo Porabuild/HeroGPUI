@@ -473,22 +473,55 @@ EXTRA_OK = {
 
 # Scoped exceptions, when a bare name would excuse the wrong component.
 EXTRA_OK_SCOPED = {
+    # Native composition points for JSX slots, style overrides and provider identity.
+    'AlertDialog.backdrop_child': 'custom-backdrop-content',
+    'AlertDialog.header_child': 'custom-header-content',
+    'Slider.vertical_track_height': 'vertical-track-layout',
+    'Switch.selected_bg': 'selected-track-color',
+    'Toast.push_to': 'address-a-provider-queue',
+    'Toast.update_in': 'update-in-a-provider-queue',
     'CloseButton.aria_label': 'accessible-name-override',
     'Sheet.aria_label': 'accessible-name-override',
     'Button.aria_label': 'accessible-name-override',
+    # Both v3.2.7 international-calendar demos name the root application.
+    'Calendar.aria_label': 'accessible-name-override',
+    'RangeCalendar.aria_label': 'accessible-name-override',
     'Checkbox.aria_label': 'accessible-name-override',
     'ColorField.aria_label': 'accessible-name-override',
     'ColorSlider.aria_label': 'accessible-name-override',
+    'ColorSwatchPicker.aria_label': 'accessible-name-override',
     'Input.aria_label': 'accessible-name-override',
+    # Rust's per-character alternative to the documented pattern string.
+    'InputOTP.pattern_filter': 'pattern-predicate',
     'InputOTP.aria_label': 'accessible-name-override',
+    'ListBox.aria_label': 'accessible-name-override',
+    # The v3.2.7 meter and progress-bar without-label.tsx demos name
+    # the track with aria-label while omitting the visible Label.
+    'Meter.aria_label': 'accessible-name-override',
+    'ProgressBar.aria_label': 'accessible-name-override',
+    # v3.2.7 progress-circle/basic.tsx supplies aria-label on the ring.
+    'ProgressCircle.aria_label': 'accessible-name-override',
+    # v3.2.7 progress-circle/custom-svg.tsx sets strokeWidth on both circles.
+    'ProgressCircle.stroke_width': 'documented-by-example',
+    'RadioGroup.aria_label': 'accessible-name-override',
     'Select.aria_label': 'accessible-name-override',
     'Slider.aria_label': 'accessible-name-override',
     'Switch.aria_label': 'accessible-name-override',
+    # v3.2.7 tabs/basic.tsx names Tabs.List with aria-label="Options"
+    # and applies className="pt-4" to each Tabs.Panel.
+    'Table.aria_label': 'accessible-name-override',
+    'Tabs.aria_label': 'accessible-name-override',
+    'Tabs.panel_sx': 'no-classname',
+    'TagGroup.aria_label': 'accessible-name-override',
     'TextArea.aria_label': 'accessible-name-override',
     'TextField.aria_label': 'accessible-name-override',
     'ToggleButton.aria_label': 'accessible-name-override',
+    'ToggleButtonGroup.aria_label': 'accessible-name-override',
     'Sheet.trigger': 'composition',
     'Sheet.close_child': 'composition',
+    # A footer Button in React Aria's close slot, distinct from the corner X.
+    'AlertDialog.close_child': 'composition',
+    'Modal.close_child': 'composition',
     'Sheet.close_trigger': 'composition',
     'Sheet.handle': 'composition',
     'Sheet.nested_child': 'composition',
@@ -516,11 +549,20 @@ EXTRA_OK_SCOPED = {
     # the repository's snake_case spelling and is documented in Table's
     # reference metadata and llms.txt.
     'Table.selection_behavior': 'documented-in-reference',
+    # Table.Column defaultWidth accepts fractional strings in React Stately
+    # 3.51.0 (private/table/TableUtils.mjs). The typed builder takes shares.
+    'Table.default_width_fr': 'documented-in-reference',
+    # Table.Cell children can be text. Keep it available to AccessKit
+    # without attempting to read it back from an opaque GPUI element.
+    'Table.from_text': 'composition',
+    'Table.from_labeled_cells': 'composition',
     # v3 composes Disclosure children; the monolithic GPUI group names each
     # disclosure and its body in one builder call.
     'DisclosureGroup.item': 'composition',
     # v3 composes the item's supporting text inside Accordion.Item.
     'Accordion.subtitle': 'composition',
+    'Accordion.trigger_content': 'composition',
+    'Accordion.indicator_icon': 'composition',
     # v3's ColorArea takes its dimensions from `className`.
     'ColorArea.size': 'no-classname',
     # v3 tints `Modal.Icon` with `className="bg-default text-foreground"`.
@@ -541,6 +583,13 @@ EXTRA_OK_SCOPED = {
     'Menu.row_hover_bg': 'no-classname',
     'Dropdown.row_hover_bg': 'no-classname',
     'Table.row_hover_bg': 'no-classname',
+    # The pinned table/custom-cells.tsx uses after:hidden on Worker ID,
+    # text-end on Actions and pe-0 on the flexible selection column.
+    'Table.hide_separator': 'no-classname',
+    'Table.align_header_end': 'no-classname',
+    # RAC can size a separate Table.Column for selection. The port owns
+    # the checkbox column, so its fractional width lives on Table.
+    'Table.selection_column_width_fr': 'composition',
     'Accordion.hover_bg': 'no-classname',
     'TimeField.stepper_hover_bg': 'no-classname',
     'InputOTP.slot_hover_bg': 'no-classname',
@@ -590,6 +639,8 @@ EXTRA_OK_SCOPED = {
     'Tabs.hover_fill': 'no-classname',
     'TimeField.font_family': 'no-classname',
     'DateField.font_family': 'no-classname',
+    'ColorPicker.popover_child': 'composition',
+    'ColorSwatch.aria_label': 'accessible-name-override',
     'ColorPicker.font_family': 'no-classname',
     'Typography.font_family': 'no-classname',
     'InputGroup.font_family': 'no-classname',
@@ -640,6 +691,7 @@ EXTRA_OK_SCOPED = {
     'Switch.control_scale': 'no-classname',
     'Popover.aria_label': 'accessible-name-override',
     'Modal.panel_width': 'no-classname',
+    'AlertDialog.panel_width': 'no-classname',
     'Dropdown.radius': 'repository-radius-extension',
     'Table.radius': 'repository-radius-extension',
     'Skeleton.radius': 'repository-radius-extension',
@@ -709,6 +761,8 @@ EXTRA_OK_SCOPED = {
     'RangeCalendar.cell_indicator': 'composition',
     # v3 documents `ColorField.Suffix` as a sub-component
     # (`.color-input-group__suffix`), which a monolithic builder takes as a slot.
+    'ColorField.prefix': 'composition',
+    'ColorField.show_swatch': 'composition',
     'ColorField.suffix': 'composition',
     # v3 composes `<Tabs.Separator />` inside the tab it precedes.
     'TabItem.separator': 'composition',
@@ -734,6 +788,9 @@ EXTRA_OK_SCOPED = {
     # v3 composes `<Table.Footer>` under the body, where a table's pagination
     # goes.
     'Table.footer': 'composition',
+    # Table.LoadMoreContent wraps caller-supplied children inside the
+    # pending row. The tagged async-loading demo supplies a medium Spinner.
+    'Table.load_more_content': 'composition',
     # HeroUI forwards both inherited React Aria Column resize props even
     # though its Table.Column table lists only the initial/minimum widths.
     'Table.allows_resizing': 'react-aria-inherited',
@@ -796,6 +853,9 @@ EXTRA_OK_SCOPED = {
     # queue clear/update semantics are unchanged. See toast_promise_deep.rs.
     'Toast.promise_task': 'gpui-task-lifecycle-extension',
     # v3 composes `<Pagination.Summary>Page 1 of 10</Pagination.Summary>`.
+    'Pagination.show_controls': 'composition',
+    'Pagination.show_links': 'composition',
+    'Pagination.navigation_labels': 'composition',
     'Pagination.summary': 'composition',
     'Pagination.previous_icon': 'composition',
     'Pagination.next_icon': 'composition',
@@ -902,11 +962,36 @@ EXTRA_OK_SCOPED = {
     # exposes the same replacement seams as typed builders.
     'DateRangePicker.trigger_indicator': 'composition',
     'DateRangePicker.range_separator': 'composition',
+    # release-input-container.tsx shares timeRange with two labelled
+    # TimeFields. GPUI exposes wall times and an optional display suffix.
+    'DatePicker.time': 'state-entity',
+    'DatePicker.time_label': 'composition',
+    'DatePicker.time_zone_label': 'composition',
+    'DateRangePicker.popover_footer': 'composition',
+    'DateRangePicker.time_range': 'state-entity',
+    'DateRangePicker.time_labels': 'composition',
+    'DateRangePicker.time_zone_label': 'composition',
+    # release-scrollbar-modes.tsx composes the thumb on an outer scroller.
+    # The GPUI overlay needs the list's actual keyboard scroll handle.
+    'ListBox.track_scroll': 'composition',
+    # The GPU gradient needs the underlying surface that CSS masks reveal.
+    'ScrollShadow.fade_color': 'no-classname',
     # React Aria's inherited close policy is forwarded by HeroUI's root.
     'DateRangePicker.should_close_on_select': 'react-aria-inherited',
     # `Checkbox.Indicator` takes children (the closure receives CheckboxState),
     # and its "Full Rounded" example rounds `Checkbox.Control` with a class.
     'Checkbox.indicator': 'composition',
+    # with-custom-indicator.tsx, features-and-addons.tsx and
+    # delivery-and-payment.tsx compose each clickable Content around
+    # Control, then style the group of rows and the individual controls.
+    'CheckboxGroup.indicator': 'composition',
+    'CheckboxGroup.is_round': 'no-classname',
+    'CheckboxGroup.option_layout': 'composition',
+    'RadioGroup.option_layout': 'composition',
+    'CheckboxGroup.control_size': 'no-classname',
+    'RadioGroup.control_size': 'no-classname',
+    'CheckboxGroup.options_sx': 'no-classname',
+    'RadioGroup.options_sx': 'no-classname',
     # v3 builds a Select's list out of `ListBox` parts and its trigger out of
     # `Select.Value`; a monolithic Select takes each as a slot.
     'Select.section_before': 'composition',
@@ -950,6 +1035,9 @@ EXTRA_OK_SCOPED = {
     'Select.clear_button': 'composition',
     'Autocomplete.value_content': 'composition',
     'ComboBox.value_content': 'composition',
+    'ComboBox.trigger_indicator': 'composition',
+    'Checkbox.control_size': 'no-classname',
+    'Checkbox.checkmark_size': 'no-classname',
     'Checkbox.is_round': 'no-classname',
     'Link.icon': 'composition',
     'Link.icon_first': 'composition',
@@ -974,6 +1062,7 @@ EXTRA_OK_SCOPED = {
     'SearchField.text_size': 'no-classname',
     'TextArea.padding_x': 'no-classname',
     'TextArea.font_family': 'no-classname',
+    'TextArea.resizable': 'no-classname',
     'TextArea.height': 'no-classname',
     # A bare field is the chrome-less treatment `InputGroup.Input` already
     # gives an embedded field, for a caller painting the box around it. gpui
@@ -1043,6 +1132,7 @@ EXTRA_OK_SCOPED = {
     'ListBox.row_padding_x': 'no-classname',
     'ListBox.row_padding_y': 'no-classname',
     'InputGroup.height': 'no-classname',
+    'InputGroup.stacked': 'no-classname',
     'InputGroup.padding_x': 'no-classname',
     'InputGroup.is_bare': 'no-context-propagation',
     # Select intrinsic panel sizing (v3 uses CSS min-w-(--trigger-width) / utility classes).
@@ -1126,7 +1216,7 @@ def main():
         print()
     print('banned v2 public names    : %d' % len(hits))
     print('scoped removed builders   : %d' % len(scoped_hits))
-    if hits or scoped_hits:
+    if unknown or hits or scoped_hits:
         sys.exit(1)
 
 

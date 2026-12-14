@@ -206,7 +206,7 @@ fn select_padding_y_grows_a_wrapped_trigger(cx: &mut TestAppContext) {
             .child(
                 gpui::div()
                     .debug_selector(|| "padded".into())
-                    .child(wrapping_select("padded-wrap", Some(px(8.)))),
+                    .child(wrapping_select("padded-wrap", Some(px(16.)))),
             )
             .into_any_element()
     });
@@ -218,7 +218,7 @@ fn select_padding_y_grows_a_wrapped_trigger(cx: &mut TestAppContext) {
     );
     assert!(
         (padded - stock - 16.).abs() < f32::EPSILON,
-        "padding_y adds its 8px to each edge of the wrapped trigger"
+        "16px padding adds 8px per edge over the stock 8px"
     );
 }
 
@@ -239,10 +239,10 @@ fn select_padding_y_can_come_from_the_theme(cx: &mut TestAppContext) {
     apply_theme(
         cx,
         themed(ComponentThemes::default().select(ComponentTheme::new(
-            SelectStyle::default().padding_y(px(8.)),
+            SelectStyle::default().padding_y(px(0.)),
         ))),
     );
-    assert!((trigger_height(cx, "themed") - stock - 16.).abs() < f32::EPSILON);
+    assert!((trigger_height(cx, "themed") - stock + 16.).abs() < f32::EPSILON);
 }
 
 #[gpui::test]

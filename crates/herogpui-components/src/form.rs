@@ -89,6 +89,7 @@ impl FormValue {
     pub fn as_text(&self) -> SharedString {
         match self {
             FormValue::Text(t) => t.clone(),
+            FormValue::Number(n) if n.is_nan() => SharedString::default(),
             FormValue::Number(n) => SharedString::from(n.to_string()),
             // An unchecked box sends nothing; "on" is the HTML default value.
             FormValue::Flag(true) => SharedString::from("on"),
@@ -107,7 +108,7 @@ impl FormValue {
     pub fn is_empty(&self) -> bool {
         match self {
             FormValue::Text(t) => t.trim().is_empty(),
-            FormValue::Number(_) => false,
+            FormValue::Number(n) => n.is_nan(),
             FormValue::Flag(v) => !v,
             FormValue::Keys(k) => k.is_empty(),
         }
@@ -1434,6 +1435,9 @@ impl RenderOnce for Form {
                     },
                     |_, _, _, _| {},
                 )
+                // A zero-height flex child still adds a trailing 16px gap.
+                // Keep tree order for error routing without reserving space.
+                .absolute()
                 .size_0(),
             );
         }
@@ -1484,6 +1488,8 @@ mod tests {
         assert!(FormValue::Keys(vec![]).is_empty());
         // Zero is a value.
         assert!(!FormValue::Number(0.0).is_empty());
+        assert!(FormValue::Number(f64::NAN).is_empty());
+        assert_eq!(FormValue::Number(f64::NAN).as_text().as_ref(), "");
     }
 
     #[test]

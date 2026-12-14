@@ -127,16 +127,17 @@ export function readStringLiteral(src, i) {
   return null;
 }
 
-/// Read a raw string literal (`r"…"`, `r#"…"#`, …) starting at `i`.
+/// Read a raw string or raw byte string (`r"…"`, `br#"…"#`, …) starting at `i`.
 /// Returns `{ value, end }` or null.
 export function readRawStringLiteral(src, i) {
-  if (src[i] !== "r") return null;
+  const prefix = src.startsWith("br", i) ? 2 : 1;
+  if (prefix === 1 && src[i] !== "r") return null;
   // Only a raw-string start when the preceding character cannot end an
   // identifier (`variant"…` is not `r` + string).
   if (i > 0 && (IDENT_CHAR.test(src[i - 1]) || IDENT_START.test(src[i - 1]))) {
     return null;
   }
-  let j = i + 1;
+  let j = i + prefix;
   let hashes = 0;
   while (src[j] === "#") {
     hashes += 1;
@@ -186,7 +187,7 @@ export function stepOver(src, i) {
     if (s) return s.end;
     return i + 1;
   }
-  if (c === "r") {
+  if (c === "r" || (c === "b" && src[i + 1] === "r")) {
     // Only a raw string is a literal. Any other `r` is an ordinary character
     // -- returning `i + 1` here used to swallow the first letter of every
     // identifier starting with `r`, so `row(` was never seen as a call.

@@ -1,0 +1,157 @@
+{
+  "status": "unreviewed",
+  "case": "color-area/disabled",
+  "measurements": [
+    {
+      "version": "before",
+      "nativeBinarySha256": "7b54f3f790916b495ab349c5e8e57064fec39d49b6e2f615f0775b0d1e1fa734",
+      "webArtifactSha256": "dda86dfc35748b32c62cfd6064d61746b84582bbbbeff0a486f66ea90796269f",
+      "viewport": "1024x681@2",
+      "theme": "light",
+      "pngSha256": {
+        "native": "c79db9198cf2aed8d648f66181db50f50b2710867837f87f1fd582d6c170b788",
+        "web": "29f97cf855e8bf1e2302eb9c2f3f6bc89f0c9a148710ed001db84cfa7e89730d"
+      },
+      "nativeWeb": {
+        "changedPixels": 400,
+        "maxChannelError": 12,
+        "absoluteError": 7672,
+        "bounds": [
+          800,
+          481,
+          801,
+          881
+        ]
+      }
+    },
+    {
+      "version": "before",
+      "nativeBinarySha256": "7b54f3f790916b495ab349c5e8e57064fec39d49b6e2f615f0775b0d1e1fa734",
+      "webArtifactSha256": "dda86dfc35748b32c62cfd6064d61746b84582bbbbeff0a486f66ea90796269f",
+      "viewport": "1024x681@2",
+      "theme": "dark",
+      "pngSha256": {
+        "native": "bdce4a0938382e7a8f86906f8f8fadda598acbcce14c911c7044a6193e726ec4",
+        "web": "3429e011f93a477e930e41e40fe66fef84c2ad922c0da204b4a7e239b4819a25"
+      },
+      "nativeWeb": {
+        "changedPixels": 400,
+        "maxChannelError": 12,
+        "absoluteError": 7701,
+        "bounds": [
+          800,
+          481,
+          801,
+          881
+        ]
+      }
+    },
+    {
+      "version": "before",
+      "nativeBinarySha256": "7b54f3f790916b495ab349c5e8e57064fec39d49b6e2f615f0775b0d1e1fa734",
+      "webArtifactSha256": "dda86dfc35748b32c62cfd6064d61746b84582bbbbeff0a486f66ea90796269f",
+      "viewport": "360x640@2",
+      "theme": "light",
+      "pngSha256": {
+        "native": "e7aeca6429c5dfa0f01c3033fa96c4b5db7fad16887a9dc23ccb13020bbc50bd",
+        "web": "2c0db556727615c28de489369538d99440436cdf54d498f68a468eb4dbe04683"
+      },
+      "nativeWeb": {
+        "changedPixels": 400,
+        "maxChannelError": 12,
+        "absoluteError": 7672,
+        "bounds": [
+          136,
+          440,
+          137,
+          840
+        ]
+      }
+    },
+    {
+      "version": "before",
+      "nativeBinarySha256": "7b54f3f790916b495ab349c5e8e57064fec39d49b6e2f615f0775b0d1e1fa734",
+      "webArtifactSha256": "dda86dfc35748b32c62cfd6064d61746b84582bbbbeff0a486f66ea90796269f",
+      "viewport": "360x640@2",
+      "theme": "dark",
+      "pngSha256": {
+        "native": "5758d5c1c927867aae2da31bf38cd91ced1c43ec4ab71a1687ef59efc9fb6fc4",
+        "web": "e7bc9eded1c160ca02a650b9dfb8fb3023cdcee071821d869f1de8371314480f"
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "version": "after",
+      "nativeBinarySha256": "2a4962cbb873d08be64a252b644f6526b9a3fc3ee6c54b30afacd96a080de44f",
+      "webArtifactSha256": "1db26cbe890310982acbeef5148bb4d3ff9a2ef6404c68cf890737f10285e9a1",
+      "viewport": "1024x681@2",
+      "theme": "light",
+      "pngSha256": {
+        "native": "bfc9a6acc9399f879b4492b8c59a9256e23b822450cfe9cc17a2fb72bce26ec7",
+        "web": "d5e7b95aea3a6a3aad6b0f5365e9e65087d8ea690507e819ed8c55a00df974c2"
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "version": "after",
+      "nativeBinarySha256": "2a4962cbb873d08be64a252b644f6526b9a3fc3ee6c54b30afacd96a080de44f",
+      "webArtifactSha256": "1db26cbe890310982acbeef5148bb4d3ff9a2ef6404c68cf890737f10285e9a1",
+      "viewport": "1024x681@2",
+      "theme": "dark",
+      "pngSha256": {
+        "native": "bd6113e68594915017f5d25c941bb5f0e87b25eaa0c4721319f6eb999b79310c",
+        "web": "cc2c51f23defcad675a5e600c6c2ef89423ae333855d956e5ea61b679290df74"
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "version": "after",
+      "nativeBinarySha256": "2a4962cbb873d08be64a252b644f6526b9a3fc3ee6c54b30afacd96a080de44f",
+      "webArtifactSha256": "1db26cbe890310982acbeef5148bb4d3ff9a2ef6404c68cf890737f10285e9a1",
+      "viewport": "360x640@2",
+      "theme": "light",
+      "pngSha256": {
+        "native": "0df7caacf660ecc90f4e30e3172f22298f7703d4067b9679c21571a59ff59cb1",
+        "web": "07ac4ec3c1e25010f19337b7b59f02ad4182d98a775ce4be8d155bc631fb3c71"
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    },
+    {
+      "version": "after",
+      "nativeBinarySha256": "2a4962cbb873d08be64a252b644f6526b9a3fc3ee6c54b30afacd96a080de44f",
+      "webArtifactSha256": "1db26cbe890310982acbeef5148bb4d3ff9a2ef6404c68cf890737f10285e9a1",
+      "viewport": "360x640@2",
+      "theme": "dark",
+      "pngSha256": {
+        "native": "44e2fd25fac53e79b5a116745afe228091e6cec5f4eb14d60f1cd9bfacc10310",
+        "web": "ef6663aa6e6bee54d77824d82639d7f912e3c78b653763f39e1c131d7fe9bcf7"
+      },
+      "nativeWeb": {
+        "changedPixels": 0,
+        "maxChannelError": 0,
+        "absoluteError": 0,
+        "bounds": null
+      }
+    }
+  ]
+}

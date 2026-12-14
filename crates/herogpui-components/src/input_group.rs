@@ -96,6 +96,7 @@ pub struct InputGroup {
     /// rules: top alignment, auto height, 8px addon top padding — and the
     /// `querySelector("input")` exception to root-click focusing.
     is_textarea: bool,
+    stacked: bool,
     children: Vec<AnyElement>,
     id: Option<ElementId>,
     /// The `sx` slot, refined over the root style at the end of render.
@@ -122,6 +123,7 @@ impl InputGroup {
             suffix: None,
             input: None,
             is_textarea: false,
+            stacked: false,
             children: Vec::new(),
             id: None,
             sx: None,
@@ -213,7 +215,7 @@ impl InputGroup {
         self
     }
 
-    /// `isRequired` — marks the group's label as required. v3's examples get
+    /// `isRequired` — marks the label and editor as required. v3's examples get
     /// this from the `TextField` around the group.
     pub fn is_required(mut self, v: bool) -> Self {
         self.is_required = v;
@@ -268,6 +270,13 @@ impl InputGroup {
         self
     }
 
+    /// Arrange a textarea's prefix above the editor and its suffix below.
+    /// Each toolbar spans the group width. Single-line inputs stay horizontal.
+    pub fn stacked(mut self, stacked: bool) -> Self {
+        self.stacked = stacked;
+        self
+    }
+
     /// `InputGroup.TextArea` — a multi-line field in the same shared chrome.
     pub fn text_area(mut self, text_area: crate::textarea::TextArea) -> Self {
         self.input = Some(text_area.into_group_input());
@@ -315,6 +324,7 @@ impl RenderOnce for InputGroup {
         let colors = cx.colors().clone();
         let layout = cx.layout().clone();
         let is_invalid = self.is_invalid || self.error_message.is_some();
+        let stacked = self.stacked && self.is_textarea;
         let (is_disabled, is_textarea) = (self.is_disabled, self.is_textarea);
         let field_box = self.field;
         // Resolve the radius passed to the group's shared field chrome.
@@ -345,7 +355,13 @@ impl RenderOnce for InputGroup {
             .flex()
             .flex_row()
             .map(|g| {
-                if is_textarea {
+                if stacked {
+                    // The textarea's py-2 supplies the gap between editor and
+                    // toolbar. Only add outer padding where a toolbar exists.
+                    g.flex_col()
+                        .when(self.prefix.is_some(), |g| g.pt(px(8.)))
+                        .when(self.suffix.is_some(), |g| g.pb(px(8.)))
+                } else if is_textarea {
                     g.items_start()
                 } else {
                     g.items_center()
@@ -369,15 +385,20 @@ impl RenderOnce for InputGroup {
             // ring rides as an overlay child and keeps a corner concentric
             // with the box's own rather than the squarer one a spread
             // shadow re-uses.
+            let outlined = is_invalid && !(focus_within && field_box.focus_ring.unwrap_or(true));
             group = util::apply_field_chrome_overlay(
                 group,
                 self.variant,
-                is_invalid,
+                is_invalid && !outlined,
                 focus_within,
                 field_box.focus_ring.unwrap_or(true),
                 Some(radius),
                 cx,
             );
+
+            if outlined {
+                group = group.child(util::invalid_field_outline(radius, colors.danger.color));
+            }
 
             // HeroUI's focus-within and invalid rules both use the field-focus
             // endpoint.  The shared chrome supplies the ring/border; this
@@ -401,6 +422,9 @@ impl RenderOnce for InputGroup {
         // only dims here, it does not go inert.
         if is_disabled {
             group = group.opacity(layout.disabled_opacity);
+            if layout.disabled_opacity < 1. && !field_box.is_bare {
+                group = util::exterior_field_shadow(group, radius);
+            }
         }
 
         // `.input-group:hover:not(:focus-within)` is `bg-field-hover` plus
@@ -498,18 +522,20 @@ impl RenderOnce for InputGroup {
                 .justify_center()
                 .px(px(12.))
                 .text_color(colors.field.placeholder)
-                .when(name == "prefix", |slot| {
+                .when(!stacked && name == "prefix", |slot| {
                     slot.border_r(layout.field_border_width)
                         .border_color(colors.field.border)
                 })
-                .when(name == "suffix", |slot| {
+                .when(!stacked && name == "suffix", |slot| {
                     slot.border_l(layout.field_border_width)
                         .border_color(colors.field.border)
                 });
             // `:has([data-slot="input-group-textarea"])` top-aligns the
             // addons and gives each `padding-top: 0.5rem`, so addon text starts
             // level with the textarea's first line.
-            if is_textarea {
+            if stacked {
+                slot = slot.w_full().justify_start();
+            } else if is_textarea {
                 slot = slot.items_start().pt(px(8.));
             }
             if let Some(entity) = entity {
@@ -522,12 +548,23 @@ impl RenderOnce for InputGroup {
             group = group.child(addon_slot(prefix, "prefix"));
         }
         if let Some(input) = self.input {
+            let input = input.group_context(
+                self.label.as_ref(),
+                self.description.as_ref(),
+                self.error_message.as_ref(),
+                self.is_required,
+                is_invalid,
+            );
             let input = if is_disabled {
                 input.is_disabled(true).group_dim(true)
             } else {
                 input
             };
-            let input = input.in_group(has_prefix, has_suffix);
+            let input = if stacked {
+                input.in_group(false, false).sx(|field| field.flex_none())
+            } else {
+                input.in_group(has_prefix, has_suffix)
+            };
             let input = match explicit_height {
                 Some(height) => input.height(height),
                 None => input,
@@ -583,7 +620,10 @@ impl RenderOnce for InputGroup {
 
         root = util::apply_sx(root, &self.sx);
         match self.id {
-            Some(id) => root.id(id).a11y(a11y::Role::Group).into_any_element(),
+            Some(id) => root
+                .id(id)
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Group)))
+                .into_any_element(),
             None => root.into_any_element(),
         }
     }

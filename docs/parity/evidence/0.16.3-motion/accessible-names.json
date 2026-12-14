@@ -1,0 +1,2359 @@
+{
+  "status": "measured-gap",
+  "builds": {
+    "42": {
+      "native": "95231c0df1e47e6553224fa82a32bd43956be8f71daf8aa255daaaa6698561c8",
+      "web": "38ae356d0e6a6ee65c8c82c925d888e4cf025f7dff7e4c6ddfb7b7513921f975",
+      "inputs": "e8adb2f444ee98e861e98cb42b4831864c2ff8be58412f0f133b8adb4c96bcde",
+      "nativeCensus": "40a4489f27d232463f2e505dfc936ffd4ee1898a338736ea0a847baa5692243a",
+      "chromeCensus": "ff1e46beecc712bd650900b65bf29f31cb0c8466bce2656bcc0b9904c9090d5e"
+    },
+    "44": {
+      "native": "2a7924c60b52f190340046de58bc1be2729f5716849c3d835739c119c6b1a682",
+      "web": "96ba7d9be94b6a228338dcea21c913c086e12bdd0272e314f13affe66282f244",
+      "inputs": "b9920e6d12fb95a7e562b10875d5baa8d1605db4a1c3833694dc50d74dd0890b",
+      "nativeCensus": "e4f3a61b69140a4710a849a3b7625b065cdbcfb33bc617c7ccd1ec27cc84c6e1",
+      "chromeCensus": "cc1324b6d6cfe0be55b7010518dc4f74753d4b314c1292dae090bfdea5773921"
+    }
+  },
+  "cases": [
+    {
+      "story": "toggle-button",
+      "section": "Orientation",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Horizontal time scale",
+          "Vertical time scale"
+        ],
+        "chrome": [
+          "Horizontal time scale",
+          "Vertical time scale"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Full Width",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Switch state"
+        ],
+        "chrome": [
+          "Switch state"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Full Width",
+      "role": "toolbar",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Text formatting"
+        ],
+        "chrome": [
+          "Text formatting"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Without Separator",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Options"
+        ],
+        "chrome": [
+          "Options"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Detached",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Attached actions",
+          "Detached actions"
+        ],
+        "chrome": [
+          "Attached actions",
+          "Detached actions"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Selection Mode",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Single choice"
+        ],
+        "chrome": [
+          "Single choice"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Selection Mode",
+      "role": "toolbar",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Multiple choices"
+        ],
+        "chrome": [
+          "Multiple choices"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Single selection",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Text alignment"
+        ],
+        "chrome": [
+          "Text alignment"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Multiple selection",
+      "role": "toolbar",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Text formatting"
+        ],
+        "chrome": [
+          "Text formatting"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Default Selected Keys",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Text alignment"
+        ],
+        "chrome": [
+          "Text alignment"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Default Selected Keys",
+      "role": "toolbar",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Text formatting"
+        ],
+        "chrome": [
+          "Text formatting"
+        ]
+      }
+    },
+    {
+      "story": "toggle-button",
+      "section": "Vertical",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Vertical position"
+        ],
+        "chrome": [
+          "Vertical position"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Usage",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Users"
+        ],
+        "chrome": [
+          "Users"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "With Disabled Items",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Mail folders"
+        ],
+        "chrome": [
+          "Mail folders"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "With Sections",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "File actions"
+        ],
+        "chrome": [
+          "File actions"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Multi Select",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Mail folders"
+        ],
+        "chrome": [
+          "Mail folders"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Controlled",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Mail folders"
+        ],
+        "chrome": [
+          "Mail folders"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Virtualization",
+      "role": "listbox",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Users",
+          "Users with descriptions"
+        ],
+        "chrome": [
+          "Users",
+          "Users with descriptions"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Custom Check Icon",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Actions"
+        ],
+        "chrome": [
+          "Actions"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Row Padding",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Letters"
+        ],
+        "chrome": [
+          "Letters"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Disallow Empty Selection",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Mail folders"
+        ],
+        "chrome": [
+          "Mail folders"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Escape Key Behavior",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Mail folders"
+        ],
+        "chrome": [
+          "Mail folders"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Single selection",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Mail folders"
+        ],
+        "chrome": [
+          "Mail folders"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Multiple selection",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Mail folders"
+        ],
+        "chrome": [
+          "Mail folders"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Basic Usage",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Users"
+        ],
+        "chrome": [
+          "Users"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Controlled Selection",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Options"
+        ],
+        "chrome": [
+          "Options"
+        ]
+      }
+    },
+    {
+      "story": "list-box",
+      "section": "Custom Indicator",
+      "role": "listbox",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Message actions"
+        ],
+        "chrome": [
+          "Message actions"
+        ]
+      }
+    },
+    {
+      "story": "color-picker",
+      "section": "With Swatches",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Preset colors"
+        ],
+        "chrome": [
+          "Preset colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Usage",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Colors"
+        ],
+        "chrome": [
+          "Colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Variants",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Circle (default)",
+          "Square"
+        ],
+        "chrome": [
+          "Circle (default)",
+          "Square"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Sizes",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Xs colors",
+          "Sm colors",
+          "Md colors",
+          "Lg colors",
+          "Xl colors"
+        ],
+        "chrome": [
+          "Xs colors",
+          "Sm colors",
+          "Md colors",
+          "Lg colors",
+          "Xl colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Disabled",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Colors"
+        ],
+        "chrome": [
+          "Colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Stack Layout",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Colors"
+        ],
+        "chrome": [
+          "Colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Default Value",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Colors"
+        ],
+        "chrome": [
+          "Colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Controlled",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Colors"
+        ],
+        "chrome": [
+          "Colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Custom Indicator",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Colors"
+        ],
+        "chrome": [
+          "Colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Disabled Item",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Colors"
+        ],
+        "chrome": [
+          "Colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Item Render State",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Colors"
+        ],
+        "chrome": [
+          "Colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Single-row Palette",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Colors"
+        ],
+        "chrome": [
+          "Colors"
+        ]
+      }
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Square, stacked",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Colors"
+        ],
+        "chrome": [
+          "Colors"
+        ]
+      }
+    },
+    {
+      "story": "meter",
+      "section": "Sizes",
+      "role": "meter",
+      "before": {
+        "native": [
+          "",
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Small",
+          "Medium",
+          "Large"
+        ],
+        "chrome": [
+          "Small",
+          "Medium",
+          "Large"
+        ]
+      }
+    },
+    {
+      "story": "meter",
+      "section": "Colors",
+      "role": "meter",
+      "before": {
+        "native": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Default",
+          "Accent",
+          "Success",
+          "Warning",
+          "Danger"
+        ],
+        "chrome": [
+          "Default",
+          "Accent",
+          "Success",
+          "Warning",
+          "Danger"
+        ]
+      }
+    },
+    {
+      "story": "meter",
+      "section": "Without Label",
+      "role": "meter",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Storage usage"
+        ],
+        "chrome": [
+          "Storage usage"
+        ]
+      }
+    },
+    {
+      "story": "meter",
+      "section": "Custom Value Scale",
+      "role": "meter",
+      "before": {
+        "native": [
+          "Storage"
+        ],
+        "chrome": [
+          "Storage"
+        ]
+      },
+      "after": {
+        "native": [
+          "Revenue"
+        ],
+        "chrome": [
+          "Revenue"
+        ]
+      }
+    },
+    {
+      "story": "progress-bar",
+      "section": "Sizes",
+      "role": "progressbar",
+      "before": {
+        "native": [
+          "",
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Small",
+          "Medium",
+          "Large"
+        ],
+        "chrome": [
+          "Small",
+          "Medium",
+          "Large"
+        ]
+      }
+    },
+    {
+      "story": "progress-bar",
+      "section": "Colors",
+      "role": "progressbar",
+      "before": {
+        "native": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Default",
+          "Accent",
+          "Success",
+          "Warning",
+          "Danger"
+        ],
+        "chrome": [
+          "Default",
+          "Accent",
+          "Success",
+          "Warning",
+          "Danger"
+        ]
+      }
+    },
+    {
+      "story": "progress-bar",
+      "section": "Without Label",
+      "role": "progressbar",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Loading progress"
+        ],
+        "chrome": [
+          "Loading progress"
+        ]
+      }
+    },
+    {
+      "story": "progress-bar",
+      "section": "Indeterminate",
+      "role": "progressbar",
+      "before": {
+        "native": [
+          "Uploading"
+        ],
+        "chrome": [
+          "Uploading"
+        ]
+      },
+      "after": {
+        "native": [
+          "Loading..."
+        ],
+        "chrome": [
+          "Loading..."
+        ]
+      }
+    },
+    {
+      "story": "radio-group",
+      "section": "Horizontal Orientation",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Subscription plan"
+        ],
+        "chrome": [
+          "Subscription plan"
+        ]
+      }
+    },
+    {
+      "story": "radio-group",
+      "section": "Variants",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Primary plan",
+          "Secondary plan"
+        ],
+        "chrome": [
+          "Primary plan",
+          "Secondary plan"
+        ]
+      }
+    },
+    {
+      "story": "radio-group",
+      "section": "In Surface",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Plan selection"
+        ],
+        "chrome": [
+          "Plan selection"
+        ]
+      }
+    },
+    {
+      "story": "radio-group",
+      "section": "Disabled",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Subscription plan",
+          "Available plans"
+        ],
+        "chrome": [
+          "Subscription plan",
+          "Available plans"
+        ]
+      }
+    },
+    {
+      "story": "radio-group",
+      "section": "Uncontrolled",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Subscription plan"
+        ],
+        "chrome": [
+          "Subscription plan"
+        ]
+      }
+    },
+    {
+      "story": "radio-group",
+      "section": "Delivery & Payment",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Delivery method",
+          "Payment method"
+        ],
+        "chrome": [
+          "Delivery method",
+          "Payment method"
+        ]
+      }
+    },
+    {
+      "story": "radio-group",
+      "section": "Custom Indicator",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Plan selection"
+        ],
+        "chrome": [
+          "Plan selection"
+        ]
+      }
+    },
+    {
+      "story": "radio-group",
+      "section": "Label Size",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Plan selection"
+        ],
+        "chrome": [
+          "Plan selection"
+        ]
+      }
+    },
+    {
+      "story": "radio-group",
+      "section": "Sizes",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Small plan options",
+          "Medium plan options"
+        ],
+        "chrome": [
+          "Small plan options",
+          "Medium plan options"
+        ]
+      }
+    },
+    {
+      "story": "radio-group",
+      "section": "Vertical",
+      "role": "radiogroup",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Subscription plan"
+        ],
+        "chrome": [
+          "Subscription plan"
+        ]
+      }
+    },
+    {
+      "story": "toolbar",
+      "section": "Usage",
+      "role": "toolbar",
+      "before": {
+        "native": [
+          "Text formatting",
+          ""
+        ],
+        "chrome": [
+          "Text formatting",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Text formatting",
+          "Text style"
+        ],
+        "chrome": [
+          "Text formatting",
+          "Text style"
+        ]
+      }
+    },
+    {
+      "story": "toolbar",
+      "section": "Vertical",
+      "role": "toolbar",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Text formatting",
+          "Text style"
+        ],
+        "chrome": [
+          "Text formatting",
+          "Text style"
+        ]
+      }
+    },
+    {
+      "story": "toolbar",
+      "section": "Attached",
+      "role": "toolbar",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Text formatting",
+          "Text style"
+        ],
+        "chrome": [
+          "Text formatting",
+          "Text style"
+        ]
+      }
+    },
+    {
+      "story": "toolbar",
+      "section": "With ButtonGroup",
+      "role": "toolbar",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Text alignment"
+        ],
+        "chrome": [
+          "Text alignment"
+        ]
+      }
+    },
+    {
+      "story": "toolbar",
+      "section": "Horizontal",
+      "role": "toolbar",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Text formatting",
+          "Text style"
+        ],
+        "chrome": [
+          "Text formatting",
+          "Text style"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Vertical",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Vertical tabs"
+        ],
+        "chrome": [
+          "Vertical tabs"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Overflow",
+      "role": "tablist",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Overflow options",
+          "Vertical overflow options"
+        ],
+        "chrome": [
+          "Overflow options",
+          "Vertical overflow options"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Disabled Tab",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Status"
+        ],
+        "chrome": [
+          "Status"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "With Separator",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Options"
+        ],
+        "chrome": [
+          "Options"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Secondary Variant",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Media"
+        ],
+        "chrome": [
+          "Media"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Secondary Variant Vertical",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Vertical tabs"
+        ],
+        "chrome": [
+          "Vertical tabs"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Alignment",
+      "role": "tablist",
+      "before": {
+        "native": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Settings",
+          "Settings",
+          "Settings",
+          "Settings",
+          "Settings",
+          "Settings"
+        ],
+        "chrome": [
+          "Settings",
+          "Settings",
+          "Settings",
+          "Settings",
+          "Settings",
+          "Settings"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Label Size",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Account settings"
+        ],
+        "chrome": [
+          "Account settings"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Sizes",
+      "role": "tablist",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Small account tabs",
+          "Medium account tabs"
+        ],
+        "chrome": [
+          "Small account tabs",
+          "Medium account tabs"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Vertical Tab Width",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Pages"
+        ],
+        "chrome": [
+          "Pages"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Wrapping Labels",
+      "role": "tablist",
+      "before": {
+        "native": [
+          "",
+          ""
+        ],
+        "chrome": [
+          "",
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Account settings",
+          "Vertical account settings"
+        ],
+        "chrome": [
+          "Account settings",
+          "Vertical account settings"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Full Width",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Messages"
+        ],
+        "chrome": [
+          "Messages"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Icon-Only Segmented Control",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Appearance"
+        ],
+        "chrome": [
+          "Appearance"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Icon-Only Toolbar Segments",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Document actions"
+        ],
+        "chrome": [
+          "Document actions"
+        ]
+      }
+    },
+    {
+      "story": "tabs",
+      "section": "Primary",
+      "role": "tablist",
+      "before": {
+        "native": [
+          ""
+        ],
+        "chrome": [
+          ""
+        ]
+      },
+      "after": {
+        "native": [
+          "Media"
+        ],
+        "chrome": [
+          "Media"
+        ]
+      }
+    }
+  ],
+  "1024x681": {
+    "before": "86c5ee02d1bd4cbffd1459b30e1a7dc93c56fa65324c41d832fd5e8c273e6816",
+    "after": "feb77f424dc1b6ea2251d07e192bd3e32ced9703c61174e416b466d122fa68e1",
+    "changes": [
+      {
+        "id": "meter/colors",
+        "candidate": "meter/colors",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          689608
+        ],
+        "webReference": [
+          22278472,
+          1934528
+        ],
+        "nativeReference": [
+          22278472,
+          1440926
+        ]
+      },
+      {
+        "id": "meter/colors",
+        "candidate": "meter/colors",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          809591
+        ],
+        "webReference": [
+          26652203,
+          2194057
+        ],
+        "nativeReference": [
+          26652203,
+          1762120
+        ]
+      },
+      {
+        "id": "meter/custom-value-scale",
+        "candidate": "meter/custom-value",
+        "theme": "light",
+        "nativeWeb": [
+          162053,
+          179992
+        ],
+        "webReference": [
+          1631887,
+          574889
+        ],
+        "nativeReference": [
+          1633562,
+          460707
+        ]
+      },
+      {
+        "id": "meter/custom-value-scale",
+        "candidate": "meter/custom-value",
+        "theme": "dark",
+        "nativeWeb": [
+          198084,
+          220922
+        ],
+        "webReference": [
+          1838901,
+          649460
+        ],
+        "nativeReference": [
+          1839919,
+          543002
+        ]
+      },
+      {
+        "id": "meter/sizes",
+        "candidate": "meter/sizes",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          353696
+        ],
+        "webReference": [
+          13053333,
+          1141112
+        ],
+        "nativeReference": [
+          13053333,
+          908614
+        ]
+      },
+      {
+        "id": "meter/sizes",
+        "candidate": "meter/sizes",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          441593
+        ],
+        "webReference": [
+          16891020,
+          1298015
+        ],
+        "nativeReference": [
+          16891020,
+          1087488
+        ]
+      },
+      {
+        "id": "meter/without-label",
+        "candidate": "meter/without-label",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          0
+        ],
+        "webReference": [
+          1128528,
+          90
+        ],
+        "nativeReference": [
+          1128528,
+          90
+        ]
+      },
+      {
+        "id": "meter/without-label",
+        "candidate": "meter/without-label",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          0
+        ],
+        "webReference": [
+          1291184,
+          106
+        ],
+        "nativeReference": [
+          1291184,
+          106
+        ]
+      },
+      {
+        "id": "progress-bar/colors",
+        "candidate": "progress-bar/colors",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          689608
+        ],
+        "webReference": [
+          23091336,
+          1934528
+        ],
+        "nativeReference": [
+          23091336,
+          1440926
+        ]
+      },
+      {
+        "id": "progress-bar/colors",
+        "candidate": "progress-bar/colors",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          809591
+        ],
+        "webReference": [
+          27366891,
+          2194057
+        ],
+        "nativeReference": [
+          27366891,
+          1762120
+        ]
+      },
+      {
+        "id": "progress-bar/indeterminate",
+        "candidate": "progress-bar/indeterminate",
+        "theme": "light",
+        "nativeWeb": [
+          121832,
+          86770
+        ],
+        "webReference": [
+          874157,
+          87365
+        ],
+        "nativeReference": [
+          895455,
+          19457
+        ]
+      },
+      {
+        "id": "progress-bar/indeterminate",
+        "candidate": "progress-bar/indeterminate",
+        "theme": "dark",
+        "nativeWeb": [
+          135307,
+          101409
+        ],
+        "webReference": [
+          1018328,
+          102752
+        ],
+        "nativeReference": [
+          1049285,
+          46929
+        ]
+      },
+      {
+        "id": "progress-bar/sizes",
+        "candidate": "progress-bar/sizes",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          353696
+        ],
+        "webReference": [
+          14143295,
+          1141116
+        ],
+        "nativeReference": [
+          14143295,
+          908618
+        ]
+      },
+      {
+        "id": "progress-bar/sizes",
+        "candidate": "progress-bar/sizes",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          441593
+        ],
+        "webReference": [
+          16253249,
+          1298056
+        ],
+        "nativeReference": [
+          16253249,
+          1087529
+        ]
+      },
+      {
+        "id": "progress-bar/without-label",
+        "candidate": "progress-bar/without-label",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          0
+        ],
+        "webReference": [
+          1269760,
+          90
+        ],
+        "nativeReference": [
+          1269760,
+          90
+        ]
+      },
+      {
+        "id": "progress-bar/without-label",
+        "candidate": "progress-bar/without-label",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          0
+        ],
+        "webReference": [
+          1423264,
+          106
+        ],
+        "nativeReference": [
+          1423264,
+          106
+        ]
+      }
+    ]
+  },
+  "360x640": {
+    "before": "045c7c11d1b08d4c87ff90c728164c3a8f177398a7bd42fd1dc15b56cdd40cdf",
+    "after": "23b8b4e2578c1c1fc0de165c4629b11ad76d3bb87cabe1abc0fd8ab2b6d4a1ec",
+    "changes": [
+      {
+        "id": "meter/colors",
+        "candidate": "meter/colors",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          689608
+        ],
+        "webReference": [
+          22278472,
+          1934528
+        ],
+        "nativeReference": [
+          22278472,
+          1440926
+        ]
+      },
+      {
+        "id": "meter/colors",
+        "candidate": "meter/colors",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          809591
+        ],
+        "webReference": [
+          26652203,
+          2194057
+        ],
+        "nativeReference": [
+          26652203,
+          1762120
+        ]
+      },
+      {
+        "id": "meter/custom-value-scale",
+        "candidate": "meter/custom-value",
+        "theme": "light",
+        "nativeWeb": [
+          162053,
+          179992
+        ],
+        "webReference": [
+          1631887,
+          574889
+        ],
+        "nativeReference": [
+          1633562,
+          460707
+        ]
+      },
+      {
+        "id": "meter/custom-value-scale",
+        "candidate": "meter/custom-value",
+        "theme": "dark",
+        "nativeWeb": [
+          198084,
+          220922
+        ],
+        "webReference": [
+          1838901,
+          649460
+        ],
+        "nativeReference": [
+          1839919,
+          543002
+        ]
+      },
+      {
+        "id": "meter/sizes",
+        "candidate": "meter/sizes",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          353696
+        ],
+        "webReference": [
+          13053333,
+          1141112
+        ],
+        "nativeReference": [
+          13053333,
+          908614
+        ]
+      },
+      {
+        "id": "meter/sizes",
+        "candidate": "meter/sizes",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          441593
+        ],
+        "webReference": [
+          16891020,
+          1298015
+        ],
+        "nativeReference": [
+          16891020,
+          1087488
+        ]
+      },
+      {
+        "id": "meter/without-label",
+        "candidate": "meter/without-label",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          0
+        ],
+        "webReference": [
+          1128528,
+          90
+        ],
+        "nativeReference": [
+          1128528,
+          90
+        ]
+      },
+      {
+        "id": "meter/without-label",
+        "candidate": "meter/without-label",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          0
+        ],
+        "webReference": [
+          1291184,
+          106
+        ],
+        "nativeReference": [
+          1291184,
+          106
+        ]
+      },
+      {
+        "id": "progress-bar/colors",
+        "candidate": "progress-bar/colors",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          689608
+        ],
+        "webReference": [
+          23091336,
+          1934528
+        ],
+        "nativeReference": [
+          23091336,
+          1440926
+        ]
+      },
+      {
+        "id": "progress-bar/colors",
+        "candidate": "progress-bar/colors",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          809591
+        ],
+        "webReference": [
+          27366891,
+          2194057
+        ],
+        "nativeReference": [
+          27366891,
+          1762120
+        ]
+      },
+      {
+        "id": "progress-bar/indeterminate",
+        "candidate": "progress-bar/indeterminate",
+        "theme": "light",
+        "nativeWeb": [
+          121832,
+          86770
+        ],
+        "webReference": [
+          874157,
+          87365
+        ],
+        "nativeReference": [
+          895455,
+          19457
+        ]
+      },
+      {
+        "id": "progress-bar/indeterminate",
+        "candidate": "progress-bar/indeterminate",
+        "theme": "dark",
+        "nativeWeb": [
+          135307,
+          101409
+        ],
+        "webReference": [
+          1018328,
+          102752
+        ],
+        "nativeReference": [
+          1049285,
+          46929
+        ]
+      },
+      {
+        "id": "progress-bar/sizes",
+        "candidate": "progress-bar/sizes",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          353696
+        ],
+        "webReference": [
+          14143295,
+          1141116
+        ],
+        "nativeReference": [
+          14143295,
+          908618
+        ]
+      },
+      {
+        "id": "progress-bar/sizes",
+        "candidate": "progress-bar/sizes",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          441593
+        ],
+        "webReference": [
+          16253248,
+          1298055
+        ],
+        "nativeReference": [
+          16253248,
+          1087528
+        ]
+      },
+      {
+        "id": "progress-bar/without-label",
+        "candidate": "progress-bar/without-label",
+        "theme": "light",
+        "nativeWeb": [
+          0,
+          0
+        ],
+        "webReference": [
+          1269760,
+          90
+        ],
+        "nativeReference": [
+          1269760,
+          90
+        ]
+      },
+      {
+        "id": "progress-bar/without-label",
+        "candidate": "progress-bar/without-label",
+        "theme": "dark",
+        "nativeWeb": [
+          0,
+          0
+        ],
+        "webReference": [
+          1423264,
+          106
+        ],
+        "nativeReference": [
+          1423264,
+          106
+        ]
+      }
+    ]
+  }
+}

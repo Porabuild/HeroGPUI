@@ -1,6 +1,8 @@
 //! DatePicker.
 
 use super::*;
+use crate::a11y::ControlA11y as _;
+use crate::time_field::{HourCycle, TimeGranularity, TimeState};
 
 /// The complete state passed to [`DatePicker::content`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -60,6 +62,12 @@ pub struct DatePicker {
     label: Option<SharedString>,
     trigger_indicator: Option<gpui::AnyElement>,
     on_change: Option<OnChange>,
+    clock: Option<PickerClock<1>>,
+    time_label: Option<SharedString>,
+    zone_label: Option<SharedString>,
+    force_zeros: bool,
+    form_clock: Rc<RefCell<Option<ClockDefaults<1>>>>,
+    form_restore: std::sync::Arc<dyn Fn(&mut Window, &mut App) + 'static>,
     form_state: Rc<RefCell<crate::form::LiveFormFieldState>>,
     form_is_disabled: Rc<Cell<bool>>,
     form_default: Rc<RefCell<Option<Date>>>,
@@ -181,6 +189,40 @@ impl DatePicker {
         self
     }
 
+    /// Shares a local time between the inline segments and an optional
+    /// popover editor. Constraints and the change callback remain date-based.
+    pub fn time(
+        mut self,
+        state: Entity<TimeState>,
+        precision: TimeGranularity,
+        cycle: HourCycle,
+    ) -> Self {
+        self.clock = Some(PickerClock {
+            times: [state],
+            precision,
+            cycle,
+        });
+        self
+    }
+
+    /// Adds a labelled time editor below the calendar when time is bound.
+    pub fn time_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.time_label = Some(label.into());
+        self
+    }
+
+    /// Display-only zone suffix. The caller owns conversion to local time.
+    pub fn time_zone_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.zone_label = Some(label.into());
+        self
+    }
+
+    /// Pads numeric month, day and hour segments in both editors.
+    pub fn should_force_leading_zeros(mut self, force: bool) -> Self {
+        self.force_zeros = force;
+        self
+    }
+
     /// Creates a date picker bound to `state`.
     pub fn new(state: Entity<CalendarState>) -> Self {
         let form_state = date_picker_form_state(state.entity_id().as_u64());
@@ -188,6 +230,8 @@ impl DatePicker {
         let form_default = Rc::new(RefCell::new(None));
         let form_on_change: Rc<RefCell<Option<OnChange>>> = Rc::new(RefCell::new(None));
         let form_field_state = Rc::new(RefCell::new(None::<Entity<crate::input::InputState>>));
+        let form_clock = Rc::new(RefCell::new(None::<ClockDefaults<1>>));
+        let restore_clock = form_clock.clone();
         let restore_form_state = Rc::downgrade(&form_state);
         let restore_is_disabled = form_is_disabled.clone();
         let restore_default = form_default.clone();
@@ -200,6 +244,11 @@ impl DatePicker {
         let restore: std::sync::Arc<dyn Fn(&mut Window, &mut App)> =
             std::sync::Arc::new(move |window, cx| {
                 let date = *restore_default.borrow();
+                let clock = restore_clock
+                    .borrow()
+                    .as_ref()
+                    .map(|defaults| defaults.restore(cx));
+                let text = endpoint_text(date, clock.as_ref(), 0, cx);
                 restore_state.update(&mut *cx, |state, cx| {
                     state.selected = date;
                     state.selected_dates = date.into_iter().collect();
@@ -211,7 +260,7 @@ impl DatePicker {
                     cx.notify();
                 });
                 if let Some(field_state) = restore_field_state.borrow().clone() {
-                    let text = date.map_or_default(|date| date.format_iso());
+                    let text = text.clone();
                     field_state.update(cx, |state, cx| {
                         state.set_value(text);
                         cx.notify();
@@ -219,9 +268,7 @@ impl DatePicker {
                 }
                 if let Some(state) = restore_form_state.upgrade() {
                     let mut state = state.borrow_mut();
-                    state.value = crate::form::FormValue::Text(
-                        date.map_or_default(|date| date.format_iso()).into(),
-                    );
+                    state.value = crate::form::FormValue::Text(text.into());
                     state.is_invalid = false;
                     state.is_successful = !restore_is_disabled.get();
                 }
@@ -229,7 +276,7 @@ impl DatePicker {
                     callback(&date, window, cx);
                 }
             });
-        form_state.borrow_mut().restore = Some(restore);
+        // Only a registered form field owns the reset callback.
         Self {
             locale: None,
             content: None,
@@ -254,6 +301,12 @@ impl DatePicker {
             label: None,
             trigger_indicator: None,
             on_change: None,
+            clock: None,
+            time_label: None,
+            zone_label: None,
+            force_zeros: false,
+            form_clock,
+            form_restore: restore,
             form_state,
             form_is_disabled,
             form_default,
@@ -277,7 +330,13 @@ impl DatePicker {
         let name = self.name.clone()?;
         self.form_is_disabled.set(self.is_disabled);
         let selected = self.state.read(cx).selected();
-        let text = selected.map_or_default(|d| d.format_iso());
+        self.form_state.borrow_mut().restore = Some(self.form_restore.clone());
+        if let Some(clock) = &self.clock {
+            self.form_clock
+                .borrow_mut()
+                .get_or_insert_with(|| ClockDefaults::capture(clock, cx));
+        }
+        let text = endpoint_text(selected, self.clock.as_ref(), 0, cx);
         if self.form_default.borrow().is_none() {
             *self.form_default.borrow_mut() = self.state.read(cx).selected;
         }
@@ -444,7 +503,7 @@ impl RenderOnce for DatePicker {
         );
         let open = is_open && !self.is_disabled;
         let selected = self.state.read(cx).selected;
-        let selected_text = selected.map_or_default(|date| date.format_iso());
+        let selected_text = endpoint_text(selected, self.clock.as_ref(), 0, cx);
         self.form_state.borrow_mut().value =
             crate::form::FormValue::Text(selected_text.clone().into());
         let initial_text = selected_text.clone();
@@ -702,10 +761,11 @@ impl RenderOnce for DatePicker {
         let trigger_open_own = open_own.clone();
         let trigger_open_cb = self.on_open_change.clone();
         let trigger_indicator = self.trigger_indicator.unwrap_or_else(|| {
+            // IconCalendar is 1em inside the size-4 slot of a text-sm trigger.
             gpui::svg()
-                .size(px(16.))
+                .size(px(14.))
                 .path(icons::CALENDAR)
-                .text_color(cx.colors().muted)
+                .text_color(cx.colors().field.placeholder)
                 .into_any_element()
         });
         let mut trigger = gpui::div()
@@ -738,12 +798,24 @@ impl RenderOnce for DatePicker {
         // `useDatePicker` derives the trigger from `useOverlayTrigger`, so
         // it is a button with `aria-expanded`. `aria-haspopup` has no gpui
         // builder (see `crate::a11y`).
-        trigger = trigger
-            .a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::labelled(crate::i18n::ui_string(crate::i18n::UiString::Calendar, cx)),
-            )
-            .a11y_expanded(is_open);
+        if self.is_disabled {
+            trigger = trigger.opacity(cx.layout().disabled_opacity);
+        }
+        trigger = trigger.map(|el| {
+            a11y::observe(el, cx, Some(&trigger_focus), |el| {
+                el.a11y_named(
+                    a11y::Role::Button,
+                    &a11y::Name::labelled(crate::i18n::ui_string(
+                        crate::i18n::UiString::Calendar,
+                        cx,
+                    )),
+                )
+                .a11y_expanded(open)
+                .a11y_state(a11y::ControlState::disabled(
+                    self.is_disabled || self.is_read_only,
+                ))
+            })
+        });
         if !self.is_disabled && !self.is_read_only {
             let focus_on_press = trigger_focus.clone();
             let trigger_initiator = initiator.clone();
@@ -775,7 +847,16 @@ impl RenderOnce for DatePicker {
         if !self.is_disabled && !self.is_read_only {
             trigger = crate::util::record_focus_bounds(trigger, &trigger_focus, window, cx);
         }
+        let field_clock = self.clock.clone();
+        let field_input = field_state.clone();
         let mut date_field = DateField::new(field_state.clone())
+            .should_force_leading_zeros(self.force_zeros)
+            .when_some(self.clock.as_ref(), |field, clock| {
+                field
+                    .granularity(clock.granularity())
+                    .hour_cycle(clock.cycle)
+                    .inline_zone(self.zone_label.clone())
+            })
             .embedded(false)
             .full_width(true)
             .is_disabled(self.is_disabled)
@@ -824,8 +905,11 @@ impl RenderOnce for DatePicker {
                     cx.notify();
                 });
                 if date.is_none() || valid_date.is_some() {
+                    if let Some(clock) = &field_clock {
+                        clock.accept_edit(0, &field_input, cx);
+                    }
                     form_state.borrow_mut().value = crate::form::FormValue::Text(
-                        valid_date.map_or_default(|date| date.format_iso()).into(),
+                        endpoint_text(valid_date, field_clock.as_ref(), 0, cx).into(),
                     );
                 }
                 if date.is_none() || valid_date.is_some() {
@@ -838,7 +922,11 @@ impl RenderOnce for DatePicker {
         // `useDatePicker` is `role: 'group'` on the field box.
         let field = gpui::div()
             .id(base_id.clone())
-            .a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+                })
+            })
             .w_full()
             .child(date_field);
         let anchor_bounds = window
@@ -918,6 +1006,7 @@ impl RenderOnce for DatePicker {
             // picker snapshot and the bound field's — on the next render.
             let pick_validation = validation_display.clone();
             let pick_field_state = field_state.clone();
+            let calendar_clock = self.clock.clone();
             cal = cal.on_change(move |d, window, cx| {
                 if !panel_open_for_change {
                     return;
@@ -928,8 +1017,9 @@ impl RenderOnce for DatePicker {
                     cx.notify();
                 });
                 let mut form_state = form_state.borrow_mut();
-                form_state.value =
-                    crate::form::FormValue::Text(d.map_or_default(|date| date.format_iso()).into());
+                form_state.value = crate::form::FormValue::Text(
+                    endpoint_text(*d, calendar_clock.as_ref(), 0, cx).into(),
+                );
                 form_state.is_invalid = crate::validation::resolve(
                     calendar_forced_invalid,
                     &calendar_validation_errors,
@@ -961,7 +1051,32 @@ impl RenderOnce for DatePicker {
                     "date-picker-popover",
                     element_id::scoped(&base_id, "popover"),
                 )
-                .child(cal),
+                .child(cal)
+                .when_some(
+                    self.clock.zip(self.time_label),
+                    |panel, (clock, label)| {
+                        let notify = self.on_change.clone();
+                        let state = self.state.clone();
+                        panel.flex().flex_col().gap(px(12.)).child(
+                            crate::time_field::TimeField::new(clock.times[0].clone())
+                                .label(label)
+                                .variant(herogpui_core::FieldVariant::Secondary)
+                                .granularity(clock.precision)
+                                .hour_cycle(clock.cycle)
+                                .should_force_leading_zeros(self.force_zeros)
+                                .is_disabled(!panel_open)
+                                .is_read_only(self.is_read_only)
+                                .sx(|el| el.flex_row().items_center().justify_between().flex_none())
+                                .on_change(move |_, window, cx| {
+                                    let date = state.read(cx).selected;
+                                    if let Some(cb) = &notify {
+                                        cb(&date, window, cx);
+                                    }
+                                    window.refresh();
+                                }),
+                        )
+                    },
+                ),
                 dismissal_token,
                 move |window, cx| {
                     if !panel_open_for_dismissal {

@@ -142,6 +142,43 @@ fn click_activates_once_and_closes(cx: &mut TestAppContext) {
     );
 }
 
+/// React Aria useMenuItem distinguishes keyboard selection from a click.
+/// Space selects a radio row without dismissing. Enter commits and closes.
+#[gpui::test]
+fn single_select_space_keeps_the_menu_and_enter_restores_the_trigger(cx: &mut TestAppContext) {
+    let opens = events();
+    let picked = events();
+    let log = opens.clone();
+    let keys = picked.clone();
+    let cx = open_host(cx, move || {
+        let log = log.clone();
+        let keys = keys.clone();
+        Dropdown::uncontrolled(
+            "sort",
+            Button::new("sort-button").label("Sort"),
+            vec![MenuItem::new("name", "Name"), MenuItem::new("date", "Date")],
+        )
+        .selection_mode(SelectionMode::Single)
+        .on_selection_change(move |values, _, _| {
+            keys.borrow_mut()
+                .extend(values.iter().map(ToString::to_string));
+        })
+        .on_open_change(move |open, _, _| log.borrow_mut().push(open.to_string()))
+        .into_any_element()
+    });
+    press(cx, "tab");
+    let trigger = cx.update(|window, cx| window.focused(cx).unwrap());
+    press(cx, "enter");
+    press(cx, "space");
+    assert_eq!(picked.borrow().as_slice(), ["name"]);
+    assert_eq!(opens.borrow().as_slice(), ["true"]);
+    press(cx, "down");
+    press(cx, "enter");
+    assert_eq!(picked.borrow().as_slice(), ["name", "date"]);
+    assert_eq!(opens.borrow().as_slice(), ["true", "false"]);
+    cx.update(|window, _| assert!(trigger.is_focused(window)));
+}
+
 #[gpui::test]
 fn enter_activates_once_and_closes(cx: &mut TestAppContext) {
     let actions = events();

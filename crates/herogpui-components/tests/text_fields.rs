@@ -94,6 +94,106 @@ fn near(value: Pixels, expected: f32) -> bool {
 // ---------------------------------------------------------------------------
 
 #[gpui::test]
+fn field_labels_focus_only_the_associated_enabled_control(cx: &mut TestAppContext) {
+    let first = cx.new(|cx| InputState::new(cx));
+    let second = cx.new(|cx| InputState::new(cx));
+    let disabled = cx.new(|cx| InputState::new(cx));
+    let states = (first.clone(), second.clone(), disabled.clone());
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(TextField::new(&states.0).label("Name").is_required(true))
+            .child(TextArea::new(&states.1).label("Bio").is_invalid(true))
+            .child(TextField::new(&states.2).label("ID").is_disabled(true))
+            .into_any_element()
+    });
+    click(cx, 8., 10.);
+    press(cx, "a");
+    click(cx, 8., 60. + 10.);
+    press(cx, "b");
+    click(cx, 8., 60. + 80. + 10.);
+    assert!(!cx.update(|window, app| disabled.read(app).focus_handle(app).is_focused(window)));
+    assert_eq!(first.read_with(cx, |s, _| s.value().to_owned()), "a");
+    assert_eq!(second.read_with(cx, |s, _| s.value().to_owned()), "b");
+}
+
+/// The tagged Validation example conditionally mounts either the helper
+/// or the error. A one-line swap must not shrink the field in mid-transition.
+#[gpui::test]
+fn conditional_field_messages_keep_their_slot_during_edits(cx: &mut TestAppContext) {
+    let invalid = std::rc::Rc::new(std::cell::Cell::new(false));
+    let flag = invalid.clone();
+    let state = cx.new(|cx| InputState::new(cx));
+    let cx = open_host(cx, move || {
+        let field = TextArea::new(&state).full_width().label("Bio");
+        gpui::div()
+            .w(px(256.))
+            .debug_selector(|| "message-swap".into())
+            .child(if flag.get() {
+                field.is_invalid(true).error_message("Too short")
+            } else {
+                field.description("Minimum 20 characters")
+            })
+            .into_any_element()
+    });
+    for show_error in [false, true, false, true, false] {
+        invalid.set(show_error);
+        flush_frame(cx);
+        let bounds = box_bounds(cx, "message-swap");
+        assert_eq!(bounds.size.height, px(20. + 4. + 56. + 4. + 16.));
+        let scene = harness::painted(cx);
+        let danger = cx.update(|_, cx| cx.colors().danger.color);
+        assert_eq!(
+            scene
+                .quads
+                .iter()
+                .any(|q| q.border_color == danger && scene.bounds(q).size.width == px(258.)),
+            show_error
+        );
+    }
+}
+
+/// After blur there is no caret timer. Only the 150ms box-shadow
+/// transition can keep requesting frames on an otherwise idle field.
+#[gpui::test]
+fn input_ring_fades_on_blur_and_snaps_with_reduced_motion(cx: &mut TestAppContext) {
+    use std::time::Duration;
+    for (multiline, reduce) in [(false, false), (true, false), (false, true), (true, true)] {
+        let state = cx.new(|cx| InputState::new(cx));
+        if reduce {
+            harness::still();
+        }
+        let cx = open_host(cx, move || {
+            if multiline {
+                TextArea::new(&state).full_width().into_any_element()
+            } else {
+                Input::new(&state).into_any_element()
+            }
+        });
+        let frame =
+            |cx: &mut VisualTestContext| cx.update(|window, cx| window.simulate_next_frame(cx));
+        press(cx, "tab");
+        flush_frame(cx);
+        cx.executor().advance_clock(Duration::from_millis(175));
+        frame(cx);
+        cx.update(|window, app| window.blur(app));
+        flush_frame(cx);
+        frame(cx);
+        cx.executor().advance_clock(Duration::from_millis(60));
+        assert_eq!(
+            frame(cx) > 0,
+            !reduce,
+            "multiline={multiline}, reduce={reduce}"
+        );
+        cx.executor().advance_clock(Duration::from_millis(120));
+        frame(cx);
+        flush_frame(cx);
+        assert_eq!(frame(cx), 0, "blur animation must settle");
+    }
+}
+
+#[gpui::test]
 fn text_field_accepts_platform_text_without_a_printable_key(cx: &mut TestAppContext) {
     let changes = events();
     let recorded = changes.clone();
@@ -848,6 +948,54 @@ fn search_field_custom_clear_icon_preserves_clear_behavior(cx: &mut TestAppConte
 // ---------------------------------------------------------------------------
 
 #[gpui::test]
+fn input_otp_committed_text_and_printable_keys_share_the_slots(cx: &mut TestAppContext) {
+    let changes = events();
+    let recorded = changes.clone();
+    let completes = events();
+    let completed = completes.clone();
+    let state = cx.new(|cx| OtpState::with_length(cx, 6));
+    let view = state.clone();
+    let cx = open_host(cx, move || {
+        let changes = changes.clone();
+        let completes = completes.clone();
+        InputOTP::new(view.clone())
+            .separator()
+            .on_change(move |code, _, _| changes.borrow_mut().push(code.to_owned()))
+            .on_complete(move |code, _, _| completes.borrow_mut().push(code.to_owned()))
+            .into_any_element()
+    });
+    let commit = |cx: &mut VisualTestContext, text: &str| {
+        cx.update(|window, app| {
+            window.dispatch_keystroke(
+                gpui::Keystroke {
+                    key: "unidentified".into(),
+                    key_char: Some(text.into()),
+                    modifiers: Modifiers::default(),
+                },
+                app,
+            );
+        });
+        flush_frame(cx);
+    };
+    click(cx, 19., 20.);
+    commit(cx, "abc");
+    assert!(recorded.borrow().is_empty());
+    commit(cx, "12-3");
+    assert_eq!(state.read_with(cx, |state, _| state.code()), "123");
+    press(cx, "4");
+    commit(cx, "567");
+    assert_eq!(recorded.borrow().as_slice(), ["123", "1234", "123456"]);
+    assert_eq!(completed.borrow().as_slice(), ["123456"]);
+    press(cx, "backspace");
+    assert_eq!(state.read_with(cx, |state, _| state.code()), "12345");
+    // With the separator the fourth slot spans 152..190. The old
+    // pitch-only hit test incorrectly mapped x=188 to the fifth slot.
+    click(cx, 188., 20.);
+    commit(cx, "8");
+    assert_eq!(state.read_with(cx, |state, _| state.code()), "12385");
+}
+
+#[gpui::test]
 fn input_otp_fills_and_advances(cx: &mut TestAppContext) {
     let changes = events();
     let recorded = changes.clone();
@@ -970,6 +1118,55 @@ fn input_otp_value_builder_seeds_once_and_never_clobbers_edits(cx: &mut TestAppC
         ["129"],
         "the seeded-then-edited code reports exactly once, from the keystroke"
     );
+}
+
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn input_otp_exposes_disabled_and_invalid_independently(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::observer::{self, Observer, PaintedControl};
+    thread_local! {
+        static FRAME: std::cell::RefCell<Vec<PaintedControl>> = const { std::cell::RefCell::new(Vec::new()) };
+    }
+    let locked = cx.new(|cx| OtpState::with_length(cx, 4));
+    let rejected = cx.new(|cx| OtpState::with_length(cx, 4));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(InputOTP::new(locked.clone()).is_disabled(true))
+            .child(InputOTP::new(rejected.clone()).is_invalid(true))
+            .into_any_element()
+    });
+    cx.update(|window, cx| {
+        cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+        observer::begin_frame(window, cx);
+        window.draw(cx).clear(cx);
+    });
+    let controls = FRAME.take();
+    assert_eq!(controls.len(), 2);
+    assert!(controls[0].node.is_disabled());
+    assert!(controls[0].node.invalid().is_none());
+    assert!(!controls[1].node.is_disabled());
+    assert!(controls[1].node.invalid().is_some());
+}
+
+#[gpui::test]
+fn input_otp_letters_only_filters_keys_insertions_and_paste(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| OtpState::with_length(cx, 6));
+    let view = state.clone();
+    let cx = open_host(cx, move || {
+        InputOTP::new(view.clone())
+            .pattern(OtpPattern::Any)
+            .pattern_filter(|ch| ch.is_ascii_alphabetic())
+            .into_any_element()
+    });
+    click(cx, 19., 20.);
+    press(cx, "1");
+    press(cx, "a");
+    cx.simulate_input("B2c");
+    cx.write_to_clipboard(gpui::ClipboardItem::new_string("D-3eF".to_owned()));
+    press(cx, "ctrl-v");
+    assert_eq!(cx.update(|_, cx| state.read(cx).code()), "aBcDeF");
 }
 
 #[gpui::test]
@@ -1580,6 +1777,35 @@ fn input_group_full_width_stretches_the_outer_wrapper(cx: &mut TestAppContext) {
         "without full_width the group must hug its content, got {}",
         f32::from(plain_bounds.size.width)
     );
+}
+
+#[gpui::test]
+fn input_group_stacked_textarea_reserves_both_toolbar_rows(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| InputState::new(cx));
+    let entity = state.entity_id().as_u64();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(400.))
+            .child(
+                InputGroup::new()
+                    .stacked(true)
+                    .full_width(true)
+                    .prefix(gpui::div().size(px(32.)))
+                    .text_area(TextArea::new(state.clone()).rows(5))
+                    .suffix(gpui::div().size(px(36.))),
+            )
+            .into_any_element()
+    });
+    flush_frame(cx);
+    let mut bounds = |part| cx.debug_bounds(input_group_probe(entity, part)).unwrap();
+    let group = bounds("group");
+    let prefix = bounds("prefix");
+    let suffix = bounds("suffix");
+    assert_eq!(prefix.size.width, group.size.width);
+    assert_eq!(suffix.size.width, group.size.width);
+    assert_eq!(prefix.top() - group.top(), px(8.));
+    assert_eq!(suffix.top() - prefix.bottom(), px(116.));
+    assert_eq!(group.bottom() - suffix.bottom(), px(8.));
 }
 
 #[gpui::test]
@@ -2388,6 +2614,130 @@ fn input_group_probe(entity: u64, suffix: &str) -> &'static str {
     Box::leak(format!("input-group-{entity}-{suffix}").into_boxed_str())
 }
 
+#[gpui::test]
+fn responsive_input_height_tracks_the_viewport_and_preserves_overrides(cx: &mut TestAppContext) {
+    let plain = cx.new(|cx| InputState::new(cx));
+    let custom = cx.new(|cx| InputState::new(cx));
+    let search = cx.new(|cx| InputState::new(cx));
+    let number = cx.new(|cx| NumberState::new(cx, 1024.));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                gpui::div()
+                    .debug_selector(|| "plain".to_owned())
+                    .child(Input::new(plain.clone())),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "custom".to_owned())
+                    .child(Input::new(custom.clone()).height(px(28.))),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "search".to_owned())
+                    .child(SearchField::new(search.clone())),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "number".to_owned())
+                    .child(NumberField::new(number.clone())),
+            )
+            .into_any_element()
+    });
+    for (width, expected) in [(639., 40.), (640., 36.), (641., 36.), (360., 40.)] {
+        cx.simulate_resize(gpui::size(px(width), px(600.)));
+        flush_frame(cx);
+        assert_eq!(box_bounds(cx, "plain").size.height, px(expected));
+        assert_eq!(box_bounds(cx, "custom").size.height, px(28.));
+        assert_eq!(box_bounds(cx, "search").size.height, px(36.));
+        assert_eq!(box_bounds(cx, "number").size.height, px(36.));
+    }
+}
+
+#[gpui::test]
+fn textarea_drag_resizes_only_the_gripped_field_without_editing(cx: &mut TestAppContext) {
+    let first = cx.new(|cx| InputState::with_value(cx, "unchanged"));
+    let second = cx.new(|cx| InputState::new(cx));
+    let view = first.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .w(px(260.))
+            .child(
+                gpui::div()
+                    .debug_selector(|| "resizable".into())
+                    .child(TextArea::new(&view).full_width().rows(3)),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "neighbor".into())
+                    .child(TextArea::new(&second).full_width().rows(3).resizable(false)),
+            )
+            .into_any_element()
+    });
+    cx.simulate_resize(gpui::size(px(960.), px(600.)));
+    flush_frame(cx);
+    let drag = |cx: &mut VisualTestContext, target: &'static str, dy: f32| {
+        let from = box_bounds(cx, target).bottom_right() - point(px(6.), px(6.));
+        let to = from + point(px(0.), px(dy));
+        cx.simulate_mouse_move(from, None, Modifiers::none());
+        cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
+        cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::none());
+        cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+        flush_frame(cx);
+    };
+    drag(cx, "neighbor", 70.);
+    assert_eq!(box_bounds(cx, "neighbor").size.height, px(76.));
+    drag(cx, "resizable", 70.);
+    assert_eq!(box_bounds(cx, "resizable").size.height, px(146.));
+    assert_eq!(box_bounds(cx, "neighbor").size.height, px(76.));
+    drag(cx, "resizable", -130.);
+    assert_eq!(box_bounds(cx, "resizable").size.height, px(38.));
+    first.read_with(cx, |state, _| assert_eq!(state.value(), "unchanged"));
+}
+
+#[gpui::test]
+fn textarea_resolves_rows_at_render_and_last_height_builder_wins(cx: &mut TestAppContext) {
+    let states = (0..4)
+        .map(|_| cx.new(|cx| InputState::new(cx)))
+        .collect::<Vec<_>>();
+    let cx = open_host(cx, move || {
+        let sample = |id: &'static str, area: TextArea| {
+            gpui::div()
+                .debug_selector(move || id.to_owned())
+                .child(area)
+        };
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(sample("default", TextArea::new(&states[0])))
+            .child(sample("one", TextArea::new(&states[1]).rows(1)))
+            .child(sample(
+                "rows",
+                TextArea::new(&states[2]).height(px(128.)).rows(3),
+            ))
+            .child(sample(
+                "fixed",
+                TextArea::new(&states[3]).rows(6).height(px(128.)),
+            ))
+            .into_any_element()
+    });
+    for (width, line) in [(639., 24.), (640., 20.), (360., 24.), (1024., 20.)] {
+        cx.simulate_resize(gpui::size(px(width), px(600.)));
+        flush_frame(cx);
+        assert_eq!(box_bounds(cx, "default").size.height, px(line * 2. + 16.));
+        assert_eq!(
+            box_bounds(cx, "one").size.height,
+            px(line + 16.).max(px(38.))
+        );
+        assert_eq!(box_bounds(cx, "rows").size.height, px(line * 3. + 16.));
+        assert_eq!(box_bounds(cx, "fixed").size.height, px(128.));
+    }
+}
+
 /// The default box is v3's 36px `.input`, and `height` replaces that one
 /// value. Both boxes are measured; the assertion is that the default equals
 /// the component's own constant and that the override differs from it by the
@@ -2470,9 +2820,8 @@ fn input_padding_x_moves_the_content_origin_by_the_requested_delta(cx: &mut Test
     );
 }
 
-/// `is_bare(true)` drops the chrome the variant would paint. The measurable
-/// trace of that chrome is the invalid state's 1px border, which insets the
-/// content: a bare field carries none of it, and `is_bare(false)` keeps it.
+/// The pinned invalid outline sits outside the field. Bare fields drop
+/// the outline, while both fields keep their 12px content inset.
 #[gpui::test]
 fn is_bare_drops_the_chrome_the_variant_would_paint(cx: &mut TestAppContext) {
     let bare_state = cx.new(|cx| InputState::new(cx));
@@ -2500,12 +2849,18 @@ fn is_bare_drops_the_chrome_the_variant_would_paint(cx: &mut TestAppContext) {
 
     let bare = box_bounds(cx, "bare-probe");
     let chromed = box_bounds(cx, "chromed-probe");
-    assert!(
-        chromed.origin.x > bare.origin.x,
-        "the chromed invalid field must paint the danger border that insets \
-         its content; the bare one must paint no chrome at all: \
-         bare={bare:?} chromed={chromed:?}"
-    );
+    assert_eq!(chromed.origin.x, bare.origin.x);
+    let danger = cx.update(|_, cx| cx.colors().danger.color);
+    let scene = harness::painted(cx);
+    let outlines: Vec<_> = scene
+        .quads
+        .iter()
+        .filter(|q| q.border_color == danger && scene.borders(q).map(px) == [px(1.); 4])
+        .map(|q| scene.bounds(q))
+        .collect();
+    assert_eq!(outlines.len(), 1, "only the chromed field has an outline");
+    assert_eq!(outlines[0].top(), px(35.));
+    assert_eq!(outlines[0].size.height, px(38.));
     assert!(
         near(bare.origin.x, 12.),
         "a bare field must keep only its own padding, got {bare:?}"
@@ -3543,4 +3898,18 @@ fn color_field_static_bare_drops_the_invalid_border(cx: &mut TestAppContext) {
         "the chromed invalid field must paint the danger border that insets \
          its suffix: chromed={chromed_invalid:?} valid={valid:?}"
     );
+}
+
+#[gpui::test]
+fn input_group_invalid_outline_keeps_the_editor_height(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| InputState::new(cx));
+    let probe = input_group_probe(state.entity_id().as_u64(), "group");
+    let cx = open_host(cx, move || {
+        InputGroup::new()
+            .is_invalid(true)
+            .full_width(true)
+            .input(Input::new(state.clone()))
+            .into_any_element()
+    });
+    assert_eq!(cx.debug_bounds(probe).unwrap().size.height, px(36.));
 }

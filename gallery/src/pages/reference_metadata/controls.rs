@@ -449,8 +449,8 @@ const SLIDER_STATES: &[StateDoc] = &[
     StateDoc {
         state: "Vertical",
         selector: ".slider[data-orientation=\"vertical\"]",
-        description: "Values increase from bottom to top.",
-        rust: "Orientation::Vertical",
+        description: "Values increase from bottom to top. The output sits above the track and the label below it.",
+        rust: "Orientation::Vertical + vertical_track_height(px)",
         status: ImplementationStatus::Implemented,
     },
     StateDoc {
@@ -501,7 +501,7 @@ const SLIDER_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".slider",
         value: "grid w-full gap-1",
-        description: "Root layout with label and output above the track.",
+        description: "Horizontal sliders share a caption row. Vertical sliders center the output and label on opposite ends with 8px gaps.",
         rust: "Slider::render flex_col + gap(px(4.))",
         status: ImplementationStatus::Partial,
     },
@@ -549,8 +549,8 @@ const SLIDER_STYLING: &[StyleDoc] = &[
     },
     StyleDoc {
         class_or_token: ".slider[data-disabled=\"true\"]",
-        value: "status-disabled; label opacity 100%",
-        description: "Whole-slider disabled treatment.",
+        value: "status-disabled; opacity-disabled",
+        description: "The root dims the label, output, track, marks and thumbs together.",
         rust: "layout.disabled_opacity",
         status: ImplementationStatus::Partial,
     },
@@ -1054,7 +1054,7 @@ const SWITCH_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".switch__control",
         value: "background-color 250ms ease-smooth",
-        description: "Track colors interpolate over 250ms and switch to an immediate fill under reduced motion.",
+        description: "Track colors interpolate over 250ms and switch to an immediate fill under reduced motion. selected_bg sets the checked fill, including translucent colors.",
         rust: "TrackMotionFrame + TRACK_TRANSITION_MS",
         status: ImplementationStatus::Implemented,
     },

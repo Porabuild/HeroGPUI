@@ -1,0 +1,2330 @@
+{
+  "status": "unreviewed",
+  "before": {
+    "commit": "1b0519af22a6ab99f685f36802c0d9c9fa1a4c84",
+    "artifact": {
+      "inputsSha256": "8bc00eb37a2246ba1a2e34c09879740cbbf0f746ae8d1733e9a7aa58576137fc",
+      "artifactSha256": "4bb1fc9c4e2fd2a2b713dbdd2a569505bcb12955b90e132ab0c2c842ef61de03",
+      "glueSha256": "cd4e088a85f606a47e51604dc765eac0b59525e1e0601ad2833b5279acfff4b8",
+      "commit": null,
+      "source": "local"
+    },
+    "nativeBinarySha256": "a084cc2844e1894782bc52dd9f8354540d221e0f0148432457070410e40e2962"
+  },
+  "after": {
+    "artifact": {
+      "inputsSha256": "495cb7ce6878301103bdca98b5db30c6900e995ebe06cf922d5dbc1ab2d52b1e",
+      "artifactSha256": "3a48cb81d667de0e5e08a5db40de5d3d2d7e19337e1350104e8fba4ebe107a48",
+      "glueSha256": "4b7cc2138f69a609f29f54e6e02425edb18e55a47591ffd290607cd694e36340",
+      "commit": null,
+      "source": "local"
+    },
+    "nativeBinarySha256": "20bc77f82e82d1574e94f8e979dd722b48ca674115c47b0d768bf801b6961efa"
+  },
+  "observations": [
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/controlled",
+      "ref": "date-range-picker/controlled",
+      "theme": "light",
+      "reference_sha256": "c2c5667967e9c048ea340ddb3f50480eeccd97810869eb1553b03f6711127886",
+      "before": {
+        "sha256": "d74b38d81afc48167328d7b8bd2990229e212f770409d44564723f847f077db4",
+        "changedPixels": 193161,
+        "maxChannelError": 231,
+        "absoluteError": 12885252,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "dcffa6f762d24fecf60d9ad3970edcf6aa0cd5f8f69353906444a21756bfc03e",
+        "changedPixels": 189943,
+        "maxChannelError": 231,
+        "absoluteError": 12762100,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/controlled",
+      "ref": "date-range-picker/controlled",
+      "theme": "light",
+      "reference_sha256": "c2c5667967e9c048ea340ddb3f50480eeccd97810869eb1553b03f6711127886",
+      "before": {
+        "sha256": "ad1d150dd82e8890587a2852d2dd51af3f2016a02e870203b04028051f7bb2c7",
+        "changedPixels": 193212,
+        "maxChannelError": 231,
+        "absoluteError": 12809557,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "516f10c156658498262bc703126215ce25df46a7b7d652586039b3b6a205540b",
+        "changedPixels": 189986,
+        "maxChannelError": 231,
+        "absoluteError": 12681272,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/controlled",
+      "ref": "date-range-picker/controlled",
+      "theme": "dark",
+      "reference_sha256": "a4c7ef7ac18a8bf455503fab2cde4b8286c9bdf2fde6c3118ca27f1aa04feb02",
+      "before": {
+        "sha256": "462f0701d6886fb2cc89ab5842ce4b156a77ae5a0d9ff8a02c459b2f6b718434",
+        "changedPixels": 174540,
+        "maxChannelError": 246,
+        "absoluteError": 17813358,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "9f04214b8b7f13852b5c602f6e13cb28b3694247510a308395c9d1c8bfa3b55b",
+        "changedPixels": 171811,
+        "maxChannelError": 246,
+        "absoluteError": 17639346,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/controlled",
+      "ref": "date-range-picker/controlled",
+      "theme": "dark",
+      "reference_sha256": "a4c7ef7ac18a8bf455503fab2cde4b8286c9bdf2fde6c3118ca27f1aa04feb02",
+      "before": {
+        "sha256": "f408b03dbfc0be6989c638f06fcb7c7d1d527682e52e2b1e6dc13a91b31b5a3d",
+        "changedPixels": 174623,
+        "maxChannelError": 246,
+        "absoluteError": 17681363,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "e52c45616c4aca0fcf3626196ed38fdac2b77e289442a177f621934f4916b804",
+        "changedPixels": 171892,
+        "maxChannelError": 246,
+        "absoluteError": 17501576,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/custom-indicator",
+      "ref": "date-range-picker/with-custom-indicator",
+      "theme": "light",
+      "reference_sha256": "2af3ae098a48a6f88c06be73bcd1ec6ea7ebac9cf581415d9fde98e6476672e9",
+      "before": {
+        "sha256": "8bf0616f89a96e94070f90aa2771bd471dc2af2b4498e2dfe8b4d8a8be454f5b",
+        "changedPixels": 130304,
+        "maxChannelError": 231,
+        "absoluteError": 10767869,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "03c234c772c3995b6b7ae7e70eb90574a19780f844f8856dc00bf9f303367160",
+        "changedPixels": 130277,
+        "maxChannelError": 231,
+        "absoluteError": 10749752,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/custom-indicator",
+      "ref": "date-range-picker/with-custom-indicator",
+      "theme": "light",
+      "reference_sha256": "2af3ae098a48a6f88c06be73bcd1ec6ea7ebac9cf581415d9fde98e6476672e9",
+      "before": {
+        "sha256": "060d436b8cede2bf556be3e91b1fc7b09b293cbbcf169159c31a460ca1651506",
+        "changedPixels": 130149,
+        "maxChannelError": 231,
+        "absoluteError": 10634386,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "c392108890ebffc3ae83fe4efa25e824ea2da93bc93c7e5a1286c30f32d669b4",
+        "changedPixels": 130122,
+        "maxChannelError": 231,
+        "absoluteError": 10616711,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/custom-indicator",
+      "ref": "date-range-picker/with-custom-indicator",
+      "theme": "dark",
+      "reference_sha256": "e485fa4ccf15ec92b0d365809e865a1b6a53314307bacf8bd644b846b6976de4",
+      "before": {
+        "sha256": "8513678d68bd2892f9b3ef698073610948a57b6cf90735808c9579777b36b356",
+        "changedPixels": 118320,
+        "maxChannelError": 246,
+        "absoluteError": 12969370,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "f5a7849d0b42073889820f301982a18e5e7f8e97e85100401e46d7ed150b1e34",
+        "changedPixels": 118401,
+        "maxChannelError": 246,
+        "absoluteError": 12986747,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/custom-indicator",
+      "ref": "date-range-picker/with-custom-indicator",
+      "theme": "dark",
+      "reference_sha256": "e485fa4ccf15ec92b0d365809e865a1b6a53314307bacf8bd644b846b6976de4",
+      "before": {
+        "sha256": "f3c7af0ba0704c39cddf6b7517c242d9cc957d5d9b3d26341cf599f08163a26e",
+        "changedPixels": 118024,
+        "maxChannelError": 246,
+        "absoluteError": 12753081,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "2eb5100f4ab1ea679512ec57ff9b13ac7f22fc46cc27a68f968f2cb7e187c759",
+        "changedPixels": 118105,
+        "maxChannelError": 246,
+        "absoluteError": 12770689,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/disabled",
+      "ref": "date-range-picker/disabled",
+      "theme": "light",
+      "reference_sha256": "43ea82ef086dd62d3552339ab50cf85d187e9c4a6696082662021a31cd78b819",
+      "before": {
+        "sha256": "47b5b8301bf15f207d1a09cd472744f9603c51b46a2f4e5e0e685d4f49ce7df5",
+        "changedPixels": 137421,
+        "maxChannelError": 132,
+        "absoluteError": 7603531,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "639be4975a631e2a72da41e02da82f0756df632350558f38932d1dd37a47eee4",
+        "changedPixels": 137421,
+        "maxChannelError": 132,
+        "absoluteError": 7603638,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/disabled",
+      "ref": "date-range-picker/disabled",
+      "theme": "light",
+      "reference_sha256": "43ea82ef086dd62d3552339ab50cf85d187e9c4a6696082662021a31cd78b819",
+      "before": {
+        "sha256": "c9286b3fb017021b14f95059422412960f0c759079165e8f1e27c751f36dab71",
+        "changedPixels": 137386,
+        "maxChannelError": 132,
+        "absoluteError": 7577419,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "62d4a71227d5419d646c8ecdc23795323d69d7ffcc9ee43ce699b0c53f7b3cb8",
+        "changedPixels": 137386,
+        "maxChannelError": 132,
+        "absoluteError": 7577468,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/disabled",
+      "ref": "date-range-picker/disabled",
+      "theme": "dark",
+      "reference_sha256": "c6488b9dfe5513e7172a934dffbfffa5b78defc79329aa0652bfe90be028b4ae",
+      "before": {
+        "sha256": "f995fb8d31ffa843bc80628366a1f10e9f6cf3d8398c78363cd136ed9eae9536",
+        "changedPixels": 104823,
+        "maxChannelError": 162,
+        "absoluteError": 8534823,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "a9704dae53378756b0b42d2816f3f0fc8e67e80d6f9b9ae91a8923f216d97959",
+        "changedPixels": 104828,
+        "maxChannelError": 162,
+        "absoluteError": 8535011,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/disabled",
+      "ref": "date-range-picker/disabled",
+      "theme": "dark",
+      "reference_sha256": "c6488b9dfe5513e7172a934dffbfffa5b78defc79329aa0652bfe90be028b4ae",
+      "before": {
+        "sha256": "400b1db8e979f05eda656ad001b27638bc8d545da41b1366e575bc872e11ac0f",
+        "changedPixels": 104159,
+        "maxChannelError": 162,
+        "absoluteError": 8493748,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "5107e982e3b8a71af145cdb458e43d21f1259a7295ccd25974911c4d3b0f452e",
+        "changedPixels": 104163,
+        "maxChannelError": 162,
+        "absoluteError": 8493790,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/form-example",
+      "ref": "date-range-picker/form-example",
+      "theme": "light",
+      "reference_sha256": "42786dd1685d26281a52f1dfdb9a59cf7d789fc590767009d867966ff23448d3",
+      "before": {
+        "sha256": "7446bcacbee7270851edc26286ca70ce2dd5420a11ba96ce8cab66501e210b40",
+        "changedPixels": 156612,
+        "maxChannelError": 245,
+        "absoluteError": 18345258,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "ce038a0f48a4d7d9006d6fe4e50eee62ad7d96140398c438968b5170f5b5443f",
+        "changedPixels": 157701,
+        "maxChannelError": 245,
+        "absoluteError": 18336595,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/form-example",
+      "ref": "date-range-picker/form-example",
+      "theme": "light",
+      "reference_sha256": "42786dd1685d26281a52f1dfdb9a59cf7d789fc590767009d867966ff23448d3",
+      "before": {
+        "sha256": "cb91eefbd39388d2c5f4f2953e452cb6d429a7c667149851a72436c384258785",
+        "changedPixels": 156147,
+        "maxChannelError": 245,
+        "absoluteError": 18219004,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "c44df647f3223f2728501130fb215b036940106f51c459a945e98df12a590c7d",
+        "changedPixels": 157230,
+        "maxChannelError": 245,
+        "absoluteError": 18212410,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/form-example",
+      "ref": "date-range-picker/form-example",
+      "theme": "dark",
+      "reference_sha256": "ad6b8f6d2ef8155129fdbe1f8c8740707b7fe54c210c966f92f0e6cc33892f59",
+      "before": {
+        "sha256": "0bae4cb46227e086236a1ddbdb32e22b356470ddb0c0e7f05bbecfe96ad9ccca",
+        "changedPixels": 147809,
+        "maxChannelError": 247,
+        "absoluteError": 20586848,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "ca8b3ac19a0e58dab67caefdb2c1836eadaa2b58f156e1cfde7033eaeffcd700",
+        "changedPixels": 148967,
+        "maxChannelError": 247,
+        "absoluteError": 20664080,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/form-example",
+      "ref": "date-range-picker/form-example",
+      "theme": "dark",
+      "reference_sha256": "ad6b8f6d2ef8155129fdbe1f8c8740707b7fe54c210c966f92f0e6cc33892f59",
+      "before": {
+        "sha256": "59747682d0c692923d6d969d4ca2facf06e84d7e224968c1e6f5864d7929ac1e",
+        "changedPixels": 147117,
+        "maxChannelError": 247,
+        "absoluteError": 20373558,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "fbecc224290de874fe65eb8f637baadbaccf92634e4d8aae222d27368f74573d",
+        "changedPixels": 148284,
+        "maxChannelError": 247,
+        "absoluteError": 20451632,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/format-options",
+      "ref": "date-range-picker/format-options",
+      "theme": "light",
+      "reference_sha256": "6338e8c6180c4750bf40991ca008e113ce839ff7e021a4bd7f3160d335158c8a",
+      "before": {
+        "sha256": "12b8b23825d554ac7220ed9a43c5a3426a4cf54d034fea89023dc4bba7bd0bd9",
+        "changedPixels": 244271,
+        "maxChannelError": 221,
+        "absoluteError": 19141034,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "49e31a322c9374b68414579a3b8a045c505d29a98fcc9ab0ba212dd398b57514",
+        "changedPixels": 240429,
+        "maxChannelError": 221,
+        "absoluteError": 19035762,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/format-options",
+      "ref": "date-range-picker/format-options",
+      "theme": "light",
+      "reference_sha256": "6338e8c6180c4750bf40991ca008e113ce839ff7e021a4bd7f3160d335158c8a",
+      "before": {
+        "sha256": "70b1d6653b628135f1a8ee7c70a10fd432e909b1dd3ada2b9f47803a4ea9f00f",
+        "changedPixels": 244217,
+        "maxChannelError": 221,
+        "absoluteError": 18986245,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "20b66e5bacdcfabee1d528ee9573ff04bf3ef8bcd40d0f2e7cd526b2abb65350",
+        "changedPixels": 240375,
+        "maxChannelError": 221,
+        "absoluteError": 18881040,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/format-options",
+      "ref": "date-range-picker/format-options",
+      "theme": "dark",
+      "reference_sha256": "35fa8f3c6e101e3e9bdeb8f81a487e2c297a4cea9726aa9a7e964c41cb7624fd",
+      "before": {
+        "sha256": "a174be065dee9d5c3f64b147c73ba29a8203d88022c84b18af660bccdd0ef222",
+        "changedPixels": 219401,
+        "maxChannelError": 249,
+        "absoluteError": 28787317,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "abebeee179deac07812f9b051d30a0f998134934d8062893544d8173af2ac36f",
+        "changedPixels": 216491,
+        "maxChannelError": 249,
+        "absoluteError": 28623525,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/format-options",
+      "ref": "date-range-picker/format-options",
+      "theme": "dark",
+      "reference_sha256": "35fa8f3c6e101e3e9bdeb8f81a487e2c297a4cea9726aa9a7e964c41cb7624fd",
+      "before": {
+        "sha256": "186ec5dab1e9a76b754b200185df10687d67b3af4fcede7cc664bb78f29c7644",
+        "changedPixels": 219291,
+        "maxChannelError": 249,
+        "absoluteError": 28551178,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "3947864a00f4bbc83ee2b1fde8abca420ef0476fb156194e1687e7b0493033b0",
+        "changedPixels": 216379,
+        "maxChannelError": 249,
+        "absoluteError": 28387292,
+        "bounds": [
+          0,
+          6,
+          2048,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/international-calendar",
+      "ref": "date-range-picker/international-calendar",
+      "theme": "light",
+      "reference_sha256": "65c62d34efa19205ee6686f85bcf6ce63a11e9058384136c83d4fddf373c408b",
+      "before": {
+        "sha256": "f72df110382ade668271cc59abf9aa8fbe29d963bf8efc0414ee3eb0de360f8d",
+        "changedPixels": 91251,
+        "maxChannelError": 231,
+        "absoluteError": 7967484,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "d3a09e290406794c68875493db045e23756ae139e2edb70717448dac92deda9b",
+        "changedPixels": 91216,
+        "maxChannelError": 231,
+        "absoluteError": 7949548,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/international-calendar",
+      "ref": "date-range-picker/international-calendar",
+      "theme": "light",
+      "reference_sha256": "65c62d34efa19205ee6686f85bcf6ce63a11e9058384136c83d4fddf373c408b",
+      "before": {
+        "sha256": "2c25dc078975aaab4cf8cdab943e750fe6c8f2d0e3474726a1ea01040f63d2fa",
+        "changedPixels": 91069,
+        "maxChannelError": 231,
+        "absoluteError": 7879307,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "94b51e1ce62e3a25bc932c4bcf1e702de48a60c39ef34e5359f5af8278a6e205",
+        "changedPixels": 91031,
+        "maxChannelError": 231,
+        "absoluteError": 7855806,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/international-calendar",
+      "ref": "date-range-picker/international-calendar",
+      "theme": "dark",
+      "reference_sha256": "9f05f347e5640d4088d5d319f8a469bd53ba8616b4369eef6ef10e01437d7d32",
+      "before": {
+        "sha256": "97c72b58383c3fd32a3c0c51f2f82cb8459967a69d96e820d44690ac546c1141",
+        "changedPixels": 74782,
+        "maxChannelError": 246,
+        "absoluteError": 9146511,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "9cf8ef5aae1d3b96fa1ea312688535ee664c2e418678a26cf7cbd3d3ad745635",
+        "changedPixels": 74723,
+        "maxChannelError": 246,
+        "absoluteError": 9136517,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/international-calendar",
+      "ref": "date-range-picker/international-calendar",
+      "theme": "dark",
+      "reference_sha256": "9f05f347e5640d4088d5d319f8a469bd53ba8616b4369eef6ef10e01437d7d32",
+      "before": {
+        "sha256": "6840a02864dd55dea2f3b8cc74bf1d546e7da9e6519ff0bf9f2ed08b97327db3",
+        "changedPixels": 74424,
+        "maxChannelError": 246,
+        "absoluteError": 9036981,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "587adee91e6aaaa9805dffb22bd60ddc44d71bf34baea8dee7f473dfb5bbe8fb",
+        "changedPixels": 74385,
+        "maxChannelError": 246,
+        "absoluteError": 9022193,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/render-function",
+      "ref": "date-range-picker/render-function",
+      "theme": "light",
+      "reference_sha256": "3ec6a08857a0b21ef0a71aedd32453bebd310681ca5dcbb90edaa6919041e67d",
+      "before": {
+        "sha256": "f52ddaf978be84fd7a3024aba7d02fe9267d4ded4ab5b7641af8e749a001fb00",
+        "changedPixels": 124152,
+        "maxChannelError": 251,
+        "absoluteError": 11430233,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "f52ddaf978be84fd7a3024aba7d02fe9267d4ded4ab5b7641af8e749a001fb00",
+        "changedPixels": 124152,
+        "maxChannelError": 251,
+        "absoluteError": 11430233,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/render-function",
+      "ref": "date-range-picker/render-function",
+      "theme": "light",
+      "reference_sha256": "3ec6a08857a0b21ef0a71aedd32453bebd310681ca5dcbb90edaa6919041e67d",
+      "before": {
+        "sha256": "efcf823ecb5be720f333a9816de258d3a3ca16992baad5a70f0477a1e59e3b1a",
+        "changedPixels": 123876,
+        "maxChannelError": 251,
+        "absoluteError": 11304455,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "efcf823ecb5be720f333a9816de258d3a3ca16992baad5a70f0477a1e59e3b1a",
+        "changedPixels": 123876,
+        "maxChannelError": 251,
+        "absoluteError": 11304455,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/render-function",
+      "ref": "date-range-picker/render-function",
+      "theme": "dark",
+      "reference_sha256": "fb70cf6e8d89b80117b6d01425f98cb3ee885422ddda468624b3c3ececbb643a",
+      "before": {
+        "sha256": "bd6ea90ea6f6d27097f6aceb656f72082fc6cf79c1f5a5024f8f68f270332512",
+        "changedPixels": 116923,
+        "maxChannelError": 246,
+        "absoluteError": 13974903,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "bd6ea90ea6f6d27097f6aceb656f72082fc6cf79c1f5a5024f8f68f270332512",
+        "changedPixels": 116923,
+        "maxChannelError": 246,
+        "absoluteError": 13974903,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/render-function",
+      "ref": "date-range-picker/render-function",
+      "theme": "dark",
+      "reference_sha256": "fb70cf6e8d89b80117b6d01425f98cb3ee885422ddda468624b3c3ececbb643a",
+      "before": {
+        "sha256": "3b98ed1e2ef1879228a295a5d8d54daf2075f722b0f3caf08d26419fe841d3ca",
+        "changedPixels": 116376,
+        "maxChannelError": 246,
+        "absoluteError": 13737555,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "3b98ed1e2ef1879228a295a5d8d54daf2075f722b0f3caf08d26419fe841d3ca",
+        "changedPixels": 116376,
+        "maxChannelError": 246,
+        "absoluteError": 13737555,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/usage",
+      "ref": "date-range-picker/basic",
+      "theme": "light",
+      "reference_sha256": "3ec6a08857a0b21ef0a71aedd32453bebd310681ca5dcbb90edaa6919041e67d",
+      "before": {
+        "sha256": "376ffca0d0561def390018663685ad0f4e99ff3d25641cbd762b9bbe1f908683",
+        "changedPixels": 89854,
+        "maxChannelError": 142,
+        "absoluteError": 6266675,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "e8789e57005d4a81d1b7bc45cf0b3d90609d9423ffa1ac5836a6b53531d3a062",
+        "changedPixels": 89212,
+        "maxChannelError": 142,
+        "absoluteError": 5994391,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/usage",
+      "ref": "date-range-picker/basic",
+      "theme": "light",
+      "reference_sha256": "3ec6a08857a0b21ef0a71aedd32453bebd310681ca5dcbb90edaa6919041e67d",
+      "before": {
+        "sha256": "084ff383748431892fcf42f07c0f86caba1b5a204e7fdcc5d1eee616acbb42e9",
+        "changedPixels": 89827,
+        "maxChannelError": 193,
+        "absoluteError": 6324378,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "5d2fcc590121c67a69a0c139e34ef2518d3863bef82bd04db9e21465918f5d6c",
+        "changedPixels": 89228,
+        "maxChannelError": 193,
+        "absoluteError": 6058409,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/usage",
+      "ref": "date-range-picker/basic",
+      "theme": "dark",
+      "reference_sha256": "fb70cf6e8d89b80117b6d01425f98cb3ee885422ddda468624b3c3ececbb643a",
+      "before": {
+        "sha256": "464d5f208dac86d0c6a724103b4b5fd016b3ddb31d66e506c5c6d78313a75197",
+        "changedPixels": 73470,
+        "maxChannelError": 142,
+        "absoluteError": 7201382,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "d1fb2a54d11e2f3f62ca302731379855297304e3397eab19bf247fcc6429d5e8",
+        "changedPixels": 72815,
+        "maxChannelError": 142,
+        "absoluteError": 6920014,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/usage",
+      "ref": "date-range-picker/basic",
+      "theme": "dark",
+      "reference_sha256": "fb70cf6e8d89b80117b6d01425f98cb3ee885422ddda468624b3c3ececbb643a",
+      "before": {
+        "sha256": "4d210d42c228caa05388b282b37463cf521814b156bf4c41072451b77bdf56c0",
+        "changedPixels": 73182,
+        "maxChannelError": 223,
+        "absoluteError": 7208284,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "c607a46ef409ac41290ab118483759258ff60debd752ad4aa48f38f72036c1a2",
+        "changedPixels": 72583,
+        "maxChannelError": 223,
+        "absoluteError": 6941420,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/validation",
+      "ref": "date-range-picker/with-validation",
+      "theme": "light",
+      "reference_sha256": "fcdce80fac38c3c1b8323fe287970de3708971b770797966acf0a3567f037078",
+      "before": {
+        "sha256": "c00588c9ffc30fd928af401357cceeeb36da1aa32466b5a84089ebe726b52488",
+        "changedPixels": 94948,
+        "maxChannelError": 231,
+        "absoluteError": 8591885,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "59ab125a054362ef5482a52f8a16d3386d692e7d1a9260b726e6feb1d25fb5be",
+        "changedPixels": 94710,
+        "maxChannelError": 231,
+        "absoluteError": 8536515,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/validation",
+      "ref": "date-range-picker/with-validation",
+      "theme": "light",
+      "reference_sha256": "fcdce80fac38c3c1b8323fe287970de3708971b770797966acf0a3567f037078",
+      "before": {
+        "sha256": "19dbeb689a001c22f372999ce3f286b5ec341f2a4e33afdedbc0226344605e92",
+        "changedPixels": 94591,
+        "maxChannelError": 231,
+        "absoluteError": 8520868,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "a06bcdae8c38bdda8f2bdfd4ac930f42784644db25ec8fb42905bd702b2bb34e",
+        "changedPixels": 94380,
+        "maxChannelError": 231,
+        "absoluteError": 8470811,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "mac",
+      "id": "date-range-picker/validation",
+      "ref": "date-range-picker/with-validation",
+      "theme": "dark",
+      "reference_sha256": "b7c6b0a9ef6f0a67f1e310fb94fcb6b165b65781c05b6ea432811ce79453140d",
+      "before": {
+        "sha256": "df4527cc65d393bf7a75930d56b96e97ef5fdeb1203870f4cb311d4088592254",
+        "changedPixels": 78271,
+        "maxChannelError": 246,
+        "absoluteError": 9091406,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "acc344202d62d00d4f83e2346e0d7dc280bb1d235c14bb81faf9961376f825fa",
+        "changedPixels": 78048,
+        "maxChannelError": 246,
+        "absoluteError": 9050130,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 1024,
+      "platform": "web",
+      "id": "date-range-picker/validation",
+      "ref": "date-range-picker/with-validation",
+      "theme": "dark",
+      "reference_sha256": "b7c6b0a9ef6f0a67f1e310fb94fcb6b165b65781c05b6ea432811ce79453140d",
+      "before": {
+        "sha256": "5c07bd8340926ecee3a7361fe970b8fbbe14126f161c4c061568a704e940d557",
+        "changedPixels": 78037,
+        "maxChannelError": 246,
+        "absoluteError": 9075220,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      },
+      "after": {
+        "sha256": "251523fac0b1b27ba68ca7a3a24bd836df7fd4e67a4e1b5674e93fc9d420a716",
+        "changedPixels": 77826,
+        "maxChannelError": 246,
+        "absoluteError": 9033840,
+        "bounds": [
+          29,
+          6,
+          2018,
+          1355
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/controlled",
+      "ref": "date-range-picker/controlled",
+      "theme": "light",
+      "reference_sha256": "a4e7dd4f4191a3917d6ecfffaa72e2eda15e6d8d3195db63b5e5f51f4fe8fadb",
+      "before": {
+        "sha256": "fe52622273582213dc7da236c4b9a425ccd0dbdbf4511402320a2cf66c71a92f",
+        "changedPixels": 150751,
+        "maxChannelError": 231,
+        "absoluteError": 10364292,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "3b3ca97a98ba412adf2326b7eb06bc3913a6a0a7ac4b0f7eb4969d6ec2614313",
+        "changedPixels": 147491,
+        "maxChannelError": 231,
+        "absoluteError": 10255150,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/controlled",
+      "ref": "date-range-picker/controlled",
+      "theme": "light",
+      "reference_sha256": "a4e7dd4f4191a3917d6ecfffaa72e2eda15e6d8d3195db63b5e5f51f4fe8fadb",
+      "before": {
+        "sha256": "f1525d91961d1a88930ff95d7ae06385f54450c6279bb16281b47c2de3c76471",
+        "changedPixels": 150783,
+        "maxChannelError": 231,
+        "absoluteError": 10282997,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "3436b88fea1fe5f16cc4328f8c591588d14ee49c638eec7f2085dba742ce11ca",
+        "changedPixels": 147515,
+        "maxChannelError": 231,
+        "absoluteError": 10164532,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/controlled",
+      "ref": "date-range-picker/controlled",
+      "theme": "dark",
+      "reference_sha256": "684ab25006eb1cbd78450935993c3a6e61865800898a620f5f69267b60c3acab",
+      "before": {
+        "sha256": "3538e2c2ff96e47a5d13beaa2f8e7c9eccea52fc5883f82be47ebebc1a64dfc7",
+        "changedPixels": 131143,
+        "maxChannelError": 246,
+        "absoluteError": 14789248,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "9cfdb043fcccc69d1e6ea197ed03565cd3bc3aebd2e120bc3fd63c3696c0b6f9",
+        "changedPixels": 128414,
+        "maxChannelError": 246,
+        "absoluteError": 14631544,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/controlled",
+      "ref": "date-range-picker/controlled",
+      "theme": "dark",
+      "reference_sha256": "684ab25006eb1cbd78450935993c3a6e61865800898a620f5f69267b60c3acab",
+      "before": {
+        "sha256": "7425099479f6ef2f325de5d3a2c5983ac20573886f4f6b52e80c9301bb630c69",
+        "changedPixels": 131198,
+        "maxChannelError": 246,
+        "absoluteError": 14647997,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "9e97d6a5b4b4413c469a670ad5996839dd20b10e8745a72af5f18d2db5bf7ddc",
+        "changedPixels": 128464,
+        "maxChannelError": 246,
+        "absoluteError": 14479262,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/custom-indicator",
+      "ref": "date-range-picker/with-custom-indicator",
+      "theme": "light",
+      "reference_sha256": "df6748974dd1ba3c56d465073d4a8297e7fa327d609cd50e07aab61a1963c03a",
+      "before": {
+        "sha256": "daa9440184ea66b0498e0598cce4a30a7ca8f38f16edbf47127fbad73242db6e",
+        "changedPixels": 85423,
+        "maxChannelError": 231,
+        "absoluteError": 7973019,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "4b7d8b359b132ea90323d8d923ef47f3dbc6a809f6469991c2c72d342138d13b",
+        "changedPixels": 85401,
+        "maxChannelError": 231,
+        "absoluteError": 7955044,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/custom-indicator",
+      "ref": "date-range-picker/with-custom-indicator",
+      "theme": "light",
+      "reference_sha256": "df6748974dd1ba3c56d465073d4a8297e7fa327d609cd50e07aab61a1963c03a",
+      "before": {
+        "sha256": "390aa9505db9737f20ab3fbb101c4c5d25b3d24303bc7125d03fdea15cedf202",
+        "changedPixels": 85268,
+        "maxChannelError": 231,
+        "absoluteError": 7839536,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "b7db6e27c802d16f759cd65349d588ce39f46b6cdac02a1d883ca6f238353b72",
+        "changedPixels": 85246,
+        "maxChannelError": 231,
+        "absoluteError": 7822003,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/custom-indicator",
+      "ref": "date-range-picker/with-custom-indicator",
+      "theme": "dark",
+      "reference_sha256": "5f083af7bebcc58622670b00b422d1132f067ff8f6ed2d0efd6378f6b85d20b0",
+      "before": {
+        "sha256": "89ca6c30b129b859267411d3cfe1e23872e5697f2f561e9cdd46b96299f3099e",
+        "changedPixels": 73439,
+        "maxChannelError": 246,
+        "absoluteError": 9530952,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "31c82aa34dd9a0a1820d4e47a78e1199682133be358c6a3d9810faff93754c13",
+        "changedPixels": 73525,
+        "maxChannelError": 246,
+        "absoluteError": 9548329,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/custom-indicator",
+      "ref": "date-range-picker/with-custom-indicator",
+      "theme": "dark",
+      "reference_sha256": "5f083af7bebcc58622670b00b422d1132f067ff8f6ed2d0efd6378f6b85d20b0",
+      "before": {
+        "sha256": "5ae79dd11f0795e76e3bdb95b78633e36c623a19b907ccce72e56869ff2ab308",
+        "changedPixels": 73143,
+        "maxChannelError": 246,
+        "absoluteError": 9314663,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "e8493fd1c6c28a00e8377f02ac843d20ab93ca66cd80b4406fd55a0925be2e14",
+        "changedPixels": 73229,
+        "maxChannelError": 246,
+        "absoluteError": 9332271,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/disabled",
+      "ref": "date-range-picker/disabled",
+      "theme": "light",
+      "reference_sha256": "25df8fd077b896ad5d21a042f2b3ef4b9db756c6ca0b00f928c865b3d483b918",
+      "before": {
+        "sha256": "605272577caafcaa33df0170d9d87cd13ddf98a6c7821ed8b8f966bb084801bb",
+        "changedPixels": 92108,
+        "maxChannelError": 132,
+        "absoluteError": 4616794,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "849add20805aec54622215b72e49dacfe867616805b76d3293fd7f31f9b1f6b3",
+        "changedPixels": 92108,
+        "maxChannelError": 132,
+        "absoluteError": 4616913,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/disabled",
+      "ref": "date-range-picker/disabled",
+      "theme": "light",
+      "reference_sha256": "25df8fd077b896ad5d21a042f2b3ef4b9db756c6ca0b00f928c865b3d483b918",
+      "before": {
+        "sha256": "7ef45d32a58624fa640794f139219d0bc8cf8eda9ba5a3491b67d2c61ae72ee0",
+        "changedPixels": 92074,
+        "maxChannelError": 132,
+        "absoluteError": 4590902,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "176b1d36ee643e7bdb387a336d889022ea6843ca39e4a40ae7052f4fc385a3c0",
+        "changedPixels": 92074,
+        "maxChannelError": 132,
+        "absoluteError": 4590907,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/disabled",
+      "ref": "date-range-picker/disabled",
+      "theme": "dark",
+      "reference_sha256": "224491838b827b18cb48ed7f57465914f5241ce83ec54ea882a1aee933dbefc5",
+      "before": {
+        "sha256": "f9a55c0cd6dcdc0c316d2d9bcf96521f7cbe3fb8da38f8ce87aa01dadc1f682d",
+        "changedPixels": 60241,
+        "maxChannelError": 162,
+        "absoluteError": 4911904,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "f9a1788f29ba4793b78f5a6571a81e2ad410df39fa2a85541cbb50b8348a8e16",
+        "changedPixels": 60241,
+        "maxChannelError": 162,
+        "absoluteError": 4912062,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/disabled",
+      "ref": "date-range-picker/disabled",
+      "theme": "dark",
+      "reference_sha256": "224491838b827b18cb48ed7f57465914f5241ce83ec54ea882a1aee933dbefc5",
+      "before": {
+        "sha256": "73669d2165a34d748f20d5b0b7d9d5cec5fa073f82fa4737bc3cf6c73fa6563e",
+        "changedPixels": 59588,
+        "maxChannelError": 162,
+        "absoluteError": 4871395,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "aedc8eb9e391ce1a9c0bafd01294c207b95f1518467503ec6243442c861f55a2",
+        "changedPixels": 59584,
+        "maxChannelError": 162,
+        "absoluteError": 4871363,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/form-example",
+      "ref": "date-range-picker/form-example",
+      "theme": "light",
+      "reference_sha256": "db36fdbfd0b955cec3ba92689e6b373f79fd2b27c11bb940b10af4e5b6a666be",
+      "before": {
+        "sha256": "63ded26876f3758de5fb2b02cad30dfa78e02acf179df387a7bdbad6e465d23a",
+        "changedPixels": 120948,
+        "maxChannelError": 245,
+        "absoluteError": 16418306,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "8ab4a398ca17e8e3d745dc5becd99b2a55780769ed37d07ac0e2f31d7696a40b",
+        "changedPixels": 121830,
+        "maxChannelError": 245,
+        "absoluteError": 16443449,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/form-example",
+      "ref": "date-range-picker/form-example",
+      "theme": "light",
+      "reference_sha256": "db36fdbfd0b955cec3ba92689e6b373f79fd2b27c11bb940b10af4e5b6a666be",
+      "before": {
+        "sha256": "74fa72098b7edf64db5b282924491decab339ba4089e32da88e9d436b094d186",
+        "changedPixels": 120472,
+        "maxChannelError": 245,
+        "absoluteError": 16283420,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "4c21bc0bdbbf196005c80cb4a4dc014c7b09186a4069a023063a7b8c4c402822",
+        "changedPixels": 121331,
+        "maxChannelError": 245,
+        "absoluteError": 16306270,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/form-example",
+      "ref": "date-range-picker/form-example",
+      "theme": "dark",
+      "reference_sha256": "c6b64a9b516d31652e76c5869010a366d063aa3379dfd701cd839ef38391e5f6",
+      "before": {
+        "sha256": "b6f1e26a694e569f127f2b9d20b201428fbe479de6fbe55d45c8c524823bfafc",
+        "changedPixels": 111686,
+        "maxChannelError": 247,
+        "absoluteError": 18132718,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "ee014adefe33c7394f6f22e751c667e858de9da3b08908241270f7d788fc53c9",
+        "changedPixels": 112617,
+        "maxChannelError": 247,
+        "absoluteError": 18235972,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/form-example",
+      "ref": "date-range-picker/form-example",
+      "theme": "dark",
+      "reference_sha256": "c6b64a9b516d31652e76c5869010a366d063aa3379dfd701cd839ef38391e5f6",
+      "before": {
+        "sha256": "c97c0e810c180308ccdaa828d4fde6f906bbeaaf7dcbbb0b7b8e70fd188bff10",
+        "changedPixels": 110961,
+        "maxChannelError": 247,
+        "absoluteError": 17910186,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "db43e1e9325c397a88b84975af70ebf8f2b44307f89b9e83574c3ce9a63df66f",
+        "changedPixels": 111878,
+        "maxChannelError": 247,
+        "absoluteError": 18008410,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/format-options",
+      "ref": "date-range-picker/format-options",
+      "theme": "light",
+      "reference_sha256": "1b151194477a22399f27eeec8ff0cda65a3c13dc5a6daf4240c7ef11c482b2aa",
+      "before": {
+        "sha256": "bb924e7e09bc0c048a310871d919473dc666c67732600bfab2459bfc68b18be1",
+        "changedPixels": 184367,
+        "maxChannelError": 231,
+        "absoluteError": 15785192,
+        "bounds": [
+          0,
+          29,
+          720,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "82ba5694d536eb16b9ff299ef12b4502c35e204686a2d1bc714439c007e112d7",
+        "changedPixels": 180906,
+        "maxChannelError": 231,
+        "absoluteError": 15687750,
+        "bounds": [
+          0,
+          29,
+          720,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/format-options",
+      "ref": "date-range-picker/format-options",
+      "theme": "light",
+      "reference_sha256": "1b151194477a22399f27eeec8ff0cda65a3c13dc5a6daf4240c7ef11c482b2aa",
+      "before": {
+        "sha256": "66d0c9b0c73db4bc07bfd2aa6f33d4dbf2700319675458ad286acd6942f3e129",
+        "changedPixels": 184313,
+        "maxChannelError": 231,
+        "absoluteError": 15630403,
+        "bounds": [
+          0,
+          29,
+          720,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "b0840581b7bcefba20d47e2a42f19819a1ee2a7081693dd12eba38b2352cfc2b",
+        "changedPixels": 180852,
+        "maxChannelError": 231,
+        "absoluteError": 15533028,
+        "bounds": [
+          0,
+          29,
+          720,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/format-options",
+      "ref": "date-range-picker/format-options",
+      "theme": "dark",
+      "reference_sha256": "bf1e9f0518ec950567a1001ac3fc4b81683c132a04ab4db07ca781dbdb536162",
+      "before": {
+        "sha256": "3893eefad47890180618911c6024464bec455332e9b5ae4ad3d6537ba6507295",
+        "changedPixels": 161408,
+        "maxChannelError": 249,
+        "absoluteError": 24542509,
+        "bounds": [
+          0,
+          29,
+          720,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "01edfb5471438c32ac3370758354ca9593baf10e3872ead1c4eb683851b39192",
+        "changedPixels": 158762,
+        "maxChannelError": 249,
+        "absoluteError": 24407231,
+        "bounds": [
+          0,
+          29,
+          720,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/format-options",
+      "ref": "date-range-picker/format-options",
+      "theme": "dark",
+      "reference_sha256": "bf1e9f0518ec950567a1001ac3fc4b81683c132a04ab4db07ca781dbdb536162",
+      "before": {
+        "sha256": "e727745f1d5288e9b92907f0a0c45622dee3c2c5eae57ca575e574178493e78d",
+        "changedPixels": 161298,
+        "maxChannelError": 249,
+        "absoluteError": 24306370,
+        "bounds": [
+          0,
+          29,
+          720,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "662ef48e78c2d30b60c18d9c01eec62b306375c8438f1df7d597ccad441e3f52",
+        "changedPixels": 158650,
+        "maxChannelError": 249,
+        "absoluteError": 24170998,
+        "bounds": [
+          0,
+          29,
+          720,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/international-calendar",
+      "ref": "date-range-picker/international-calendar",
+      "theme": "light",
+      "reference_sha256": "2613d1232872b5ea8c481466c3c7f6b6c2701e2df29bb51d66b06b808c6146a5",
+      "before": {
+        "sha256": "dcbcb4f071224cdd6e17491482fb29d579aae21f0d91a7fe849de5b3f3967186",
+        "changedPixels": 46664,
+        "maxChannelError": 231,
+        "absoluteError": 5319641,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "c47245748046f5ce8485c92d15cce1dd2ae3620fb05c3486bf367844006f3e82",
+        "changedPixels": 46648,
+        "maxChannelError": 231,
+        "absoluteError": 5298995,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/international-calendar",
+      "ref": "date-range-picker/international-calendar",
+      "theme": "light",
+      "reference_sha256": "2613d1232872b5ea8c481466c3c7f6b6c2701e2df29bb51d66b06b808c6146a5",
+      "before": {
+        "sha256": "b63fc142af03de5f4c272ef36591eff373cd2e769540c89b86e48772304e458c",
+        "changedPixels": 46519,
+        "maxChannelError": 231,
+        "absoluteError": 5249272,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "3ce16125c6088bbc2d7fd5a140bdaed0641c94016af04bc80940893bab5d5b31",
+        "changedPixels": 46492,
+        "maxChannelError": 231,
+        "absoluteError": 5237225,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/international-calendar",
+      "ref": "date-range-picker/international-calendar",
+      "theme": "dark",
+      "reference_sha256": "12c8848068be70a43ec798a4b3680258ec152762fb8bbf54bec0d0af7e646a20",
+      "before": {
+        "sha256": "792f4574d64da2520e4691f6317c02ae66b741796c99e4461236cd433708ddfc",
+        "changedPixels": 30132,
+        "maxChannelError": 246,
+        "absoluteError": 5840973,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "97dd2e6bdad1acfd1f20e119dd36391a7a917fa739cfc0e35cd0d04120958110",
+        "changedPixels": 30127,
+        "maxChannelError": 246,
+        "absoluteError": 5812647,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/international-calendar",
+      "ref": "date-range-picker/international-calendar",
+      "theme": "dark",
+      "reference_sha256": "12c8848068be70a43ec798a4b3680258ec152762fb8bbf54bec0d0af7e646a20",
+      "before": {
+        "sha256": "1db0132628358018987a51a02eb7985b70e9e7226d30ec2ac5353f6798dd98e2",
+        "changedPixels": 29876,
+        "maxChannelError": 246,
+        "absoluteError": 5755553,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "7f21b9fd378ab8ec8525d6ca7f3cea4f2d8dbee50fdf367f3fc4c80e16e023c7",
+        "changedPixels": 29850,
+        "maxChannelError": 246,
+        "absoluteError": 5736137,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/render-function",
+      "ref": "date-range-picker/render-function",
+      "theme": "light",
+      "reference_sha256": "7e4d0376accffd9bfe6d481d2b89612f402c48ec2655ddb2a3f83beeb27c4a7d",
+      "before": {
+        "sha256": "370ad8d660c8f4acb5818821d1abae67af7e5442e964b794c5cae3e866782841",
+        "changedPixels": 78853,
+        "maxChannelError": 251,
+        "absoluteError": 8587121,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "370ad8d660c8f4acb5818821d1abae67af7e5442e964b794c5cae3e866782841",
+        "changedPixels": 78853,
+        "maxChannelError": 251,
+        "absoluteError": 8587121,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/render-function",
+      "ref": "date-range-picker/render-function",
+      "theme": "light",
+      "reference_sha256": "7e4d0376accffd9bfe6d481d2b89612f402c48ec2655ddb2a3f83beeb27c4a7d",
+      "before": {
+        "sha256": "31b3b281f65788a8227694400cfb297c3fa075171411c65ff413f13f62091801",
+        "changedPixels": 78577,
+        "maxChannelError": 251,
+        "absoluteError": 8459303,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "31b3b281f65788a8227694400cfb297c3fa075171411c65ff413f13f62091801",
+        "changedPixels": 78577,
+        "maxChannelError": 251,
+        "absoluteError": 8459303,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/render-function",
+      "ref": "date-range-picker/render-function",
+      "theme": "dark",
+      "reference_sha256": "c6accdac48beba206890b87f63e8d335141f0b1eedc27c7e6cfc4bb1428ee728",
+      "before": {
+        "sha256": "e42145a17def2accee6878db6f512afca9e53eff9373e3061bb587bb19dcc2c1",
+        "changedPixels": 71623,
+        "maxChannelError": 246,
+        "absoluteError": 10467975,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "e42145a17def2accee6878db6f512afca9e53eff9373e3061bb587bb19dcc2c1",
+        "changedPixels": 71623,
+        "maxChannelError": 246,
+        "absoluteError": 10467975,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/render-function",
+      "ref": "date-range-picker/render-function",
+      "theme": "dark",
+      "reference_sha256": "c6accdac48beba206890b87f63e8d335141f0b1eedc27c7e6cfc4bb1428ee728",
+      "before": {
+        "sha256": "0c3269501880229247047b12bb4a56844af26d29e9c660b2fe038eb2b1fcde4c",
+        "changedPixels": 71076,
+        "maxChannelError": 246,
+        "absoluteError": 10231043,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "0c3269501880229247047b12bb4a56844af26d29e9c660b2fe038eb2b1fcde4c",
+        "changedPixels": 71076,
+        "maxChannelError": 246,
+        "absoluteError": 10231043,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/usage",
+      "ref": "date-range-picker/basic",
+      "theme": "light",
+      "reference_sha256": "7e4d0376accffd9bfe6d481d2b89612f402c48ec2655ddb2a3f83beeb27c4a7d",
+      "before": {
+        "sha256": "37111fa911686184463785590d941bcde1e50f6ee7c8a4351e4995c561b9e0d1",
+        "changedPixels": 45456,
+        "maxChannelError": 142,
+        "absoluteError": 3552821,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "570bd6ed79cadce84f20518ed20cf1f5ca63919e170b1f82305404af78cea1e6",
+        "changedPixels": 45324,
+        "maxChannelError": 142,
+        "absoluteError": 3477031,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/usage",
+      "ref": "date-range-picker/basic",
+      "theme": "light",
+      "reference_sha256": "7e4d0376accffd9bfe6d481d2b89612f402c48ec2655ddb2a3f83beeb27c4a7d",
+      "before": {
+        "sha256": "991319b0c9d9b7a7b8393d58fb539558005b8783b8d182cd95c3ba8512dd0600",
+        "changedPixels": 45445,
+        "maxChannelError": 193,
+        "absoluteError": 3614956,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "adc4195510fab037924b6a9516f3feccfaa5baa8837052ece8ff2ab8b304508b",
+        "changedPixels": 45315,
+        "maxChannelError": 193,
+        "absoluteError": 3550077,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/usage",
+      "ref": "date-range-picker/basic",
+      "theme": "dark",
+      "reference_sha256": "c6accdac48beba206890b87f63e8d335141f0b1eedc27c7e6cfc4bb1428ee728",
+      "before": {
+        "sha256": "5aea6133ea091242dd4d3e63cd5b71229d48fe4277970a2aa1b205ec31d6dcb7",
+        "changedPixels": 29075,
+        "maxChannelError": 142,
+        "absoluteError": 3815352,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "d2e4e0e6b8c6ee43226357c060d51d5b0329ec79f1e1d02a0c513436f0dc02e3",
+        "changedPixels": 28905,
+        "maxChannelError": 142,
+        "absoluteError": 3736912,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/usage",
+      "ref": "date-range-picker/basic",
+      "theme": "dark",
+      "reference_sha256": "c6accdac48beba206890b87f63e8d335141f0b1eedc27c7e6cfc4bb1428ee728",
+      "before": {
+        "sha256": "12c6f0d2662baefa596f82631d869bde2c360bdd8972c9925b4b19bf675f2e45",
+        "changedPixels": 28803,
+        "maxChannelError": 223,
+        "absoluteError": 3830194,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "a4d7263949290c2c2a7b8203a4b0c5a926fb5c5088827ab937ab8d29e672d84d",
+        "changedPixels": 28672,
+        "maxChannelError": 223,
+        "absoluteError": 3765706,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/validation",
+      "ref": "date-range-picker/with-validation",
+      "theme": "light",
+      "reference_sha256": "ceae4a30e46ca80a6c5dbe2cdcd797da650888b24f89ec62847ba91de392dff0",
+      "before": {
+        "sha256": "cf2f16855e2e33a77fa38d4800271ad39d493e204654520b4ffefddac45be583",
+        "changedPixels": 50224,
+        "maxChannelError": 231,
+        "absoluteError": 5723593,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "004c8b0956d03672b0ea9dc18253d2c3e1dca77a8ec2ef719baf99a720dbacfa",
+        "changedPixels": 50153,
+        "maxChannelError": 231,
+        "absoluteError": 5686145,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/validation",
+      "ref": "date-range-picker/with-validation",
+      "theme": "light",
+      "reference_sha256": "ceae4a30e46ca80a6c5dbe2cdcd797da650888b24f89ec62847ba91de392dff0",
+      "before": {
+        "sha256": "851945911b0501d7d9b42b399fd12953c6ab251eb8f70a5424aae38a9772bdfb",
+        "changedPixels": 49925,
+        "maxChannelError": 231,
+        "absoluteError": 5664774,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "6b0a729fff1d3d436b2a25a863d4ee93024b89ccffe92f5d952d2786666ec0a3",
+        "changedPixels": 49832,
+        "maxChannelError": 231,
+        "absoluteError": 5627731,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrow",
+      "id": "date-range-picker/validation",
+      "ref": "date-range-picker/with-validation",
+      "theme": "dark",
+      "reference_sha256": "fb3a7f8d13fac5a78d314a19f2e20a7b01fd69220f60e8c336bdc5323b13ecf9",
+      "before": {
+        "sha256": "f35bb14b4fcc1bbf9ac4835b5ca7e5385f83055b20f4d557ecfea34956abd986",
+        "changedPixels": 33571,
+        "maxChannelError": 246,
+        "absoluteError": 5581000,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "985f574d8c3ae38965dd8381b3d2a00cfcb4dbad3396169ad1e0128e4654578e",
+        "changedPixels": 33489,
+        "maxChannelError": 246,
+        "absoluteError": 5559052,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    },
+    {
+      "width": 360,
+      "platform": "narrowweb",
+      "id": "date-range-picker/validation",
+      "ref": "date-range-picker/with-validation",
+      "theme": "dark",
+      "reference_sha256": "fb3a7f8d13fac5a78d314a19f2e20a7b01fd69220f60e8c336bdc5323b13ecf9",
+      "before": {
+        "sha256": "c13d781f0d361e5ac375b84ec39756b4125d287d9d63378d3be0f4bee21565be",
+        "changedPixels": 33371,
+        "maxChannelError": 246,
+        "absoluteError": 5571158,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      },
+      "after": {
+        "sha256": "f9009dc2237968b774e8559d747a542246ac081defa6885c283e96d67c033d64",
+        "changedPixels": 33278,
+        "maxChannelError": 246,
+        "absoluteError": 5546716,
+        "bounds": [
+          5,
+          29,
+          714,
+          1250
+        ]
+      }
+    }
+  ]
+}

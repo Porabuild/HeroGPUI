@@ -3,6 +3,590 @@
 
 use super::*;
 
+// The custom cards are operable triggers even though they have no standard
+// button label. Keep their title and description together for assistive input.
+fn dialog_trigger_card(
+    id: &'static str,
+    title: &'static str,
+    detail: &'static str,
+    icon: &'static str,
+    tone: Color,
+    cx: &gpui::App,
+) -> h::Button {
+    let colors = cx.colors();
+    let role = colors.role(tone);
+    h::Button::new(id)
+        .aria_label(format!("{title} {detail}"))
+        .variant(Variant::Ghost)
+        .height(px(80.))
+        .padding_x(px(16.))
+        .radius(px(16.))
+        .sx(|el| {
+            el.bg(colors.surface.background)
+                .text_color(colors.foreground)
+                .shadow(vec![gpui::BoxShadow {
+                    color: gpui::black().alpha(0.05),
+                    offset: gpui::point(px(0.), px(1.)),
+                    blur_radius: px(2.),
+                    spread_radius: px(0.),
+                    inset: false,
+                }])
+        })
+        .hover_bg(colors.surface_secondary)
+        .child(
+            gpui::div()
+                .flex()
+                .items_center()
+                .gap(px(12.))
+                .child(
+                    gpui::div()
+                        .flex()
+                        .flex_shrink_0()
+                        .items_center()
+                        .justify_center()
+                        .size(px(48.))
+                        .rounded(px(12.))
+                        .bg(role.soft())
+                        .child(
+                            gpui::svg()
+                                .path(icon)
+                                .size(px(24.))
+                                .text_color(role.soft_foreground(colors.foreground)),
+                        ),
+                )
+                .child(
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(2.))
+                        .child(
+                            gpui::div()
+                                .text_size(px(14.))
+                                .line_height(px(20.))
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child(title),
+                        )
+                        .child(
+                            gpui::div()
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .font_weight(gpui::FontWeight::NORMAL)
+                                .text_color(colors.muted)
+                                .child(detail),
+                        ),
+                ),
+        )
+}
+
+/// Keep code in the paragraph's own shaping and wrapping pass. Splitting
+/// text into flex items would also split the accessible sentence.
+fn overlay_help(text: String, cx: &gpui::App) -> impl IntoElement {
+    let colors = cx.colors();
+    let mut spans = [
+        "useState",
+        "useOverlayState",
+        "open()",
+        "close()",
+        "toggle()",
+    ]
+    .into_iter()
+    .filter_map(|word| text.find(word).map(|start| start..start + word.len()))
+    .collect::<Vec<_>>();
+    spans.sort_by_key(|span| span.start);
+    h::a11y::styled_text("method-help", text, cx, |caption| {
+        caption
+            .with_highlights(spans.iter().enumerate().map(|(index, span)| {
+                (
+                    span.clone(),
+                    gpui::HighlightStyle {
+                        color: Some(if index == 0 {
+                            colors.foreground
+                        } else {
+                            colors.muted
+                        }),
+                        ..Default::default()
+                    },
+                )
+            }))
+            .with_font_family_overrides(
+                spans
+                    .into_iter()
+                    .map(|span| (span, crate::app::MONO_FONT.into())),
+            )
+    })
+    .text_color(colors.muted)
+    .text_size(px(14.))
+    .line_height(px(22.75))
+    .whitespace_normal()
+}
+
+/// Keep both tagged compositions in a section. An isolated capture can
+/// address either one, and an unfiltered open preview opens only the first.
+fn controlled_examples(
+    gallery: &Gallery,
+    keys: [&'static str; 2],
+    kind: &'static str,
+    cx: &mut Context<'_, Gallery>,
+) -> AnyElement {
+    let noun = match kind {
+        "Drawer" => "drawer",
+        "Dialog" => "alert dialog",
+        _ => "modal",
+    };
+    let mut stack = gpui::div()
+        .id(el_id(format!("{}-examples", keys[0])))
+        .flex()
+        .flex_col()
+        .w_full()
+        .max_w(px(448.))
+        .max_h_full()
+        .overflow_y_scroll()
+        .gap(px(32.));
+    let mut first_visible = true;
+    for (index, key) in keys.into_iter().enumerate() {
+        if !crate::control::specimen_wanted(key, cx) {
+            continue;
+        }
+        let second = index == 1;
+        let open = gallery.demo_flag(key, first_visible && gallery.overlays_open);
+        first_visible = false;
+        let (heading, help, title, body) = if second {
+            (
+                "With useOverlayState()",
+                "Use the useOverlayState hook for a cleaner API with convenient methods like open(), close(), and toggle().".to_owned(),
+                "Controlled with useOverlayState()",
+                "The useOverlayState hook provides dedicated methods for common operations. No need to manually create callbacks—just use state.open(), state.close(), or state.toggle().".to_owned(),
+            )
+        } else {
+            let extra = if kind == "Drawer" {
+                ""
+            } else {
+                " Perfect for basic use cases."
+            };
+            let panel = if kind == "Dialog" { "dialog" } else { noun };
+            (
+                "With React.useState()",
+                format!("Control the {noun} using React's useState hook for simple state management.{extra}"),
+                "Controlled with useState()",
+                format!("This {noun} is controlled by React's useState hook. Pass isOpen and onOpenChange props to manage the {panel} state externally."),
+            )
+        };
+        let change = cx.listener(move |this, next: &bool, _, cx| {
+            this.set_demo_flag(key, *next);
+            cx.notify();
+        });
+        let close = |label: &'static str, variant: Variant| {
+            h::Button::new(el_id(format!("{key}-{label}")))
+                .label(label)
+                .variant(variant)
+                .on_press(cx.listener(move |this, _, _, cx| {
+                    this.set_demo_flag(key, false);
+                    cx.notify();
+                }))
+        };
+        let tone = if second {
+            Color::Success
+        } else {
+            Color::Accent
+        };
+        let panel = match kind {
+            "Drawer" => h::Drawer::new()
+                .id(key)
+                .title(title)
+                .is_open(open)
+                .placement(h::DrawerPlacement::Right)
+                .is_dismissible(true)
+                .child(h::DrawerCloseTrigger::new())
+                .child(h::a11y::static_text("drawer-copy", body, cx).whitespace_normal())
+                .footer_child(close("Close", Variant::Primary))
+                .on_open_change(change)
+                .into_any_element(),
+            "Dialog" => h::AlertDialog::new(title)
+                .id(key)
+                .is_open(open)
+                .status(tone)
+                .description(body)
+                .child(h::AlertDialogCloseTrigger::new())
+                .footer_child(close("Cancel", Variant::Tertiary))
+                .footer_child(close("Confirm", Variant::Primary))
+                .on_open_change(change)
+                .into_any_element(),
+            _ => h::Modal::new()
+                .id(key)
+                .title(title)
+                .is_open(open)
+                .is_dismissible(true)
+                .panel_width(px(360.))
+                .icon(h::icons::CHECK_CIRCLE)
+                .icon_color(tone)
+                .child(h::ModalCloseTrigger::new())
+                .child(h::a11y::static_text("modal-copy", body, cx).whitespace_normal())
+                .footer_child(close("Cancel", Variant::Secondary))
+                .footer_child(close("Confirm", Variant::Primary))
+                .on_open_change(change)
+                .into_any_element(),
+        };
+        let action = |toggle: bool| {
+            let label = if toggle {
+                "Toggle".to_owned()
+            } else {
+                format!("Open {kind}")
+            };
+            let suffix = if toggle { "toggle" } else { "open" };
+            h::Button::new(el_id(format!("{key}-{suffix}")))
+                .label(label)
+                .size(Size::Sm)
+                .variant(if toggle {
+                    Variant::Tertiary
+                } else {
+                    Variant::Secondary
+                })
+                .on_press(cx.listener(move |this, _, _, cx| {
+                    this.set_demo_flag(key, !toggle || !open);
+                    cx.notify();
+                }))
+        };
+        let surface = h::Surface::new()
+            .padding(px(16.))
+            .gap(px(12.))
+            .sx(|el| el.w_full().rounded(px(16.)).shadow_sm())
+            .child(overlay_status(key, open, cx))
+            .child(
+                gpui::div()
+                    .flex()
+                    .gap(px(8.))
+                    .child(action(false))
+                    .child(action(true)),
+            );
+        stack = stack.child(
+            gpui::div()
+                .id(el_id(format!("{key}-example")))
+                .flex_none()
+                .flex()
+                .flex_col()
+                .gap(px(12.))
+                .child(
+                    h::a11y::static_text("method", heading, cx)
+                        .text_size(px(18.))
+                        .line_height(px(28.))
+                        .font_weight(gpui::FontWeight::SEMIBOLD),
+                )
+                .child(overlay_help(help, cx))
+                .child(surface)
+                .child(gpui::div().absolute().child(panel)),
+        );
+    }
+    stack.into_any_element()
+}
+
+fn dialog_example(
+    key: &'static str,
+    heading: &'static str,
+    text: &str,
+    trigger: &'static str,
+    panel: AnyElement,
+    cx: &mut Context<'_, Gallery>,
+) -> gpui::Stateful<gpui::Div> {
+    // Keep the inline code in the same paragraph and the panel out of
+    // the layout flow, so opening a dialog cannot move its own trigger.
+    let mut spans = ["false", "true", "slot=\"close\"", "close"]
+        .into_iter()
+        .filter(|word| *word != "close" || text.starts_with("Access the"))
+        .filter_map(|word| {
+            text.find(word)
+                .map(|start| (start..start + word.len(), crate::app::MONO_FONT.into()))
+        })
+        .collect::<Vec<_>>();
+    spans.sort_by_key(|(range, _)| range.start);
+    gpui::div()
+        .id(el_id(format!("{key}-example")))
+        .flex()
+        .flex_col()
+        .w_full()
+        .gap(px(8.))
+        .child(
+            h::a11y::static_text("method", heading, cx)
+                .text_size(px(18.))
+                .line_height(px(28.))
+                .font_weight(gpui::FontWeight::SEMIBOLD),
+        )
+        .child(
+            h::a11y::styled_text("help", text.to_owned(), cx, |caption| {
+                // GPUI 0.3 applies family overrides only to complete runs.
+                // Split at each code boundary, keeping the inherited color.
+                caption
+                    .with_highlights(
+                        spans
+                            .iter()
+                            .map(|(range, _)| (range.clone(), gpui::HighlightStyle::default())),
+                    )
+                    .with_font_family_overrides(spans)
+            })
+            .text_size(px(14.))
+            .line_height(px(20.))
+            .text_color(cx.colors().muted),
+        )
+        .child(
+            gpui::div().flex().child(
+                h::Button::new(el_id(format!("{key}-open")))
+                    .label(trigger)
+                    .variant(Variant::Secondary)
+                    .on_press(cx.listener(move |this, _, _, cx| {
+                        this.set_demo_flag(key, true);
+                        cx.notify();
+                    })),
+            ),
+        )
+        .child(gpui::div().absolute().child(panel))
+}
+
+fn close_examples(gallery: &Gallery, alert: bool, cx: &mut Context<'_, Gallery>) -> AnyElement {
+    let (noun, trigger, keys) = if alert {
+        ("dialog", "Open Dialog", ["ad-close", "ad-render-close"])
+    } else {
+        ("modal", "Open Modal", ["md-close", "md-render-close"])
+    };
+    let mut column = gpui::div()
+        .flex()
+        .flex_col()
+        .gap(px(32.))
+        .w(px(672.))
+        .max_w_full();
+    let mut first_visible = true;
+    for (index, key) in keys.into_iter().enumerate() {
+        if !crate::control::specimen_wanted(key, cx) {
+            continue;
+        }
+        let slot = index == 0;
+        let (heading, help, body, tone) = if slot {
+            ("Using slot=\"close\"",
+             format!("The simplest way to close a {noun}. Add slot=\"close\" to any Button component within the {noun}. When clicked, it will automatically close the {noun}."),
+             format!("Click either button below - both have slot=\"close\" and will close the {noun} automatically."),
+             Color::Accent)
+        } else {
+            ("Using Dialog render props",
+             format!("Access the close method from the Dialog's render props. This gives you full control over when and how to close the {noun}, allowing you to add custom logic before closing."),
+             "The buttons below use the close method from render props. You can add validation or other logic before calling renderProps.close().".to_owned(),
+             Color::Success)
+        };
+        let change = cx.listener(move |this, open: &bool, _, cx| {
+            this.set_demo_flag(key, *open);
+            cx.notify();
+        });
+        let button = |label: &'static str, variant| {
+            let button = h::Button::new(el_id(format!("{key}-{label}")))
+                .label(label)
+                .variant(variant);
+            if slot {
+                button
+            } else {
+                button.on_press(cx.listener(move |this, _, _, cx| {
+                    this.set_demo_flag(key, false);
+                    cx.notify();
+                }))
+            }
+        };
+        let cancel = button(
+            "Cancel",
+            if alert {
+                Variant::Tertiary
+            } else {
+                Variant::Secondary
+            },
+        );
+        let confirm = button("Confirm", Variant::Primary);
+        let open = gallery.demo_flag(key, first_visible && gallery.overlays_open);
+        first_visible = false;
+        let panel = if alert {
+            let dialog = h::AlertDialog::new(heading)
+                .id(key)
+                .is_open(open)
+                .panel_width(px(400.))
+                .status(tone)
+                .description(body)
+                .on_open_change(change);
+            if slot {
+                dialog.close_child(cancel).close_child(confirm)
+            } else {
+                dialog.footer_child(cancel).footer_child(confirm)
+            }
+            .into_any_element()
+        } else {
+            let modal = h::Modal::new()
+                .id(key)
+                .is_open(open)
+                .panel_width(px(360.))
+                .title(heading)
+                .icon(if slot {
+                    h::icons::INFO_CIRCLE
+                } else {
+                    h::icons::CHECK_CIRCLE
+                })
+                .icon_color(tone)
+                .child(
+                    h::a11y::static_text(el_id(format!("{key}-copy")), body, cx)
+                        .whitespace_normal(),
+                )
+                .on_open_change(change);
+            if slot {
+                modal.close_child(cancel).close_child(confirm)
+            } else {
+                modal.footer_child(cancel).footer_child(confirm)
+            }
+            .into_any_element()
+        };
+        column = column.child(dialog_example(key, heading, &help, trigger, panel, cx));
+    }
+    column.into_any_element()
+}
+
+fn size_description(label: &str, alert: bool) -> String {
+    let kind = if alert { "alert dialog" } else { "modal" };
+    let size = label.to_ascii_lowercase();
+    let details = match size.as_str() {
+        "cover" => {
+            let purpose = if alert { "critical confirmations that need" } else { "cover-style content that needs" };
+            return format!("This {kind} uses the cover size variant. It spans the full screen with margins: 16px on mobile and 40px on desktop. Maintains rounded corners and standard padding. Perfect for {purpose} maximum width while preserving {kind} aesthetics.");
+        }
+        "full" => "It occupies the entire viewport without any margins, rounded corners, or shadows, creating a true fullscreen experience. Ideal for immersive content or full-page interactions.",
+        _ => "On mobile devices, all sizes adapt to near full-width for optimal viewing. On desktop, each size provides a different maximum width to suit various content needs.",
+    };
+    format!("This {kind} uses the {size} size variant. {details}")
+}
+
+fn placement_examples(gallery: &Gallery, alert: bool, cx: &mut Context<'_, Gallery>) -> AnyElement {
+    use h::ModalPlacement::{Auto, Bottom, Center, Top};
+    let keys = if alert {
+        ["ad-pl-auto", "ad-pl-top", "ad-pl-center", "ad-pl-bottom"]
+    } else {
+        [
+            "md-place-auto",
+            "md-place-top",
+            "md-place-center",
+            "md-place-bottom",
+        ]
+    };
+    let placements = [
+        ("Auto", Auto),
+        ("Top", Top),
+        ("Center", Center),
+        ("Bottom", Bottom),
+    ];
+    let mut first_visible = true;
+    overlay_row(keys.into_iter().zip(placements).filter_map(|(key, (label, placement))| {
+        if !crate::control::specimen_wanted(key, cx) {
+            return None;
+        }
+        let open = gallery.demo_flag(key, first_visible && gallery.overlays_open);
+        first_visible = false;
+        let change = cx.listener(move |this, v: &bool, _, cx| {
+            this.set_demo_flag(key, *v);
+            cx.notify();
+        });
+        let name = label.to_ascii_lowercase();
+        let panel = if alert {
+            let (heading, body) = if placement == Auto {
+                ("Auto Placement".to_owned(), "Automatically positions at the bottom on mobile and center on desktop for optimal user experience.".to_owned())
+            } else {
+                (format!("{label} Position"), format!("This dialog is positioned at the {name} of the viewport. Critical confirmations are typically centered for maximum attention."))
+            };
+            h::AlertDialog::new(heading).id(key).is_open(open).placement(placement).panel_width(px(400.))
+                .status(Color::Accent).description(body).child(h::AlertDialogCloseTrigger::new())
+                .on_open_change(change).into_any_element()
+        } else {
+            h::Modal::new().id(key).is_open(open).placement(placement).panel_width(px(360.))
+                .title(format!("Placement: {label}")).icon(h::IconName::Rocket.path()).icon_color(Color::Default)
+                .child(h::ModalCloseTrigger::new())
+                .child(h::a11y::static_text(el_id(format!("{key}-copy")), format!("This modal uses the {name} placement option. Try different placements to see how the modal positions itself on the screen."), cx).whitespace_normal())
+                .close_child(h::Button::new(el_id(format!("{key}-continue"))).label("Continue").full_width(true))
+                .on_open_change(change).into_any_element()
+        };
+        Some(overlay_frame(key, label, panel, false, cx))
+    }))
+}
+
+// Keep the backdrop and keyboard examples independent. AlertDialog
+// already disables both by default, whereas Modal enables both.
+fn dismissal_examples(gallery: &Gallery, alert: bool, cx: &mut Context<'_, Gallery>) -> AnyElement {
+    let examples = if alert {
+        [
+            ("ad-dismiss", "Controls whether the alert dialog can be dismissed by clicking the overlay backdrop. Alert dialogs typically require explicit action, so this defaults to false. Set to true for less critical confirmations."),
+            ("ad-keyboard", "Controls whether the ESC key can dismiss the alert dialog. Alert dialogs typically require explicit action, so this defaults to true. When set to false, the ESC key will be enabled."),
+        ]
+    } else {
+        [
+            ("md-no-dismiss", "Controls whether the modal can be dismissed by clicking the overlay backdrop. Defaults to true. Set to false to require explicit close action."),
+            ("md-keyboard", "Controls whether the ESC key can dismiss the modal. When set to true, the ESC key will be disabled and users must use explicit close actions."),
+        ]
+    };
+    let mut column = gpui::div()
+        .flex()
+        .flex_col()
+        .gap(px(24.))
+        .w(px(384.))
+        .max_w_full();
+    let mut first_visible = true;
+    for (index, (key, text)) in examples.into_iter().enumerate() {
+        if !crate::control::specimen_wanted(key, cx) {
+            continue;
+        }
+        let keyboard = index == 1;
+        let (name, title) = if keyboard {
+            (
+                "isKeyboardDismissDisabled",
+                "isKeyboardDismissDisabled = true",
+            )
+        } else {
+            ("isDismissable", "isDismissable = false")
+        };
+        let open = gallery.demo_flag(key, first_visible && gallery.overlays_open);
+        first_visible = false;
+        let change = cx.listener(move |this, v: &bool, _, cx| {
+            this.set_demo_flag(key, *v);
+            cx.notify();
+        });
+        let panel = if alert {
+            h::AlertDialog::new(title).id(key).panel_width(px(400.))
+                .description(if keyboard {
+                    "Press ESC - nothing happens. You must use the action buttons to dismiss this alert dialog."
+                } else {
+                    "Try clicking outside this alert dialog on the overlay - it won't close. You must use the action buttons to dismiss it."
+                })
+                .is_open(open).is_dismissible(false).is_keyboard_dismiss_disabled(true)
+                .child(h::AlertDialogCloseTrigger::new())
+                .on_open_change(change).into_any_element()
+        } else {
+            h::Modal::new().id(key).title(title).panel_width(px(360.))
+                .is_open(open).is_dismissible(keyboard).is_keyboard_dismiss_disabled(keyboard)
+                .child(h::ModalCloseTrigger::new())
+                .child(gpui::div().child(if keyboard {
+                    "Press ESC - nothing happens. You must use the close button or click the overlay backdrop to dismiss this modal."
+                } else {
+                    "Try clicking outside this modal on the overlay - it won't close. You must use the close button or press ESC to dismiss it."
+                }))
+                .footer_child(h::Button::new(el_id(format!("{key}-close"))).label("Close").full_width(true)
+                    .on_press(cx.listener(move |this, _, _, cx| {
+                        this.set_demo_flag(key, false);
+                        cx.notify();
+                    })))
+                .on_open_change(change).into_any_element()
+        };
+        column = column.child(dialog_example(
+            key,
+            name,
+            text,
+            if alert {
+                "Open Alert Dialog"
+            } else {
+                "Open Modal"
+            },
+            panel,
+            cx,
+        ));
+    }
+    column.into_any_element()
+}
+
 impl Gallery {
     // Overlays
     // -----------------------------------------------------------------------
@@ -86,115 +670,108 @@ impl Gallery {
                 ),
                 (
                     "Statuses",
-                    stretch_col([
-                        ("ad-st-default", "Default", Color::Default),
-                        ("ad-st-accent", "Accent", Color::Accent),
-                        ("ad-st-success", "Success", Color::Success),
-                        ("ad-st-warning", "Warning", Color::Warning),
-                        ("ad-st-danger", "Danger", Color::Danger),
+                    gpui::div().flex().flex_wrap().gap(px(16.)).children([
+                        ("ad-st-accent", Color::Accent, "Sign Out", "Sign out of your account?", "You'll need to sign in again to access your account. Any unsaved changes will be lost.", "Stay Signed In", "Sign Out"),
+                        ("ad-st-success", Color::Success, "Complete Task", "Complete this task?", "This will mark the task as complete and notify all team members. The task will be moved to your completed list.", "Not Yet", "Mark Complete"),
+                        ("ad-st-warning", Color::Warning, "Discard Changes", "Discard unsaved changes?", "You have unsaved changes that will be permanently lost. Are you sure you want to discard them?", "Keep Editing", "Discard"),
+                        ("ad-st-danger", Color::Danger, "Delete Account", "Delete your account?", "This will permanently delete your account and remove all your data from our servers. This action is irreversible.", "Cancel", "Delete Account"),
                     ]
                     .into_iter()
-                    .map(|(key, label, status)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::AlertDialog::new(format!("{label} status")).id(key)
-                                .description("The status colours the icon above the title.")
-                                .is_open(open)
-                                .status(status)
-                                .child(h::AlertDialogCloseTrigger::new())
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                    .filter_map(|(key, status, trigger, heading, body, cancel, confirm)| {
+                        if !crate::control::specimen_wanted(key, cx) {
+                            return None;
+                        }
+                        let colors = cx.colors();
+                        let role = colors.role(status);
+                        let background = role.soft();
+                        let foreground = role.soft_foreground(colors.foreground);
+                        let hover = role.soft_hover();
+                        let button = h::Button::new(el_id(format!("{key}-open")))
+                            .label(trigger)
+                            .sx(|el| el.bg(background).text_color(foreground))
+                            .hover_bg(hover)
+                            .on_press(cx.listener(move |this, _, _, cx| {
+                                this.set_demo_flag(key, true);
+                                cx.notify();
+                            }));
+                        let panel = h::AlertDialog::new(heading).id(key)
+                            .panel_width(px(400.))
+                            .description(body)
+                            .is_open(self.demo_overlay(key))
+                            .status(status)
+                            .child(h::AlertDialogCloseTrigger::new())
+                            .close_child(h::Button::new(el_id(format!("{key}-cancel")))
+                                .label(cancel).variant(Variant::Tertiary))
+                            .close_child(h::Button::new(el_id(format!("{key}-confirm")))
+                                .label(confirm).variant(if status == Color::Danger {
+                                    Variant::Danger
+                                } else {
+                                    Variant::Primary
+                                }))
+                            .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
+                                this.set_demo_flag(key, *v);
+                                cx.notify();
+                            }));
+                        Some(gpui::div().relative().flex().child(button).child(panel))
+                    })).into_any_element(),
                 ),
                 (
                     "Placements",
-                    stretch_col([
-                        ("ad-pl-auto", "Auto", h::ModalPlacement::Auto),
-                        ("ad-pl-center", "Center", h::ModalPlacement::Center),
-                        ("ad-pl-top", "Top", h::ModalPlacement::Top),
-                        ("ad-pl-bottom", "Bottom", h::ModalPlacement::Bottom),
-                    ]
-                    .into_iter()
-                    .map(|(key, label, placement)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::AlertDialog::new(format!("Placement: {label}")).id(key)
-                                .description("The panel keeps its own size.")
-                                .is_open(open)
-                                .placement(placement)
-                                .child(h::AlertDialogCloseTrigger::new())
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                    placement_examples(self, true, cx),
                 ),
                 (
                     "Sizes",
-                    stretch_col([
-                        ("ad-size-xs", "Xs", h::AlertDialogSize::Xs),
-                        ("ad-size-sm", "Sm", h::AlertDialogSize::Sm),
-                        ("ad-size-md", "Md", h::AlertDialogSize::Md),
-                        ("ad-size-lg", "Lg", h::AlertDialogSize::Lg),
-                        ("ad-size-cover", "Cover", h::AlertDialogSize::Cover),
-                    ]
-                    .into_iter()
-                    .map(|(key, label, size)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::AlertDialog::new(format!("Size: {label}")).id(key)
-                                .description("Every size shares one panel style.")
-                                .is_open(open)
-                                .size(size)
-                                .child(h::AlertDialogCloseTrigger::new())
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                    {
+                        let mut first_visible = true;
+                        overlay_row([
+                            ("ad-size-xs", "Xs", h::AlertDialogSize::Xs),
+                            ("ad-size-sm", "Sm", h::AlertDialogSize::Sm),
+                            ("ad-size-md", "Md", h::AlertDialogSize::Md),
+                            ("ad-size-lg", "Lg", h::AlertDialogSize::Lg),
+                            ("ad-size-cover", "Cover", h::AlertDialogSize::Cover),
+                        ]
+                        .into_iter()
+                        .filter_map(|(key, label, size)| {
+                            if !crate::control::specimen_wanted(key, cx) {
+                                return None;
+                            }
+                            let open = self.demo_flag(key, first_visible && self.overlays_open);
+                            first_visible = false;
+                            Some(overlay_frame(
+                                key,
+                                label,
+                                h::AlertDialog::new(format!("Size: {label}")).id(key)
+                                    .header_child(gpui::div().flex().flex_col().gap(px(12.))
+                                        .child(gpui::div().flex().items_center().justify_center()
+                                            .size(px(40.)).rounded(cx.layout().capped(cx.layout().radius_3xl()))
+                                            .bg(cx.colors().default.color)
+                                            .child(h::Icon::new(h::IconName::Rocket).size(px(20.)).color(cx.colors().foreground)))
+                                        .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                                            .font_weight(gpui::FontWeight::MEDIUM).child(format!("Size: {label}"))))
+                                    .description(size_description(label, true))
+                                    .is_open(open)
+                                    .size(size)
+                                    .child(h::AlertDialogCloseTrigger::new())
+                                    .close_child(h::Button::new(el_id(format!("{key}-cancel")))
+                                        .label("Cancel").variant(Variant::Tertiary))
+                                    .close_child(h::Button::new(el_id(format!("{key}-confirm"))).label("Confirm"))
+                                    .on_open_change(cx.listener(
+                                        move |this, v: &bool, _, cx| {
+                                            this.set_demo_flag(key, *v);
+                                            cx.notify();
+                                        },
+                                    ))
+                                    .into_any_element(),
+                                false,
+                                cx,
+                            ))
+                        }))
+                    },
                 ),
                 (
                     "Controlled State",
-                    stretch_col(vec![overlay_demo(
-                        "ad-controlled",
-                        "Open (controlled)",
-                        h::AlertDialog::new("Controlled").id("ad-controlled")
-                            .description("The flag lives with the caller; closing reports through onOpenChange.")
-                            .is_open(self.demo_overlay("ad-controlled"))
-                            .child(h::AlertDialogCloseTrigger::new())
-                            .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                this.set_demo_flag("ad-controlled", *v);
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        cx,
-                    )]),
+                    "The two HeroUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
+                    controlled_examples(self, ["ad-controlled", "ad-overlay-state"], "Dialog", cx),
                 ),
                 (
                     "Custom Icon",
@@ -225,23 +802,19 @@ impl Gallery {
                             .items_center()
                             .w_full()
                             .child(
-                            gpui::div()
-                                .id("ad-custom-trigger")
-                                .cursor_pointer()
-                                .child(
-                                    h::Chip::new()
-                                        .color(Color::Danger)
-                                        .variant(h::ChipVariant::Soft)
-                                        .child(h::ChipLabel::new().child("Delete account")),
-                                )
-                                .on_click(cx.listener(|this, _, _, cx| {
+                            dialog_trigger_card(
+                                "ad-custom-trigger", "Delete Item", "Permanently remove this item",
+                                h::icons::TRASH, Color::Danger, cx,
+                            )
+                                .on_press(cx.listener(|this, _, _, cx| {
                                     this.set_demo_flag("ad-custom", true);
                                     cx.notify();
                                 })),
                         )
                         .child(
-                            h::AlertDialog::new("Delete this account?").id("ad-custom")
-                                .description("Any element can open an alert dialog; a composed CloseTrigger draws the corner X and a composed footer owns the danger confirm.")
+                            h::AlertDialog::new("Delete this item?").id("ad-custom")
+                                .status(Color::Danger)
+                                .description("Use AlertDialog.Trigger to create custom trigger elements beyond standard buttons. This example shows a card-style trigger with icons and descriptive text.")
                                 .is_open(open)
                                 .child(h::AlertDialogCloseTrigger::new())
                                 .footer_child(
@@ -255,7 +828,7 @@ impl Gallery {
                                 )
                                 .footer_child(
                                     h::Button::new("ad-custom-confirm")
-                                        .label("Delete account")
+                                        .label("Delete Item")
                                         .variant(Variant::Danger)
                                         .on_press(cx.listener(|this, _, _, cx| {
                                             this.set_demo_flag("ad-custom", false);
@@ -272,7 +845,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    stretch_col(herogpui_core::Backdrop::ALL
+                    overlay_row(herogpui_core::Backdrop::ALL
                         .iter()
                         .map(|backdrop| {
                             let key: &'static str = match backdrop {
@@ -281,11 +854,16 @@ impl Gallery {
                                 herogpui_core::Backdrop::Transparent => "ad-bd-transparent",
                             };
                             let open = self.demo_overlay(key);
-                            overlay_demo(
+                            overlay_frame(
                                 key,
                                 backdrop.label(),
-                                h::AlertDialog::new(format!("Backdrop: {}", backdrop.label())).id(key)
-                                    .description("The scrim behind the panel.")
+                                h::AlertDialog::new(format!("Backdrop: {}", backdrop.label())).id(key).panel_width(px(400.))
+                                    .status(Color::Accent)
+                                    .description(match backdrop {
+                                        h::Backdrop::Opaque => "An opaque dark backdrop that completely obscures the background, providing maximum focus on the dialog.",
+                                        h::Backdrop::Blur => "A blurred backdrop that softly obscures the background while maintaining visual context.",
+                                        h::Backdrop::Transparent => "A transparent backdrop that keeps the background fully visible, useful for less critical confirmations.",
+                                    })
                                     .is_open(open)
                                     .backdrop(*backdrop)
                                     .child(h::AlertDialogCloseTrigger::new())
@@ -296,110 +874,73 @@ impl Gallery {
                                         },
                                     ))
                                     .into_any_element(),
+                                false,
                                 cx,
                             )
                         })
-                        .collect()),
+                        ),
                 ),
                 (
                     "Custom Backdrop",
-                    stretch_col(vec![overlay_demo(
-                        "ad-custom-bd",
-                        "Open with a blurred backdrop",
-                        h::AlertDialog::new("Blurred").id("ad-custom-bd")
-                            .description("The page behind the panel is blurred.")
-                            .is_open(self.demo_overlay("ad-custom-bd"))
-                            .backdrop(herogpui_core::Backdrop::Blur)
-                            .child(h::AlertDialogCloseTrigger::new())
-                            .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                this.set_demo_flag("ad-custom-bd", *v);
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        cx,
-                    )]),
+                    {
+                        let key = "ad-custom-bd";
+                        let colors = cx.colors();
+                        let danger = colors.danger.soft();
+                        let ink = colors.danger.soft_foreground(colors.foreground);
+                        let (mid, bottom) = if cx.is_dark_theme() { (0.60, 0.95) } else { (0.50, 0.90) };
+                        let red = gpui::Hsla::from(gpui::rgb(0x460809));
+                        let title = "Permanently delete your account?";
+                        specimen_body(key,
+                            gpui::div().relative().flex()
+                                .child(h::Button::new("ad-custom-bd-open")
+                                    .label("Delete Account").variant(Variant::Danger)
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        this.set_demo_flag(key, true);
+                                        cx.notify();
+                                    })))
+                                .child(h::AlertDialog::new(title).id(key)
+                                    .panel_width(px(420.))
+                                    .status(Color::Danger)
+                                    .description("This action cannot be undone. All your data, settings, and content will be permanently removed from our servers. The dramatic red backdrop emphasizes the severity and irreversibility of this decision.")
+                                    .is_open(self.demo_overlay(key))
+                                    .backdrop_child(gpui::div().size_full().bg(colors.backdrop).flex().flex_col()
+                                        .children([(0., mid), (mid, bottom)].into_iter().map(|(from, to)| {
+                                            gpui::div().w_full().flex_1().bg(gpui::linear_gradient(180.,
+                                                gpui::linear_color_stop(red.alpha(from), 0.),
+                                                gpui::linear_color_stop(red.alpha(to), 1.)))
+                                        })))
+                                    .header_child(gpui::div().flex().flex_col().items_center().gap(px(12.))
+                                        .child(gpui::div().flex().items_center().justify_center()
+                                            .size(px(40.)).rounded(px(24.)).bg(danger)
+                                            .child(gpui::svg().size(px(20.)).path(h::icons::WARNING_TRIANGLE).text_color(ink)))
+                                        .child(gpui::div().text_center().text_size(px(16.)).line_height(px(24.))
+                                            .font_weight(gpui::FontWeight::MEDIUM).child(title)))
+                                    .child(h::AlertDialogCloseTrigger::new())
+                                    .footer_child(gpui::div().flex().flex_col().w_full().gap(px(8.))
+                                        .children([("ad-bd-delete", "Delete Forever", Variant::Danger),
+                                            ("ad-bd-keep", "Keep Account", Variant::Primary)]
+                                            .into_iter().map(|(id, label, variant)| {
+                                                h::Button::new(id).label(label).variant(variant).full_width(true)
+                                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                                        this.set_demo_flag(key, false);
+                                                        cx.notify();
+                                                    }))
+                                            })))
+                                    .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
+                                        this.set_demo_flag(key, *v);
+                                        cx.notify();
+                                    })))
+                                .into_any_element(), cx)
+                    },
                 ),
                 (
                     "Dismiss Behavior",
-                    stretch_col(vec![overlay_demo(
-                        "ad-dismiss",
-                        "Open a non-dismissable dialog",
-                        h::AlertDialog::new("Confirm first").id("ad-dismiss")
-                            .description("The backdrop and Escape are both inert; the composed X and the actions still close.")
-                            .is_open(self.demo_overlay("ad-dismiss"))
-                            .is_dismissible(false)
-                            .is_keyboard_dismiss_disabled(true)
-                            .child(h::AlertDialogCloseTrigger::new())
-                            .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                this.set_demo_flag("ad-dismiss", *v);
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        cx,
-                    )]),
+                    dismissal_examples(self, true, cx),
                 ),
                 (
                     "Close Methods",
-                    stretch_col(vec![
-                        overlay_demo(
-                            "ad-close",
-                            "Open (destructive confirm)",
-                            h::AlertDialog::new("Delete for ever?").id("ad-close")
-                                .description("A composed footer retires the built-in pair: the danger confirm and the cancel are ordinary Buttons the caller wires to close. The X is not composed here, so the corner slot is bare.")
-                                .is_open(self.demo_overlay("ad-close"))
-                                .footer_child(
-                                    h::Button::new("ad-close-cancel")
-                                        .label("Keep")
-                                        .variant(Variant::Tertiary)
-                                        .on_press(cx.listener(|this, _, _, cx| {
-                                            this.set_demo_flag("ad-close", false);
-                                            cx.notify();
-                                        })),
-                                )
-                                .footer_child(
-                                    h::Button::new("ad-close-confirm")
-                                        .label("Delete")
-                                        .variant(Variant::Danger)
-                                        .on_press(cx.listener(|this, _, _, cx| {
-                                            this.set_demo_flag("ad-close", false);
-                                            cx.notify();
-                                        })),
-                                )
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("ad-close", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                        overlay_demo(
-                            "ad-pending",
-                            "Open (pending confirm)",
-                            h::AlertDialog::new("Deploying").id("ad-pending")
-                                .description("A composed footer Button carries the pending state: it shows a spinner and swallows the press while the action is in flight, so no close is reported; only the cancel closes.")
-                                .is_open(self.demo_overlay("ad-pending"))
-                                .footer_child(
-                                    h::Button::new("ad-pending-cancel")
-                                        .label("Cancel")
-                                        .variant(Variant::Tertiary)
-                                        .on_press(cx.listener(|this, _, _, cx| {
-                                            this.set_demo_flag("ad-pending", false);
-                                            cx.notify();
-                                        })),
-                                )
-                                .footer_child(
-                                    h::Button::new("ad-pending-confirm")
-                                        .label("Deploy")
-                                        .is_pending(true),
-                                )
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("ad-pending", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    "Use close_child for automatic dismissal or footer_child for caller-controlled actions.",
+                    close_examples(self, true, cx),
                 ),
                 (
                     "Custom Animations",
@@ -503,49 +1044,67 @@ impl Gallery {
                 ),
                 (
                     "Placement",
-                    stretch_col(
-                        [
-                            ("dr-left", "Left", h::DrawerPlacement::Left),
-                            ("dr-right", "Right", h::DrawerPlacement::Right),
-                            ("dr-top", "Top", h::DrawerPlacement::Top),
-                            ("dr-bottom", "Bottom", h::DrawerPlacement::Bottom),
-                        ]
-                        .into_iter()
-                        .map(|(key, label, placement)| {
-                            let open = self.demo_overlay(key);
-                            let drawer = h::Drawer::new()
-                                .id(key)
-                                .is_open(open)
-                                .placement(placement)
-                                .title(format!("From the {label}"))
-                                .is_dismissible(true)
-                                .child(h::DrawerCloseTrigger::new())
-                                .child(gpui::div().child("The panel slides in along its edge."));
-                            // v3 composes the drag handle only on the vertical
-                            // sheets: Bottom before the header, Top after the
-                            // footer at the moving edge.
-                            let drawer = if matches!(
-                                placement,
-                                h::DrawerPlacement::Bottom | h::DrawerPlacement::Top
-                            ) {
-                                drawer.child(h::DrawerHandle::new())
-                            } else {
-                                drawer
-                            };
-                            overlay_demo(
-                                key,
-                                label,
-                                drawer
-                                    .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    }))
-                                    .into_any_element(),
-                                cx,
-                            )
-                        })
-                        .collect()
-                    ),
+                    {
+                        let mut first_visible = true;
+                        overlay_row(
+                            [
+                                ("dr-bottom", "Bottom", h::DrawerPlacement::Bottom),
+                                ("dr-top", "Top", h::DrawerPlacement::Top),
+                                ("dr-left", "Left", h::DrawerPlacement::Left),
+                                ("dr-right", "Right", h::DrawerPlacement::Right),
+                            ]
+                            .into_iter()
+                            .filter_map(|(key, label, placement)| {
+                                if !crate::control::specimen_wanted(key, cx) {
+                                    return None;
+                                }
+                                let open = self.demo_flag(key, first_visible && self.overlays_open);
+                                first_visible = false;
+                                let drawer = h::Drawer::new()
+                                    .id(key)
+                                    .is_open(open)
+                                    .placement(placement)
+                                    .title(format!("{label} Drawer"))
+                                    .is_dismissible(true)
+                                    .child(h::DrawerCloseTrigger::new())
+                                    .child(h::a11y::static_text(el_id(format!("{key}-copy")),
+                                        format!("This drawer slides in from the {} edge of the screen.", label.to_lowercase()), cx).whitespace_normal())
+                                    .footer_child(h::Button::new(el_id(format!("{key}-cancel"))).label("Cancel")
+                                        .variant(Variant::Secondary).on_press(cx.listener(move |this, _, _, cx| {
+                                            this.set_demo_flag(key, false);
+                                            cx.notify();
+                                        })))
+                                    .footer_child(h::Button::new(el_id(format!("{key}-done"))).label("Done")
+                                        .on_press(cx.listener(move |this, _, _, cx| {
+                                            this.set_demo_flag(key, false);
+                                            cx.notify();
+                                        })));
+                                // v3 composes the drag handle only on the vertical
+                                // sheets: Bottom before the header, Top after the
+                                // footer at the moving edge.
+                                let drawer = if matches!(
+                                    placement,
+                                    h::DrawerPlacement::Bottom | h::DrawerPlacement::Top
+                                ) {
+                                    drawer.child(h::DrawerHandle::new())
+                                } else {
+                                    drawer
+                                };
+                                Some(overlay_frame(
+                                    key,
+                                    label,
+                                    drawer
+                                        .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
+                                            this.set_demo_flag(key, *v);
+                                            cx.notify();
+                                        }))
+                                        .into_any_element(),
+                                    false,
+                                    cx,
+                                ))
+                            })
+                        )
+                    },
                 ),
                 (
                     "Non-Dismissable",
@@ -602,40 +1161,8 @@ impl Gallery {
                 ),
                 (
                     "Controlled State",
-                    stretch_col(vec![
-                        gpui::div()
-                            .flex()
-                            .justify_center()
-                            .child(para(
-                                &format!(
-                                    "The flag lives with the caller: {}",
-                                    if self.demo_overlay("dr-controlled") {
-                                        "open"
-                                    } else {
-                                        "closed"
-                                    }
-                                ),
-                                cx,
-                            ))
-                            .into_any_element(),
-                        overlay_demo(
-                            "dr-controlled",
-                            "Open (controlled)",
-                            h::Drawer::new()
-                                .id("dr-controlled")
-                                .is_open(self.demo_overlay("dr-controlled"))
-                                .title("Controlled")
-                                .is_dismissible(true)
-                                .child(h::DrawerCloseTrigger::new())
-                                .child(gpui::div().child("Closing reports through onOpenChange."))
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("dr-controlled", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    "The two HeroUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
+                    controlled_examples(self, ["dr-controlled", "dr-overlay-state"], "Drawer", cx),
                 ),
                 (
                     "With Form",
@@ -709,7 +1236,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    stretch_col(
+                    overlay_row(
                         herogpui_core::Backdrop::ALL
                             .iter()
                             .map(|backdrop| {
@@ -719,7 +1246,7 @@ impl Gallery {
                                     herogpui_core::Backdrop::Transparent => "dr-bd-transparent",
                                 };
                                 let open = self.demo_overlay(key);
-                                overlay_demo(
+                                overlay_frame(
                                     key,
                                     backdrop.label(),
                                     h::Drawer::new()
@@ -728,8 +1255,14 @@ impl Gallery {
                                         .backdrop(*backdrop)
                                         .title(format!("Backdrop: {}", backdrop.label()))
                                         .is_dismissible(true)
+                                        .child(h::DrawerHandle::new())
                                         .child(h::DrawerCloseTrigger::new())
-                                        .child(gpui::div().child("The scrim behind the panel."))
+                                        .child(h::a11y::static_text(el_id(format!("{key}-copy")), format!("This drawer uses the {} backdrop variant.", backdrop.label().to_ascii_lowercase()), cx).whitespace_normal())
+                                        .footer_child(h::Button::new(el_id(format!("{key}-close"))).label("Close").full_width(true)
+                                            .on_press(cx.listener(move |this, _, _, cx| {
+                                                this.set_demo_flag(key, false);
+                                                cx.notify();
+                                            })))
                                         .on_open_change(cx.listener(
                                             move |this, v: &bool, _, cx| {
                                                 this.set_demo_flag(key, *v);
@@ -737,10 +1270,10 @@ impl Gallery {
                                             },
                                         ))
                                         .into_any_element(),
+                                    false,
                                     cx,
                                 )
                             })
-                            .collect()
                     ),
                 ),
             ],
@@ -750,12 +1283,9 @@ impl Gallery {
 
     pub fn page_modal(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let is_open = self.modal_open;
-        let md_controlled = self.demo_overlay("md-controlled");
         let md_form = self.demo_overlay("md-form");
         let md_custom = self.demo_overlay("md-custom");
         let md_bd_custom = self.demo_overlay("md-bd-custom");
-        let md_no_dismiss = self.demo_overlay("md-no-dismiss");
-        let md_close = self.demo_overlay("md-close");
         let md_anim = self.demo_overlay("md-anim");
         component_doc_page!(
             "Modal",
@@ -814,141 +1344,100 @@ impl Gallery {
                 ),
                 (
                     "Sizes",
-                    stretch_col([
-                        ("md-size-xs", "Xs", h::ModalSize::Xs),
-                        ("md-size-sm", "Sm", h::ModalSize::Sm),
-                        ("md-size-md", "Md", h::ModalSize::Md),
-                        ("md-size-lg", "Lg", h::ModalSize::Lg),
-                        ("md-size-cover", "Cover", h::ModalSize::Cover),
-                        ("md-size-full", "Full", h::ModalSize::Full),
-                    ]
-                    .into_iter()
-                    .map(|(key, label, size)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::Modal::new()
-                                .id(key)
-                                .is_open(open)
-                                .size(size)
-                                .title(format!("Size: {label}"))
-                                .is_dismissible(true)
-                                .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().child("Every size shares one panel style."))
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                    {
+                        let mut first_visible = true;
+                        overlay_row([
+                            ("md-size-xs", "Xs", h::ModalSize::Xs),
+                            ("md-size-sm", "Sm", h::ModalSize::Sm),
+                            ("md-size-md", "Md", h::ModalSize::Md),
+                            ("md-size-lg", "Lg", h::ModalSize::Lg),
+                            ("md-size-cover", "Cover", h::ModalSize::Cover),
+                            ("md-size-full", "Full", h::ModalSize::Full),
+                        ]
+                        .into_iter()
+                        .filter_map(|(key, label, size)| {
+                            if !crate::control::specimen_wanted(key, cx) {
+                                return None;
+                            }
+                            let open = self.demo_flag(key, first_visible && self.overlays_open);
+                            first_visible = false;
+                            Some(overlay_frame(
+                                key,
+                                label,
+                                h::Modal::new()
+                                    .id(key)
+                                    .is_open(open)
+                                    .size(size)
+                                    .title(format!("Size: {label}"))
+                                    .is_dismissible(true)
+                                    .child(h::ModalCloseTrigger::new())
+                                    .icon(h::IconName::Rocket.path())
+                                    .child(h::a11y::static_text(el_id(format!("{key}-copy")),
+                                        size_description(label, false), cx).whitespace_normal())
+                                    .close_child(h::Button::new(el_id(format!("{key}-cancel")))
+                                        .label("Cancel").variant(Variant::Secondary))
+                                    .close_child(h::Button::new(el_id(format!("{key}-confirm"))).label("Confirm"))
+                                    .on_open_change(cx.listener(
+                                        move |this, v: &bool, _, cx| {
+                                            this.set_demo_flag(key, *v);
+                                            cx.notify();
+                                        },
+                                    ))
+                                    .into_any_element(),
+                                false,
+                                cx,
+                            ))
+                        }))
+                    },
                 ),
                 (
                     "Placement",
-                    stretch_col([
-                        ("md-place-auto", "Auto", h::ModalPlacement::Auto),
-                        ("md-place-center", "Center", h::ModalPlacement::Center),
-                        ("md-place-top", "Top", h::ModalPlacement::Top),
-                        ("md-place-bottom", "Bottom", h::ModalPlacement::Bottom),
-                    ]
-                    .into_iter()
-                    .map(|(key, label, placement)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::Modal::new()
-                                .id(key)
-                                .is_open(open)
-                                .placement(placement)
-                                .title(format!("Placement: {label}"))
-                                .is_dismissible(true)
-                                .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().child("The panel keeps its own size."))
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                    placement_examples(self, false, cx),
                 ),
                 (
                     "Scroll Behavior",
-                    stretch_col([
-                        ("md-scroll-inside", "Inside", h::ModalScroll::Inside),
-                        ("md-scroll-outside", "Outside", h::ModalScroll::Outside),
-                    ]
-                    .into_iter()
-                    .map(|(key, label, scroll)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::Modal::new()
-                                .id(key)
-                                .is_open(open)
-                                .scroll(scroll)
-                                .title(format!("Scroll: {label}"))
-                                .is_dismissible(true)
-                                .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().flex().flex_col().gap(px(8.)).children(
-                                    (1..=12).map(|n| {
-                                        gpui::div().child(format!("Paragraph {n} of twelve."))
-                                    }),
-                                ))
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
+                    {
+                        let inside = crate::control::specimen_wanted("md-scroll-inside", cx);
+                        let outside = crate::control::specimen_wanted("md-scroll-outside", cx);
+                        let use_outside = outside && (!inside || self.demo_flag("md-scroll-mode", false));
+                        let (key, label, scroll) = if use_outside {
+                            ("md-scroll-outside", "Outside", h::ModalScroll::Outside)
+                        } else {
+                            ("md-scroll-inside", "Inside", h::ModalScroll::Inside)
+                        };
+                        gpui::div().flex().flex_col().gap(px(16.))
+                            .when(inside && outside, |column| column.child(
+                                h::RadioGroup::new("md-scroll-mode", vec![
+                                    h::RadioOption::new("Inside").value("inside"),
+                                    h::RadioOption::new("Outside").value("outside"),
+                                ]).aria_label("Scroll behavior").orientation(Orientation::Horizontal)
+                                    .value(if use_outside { "outside" } else { "inside" })
+                                    .on_change(cx.listener(|this, value: &SharedString, _, cx| {
+                                        this.set_demo_flag("md-scroll-mode", value.as_ref() == "outside");
+                                        cx.notify();
+                                    }))
+                            ))
+                            .child(overlay_demo(key, &format!("Open Modal ({label})"),
+                                h::Modal::new().id(key).is_open(self.demo_overlay(key))
+                                    .scroll(scroll).panel_width(px(360.)).title(format!("Scroll: {label}"))
+                                    .child(h::ModalCloseTrigger::new())
+                                    .child(gpui::div().flex().flex_col().gap(px(12.))
+                                        .child("Compare scroll behaviors - inside keeps content scrollable within the modal, outside allows page scrolling")
+                                        .children((1..=30).map(|n| gpui::div().flex_shrink_0()
+                                            .child(format!("Paragraph {n}: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam pulvinar risus non risus hendrerit venenatis. Pellentesque sit amet hendrerit risus, sed porttitor quam.")))))
+                                    .close_child(h::Button::new("md-scroll-cancel").label("Cancel").variant(Variant::Secondary))
+                                    .close_child(h::Button::new("md-scroll-confirm").label("Confirm"))
+                                    .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
                                         this.set_demo_flag(key, *v);
                                         cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                                    })).into_any_element(), cx))
+                            .into_any_element()
+                    },
                 ),
                 (
                     "Controlled State",
-                    stretch_col(vec![
-                        gpui::div().flex().justify_center().child(
-                            para(
-                                &format!(
-                                    "The flag lives with the caller: {}",
-                                    if md_controlled { "open" } else { "closed" }
-                                ),
-                                cx,
-                            )
-                        ).into_any_element(),
-                        overlay_demo(
-                            "md-controlled",
-                            "Open (controlled)",
-                            h::Modal::new()
-                                .id("md-controlled")
-                                .is_open(md_controlled)
-                                .title("Controlled")
-                                .radius(px(12.))
-                                .is_dismissible(true)
-                                .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().child("Closing reports through onOpenChange."))
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("md-controlled", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    "The two HeroUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
+                    controlled_examples(self, ["md-controlled", "md-overlay-state"], "Modal", cx),
                 ),
                 (
                     "With Form",
@@ -1001,11 +1490,11 @@ impl Gallery {
                         .items_center()
                         .w_full()
                         .child(
-                            gpui::div()
-                                .id("md-custom-trigger")
-                                .cursor_pointer()
-                                .child(h::Avatar::new("md-custom-avatar").name("Jane Doe"))
-                                .on_click(cx.listener(|this, _, _, cx| {
+                            dialog_trigger_card(
+                                "md-custom-trigger", "Settings", "Manage your preferences",
+                                h::icons::GEAR, Color::Accent, cx,
+                            )
+                                .on_press(cx.listener(|this, _, _, cx| {
                                     this.set_demo_flag("md-custom", true);
                                     cx.notify();
                                 })),
@@ -1013,13 +1502,27 @@ impl Gallery {
                         .child(
                             h::Modal::new()
                                 .id("md-custom")
-                                .panel_width(px(560.))
-                                .padding(px(20.))
+                                .panel_width(px(360.))
                                 .is_open(md_custom)
-                                .title("Jane Doe")
+                                .icon(h::icons::GEAR)
+                                .icon_color(Color::Accent)
+                                .title("Settings")
                                 .is_dismissible(true)
                                 .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().child("Any element can open a modal."))
+                                .child(gpui::div().child("Use Modal.Trigger to create custom trigger elements beyond standard buttons. This example shows a card-style trigger with icons and descriptive text."))
+                                .footer_child(h::Button::new("md-custom-cancel")
+                                    .label("Cancel")
+                                    .variant(Variant::Secondary)
+                                    .on_press(cx.listener(|this, _, _, cx| {
+                                        this.set_demo_flag("md-custom", false);
+                                        cx.notify();
+                                    })))
+                                .footer_child(h::Button::new("md-custom-save")
+                                    .label("Save")
+                                    .on_press(cx.listener(|this, _, _, cx| {
+                                        this.set_demo_flag("md-custom", false);
+                                        cx.notify();
+                                    })))
                                 .on_open_change(cx.listener(|this, v: &bool, _, cx| {
                                     this.set_demo_flag("md-custom", *v);
                                     cx.notify();
@@ -1029,7 +1532,7 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    stretch_col(herogpui_core::Backdrop::ALL
+                    overlay_row(herogpui_core::Backdrop::ALL
                         .iter()
                         .map(|backdrop| {
                             let key: &'static str = match backdrop {
@@ -1038,7 +1541,7 @@ impl Gallery {
                                 herogpui_core::Backdrop::Transparent => "md-bd-transparent",
                             };
                             let open = self.demo_overlay(key);
-                            overlay_demo(
+                            overlay_frame(
                                 key,
                                 backdrop.label(),
                                 h::Modal::new()
@@ -1047,8 +1550,12 @@ impl Gallery {
                                     .backdrop(*backdrop)
                                     .title(format!("Backdrop: {}", backdrop.label()))
                                     .is_dismissible(true)
+                                    .panel_width(px(360.))
+                                    .icon(h::IconName::Rocket.path())
+                                    .icon_color(Color::Default)
                                     .child(h::ModalCloseTrigger::new())
-                                    .child(gpui::div().child("The scrim behind the panel."))
+                                    .child(h::a11y::static_text(el_id(format!("{key}-copy")), format!("This modal uses the {} backdrop variant. Compare the different visual effects: opaque provides full opacity, blur adds a backdrop filter, and transparent removes the background.", backdrop.label().to_ascii_lowercase()), cx).whitespace_normal())
+                                    .close_child(h::Button::new(el_id(format!("{key}-close"))).label("Continue").full_width(true))
                                     .on_open_change(cx.listener(
                                         move |this, v: &bool, _, cx| {
                                             this.set_demo_flag(key, *v);
@@ -1056,10 +1563,11 @@ impl Gallery {
                                         },
                                     ))
                                     .into_any_element(),
+                                false,
                                 cx,
                             )
                         })
-                        .collect()),
+                        ),
                 ),
                 (
                     "Custom Backdrop", "`Backdrop::Blur` is the strongest variant the token set has; anything past it is the caller's own scrim.",
@@ -1085,70 +1593,13 @@ impl Gallery {
                     ]),
                 ),
                 (
-                    "Dismiss Behavior", "`isDismissible` decides whether the backdrop closes it; `isKeyboardDismissDisabled` decides whether Escape does.",
-                    stretch_col(vec![
-                        overlay_demo(
-                            "md-no-dismiss",
-                            "Open a non-dismissable modal",
-                            h::Modal::new()
-                                .id("md-no-dismiss")
-                                .is_open(md_no_dismiss)
-                                .title("Confirm first")
-                                .is_dismissible(false)
-                                .is_keyboard_dismiss_disabled(true)
-                                .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().child(
-                                    "The backdrop and Escape are both inert; the composed X and the button still close.",
-                                ))
-                                .footer_child(
-                                    h::Button::new("md-no-dismiss-ok").label("Got it").on_press(
-                                        cx.listener(|this, _, _, cx| {
-                                            this.set_demo_flag("md-no-dismiss", false);
-                                            cx.notify();
-                                        }),
-                                    ),
-                                )
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("md-no-dismiss", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    "Dismiss Behavior",
+                    dismissal_examples(self, false, cx),
                 ),
                 (
-                    "Close Methods", "The close affordance is spelled by composition: the `Close Methods` example closes through footer buttons and composes no close trigger, so the corner slot stays bare. Every other example composes the built-in close trigger for the corner X.",
-                    stretch_col(vec![
-                        overlay_demo(
-                            "md-close",
-                            "Open (no close trigger)",
-                            h::Modal::new()
-                                .id("md-close")
-                                .is_open(md_close)
-                                .title("Close me")
-                                .is_dismissible(true)
-                                .child(
-                                    gpui::div().child(
-                                        "The corner slot is bare; the footer button closes."
-                                    )
-                                )
-                                .footer_child(
-                                    h::Button::new("md-close-ok").label("Close").on_press(
-                                        cx.listener(|this, _, _, cx| {
-                                            this.set_demo_flag("md-close", false);
-                                            cx.notify();
-                                        }),
-                                    ),
-                                )
-                                .on_open_change(cx.listener(|this, v: &bool, _, cx| {
-                                    this.set_demo_flag("md-close", *v);
-                                    cx.notify();
-                                }))
-                                .into_any_element(),
-                            cx,
-                        ),
-                    ]),
+                    "Close Methods",
+                    "Use close_child for automatic dismissal or footer_child for caller-controlled actions.",
+                    close_examples(self, false, cx),
                 ),
                 (
                     "Custom Animations", "The motion is the one the theme declares: the panel shrinks in from 105% over 250ms on `ease-out-quad` and leaves at 95% over 100ms. `Motion on` in the navbar switches it off, which is the `prefers-reduced-motion` path.",
@@ -1227,11 +1678,11 @@ impl Gallery {
                         .child(
                             h::Popover::new(h::Button::new("po-trigger").label("Click me"))
                             .is_open(is_open)
+                            .panel_width(px(256.))
                             .title("Popover Title")
                             .placement(h::PopoverPlacement::Bottom)
                             .child(
                                 gpui::div()
-                                    .mt(px(8.))
                                     .max_w(px(256.))
                                     .text_color(colors.muted)
                                     .child(
@@ -1251,15 +1702,14 @@ impl Gallery {
                         .into_any_element()]),
                 ),
                 (
-                    "With Arrow", "`PopoverArrow::new()` composes the arrow part: the built-in 12px curve follows the resolved side when the panel flips and preserves the configured offset. A custom child element takes the resolved position but no rotation: the placement transform is not reproducible on an arbitrary element (only `svg()` transforms at construction).",
+                    "With Arrow", "Both panels point to their trigger. The second uses a 10px offset.",
                     col(vec![
                         gpui::div()
                             .relative()
                             .flex()
                             .flex_wrap()
                             .items_start()
-                            .gap(px(24.))
-                            .pl(px(48.))
+                            .gap(px(16.))
                             .child(
                                 gpui::div()
                                         .relative()
@@ -1269,7 +1719,7 @@ impl Gallery {
                                 .child(
                                 h::Popover::new(
                                     h::Button::new("po-arrow-trigger")
-                                        .label("Offset by 12px")
+                                        .label("With Arrow")
                                         .variant(Variant::Secondary),
                                 )
                                 .id("po-arrow")
@@ -1283,9 +1733,14 @@ impl Gallery {
                                     );
                                     cx.notify();
                                 }))
-                                .offset(px(12.))
-                                .title("Anchored")
-                                .child(gpui::div().child("Twelve pixels clear of the trigger."))
+                                .panel_width(px(256.))
+                                .title("Popover with Arrow")
+                                .child(
+                                    gpui::div()
+                                        .text_size(px(14.))
+                                        .text_color(colors.muted)
+                                        .child("The arrow shows which element triggered the popover."),
+                                )
                                 .child(h::PopoverArrow::new()),
                             )
                             )
@@ -1298,8 +1753,10 @@ impl Gallery {
                                 .child(
                                     h::Popover::new(
                                         h::Button::new("po-arrow-custom-trigger")
-                                            .label("Custom arrow")
-                                            .variant(Variant::Secondary),
+                                            .aria_label("More options")
+                                            .is_icon_only(true)
+                                            .variant(Variant::Tertiary)
+                                            .child(gpui::svg().size(px(16.)).path(h::icons::ELLIPSIS).text_color(colors.foreground)),
                                     )
                                     .id("po-arrow-custom")
                                     .is_open(po_arrow_custom_open)
@@ -1312,17 +1769,16 @@ impl Gallery {
                                         );
                                         cx.notify();
                                     }))
-                                    .offset(px(12.))
-                                    .title("Custom arrow")
-                                    .child(gpui::div().child("A caller-drawn element, not the curve."))
+                                    .offset(px(10.))
+                                    .panel_width(px(256.))
+                                    .title("Popover with Arrow")
                                     .child(
-                                        h::PopoverArrow::new().child(
-                                            gpui::svg()
-                                                .size(px(12.))
-                                                .path(h::icons::TOOLTIP_ARROW)
-                                                .text_color(cx.colors().accent.foreground),
-                                        ),
-                                    ),
+                                        gpui::div()
+                                            .text_size(px(14.))
+                                            .text_color(colors.muted)
+                                            .child("The arrow shows which element triggered the popover."),
+                                    )
+                                    .child(h::PopoverArrow::new()),
                                 )
                             )
                             .into_any_element(),
@@ -1339,15 +1795,22 @@ impl Gallery {
                         interactive_slot
                         .child(
                             h::Popover::new(
-                                gpui::div()
-                                    .flex()
-                                    .items_center()
-                                    .gap(px(8.))
-                                    .pr(px(96.))
-                                    .child(h::Avatar::new("po-avatar").name("Sarah Johnson").size(Size::Sm))
-                                    .child(gpui::div().child("Sarah Johnson")),
+                                h::Button::new("po-profile-trigger")
+                                    .aria_label("User profile")
+                                    .variant(Variant::Ghost)
+                                    .padding_x(px(0.))
+                                    .height(px(36.))
+                                    .sx(|el| el.bg(gpui::transparent_black()))
+                                    .child(gpui::div().flex().items_center().gap(px(8.))
+                                        .child(h::Avatar::new("po-avatar").name("Sarah Johnson").size(Size::Sm))
+                                        .child(gpui::div().flex().flex_col()
+                                            .child(gpui::div().text_size(px(14.)).line_height(px(20.)).child("Sarah Johnson"))
+                                            .child(gpui::div().text_size(px(12.)).line_height(px(16.))
+                                                .font_weight(gpui::FontWeight::NORMAL).text_color(colors.muted).child("@sarahj")))),
                             )
+                            .panel_width(px(320.))
                             .id("po-interactive")
+                            .aria_label("Sarah Johnson")
                             .is_open(po_interactive_open)
                             .on_open_change(cx.listener(|this, open: &bool, _, cx| {
                                 set_popover_open(
@@ -1358,32 +1821,30 @@ impl Gallery {
                                 );
                                 cx.notify();
                             }))
-                            .title("Sarah Johnson")
-                            .child(
-                                gpui::div()
-                                    .flex()
-                                    .flex_col()
-                                    .gap(px(10.))
-                                    .child(gpui::div().child("Design lead, Berlin"))
-                                    .child(
-                                        h::Button::new("po-follow")
-                                            .label(if po_following {
-                                                "Following"
-                                            } else {
-                                                "Follow"
-                                            })
-                                            .size(Size::Sm)
-                                            .variant(if po_following {
-                                                Variant::Secondary
-                                            } else {
-                                                Variant::Primary
-                                            })
-                                            .on_press(cx.listener(move |this, _, _, cx| {
-                                                this.set_demo_flag("po-following", !po_following);
-                                                cx.notify();
-                                            })),
-                                    ),
-                            ),
+                            .child(gpui::div().flex().flex_col().gap(px(12.))
+                                .child(gpui::div().flex().items_center().justify_between()
+                                    .child(gpui::div().flex().items_center().gap(px(12.))
+                                        .child(h::Avatar::new("po-profile-avatar").name("Sarah Johnson"))
+                                        .child(gpui::div().flex().flex_col()
+                                            .child(gpui::div().font_weight(gpui::FontWeight::SEMIBOLD).child("Sarah Johnson"))
+                                            .child(gpui::div().text_size(px(14.)).text_color(colors.muted).child("@sarahj"))))
+                                    .child(h::Button::new("po-follow")
+                                        .label(if po_following { "Following" } else { "Follow" })
+                                        .size(Size::Sm)
+                                        .variant(if po_following { Variant::Tertiary } else { Variant::Primary })
+                                        .on_press(cx.listener(move |this, _, _, cx| {
+                                            this.set_demo_flag("po-following", !po_following);
+                                            cx.notify();
+                                        }))))
+                                .child(gpui::div().text_size(px(14.)).line_height(px(20.)).text_color(colors.muted)
+                                    .child("Product designer and creative director. Building beautiful experiences that matter."))
+                                .child(gpui::div().flex().gap(px(16.)).children(
+                                    [("892", "Following"), ("12.5K", "Followers")].map(|(count, label)| {
+                                        gpui::div().flex().items_center().gap(px(4.))
+                                            .child(gpui::div().font_weight(gpui::FontWeight::SEMIBOLD).child(count))
+                                            .child(gpui::div().text_size(px(14.)).text_color(colors.muted).child(label))
+                                    })
+                                ))),
                         )
                         .into_any_element()
                     }]),
@@ -1392,23 +1853,39 @@ impl Gallery {
                     "Placement",
                     col(vec![gpui::div()
                             .relative()
-                            .flex()
-                            .flex_wrap()
-                            .gap(px(24.))
+                            .grid()
+                            .grid_cols(3)
+                            .gap(px(16.))
+                            .child(
+                                gpui::div()
+                                    .col_start(2)
+                                    .row_start(2)
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .text_size(px(14.))
+                                    .line_height(px(20.))
+                                    .text_color(colors.muted)
+                                    .child("Click buttons"),
+                            )
                         .children(
                             [
-                                ("po-pl-top", "Top", h::PopoverPlacement::Top),
-                                ("po-pl-bottom", "Bottom", h::PopoverPlacement::Bottom),
-                                ("po-pl-left", "Left", h::PopoverPlacement::Left),
-                                ("po-pl-right", "Right", h::PopoverPlacement::Right),
+                                // v3 sizes these panels to the 14px label plus two 16px insets.
+                                ("po-pl-top", "Top", h::PopoverPlacement::Top, 130.),
+                                ("po-pl-left", "Left", h::PopoverPlacement::Left, 131.),
+                                ("po-pl-right", "Right", h::PopoverPlacement::Right, 139.),
+                                ("po-pl-bottom", "Bottom", h::PopoverPlacement::Bottom, 153.),
                             ]
                             .into_iter()
-                            .map(|(id, label, placement)| {
+                            .zip([(2, 1), (1, 2), (3, 2), (2, 3)])
+                            .map(|((id, label, placement, width), (column, row))| {
                                 let open = self.demo_overlay(id);
                                 // The panel is a deferred overlay like v3's
                                 // portal: it must not pad the slot open or the
                                 // trigger jumps when the popover opens.
                                 let placement_slot = gpui::div()
+                                    .col_start(column)
+                                    .row_start(row)
                                     .relative()
                                     .flex()
                                     .flex_col()
@@ -1420,8 +1897,9 @@ impl Gallery {
                                             h::Popover::new(
                                                 h::Button::new(el_id(format!("{id}-trigger")))
                                                     .label(label)
-                                                    .variant(Variant::Secondary)
-                                                    .size(Size::Sm),
+                                                    .variant(Variant::Tertiary)
+                                                    // Width of the center label in the three equal columns.
+                                                    .width(px(87.)),
                                             )
                                             .id(id)
                                             .is_open(open)
@@ -1437,8 +1915,10 @@ impl Gallery {
                                                 },
                                             ))
                                             .placement(placement)
-                                            .title(label)
-                                            .child(gpui::div().child("Anchored to its trigger.")),
+                                            .panel_width(px(width))
+                                            .aria_label(label)
+                                            .child(h::PopoverArrow::new())
+                                            .child(gpui::div().text_size(px(14.)).whitespace_nowrap().child(format!("{label} placement"))),
                                         )
                                         .into_any_element(),
                                     cx,
@@ -1457,15 +1937,10 @@ impl Gallery {
                                 .items_start()
                         .child(
                             h::Popover::new(
-                                gpui::div()
-                                    .pr(px(96.))
-                                    .child(
-                                        h::Button::new("po-render-function-trigger")
-                                            .label("Click me")
-                                            .variant(Variant::Secondary),
-                                    ),
+                                h::Button::new("po-render-function-trigger").label("Click me"),
                             )
                             .id("po-render-function")
+                            .panel_width(px(256.))
                             .is_open(po_render_open)
                             .on_open_change(cx.listener(
                                 |this, open: &bool, _, cx| {
@@ -1500,7 +1975,7 @@ impl Gallery {
                     ]),
                 ),
                 (
-                    "Custom Styles", "The pinned DOM styling is expressed here with public GPUI builders: `w`, `overflow_hidden`, `rounded`, `border_color`, `bg`, `shadow`, spacing, and `font_family`, using the active theme tokens. GPUI 0.2.2 has no DOM class, ring, gradient, or backdrop-blur hooks, so the styling belongs to the composed content element.",
+                    "Custom Styles", "The panel uses a 224px width, a 12px corner radius and a themed border. Its tinted header approximates the gradient in the tagged example. It omits the backdrop blur.",
                     col(vec![
                         gpui::div()
                                 .relative()
@@ -1509,16 +1984,11 @@ impl Gallery {
                                 .items_start()
                         .child(
                             h::Popover::new(
-                                gpui::div()
-                                    .pr(px(96.))
-                                    .child(
-                                        h::Button::new("po-custom-styles-trigger")
-                                            .label("Details")
-                                            .variant(Variant::Secondary),
-                                    ),
+                                h::Button::new("po-custom-styles-trigger").label("Details").variant(Variant::Secondary),
                             )
                             .id("po-custom-styles")
-                            .panel_width(px(256.))
+                            // Heading width plus two 16px insets and the border, below max-w-56.
+                            .panel_width(px(166.))
                             .radius(px(12.))
                             .padding(px(0.))
                             .aria_label("Details")
@@ -1615,7 +2085,44 @@ impl Gallery {
     }
 
     pub fn page_toast(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let toast_closed = crate::app::toasts_closed(cx);
+        let colors = cx.colors().clone();
+        let toast_buttons = || {
+            gpui::div()
+                .w_full()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .justify_center()
+                .gap(px(16.))
+        };
+        let toast_group = |width, gap| {
+            gpui::div()
+                .w(px(width))
+                .max_w_full()
+                .flex()
+                .flex_col()
+                .gap(px(gap))
+        };
+        let loading_section = |title: &'static str, detail: &'static str| {
+            gpui::div().w_full().flex().flex_col().gap(px(12.)).child(
+                gpui::div()
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .text_center()
+                    .child(
+                        gpui::div()
+                            .text_size(px(14.))
+                            .line_height(px(20.))
+                            .font_weight(gpui::FontWeight::MEDIUM)
+                            .child(title),
+                    )
+                    .child(h::Description::new(detail)),
+            )
+        };
+        let history = crate::app::toast_history(cx).to_vec();
+        let count = crate::app::toasts_closed(cx);
+        let reduce_motion = cx.reduce_motion();
         component_doc_page!(
             "Toast",
             crate::pages::Page::Toast.description(),
@@ -1660,166 +2167,95 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    row(Color::ALL
-                        .iter()
-                        .map(|c| {
-                            let color = *c;
-                            h::Button::new(el_id(format!("toast-v-{c:?}")))
-                                .label(c.label())
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(move |_, _, cx| {
-                                    h::Toast::new(format!("{} toast", color.label()))
-                                        .description("One variant per status colour.")
-                                        .variant(color)
-                                        .closable(true)
-                                        .push(Some(std::time::Duration::from_secs(4)), cx);
-                                })
+                    toast_group(576., 0.).child(toast_buttons().children([
+                        (Color::Default, Variant::Tertiary, "You have been invited to join a team", "Bob sent you an invitation to join HeroUI team", "Dismiss"),
+                        (Color::Accent, Variant::Secondary, "You have 2 credits left", "Get a paid plan for more credits", "Upgrade"),
+                        (Color::Success, Variant::Tertiary, "You have upgraded your plan", "You can continue using HeroUI Chat", "Billing"),
+                        (Color::Warning, Variant::Tertiary, "You have no credits left", "Upgrade to a paid plan to continue", "Upgrade"),
+                        (Color::Danger, Variant::DangerSoft, "Storage is full", "Remove files to release space. Adding more text to demonstrate longer content display", "Remove"),
+                    ].into_iter().map(|(color, variant, title, detail, action)| {
+                        let button = h::Button::new(el_id(format!("toast-v-{color:?}")))
+                            .label(format!("{} toast", color.label())).variant(variant).size(Size::Sm);
+                        let button = if matches!(color, Color::Success | Color::Warning) {
+                            button.sx(|el| el.text_color(colors.role(color).soft_foreground(colors.foreground)))
+                        } else { button };
+                        button.on_press(move |_, _, cx| {
+                            let slot = std::rc::Rc::new(std::cell::Cell::new(None));
+                            let close = slot.clone();
+                            let toast = h::Toast::new(title).description(detail).variant(color)
+                                .action(action, move |cx| {
+                                    if let Some(id) = close.get() { h::dismiss_toast(id, cx); }
+                                });
+                            let toast = match color {
+                                Color::Default => toast.indicator(Some(h::IconName::Users.path().into())),
+                                Color::Danger => toast.indicator(Some(h::IconName::HardDrive.path().into())),
+                                _ => toast,
+                            };
+                            slot.set(Some(toast.push(None, cx)));
                         })
-                        .els()),
+                    }))).into_any_element(),
                 ),
                 (
-                    "Placements", "The viewport decides where the stack sits. This gallery mounts one `ToastViewport` in its shell; each button moves it and pushes a toast into that corner.",
-                    col(vec![
-                        row([
-                            ("TopStart", h::ToastPlacement::TopStart),
-                            ("Top", h::ToastPlacement::Top),
-                            ("TopEnd", h::ToastPlacement::TopEnd),
-                            ("BottomStart", h::ToastPlacement::BottomStart),
-                            ("Bottom", h::ToastPlacement::Bottom),
-                            ("BottomEnd", h::ToastPlacement::BottomEnd),
-                        ]
-                        .into_iter()
-                        .map(|(label, placement)| {
-                            h::Button::new(el_id(format!("toast-pl-{label}")))
-                                .label(label)
-                                .variant(Variant::Tertiary)
-                                .size(Size::Sm)
-                                // Move the viewport, then push into it: six
-                                // buttons that all pushed into the same corner
-                                // showed nothing about `placement`.
-                                .on_press(cx.listener(move |this, _, _, cx| {
-                                    this.toast_placement = placement;
-                                    h::Toast::new(label)
-                                        .description("Pushed into the shell's viewport.")
-                                        .closable(true)
-                                        .push(Some(std::time::Duration::from_secs(3)), cx);
-                                    cx.notify();
-                                }))
-                                .into_any_element()
-                        })
-                        .collect()),
-                    ]),
+                    "Placements", "Each placement owns an independent queue with up to three visible notifications.",
+                    toast_buttons().max_w(px(320.)).gap(px(8.)).children([
+                        ("top start", h::ToastPlacement::TopStart),
+                        ("top", h::ToastPlacement::Top),
+                        ("top end", h::ToastPlacement::TopEnd),
+                        ("bottom start", h::ToastPlacement::BottomStart),
+                        ("bottom", h::ToastPlacement::Bottom),
+                        ("bottom end", h::ToastPlacement::BottomEnd),
+                    ].into_iter().map(|(label, placement)| {
+                        h::Button::new(el_id(format!("toast-pl-{label}")))
+                            .label(label).variant(Variant::Secondary).size(Size::Sm)
+                            .on_press(cx.listener(move |this, _, _, cx| {
+                                let queue = this.demo_toast_queue(label, placement, 3, false, cx);
+                                h::Toast::new("Event created").description("Event has been created")
+                                    .push_to(&queue, Some(std::time::Duration::ZERO), cx);
+                            }))
+                    })).into_any_element(),
                 ),
                 (
-                    "Expanded Stack", "Hover or focus the stack to expand it. `isExpanded` keeps it open; timers still run unless the pointer or focus is inside.",
-                    specimen_body(
-                        "toast-expanded-stack",
-                        col(vec![
-                            row(vec![
-                                h::Button::new("toast-stack-push")
-                                    .label("Push three")
-                                    .variant(Variant::Secondary)
-                                    .size(Size::Sm)
-                                    .on_press(|_, _, cx| {
-                                        for n in 1..=3 {
-                                            h::Toast::new(format!("Stacked {n}"))
-                                                .description("Hover the stack to expand.")
-                                                .timeout(std::time::Duration::from_secs(8))
-                                                .push(None, cx);
-                                        }
-                                    })
-                                    .into_any_element(),
-                                h::Button::new("toast-stack-keep")
-                                    .label(if self.demo_flag("toast-expanded", false) {
-                                        "Stop forcing open"
-                                    } else {
-                                        "Keep expanded"
-                                    })
-                                    .variant(Variant::Tertiary)
-                                    .size(Size::Sm)
-                                    .on_press(cx.listener(|this, _, _, cx| {
-                                        let next = !this.demo_flag("toast-expanded", false);
-                                        this.set_demo_flag("toast-expanded", next);
-                                        cx.notify();
-                                    }))
-                                    .into_any_element(),
-                            ]),
-                        ]),
-                        cx,
-                    ),
+                    "Expanded Stack", "The bottom queue stays expanded as notifications arrive 400ms apart.",
+                    specimen_body("toast-expanded-stack",
+                        h::Button::new("toast-stack-push")
+                            .label("Show 3 toasts").variant(Variant::Secondary).size(Size::Sm)
+                            .on_press(cx.listener(|this, _, _, cx| {
+                                let queue = this.demo_toast_queue("expanded", h::ToastPlacement::Bottom, 3, true, cx);
+                                h::Toast::new("Simple message").push_to(&queue, Some(std::time::Duration::ZERO), cx);
+                                let task = cx.spawn(async move |_, cx| {
+                                    for (title, color) in [("Operation completed", Color::Success), ("New update available", Color::Accent)] {
+                                        cx.background_executor().timer(std::time::Duration::from_millis(400)).await;
+                                        cx.update(|cx| {
+                                            h::Toast::new(title).variant(color).push_to(&queue, Some(std::time::Duration::ZERO), cx);
+                                        });
+                                    }
+                                });
+                                this.track_toast_promise(task);
+                            })).into_any_element(), cx),
                 ),
                 (
                     "Simple Toasts",
-                    row(vec![h::Button::new("toast-simple")
-                        .label("Title only")
-                        .variant(Variant::Secondary)
-                        .size(Size::Sm)
-                        .on_press(|_, _, cx| {
-                            h::Toast::new("Copied to the clipboard")
-                                .push(Some(std::time::Duration::from_secs(3)), cx);
-                        })
-                        .into_any_element()]),
+                    toast_buttons().max_w(px(576.)).children([
+                        ("Default", Color::Default, "Simple message"),
+                        ("Success", Color::Success, "Operation completed"),
+                        ("Info", Color::Accent, "New update available"),
+                        ("Warning", Color::Warning, "Please check your settings"),
+                        ("Error", Color::Danger, "Something went wrong"),
+                    ].into_iter().map(|(label, color, title)| {
+                        h::Button::new(el_id(format!("toast-simple-{label}")))
+                            .label(label).variant(Variant::Secondary).size(Size::Sm)
+                            .on_press(move |_, _, cx| { h::Toast::new(title).variant(color).push(None, cx); })
+                    })).into_any_element(),
                 ),
                 (
-                    "Custom Indicators", "The variant picks the glyph — success shows a tick, danger a crossed circle. `indicator` overrides it with an asset path, `indicator_content` renders caller-owned GPUI content inside the same box, and `indicator(None)` removes the glyph entirely.",
-                    col(vec![
-                        row(vec![
-                            h::Button::new("toast-ind-success")
-                                .label("Success")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(|_, _, cx| {
-                                    h::Toast::success("Deployed")
-                                        .description("Build 412 is live.")
-                                        .closable(true)
-                                        .push(None, cx);
-                                })
-                                .into_any_element(),
-                            h::Button::new("toast-ind-danger")
-                                .label("Danger")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(|_, _, cx| {
-                                    h::Toast::error("Deploy failed")
-                                        .description("Two tests did not pass.")
-                                        .closable(true)
-                                        .push(None, cx);
-                                })
-                                .into_any_element(),
-                            h::Button::new("toast-ind-custom")
-                                .label("Custom glyph")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(|_, _, cx| {
-                                    h::Toast::new("One new message")
-                                        .description("From martha@example.com.")
-                                        .indicator(SharedString::from(h::icons::MAIL))
-                                        .push(None, cx);
-                                })
-                                .into_any_element(),
-                            h::Button::new("toast-ind-custom-content")
-                                .label("Custom content")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(|_, _, cx| {
-                                    h::Toast::new("Custom indicator content")
-                                        .description("The render factory owns this icon.")
-                                        .variant(Color::Accent)
-                                        .indicator_content(|cx| icon(h::icons::INFO_CIRCLE, cx))
-                                        .push(None, cx);
-                                })
-                                .into_any_element(),
-                            h::Button::new("toast-ind-none")
-                                .label("No glyph")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(|_, _, cx| {
-                                    h::Toast::success("Saved").indicator(None).push(None, cx);
-                                })
-                                .into_any_element(),
-                        ]),
-                    ]),
+                    "Custom Indicators", "Pass a custom asset to `indicator` to replace the variant glyph.",
+                    h::Button::new("toast-ind-custom")
+                        .label("Custom indicator").variant(Variant::Secondary).size(Size::Sm)
+                        .on_press(|_, _, cx| {
+                            h::Toast::new("Custom icon indicator")
+                                .indicator(SharedString::from("herogpui/icons/group-star.svg"))
+                                .push(None, cx);
+                        }).into_any_element(),
                 ),
                 (
                     "Custom Toast Rendering", "A toast is a title, a description and a status. Anything richer is the caller's own panel: this example renders its own body inside the queue's slot.",
@@ -1840,83 +2276,124 @@ impl Gallery {
                 ),
                 (
                     "Promise & Loading", "`toast.promise` shows a loading toast while the work runs, then updates it in place. Ok is success, Err is danger, and the default dismiss clock starts at settle. `promise_task` lets the gallery own the pending work and cancel it when resetting the demo.",
-                    col(vec![
-                        row(vec![
-                            h::Button::new("toast-promise")
-                                .label("Upload a file")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(cx.listener(|this, _, _, cx| {
-                                    let executor = cx.background_executor().clone();
-                                    let (_, task) = h::Toast::promise_task(
-                                        async move {
-                                            executor
-                                                .timer(std::time::Duration::from_millis(1500))
-                                                .await;
-                                            Ok("document.pdf uploaded \u{2014} 1 KB".into())
-                                        },
-                                        "Uploading\u{2026}",
-                                        cx,
-                                    );
-                                    this.track_toast_promise(task);
-                                }))
-                                .into_any_element(),
-                            h::Button::new("toast-promise-error")
-                                .label("Create event (error)")
-                                .variant(Variant::Secondary)
-                                .size(Size::Sm)
-                                .on_press(cx.listener(|this, _, _, cx| {
-                                    let executor = cx.background_executor().clone();
-                                    let (_, task) = h::Toast::promise_task(
-                                        async move {
-                                            executor
-                                                .timer(std::time::Duration::from_millis(1500))
-                                                .await;
-                                            Err("The date is in the past".into())
-                                        },
-                                        "Creating event\u{2026}",
-                                        cx,
-                                    );
-                                    this.track_toast_promise(task);
-                                }))
-                                .into_any_element(),
-                        ]),
-                    ]),
+                    toast_group(672., 32.)
+                        .child(loading_section("Using toast.promise()", "Automatically handles loading, success, and error states")
+                            .child(toast_buttons().children([
+                                ("toast-promise", "Upload file", "Uploading file...", Ok("File document.pdf uploaded (1024KB)")),
+                                ("toast-promise-error", "Create event (error)", "Creating event...", Err("Network error. Please try again.")),
+                                ("toast-promise-save", "Save data (random)", "Saving changes...", Ok("Saved 42 items")),
+                                ("toast-promise-fetch", "Fetch user", "Loading user...", Ok("Welcome back, John Doe!")),
+                            ].into_iter().map(|(id, label, loading, result)| {
+                                h::Button::new(id).label(label).variant(Variant::Secondary).size(Size::Sm)
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        let executor = cx.background_executor().clone();
+                                        let (_, task) = h::Toast::promise_task(async move {
+                                            executor.timer(std::time::Duration::from_secs(2)).await;
+                                            use std::hash::{BuildHasher as _, RandomState};
+                                            if id == "toast-promise-save" && RandomState::new().hash_one(id) & 1 == 0 {
+                                                return Err("Failed to save data".into());
+                                            }
+                                            result.map(SharedString::from).map_err(SharedString::from)
+                                        }, loading, cx);
+                                        this.track_toast_promise(task);
+                                    }))
+                            }))))
+                        .child(loading_section("Manual Loading State", "Manually control loading state with isLoading prop")
+                            .child(toast_buttons().children([
+                                ("Upload with loading", "Uploading file...", Some("Please wait while we upload your file"), 3000, "File uploaded", "Your file has been uploaded successfully", Color::Success),
+                                ("Payment processing", "Processing payment...", None, 2500, "Payment processed", "Your payment has been processed successfully", Color::Success),
+                                ("Loading to error", "Saving changes...", None, 2000, "Failed to save", "Please try again", Color::Danger),
+                            ].into_iter().map(|(label, loading, hint, delay, title, detail, color)| {
+                                h::Button::new(el_id(format!("toast-manual-{label}"))).label(label).variant(Variant::Secondary).size(Size::Sm)
+                                    .on_press(cx.listener(move |this, _, _, cx| {
+                                        let toast = h::Toast::loading(loading);
+                                        let toast = if let Some(hint) = hint { toast.description(hint) } else { toast };
+                                        let id = toast.push(None, cx);
+                                        let task = cx.spawn(async move |_, cx| {
+                                            cx.background_executor().timer(std::time::Duration::from_millis(delay)).await;
+                                            cx.update(|cx| { h::Toast::new(title).description(detail).variant(color).update(id, cx); });
+                                        });
+                                        this.track_toast_promise(task);
+                                    }))
+                            }))))
+                        .into_any_element(),
                 ),
                 (
-                    "Callbacks", "`onClose` runs however the toast goes -- dismissed by hand or timed out -- so the count follows the toast, not the button.",
-                    col(vec![
-                        para(&format!("Toasts closed so far: {toast_closed}"), cx),
-                        row(vec![h::Button::new("toast-callback")
-                            .label("Push a closable toast")
-                            .variant(Variant::Secondary)
-                            .size(Size::Sm)
-                            .on_press(|_, _, cx| {
-                                h::Toast::new("Dismiss me")
-                                    .description("Or wait four seconds.")
-                                    .closable(true)
-                                    .on_close(crate::app::bump_toast_closed)
-                                    .push(None, cx);
-                            })
-                            .into_any_element()]),
-                    ]),
+                    "Callbacks", "Close a notification or let its timer expire. The history keeps the five most recent closures.",
+                    toast_group(672., 24.)
+                        .child(toast_buttons().children([
+                            ("Custom timeout (3s)", "File saved", Some(3), "File saved (closed after 3 seconds)"),
+                            ("Custom timeout (10s)", "Changes saved", Some(10), "Changes saved (closed after 10 seconds)"),
+                            ("With onClose callback", "Event created", None, "Event created (closed after default timeout)"),
+                            ("Persistent toast", "Important notification", Some(0), "Important notification (manually closed)"),
+                        ].into_iter().map(|(label, title, seconds, message)| {
+                            h::Button::new(el_id(format!("toast-callback-{label}"))).label(label)
+                                .variant(Variant::Secondary).size(Size::Sm)
+                                .on_press(move |_, _, cx| {
+                                    let toast = match seconds {
+                                        None => h::Toast::success(title),
+                                        Some(0) => h::Toast::new(title).description("This toast will stay until dismissed"),
+                                        _ => h::Toast::new(title),
+                                    };
+                                    toast.on_close(move |cx| crate::app::record_toast_closed(message, cx))
+                                        .push(seconds.map(std::time::Duration::from_secs), cx);
+                                })
+                        })))
+                        .child(gpui::div().flex().flex_col().gap(px(8.)).text_size(px(14.)).line_height(px(20.))
+                            .child(gpui::div().flex().items_center().justify_between()
+                                .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM).child("Closed History"))
+                                .when(!history.is_empty(), |row| row.child(h::Button::new("toast-clear").label("Clear")
+                                    .size(Size::Sm).variant(Variant::Tertiary).sx(|el| el.h(px(24.)).text_size(px(12.)))
+                                    .on_press(|_, _, cx| { crate::app::reset_toast_closed(cx); cx.refresh_windows(); }))))
+                            .child(gpui::div().flex().flex_col().gap(px(8.)).min_h(px(120.)).rounded(px(8.))
+                                .border_1().border_color(colors.border).bg(colors.surface.background).p(px(16.))
+                                .when(history.is_empty(), |el| el.child(muted_para("No toasts closed yet. Try closing one above!", cx)))
+                                .children(history.into_iter().enumerate().map(|(index, (message, time))| {
+                                    let entry = gpui::div().relative().flex().items_start().gap(px(12.)).rounded(px(6.))
+                                        .border_1().border_color(colors.border).bg(colors.default.color).px(px(12.)).py(px(8.))
+                                        .child(gpui::div().flex_1().flex().flex_wrap().gap_x(px(8.))
+                                            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM).child(message))
+                                            .child(gpui::div().text_size(px(12.)).text_color(colors.muted).child(format!("({time})"))))
+                                        .child(gpui::div().size(px(20.)).flex_none().flex().items_center().justify_center().rounded_full()
+                                            .bg(colors.success.color.opacity(0.1))
+                                            .child(h::Icon::new(h::IconName::Check).size(px(12.)).color(colors.success.soft_foreground(colors.foreground))));
+                                    if reduce_motion { return entry.into_any_element(); }
+                                    use gpui::AnimationExt as _;
+                                    let delay = index as u64 * 50;
+                                    entry.with_animation(el_id(format!("toast-history-{count}-{index}")),
+                                        gpui::Animation::new(std::time::Duration::from_millis(200 + delay)),
+                                        move |el, progress| {
+                                            let t = ((progress * (200 + delay) as f32 - delay as f32) / 200.).clamp(0., 1.);
+                                            el.opacity(t).top(px(-8. * (1. - t)))
+                                        }).into_any_element()
+                                }))))
+                        .into_any_element(),
                 ),
                 (
-                    "Custom Queues", "`maxVisibleToasts` caps visibility without dropping overflow: the ones past the cap wait their turn. Push four and watch one queue.",
-                    col(vec![
-                        row(vec![h::Button::new("toast-queue")
-                            .label("Push four")
-                            .variant(Variant::Secondary)
-                            .size(Size::Sm)
-                            .on_press(|_, _, cx| {
-                                for n in 1..=4 {
-                                    h::Toast::new(format!("Message {n}"))
-                                        .description("Three are visible at a time.")
-                                        .push(Some(std::time::Duration::from_secs(3)), cx);
-                                }
-                            })
-                            .into_any_element()]),
-                    ]),
+                    "Custom Queues", "The notification, error and success queues have independent visibility limits.",
+                    gpui::div().id("toast-queues-scroll").max_w_full().overflow_x_scroll().flex()
+                        .child(gpui::div().flex().flex_none().gap(px(16.)).children([
+                        ("Add notification (max 2)", h::ToastPlacement::Bottom, 2, Color::Default, "New notification"),
+                        ("Add error (max 3)", h::ToastPlacement::BottomStart, 3, Color::Danger, "Error occurred"),
+                        ("Add success (max 1)", h::ToastPlacement::BottomEnd, 1, Color::Success, "Success!"),
+                    ].into_iter().map(|(label, placement, limit, color, title)| {
+                        let variant = if color == Color::Danger { Variant::DangerSoft } else { Variant::Secondary };
+                        let mut trigger = h::Button::new(el_id(format!("toast-queue-{limit}")))
+                            .label(label).variant(variant).size(Size::Sm);
+                        if color == Color::Success {
+                            trigger = trigger.sx(|el| el.text_color(colors.success.soft_foreground(colors.foreground)));
+                        }
+                        trigger.on_press(cx.listener(move |this, _, _, cx| {
+                            let queue = this.demo_toast_queue(label, placement, limit, false, cx);
+                            let detail = match color {
+                                Color::Danger => "Failed to save changes".to_owned(),
+                                Color::Success => format!("Operation {}", jiff::Timestamp::now().as_millisecond()),
+                                _ => "You have a new message".to_owned(),
+                            };
+                            h::Toast::new(title).variant(color).description(detail)
+                                .push_to(&queue, Some(std::time::Duration::ZERO), cx);
+                        }))
+                    }))).into_any_element(),
                 ),
                 (
                     "Setup", "A toast needs a viewport somewhere in the tree. This gallery mounts one in its shell, which is why every page can push.",
@@ -2051,47 +2528,77 @@ impl Gallery {
                     "Placement",
                     specimen_body(
                         "tt-placement",
-                        row(h::TooltipPlacement::ALL
-                            .iter()
-                            .map(|p| {
-                                h::Tooltip::new(p.label())
-                                    .placement(*p)
-                                    .show_arrow(true)
+                        gpui::div()
+                            .grid()
+                            .grid_cols(3)
+                            .gap(px(16.))
+                            .child(
+                                gpui::div()
+                                    .col_start(2)
+                                    .row_start(2)
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .text_size(px(14.))
+                                    .line_height(px(20.))
+                                    .text_color(cx.colors().muted)
+                                    .child("Hover buttons"),
+                            )
+                            .children([
+                                ("Top", h::TooltipPlacement::Top, 2, 1),
+                                ("Left", h::TooltipPlacement::Left, 1, 2),
+                                ("Right", h::TooltipPlacement::Right, 3, 2),
+                                ("Bottom", h::TooltipPlacement::Bottom, 2, 3),
+                            ].into_iter().map(|(label, placement, column, row)| {
+                                gpui::div()
+                                    .col_start(column)
+                                    .row_start(row)
                                     .child(
-                                        h::Button::new(el_id(format!("tip-{}", p.label())))
-                                            .label(p.label())
-                                            .variant(Variant::Secondary)
-                                            .into_any_element(),
+                                        h::Tooltip::new(format!("{label} placement"))
+                                            .delay(0)
+                                            .placement(placement)
+                                            .show_arrow(true)
+                                            .child(
+                                                h::Button::new(el_id(format!("tip-{}", placement.label())))
+                                                    .label(label)
+                                                    .variant(Variant::Tertiary)
+                                                    // Equal grid tracks follow the center label's width.
+                                                    .width(px(93.5)),
+                                            ),
                                     )
-                                    .into_any_element()
-                            })
-                            .collect()),
+                            }))
+                            .into_any_element(),
                         cx,
                     ),
                 ),
                 (
                     "With Arrow",
-                    row(vec![
-                        h::Tooltip::new("With an arrow")
-                            .show_arrow(true)
-                            // `offset` is the gap between trigger and panel.
-                            .offset(px(10.))
-                            .radius(px(4.))
-                            .child(
-                                h::Button::new("tt-arrow-on")
-                                    .label("Arrow")
-                                    .variant(Variant::Secondary),
-                            )
-                            .into_any_element(),
-                        h::Tooltip::new("Without one")
-                            .show_arrow(false)
-                            .child(
-                                h::Button::new("tt-arrow-off")
-                                    .label("No arrow")
-                                    .variant(Variant::Secondary),
-                            )
-                            .into_any_element(),
-                    ]),
+                    gpui::div()
+                        .flex()
+                        .items_center()
+                        .gap(px(16.))
+                        .child(
+                            h::Tooltip::new("Tooltip with arrow indicator")
+                                .delay(0)
+                                .show_arrow(true)
+                                .child(
+                                    h::Button::new("tt-arrow-on")
+                                        .label("With Arrow")
+                                        .variant(Variant::Secondary),
+                                ),
+                        )
+                        .child(
+                            h::Tooltip::new("Custom offset from trigger")
+                                .delay(0)
+                                .show_arrow(true)
+                                .offset(px(12.))
+                                .child(
+                                    h::Button::new("tt-arrow-offset")
+                                        .label("Custom Offset")
+                                        .variant(Variant::Primary),
+                                ),
+                        )
+                        .into_any_element(),
                 ),
                 (
                     "Without Animation",

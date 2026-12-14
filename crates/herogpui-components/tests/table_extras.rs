@@ -107,6 +107,891 @@ fn cell(cx: &mut VisualTestContext, r: usize, c: usize) -> gpui::Bounds<gpui::Pi
         .unwrap_or_else(|| panic!("cell {r},{c} laid out"))
 }
 
+#[gpui::test]
+fn table_names_belong_to_the_grid_and_tree_grid(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(480.))
+            .child(
+                Table::new(vec![])
+                    .id("people")
+                    .aria_label("Team members")
+                    .column(TableColumn::new("Name").is_row_header(true))
+                    .column("Role")
+                    .column("Status")
+                    .column_order(vec![1, 2, 0])
+                    .selection_mode(SelectionMode::Multiple)
+                    .tree_row(
+                        TableRow::from_text(["Kate Moore", "CEO", "Active"])
+                            .text_value("Kate Moore"),
+                    )
+                    .tree_row(
+                        TableRow::from_labeled_cells([
+                            ("John Smith", gpui::div().child("John").into_any_element()),
+                            ("CTO", gpui::div().child("CTO").into_any_element()),
+                            ("Away", gpui::div().child("Away").into_any_element()),
+                        ])
+                        .text_value("John Smith"),
+                    ),
+            )
+            .child(
+                Table::new(COLUMNS.into_iter().map(Into::into).collect())
+                    .id("files")
+                    .aria_label("Project files")
+                    .tree_row(row(1).key("folder").children(vec![row(2).key("file")])),
+            )
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let json = window
+            .debug_a11y_tree_json()
+            .expect("active AccessKit tree");
+        let tree: serde_json::Value = serde_json::from_str(&json).unwrap();
+        for (role, label) in [
+            ("Grid", "Team members"),
+            ("TreeGrid", "Project files"),
+            ("Row", "Kate Moore"),
+            ("Row", "John Smith"),
+            ("RowHeader", "Kate Moore"),
+            ("GridCell", "CEO"),
+            ("RowHeader", "John Smith"),
+            ("GridCell", "CTO"),
+            ("CheckBox", "Select Kate Moore"),
+            ("CheckBox", "Select John Smith"),
+            ("GridCell", "Active"),
+        ] {
+            let mut matching = tree["nodes"]
+                .as_object()
+                .unwrap()
+                .values()
+                .filter(|node| node["aria"]["label"] == label && node["aria"]["role"] == role);
+            assert!(matching.next().is_some(), "missing {role} named {label}");
+            assert!(matching.next().is_none(), "duplicate {role} named {label}");
+        }
+    });
+}
+
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn table_observer_counts_siblings_and_exposes_responsive_tree_controls(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer, PaintedControl},
+        Role,
+    };
+    thread_local! {
+        static FRAME: RefCell<Vec<PaintedControl>> = const { RefCell::new(Vec::new()) };
+    }
+    still();
+    let cx = open_host(cx, || {
+        let row = |name: &'static str| TableRow::from_text([name]).key(name);
+        Table::new(vec![])
+            .id("tree")
+            .column(TableColumn::new("Name").is_row_header(true))
+            .tree_column(0)
+            .expanded_keys(["A".into(), "B".into()])
+            .tree_row(row("A").children(vec![row("B").children(vec![row("C"), row("D")])]))
+            .tree_row(row("E").children(vec![row("F")]))
+            .disabled_keys(["E"])
+            .on_expanded_change(|_, _, _| {})
+            .into_any_element()
+    });
+    for (width, side) in [(767., 36.), (768., 32.)] {
+        cx.simulate_resize(gpui::size(px(width), px(600.)));
+        cx.update(|window, cx| {
+            cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+            observer::begin_frame(window, cx);
+            window.draw(cx).clear(cx);
+        });
+        let frame = FRAME.take();
+        let rows: Vec<_> = frame
+            .iter()
+            .filter(|entry| entry.node.role() == Role::Row && entry.node.label().is_some())
+            .collect();
+        assert_eq!(rows.len(), 5);
+        for (row, (name, level, pos, count)) in rows.iter().zip([
+            ("A", 1, 1, 2),
+            ("B", 2, 1, 1),
+            ("C", 3, 1, 2),
+            ("D", 3, 2, 2),
+            ("E", 1, 2, 2),
+        ]) {
+            assert_eq!(row.node.label(), Some(name));
+            assert_eq!(row.node.level(), Some(level));
+            assert_eq!(row.node.position_in_set(), Some(pos));
+            assert_eq!(row.node.size_of_set(), Some(count));
+            assert_eq!(
+                row.bounds.size.height,
+                px(if level == 3 { 45. } else { side + 25. })
+            );
+        }
+        let buttons: Vec<_> = frame
+            .iter()
+            .filter(|entry| entry.node.role() == Role::Button)
+            .collect();
+        assert_eq!(buttons.len(), 3);
+        for (i, button) in buttons.iter().enumerate() {
+            assert_eq!(button.bounds.size, gpui::size(px(side), px(side)));
+            assert!(button.node.label().is_some());
+            assert_eq!(button.node.is_disabled(), i == 2);
+        }
+    }
+}
+
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn table_observer_keeps_loaded_rows_without_offscreen_hit_targets(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer, PaintedControl},
+        Role,
+    };
+    thread_local! {
+        static FRAME: RefCell<Vec<PaintedControl>> = const { RefCell::new(Vec::new()) };
+    }
+    still();
+    let cx = open_host(cx, || {
+        let mut table = Table::new(vec![])
+            .id("capped")
+            .column(TableColumn::new("Name").is_row_header(true))
+            .column("Role")
+            .max_h(px(90.));
+        for i in 0..12 {
+            table = table.tree_row(TableRow::from_text([
+                format!("Person {i}"),
+                format!("Role {i}"),
+            ]));
+        }
+        table.into_any_element()
+    });
+    cx.update(|window, cx| {
+        cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+        observer::begin_frame(window, cx);
+        window.draw(cx).clear(cx);
+    });
+    let frame = FRAME.take();
+    for role in [Role::Row, Role::RowHeader, Role::GridCell] {
+        let rows: Vec<_> = frame
+            .iter()
+            .filter(|entry| entry.node.role() == role && entry.node.label().is_some())
+            .collect();
+        assert_eq!(rows.len(), 12, "{role:?} should include all loaded rows");
+        assert!(!rows[0].bounds.is_empty());
+        assert!(rows[11].bounds.is_empty());
+    }
+}
+
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn table_observer_retains_offscreen_column_names_and_grid_indices(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer, PaintedControl},
+        Role,
+    };
+    thread_local! {
+        static FRAME: RefCell<Vec<PaintedControl>> = const { RefCell::new(Vec::new()) };
+    }
+    still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(180.))
+            .child(
+                Table::new(vec![])
+                    .id("overflow")
+                    .aria_label("People")
+                    .sort_descriptor(SortDescriptor::new(
+                        "Name",
+                        herogpui_components::SortDirection::Ascending,
+                    ))
+                    .on_sort_change(|_, _, _| {})
+                    .column(
+                        TableColumn::new("Name")
+                            .allows_sorting(true)
+                            .is_row_header(true)
+                            .min_width(px(200.)),
+                    )
+                    .column(
+                        TableColumn::new("Role")
+                            .allows_sorting(true)
+                            .min_width(px(200.)),
+                    )
+                    .tree_row(TableRow::from_text(["Kate", "CEO"])),
+            )
+            .child(
+                Table::new(vec!["Member".into()])
+                    .id("windowed")
+                    .aria_label("Roster")
+                    .row_height(px(48.))
+                    .max_h(px(96.))
+                    .virtual_rows(
+                        1000,
+                        "roster",
+                        |i| i.to_string().into(),
+                        |i| TableRow::from_text([format!("User {i}")]),
+                    ),
+            )
+            .into_any_element()
+    });
+    let draw = |cx: &mut VisualTestContext| {
+        cx.update(|window, cx| {
+            cx.set_global(Observer(|controls, _| FRAME.set(controls)));
+            observer::begin_frame(window, cx);
+            window.draw(cx).clear(cx);
+        });
+        FRAME.take()
+    };
+    for scrolled in [false, true] {
+        if scrolled {
+            wheel_x(cx, point(px(100.), px(60.)), -400.);
+        }
+        let controls = draw(cx);
+        let roster = controls
+            .iter()
+            .find(|entry| entry.node.label() == Some("Roster"))
+            .unwrap();
+        assert_eq!(roster.node.row_count(), Some(1001));
+        assert_eq!(roster.node.column_count(), Some(1));
+        let positions: Vec<_> = controls
+            .iter()
+            .filter(|entry| entry.node.role() == Role::Row)
+            .filter_map(|entry| entry.node.row_index())
+            .collect();
+        assert!(
+            positions.starts_with(&[1, 2, 3]),
+            "virtual header then two data rows: {positions:?}"
+        );
+        for selector in ["table-row-track-0-1", "table-header-track-1"] {
+            assert_eq!(
+                cx.debug_bounds(selector).unwrap().size.width,
+                px(200.),
+                "observer must not grow the track"
+            );
+        }
+        for (label, role, index) in [
+            ("Name", Role::ColumnHeader, 1),
+            ("Role", Role::ColumnHeader, 2),
+            ("Kate", Role::RowHeader, 1),
+            ("CEO", Role::GridCell, 2),
+        ] {
+            let entry = controls
+                .iter()
+                .find(|c| c.node.label() == Some(label) && c.node.role() == role)
+                .unwrap_or_else(|| panic!("missing {label}"));
+            assert_eq!(entry.node.role(), role);
+            if role == Role::ColumnHeader {
+                assert!(entry.focus.as_ref().and_then(|f| f.upgrade()).is_some());
+                assert!(entry.node.supports_action(gpui::accesskit::Action::Click));
+                assert_eq!(
+                    entry.node.sort_direction(),
+                    (label == "Name").then_some(gpui::accesskit::SortDirection::Ascending)
+                );
+            }
+            assert_eq!(entry.node.column_index(), Some(index));
+            assert_eq!(
+                entry.bounds.size.width > px(0.),
+                (index == 2) == scrolled,
+                "{label} after scroll={scrolled}: {:?} track {:?} viewport {:?}",
+                entry.bounds,
+                cx.debug_bounds("table-header-track-0"),
+                cx.debug_bounds("overflow-scroll-x")
+            );
+        }
+    }
+}
+
+#[gpui::test]
+fn table_keyboard_exposes_the_active_row_and_returns_to_the_header(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Table::new(vec![])
+            .id("row-focus")
+            .aria_label("Team")
+            .column(
+                TableColumn::new("Name")
+                    .is_row_header(true)
+                    .allows_sorting(true),
+            )
+            .column(TableColumn::new("Role").is_row_header(true))
+            .column("Email")
+            .on_sort_change(|_, _, _| {})
+            .tree_row(TableRow::from_text(["Kate", "CEO", "kate@example.com"]))
+            .tree_row(TableRow::from_text(["John", "CTO", "john@example.com"]))
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    frame(cx);
+    let header = cx.debug_bounds("table-header-track-0").unwrap().center();
+    cx.simulate_click(header, Modifiers::none());
+    for (key, label) in [
+        ("down", Some("Kate CEO")),
+        ("down", Some("John CTO")),
+        ("pageup", None),
+    ] {
+        press(cx, key);
+        cx.update(|window, cx| {
+            window.draw(cx).clear(cx);
+            let tree: serde_json::Value =
+                serde_json::from_str(&window.debug_a11y_tree_json().unwrap()).unwrap();
+            let focused = &tree["nodes"][tree["gpui_focus"].as_str().expect("named focus")]["aria"];
+            let active = &tree["active_descendant_focus"];
+            if let Some(label) = label {
+                assert_eq!(focused["role"], "Grid");
+                let row = &tree["nodes"][active.as_str().expect("active row")]["aria"];
+                assert_eq!(row["role"], "Row");
+                assert_eq!(row["label"], label);
+            } else {
+                assert!(active.is_null());
+                assert_eq!(focused["role"], "ColumnHeader");
+                assert_eq!(focused["label"], "Name");
+            }
+        });
+    }
+}
+
+#[gpui::test]
+fn table_empty_state_has_no_data_cell_surface(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Table::new(vec!["Name".into()])
+            .id("empty-roster")
+            .empty_state(
+                gpui::div()
+                    .size(px(24.))
+                    .debug_selector(|| "empty-label".into()),
+            )
+            .into_any_element()
+    });
+    frame(cx);
+    let center = cx.debug_bounds("empty-label").unwrap().center();
+    let scene = harness::painted(cx);
+    let backgrounds = scene
+        .quads
+        .iter()
+        .filter(|quad| scene.bounds(quad).contains(&center))
+        .count();
+    assert_eq!(
+        backgrounds, 1,
+        "only the primary tray should paint behind an empty state"
+    );
+}
+
+#[gpui::test]
+fn table_primary_selection_and_hover_show_the_tray_through_the_cells(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Table::new(vec![])
+            .id("cell-surface")
+            .selection_mode(SelectionMode::Multiple)
+            .column(TableColumn::new("ID").hide_separator(true))
+            .column("Actions")
+            .tree_row(TableRow::from_text(["Kate", "View"]).key("kate"))
+            .tree_row(TableRow::from_text(["John", "Edit"]).key("john"))
+            .selected_keys(["kate"])
+            .into_any_element()
+    });
+    frame(cx);
+    let header = cx.debug_bounds("table-header-track-0").unwrap();
+    let selected = cx.debug_bounds("table-row-track-0-0").unwrap().center();
+    let plain = cx.debug_bounds("table-row-track-1-0").unwrap().center();
+    let layers = |cx: &mut VisualTestContext, at: gpui::Point<gpui::Pixels>| {
+        let scene = harness::painted(cx);
+        scene
+            .quads
+            .iter()
+            .filter(|q| scene.bounds(q).contains(&at))
+            .filter_map(|q| q.background.as_solid())
+            .filter(|color| color.a > 0.)
+            .map(|color| color.a)
+            .collect::<Vec<_>>()
+    };
+    // A solid body between the tray and the translucent cells would
+    // make both states indistinguishable from an ordinary white row.
+    assert_eq!(layers(cx, selected), [1., 0.1]);
+    assert_eq!(layers(cx, plain), [1., 1.]);
+    cx.simulate_mouse_move(plain, None, Modifiers::none());
+    frame(cx);
+    assert_eq!(layers(cx, plain), [1., 0.4]);
+    cx.simulate_mouse_move(selected, None, Modifiers::none());
+    frame(cx);
+    assert_eq!(layers(cx, selected), [1., 0.1]);
+    let scene = harness::painted(cx);
+    let rules = scene
+        .quads
+        .iter()
+        .map(|q| scene.bounds(q))
+        .filter(|b| b.size == gpui::size(px(1.), px(16.)) && b.center().y == header.center().y)
+        .map(|b| b.right())
+        .collect::<Vec<_>>();
+    assert_eq!(rules, [header.left()]);
+}
+
+#[gpui::test]
+fn table_horizontal_wheel_preserves_the_virtual_row_window(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(360.))
+            .child(
+                Table::new(vec![])
+                    .id("staff")
+                    .column(TableColumn::new("Name").min_width(px(230.)))
+                    .column(TableColumn::new("Role").min_width(px(230.)))
+                    .column(TableColumn::new("Email").min_width(px(240.)))
+                    .row_height(px(42.))
+                    .max_h(px(258.))
+                    .virtual_rows(
+                        1000,
+                        "staff-list",
+                        |i| i.to_string().into(),
+                        |i| {
+                            // An oversized value entering the viewport must
+                            // not move an explicitly sized virtual track.
+                            TableRow::new(vec![
+                                gpui::div().child(format!("User {i}")).into_any_element(),
+                                gpui::div().child("Engineer").into_any_element(),
+                                gpui::div()
+                                    .w(px(if i == 11 { 209. } else { 160. }))
+                                    .flex_shrink_0()
+                                    .child("user@acme.com")
+                                    .into_any_element(),
+                            ])
+                        },
+                    ),
+            )
+            .into_any_element()
+    });
+    frame(cx);
+    let at = point(px(150.), px(118.));
+    cx.simulate_event(gpui::ScrollEvent {
+        position: at,
+        delta: gpui::ScrollDelta::Pixels(point(px(0.), px(-250.))),
+        ..Default::default()
+    });
+    frame(cx);
+    frame(cx);
+    let track = "table-row-track-6-2";
+    let before = cx.debug_bounds(track).unwrap();
+    assert_eq!(before.left(), px(464.));
+    assert_eq!(before.size.width, px(240.));
+    wheel_x(cx, at, -500.);
+    let after = cx
+        .debug_bounds(track)
+        .expect("horizontal motion must keep row 6 visible");
+    assert_eq!(after.top(), before.top());
+    assert_eq!(after.right(), px(356.));
+    assert_eq!(
+        after.left(),
+        cx.debug_bounds("table-header-track-2").unwrap().left()
+    );
+    wheel_x(cx, at, 500.);
+    assert_eq!(cx.debug_bounds(track), Some(before));
+}
+
+#[gpui::test]
+fn table_virtual_cell_padding_survives_short_rows(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Table::new(vec!["Name".into()])
+            .id("short-rows")
+            .row_height(px(42.))
+            .max_h(px(100.))
+            .virtual_rows(
+                2,
+                "workers",
+                |i| i.to_string().into(),
+                |i| {
+                    TableRow::new(vec![gpui::div()
+                        .debug_selector(move || format!("worker-{i}"))
+                        .child("Emma Smith")
+                        .into_any_element()])
+                },
+            )
+            .into_any_element()
+    });
+    cx.simulate_scale_factor_change(2.);
+    frame(cx);
+    for (row, text) in [
+        ("table-row-track-0-0", "worker-0"),
+        ("table-row-track-1-0", "worker-1"),
+    ] {
+        let label = cx.debug_bounds(text).unwrap();
+        assert_eq!(label.size.height, px(20.));
+        assert_eq!(label.top() - cx.debug_bounds(row).unwrap().top(), px(12.));
+    }
+}
+
+#[gpui::test]
+fn table_virtual_columns_round_shared_edges_after_resize(cx: &mut TestAppContext) {
+    still();
+    let width = Rc::new(std::cell::Cell::new(1024.));
+    let host_width = width.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(host_width.get()))
+            .child(
+                Table::new(vec![])
+                    .id("virtual-tracks")
+                    .column(TableColumn::new("Name").min_width(px(230.)))
+                    .column(TableColumn::new("Role").min_width(px(230.)))
+                    .column(TableColumn::new("Email").min_width(px(240.)))
+                    .row_height(px(42.))
+                    .max_h(px(100.))
+                    .virtual_rows(
+                        2,
+                        "workers",
+                        |i| i.to_string().into(),
+                        |_| TableRow::from_text(["Emma Smith", "Engineer", "emma@acme.com"]),
+                    ),
+            )
+            .into_any_element()
+    });
+    cx.simulate_scale_factor_change(2.);
+    for (size, widths) in [
+        (1024., [339., 338., 339.]),
+        (360., [230., 230., 240.]),
+        (719., [236., 235., 240.]),
+        (1023., [338., 339., 338.]),
+    ] {
+        width.set(size);
+        frame(cx);
+        let mut left = px(4.);
+        for ((heading, cell), expected) in [
+            ("table-header-track-0", "table-row-track-0-0"),
+            ("table-header-track-1", "table-row-track-0-1"),
+            ("table-header-track-2", "table-row-track-0-2"),
+        ]
+        .into_iter()
+        .zip(widths)
+        {
+            for selector in [heading, cell] {
+                let bounds = cx.debug_bounds(selector).unwrap();
+                assert_eq!(
+                    (bounds.left(), bounds.size.width),
+                    (left, px(expected)),
+                    "{selector} at {size}"
+                );
+            }
+            left += px(expected);
+        }
+    }
+}
+
+#[gpui::test]
+fn table_virtual_columns_redistribute_after_clamping(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(708.))
+            .child(
+                Table::new(vec![])
+                    .id("virtual-limits")
+                    .column(TableColumn::new("ID").width(px(40.)).min_width(px(60.)))
+                    .column(
+                        TableColumn::new("Worker")
+                            .min_width(px(100.))
+                            .max_width(px(300.))
+                            .default_width_fr(3.),
+                    )
+                    .column(TableColumn::new("Role").min_width(px(200.)))
+                    .column(TableColumn::new("Title").min_width(px(80.)))
+                    .row_height(px(42.))
+                    .max_h(px(100.))
+                    .virtual_rows(
+                        2,
+                        "workers",
+                        |i| i.to_string().into(),
+                        |_| TableRow::from_text(["1", "Emma", "Sales", "Lead"]),
+                    ),
+            )
+            .into_any_element()
+    });
+    frame(cx);
+    for (selector, width) in [
+        ("table-header-track-0", 60.),
+        ("table-header-track-1", 300.),
+        ("table-header-track-2", 200.),
+        ("table-header-track-3", 140.),
+    ] {
+        assert_eq!(
+            cx.debug_bounds(selector).unwrap().size.width,
+            px(width),
+            "{selector}"
+        );
+    }
+}
+
+#[gpui::test]
+fn table_layout_heading_height_reserves_space_outside_the_virtual_viewport(
+    cx: &mut TestAppContext,
+) {
+    still();
+    let override_height = Rc::new(std::cell::Cell::new(None::<f32>));
+    let value = override_height.clone();
+    let cx = open_host(cx, move || {
+        let table = Table::new(vec!["Name".into()])
+            .id("virtual-heading")
+            .row_height(px(42.))
+            .max_h(px(258.))
+            .virtual_rows(
+                1000,
+                "people",
+                |i| i.to_string().into(),
+                |i| TableRow::from_text([format!("User {i}")]),
+            );
+        match value.get() {
+            Some(height) => table.heading_height(px(height)),
+            None => table,
+        }
+        .into_any_element()
+    });
+    for height in [None, Some(56.)] {
+        override_height.set(height);
+        frame(cx);
+        let header = cx.debug_bounds("table-header-track-0").unwrap();
+        let rows = cx.debug_bounds("virtual-heading-virtual-rows").unwrap();
+        assert_eq!(rows.top() - header.top(), px(height.unwrap_or(42.)));
+        assert_eq!(rows.size.height, px(258.));
+        assert_eq!(header.size.height, px(36.));
+    }
+}
+
+#[gpui::test]
+fn table_selection_track_aligns_header_and_body(cx: &mut TestAppContext) {
+    still();
+    let changes = Rc::new(RefCell::new(Vec::new()));
+    let observed = changes.clone();
+    let cx = open_host(cx, move || {
+        let observed = observed.clone();
+        Table::new(vec![])
+            .id("select-roster")
+            .selection_mode(SelectionMode::Multiple)
+            .column("Name")
+            .tree_row(TableRow::from_text(["Kate"]).key("kate"))
+            .on_selection_change(move |keys, _, _| observed.borrow_mut().push(keys.to_vec()))
+            .into_any_element()
+    });
+    frame(cx);
+    for selector in ["table-row-track-0-0", "table-header-track-0"] {
+        let track = cx.debug_bounds(selector).unwrap();
+        assert_eq!(track.left(), px(4. + 40.));
+        // The indicator starts 16px inside the selection track.
+        cx.simulate_click(
+            point(px(4. + 16. + 8.), track.center().y),
+            Modifiers::none(),
+        );
+        frame(cx);
+    }
+    let changes = changes.borrow();
+    assert_eq!(changes.len(), 2);
+    assert_eq!(changes[0], [gpui::SharedString::from("kate")]);
+    assert!(changes[1].is_empty());
+}
+
+#[gpui::test]
+fn table_selection_track_shares_space_and_keeps_its_checkbox_visible(cx: &mut TestAppContext) {
+    still();
+    let width = Rc::new(std::cell::Cell::new(808.));
+    let outer = width.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(outer.get()))
+            .child(
+                Table::new(vec![])
+                    .id("fluid-checkbox")
+                    .selection_mode(SelectionMode::Multiple)
+                    .selection_column_width_fr(1.)
+                    .column(
+                        TableColumn::new("Member")
+                            .default_width_fr(6.)
+                            .min_width(px(240.))
+                            .hide_separator(true),
+                    )
+                    .column(
+                        TableColumn::new("Actions")
+                            .default_width_fr(3.)
+                            .min_width(px(120.))
+                            .align_header_end(true),
+                    )
+                    .tree_row(TableRow::from_text(["Emily", "View"]).key("emily")),
+            )
+            .into_any_element()
+    });
+    for (available, first, second) in [(808., 84., 564.), (300., 36., 276.)] {
+        width.set(available);
+        frame(cx);
+        for (selectors, edge) in [
+            (["table-header-track-0", "table-row-track-0-0"], first),
+            (["table-header-track-1", "table-row-track-0-1"], second),
+        ] {
+            for selector in selectors {
+                assert_eq!(cx.debug_bounds(selector).unwrap().left(), px(edge));
+            }
+        }
+    }
+}
+
+#[gpui::test]
+fn fractional_table_tracks_align_through_resize_and_scroll(cx: &mut TestAppContext) {
+    still();
+    let width = Rc::new(std::cell::Cell::new(808.));
+    let outer = width.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(outer.get()))
+            .child(
+                Table::new(vec![])
+                    .id("fractions")
+                    .column(
+                        TableColumn::new("Name")
+                            .default_width_fr(2.)
+                            .min_width(px(300.)),
+                    )
+                    .column(
+                        TableColumn::new("Role")
+                            .allows_sorting(true)
+                            .min_width(px(150.)),
+                    )
+                    .column(TableColumn::new("Status").min_width(px(150.)))
+                    .on_sort_change(|_, _, _| {})
+                    .tree_row(row(0)),
+            )
+            .into_any_element()
+    });
+    let check = |cx: &mut VisualTestContext, first: f32, second: f32| {
+        frame(cx);
+        let header = cx.debug_bounds("table-header-track-1").unwrap();
+        assert_eq!(header.left(), px(first));
+        assert_eq!(header.size.width, px(second));
+        assert_eq!(cell(cx, 0, 1).left(), header.left() + px(16.));
+        assert_eq!(cell(cx, 0, 2).left(), header.right() + px(16.));
+    };
+    check(cx, 404., 200.);
+    width.set(360.);
+    check(cx, 304., 150.);
+    wheel_x(cx, point(px(180.), px(50.)), -1000.);
+    check(cx, 56., 150.);
+}
+
+#[gpui::test]
+fn table_changing_pages_releases_the_previous_cells_intrinsic_width(cx: &mut TestAppContext) {
+    still();
+    let expanded = Rc::new(std::cell::Cell::new(false));
+    let next = expanded.clone();
+    let cx = open_host(cx, move || {
+        let label = if next.get() { "Product Manager" } else { "CEO" };
+        gpui::div()
+            .w(px(208.))
+            .child(
+                Table::new(vec![])
+                    .id("paged")
+                    .column(TableColumn::new("Role").min_width(px(90.)))
+                    .column(TableColumn::new("Name").min_width(px(100.)))
+                    .tree_row(
+                        TableRow::from_labeled_cells([
+                            (
+                                label,
+                                gpui::div()
+                                    .w(px(if next.get() { 140. } else { 40. }))
+                                    .flex_shrink_0()
+                                    .h(px(20.))
+                                    .into_any_element(),
+                            ),
+                            ("Kate", gpui::div().child("Kate").into_any_element()),
+                        ])
+                        .key("stable"),
+                    ),
+            )
+            .into_any_element()
+    });
+    for (long, expected) in [(false, 100.), (true, 172.), (false, 100.)] {
+        expanded.set(long);
+        frame(cx);
+        let track = cx.debug_bounds("table-row-track-0-0").unwrap();
+        assert_eq!(track.size.width, px(expected));
+    }
+}
+
+#[gpui::test]
+fn table_footer_stays_in_view_when_wide_columns_scroll(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(360.))
+            .child(
+                Table::new(vec![])
+                    .id("footer-scroll")
+                    .column(TableColumn::new("Name").min_width(px(400.)))
+                    .column(TableColumn::new("Role").min_width(px(200.)))
+                    .tree_row(TableRow::from_text(["Kate", "CEO"]))
+                    .footer(
+                        gpui::div()
+                            .w_full()
+                            .h(px(32.))
+                            .debug_selector(|| "fixed-footer".into()),
+                    ),
+            )
+            .into_any_element()
+    });
+    frame(cx);
+    let before = cx.debug_bounds("fixed-footer").unwrap();
+    wheel_x(cx, point(px(180.), px(50.)), -1000.);
+    assert_eq!(
+        cx.debug_bounds("table-header-track-0").unwrap().left(),
+        px(-244.)
+    );
+    assert_eq!(before.left(), px(20.));
+    assert_eq!(before.size.width, px(320.));
+    assert_eq!(cx.debug_bounds("fixed-footer").unwrap(), before);
+}
+
+#[gpui::test]
+fn table_resizable_fractions_follow_a_shrinking_container(cx: &mut TestAppContext) {
+    still();
+    let width = Rc::new(std::cell::Cell::new(808.));
+    let outer = width.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(outer.get()))
+            .child(
+                Table::new(vec![])
+                    .id("flex-resize")
+                    .column(
+                        TableColumn::new("Name")
+                            .allows_resizing(true)
+                            .min_width(px(160.)),
+                    )
+                    .column(
+                        TableColumn::new("Role")
+                            .allows_resizing(true)
+                            .min_width(px(220.)),
+                    )
+                    .tree_row(TableRow::from_text(["Kate", "CEO"])),
+            )
+            .into_any_element()
+    });
+    for (available, first, second) in [
+        (808., 400., 400.),
+        (508., 250., 250.),
+        (360., 160., 220.),
+        (608., 300., 300.),
+    ] {
+        width.set(available);
+        frame(cx);
+        let a = cx.debug_bounds("table-row-track-0-0").unwrap();
+        let b = cx.debug_bounds("table-row-track-0-1").unwrap();
+        assert_eq!(
+            (a.size.width, b.size.width),
+            (px(first), px(second)),
+            "at {available}"
+        );
+        assert_eq!(
+            cx.debug_bounds("table-header-track-1").unwrap().left(),
+            b.left()
+        );
+    }
+}
+
 /// The given columns, left to right, read off the first row's cells.
 fn displayed(cx: &mut VisualTestContext) -> Vec<usize> {
     let mut columns: Vec<(f32, usize)> = (0..COLUMNS.len())
@@ -371,8 +1256,8 @@ fn virtual_rows_follow_the_column_order(cx: &mut TestAppContext) {
 // ---- frozen columns (`TableColumn::frozen`) --------------------------------
 
 /// Five 200px columns, the first frozen, in a 600px box: the frozen part is
-/// the 44px selection column and the first column, and the other four scroll
-/// through the 348px left of the box.
+/// the 40px selection column and the first column, and the other four scroll
+/// through the 352px left of the box.
 const FROZEN: [&str; 5] = ["Name", "A", "B", "C", "D"];
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -641,33 +1526,28 @@ fn the_row_hover_spans_both_parts(cx: &mut TestAppContext) {
     let frozen = cell(cx, 1, 0);
     let scrolled = cell(cx, 1, 1);
     let before = harness::painted(cx);
-    let quads_before = before.quads.len();
     cx.simulate_mouse_move(frozen.center(), None, Modifiers::none());
     frame(cx);
     let after = harness::painted(cx);
-    // The hover paints a fill behind every cell of the row: one more quad
-    // per cell, and one of them behind the scrolling cell.
-    let hovered = |cell: gpui::Bounds<gpui::Pixels>| {
-        after
-            .quads
-            .iter()
-            .filter(|q| {
-                let b = after.bounds(q);
-                b.contains(&cell.center()) && b.size.width > cell.size.width
-            })
-            .count()
-            > before
+    // Hover replaces the surface of each cell. The number of quads stays
+    // constant, so inspect the actual paint on both sides of the split.
+    for cell in [frozen, scrolled] {
+        let alphas = |scene: &harness::Painted| {
+            scene
                 .quads
                 .iter()
                 .filter(|q| {
-                    let b = before.bounds(q);
-                    b.contains(&cell.center()) && b.size.width > cell.size.width
+                    scene.bounds(q).contains(&cell.center())
+                        && scene.bounds(q).size.width > cell.size.width
                 })
-                .count()
-    };
-    assert!(after.quads.len() > quads_before);
-    assert!(hovered(frozen), "the frozen cell takes the row hover");
-    assert!(hovered(scrolled), "the scrolling cell takes it too");
+                .filter_map(|q| q.background.as_solid())
+                .filter(|color| color.a > 0.)
+                .map(|color| color.a)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(alphas(&before), [1., 1.]);
+        assert_eq!(alphas(&after), [1., 0.4]);
+    }
 }
 
 #[gpui::test]

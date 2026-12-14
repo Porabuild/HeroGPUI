@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 import zlib
 
 import native_capture as driver
@@ -30,7 +31,82 @@ def write_png(path, width, height, rows, color_type=6):
         + png_chunk(b"IDAT", zlib.compress(raw)) + png_chunk(b"IEND", b""))
 
 
+class ForegroundTests(unittest.TestCase):
+    def test_focus_requires_explicit_visible_window_opt_in(self):
+        self.assertFalse(driver.parse_args(["--method", "window"]).foreground)
+        for args in [["--foreground"], ["--method", "window", "--expect-focus", "AXRow", "Kate"]]:
+            with self.assertRaises(SystemExit):
+                driver.parse_args(args)
+        args = driver.parse_args(["--method", "window", "--foreground", "--expect-focus",
+                                  "AXRow", "Kate Moore"])
+        self.assertEqual(args.expect_focus, ["AXRow", "Kate Moore"])
+
+    def test_window_launch_does_not_inherit_focus_settings(self):
+        with patch.dict(driver.os.environ, HEROGPUI_UNFOCUSED="1"), \
+                patch.object(driver.subprocess, "Popen") as spawn:
+            for active in (True, False):
+                driver.launch_gallery("app", ".", "control", None, None, foreground=active)
+                env = spawn.call_args.kwargs["env"]
+                self.assertEqual(env.get("HEROGPUI_UNFOCUSED"), None if active else "1")
+            self.assertEqual(driver.os.environ["HEROGPUI_UNFOCUSED"], "1")
+            with self.assertRaises(driver.DriverError):
+                driver.launch_gallery("app", ".", "control", None, None, 0, foreground=True)
+
+    def test_lost_focus_preserves_the_previous_capture(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dest = Path(folder) / "row.png"
+            dest.write_bytes(b"previous")
+            with patch.object(driver, "wait_for_focus",
+                              side_effect=[{}, driver.DriverError("focus left")]), \
+                    patch.object(driver, "capture_window",
+                                 side_effect=lambda _, path: path.write_bytes(b"new")):
+                with self.assertRaisesRegex(driver.DriverError, "focus left"):
+                    driver.capture_focused_window({"pid": 17}, dest, "helper", ["AXRow", "Kate"])
+            self.assertEqual(dest.read_bytes(), b"previous")
+            self.assertEqual(list(Path(folder).iterdir()), [dest])
+
+    def test_background_stale_and_missing_focus_fail(self):
+        expected = ["AXRow", "Kate"]
+        node = {"role": "AXRow", "title": "Kate"}
+        row = {"matches": [node], "frontmost": True, "appRole": "AXWindow"}
+        with patch("ax_tree.ax_json") as read:
+            for state in [{}, dict(row, frontmost=False), dict(row, matches=[node, node]),
+                          dict(row, matches=[dict(node, title="John")]),
+                          dict(row, matches=[dict(node, role="AXCell")])]:
+                read.return_value = state
+                with self.assertRaises(driver.DriverError):
+                    driver.wait_for_focus("helper", 17, expected, timeout_s=0)
+            read.return_value = row
+            self.assertEqual(driver.wait_for_focus("helper", 17, expected, timeout_s=0),
+                             {"role": "AXRow", "name": "Kate", "app_role": "AXWindow"})
+            read.assert_called_with("helper", "active", 17)
+
+
 class MetalTests(unittest.TestCase):
+    def test_plain_stage_is_explicit_and_limited_to_component_previews(self):
+        self.assertFalse(driver.parse_args(["--preview", "component"]).plain_stage)
+        self.assertTrue(driver.parse_args(["--all-examples", "shots", "--plain-stage"]).plain_stage)
+        with self.assertRaises(SystemExit):
+            driver.parse_args(["--preview", "gallery", "--plain-stage"])
+
+    def test_virtual_clock_requires_every_tick_and_input_boundary(self):
+        steps = "down:2,3 wait:17 up:2,3"
+        rows = [[f"{i:04}.png", str(step), str(i * 1_000_000 // 60)]
+                for i, step in enumerate([0, 1, 2, 2, 3, 3, 3])]
+        driver.check_fixed_clock(rows, 60, steps, 33)
+        for broken in (rows[:2] + rows[3:], rows[:-1], rows + rows[-1:],
+                       rows[:2] + rows[3:4] + rows[3:],
+                       [*rows[:-1], ["0006.png", "2", "100000"]]):
+            with self.assertRaises(driver.CaptureError):
+                driver.check_fixed_clock(broken, 60, steps, 33)
+
+    def test_virtual_clock_needs_a_metal_trace_and_valid_rate(self):
+        self.assertEqual(driver.parse_args(["--frames", "--fps", "120"]).fps, 120)
+        for args in (["--fps", "60"], ["--frames", "--fps", "0"],
+                     ["--frames", "--fps", "241"], ["--frames", "--fps", "60", "--method", "window"]):
+            with self.assertRaises(SystemExit):
+                driver.parse_args(args)
+
     def test_trace_requires_every_frame_in_order_and_same_final_image(self):
         with tempfile.TemporaryDirectory() as tmp:
             control = Path(tmp) / "control.txt"
@@ -273,6 +349,32 @@ class PngSummaryTests(unittest.TestCase):
         summary = driver.png_summary(path)
         self.assertEqual((summary["width"], summary["height"]), (5, 3))
         self.assertTrue(summary["uniform"])
+
+    def test_content_outside_the_left_prefix_is_not_blank(self):
+        path = self.directory / "centered.png"
+        row = bytearray(self.row(1024, (245, 245, 245, 255)))
+        row[512 * 4] = 0
+        # Even identical scanlines can contain a visible vertical rule.
+        write_png(path, 1024, 3, [row] * 3)
+        self.assertFalse(driver.png_summary(path)["uniform"])
+
+    def test_uniform_pixels_under_every_filter(self):
+        path = self.directory / "filtered.png"
+        pixel = bytes([5, 20, 61, 255])
+        half = bytes((v + 1) // 2 for v in pixel)
+        zeros = bytes(4)
+        ihdr = (3).to_bytes(4, "big") * 2 + bytes([8, 6, 0, 0, 0])
+        first = [pixel * 3, pixel + zeros * 2, pixel * 3, pixel + half * 2, pixel + zeros * 2]
+        later = [pixel * 3, pixel + zeros * 2, zeros * 3, half + zeros * 2, zeros * 3]
+        for index in range(5):
+            tag = bytes([index])
+            raw = tag + first[index] + (tag + later[index]) * 2
+            for uniform in (True, False):
+                encoded = raw if uniform else raw[:-1] + bytes([raw[-1] ^ 1])
+                path.write_bytes(
+                    b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", ihdr)
+                    + png_chunk(b"IDAT", zlib.compress(encoded)) + png_chunk(b"IEND", b""))
+                self.assertEqual(driver.png_summary(path)["uniform"], uniform, index)
 
     def test_one_different_pixel_makes_it_non_uniform(self):
         path = self.directory / "varied.png"

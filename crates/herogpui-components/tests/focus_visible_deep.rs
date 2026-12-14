@@ -145,6 +145,7 @@ fn keyboard_dropdown_keeps_ring_after_escape(cx: &mut TestAppContext) {
     });
 
     press(cx, "tab");
+    let trigger = cx.update(|window, cx| window.focused(cx).expect("tab focuses the button"));
     assert!(ring_on(cx), "Tab must switch on the focus ring");
     press(cx, "enter");
     cx.update(|window, _| window.refresh());
@@ -152,6 +153,12 @@ fn keyboard_dropdown_keeps_ring_after_escape(cx: &mut TestAppContext) {
     press(cx, "escape");
     cx.update(|window, _| window.refresh());
     assert_eq!(last_open(&opened).as_deref(), Some("open:false"));
+    cx.update(|window, _| {
+        assert!(
+            trigger.is_focused(window),
+            "Escape must restore the trigger button itself"
+        );
+    });
     assert!(
         ring_on(cx),
         "Escape must not clear a keyboard-session focus ring"

@@ -34,11 +34,31 @@ input and frame traces keep their requested sequence.
   the PNG and scale beside its private control file before acknowledging.
   This method requires no Screen Recording permission. It exercises the
   actual application renderer but cannot verify compositor effects.
-- `--method window` requests the visible, unfocused window by child PID with
+- `--method window` requests the visible window (unfocused by default) by child PID with
   CGWindowList and runs `screencapture -l<id> -x -o`. Use this to inspect
   window chrome. This method needs Screen Recording permission on the host
   terminal or app and a presenting window. The driver checks the aspect
   ratio against the window bounds. An occluded window may stop acknowledging.
+
+### Check keyboard focus in the foreground
+
+Use `--foreground` only with permission to interrupt typing. Add
+`--expect-focus AX_ROLE NAME` to require the foreground app and the
+unique descendant reporting `AXFocused` with that role and name both
+before and after the window capture. The driver
+uses the AX client to read focus without moving it. This requires
+Accessibility permission as well as window capture permission. The JSON
+records the observed role and name plus the application-level
+`AXFocusedUIElement` role, which may be `AXWindow`. A foreground request alone supplies
+no proof that focus arrived.
+
+```sh
+python3 .shots/native_capture.py --method window --foreground \
+    --page Table --section Sorting --preview component --plain-stage \
+    --window-size 1024x681 --motion reduce --reset 1 \
+    --input 'wait:300 click:127,226 wait:200 key:enter wait:200 key:down wait:300 move:-1,-1 exit' --expect-focus AXRow 'Emily Davis' \
+    --out-template target/table-row.png
+```
 
 ### Trace a transition
 
@@ -57,7 +77,17 @@ directory must be new. Its `frames.csv` records a filename, input step
 last step during settling) and elapsed microseconds since the request.
 The driver verifies the last frame against the final PNG.
 
-Metal readback adds latency. Use the recorded timestamps for comparisons
+Add `--fps 60` or `--fps 120` to the example for a fixed GPUI clock
+(macOS Metal only, `--frames` required, 1–240 Hz). The first frame shows
+the mounted example at time zero before input. Each action advances one
+tick. Each wait advances the requested duration rounded up to whole
+ticks, with a minimum of one. Settling rounds up with no minimum. CSV
+timestamps use the frame index times 1,000,000 divided by the rate,
+rounded down to microseconds. The driver rejects missing or extra frames
+and timestamp gaps. This controls GPUI dispatcher time only. It cannot
+measure real presentation latency or control external clocks.
+
+Without `--fps`, Metal readback adds latency. Use the recorded timestamps for comparisons
 and avoid assuming a fixed frame rate. The gallery buffers up to 512 MiB
 of raw images per request and encodes PNGs after settling. Shorten the
 sequence or reduce the viewport if the buffer fills.
@@ -78,7 +108,10 @@ python3 .shots/native_capture.py --page Button --section Usage \
 ```
 
 `--input` uses the gallery's `Window::dispatch_event` path, with coordinates
-in logical points. The pointer on the user's desktop stays put. See
+in logical points. Use `scroll:x,y,dy` for vertical wheel input and
+`scroll-x:x,y,dx` for horizontal input. For example, `scroll-x:180,310,-1000`
+reveals the trailing columns of Table Usage in a 360 × 640 window.
+The pointer on the user's desktop stays put. See
 `gallery/src/control.rs` for the step grammar. Each action receives time to
 draw and `wait:<ms>` adds a pause. Increase `--ack-timeout-ms` for long
 sequences. `--settle-ms` defaults to 500 and accepts zero. Intervals are

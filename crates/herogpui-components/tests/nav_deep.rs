@@ -56,11 +56,10 @@
 //! carries its arithmetic in the test that uses it:
 //!
 //! - Accordion: a trigger is `px-4 py-4` (16px all round) around one 20px
-//!   line, so 52px; items are joined by a 1px separator. An open body is
-//!   `pt-2 pb-4` (2/16) around its content, so with a 36px Button inside it
-//!   is 54px tall. Header 0 spans y 0..52 (centre 26); header 1 sits at
-//!   53..105 (centre 79); with item 0 open and a 36px body, header 1 sits at
-//!   107..159 and the open body's button spans y 107..143.
+//!   line, so 52px. Separators overlay the bottom pixel of the item.
+//!   The first two closed headers span y 0..52 and 52..104. A 36px
+//!   button in the first body plus 16px bottom padding moves the second
+//!   header to 104..156.
 //! - DisclosureGroup: each trigger is a md `Button` (`h-9`, 36px) stretched to
 //!   the group width; an open body is `p-2` (8px all round) around a 36px
 //!   probe, so 52px. With both items open the probes sit at y 44..80 (centre
@@ -103,6 +102,103 @@ use herogpui_components::{
 };
 
 use harness::{click, events, open_host, press, Events};
+
+#[gpui::test]
+fn accordion_separators_do_not_move_the_next_trigger(cx: &mut TestAppContext) {
+    for variant in [
+        herogpui_components::AccordionVariant::Default,
+        herogpui_components::AccordionVariant::Surface,
+    ] {
+        for hidden in [false, true] {
+            let cx = open_host(cx, move || {
+                gpui::div()
+                    .debug_selector(|| "pair".to_owned())
+                    .child(
+                        Accordion::new(vec![
+                            AccordionItem::new("one", "First"),
+                            AccordionItem::new("two", "Second"),
+                        ])
+                        .id("separator-test")
+                        .variant(variant)
+                        .hide_separator(hidden),
+                    )
+                    .into_any_element()
+            });
+            cx.run_until_parked();
+            assert_eq!(cx.debug_bounds("pair").unwrap().size.height, px(104.));
+        }
+    }
+}
+
+#[gpui::test]
+fn accordion_trigger_content_shares_button_state_and_keyboard(cx: &mut TestAppContext) {
+    let states = events();
+    let observed = states.clone();
+    let cx = open_host(cx, move || {
+        let icons = states.clone();
+        let states = states.clone();
+        Accordion::new(vec![
+            AccordionItem::new("a", "First").is_disabled(true),
+            AccordionItem::new("b", "Second"),
+        ])
+        .indicator_icon(move |item, state| {
+            icons
+                .borrow_mut()
+                .push(format!("icon:{}:{}", item.key, state.is_expanded));
+            herogpui_components::icons::CHEVRON_DOWN.into()
+        })
+        .trigger_content(move |item, state, _, _| {
+            states.borrow_mut().push(format!(
+                "{}:{}:{}",
+                item.key, state.is_disabled, state.is_expanded
+            ));
+            gpui::div()
+                .when(item.key.as_ref() == "b", |el| {
+                    el.debug_selector(|| "custom-heading".to_owned())
+                })
+                .child(item.title.clone())
+                .into_any_element()
+        })
+        .into_any_element()
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("custom-heading").is_some());
+    assert!(observed.borrow().iter().any(|s| s == "a:true:false"));
+    press(cx, "tab enter");
+    flush_frame(cx);
+    assert!(observed.borrow().iter().any(|s| s == "b:false:true"));
+    assert!(observed.borrow().iter().any(|s| s == "icon:b:true"));
+    assert!(!observed.borrow().iter().any(|s| s == "a:true:true"));
+}
+
+#[gpui::test]
+fn accordion_long_title_wraps_before_the_indicator(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(360.))
+            .debug_selector(|| "narrow-accordion".to_owned())
+            .child(
+                Accordion::new(vec![AccordionItem::new(
+                    "license",
+                    "What is the difference between a standard and a pro license?",
+                )
+                .indicator(|_, _, _| {
+                    gpui::div()
+                        .size_full()
+                        .debug_selector(|| "license-indicator".to_owned())
+                        .into_any_element()
+                })])
+                .id("license-accordion"),
+            )
+            .into_any_element()
+    });
+    cx.run_until_parked();
+    let panel = cx.debug_bounds("narrow-accordion").unwrap();
+    let indicator = cx.debug_bounds("license-indicator").unwrap();
+    assert_eq!(indicator.right(), panel.right() - px(16.));
+    assert_eq!(panel.size.height, px(72.));
+    assert_eq!(indicator.center().y, panel.center().y);
+}
 
 #[gpui::test]
 fn accordion_subtitle_and_body_keep_their_line_boxes(cx: &mut TestAppContext) {
@@ -322,10 +418,9 @@ fn accordion_default_expanded_seed_opens_and_toggles(cx: &mut TestAppContext) {
         "the seed must leave the item open, so the first press closes it"
     );
 
-    // Item 0 now closed, item 1's header sits at 52 + 1 (separator) + half a
-    // header = 79. Pressing it opens beta and only beta — the accordion's
-    // own state, not a caller's set, answered.
-    click(cx, 60., 79.);
+    // With item 0 closed, the second trigger is centered at y 78.
+    // Pressing it should open beta alone.
+    click(cx, 60., 78.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["", "beta"],
@@ -389,7 +484,7 @@ fn accordion_item_owns_default_disabled_change_and_indicator_state(cx: &mut Test
         .iter()
         .any(|state| state == "alpha:false:false"));
 
-    click(cx, 60., 79.);
+    click(cx, 60., 78.);
     assert_eq!(
         reported.borrow().as_slice(),
         ["false"],
@@ -421,10 +516,9 @@ fn accordion_body_control_tab_reachable_open_skipped_closed(cx: &mut TestAppCont
         .into_any_element()
     });
 
-    // Both closed: header 1 spans y 53..105 (52px + 1px separator). If item
-    // beta were open, its body's button would sit at y 107..143 (52 + 1 +
-    // pt-2 + 36) — a click there must record nothing while closed.
-    click(cx, 60., 125.);
+    // The second button would occupy y 104..140 when open. Clicking
+    // there must record nothing while both items are closed.
+    click(cx, 60., 122.);
     assert!(
         recorded.borrow().is_empty(),
         "a closed item's body must not exist: where its button would be, a \
@@ -450,7 +544,7 @@ fn accordion_body_control_tab_reachable_open_skipped_closed(cx: &mut TestAppCont
     );
 
     // And the same seat answers the pointer.
-    click(cx, 60., 125.);
+    click(cx, 60., 122.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["body", "body"],
@@ -509,12 +603,12 @@ fn accordion_default_single_expand_and_opt_in_multiple(cx: &mut TestAppContext) 
     });
 
     // Row 0 starts at the origin: header 0 centre y 26; with item one open
-    // its 58px body (pt-2 + 40 + pb-4) pushes header 1 down to centre 137.
+    // its 56px body (40 + pb-4) pushes header 1 down to centre 134.
     // The second press must report exactly "two" — the first panel collapsed.
     click(cx, 60., 26.);
     flush_frame(cx);
     settle_collapsible(cx);
-    click(cx, 60., 137.);
+    click(cx, 60., 134.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["one", "two"],
@@ -522,14 +616,14 @@ fn accordion_default_single_expand_and_opt_in_multiple(cx: &mut TestAppContext) 
          must collapse the first"
     );
 
-    // Row 1 starts at y 263 (row 0 ends at 163 + the 100px gap): header 0
-    // centre 289, and with item three open header 1 centre 400. The same two
+    // Row 1 starts at y 260 (row 0 ends at 160 + the 100px gap): header 0
+    // centre 286, and with item three open header 1 centre 394. The same two
     // presses report both keys this time — the opt-in multiple mode
     // (sorted_join puts "four" before "three").
-    click(cx, 60., 289.);
+    click(cx, 60., 286.);
     flush_frame(cx);
     settle_collapsible(cx);
-    click(cx, 60., 400.);
+    click(cx, 60., 394.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["one", "two", "three", "four,three"],
@@ -668,6 +762,55 @@ fn accordion_identical_item_keys_stay_independent_per_instance(cx: &mut TestAppC
 // `allowsMultipleExpanded` (default false: expanding one collapses the rest)
 // and `isDisabled`. The group owns its set when `expandedKeys` is absent and
 // reports the complete next set from both controlled and uncontrolled modes.
+
+#[gpui::test]
+fn disclosure_panel_does_not_enlarge_the_inline_trigger(cx: &mut TestAppContext) {
+    let changes = events();
+    let observed = changes.clone();
+    let cx = open_host(cx, move || {
+        let changes = changes.clone();
+        Disclosure::new("inline-trigger", "Details")
+            .sx(|el| el.w(px(400.)))
+            .default_expanded(true)
+            .on_expanded_change(move |expanded: &bool, _, _| {
+                changes.borrow_mut().push(expanded.to_string());
+            })
+            .child(gpui::div().w(px(360.)).h(px(36.)))
+            .into_any_element()
+    });
+
+    // Empty heading space is outside the inline Button, even beside a wide panel.
+    click(cx, 350., 18.);
+    assert!(observed.borrow().is_empty());
+    click(cx, 60., 18.);
+    flush_frame(cx);
+    settle_collapsible(cx);
+    click(cx, 350., 18.);
+    assert_eq!(observed.borrow().as_slice(), ["false"]);
+    click(cx, 60., 18.);
+    assert_eq!(observed.borrow().as_slice(), ["false", "true"]);
+}
+
+#[gpui::test]
+fn centered_disclosure_only_activates_inside_the_trigger(cx: &mut TestAppContext) {
+    let changes = events();
+    let observed = changes.clone();
+    let cx = open_host(cx, move || {
+        let changes = changes.clone();
+        Disclosure::new("centered-trigger", "Details")
+            .sx(|el| el.w(px(400.)).text_center())
+            .on_expanded_change(move |expanded: &bool, _, _| {
+                changes.borrow_mut().push(expanded.to_string());
+            })
+            .child("Content")
+            .into_any_element()
+    });
+    click(cx, 20., 18.);
+    click(cx, 380., 18.);
+    assert!(observed.borrow().is_empty());
+    click(cx, 200., 18.);
+    assert_eq!(observed.borrow().as_slice(), ["true"]);
+}
 
 #[gpui::test]
 fn disclosure_uncontrolled_press_opens_and_closes_its_body(cx: &mut TestAppContext) {
@@ -1100,13 +1243,13 @@ fn disclosure_group_duplicate_titles_keep_distinct_key_identity(cx: &mut TestApp
 // Breadcrumbs
 // ---------------------------------------------------------------------------
 
-/// Remaining source-text check: `aria-current` reaches only the AccessKit
-/// tree, which the headless platform never builds (`a11y_deep.rs`).
+/// GPUI's debug tree omits current-page flags. The foundation test checks
+/// AccessKit serialization and this checks which item supplies the flag.
 #[test]
 fn current_breadcrumb_publishes_accesskit_current_page_state() {
     let source = source_scan::component_src("breadcrumbs.rs");
-    assert!(source.contains("a11y_current(a11y::AriaCurrent::Page)"));
-    assert!(source.contains(".when(is_last"));
+    assert!(source.contains("current: is_last.then_some(a11y::AriaCurrent::Page)"));
+    assert!(source.contains("ControlState::disabled(!is_link)"));
 }
 
 //
@@ -1932,6 +2075,80 @@ fn pagination_middle_page_shows_the_derived_set(cx: &mut TestAppContext) {
 /// tab stop, so the walk is prev -> every cell -> next; Enter activates
 /// whatever holds the focus. The active cell remains a live Button;
 /// `aria-current` identifies it without disabling it.
+#[gpui::test]
+fn pagination_scrolls_the_focused_arrow_into_view(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        gpui::div()
+            .w(px(220.))
+            .child(
+                Pagination::new("overflow", 6, 12)
+                    .full_width(true)
+                    .navigation_labels("Previous", "Next")
+                    .previous_icon(
+                        gpui::div()
+                            .size(px(16.))
+                            .debug_selector(|| "back-icon".into()),
+                    )
+                    .next_icon(
+                        gpui::div()
+                            .size(px(16.))
+                            .debug_selector(|| "forward-icon".into()),
+                    ),
+            )
+            .into_any_element()
+    });
+    cx.simulate_resize(gpui::size(px(360.), px(640.)));
+    cx.run_until_parked();
+    let left = cx.debug_bounds("back-icon").unwrap().left();
+    // Previous, five numeric links, Next. Ellipses have no tab stops.
+    for _ in 0..7 {
+        press(cx, "tab");
+        cx.run_until_parked();
+    }
+    let right = cx.debug_bounds("forward-icon").unwrap().right();
+    assert!(right <= left + px(220.), "focused next icon at {right:?}");
+    assert!(cx.debug_bounds("back-icon").unwrap().left() < left);
+}
+
+#[gpui::test]
+fn pagination_composition_limits_the_tab_sequence(cx: &mut TestAppContext) {
+    for (arrows, expected) in [(true, vec!["1", "3"]), (false, vec!["1", "2"])] {
+        let recorded = events();
+        let for_view = recorded.clone();
+        let cx = open_host(cx, move || {
+            let recorded = for_view.clone();
+            Pagination::new("parts", 2, 3)
+                .show_links(!arrows)
+                .show_controls(arrows)
+                .navigation_labels("Prev", "Next")
+                .on_change(move |page, _, _| recorded.borrow_mut().push(page.to_string()))
+                .into_any_element()
+        });
+        for _ in 0..2 {
+            press(cx, "tab");
+            press(cx, "enter");
+        }
+        assert_eq!(*recorded.borrow(), expected);
+    }
+}
+
+#[gpui::test]
+fn pagination_clamps_out_of_range_pages_and_handles_maximum_total(cx: &mut TestAppContext) {
+    for (page, total, expected) in [(usize::MAX, 3, "2"), (1, usize::MAX, "1")] {
+        let recorded = events();
+        let for_view = recorded.clone();
+        let cx = open_host(cx, move || {
+            let recorded = for_view.clone();
+            Pagination::new("bounds", page, total)
+                .on_change(move |page, _, _| recorded.borrow_mut().push(page.to_string()))
+                .into_any_element()
+        });
+        press(cx, "tab");
+        press(cx, "enter");
+        assert_eq!(recorded.borrow().as_slice(), [expected]);
+    }
+}
+
 #[gpui::test]
 fn pagination_keyboard_reaches_arrows_and_cells(cx: &mut TestAppContext) {
     let recorded = events();

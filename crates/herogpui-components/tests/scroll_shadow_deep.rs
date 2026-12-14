@@ -133,9 +133,9 @@ fn horizontal_scroll_shadow_honours_offset_at_both_ends(cx: &mut TestAppContext)
         "the first pixel past the offset must reveal both shadows"
     );
 
-    // At -287 the right edge is still 25px away; one more pixel reaches the
-    // 24px trailing threshold and hides that shadow.
-    wheel_h(cx, 80., 20., -262.);
+    // At -286 the right edge is 26px away. One more pixel reaches
+    // the 24px offset plus the trailing one-pixel rounding allowance.
+    wheel_h(cx, 80., 20., -261.);
     assert_eq!(recorded.borrow().len(), 2);
     wheel_h(cx, 80., 20., -1.);
     assert_eq!(
@@ -148,7 +148,7 @@ fn horizontal_scroll_shadow_honours_offset_at_both_ends(cx: &mut TestAppContext)
         "the trailing shadow must disappear at its offset threshold"
     );
 
-    wheel_h(cx, 80., 20., 264.);
+    wheel_h(cx, 80., 20., 263.);
     assert_eq!(
         recorded.borrow().as_slice(),
         [

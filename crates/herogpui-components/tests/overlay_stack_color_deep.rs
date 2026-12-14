@@ -18,6 +18,35 @@ fn reduced_motion() {
 }
 
 #[gpui::test]
+fn color_picker_readout_does_not_flip_a_fitting_panel(cx: &mut TestAppContext) {
+    reduced_motion();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .absolute()
+            // Inline label and 36px swatch leave exactly 274px below the 8px gap.
+            .top(px(310.))
+            .left(px(132.))
+            .line_height(px(32.))
+            .child(
+                ColorPicker::new("fitting-picker", PickerColor::hsb(210., 0.5, 0.6))
+                    .placement(herogpui_components::Placement::BottomStart)
+                    .label("Accent")
+                    .is_open(true)
+                    .show_alpha(true),
+            )
+            .into_any_element()
+    });
+    cx.simulate_resize(gpui::size(px(360.), px(640.)));
+    cx.update(|window, _| window.refresh());
+    cx.run_until_parked();
+    let panel = cx.debug_bounds(r#"Name("fitting-picker")-panel"#).unwrap();
+    // Area 160, tracks 40, readout 16, gaps 36 and vertical padding 20.
+    assert_eq!(panel.size.height, px(272.), "{panel:?}");
+    assert_eq!(panel.top(), px(354.), "{panel:?}");
+    assert_eq!(panel.bottom(), px(626.), "{panel:?}");
+}
+
+#[gpui::test]
 fn color_picker_flips_and_shifts_inside_the_viewport(cx: &mut TestAppContext) {
     reduced_motion();
     let cx = open_host(cx, || {
@@ -511,4 +540,79 @@ fn controlled_color_picker_without_callback_blocks_parent_outside_dismissal(
         changes.borrow().is_empty(),
         "the topmost controlled picker must consume outside dismissal even when it cannot change"
     );
+}
+
+#[gpui::test]
+fn color_picker_label_opens_custom_content_and_escape_restores_trigger(cx: &mut TestAppContext) {
+    reduced_motion();
+    let hits = events();
+    let record = hits.clone();
+    let cx = open_host(cx, move || {
+        let clicked = record.clone();
+        ColorPicker::new("custom-picker", PickerColor::default())
+            .label("Pick a color")
+            .popover_child(
+                gpui::div()
+                    .debug_selector(|| "custom-content".into())
+                    .child(
+                        Button::new("custom-action")
+                            .label("Preset")
+                            .on_press(move |_, _, _| clicked.borrow_mut().push("preset".into())),
+                    ),
+            )
+            .into_any_element()
+    });
+    assert!(cx.debug_bounds("custom-content").is_none());
+    click(cx, 82., 18.);
+    assert!(cx.debug_bounds("custom-content").is_some());
+    press(cx, "tab");
+    press(cx, "enter");
+    assert_eq!(hits.borrow().as_slice(), ["preset"]);
+    press(cx, "escape");
+    assert!(cx.debug_bounds("custom-content").is_none());
+    press(cx, "enter");
+    assert!(cx.debug_bounds("custom-content").is_some());
+}
+
+#[gpui::test]
+fn color_picker_custom_panel_reveals_tabbed_controls_in_both_directions(cx: &mut TestAppContext) {
+    reduced_motion();
+    let cx = open_host(cx, || {
+        let button = |id: &'static str| {
+            gpui::div()
+                .debug_selector(move || id.to_owned())
+                .child(Button::new(id).label(id))
+        };
+        gpui::div()
+            .absolute()
+            .left(px(32.))
+            .top(px(80.))
+            .child(
+                ColorPicker::new("custom-scroll", PickerColor::default())
+                    .label("Pick")
+                    .popover_child(
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .flex_shrink_0()
+                            .child(button("first"))
+                            .child(gpui::div().h(px(300.)))
+                            .child(button("last")),
+                    ),
+            )
+            .into_any_element()
+    });
+    cx.simulate_resize(gpui::size(px(360.), px(320.)));
+    click(cx, 52., 98.);
+    let panel = cx.debug_bounds(r#"Name("custom-scroll")-panel"#).unwrap();
+    assert!(cx.debug_bounds("last").unwrap().top() > panel.bottom());
+    for (key, id) in [("tab", "first"), ("tab", "last"), ("shift-tab", "first")] {
+        press(cx, key);
+        cx.run_until_parked();
+        let button = cx.debug_bounds(id).unwrap();
+        assert!(
+            button.top() >= panel.top() && button.bottom() <= panel.bottom(),
+            "{id} {button:?} outside {panel:?}"
+        );
+    }
 }

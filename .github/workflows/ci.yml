@@ -597,7 +597,7 @@ jobs:
         run: >-
           node web/scripts/gallery-smoke.mjs
           --dir "$RUNNER_TEMP/gallery"
-          --only button,checkbox,color-area,scroll-shadow,typography
+          --only button,checkbox,color-area,color-slider,color-swatch-picker,popover,scroll-shadow,skeleton,table,tag-group,typography
           --all-dark
           --viewport 1024x681@2
           --workers 4
@@ -605,6 +605,9 @@ jobs:
           --shots "$RUNNER_TEMP/visual-shots"
 
       - uses: astral-sh/setup-uv@v10.3.3
+
+      - name: Exercise reference source and image readers
+        run: uv run --no-project --with pillow==13.0.0 python -B -m unittest discover -s .shots/reference
 
       - name: Check light and dark preview pixels
         run: uv run --no-project --with pillow==13.0.0 python .shots/visual_regression.py "$RUNNER_TEMP/visual-shots"

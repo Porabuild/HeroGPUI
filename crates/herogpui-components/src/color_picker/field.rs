@@ -1,6 +1,7 @@
 //! ColorField.
 
 use super::*;
+use crate::a11y::{ControlA11y as _, ControlState};
 
 // ColorField
 // ---------------------------------------------------------------------------
@@ -34,6 +35,8 @@ pub struct ColorFieldRenderState {
 pub struct ColorField {
     /// See [`ColorField::content`].
     content: Option<Arc<dyn Fn(ColorFieldRenderState) -> gpui::AnyElement + 'static>>,
+    prefix: Option<gpui::AnyElement>,
+    show_swatch: bool,
     /// `ColorField.Suffix` — the `me-3` slot after the value, in the
     /// placeholder colour. v3's own example fills the *prefix* with a swatch and
     /// leaves this to the caller (a channel unit, a lock icon).
@@ -115,6 +118,18 @@ impl ColorField {
         self
     }
 
+    /// Replaces the automatic swatch with caller content, including for empty values.
+    pub fn prefix(mut self, el: impl IntoElement) -> Self {
+        self.prefix = Some(el.into_any_element());
+        self
+    }
+
+    /// Controls the default swatch when no custom prefix is supplied.
+    pub fn show_swatch(mut self, show: bool) -> Self {
+        self.show_swatch = show;
+        self
+    }
+
     /// `ColorField.Suffix` — the slot after the value.
     pub fn suffix(mut self, el: impl IntoElement) -> Self {
         self.suffix = Some(el.into_any_element());
@@ -148,6 +163,8 @@ impl ColorField {
     pub fn new(id: impl Into<ElementId>, value: impl Into<Option<PickerColor>>) -> Self {
         Self {
             content: None,
+            prefix: None,
+            show_swatch: true,
             suffix: None,
             validation_behavior: crate::form::ValidationBehavior::Native,
             name: None,
@@ -437,12 +454,17 @@ pub(super) fn parse_color_field(
         None => PickerColor::from_hex(text),
         Some(channel) => {
             let text = text.trim();
-            let mut number: f32 = text.trim_end_matches('%').trim().parse().ok()?;
+            let digits = match channel {
+                ColorChannel::Hue => text.strip_suffix('°'),
+                c if is_normalized_channel(c) => text.strip_suffix('%'),
+                _ => None,
+            };
+            let mut number: f32 = digits.unwrap_or(text).trim().parse().ok()?;
             if is_normalized_channel(channel) {
                 number /= 100.0;
             }
             let (min, max) = channel.range();
-            if number < min || number > max {
+            if !number.is_finite() || number < min || number > max {
                 return None;
             }
             Some(value.with_channel_in(channel, color_space, number))
@@ -494,7 +516,9 @@ pub(super) fn format_color_channel_value(
     color_space: ColorSpace,
 ) -> String {
     let value = value.channel_in(channel, color_space);
-    if is_normalized_channel(channel) {
+    if channel == ColorChannel::Hue {
+        format!("{}°", value.round())
+    } else if is_normalized_channel(channel) {
         format!("{}%", (value * 100.0).round())
     } else {
         format!("{}", value.round())
@@ -503,6 +527,7 @@ pub(super) fn format_color_channel_value(
 
 #[allow(clippy::too_many_arguments)] // mirrors the state, callback and field channels in one event
 pub(super) fn report_color_field_change(
+    previous: Option<PickerColor>,
     next: PickerColor,
     channel: ColorChannel,
     color_space: ColorSpace,
@@ -517,6 +542,9 @@ pub(super) fn report_color_field_change(
         state.set_value(text);
         cx.notify();
     });
+    if previous == Some(next) {
+        return;
+    }
     if let Some(held) = own {
         held.update(cx, |value, cx| {
             *value = Some(next);
@@ -667,6 +695,21 @@ impl RenderOnce for ColorField {
         let colors = cx.colors().clone();
         let layout = cx.layout().clone();
         let text = self.display_text();
+        let prefix = self
+            .prefix
+            .take()
+            .map(|el| {
+                div()
+                    .flex_none()
+                    .text_color(colors.field.placeholder)
+                    .child(el)
+                    .into_any_element()
+            })
+            .or_else(|| {
+                self.value
+                    .filter(|_| self.show_swatch)
+                    .map(|value| ColorSwatch::new(value).size(SizeXl::Xs).into_any_element())
+            });
 
         // Editable mode: delegate the text handling to Input and parse on every
         // keystroke, so `onChange` reports exactly what v3's does.
@@ -814,10 +857,12 @@ impl RenderOnce for ColorField {
                 .display_override(display.clone())
                 .validation_errors(self.validation_errors.clone())
                 .auto_focus(self.auto_focus);
-            if let Some(value) = self.value {
-                input = input.start_content(ColorSwatch::new(value).size(SizeXl::Xs));
+            if let Some(prefix) = prefix {
+                input = input.start_content(prefix);
             }
             input = input
+                // The color group is h-9 at both breakpoints.
+                .height(self.field.resolved_height())
                 .with_field_box(self.field)
                 .with_sx_refinement(self.sx.take());
             if let Some(family) = self.font_family.clone() {
@@ -837,6 +882,13 @@ impl RenderOnce for ColorField {
                 input = input.placeholder(ph);
             } else {
                 input = input.placeholder(text);
+            }
+            if let Some(name) = self
+                .aria_label
+                .clone()
+                .or_else(|| self.name.clone().filter(|_| self.label.is_none()))
+            {
+                input = input.aria_label(name);
             }
             if let Some(label) = self.label.clone() {
                 input = input.label(label);
@@ -867,9 +919,13 @@ impl RenderOnce for ColorField {
                     let next = parse_color_field(parse_value, parse_channel, parse_space, text);
                     // Uncontrolled: keep what was typed, or the swatch would
                     // never follow the text.
-                    if let (Some(held), Some(c)) = (&own, next) {
+                    // Empty commits null. Preserve the last valid colour for
+                    // an incomplete nonempty edit so blur can restore it.
+                    if let Some(held) = &own
+                        && (text.is_empty() || next.is_some())
+                    {
                         held.update(cx, |v, cx| {
-                            *v = Some(c);
+                            *v = next;
                             cx.notify();
                         });
                     }
@@ -903,7 +959,8 @@ impl RenderOnce for ColorField {
                 .id(element_id::scoped(&self.id, "channel-events"))
                 .child(rendered);
             if self.on_change.is_some() || own.is_some() {
-                let key_value = self.value.unwrap_or_default();
+                let previous = self.value;
+                let key_value = previous.unwrap_or_default();
                 let key_space = self.color_space;
                 let key_state = state.clone();
                 let key_own = own.clone();
@@ -916,13 +973,20 @@ impl RenderOnce for ColorField {
                         crate::validation::queue_commit(&key_commit, cx);
                         return;
                     }
-                    let direction = match event.keystroke.key.as_str() {
-                        "up" => 1.0,
-                        "down" => -1.0,
+                    // useSpinButton falls back to a single increment when
+                    // useNumberField supplies no page-specific handlers.
+                    let (min, max) = channel.range();
+                    let next = match event.keystroke.key.as_str() {
+                        "up" | "pageup" => step_color_channel(key_value, channel, key_space, 1.),
+                        "down" | "pagedown" => {
+                            step_color_channel(key_value, channel, key_space, -1.)
+                        }
+                        "home" => key_value.with_channel_in(channel, key_space, min),
+                        "end" => key_value.with_channel_in(channel, key_space, max),
                         _ => return,
                     };
-                    let next = step_color_channel(key_value, channel, key_space, direction);
                     report_color_field_change(
+                        previous,
                         next,
                         channel,
                         key_space,
@@ -963,6 +1027,7 @@ impl RenderOnce for ColorField {
                         let next =
                             step_color_channel(wheel_value, channel, wheel_space, dy.signum());
                         report_color_field_change(
+                            previous,
                             next,
                             channel,
                             wheel_space,
@@ -1059,12 +1124,7 @@ impl RenderOnce for ColorField {
 
         // The content joins the skin after the fade's fill — the fill is
         // appended and would paint over a child already present.
-        // `.color-input-group__prefix` is `shrink-0 ms-3` in the placeholder
-        // colour. An empty ColorField omits the swatch, matching
-        // `ColorSwatch color={value ?? undefined}` in the pinned example.
-        if let Some(value) = self.value {
-            field = field.child(ColorSwatch::new(value).size(SizeXl::Xs));
-        }
+        field = field.children(prefix);
         field = field.child(div().flex_1().child(text));
         // `.color-input-group__suffix` is `shrink-0 text-field-placeholder
         // me-3 flex items-center`; the trailing inset is the field box's
@@ -1126,17 +1186,28 @@ impl RenderOnce for ColorField {
         }
         // `useColorField` is `role: 'textbox'` on the input. The hex path
         // that composes `Input` lets that field carry the node instead.
-        field = field.a11y_named(
-            a11y::Role::TextInput,
-            &a11y::Name::field(
-                self.aria_label
-                    .as_ref()
-                    .or(self.label.as_ref())
-                    .or(self.name.as_ref()),
-                self.description.as_ref(),
-                &display,
-            ),
-        );
+        field = field.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::TextInput,
+                    &a11y::Name::field(
+                        self.aria_label
+                            .as_ref()
+                            .or(self.label.as_ref())
+                            .or(self.name.as_ref()),
+                        self.description.as_ref(),
+                        &display,
+                    ),
+                )
+                .a11y_state(ControlState {
+                    disabled: self.is_disabled,
+                    invalid: display.is_invalid,
+                    required: self.is_required,
+                    read_only: self.is_read_only,
+                    ..ControlState::default()
+                })
+            })
+        });
 
         // `.color-field` is `flex flex-col gap-1`.
         let mut root = div()

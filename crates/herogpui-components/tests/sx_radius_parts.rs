@@ -109,28 +109,20 @@ fn switch_refines_track_fill_and_thumb_inside_its_clip(cx: &mut TestAppContext) 
         }
         .into_any_element()
     });
-    assert_refined("Switch", &parts, 3);
+    assert_refined("Switch", &parts, 2); // One moving fill and the thumb.
 
-    // The track clips its animated fill, the thumb (and its shadow) and the
-    // icons to its bounds: every part inside it carries the track's box as
-    // its content mask.
+    // The fill clips to the track and the thumb has its own tighter clip.
     let track = scene
         .quads
         .iter()
         .max_by(|a, b| a.bounds.size.width.0.total_cmp(&b.bounds.size.width.0))
         .map(|q| scene.bounds(q))
         .expect("the switch must paint its track");
-    let inner = scene
-        .quads
-        .iter()
-        .filter(|q| harness::contains(track, scene.bounds(q)))
-        .filter(|q| scene.mask(q) == track)
-        .count();
-    assert!(
-        inner >= 2,
-        "the fill and thumb must be clipped to the track's bounds\n{}",
-        scene.describe()
-    );
+    for quad in &scene.quads {
+        let bounds = scene.bounds(quad);
+        assert!(harness::contains(track, bounds));
+        assert_eq!(scene.mask(quad), bounds, "clip for {bounds:?}");
+    }
 }
 
 #[gpui::test]

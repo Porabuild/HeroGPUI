@@ -504,15 +504,19 @@ impl RenderOnce for Toolbar {
         match self.id {
             Some(id) => el
                 .id(id)
-                .a11y_named(
-                    if nested {
-                        a11y::Role::Group
-                    } else {
-                        a11y::Role::Toolbar
-                    },
-                    &a11y::Name::maybe(self.label),
-                )
-                .a11y_orientation(self.orientation)
+                .map(|el| {
+                    a11y::observe(el, cx, None, |el| {
+                        el.a11y_named(
+                            if nested {
+                                a11y::Role::Group
+                            } else {
+                                a11y::Role::Toolbar
+                            },
+                            &a11y::Name::maybe(self.label),
+                        )
+                        .a11y_orientation(self.orientation)
+                    })
+                })
                 .into_any_element(),
             None => el.into_any_element(),
         }

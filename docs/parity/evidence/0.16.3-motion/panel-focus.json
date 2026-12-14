@@ -1,0 +1,203 @@
+{
+  "status": "measured-gap",
+  "viewport": "800x620@2",
+  "theme": "light",
+  "motion": "reduce",
+  "binary": "2a4962cbb873d08be64a252b644f6526b9a3fc3ee6c54b30afacd96a080de44f",
+  "results": [
+    {
+      "page": "Modal",
+      "section": "Custom Trigger",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Modal",
+      "section": "Custom Trigger",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Settings Manage your preferences",
+          null
+        ]
+      ],
+      "image": "a232cb80ac97f234cced810c951179031efc16fb7c6001628fa7828dfe3500ee"
+    },
+    {
+      "page": "Modal",
+      "section": "Custom Trigger",
+      "input": "key:enter",
+      "focused": [
+        [
+          "AXWindow",
+          "Settings",
+          null
+        ]
+      ],
+      "image": "5c5dc168a5be8a95747933fe50e30d64650927dc6e305981a996c15ca0ca3eb9"
+    },
+    {
+      "page": "Modal",
+      "section": "Custom Trigger",
+      "input": "key:escape",
+      "focused": [
+        [
+          "AXButton",
+          "Settings Manage your preferences",
+          null
+        ]
+      ],
+      "image": "a232cb80ac97f234cced810c951179031efc16fb7c6001628fa7828dfe3500ee"
+    },
+    {
+      "page": "Alert Dialog",
+      "section": "Custom Trigger",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Alert Dialog",
+      "section": "Custom Trigger",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Delete Item Permanently remove this item",
+          null
+        ]
+      ],
+      "image": "87c8b899961ff7bae034a70e08c725698341e8954434cd7184273a55acbcdb15"
+    },
+    {
+      "page": "Alert Dialog",
+      "section": "Custom Trigger",
+      "input": "key:enter",
+      "focused": [
+        [
+          "AXWindow",
+          "Delete this item?",
+          null
+        ]
+      ],
+      "image": "babb0a664645772297de950d45d14f4f2b6d461d6156e6eeec804f0080753243"
+    },
+    {
+      "page": "Alert Dialog",
+      "section": "Custom Trigger",
+      "input": "key:escape",
+      "focused": [
+        [
+          "AXWindow",
+          "Delete this item?",
+          null
+        ]
+      ],
+      "image": "babb0a664645772297de950d45d14f4f2b6d461d6156e6eeec804f0080753243"
+    },
+    {
+      "page": "Alert Dialog",
+      "section": "Custom Trigger",
+      "input": "key:tab key:enter",
+      "focused": [
+        [
+          "AXButton",
+          "Delete Item Permanently remove this item",
+          null
+        ]
+      ],
+      "image": "87c8b899961ff7bae034a70e08c725698341e8954434cd7184273a55acbcdb15"
+    },
+    {
+      "page": "Drawer",
+      "section": "Usage",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Drawer",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Open Drawer",
+          null
+        ]
+      ],
+      "image": "efeb9d24f41536a89bcf92aa68acbc517a1935e931b658daa30a51e0e2d16f07"
+    },
+    {
+      "page": "Drawer",
+      "section": "Usage",
+      "input": "key:enter",
+      "focused": [
+        [
+          "AXWindow",
+          "Drawer Title",
+          null
+        ]
+      ],
+      "image": "3bc430ad7c05cf0ca45e7d24af15dd96402f6dff0b1312b158b38b4594488442"
+    },
+    {
+      "page": "Drawer",
+      "section": "Usage",
+      "input": "key:escape",
+      "focused": [
+        [
+          "AXButton",
+          "Open Drawer",
+          null
+        ]
+      ],
+      "image": "efeb9d24f41536a89bcf92aa68acbc517a1935e931b658daa30a51e0e2d16f07"
+    },
+    {
+      "page": "Sheet",
+      "section": "Usage",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Sheet",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Open Sheet",
+          null
+        ]
+      ],
+      "image": "3c890fbb68e189768e4f058d346bbeef3ba46f2ca8ddac19e0b15a95dab56e0d"
+    },
+    {
+      "page": "Sheet",
+      "section": "Usage",
+      "input": "key:enter",
+      "focused": [
+        [
+          "AXWindow",
+          "Sheet Title",
+          null
+        ]
+      ],
+      "image": "7fa86aacdcef784795745b06f4124c5feb9d98276f81ae3ab9394e65100a663b"
+    },
+    {
+      "page": "Sheet",
+      "section": "Usage",
+      "input": "key:escape",
+      "focused": [
+        [
+          "AXButton",
+          "Open Sheet",
+          null
+        ]
+      ],
+      "image": "3c890fbb68e189768e4f058d346bbeef3ba46f2ca8ddac19e0b15a95dab56e0d"
+    }
+  ],
+  "duration": 17.4
+}

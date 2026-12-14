@@ -113,10 +113,10 @@
         "prop": "className",
         "type": "string",
         "default": "—",
-        "description": "Additional CSS classes for the popover.",
+        "description": "Limit the panel width within the viewport gutters. Arbitrary CSS classes are not supported.",
         "rustOwner": "Dropdown",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "panel_max_width(px)",
+        "status": "partial"
       },
       {
         "owner": "Dropdown.Popover",
@@ -563,7 +563,7 @@
       {
         "state": "Selected",
         "selector": "[data-selected=\"true\"] / aria-selected",
-        "description": "Item is selected in single or multiple mode.",
+        "description": "Space selects an item in single or multiple mode and leaves the menu open. Enter selects and closes.",
         "rust": "selected_keys + selection_mode",
         "status": "implemented"
       },
@@ -597,7 +597,7 @@
       },
       {
         "token": ".dropdown__trigger",
-        "description": "Trigger base, cursor and focus surface.",
+        "description": "Trigger base and cursor. Enter and Escape restore keyboard focus to the opening control when available.",
         "rust": "Dropdown::render trigger_wrap + cursor_pointer",
         "status": "partial"
       },
@@ -736,7 +736,7 @@
         "prop": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "default": "\"none\"",
-        "description": "Chooses inert, single, or multiple selection semantics; the wrapper sets no default, so the pinned React Stately one applies.",
+        "description": "Multiple mode marks the list as multiselectable. Virtual positions count disabled options and skip headings and separators.",
         "rustOwner": "ListBox",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -886,10 +886,10 @@
         "prop": "aria-label / aria-labelledby",
         "type": "string",
         "default": "—",
-        "description": "GPUI has no accessibility tree attributes.",
+        "description": "Names the list directly. DOM ID references are unavailable.",
         "rustOwner": "ListBox",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(text)",
+        "status": "partial"
       },
       {
         "owner": "ListBox",
@@ -996,7 +996,7 @@
         "prop": "estimatedRowHeight",
         "type": "number | undefined",
         "default": "—",
-        "description": "Estimated variable row geometry enables measured list virtualization.",
+        "description": "Variable Row Heights measures section headings and rows with or without email descriptions.",
         "rustOwner": "ListBox",
         "rust": "estimated_row_height(px)",
         "status": "implemented"
@@ -1128,6 +1128,12 @@
     ],
     "styling": [
       {
+        "token": "[data-scrollbar] .scrollbar",
+        "description": "Keyboard and typeahead reveal the active option. A plain capped list can share its scroll position with a thin or standard GPUI scrollbar, or omit the overlay. GPUI uses platform auto-hide preferences and cannot draw a browser-native scrollbar.",
+        "rust": "ListBox::max_h + track_scroll(&handle) + optional Scrollbar::track",
+        "status": "partial"
+      },
+      {
         "token": ".label / .description / .header / .kbd--light",
         "description": "Built-in labels use 14px/20px medium text; descriptions and section headers use 12px/16px. Descriptions stack without a gap, and shortcuts reuse light Kbd.",
         "rust": "ListBox built-in text styles + Kbd::new().variant(Light)",
@@ -1177,7 +1183,7 @@
       },
       {
         "token": ".list-box-section",
-        "description": "The port flattens section heading records into the list rather than nesting a section container.",
+        "description": "Heading and options have zero internal gap. The list keeps a flat scroll index for each row.",
         "rust": "ListBoxItem::Section row",
         "status": "partial"
       },
@@ -1205,10 +1211,20 @@
     "api": [
       {
         "owner": "TagGroup",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names a populated grid or empty group without painting a label. Overrides the visible label for accessibility.",
+        "rustOwner": "TagGroup",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
+      {
+        "owner": "TagGroup",
         "prop": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "default": "\"none\"",
-        "description": "Chooses inert, single, or multiple tag selection.",
+        "description": "Chooses inert, single, or multiple tag selection. The grid reports multiselectable in multiple mode.",
         "rustOwner": "TagGroup",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -1348,7 +1364,7 @@
         "prop": "children",
         "type": "ReactNode | RenderFunction",
         "default": "—",
-        "description": "The constructor collection plus label and description builders provide the compound content.",
+        "description": "The list keeps its visible and accessible description even when the collection is empty.",
         "rustOwner": "TagGroup",
         "rust": "new(id, tags) / label / description",
         "status": "implemented"
@@ -1358,10 +1374,10 @@
         "prop": "errorMessage",
         "type": "ReactNode",
         "default": "—",
-        "description": "The port has no validation or error-message slot on TagGroup.",
+        "description": "Text errors follow the description and are announced with it. Arbitrary React nodes are unsupported.",
         "rustOwner": "TagGroup",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "error_message",
+        "status": "partial"
       },
       {
         "owner": "TagGroup",
@@ -1398,7 +1414,7 @@
         "prop": "children",
         "type": "ReactNode | RenderFunction",
         "default": "—",
-        "description": "Static tags are supplied as the constructor collection; dynamic list render state is unavailable.",
+        "description": "The gallery rebuilds the tag collection from its own selection and removal state. Dynamic list render props are unavailable.",
         "rustOwner": "TagGroup",
         "rust": "new(id, tags)",
         "status": "partial"
@@ -1519,7 +1535,7 @@
       {
         "name": "Tag.RemoveButton",
         "slot": "tag-remove-button",
-        "description": "Automatic per-tag remove action with replaceable caller content.",
+        "description": "Automatic per-tag remove action with replaceable caller content. A direct SVG scales inside the 24px target when pressed.",
         "rustOwner": "Tag",
         "status": "implemented"
       }
@@ -1583,9 +1599,9 @@
       },
       {
         "token": ".tag-group description / errorMessage",
-        "description": "Description inset matches; TagGroup has no error-message slot.",
-        "rust": "description p(4)",
-        "status": "partial"
+        "description": "Description and error text each have a four-pixel inset.",
+        "rust": "description / error_message p(4)",
+        "status": "implemented"
       },
       {
         "token": ".tag",
@@ -1943,7 +1959,7 @@
       {
         "name": "Chip",
         "slot": "chip",
-        "description": "Root on the `.chip` BEM classes: a padded flex row around one text line — no height, no border at any variant or color — with a 2px gap and the soft radius. gpui-pre 0.3.3 has no inline-flex or `w-fit`, so the port is a block-level flex that hugs content only inside a flex parent.",
+        "description": "Root on the `.chip` BEM classes: a padded flex row around one text line — no height, no border at any variant or color — with a 2px gap and the soft radius. The port hugs its content inside a flex parent. The Variants example uses centered flex cells for each color and size. Composed icons take an explicit foreground color.",
         "rustOwner": "Chip",
         "status": "partial"
       },
@@ -1957,6 +1973,12 @@
     ],
     "states": [],
     "styling": [
+      {
+        "token": "[data-vibrant-palette=true]",
+        "description": "The palette example scopes the theme's vibrant soft foregrounds to the second matrix. Primary and default labels keep their original foregrounds.",
+        "rust": "RoleColor::with_vibrant_palette + soft_foreground + Chip::sx",
+        "status": "implemented"
+      },
       {
         "token": ".chip",
         "description": "8px/2px padding around one 12px medium line, 16px soft radius, 2px gap, and no border. The base `leading-5` holds at every size: compiled Tailwind 4 lowers it to the `--tw-leading` custom property that every `text-*` utility consumes, so the size rules' re-applied `text-xs`/`text-sm` keep the 20px line. `inline-flex` and `w-fit` are not portable: the port is a block-level flex that hugs content only inside a flex parent (kept `shrink-0`).",
@@ -2070,7 +2092,7 @@
         "prop": "xChannel",
         "type": "ColorChannel",
         "default": "saturation",
-        "description": "Selects the horizontal channel and its pinned step/range.",
+        "description": "Selects the horizontal channel and its pinned step/range. The channel demo excludes the vertical channel and resets both axes when changing color space.",
         "rustOwner": "ColorArea",
         "rust": "x_channel(ColorChannel)",
         "status": "implemented"
@@ -2100,7 +2122,7 @@
         "prop": "isDisabled",
         "type": "boolean",
         "default": "false",
-        "description": "Composites both color axes before dimming the gradient and removes focus, pointer, and keyboard interaction.",
+        "description": "Dims the composed gradient with edge colors preserved and removes focus, pointer, and keyboard interaction.",
         "rustOwner": "ColorArea",
         "rust": "is_disabled(bool)",
         "status": "implemented"
@@ -2238,8 +2260,8 @@
       },
       {
         "token": ".color-area inner shadow",
-        "description": "The pinned translucent inner edge is layered with the native border so sx border-color customization remains available.",
-        "rust": "color_inner_shadow() + border(theme/sx)",
+        "description": "One translucent inside stroke reproduces the unblurred shadow. An explicit sx border color replaces it.",
+        "rust": "border(px(1.)) with black at 10% or the sx border color",
         "status": "implemented"
       },
       {
@@ -2390,10 +2412,10 @@
         "prop": "aria-label",
         "type": "string",
         "default": "—",
-        "description": "GPUI exposes no accessibility-tree attribute surface.",
+        "description": "Names the interactive track independently of its visible channel caption.",
         "rustOwner": "ColorSlider",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(text)",
+        "status": "implemented"
       },
       {
         "owner": "ColorSlider",
@@ -2569,7 +2591,7 @@
       },
       {
         "token": ".color-slider label / output",
-        "description": "Placement, 14px size, explicit 20px line height, medium weight, disabled label/output opacity split and tabular numeric output match.",
+        "description": "The label and tabular output share 14px medium foreground text on a 20px line. The disabled row dims once.",
         "rust": "14px/20px MEDIUM label/output row + tabular_font_features",
         "status": "implemented"
       },
@@ -2587,7 +2609,7 @@
       },
       {
         "token": ".color-slider alpha checkerboard",
-        "description": "The alpha gradient is composited over the shared 8px checker tile in both orientations.",
+        "description": "The alpha gradient covers a centered 16px checker tile. The two 10px caps center their own tiles in both orientations.",
         "rust": "axis-aware transparency_checker(track_h, length) + alpha gradient",
         "status": "implemented"
       },
@@ -2599,8 +2621,8 @@
       },
       {
         "token": ".color-slider__thumb transitions",
-        "description": "Thumb position and focus-ring shadow opacity interpolate through the pinned 250ms and 150ms ease-out paths; reduced motion settles both directly.",
-        "rust": "color_slider_thumb_motion + color_focus_ring_motion",
+        "description": "The thumb follows the channel value immediately. The 250ms transform transition excludes left and top. The focus shadow eases over 150ms and settles immediately with reduced motion.",
+        "rust": "thumb_offset + color_focus_ring_motion",
         "status": "implemented"
       },
       {
@@ -2637,7 +2659,7 @@
         "prop": "id",
         "type": "string",
         "default": "—",
-        "description": "Optional GPUI identity. A named swatch reports role=img, using color_name when supplied and hex otherwise; an unnamed preview produces no AccessKit node.",
+        "description": "Optional GPUI identity. A named swatch reports role=img, using color_name when supplied and otherwise Transparent at zero opacity or the hex value; an unnamed preview produces no AccessKit node.",
         "rustOwner": "ColorSwatch",
         "rust": "id(ElementId)",
         "status": "implemented"
@@ -2697,9 +2719,9 @@
         "prop": "aria-label",
         "type": "string",
         "default": "—",
-        "description": "A named swatch reports role=img; color_name supplies the accessible name in this port.",
+        "description": "An identified swatch announces its color name followed by the purpose label. Opaque colors without color_name fall back to a hex value.",
         "rustOwner": "ColorSwatch",
-        "rust": "color_name(text) + id(ElementId)",
+        "rust": "id(ElementId) + aria_label(text)",
         "status": "partial"
       },
       {
@@ -2726,8 +2748,8 @@
     "styling": [
       {
         "token": ".color-swatch",
-        "description": "The default swatch is a clipped 32px circle with the theme border and HeroUI's translucent inset edge.",
-        "rust": "SizeXl::Md + overflow_hidden + border(layout.border_width) + color_inner_shadow()",
+        "description": "The color fills the 32px circle beneath a one-pixel translucent inset edge.",
+        "rust": "SizeXl::Md + full-size fill + absolute border_1 overlay",
         "status": "implemented"
       },
       {
@@ -2738,8 +2760,8 @@
       },
       {
         "token": "transparency checkerboard",
-        "description": "The shared 8px checker tile sits under the translucent color layer at every swatch size.",
-        "rust": "transparency_checker(edge, edge) + translucent PickerColor",
+        "description": "The 16px tile with 8px checks is centered beneath the color at every size.",
+        "rust": "transparency_checker_cells + translucent PickerColor",
         "status": "implemented"
       }
     ]
@@ -2760,6 +2782,16 @@
     "api": [
       {
         "owner": "ColorSwatchPicker",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names the palette independently of its swatches.",
+        "rustOwner": "ColorSwatchPicker",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
+      {
+        "owner": "ColorSwatchPicker",
         "prop": "value",
         "type": "string | Color",
         "default": "—",
@@ -2773,7 +2805,7 @@
         "prop": "defaultValue",
         "type": "string | Color",
         "default": "—",
-        "description": "Seeds picker-owned selection once.",
+        "description": "Seeds picker-owned selection once. Without a seed the initial selection is empty. A controlled value takes precedence.",
         "rustOwner": "ColorSwatchPicker",
         "rust": "default_value(PickerColor)",
         "status": "implemented"
@@ -2793,7 +2825,7 @@
         "prop": "size",
         "type": "xs | sm | md | lg | xl",
         "default": "md",
-        "description": "Drives item edge, border, radius, indicator, hit geometry, wrapping, and grid navigation stride.",
+        "description": "The Sizes example keeps each row independent. Size drives item edge, border, radius, indicator, hit geometry, wrapping, and grid navigation stride.",
         "rustOwner": "ColorSwatchPicker",
         "rust": "size(SizeXl)",
         "status": "implemented"
@@ -2967,7 +2999,7 @@
       {
         "state": "Selected",
         "selector": ".color-swatch-picker__item[data-selected=true]",
-        "description": "The color border is revealed by a 0.77 inner swatch and item/indicator state updates.",
+        "description": "The shadow sits behind the selected color. The color border is revealed by a 0.77 inner swatch and item/indicator state updates.",
         "rust": "resolved value + item_content / indicator",
         "status": "implemented"
       },
@@ -2996,8 +3028,8 @@
     "styling": [
       {
         "token": ".color-swatch-picker",
-        "description": "Grid alignment, eight-pixel gap, wrapping, and 280px desktop cap match.",
-        "rust": "flex + items_center + gap(8) + flex_wrap + max_w(280)",
+        "description": "The grid wraps at the available width with an eight-pixel gap.",
+        "rust": "flex + items_center + gap(8) + flex_wrap",
         "status": "implemented"
       },
       {
@@ -3038,7 +3070,7 @@
       },
       {
         "token": ".color-swatch-picker__indicator transition",
-        "description": "The built-in or caller indicator wrapper interpolates its selected scale over the pinned 150ms ease-out path.",
+        "description": "The built-in or caller indicator wrapper interpolates its selected scale over 150ms with ease-out. A reversal uses the remaining distance from the displayed scale.",
         "rust": "indicator-scale Tween",
         "status": "implemented"
       }
@@ -3157,10 +3189,10 @@
         "prop": "queue",
         "type": "ToastQueue<T>",
         "default": "—",
-        "description": "The port uses one application-global ToastStore rather than accepting a viewport-local queue.",
+        "description": "Each viewport can bind its own ToastStore. Omitting the queue uses the application-wide store.",
         "rustOwner": "ToastViewport",
-        "rust": "toast::toast_store + application-global store",
-        "status": "partial"
+        "rust": "queue(Entity<ToastStore>) + ToastStore::create(cx)",
+        "status": "implemented"
       },
       {
         "owner": "Toast.Provider",
@@ -3207,7 +3239,7 @@
         "prop": "placement",
         "type": "ToastPlacement",
         "default": "Provider",
-        "description": "Placement is inherited from the single viewport rather than configurable per queued item.",
+        "description": "Placement is inherited from the owning viewport rather than configurable per queued item.",
         "rustOwner": "ToastViewport",
         "rust": "placement(ToastPlacement)",
         "status": "implemented"
@@ -3409,7 +3441,7 @@
         "default": "—",
         "description": "Queues newest-first and returns a stable numeric key.",
         "rustOwner": "ToastStore",
-        "rust": "add(store, data, cx) + insert",
+        "rust": "add(store, data, cx) + insert + Toast::push_to(&store, duration, cx)",
         "status": "implemented"
       },
       {
@@ -3419,7 +3451,7 @@
         "default": "—",
         "description": "Replaces content in place and keeps stack position. timeout and onClose are inherited unless set; a missing key falls back to add.",
         "rustOwner": "Toast",
-        "rust": "update(id, cx)",
+        "rust": "update(id, cx) / update_in(&store, id, cx)",
         "status": "implemented"
       },
       {
@@ -3547,7 +3579,7 @@
         "prop": "onClose",
         "type": "() => void",
         "default": "—",
-        "description": "Reports exactly once for individual timeout, action, close-button, or programmatic dismissal, but not queue clear.",
+        "description": "Reports each individual dismissal once. The Callbacks example records the last five closures. Clearing the queue does not invoke onClose.",
         "rustOwner": "Toast",
         "rust": "on_close(callback)",
         "status": "implemented"
@@ -3559,7 +3591,7 @@
         "default": "—",
         "description": "Replaces an existing toast in place. timeout and onClose are inherited unless set; a missing id adds a new toast.",
         "rustOwner": "Toast",
-        "rust": "update(id, cx)",
+        "rust": "update(id, cx) / update_in(&store, id, cx)",
         "status": "implemented"
       },
       {
@@ -3646,7 +3678,7 @@
       {
         "name": "Toast.CloseButton",
         "slot": "toast-close",
-        "description": "Frontmost keyboard and pointer dismissal action.",
+        "description": "The Close button dismisses its own queue entry by keyboard or pointer. Expanded cards each expose a close control.",
         "rustOwner": "Toast",
         "status": "partial"
       }
@@ -3819,9 +3851,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "The Rust root renders a fixed trigger, area, hue slider, optional alpha slider, and readout rather than arbitrary compound children.",
+        "description": "Choose the built-in controls or supply a controlled popover subtree. The trigger accepts a swatch and an optional label.",
         "rustOwner": "ColorPicker",
-        "rust": "label / show_alpha",
+        "rust": "label / show_alpha / popover_child",
         "status": "partial"
       },
       {
@@ -3839,9 +3871,9 @@
         "prop": "children",
         "type": "ReactNode | RenderFunction",
         "default": "—",
-        "description": "The trigger is the fixed swatch and hexadecimal value and does not delegate Button render state.",
+        "description": "A label appears inside the trigger beside a large swatch. The compact fallback displays a small swatch and hex value. Button render props are unavailable.",
         "rustOwner": "ColorPicker",
-        "rust": "built-in trigger",
+        "rust": "label(text)",
         "status": "partial"
       },
       {
@@ -3879,9 +3911,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "The built-in area, sliders, and hexadecimal readout cannot be replaced independently.",
+        "description": "Replace the built-in controls with a subtree bound to the same controlled color. Child value bindings are explicit.",
         "rustOwner": "ColorPicker",
-        "rust": "built-in popover content",
+        "rust": "popover_child(element)",
         "status": "partial"
       },
       {
@@ -3906,14 +3938,14 @@
       {
         "name": "ColorPicker.Trigger",
         "slot": "color-picker-trigger",
-        "description": "Focusable swatch and hexadecimal-value trigger with fixed content.",
+        "description": "Focusable swatch with an inline label or hexadecimal value.",
         "rustOwner": "ColorPicker",
         "status": "partial"
       },
       {
         "name": "ColorPicker.Popover",
         "slot": "color-picker-popover",
-        "description": "Dismissible floating color controls with fixed built-in children.",
+        "description": "Dismissible floating panel with built-in or caller-supplied controls.",
         "rustOwner": "ColorPicker",
         "status": "partial"
       }
@@ -3979,7 +4011,7 @@
     "styling": [
       {
         "token": ".color-picker",
-        "description": "The Rust root also establishes a relative column and optional eight-pixel label gap around its monolithic composition.",
+        "description": "The trigger and its inline label form one anchor for the floating controls.",
         "rust": "relative + flex_col + gap(8)",
         "status": "partial"
       },
@@ -4015,7 +4047,7 @@
       },
       {
         "token": ".color-picker__popover",
-        "description": "The 248px minimum, 8px horizontal/top inset, 12px bottom inset and gap, and overlay fill match.",
+        "description": "The panel uses a 248px minimum width, 8px horizontal and top insets, a 12px bottom inset and gap, and a 16px line box for the hex readout.",
         "rust": "min_w(248) + px/pt(8) + pb/gap(12)",
         "status": "implemented"
       },
@@ -4188,7 +4220,7 @@
         "prop": "channel",
         "type": "ColorChannel",
         "default": "—",
-        "description": "Switches from hexadecimal editing to one numeric channel.",
+        "description": "Edit one numeric channel. Hue displays degrees. Page Up and Page Down step once, and Home and End jump to the bounds.",
         "rustOwner": "ColorField",
         "rust": "channel(ColorChannel)",
         "status": "implemented"
@@ -4288,10 +4320,10 @@
         "prop": "aria-label",
         "type": "string",
         "default": "—",
-        "description": "GPUI exposes no accessibility tree attribute surface.",
+        "description": "An explicit accessible name takes precedence over the visible label in editable and display fields.",
         "rustOwner": "ColorField",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(text)",
+        "status": "implemented"
       },
       {
         "owner": "ColorField",
@@ -4398,10 +4430,10 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "The built-in ColorSwatch follows the current color and is omitted for the null empty state; arbitrary replacement remains unavailable.",
+        "description": "Custom content replaces the automatic swatch even for empty values.",
         "rustOwner": "ColorField",
-        "rust": "built-in ColorSwatch",
-        "status": "partial"
+        "rust": "prefix(element), show_swatch(bool)",
+        "status": "implemented"
       },
       {
         "owner": "ColorField.Suffix",
@@ -4449,9 +4481,9 @@
       {
         "name": "ColorField.Prefix",
         "slot": "color-input-group-prefix",
-        "description": "Fixed current-color swatch; arbitrary replacement is unavailable.",
-        "rustOwner": "ColorSwatch",
-        "status": "partial"
+        "description": "Optional custom content or automatic current-color swatch.",
+        "rustOwner": "ColorField",
+        "status": "implemented"
       },
       {
         "name": "ColorField.Input",
@@ -4603,7 +4635,7 @@
       },
       {
         "token": ".color-input-group__prefix",
-        "description": "The fixed 16px swatch starts at the 12px field inset; text follows after the pinned eight-pixel prefix gap.",
+        "description": "The optional 16px swatch starts at the 12px field inset; text follows after the pinned eight-pixel prefix gap.",
         "rust": "Input start_content(ColorSwatch)",
         "status": "implemented"
       },
@@ -5177,8 +5209,8 @@
       {
         "state": "Vertical",
         "selector": ".slider[data-orientation=\"vertical\"]",
-        "description": "Values increase from bottom to top.",
-        "rust": "Orientation::Vertical",
+        "description": "Values increase from bottom to top. The output sits above the track and the label below it.",
+        "rust": "Orientation::Vertical + vertical_track_height(px)",
         "status": "implemented"
       },
       {
@@ -5227,7 +5259,7 @@
     "styling": [
       {
         "token": ".slider",
-        "description": "Root layout with label and output above the track.",
+        "description": "Horizontal sliders share a caption row. Vertical sliders center the output and label on opposite ends with 8px gaps.",
         "rust": "Slider::render flex_col + gap(px(4.))",
         "status": "partial"
       },
@@ -5269,7 +5301,7 @@
       },
       {
         "token": ".slider[data-disabled=\"true\"]",
-        "description": "Whole-slider disabled treatment.",
+        "description": "The root dims the label, output, track, marks and thumbs together.",
         "rust": "layout.disabled_opacity",
         "status": "partial"
       }
@@ -5361,7 +5393,7 @@
         "prop": "children",
         "type": "ReactNode | (values: ButtonRenderProps) => ReactNode",
         "default": "—",
-        "description": "Text, arbitrary children and state-driven content are supported through separate builders.",
+        "description": "An auto-sized text-only label preserves fractional advances. Arbitrary children and state-driven content use separate builders.",
         "rustOwner": "Button",
         "rust": "label(value) / child(element) / content(render)",
         "status": "partial"
@@ -5471,14 +5503,14 @@
       {
         "state": "Disabled",
         "selector": ".button:disabled / [aria-disabled=\"true\"]",
-        "description": "Disabled buttons are dimmed, inert and removed from the tab order.",
+        "description": "Disabled buttons report disabled to assistive technology, dim and leave the tab order.",
         "rust": "is_disabled + disabled_opacity",
         "status": "implemented"
       },
       {
         "state": "Pending",
         "selector": ".button[data-pending=\"true\"]",
-        "description": "Pending buttons are dimmed and inert but remain focusable.",
+        "description": "Pending buttons report disabled to assistive technology and reject presses while retaining keyboard focus.",
         "rust": "is_pending + disabled_opacity + interactive=false",
         "status": "implemented"
       }
@@ -5516,7 +5548,7 @@
       },
       {
         "token": ".button--outline",
-        "description": "Outlined variant with the pinned translucent hover fill.",
+        "description": "The outline uses a translucent hover fill. In the Outline Variant example, the standalone button keeps its full border and the three ButtonGroup members share one outer border.",
         "rust": "Variant::Outline + colors.default.color.alpha(0.6) + colors.border",
         "status": "implemented"
       },
@@ -5546,7 +5578,7 @@
       },
       {
         "token": ".button svg",
-        "description": "Caller-owned GPUI children do not receive selector-driven icon sizing or margins.",
+        "description": "Direct SVG children default to the control foreground. Unsized icons use responsive dimensions and margins. Nested content remains caller-styled.",
         "rust": "child(element)",
         "status": "partial"
       },
@@ -5591,7 +5623,7 @@
         "prop": "variant",
         "type": "'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'",
         "default": "—",
-        "description": "Supplies a default variant to direct Button members while preserving explicit child variants; unset members keep Button's own default. The pinned context type is ButtonProps['variant'], so all seven values inherit.",
+        "description": "Supplies a default variant to direct Button members while preserving explicit child variants; unset members keep Button's own default. The pinned context type accepts all seven Button variants. The gallery shows danger-soft separately from the six tagged examples.",
         "rustOwner": "ButtonGroup",
         "rust": "variant(Variant) + Button::group_defaults",
         "status": "implemented"
@@ -5708,7 +5740,7 @@
       {
         "state": "Disabled",
         "selector": "ButtonGroup isDisabled context",
-        "description": "Unset children inherit disabled; an explicit child false overrides it.",
+        "description": "The first group disables every child. In the second group the last button overrides the inherited disabled state.",
         "rust": "Button::group_defaults precedence",
         "status": "implemented"
       },
@@ -5730,7 +5762,7 @@
     "styling": [
       {
         "token": ".button-group",
-        "description": "Flex alignment and zero gap match; GPUI has no inline-flex display mode and relies on the parent layout for intrinsic width.",
+        "description": "Plain member labels use fractional text advances. GPUI relies on the parent layout for intrinsic group width.",
         "rust": "div flex items_center justify_center",
         "status": "partial"
       },
@@ -5859,7 +5891,7 @@
         "prop": "isRequired",
         "type": "boolean",
         "default": "false",
-        "description": "Requires the checkbox to be selected for native validation.",
+        "description": "Requires selection for native validation. Plain content keeps its label text without an added asterisk.",
         "rustOwner": "Checkbox",
         "rust": "is_required(bool)",
         "status": "implemented"
@@ -6043,14 +6075,14 @@
       {
         "name": "Checkbox.Control",
         "slot": "checkbox-control",
-        "description": "Focusable 16px selection box.",
+        "description": "The control defaults to 16px. control_size(px) changes its edge independently of the label.",
         "rustOwner": "Checkbox",
         "status": "implemented"
       },
       {
         "name": "Checkbox.Indicator",
         "slot": "checkbox-indicator",
-        "description": "Checkmark, indeterminate mark or caller-drawn indicator.",
+        "description": "checkmark_size(px) sets the default checkmark edge without resizing the indeterminate or custom indicator.",
         "rustOwner": "Checkbox",
         "status": "implemented"
       },
@@ -6166,7 +6198,7 @@
       },
       {
         "token": "CheckIcon strokeDasharray 22, dashoffset 44 <-> 66",
-        "description": "The checkmark stroke draws in on selection and undraws on unselection.",
+        "description": "The stroke draws on selection and retracts on unselection. Reversals shorten the remaining stroke and fill motion proportionally while preserving the draw delay.",
         "rust": "check_layer canvas stroke reveal",
         "status": "implemented"
       },
@@ -6391,21 +6423,21 @@
       {
         "name": "Checkbox.Content",
         "slot": "checkbox-content",
-        "description": "Option label and optional description content.",
+        "description": "The clickable label and control can be arranged with option_layout. The description sits outside the hit target.",
         "rustOwner": "CheckboxGroup",
         "status": "implemented"
       },
       {
         "name": "Checkbox.Control",
         "slot": "checkbox-control",
-        "description": "Selection control inherited from Checkbox.",
+        "description": "CheckboxGroup::control_size and is_round style the inherited control.",
         "rustOwner": "CheckboxGroup",
         "status": "implemented"
       },
       {
         "name": "Checkbox.Indicator",
         "slot": "checkbox-indicator",
-        "description": "Selection mark inherited from Checkbox.",
+        "description": "CheckboxGroup::indicator receives the option key and live CheckboxState.",
         "rustOwner": "CheckboxGroup",
         "status": "implemented"
       },
@@ -6470,20 +6502,20 @@
       },
       {
         "token": ".checkbox-group",
-        "description": "Group root stacks label, options and help/error text.",
-        "rust": "CheckboxGroup::render flex_col + gap(px(16.))",
+        "description": "The label and description precede the options. Validation errors follow them.",
+        "rust": "CheckboxGroup::render + options_sx",
         "status": "partial"
       },
       {
         "token": ".checkbox-group [data-slot=\"checkbox\"]",
-        "description": "Sixteen-pixel spacing between option rows.",
+        "description": "Vertical options each have a 16px top margin, including the first.",
         "rust": "option list gap(px(16.))",
         "status": "implemented"
       },
       {
         "token": ".checkbox",
         "description": "Per-option label/help stack.",
-        "rust": "label_el flex_col + gap(px(4.))",
+        "rust": "Checkbox::description + gap(px(4.))",
         "status": "implemented"
       },
       {
@@ -6512,6 +6544,16 @@
       "FieldError"
     ],
     "api": [
+      {
+        "owner": "RadioGroup",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names the radio group when it has no visible label.",
+        "rustOwner": "RadioGroup",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
       {
         "owner": "RadioGroup",
         "prop": "value",
@@ -6903,12 +6945,12 @@
       {
         "token": ".radio-group",
         "description": "Group root around label, description, options and field error.",
-        "rust": "RadioGroup::render root flex_col + gap(px(4.))",
+        "rust": "RadioGroup::render + options_sx",
         "status": "partial"
       },
       {
         "token": ".radio-group[data-orientation=\"vertical\"] [data-slot=\"radio\"]",
-        "description": "Sixteen-pixel vertical option spacing.",
+        "description": "Each vertical option starts with 16px of spacing, including the first.",
         "rust": "vertical group gap(px(16.))",
         "status": "implemented"
       },
@@ -6932,13 +6974,13 @@
       },
       {
         "token": ".radio__content",
-        "description": "Clickable control and label row.",
+        "description": "RadioGroup::option_layout can position the control and label inside a custom row.",
         "rust": "gap(px(12.)) + text_size(px(14.)) + FontWeight::MEDIUM",
         "status": "implemented"
       },
       {
         "token": ".radio__control",
-        "description": "Primary selection box and field chrome; selected rest state clears the configured field border before hover or invalid precedence.",
+        "description": "RadioGroup::control_size sets the edge length. Selected controls clear the field border before hover or invalid styling.",
         "rust": "16px + key_radius + field background/shadow + selected transparent border",
         "status": "implemented"
       },
@@ -7214,6 +7256,16 @@
       "ToggleButtonGroup.Separator"
     ],
     "api": [
+      {
+        "owner": "ToggleButtonGroup",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names the group independently of the individual buttons.",
+        "rustOwner": "ToggleButtonGroup",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
       {
         "owner": "ToggleButton",
         "prop": "variant",
@@ -7698,7 +7750,7 @@
       },
       {
         "token": ".toggle-button svg",
-        "description": "Built-in SVG icon sizing and alignment; arbitrary child elements are accepted by the port without this selector-specific treatment.",
+        "description": "Direct SVG children default to the control foreground. Unsized icons use responsive dimensions and margins. Nested content remains caller-styled.",
         "rust": "child(element)",
         "status": "partial"
       },
@@ -7710,7 +7762,7 @@
       },
       {
         "token": ".toggle-button-group",
-        "description": "Connected group container.",
+        "description": "Connected group with fractional advances for plain member labels.",
         "rust": "flex + items_center + justify_center + gap(px(0.))",
         "status": "implemented"
       },
@@ -8264,7 +8316,7 @@
       },
       {
         "token": ".switch__control",
-        "description": "Track colors interpolate over 250ms and switch to an immediate fill under reduced motion.",
+        "description": "Track colors interpolate over 250ms and switch to an immediate fill under reduced motion. selected_bg sets the checked fill, including translucent colors.",
         "rust": "TrackMotionFrame + TRACK_TRANSITION_MS",
         "status": "implemented"
       },
@@ -8391,9 +8443,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Pagination items; generated from page and total in GPUI.",
+        "description": "Compose the generated page links and navigation controls independently.",
         "rustOwner": "Pagination",
-        "rust": "—",
+        "rust": "show_links(bool) + show_controls(bool)",
         "status": "partial"
       },
       {
@@ -8501,9 +8553,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Whole button content; GPUI exposes the icon children separately.",
+        "description": "Visible labels also name each button for assistive technology. Icons are independently replaceable.",
         "rustOwner": "Pagination",
-        "rust": "—",
+        "rust": "navigation_labels(previous, next)",
         "status": "partial"
       },
       {
@@ -9021,7 +9073,7 @@
     "styling": [
       {
         "token": "text-sm",
-        "description": "Text adornments inherit the field's 14px text and 20px line height.",
+        "description": "Text adornments inherit the field’s type size and line height. The defaults are 16px/24px below 640px and 14px/20px at larger widths.",
         "rust": "text_size + line_height",
         "status": "implemented"
       },
@@ -9039,7 +9091,7 @@
       },
       {
         "token": ".input base",
-        "description": "Desktop field height, 12px inline inset, 14px desktop type, field radius, colours and shadow match.",
+        "description": "Single-line fields use 16px type with a 24px line below 640px and 14px type with a 20px line at larger widths. The default inset is 12px.",
         "rust": "FIELD_HEIGHT + px(px(12.)) + FIELD_TEXT + field_radius + apply_field_chrome",
         "status": "implemented"
       },
@@ -9292,10 +9344,10 @@
         "prop": "aria-label / aria-labelledby / aria-describedby / aria-details",
         "type": "string",
         "default": "—",
-        "description": "gpui-pre 0.3.3 exposes no accessibility attribute tree.",
+        "description": "The literal accessible name and field description are exposed directly. DOM ID references are unavailable.",
         "rustOwner": "TextField",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(text)",
+        "status": "partial"
       }
     ],
     "parts": [
@@ -9309,7 +9361,7 @@
       {
         "name": "Label",
         "slot": "label",
-        "description": "Optional label rendered before the editable control.",
+        "description": "Clicking the label focuses its enabled field. Required, invalid and disabled styles follow the field.",
         "rustOwner": "TextField",
         "status": "partial"
       },
@@ -9409,17 +9461,17 @@
         "prop": "className",
         "type": "string",
         "default": "—",
-        "description": "Tailwind class merging has no GPUI analogue.",
+        "description": "Disable the vertical drag grip with resizable(false). Arbitrary classes are unavailable.",
         "rustOwner": "TextArea",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "resizable(bool)",
+        "status": "partial"
       },
       {
         "owner": "TextArea",
         "prop": "rows",
         "type": "number",
-        "default": "3",
-        "description": "Sets the visible height from the requested line count and field padding.",
+        "default": "2",
+        "description": "The tagged implementation forwards rows to the browser. The rendered default is two lines plus padding.",
         "rustOwner": "TextArea",
         "rust": "rows(u32)",
         "status": "implemented"
@@ -9634,7 +9686,7 @@
     "styling": [
       {
         "token": ".textarea base",
-        "description": "12px inline inset, 14px desktop type, field radius, colours and shadow match.",
+        "description": "The default inset is 12px. Type scales from 16px below 640px to 14px for larger viewports.",
         "rust": "inner Input px(px(12.)) + FIELD_TEXT + field_radius + apply_field_chrome",
         "status": "implemented"
       },
@@ -9646,8 +9698,8 @@
       },
       {
         "token": ".textarea min-height",
-        "description": "Rows use one 20px line each plus 16px vertical padding and keep HeroUI's 38px minimum floor for rows(0) and rows(1); the documented three-row default is 76px.",
-        "rust": "rows_height(rows) = max(rows * 20px + 16px, 38px)",
+        "description": "Rows use 24px below a 640px viewport and 20px at larger widths, plus 16px vertical padding. The default height is 64px or 56px. Drag the bottom right grip to adjust the height.",
+        "rust": "rows_height(rows, line_height).max(px(38.))",
         "status": "implemented"
       },
       {
@@ -10012,7 +10064,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "close icon",
-        "description": "Replaces the glyph while preserving the built-in clear action and geometry.",
+        "description": "Replaces the glyph while preserving the built-in clear action, localized accessible name and geometry.",
         "rustOwner": "SearchField",
         "rust": "clear_icon(element)",
         "status": "implemented"
@@ -10128,7 +10180,7 @@
       },
       {
         "token": ".search-field__group",
-        "description": "Unified 36px field shell, radius, colours and shadow match.",
+        "description": "The default group stays 36px tall while input text grows to 16px below 640px.",
         "rust": "FIELD_HEIGHT + field_radius + apply_field_chrome",
         "status": "implemented"
       },
@@ -10209,7 +10261,7 @@
         "prop": "onChange",
         "type": "(value: string) => void",
         "default": "—",
-        "description": "Handler called whenever the value changes.",
+        "description": "Reports the resulting code once per accepted keyboard edit, text insertion or paste.",
         "rustOwner": "InputOTP",
         "rust": "on_change(callback)",
         "status": "implemented"
@@ -10269,7 +10321,7 @@
         "prop": "isDisabled",
         "type": "boolean",
         "default": "false",
-        "description": "Whether the input is disabled.",
+        "description": "Disables editing and focus and marks the accessible text input disabled.",
         "rustOwner": "InputOTP",
         "rust": "is_disabled(bool)",
         "status": "implemented"
@@ -10279,7 +10331,7 @@
         "prop": "isInvalid",
         "type": "boolean",
         "default": "false",
-        "description": "Whether the input is invalid.",
+        "description": "Marks the slots and the accessible text input invalid.",
         "rustOwner": "InputOTP",
         "rust": "is_invalid(bool)",
         "status": "implemented"
@@ -10309,7 +10361,7 @@
         "prop": "pattern",
         "type": "string",
         "default": "—",
-        "description": "Regular expression for accepted characters.",
+        "description": "Choose a built-in pattern or use pattern_filter for a per-character predicate, including ASCII letters only.",
         "rustOwner": "InputOTP",
         "rust": "pattern(OtpPattern)",
         "status": "partial"
@@ -10615,10 +10667,10 @@
         "prop": "className",
         "type": "string | (values: GroupRenderProps) => string",
         "default": "—",
-        "description": "Browser classes are unavailable.",
+        "description": "The stacked layout places toolbars above and below a textarea. Arbitrary browser classes are unavailable.",
         "rustOwner": "InputGroup",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "stacked(bool)",
+        "status": "partial"
       },
       {
         "owner": "InputGroup",
@@ -10675,7 +10727,7 @@
         "prop": "aria-label",
         "type": "string",
         "default": "—",
-        "description": "No accessibility tree to label.",
+        "description": "Set the editor name with aria_label or use the visible group label. DOM label IDs are unavailable.",
         "rustOwner": "InputGroup",
         "rust": "—",
         "status": "unavailable"
@@ -10685,7 +10737,7 @@
         "prop": "aria-labelledby",
         "type": "string",
         "default": "—",
-        "description": "No accessibility tree to label.",
+        "description": "Set the editor name with aria_label or use the visible group label. DOM label IDs are unavailable.",
         "rustOwner": "InputGroup",
         "rust": "—",
         "status": "unavailable"
@@ -10695,7 +10747,7 @@
         "prop": "aria-describedby",
         "type": "string",
         "default": "—",
-        "description": "No accessibility tree to describe.",
+        "description": "The editor inherits the group description. DOM reference IDs are unavailable.",
         "rustOwner": "InputGroup",
         "rust": "—",
         "status": "unavailable"
@@ -10705,7 +10757,7 @@
         "prop": "aria-details",
         "type": "string",
         "default": "—",
-        "description": "No accessibility tree to describe.",
+        "description": "The editor inherits the group description. DOM reference IDs are unavailable.",
         "rustOwner": "InputGroup",
         "rust": "—",
         "status": "unavailable"
@@ -10715,7 +10767,7 @@
         "prop": "role",
         "type": "'group' | 'region' | 'presentation'",
         "default": "'group'",
-        "description": "No accessibility role mapping.",
+        "description": "An explicit id exposes a group. Arbitrary role overrides are unavailable.",
         "rustOwner": "InputGroup",
         "rust": "—",
         "status": "unavailable"
@@ -10735,7 +10787,7 @@
         "prop": "isInvalid",
         "type": "boolean",
         "default": "false",
-        "description": "The pinned TextField composition owns the flag; the port folds it on and drives the group's invalid chrome with it.",
+        "description": "The flag reaches the grouped editor and the group outline.",
         "rustOwner": "InputGroup",
         "rust": "is_invalid(bool)",
         "status": "implemented"
@@ -10745,7 +10797,7 @@
         "prop": "isRequired",
         "type": "boolean",
         "default": "false",
-        "description": "Marks the folded label as required.",
+        "description": "Marks both the label and the grouped editor as required.",
         "rustOwner": "InputGroup",
         "rust": "is_required(bool)",
         "status": "implemented"
@@ -10755,7 +10807,7 @@
         "prop": "label",
         "type": "ReactNode",
         "default": "—",
-        "description": "v3 composes Label as a sibling; the port folds it above the group box.",
+        "description": "The label appears above the group and names the editor unless it has an explicit name.",
         "rustOwner": "InputGroup",
         "rust": "label(SharedString)",
         "status": "implemented"
@@ -10765,7 +10817,7 @@
         "prop": "description",
         "type": "ReactNode",
         "default": "—",
-        "description": "v3 composes Description as a sibling; the port folds it below the group box.",
+        "description": "The helper appears below the group and describes the editor when no error is shown.",
         "rustOwner": "InputGroup",
         "rust": "description(SharedString)",
         "status": "implemented"
@@ -10775,7 +10827,7 @@
         "prop": "errorMessage",
         "type": "ReactNode",
         "default": "—",
-        "description": "Shown only while the group is invalid, as the pinned TextField does.",
+        "description": "An error replaces the helper and is announced with the editor.",
         "rustOwner": "InputGroup",
         "rust": "error_message(SharedString)",
         "status": "implemented"
@@ -10865,7 +10917,7 @@
         "prop": "rows",
         "type": "number",
         "default": "—",
-        "description": "Visible line count; three 20px lines plus 16px vertical padding per the field's own rows math.",
+        "description": "Each row uses the current 24px or 20px line height. Vertical padding adds 16px.",
         "rustOwner": "InputGroup",
         "rust": "text_area(TextArea) + TextArea::rows",
         "status": "implemented"
@@ -11099,8 +11151,8 @@
       },
       {
         "token": ".input-group__input[data-slot=\"input-group-textarea\"]",
-        "description": "The rows math keeps one 20px line over 16px of vertical padding and enforces HeroUI's 38px one-row floor. Browser resizing has no analogue.",
-        "rust": "multiline min_h rows_height(line * 20px + 16px).max(38px)",
+        "description": "Drag the bottom right grip to resize vertically or hide it with resizable(false). The minimum is 38px and the field grows with its content.",
+        "rust": "TextArea::rows and resize_grip",
         "status": "partial"
       },
       {
@@ -11239,8 +11291,8 @@
         "default": "—",
         "description": "Accessible label for the tab list.",
         "rustOwner": "Tabs",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(label)",
+        "status": "implemented"
       },
       {
         "owner": "Tabs.List",
@@ -11327,10 +11379,10 @@
         "prop": "className",
         "type": "string",
         "default": "—",
-        "description": "Additional CSS classes on a panel.",
-        "rustOwner": "TabItem",
-        "rust": "—",
-        "status": "unavailable"
+        "description": "Styles the active panel across selections. Usage sets the panel font, line height and padding independently of the tab labels.",
+        "rustOwner": "Tabs",
+        "rust": "panel_sx(style)",
+        "status": "partial"
       },
       {
         "owner": "Tabs.Panel",
@@ -11513,8 +11565,8 @@
       },
       {
         "token": ".tabs__tab:focus-visible",
-        "description": "Keyboard focus treatment.",
-        "rust": "with_focus_ring",
+        "description": "The focus ring grows and fades over 150ms with ease-out. Reduced motion applies the endpoint immediately.",
+        "rust": "tab_focus_ring + Tween::binary_duration + focus_ring_overlay",
         "status": "implemented"
       },
       {
@@ -11605,6 +11657,16 @@
       "Calendar.YearPickerCell"
     ],
     "api": [
+      {
+        "owner": "Calendar",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "The accessible name includes this label followed by the current date heading.",
+        "rustOwner": "Calendar",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
       {
         "owner": "Calendar",
         "prop": "selectionMode",
@@ -11760,7 +11822,7 @@
         "prop": "isInvalid",
         "type": "boolean",
         "default": "false",
-        "description": "Marks selected and today treatments with an invalid accent, without v3's browser validation surface.",
+        "description": "Exposes invalidity on the calendar and selected dates. The selection keeps its accent color. Compose the error message separately.",
         "rustOwner": "Calendar",
         "rust": "is_invalid(bool)",
         "status": "partial"
@@ -11830,10 +11892,10 @@
         "prop": "format",
         "type": "DateFormatterOptions",
         "default": "{year: 'numeric'}",
-        "description": "Locale, era and calendar-system year formatting are not available.",
+        "description": "Non-Gregorian year cells use the grid locale and calendar era. Custom formatting options are unsupported.",
         "rustOwner": "Calendar",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "locale",
+        "status": "partial"
       },
       {
         "owner": "Calendar.YearPickerGrid",
@@ -11928,7 +11990,7 @@
       {
         "name": "Calendar.Grid",
         "slot": "calendar-grid",
-        "description": "One seven-column month, week or day grid.",
+        "description": "Month grids announce the calendar label and month. Day buttons use the display calendar for non-Gregorian dates.",
         "rustOwner": "Calendar",
         "status": "implemented"
       },
@@ -12028,7 +12090,7 @@
       {
         "state": "Unavailable",
         "selector": ".calendar__cell[data-unavailable=\"true\"]",
-        "description": "Keyboard-focusable but pointer-inert date with muted, dimmed status-disabled styling and an operation-not-allowed cursor.",
+        "description": "Keyboard-focusable but pointer-inert date with dimmed status-disabled styling and an operation-not-allowed cursor.",
         "rust": "is_unavailable + disabled_opacity + OperationNotAllowed + selectable gate",
         "status": "implemented"
       },
@@ -12104,13 +12166,13 @@
       },
       {
         "token": ".calendar--day-view",
-        "description": "Seven weekday columns, disabled leading dates and trailing blanks match, with 4px between the weekday block and date rows.",
+        "description": "One to six days start in the first slot with matching headers. Longer windows align to the week and disable leading dates.",
         "rust": "week_aligned_rows + visible_start disabled guard",
         "status": "implemented"
       },
       {
         "token": ".calendar__header",
-        "description": "The header aligns its controls with a 2px horizontal inset and 16px bottom padding.",
+        "description": "The heading precedes the paired navigation buttons. Multiple months keep centered headings and navigation at the outer edges.",
         "rust": "items_center + justify_between + px(2px) + pb(16px)",
         "status": "implemented"
       },
@@ -12194,13 +12256,13 @@
       },
       {
         "token": ".calendar__cell[data-unavailable=\"true\"]",
-        "description": "Unavailable cells retain keyboard focus while using muted text, disabled opacity, an operation-not-allowed cursor and no line-through.",
-        "rust": "unavailable muted + disabled_opacity + OperationNotAllowed + selectable gate",
+        "description": "Unavailable cells retain keyboard focus while using disabled opacity, an operation-not-allowed cursor and no line-through.",
+        "rust": "unavailable + disabled_opacity + OperationNotAllowed + selectable gate",
         "status": "implemented"
       },
       {
         "token": ".calendar__cell[data-disabled=\"true\"]",
-        "description": "Out-of-range dates use muted text, disabled opacity, an operation-not-allowed cursor and an in-month line-through; unavailable dates keep the same status skin without the line-through.",
+        "description": "Out-of-range dates use disabled opacity, an operation-not-allowed cursor and an in-month line-through; unavailable dates keep the same status skin without the line-through.",
         "rust": "disabled/unavailable + disabled_opacity + OperationNotAllowed + conditional line_through",
         "status": "implemented"
       },
@@ -12212,13 +12274,13 @@
       },
       {
         "token": ".calendar-year-picker__trigger",
-        "description": "The trigger is composed and focusable, with extra GPUI padding and hover fill.",
-        "rust": "gap(4px) + key_radius + px(6px) py(2px)",
+        "description": "The focusable trigger fills the space before the navigation buttons in a single panel.",
+        "rust": "flex_1 + gap(4px) + key_radius",
         "status": "partial"
       },
       {
         "token": ".calendar-year-picker__trigger-heading",
-        "description": "The 14px/20px medium text matches; open color and transition do not.",
+        "description": "The 14px medium heading uses the accent foreground while open. Its color changes immediately.",
         "rust": "text_size(14px) + line_height(20px) + MEDIUM",
         "status": "partial"
       },
@@ -12453,7 +12515,7 @@
         "prop": "granularity",
         "type": "'day' | 'hour' | 'minute' | 'second'",
         "default": "'day'",
-        "description": "Adds time segments through the selected smallest unit.",
+        "description": "Adds local time segments through the selected smallest unit. The field stores no time zone.",
         "rustOwner": "DateField",
         "rust": "granularity(Granularity)",
         "status": "implemented"
@@ -12583,7 +12645,7 @@
         "prop": "segment",
         "type": "DateSegment",
         "default": "—",
-        "description": "Hands custom content each supported Gregorian date or plain-time segment and its generated text. Date and time segments follow the operating system's regional order, separators, padding, and day-period names; era and time-zone segment kinds require value models the port does not expose.",
+        "description": "Custom content receives the displayed date or time segment and its text. Indian calendar fields expose the local day, month and year. The fixed era label and time zone are not editable segments.",
         "rustOwner": "DateField",
         "rust": "segment(render)",
         "status": "partial"
@@ -12634,7 +12696,7 @@
       {
         "name": "DateField.Input",
         "slot": "date-input-group-input",
-        "description": "Built-in segmented input using the operating system's regional date order and separators rather than an independently composable part.",
+        "description": "Built-in segmented input with regional order and separators from the locale override or operating system.",
         "rustOwner": "DateField",
         "status": "partial"
       },
@@ -12648,7 +12710,7 @@
       {
         "name": "DateField.Segment",
         "slot": "date-input-group-segment",
-        "description": "Keyboard-editable Gregorian date and optional plain-time segment with custom rendering and regional date order; era and time-zone kinds are unavailable with the current value model.",
+        "description": "Keyboard-editable Gregorian or Indian date and optional local time. The Indian era is a fixed label.",
         "rustOwner": "DateField",
         "status": "partial"
       },
@@ -12772,8 +12834,8 @@
       },
       {
         "token": ".date-input-group__input",
-        "description": "Segment row uses 12px horizontal padding and a 2px GPUI gap rather than CSS's 1px gap.",
-        "rust": "group px(12px) + gap(2px)",
+        "description": "Segments use a 1px gap inside the group with a default 12px horizontal inset.",
+        "rust": "padding_x + gap(1px)",
         "status": "partial"
       },
       {
@@ -12784,20 +12846,20 @@
       },
       {
         "token": ".date-input-group__segment",
-        "description": "Segment radius and padding match; Consolas supplies tabular figures, but text is not end-aligned independently.",
-        "rust": "px(2px) + radius_md + Consolas",
+        "description": "Segments inherit the field font with right-aligned text and a 20px line height. Tabular figures depend on the selected font.",
+        "rust": "px(2px) + radius_md + text_right",
         "status": "partial"
       },
       {
         "token": ".date-input-group__segment focused/invalid",
-        "description": "Focused segments use accent-soft; invalid segment foreground is only reflected by the group error chrome.",
-        "rust": "focused_seg accent.soft",
+        "description": "The focused segment uses accent-soft or danger-soft when invalid. Other invalid segments use the danger foreground.",
+        "rust": "date_segment_chrome",
         "status": "partial"
       },
       {
         "token": ".date-input-group__prefix / __suffix",
-        "description": "Content is inert and placeholder-colored, with equivalent spacing expressed inside the padded group.",
-        "rust": "prefix/suffix + flex_shrink_0 + 4px inner margins",
+        "description": "Slots use a 12px outer inset and 8px spacing beside the segments.",
+        "rust": "prefix/suffix + flex_shrink_0 + gap",
         "status": "partial"
       },
       {
@@ -12893,7 +12955,7 @@
         "prop": "isDisabled",
         "type": "boolean",
         "default": "false",
-        "description": "Removes the field and trigger from interaction and form submission.",
+        "description": "Removes the field and trigger from interaction and form submission. The calendar button reports disabled and collapsed.",
         "rustOwner": "DatePicker",
         "rust": "is_disabled(bool)",
         "status": "implemented"
@@ -13020,6 +13082,46 @@
       },
       {
         "owner": "DatePicker",
+        "prop": "granularity",
+        "type": "'day' | 'hour' | 'minute' | 'second'",
+        "default": "'day'",
+        "description": "Bind a persistent TimeState for local clock precision. The inline field and popover share the time. Calendar changes retain it. Constraints and callbacks use dates.",
+        "rustOwner": "DatePicker",
+        "rust": "time(time_state, TimeGranularity, HourCycle)",
+        "status": "partial"
+      },
+      {
+        "owner": "DatePicker",
+        "prop": "hourCycle",
+        "type": "12 | 24",
+        "default": "locale",
+        "description": "Pass H12 or H24 with the time state. A time label adds a secondary editor to the popover.",
+        "rustOwner": "DatePicker",
+        "rust": "time(time_state, precision, cycle) + time_label(label)",
+        "status": "implemented"
+      },
+      {
+        "owner": "DatePicker",
+        "prop": "shouldForceLeadingZeros",
+        "type": "boolean",
+        "default": "false",
+        "description": "Pads the month, day and hour in both the field and popover editor.",
+        "rustOwner": "DatePicker",
+        "rust": "should_force_leading_zeros(bool)",
+        "status": "implemented"
+      },
+      {
+        "owner": "DatePicker",
+        "prop": "hideTimeZone",
+        "type": "boolean",
+        "default": "false",
+        "description": "A supplied time zone suffix is purely visual. Callers own the zone and offset conversion. The form serializes local ISO values.",
+        "rustOwner": "DatePicker",
+        "rust": "time_zone_label(label)",
+        "status": "partial"
+      },
+      {
+        "owner": "DatePicker",
         "prop": "name",
         "type": "string",
         "default": "—",
@@ -13053,7 +13155,7 @@
         "prop": "render",
         "type": "DOMRenderFunction<..., DatePickerRenderProps>",
         "default": "—",
-        "description": "DOM root substitution has no GPUI equivalent.",
+        "description": "The native sx hook can annotate the existing root with a debug selector. It cannot substitute a DOM element.",
         "rustOwner": "DatePicker",
         "rust": "—",
         "status": "unavailable"
@@ -13222,6 +13324,46 @@
     "api": [
       {
         "owner": "DateRangePicker",
+        "prop": "granularity",
+        "type": "'day' | 'hour' | 'minute' | 'second'",
+        "default": "'day'",
+        "description": "Bind two persistent TimeState entities for local clock precision. The inline start and end groups have distinct localized names. Inline edits, popover editors and form values share the same times. Constraints and validation compare the dates only. Calendar changes preserve both times.",
+        "rustOwner": "DateRangePicker",
+        "rust": "time_range(start, end, TimeGranularity, HourCycle)",
+        "status": "partial"
+      },
+      {
+        "owner": "DateRangePicker",
+        "prop": "hourCycle",
+        "type": "12 | 24",
+        "default": "locale",
+        "description": "Pass H12 or H24 with the time states. Optional labels add two secondary time fields to the popover.",
+        "rustOwner": "DateRangePicker",
+        "rust": "time_range(start, end, precision, cycle) + time_labels(start, end)",
+        "status": "implemented"
+      },
+      {
+        "owner": "DateRangePicker",
+        "prop": "shouldForceLeadingZeros",
+        "type": "boolean",
+        "default": "false",
+        "description": "Pads the month, day and hour of each endpoint, including the popover time fields.",
+        "rustOwner": "DateRangePicker",
+        "rust": "should_force_leading_zeros(bool)",
+        "status": "implemented"
+      },
+      {
+        "owner": "DateRangePicker",
+        "prop": "hideTimeZone",
+        "type": "boolean",
+        "default": "false",
+        "description": "A supplied time zone suffix is purely visual. Callers own the zone and offset conversion. The form serializes local ISO values.",
+        "rustOwner": "DateRangePicker",
+        "rust": "time_zone_label(label)",
+        "status": "partial"
+      },
+      {
+        "owner": "DateRangePicker",
         "prop": "value",
         "type": "RangeValue<DateValue> | null",
         "default": "—",
@@ -13285,7 +13427,7 @@
         "prop": "isDisabled",
         "type": "boolean",
         "default": "false",
-        "description": "Removes both fields and the trigger from interaction and form submission.",
+        "description": "Removes both fields and the trigger from interaction and form submission. The calendar button reports disabled and collapsed.",
         "rustOwner": "DateRangePicker",
         "rust": "is_disabled(bool)",
         "status": "implemented"
@@ -13455,7 +13597,7 @@
         "prop": "render",
         "type": "DOMRenderFunction<..., DateRangePickerRenderProps>",
         "default": "—",
-        "description": "DOM root substitution has no GPUI equivalent.",
+        "description": "The native sx hook can annotate the existing root with a debug selector. It cannot substitute a DOM element.",
         "rustOwner": "DateRangePicker",
         "rust": "—",
         "status": "unavailable"
@@ -13475,7 +13617,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "\" - \"",
-        "description": "Replaces the text between the two editable date fields.",
+        "description": "Replaces the separator after the start date. Both dates scroll together in narrow fields while the calendar trigger stays visible.",
         "rustOwner": "DateRangePicker",
         "rust": "range_separator(element)",
         "status": "implemented"
@@ -13523,7 +13665,7 @@
       {
         "name": "DateRangePicker.Popover",
         "slot": "date-range-picker-popover",
-        "description": "RangeCalendar overlay positioned by the shared Placement vocabulary.",
+        "description": "RangeCalendar overlay positioned by the shared Placement vocabulary. popover_footer(element) adds content below the optional time editors.",
         "rustOwner": "DateRangePicker",
         "status": "partial"
       }
@@ -13757,7 +13899,7 @@
         "prop": "formatOptions",
         "type": "Intl.NumberFormatOptions",
         "default": "—",
-        "description": "Supports decimal, currency and percentage formatting without the complete Intl option surface.",
+        "description": "The default decimal format groups thousands on initial display, stepping, Enter and blur. Percentage edits return fractions and default to a 0.01 step. Currency and percentage formatting support a subset of Intl options.",
         "rustOwner": "NumberField",
         "rust": "format_options(NumberFormat)",
         "status": "partial"
@@ -14170,8 +14312,8 @@
       },
       {
         "token": ".number-field__input",
-        "description": "Inset, transparent grouped chrome and desktop text size match; GPUI text does not expose tabular numeral selection.",
-        "rust": "Input::in_group + FIELD_TEXT",
+        "description": "The input requests tabular figures and uses responsive text inside the fixed-height group. Glyph shaping depends on the platform font backend.",
+        "rust": "Input::in_group + tabular_font_features",
         "status": "partial"
       },
       {
@@ -14269,6 +14411,16 @@
         "description": "Expands the root and group to the available width.",
         "rustOwner": "TimeField",
         "rust": "full_width(bool)",
+        "status": "implemented"
+      },
+      {
+        "owner": "TimeField",
+        "prop": "hideSteppers",
+        "type": "boolean",
+        "default": "false",
+        "description": "GPUI extension. Hide pointer buttons for a segment-only field while keeping arrow-key editing.",
+        "rustOwner": "TimeField",
+        "rust": "hide_steppers(bool)",
         "status": "implemented"
       },
       {
@@ -14673,8 +14825,8 @@
       {
         "state": "Segment focused",
         "selector": ".date-input-group__segment[data-focused=true]",
-        "description": "Active segment uses accent-soft selection chrome.",
-        "rust": "TimeState::focused + accent.soft",
+        "description": "Active segments use accent-soft selection or danger-soft when invalid.",
+        "rust": "TimeState::focused + date_segment_chrome",
         "status": "implemented"
       },
       {
@@ -14718,26 +14870,26 @@
       },
       {
         "token": ".date-input-group__input",
-        "description": "Segment row uses the correct padding with a 2px GPUI gap rather than CSS's 1px gap.",
-        "rust": "group px(12px) + gap(2px)",
+        "description": "Segments use a 1px gap inside the group with a default 12px horizontal inset.",
+        "rust": "padding_x + gap(1px)",
         "status": "partial"
       },
       {
         "token": ".date-input-group__segment",
-        "description": "Radius and padding match; Consolas supplies tabular figures without independent text-end alignment.",
-        "rust": "px(2px) + radius_md + Consolas",
+        "description": "Segments inherit the field font with right-aligned text and a 20px line height. Tabular figures depend on the selected font.",
+        "rust": "px(2px) + radius_md + text_right",
         "status": "partial"
       },
       {
         "token": ".date-input-group__segment focused/invalid",
-        "description": "Focused segments match accent-soft; invalid segment foreground is represented only by group error chrome.",
-        "rust": "focused segment accent.soft",
+        "description": "The focused segment uses accent-soft or danger-soft when invalid. Other invalid segments use the danger foreground.",
+        "rust": "date_segment_chrome",
         "status": "partial"
       },
       {
         "token": ".date-input-group__prefix / __suffix",
-        "description": "Content is inert and placeholder-colored; spacing is expressed within the padded group.",
-        "rust": "prefix/suffix + flex_shrink_0 + 4px margins",
+        "description": "Slots use a 12px outer inset and 8px spacing beside the segments.",
+        "rust": "prefix/suffix + flex_shrink_0 + gap",
         "status": "partial"
       },
       {
@@ -14774,6 +14926,16 @@
       "RangeCalendar.YearPickerCell"
     ],
     "api": [
+      {
+        "owner": "RangeCalendar",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "The accessible name includes this label followed by the current date heading.",
+        "rustOwner": "RangeCalendar",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
       {
         "owner": "RangeCalendar",
         "prop": "value",
@@ -14929,7 +15091,7 @@
         "prop": "isInvalid",
         "type": "boolean",
         "default": "false",
-        "description": "Applies danger accents, without v3's automatic invalid-range and validation surface.",
+        "description": "Exposes invalidity on the calendar and selected dates. The selection keeps its accent color. Compose the error message separately.",
         "rustOwner": "RangeCalendar",
         "rust": "is_invalid(bool)",
         "status": "partial"
@@ -14999,10 +15161,10 @@
         "prop": "format",
         "type": "DateFormatterOptions",
         "default": "{year: 'numeric'}",
-        "description": "Locale, era and calendar-system year formatting are unavailable.",
+        "description": "Non-Gregorian year cells use the grid locale and calendar era. Custom formatting options are unsupported.",
         "rustOwner": "RangeCalendar",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "locale",
+        "status": "partial"
       },
       {
         "owner": "RangeCalendar.YearPickerGrid",
@@ -15117,7 +15279,7 @@
       {
         "name": "RangeCalendar.Grid",
         "slot": "range-calendar-grid",
-        "description": "One seven-column month, week or day grid.",
+        "description": "Month grids announce the calendar label and month. Day buttons use the display calendar for non-Gregorian dates.",
         "rustOwner": "RangeCalendar",
         "status": "implemented"
       },
@@ -15238,7 +15400,7 @@
       {
         "state": "Unavailable",
         "selector": "[data-unavailable=\"true\"]",
-        "description": "Focusable but pointer-inert date with muted, dimmed status-disabled styling and an operation-not-allowed cursor.",
+        "description": "Focusable but pointer-inert date with dimmed status-disabled styling and an operation-not-allowed cursor.",
         "rust": "is_unavailable + disabled_opacity + OperationNotAllowed + selectable gate",
         "status": "implemented"
       },
@@ -15301,13 +15463,13 @@
       },
       {
         "token": ".range-calendar--week/day-view",
-        "description": "Day rows start at the week boundary, disable leading dates and pad the visible end with blank cells.",
+        "description": "One to six days start in the first slot with matching headers. Longer windows align to the week and disable leading dates.",
         "rust": "VisibleDuration week/day branches",
         "status": "implemented"
       },
       {
         "token": ".range-calendar__header",
-        "description": "Header alignment, 2px horizontal inset and 16px bottom padding match.",
+        "description": "The heading precedes the paired navigation buttons. Multiple months keep centered headings and navigation at the outer edges.",
         "rust": "items_center + justify_between + px(2px) + pb(16px)",
         "status": "implemented"
       },
@@ -15397,8 +15559,8 @@
       },
       {
         "token": ".range-calendar__cell[data-unavailable=\"true\"]",
-        "description": "Unavailable cells retain keyboard focus while using muted text, disabled opacity, an operation-not-allowed cursor and no line-through.",
-        "rust": "unavailable muted + disabled_opacity + OperationNotAllowed + selectable gate",
+        "description": "Unavailable cells retain keyboard focus while using disabled opacity, an operation-not-allowed cursor and no line-through.",
+        "rust": "unavailable + disabled_opacity + OperationNotAllowed + selectable gate",
         "status": "implemented"
       },
       {
@@ -15415,8 +15577,8 @@
       },
       {
         "token": ".calendar-year-picker__trigger",
-        "description": "Composed and focusable, with extra padding and hover fill.",
-        "rust": "gap(4px) + key_radius + padding",
+        "description": "The focusable trigger fills the space before the navigation buttons in a single panel.",
+        "rust": "flex_1 + gap(4px) + key_radius",
         "status": "partial"
       },
       {
@@ -15481,7 +15643,7 @@
         "prop": "state",
         "type": "UseOverlayStateReturn",
         "default": "—",
-        "description": "Controlled overlay state; the port takes the two builders the hook would feed rather than the hook return.",
+        "description": "Use is_open and on_open_change to keep the panel, Open button, Toggle button and status in sync.",
         "rustOwner": "Drawer",
         "rust": "is_open + on_open_change",
         "status": "partial"
@@ -15511,7 +15673,7 @@
         "prop": "variant",
         "type": "\"opaque\" | \"blur\" | \"transparent\"",
         "default": "\"opaque\"",
-        "description": "Backdrop overlay style; all three variants render, but gpui has no backdrop-filter, so Blur draws a lighter scrim rather than a blur.",
+        "description": "Opaque, blur and transparent are selectable. Blur uses a lighter scrim because GPUI lacks backdrop filters.",
         "rustOwner": "Drawer",
         "rust": "backdrop(Backdrop)",
         "status": "partial"
@@ -15701,7 +15863,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Footer content; repeated footer_child calls stack actions in the end-aligned row.",
+        "description": "Actions align to the end with an 8px gap. A full-width button spans the available row.",
         "rustOwner": "Drawer",
         "rust": "footer_child(el)",
         "status": "implemented"
@@ -15779,7 +15941,7 @@
       {
         "name": "Drawer.Dialog",
         "slot": "drawer-dialog",
-        "description": "The sheet itself: overlay surface, 24px inset, drag and scroll surfaces.",
+        "description": "The dialog receives initial focus and contains the drag and scroll surfaces with a 24px inset.",
         "rustOwner": "Drawer",
         "status": "implemented"
       },
@@ -16049,7 +16211,7 @@
         "prop": "isOpen",
         "type": "boolean",
         "default": "—",
-        "description": "Controlled visibility.",
+        "description": "Controlled visibility shared by the trigger, Toggle button and status.",
         "rustOwner": "Sheet",
         "rust": "is_open(bool)",
         "status": "implemented"
@@ -16179,7 +16341,7 @@
         "prop": "variant",
         "type": "\"opaque\" | \"blur\" | \"transparent\"",
         "default": "\"opaque\"",
-        "description": "Backdrop appearance.",
+        "description": "Opaque, blur and transparent are selectable. Blur uses a lighter scrim because GPUI lacks backdrop filters.",
         "rustOwner": "Sheet",
         "rust": "backdrop(Backdrop)",
         "status": "partial"
@@ -16467,7 +16629,7 @@
       {
         "name": "Sheet.Dialog",
         "slot": "sheet-dialog",
-        "description": "Native composition through aria_label.",
+        "description": "The dialog receives initial focus and takes its accessible name from aria_label or the title.",
         "rustOwner": "Sheet",
         "status": "partial"
       },
@@ -16636,7 +16798,7 @@
         "prop": "state",
         "type": "UseOverlayStateReturn",
         "default": "—",
-        "description": "Controlled overlay state; the port takes the two builders the hook would feed rather than the hook return.",
+        "description": "Use is_open and on_open_change to keep the panel, Open button, Toggle button and status in sync.",
         "rustOwner": "Modal",
         "rust": "is_open + on_open_change",
         "status": "partial"
@@ -16666,7 +16828,7 @@
         "prop": "variant",
         "type": "\"opaque\" | \"blur\" | \"transparent\"",
         "default": "\"opaque\"",
-        "description": "Backdrop overlay style; all three variants render, but gpui has no backdrop-filter, so Blur draws a lighter scrim rather than a blur.",
+        "description": "Opaque, blur and transparent are selectable. Blur uses a lighter scrim because GPUI lacks backdrop filters.",
         "rustOwner": "Modal",
         "rust": "backdrop(Backdrop)",
         "status": "partial"
@@ -16736,7 +16898,7 @@
         "prop": "placement",
         "type": "\"auto\" | \"center\" | \"top\" | \"bottom\"",
         "default": "\"auto\"",
-        "description": "Modal position on screen; Auto reads centered from v3's sm step up, which is a desktop app's only reading, while the mobile bottom-sheet branch is unreachable.",
+        "description": "Auto anchors to the bottom below 640px and centers at larger widths. Explicit placements stay fixed.",
         "rustOwner": "Modal",
         "rust": "placement(ModalPlacement)",
         "status": "implemented"
@@ -16876,9 +17038,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Footer content; repeated footer_child calls stack actions in the end-aligned row.",
+        "description": "Footer actions keep their order. close_child requests dismissal before the button handler.",
         "rustOwner": "Modal",
-        "rust": "footer_child(el)",
+        "rust": "footer_child(el) or close_child(Button)",
         "status": "implemented"
       },
       {
@@ -16937,14 +17099,14 @@
       {
         "name": "Modal.Container",
         "slot": "modal-container",
-        "description": "Window-pinning wrapper that applies the placement alignment, the scroll mode and the 40px inset.",
+        "description": "Window-pinning wrapper that applies the placement alignment, the scroll mode and the responsive inset.",
         "rustOwner": "Modal",
         "status": "implemented"
       },
       {
         "name": "Modal.Dialog",
         "slot": "modal-dialog",
-        "description": "The panel itself: overlay surface, 24px inset, viewport cap for Inside scroll.",
+        "description": "The dialog receives initial focus and has a 24px inset and a viewport cap for Inside scroll.",
         "rustOwner": "Modal",
         "status": "implemented"
       },
@@ -17068,14 +17230,14 @@
       },
       {
         "token": ".modal__container",
-        "description": "Covers the window even inside clipped or positioned containers, paints above later page content, and blocks pointer input to the page beneath. The desktop container keeps 40px padding and applies placement alignment inside.",
-        "rust": "util::window_overlay + p(px(40.)) + placement/scroll flex match",
+        "description": "Covers the window even inside clipped or positioned containers, paints above later page content, and blocks pointer input to the page beneath. Placement uses 16px padding below 640px and 40px at larger widths.",
+        "rust": "util::window_overlay + dialog_layout + placement/scroll flex match",
         "status": "implemented"
       },
       {
         "token": ".modal__container--full",
-        "description": "Full removes the desktop container inset so its dialog reaches every viewport edge.",
-        "rust": "overlay p(px(40.)).when(ModalSize::Full, p(px(0.)))",
+        "description": "Full removes the container inset so its dialog reaches every viewport edge.",
+        "rust": "ModalSize::Full sets inset to zero",
         "status": "implemented"
       },
       {
@@ -17086,8 +17248,8 @@
       },
       {
         "token": ".modal__dialog[data-placement=\"auto\"] / [data-placement=\"center\"]",
-        "description": "Auto reads centered from the sm step up, which is what the port draws for both values; the mobile mt-auto sheet branch is unreachable on a desktop app.",
-        "rust": "Auto/Center -> container items_center justify_center",
+        "description": "Auto aligns to the bottom below 640px and centers otherwise. Center always centers.",
+        "rust": "dialog_layout resolves Auto before alignment",
         "status": "implemented"
       },
       {
@@ -17098,7 +17260,7 @@
       },
       {
         "token": ".modal__dialog--scroll-inside",
-        "description": "Caps the dialog at the container's content box, retaining 40px of scrim even with overflowing content; Full removes that margin.",
+        "description": "Caps the dialog at the container's content box, retaining the responsive inset even with overflowing content. Full removes that margin.",
         "rust": "panel max_h(panel_max) + overflow_hidden",
         "status": "implemented"
       },
@@ -17298,7 +17460,7 @@
         "prop": "selectionMode",
         "type": "\"single\" | \"multiple\"",
         "default": "\"single\"",
-        "description": "Whether one or multiple options may be selected.",
+        "description": "Multiple selection also marks the popup list box as multiselectable.",
         "rustOwner": "ComboBox",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -17678,10 +17840,10 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Custom trigger content; the port draws a fixed chevron hit surface.",
+        "description": "The trigger accepts custom content that receives the open state.",
         "rustOwner": "ComboBox",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "trigger_indicator(render)",
+        "status": "implemented"
       },
       {
         "owner": "ComboBox.Popover",
@@ -17788,7 +17950,7 @@
         "prop": "selectedText",
         "type": "string",
         "default": "—",
-        "description": "Comma-separated selected labels supplied to the local value closure.",
+        "description": "Selected labels joined with the en-US list conjunction.",
         "rustOwner": "ComboBox",
         "rust": "value_content(render)",
         "status": "implemented"
@@ -17829,7 +17991,7 @@
       {
         "name": "ComboBox.Trigger",
         "slot": "combo-box-trigger",
-        "description": "Built-in chevron hit surface that toggles the list and focuses the input; it is not a separate browser Button element.",
+        "description": "The button toggles the list and focuses the input. Supply trigger_indicator to replace its rotating chevron.",
         "rustOwner": "ComboBox",
         "status": "partial"
       },
@@ -18101,7 +18263,7 @@
         "prop": "selectionMode",
         "type": "\"single\" | \"multiple\"",
         "default": "\"single\"",
-        "description": "Whether one or multiple options may be selected.",
+        "description": "Multiple selection also marks the popup list box as multiselectable.",
         "rustOwner": "Autocomplete",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -18491,7 +18653,7 @@
         "prop": "selectedText",
         "type": "string",
         "default": "—",
-        "description": "Selected labels joined with comma-space separators.",
+        "description": "Selected labels joined with the en-US list conjunction.",
         "rustOwner": "Autocomplete",
         "rust": "value_content(render)",
         "status": "implemented"
@@ -18684,8 +18846,8 @@
       },
       {
         "token": ".autocomplete__value",
-        "description": "Selected and placeholder values keep their 14px/20px typography and wrap long labels inside the available trigger width.",
-        "rust": "flex_1 + min_w_0 + whitespace_normal + FIELD_TEXT + field colors",
+        "description": "Values use 16px/24px below 640px and 14px/20px above or at 640px. They wrap long labels inside the available trigger width.",
+        "rust": "flex_1 + min_w_0 + whitespace_normal + field_value_metrics + field colors",
         "status": "implemented"
       },
       {
@@ -18760,6 +18922,16 @@
     "api": [
       {
         "owner": "ProgressBar",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names a track without a visible label. A visible label takes precedence.",
+        "rustOwner": "ProgressBar",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
+      {
+        "owner": "ProgressBar",
         "prop": "value",
         "type": "number",
         "default": "0",
@@ -18823,7 +18995,7 @@
         "prop": "formatOptions",
         "type": "Intl.NumberFormatOptions",
         "default": "{style: \"percent\"}",
-        "description": "Formats valueText; the local formatter covers common numeric styles without locale or CLDR data.",
+        "description": "Percent rounds the fraction within the current range to a whole percent by default. Currency, decimal and unit formats use the clamped value. Locale selection is unavailable.",
         "rustOwner": "ProgressBar",
         "rust": "format_options(NumberFormat)",
         "status": "partial"
@@ -19009,6 +19181,16 @@
       },
       {
         "owner": "ProgressCircle",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Accessible name for a ring with a unique element id.",
+        "rustOwner": "ProgressCircle",
+        "rust": "aria_label(text) + id(ElementId)",
+        "status": "implemented"
+      },
+      {
+        "owner": "ProgressCircle",
         "prop": "value",
         "type": "number",
         "default": "0",
@@ -19072,7 +19254,7 @@
         "prop": "formatOptions",
         "type": "Intl.NumberFormatOptions",
         "default": "{style: \"percent\"}",
-        "description": "Formats valueText; the local formatter covers common numeric styles without locale or CLDR data.",
+        "description": "Percent rounds the fraction within the current range to a whole percent by default. Currency, decimal and unit formats use the clamped value. Locale selection is unavailable.",
         "rustOwner": "ProgressCircle",
         "rust": "format_options(NumberFormat)",
         "status": "partial"
@@ -19129,7 +19311,7 @@
       {
         "name": "ProgressCircle.Track",
         "slot": "progress-circle-track",
-        "description": "SVG track counterpart represented by a border ring and canvas arc; it is not separately composable.",
+        "description": "The border ring and canvas arc share stroke_width(f32) in a 36-unit view box. Track children cannot be supplied separately.",
         "rustOwner": "ProgressCircle",
         "status": "partial"
       },
@@ -19143,7 +19325,7 @@
       {
         "name": "ProgressCircle.FillCircle",
         "slot": "progress-circle-fill-circle",
-        "description": "Semantic-color canvas arc with normalized sweep; custom SVG attributes are unavailable.",
+        "description": "The arc keeps the default SVG dash length when stroke_width changes. Arbitrary SVG attributes are unavailable.",
         "rustOwner": "ProgressCircle",
         "status": "partial"
       }
@@ -19236,6 +19418,16 @@
       "Meter.Fill"
     ],
     "api": [
+      {
+        "owner": "Meter",
+        "prop": "aria-label",
+        "type": "string",
+        "default": "—",
+        "description": "Names a track without a visible label. A visible label takes precedence.",
+        "rustOwner": "Meter",
+        "rust": "aria_label(text)",
+        "status": "implemented"
+      },
       {
         "owner": "Meter",
         "prop": "value",
@@ -19433,7 +19625,7 @@
       {
         "name": "Skeleton",
         "slot": "skeleton",
-        "description": "Clipped placeholder surface with optional hidden layout content.",
+        "description": "Clipped placeholder surface that can contain visible child shapes.",
         "rustOwner": "Skeleton",
         "status": "implemented"
       }
@@ -19442,7 +19634,7 @@
       {
         "state": "Shimmer",
         "selector": ".skeleton--shimmer",
-        "description": "A highlight band sweeps across the placeholder.",
+        "description": "A highlight sweeps across the full width and follows the rounded corners.",
         "rust": "SkeletonAnimation::Shimmer",
         "status": "implemented"
       },
@@ -19470,14 +19662,14 @@
       },
       {
         "token": ".skeleton--shimmer",
-        "description": "A translucent background-colored band sweeps left to right.",
-        "rust": "SkeletonAnimation::Shimmer + 1400ms repeated animation",
+        "description": "A single placeholder uses the tertiary surface color. A group shares one highlight across the child fills and the gaps between them. The Animation Types example exposes each caption as static text.",
+        "rust": "SkeletonAnimation::Shimmer + 2000ms repeated animation",
         "status": "implemented"
       },
       {
         "token": ".skeleton--pulse",
         "description": "Opacity oscillates while motion is enabled.",
-        "rust": "SkeletonAnimation::Pulse + 1600ms repeated animation",
+        "rust": "SkeletonAnimation::Pulse + 2000ms repeated animation",
         "status": "implemented"
       }
     ]
@@ -19601,7 +19793,7 @@
         "prop": "id",
         "type": "string",
         "default": "—",
-        "description": "Optional GPUI identity. AccessKit 0.24 has no Role::Separator, so a named instance still produces no node.",
+        "description": "A unique id exposes a noninteractive separator and its orientation in the web gallery. Native AccessKit 0.24 has no separator role.",
         "rustOwner": "Separator",
         "rust": "id(ElementId)",
         "status": "partial"
@@ -19727,7 +19919,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "close icon",
-        "description": "Custom content replaces the default icon.",
+        "description": "Custom content replaces the default icon. Direct SVG children with pixel dimensions scale on press. Nested content retains its layout.",
         "rustOwner": "SelectClearButton",
         "rust": "child(content)",
         "status": "implemented"
@@ -19767,7 +19959,7 @@
         "prop": "selectionMode",
         "type": "\"single\" | \"multiple\"",
         "default": "\"single\"",
-        "description": "Chooses single or multiple selection.",
+        "description": "Chooses single or multiple selection. The popup reports multiselectable in multiple mode.",
         "rustOwner": "Select",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -20264,7 +20456,7 @@
       {
         "token": ".select__trigger",
         "description": "Primary trigger dimensions, chrome and typography.",
-        "rust": "h(px(36.)) + px(px(12.)) + field chrome",
+        "rust": "field_value_metrics + px(px(12.)) + field chrome",
         "status": "implemented"
       },
       {
@@ -20305,8 +20497,8 @@
       },
       {
         "token": ".select__value",
-        "description": "Selected and placeholder values keep their 14px/20px typography and wrap long words inside the available trigger width.",
-        "rust": "flex_1 + min_w_0 + whitespace_normal + text_size(px(14.))",
+        "description": "Values use 16px/24px below 640px and 14px/20px above or at 640px. They wrap long words inside the available trigger width.",
+        "rust": "flex_1 + min_w_0 + whitespace_normal + field_value_metrics",
         "status": "implemented"
       },
       {
@@ -20347,8 +20539,8 @@
       },
       {
         "token": ".select__popover .list-box / .list-box-item",
-        "description": "Six-pixel list inset and ten-pixel option-row horizontal padding; labels keep normal wrapping in natural and virtual rows, and selected/custom markers use the pinned absolute 16px end slot with 28px reserved padding. A fixed row height remains caller-owned geometry.",
-        "rust": "panel p(px(6.)) + option px(px(10.)) + whitespace_normal() + absolute indicator slot",
+        "description": "Options have 10px horizontal padding inside a 6px list inset. Natural rows have a 4px gap. Fixed-height virtual rows add no gap by default. Labels wrap and indicators use a 16px slot with 28px reserved padding.",
+        "rust": "panel p(px(6.)) + panel_gap + option px(px(10.)) + whitespace_normal() + absolute indicator slot",
         "status": "implemented"
       },
       {
@@ -20472,7 +20664,7 @@
         "prop": "offset",
         "type": "number",
         "default": "8",
-        "description": "Distance between trigger and panel.",
+        "description": "Distance from the trigger to the panel edge. The arrow occupies this gap.",
         "rustOwner": "Popover",
         "rust": "offset(Pixels)",
         "status": "implemented"
@@ -20552,7 +20744,7 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "The built-in 12px curve renders by default and a custom element composes through ParentElement at the resolved arrow position. Upstream stamps the single child with data-slot=popover-overlay-arrow so the .popover placement CSS rotates it too; gpui-pre 0.3.3 transforms only svg elements, so a custom child takes the position without the rotation.",
+        "description": "The built-in curve rotates with the resolved placement. Custom children retain their own orientation at the arrow position.",
         "rustOwner": "PopoverArrow",
         "rust": "new() + ParentElement children",
         "status": "partial"
@@ -20596,14 +20788,14 @@
       {
         "name": "Popover.Content",
         "slot": "popover",
-        "description": "Placement-aware surface with true orientation flipping and pinned motion; gpui-pre 0.3.3 cannot nest deferred portal draws, so the panel remains in its ancestor clipping context.",
+        "description": "The panel flips when necessary and uses GPUI deferred painting above siblings. It remains in the layout tree.",
         "rustOwner": "Popover",
         "status": "partial"
       },
       {
         "name": "Popover.Arrow",
         "slot": "popover-overlay-arrow",
-        "description": "Composed part drawing the built-in 12px curved arrow centred on the trigger and rotated for the resolved side, or a caller-supplied child element at the resolved position. Upstream rotates the single custom child through its data-slot placement CSS; gpui-pre 0.3.3's svg-only transformation cannot reproduce that for an arbitrary element.",
+        "description": "PopoverArrow rotates the built-in curve to point at the trigger. A custom child is positioned without automatic rotation.",
         "rustOwner": "PopoverArrow",
         "status": "partial"
       },
@@ -20685,7 +20877,7 @@
       },
       {
         "token": ".popover [data-slot=popover-overlay-arrow]",
-        "description": "Size, built-in curve, fill and flip-aware rotation match. Upstream applies the same placement rotation to a custom child through its data-slot selector, which gpui-pre 0.3.3 cannot do for an arbitrary div element; the port places a custom child unrotated.",
+        "description": "The built-in curve follows the resolved side. Custom children keep their original orientation.",
         "rust": "PopoverArrow svg child + PopoverSide::arrow_rotation + arrow_origin",
         "status": "partial"
       },
@@ -20782,7 +20974,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Tooltip body content; the port accepts text rather than arbitrary elements.",
+        "description": "Pass the accessible text to Tooltip::new and optionally render custom content with Tooltip::body.",
         "rustOwner": "Tooltip",
         "rust": "new(content)",
         "status": "partial"
@@ -21115,17 +21307,17 @@
         "prop": "aria-label",
         "type": "string",
         "default": "—",
-        "description": "Accessible name for the table; GPUI has no accessibility tree to publish it to.",
+        "description": "Accessible name on the grid or tree grid.",
         "rustOwner": "Table",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "aria_label(label)",
+        "status": "implemented"
       },
       {
         "owner": "Table.Content",
         "prop": "selectionMode",
         "type": "\"none\" | \"single\" | \"multiple\"",
         "default": "\"none\"",
-        "description": "Adds the selection column and row-activation behaviour when not none.",
+        "description": "Multiple selection marks the grid as multiselectable. The leading track defaults to 40px. selection_column_width_fr(shares) lets it grow from 32px alongside flexible columns. Multiple selection adds a primary select-all checkbox above the secondary row checkboxes.",
         "rustOwner": "Table",
         "rust": "selection_mode(SelectionMode)",
         "status": "implemented"
@@ -21165,7 +21357,7 @@
         "prop": "sortDescriptor",
         "type": "SortDescriptor",
         "default": "—",
-        "description": "Current sort column and direction, shown in the header. The table does not reorder its own rows.",
+        "description": "The header shows the current direction and the web gallery exposes aria-sort. The table does not reorder its own rows.",
         "rustOwner": "Table",
         "rust": "sort_descriptor(descriptor)",
         "status": "implemented"
@@ -21205,7 +21397,7 @@
         "prop": "expandedKeys",
         "type": "Iterable<Key>",
         "default": "—",
-        "description": "Controlled parent keys whose nested rows are shown.",
+        "description": "Controlled parent keys whose children are visible. Tree rows report level and position among siblings.",
         "rustOwner": "Table",
         "rust": "expanded_keys(keys)",
         "status": "implemented"
@@ -21215,7 +21407,7 @@
         "prop": "onExpandedChange",
         "type": "(keys: Key[]) => void",
         "default": "—",
-        "description": "Reports the expanded set after a tree chevron is pressed.",
+        "description": "Reports expansion changes from the row button or arrow keys. Focus stays on the row.",
         "rustOwner": "Table",
         "rust": "on_expanded_change(callback)",
         "status": "implemented"
@@ -21225,7 +21417,7 @@
         "prop": "treeColumn",
         "type": "Key",
         "default": "—",
-        "description": "Column that carries the expand chevron and indent; the port takes a column index rather than a column key.",
+        "description": "Index of the indented column. Branches add a small button with a 150ms rotating chevron. Leaves use only the level inset. Column keys are unavailable.",
         "rustOwner": "Table",
         "rust": "tree_column(index)",
         "status": "partial"
@@ -21355,7 +21547,7 @@
         "prop": "isRowHeader",
         "type": "boolean",
         "default": "false",
-        "description": "Marks the identifying column; without an accessibility tree the effect is medium-weight cell text.",
+        "description": "Marks cells as row headers while retaining ordinary cell typography. Text and labeled header cells name the row. Opaque child elements need explicit cell labels.",
         "rustOwner": "TableColumn",
         "rust": "is_row_header(bool)",
         "status": "partial"
@@ -21365,9 +21557,9 @@
         "prop": "defaultWidth",
         "type": "string | number",
         "default": "—",
-        "description": "Starting width for a resizable column. CSS length strings are not accepted; the port takes pixels.",
+        "description": "Initial pixel width or fractional share. Resizable fractions adapt to container width until resized. Replacing labeled rows releases earlier intrinsic measurements. Percentages are unavailable.",
         "rustOwner": "TableColumn",
-        "rust": "default_width(width)",
+        "rust": "default_width(width) / default_width_fr(shares)",
         "status": "partial"
       },
       {
@@ -21375,7 +21567,7 @@
         "prop": "minWidth",
         "type": "number",
         "default": "75",
-        "description": "Pinned RAC resize floor; the port also applies this 75px default when resizing.",
+        "description": "The default resize floor is 75px. For virtual tables an explicit minimum prevents new rows from moving the track as they scroll into view.",
         "rustOwner": "TableColumn",
         "rust": "min_width(width)",
         "status": "implemented"
@@ -21425,17 +21617,17 @@
         "prop": "className",
         "type": "string",
         "default": "—",
-        "description": "Additional CSS classes for the column header.",
+        "description": "Custom Cells hides the first data separator and aligns the Actions heading to the end. Sortable headers keep the indicator layout. Arbitrary CSS is unavailable.",
         "rustOwner": "TableColumn",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "hide_separator(bool) / align_header_end(bool)",
+        "status": "partial"
       },
       {
         "owner": "Table.Column",
         "prop": "textValue",
         "type": "string",
         "default": "—",
-        "description": "Pinned RAC accessibility string for the column; unused without an accessibility tree.",
+        "description": "The header exposes its visible label. A separate text value is unavailable.",
         "rustOwner": "TableColumn",
         "rust": "—",
         "status": "unavailable"
@@ -21525,9 +21717,9 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "Row cells; the port takes opaque elements rather than Table.Cell parts, so cell-level RAC props are not independently addressable.",
+        "description": "Rows accept composed elements or plain text cells. Individual cell props remain limited.",
         "rustOwner": "TableRow",
-        "rust": "new(cells)",
+        "rust": "new(cells) / from_text(cells) / from_labeled_cells(cells)",
         "status": "partial"
       },
       {
@@ -21585,9 +21777,9 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "Cell content is an opaque element inside TableRow; there is no Cell struct to style or key independently.",
+        "description": "Text cells expose their visible content as an accessible name. Composed cells can supply an explicit accessible name.",
         "rustOwner": "TableRow",
-        "rust": "new(cells)",
+        "rust": "new(cells) / from_text(cells) / from_labeled_cells(cells)",
         "status": "partial"
       },
       {
@@ -21685,7 +21877,7 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "Column label content; the port uses the TableColumn constructor text and uppercases it.",
+        "description": "Column label content; the port preserves the TableColumn label and its case.",
         "rustOwner": "TableColumn",
         "rust": "new(label)",
         "status": "partial"
@@ -21705,7 +21897,7 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "Footer content such as pagination.",
+        "description": "Footer content such as pagination stays within the tray when columns scroll horizontally.",
         "rustOwner": "Table",
         "rust": "footer(content)",
         "status": "implemented"
@@ -21785,7 +21977,7 @@
         "prop": "onLoadMore",
         "type": "() => void",
         "default": "—",
-        "description": "Called when the sentinel intersects the scroll viewport.",
+        "description": "Called when the sentinel intersects the scroll viewport. With max_h the header stays above scrolling rows.",
         "rustOwner": "Table",
         "rust": "on_load_more(callback)",
         "status": "implemented"
@@ -21805,9 +21997,9 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "Loading indicator content; the port draws a built-in spinner and Loading… label.",
+        "description": "Custom children render inside the fixed LoadMoreContent container. The outer pending row cannot be replaced.",
         "rustOwner": "Table",
-        "rust": "is_pending(bool)",
+        "rust": "load_more_content(content)",
         "status": "partial"
       },
       {
@@ -21835,10 +22027,10 @@
         "prop": "children",
         "type": "React.ReactNode",
         "default": "—",
-        "description": "Custom loading content; the port's sentinel content is built in.",
+        "description": "Replaces the default spinner and loading label while pending.",
         "rustOwner": "Table",
-        "rust": "is_pending(bool)",
-        "status": "partial"
+        "rust": "load_more_content(content)",
+        "status": "implemented"
       },
       {
         "owner": "Table.Collection",
@@ -21885,10 +22077,10 @@
         "prop": "headingHeight",
         "type": "number | undefined",
         "default": "48",
-        "description": "Section-header height; this table has expandable rows, not section rows to size.",
+        "description": "Space for the virtual column header above the body. Defaults to the fixed row height or the natural heading height for measured rows. Flat virtual tables count the header as row 1.",
         "rustOwner": "Table",
-        "rust": "—",
-        "status": "unavailable"
+        "rust": "heading_height(height)",
+        "status": "implemented"
       },
       {
         "owner": "TableLayout",
@@ -21905,7 +22097,7 @@
         "prop": "loaderHeight",
         "type": "number | undefined",
         "default": "48",
-        "description": "Fixed height of the load-more row.",
+        "description": "Height of the load-more row. In a measured virtual table it follows the final data row inside the viewport and defaults to the estimated row height.",
         "rustOwner": "Table",
         "rust": "loader_height(height)",
         "status": "implemented"
@@ -21959,7 +22151,7 @@
       {
         "name": "Table.Content",
         "slot": "table-content",
-        "description": "Flex column standing in for the HTML table: one measured track triple per column is shared by the header cells, their wrappers and every body row, so a table narrower than its columns overflows the scroll container as one grid. CSS border-separate spacing and the wasm32 measurement path remain out of reach.",
+        "description": "Flex column standing in for the HTML table: one set of track widths and fractional weights per column is shared by the header cells, their wrappers and every body row, so a table narrower than its columns overflows the scroll container as one grid. Both targets measure intrinsic content. CSS table layout is approximated with flex tracks.",
         "rustOwner": "Table",
         "status": "partial"
       },
@@ -21994,7 +22186,7 @@
       {
         "name": "Table.Cell",
         "slot": "table-cell",
-        "description": "Data cells are opaque elements inside TableRow; there is no Cell part to compose or span.",
+        "description": "TableRow holds text or optionally labeled elements. Column spans are unavailable.",
         "rustOwner": "TableRow",
         "status": "partial"
       },
@@ -22036,7 +22228,7 @@
       {
         "name": "Table.LoadMoreContent",
         "slot": "table-load-more-content",
-        "description": "Built-in spinner and Loading… label; caller children cannot replace that content.",
+        "description": "Centered content for the pending row. The caller can replace the spinner and label. The container has no separate styling API.",
         "rustOwner": "Table",
         "status": "partial"
       },
@@ -22101,14 +22293,14 @@
       {
         "state": "Empty",
         "selector": "[data-empty] / renderEmptyState",
-        "description": "Caller empty-state content is centered in the body when there are no rows.",
+        "description": "With no rows, the placeholder is centered on the tray without a data-cell background.",
         "rust": "empty_state",
         "status": "implemented"
       },
       {
         "state": "Loading",
         "selector": "Table.LoadMore isLoading",
-        "description": "Pending sentinel shows the built-in spinner while onLoadMore can still fire from intersection.",
+        "description": "The pending sentinel shows custom content or a spinner and label. Guard concurrent requests in the callback.",
         "rust": "is_pending + on_load_more",
         "status": "implemented"
       },
@@ -22154,13 +22346,13 @@
       },
       {
         "token": ".table__content",
-        "description": "14px type and 20px line height match. The port keeps a flex column, but one measured track triple per column — explicit width, else flex floored by the widest cell across the header and every row — feeds the header cells, their sortable and resizable wrappers, and every body row alike, so a table narrower than its columns keeps one track set and overflows the scroll container as one grid instead of staggering. Residual: CSS border-separate/border-spacing spacing is not reproduced, and the wasm32 build keeps flex tracks fluid because intrinsic measurement is native-only, so a narrow web table can still resolve tracks per row.",
-        "rust": "min_w_full flex_col + one measured min_w track triple shared by header cells, header wrappers and RowCtx rows + overflow past the scroll-x viewport + text_size(px(14.)) line_height(px(20.))",
+        "description": "Each column shares one width across the header and body on desktop and web. Flexible tracks respect the widest measured content and any explicit minimum. The scroll container handles overflow. CSS border spacing is unavailable.",
+        "rust": "min_w_full flex_col + one min_w and flex weight shared by header cells, header wrappers and RowCtx rows + overflow past the scroll-x viewport + text_size(px(14.)) line_height(px(20.))",
         "status": "partial"
       },
       {
         "token": ".table__header",
-        "description": "Header rule and primary fill match; secondary applies the surface to each header cell so its rounded first/last corners remain visible.",
+        "description": "The primary tray supplies the header fill. Only virtual primary headers allocate the bottom border. Secondary headers paint each cell.",
         "rust": "border_b_1 + separator.alpha(0.5) + secondary header cell bg",
         "status": "implemented"
       },
@@ -22196,13 +22388,13 @@
       },
       {
         "token": ".table__row",
-        "description": "Rows use the separator at 50% alpha, and the final visible primary row omits the bottom border; secondary cell separators remain on each cell as in the pinned cascade.",
-        "rust": "border_b_1 + separator.alpha(0.5) except final primary row",
+        "description": "The row border is visible on virtual primary rows except the last. Ordinary tables use separated cell borders.",
+        "rust": "border_b_1 + separator.alpha(0.5) except final virtual primary row",
         "status": "implemented"
       },
       {
         "token": ".table__cell",
-        "description": "16/12px inset matches; primary cells inherit the body surface, secondary cells carry the pinned tertiary bottom separator, and hover/selected fills are painted per cell so their geometry clips correctly.",
+        "description": "Primary cells paint their own surface with 16px horizontal and 12px vertical padding. The transparent row group lets hover and selection show the tray underneath. Ordinary and secondary cells carry a tertiary bottom separator.",
         "rust": "px(16.) py(12.) + cell bg/group_hover + secondary border",
         "status": "implemented"
       },
@@ -22316,7 +22508,7 @@
         "prop": "variant",
         "type": "\"default\" | \"surface\"",
         "default": "\"default\"",
-        "description": "Selects the flush or rounded surface treatment.",
+        "description": "Selects the flush or rounded surface treatment. FAQ Layout uses a separate surface accordion for each category.",
         "rustOwner": "Accordion",
         "rust": "variant(AccordionVariant)",
         "status": "implemented"
@@ -22446,10 +22638,10 @@
         "prop": "children",
         "type": "ReactNode | RenderFunction",
         "default": "—",
-        "description": "The title and subtitle are typed text; the indicator is independently replaceable.",
-        "rustOwner": "AccordionItem",
-        "rust": "new(key, title) + subtitle(text)",
-        "status": "partial"
+        "description": "Custom contents receive the item and its expansion and disabled states. The trigger retains its accessible title and separate indicator.",
+        "rustOwner": "Accordion",
+        "rust": "trigger_content(render)",
+        "status": "implemented"
       },
       {
         "owner": "Accordion.Trigger",
@@ -22526,9 +22718,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "chevron",
-        "description": "Custom indicator content receives the live item state.",
-        "rustOwner": "AccordionItem",
-        "rust": "indicator(render)",
+        "description": "Custom SVG paths retain rotation. Item content can also replace the entire indicator.",
+        "rustOwner": "Accordion",
+        "rust": "indicator_icon(render) or AccordionItem::indicator(render)",
         "status": "implemented"
       },
       {
@@ -22690,14 +22882,14 @@
       },
       {
         "token": ".accordion__item::after",
-        "description": "The same one-pixel rule is a flow child rather than an absolute pseudo-element.",
-        "rust": "h(1.) w_full hairline_radius separator",
-        "status": "partial"
+        "description": "The one-pixel rule overlays the bottom of each item except the last. Hiding it leaves trigger positions unchanged.",
+        "rust": "absolute bottom_0 h(1.) w_full hairline_radius separator",
+        "status": "implemented"
       },
       {
         "token": ".accordion__trigger",
-        "description": "Trigger geometry and typography match.",
-        "rust": "flex items_center justify_between px(16.) py(16.) text 14 medium",
+        "description": "Long titles wrap beside the fixed 16px indicator.",
+        "rust": "flex items_center justify_between px(16.) py(16.) text 14 medium + flex_1 min_w(0) title",
         "status": "implemented"
       },
       {
@@ -22714,8 +22906,8 @@
       },
       {
         "token": ".accordion__panel",
-        "description": "measured natural body height drives the 0↔natural height and opacity transitions; closing content stays mounted until the 200ms exit completes, and reduced motion snaps the endpoint.",
-        "rust": "anim::collapsible_panel + panel_phase + keyed Tween<Pixels/f32>",
+        "description": "A toggled panel stays clipped until its body height is measured. Height and opacity animate for 200ms, including exit. Initially expanded panels and reduced motion show the endpoint immediately.",
+        "rust": "anim::collapsible_panel + Motion::DISCLOSURE + Motion::DISCLOSURE_OPACITY + panel_phase + keyed Tween<Pixels/f32>",
         "status": "implemented"
       },
       {
@@ -22726,8 +22918,8 @@
       },
       {
         "token": ".accordion--surface item separators",
-        "description": "Inset geometry matches; the semantic separator token supplies the line color.",
-        "rust": "mx(relative(.03)) w(relative(.94)) separator",
+        "description": "The inset line uses 6% of the surface foreground.",
+        "rust": "left(relative(.03)) w(relative(.94)) soft_mix(surface.foreground, .06)",
         "status": "implemented"
       }
     ]
@@ -22998,14 +23190,14 @@
       {
         "name": "Disclosure.Heading",
         "slot": "disclosure-heading",
-        "description": "Heading wrapper is built into the monolithic trigger row.",
+        "description": "The built-in heading aligns the inline trigger with the root text alignment.",
         "rustOwner": "Disclosure",
         "status": "partial"
       },
       {
         "name": "Disclosure.Trigger",
         "slot": "disclosure-trigger",
-        "description": "A built-in HeroGPUI Button rather than a separately composable trigger.",
+        "description": "The built-in Button reports expansion and keeps its own focus and hit bounds when the panel grows. Separate trigger composition is unavailable.",
         "rustOwner": "Disclosure",
         "status": "partial"
       },
@@ -23101,8 +23293,8 @@
       },
       {
         "token": ".disclosure__content",
-        "description": "measured natural body height drives both height and opacity for 200ms; closing content stays mounted until the transition ends, while reduced motion removes it immediately.",
-        "rust": "anim::collapsible_panel + panel_phase + keyed Tween<Pixels/f32>",
+        "description": "A toggled panel is measured inside a zero-height clip. Height and opacity animate for 200ms with the closing body mounted until exit. Reduced motion snaps to the endpoint.",
+        "rust": "anim::collapsible_panel + Motion::DISCLOSURE + Motion::DISCLOSURE_OPACITY + panel_phase + keyed Tween<Pixels/f32>",
         "status": "implemented"
       },
       {
@@ -23467,7 +23659,7 @@
         "state": "Server errors displayed",
         "selector": "form validationErrors",
         "description": "Routed, not form-level: each named field displays its own messages in its error slot and blocks a native submit while present — unless it is disabled or read-only, which display without blocking. Delivery is keyed to the record's identity, so an edit stays suppressed across re-renders and reset keeps a clone from resurrecting a message.",
-        "rust": "Form::render delivery canvas -> FormField::deliver_server_errors -> InputState/OtpState routed_errors",
+        "rust": "Form::render absolute delivery canvas -> FormField::deliver_server_errors -> InputState/OtpState routed_errors",
         "status": "implemented"
       }
     ],
@@ -23509,6 +23701,16 @@
     "api": [
       {
         "owner": "AlertDialog",
+        "prop": "panel_width",
+        "type": "Pixels",
+        "default": "size preset",
+        "description": "Repository extension: overrides the preset width while retaining viewport containment and matching motion geometry.",
+        "rustOwner": "AlertDialog",
+        "rust": "panel_width(px)",
+        "status": "implemented"
+      },
+      {
+        "owner": "AlertDialog",
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
@@ -23542,7 +23744,7 @@
         "prop": "variant",
         "type": "\"opaque\" | \"blur\" | \"transparent\"",
         "default": "\"opaque\"",
-        "description": "Backdrop overlay style; all three variants render, but gpui has no backdrop-filter, so Blur draws a lighter scrim rather than a blur.",
+        "description": "Opaque, blur and transparent are selectable. Blur uses a lighter scrim because GPUI lacks backdrop filters.",
         "rustOwner": "AlertDialog",
         "rust": "backdrop(Backdrop)",
         "status": "partial"
@@ -23582,7 +23784,7 @@
         "prop": "onOpenChange",
         "type": "(isOpen: boolean) => void",
         "default": "—",
-        "description": "Open state change handler; fires with false on every close path — the composed X, the backdrop, Escape and the built-in confirm/cancel stand-in — and never through onCancel. A composed footer's Buttons own their own close wiring.",
+        "description": "Open state change handler; fires with false on every close path — the composed X, the backdrop, Escape and the built-in confirm/cancel stand-in — and never through onCancel. close_child uses the same close path before the button handler.",
         "rustOwner": "AlertDialog",
         "rust": "on_open_change(callback)",
         "status": "implemented"
@@ -23612,7 +23814,7 @@
         "prop": "placement",
         "type": "\"auto\" | \"center\" | \"top\" | \"bottom\"",
         "default": "\"auto\"",
-        "description": "Dialog position on screen; all four anchor the panel, and the explicit top/bottom placements carry v3's ±4px entry slide while centered/auto desktop layouts stay still.",
+        "description": "Auto anchors to the bottom below 640px and centers at larger widths. Top and bottom enter with a 4px slide.",
         "rustOwner": "AlertDialog",
         "rust": "placement(ModalPlacement)",
         "status": "implemented"
@@ -23762,9 +23964,9 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "Footer content (typically action buttons); the port's built-in confirm/cancel pair stands in for v3's slot=\"close\" compositions and retires whole the moment the caller composes footer children — a composed footer Button owns its own danger and pending spellings and its own close wiring.",
+        "description": "Footer content (typically action buttons); the port's built-in confirm/cancel pair stands in for v3's slot=\"close\" compositions and retires whole the moment the caller composes footer children — close_child dismisses automatically and footer_child leaves dismissal to the caller.",
         "rustOwner": "AlertDialog",
-        "rust": "footer_child(Button) or the confirm_label/cancel_label pair",
+        "rust": "footer_child(Button), close_child(Button) or the confirm_label/cancel_label pair",
         "status": "implemented"
       },
       {
@@ -23846,28 +24048,28 @@
       {
         "name": "AlertDialog.Backdrop",
         "slot": "alert-dialog-backdrop",
-        "description": "Scrim behind the panel, dimmed but press-less; outside presses dismiss through the panel's own bounds.",
+        "description": "The animated scrim accepts a custom fill with backdrop_child. The panel handles outside presses.",
         "rustOwner": "AlertDialog",
         "status": "implemented"
       },
       {
         "name": "AlertDialog.Container",
         "slot": "alert-dialog-container",
-        "description": "Window-pinning wrapper that applies the placement alignment and the 40px desktop inset.",
+        "description": "Window-pinning wrapper that applies the placement alignment and the responsive inset.",
         "rustOwner": "AlertDialog",
         "status": "implemented"
       },
       {
         "name": "AlertDialog.Dialog",
         "slot": "alert-dialog-dialog",
-        "description": "The panel itself: overlay surface, 24px inset, max-height cap and the overflow clip that keeps the footer pinned.",
+        "description": "The alert dialog receives initial focus. It has a 24px inset and clips overflow at its height limit to keep the footer pinned.",
         "rustOwner": "AlertDialog",
         "status": "implemented"
       },
       {
         "name": "AlertDialog.Header",
         "slot": "alert-dialog-header",
-        "description": "Title column with a 12px gap; the optional icon is a child of it, above the heading, not a floating corner disc.",
+        "description": "The optional icon sits 12px above the heading. header_child replaces both while keeping the accessible title.",
         "rustOwner": "AlertDialog",
         "status": "partial"
       },
@@ -23984,8 +24186,8 @@
       },
       {
         "token": ".alert-dialog__container",
-        "description": "Covers the window even inside clipped or positioned containers, paints above later page content, and blocks pointer input to the page beneath. The desktop container keeps 40px padding and applies placement alignment inside.",
-        "rust": "util::window_overlay + p(px(40.)) + placement flex match",
+        "description": "Covers the window even inside clipped or positioned containers, paints above later page content, and blocks pointer input to the page beneath. Placement uses 16px padding below 640px and 40px at larger widths.",
+        "rust": "util::window_overlay + dialog_layout + placement flex match",
         "status": "implemented"
       },
       {
@@ -24014,8 +24216,8 @@
       },
       {
         "token": ".alert-dialog__dialog[data-placement=\"auto\"] / [data-placement=\"center\"]",
-        "description": "Auto reads centered from the sm step up, which is what the port draws for both values; the mobile mt-auto sheet branch is unreachable on a desktop app.",
-        "rust": "Auto/Center -> container items_center justify_center",
+        "description": "Auto aligns to the bottom below 640px and centers otherwise. Center always centers.",
+        "rust": "dialog_layout resolves Auto before alignment",
         "status": "implemented"
       },
       {
@@ -24062,8 +24264,8 @@
       },
       {
         "token": ".alert-dialog__icon--accent / --success / --warning / --danger",
-        "description": "The soft role surfaces with the role colour as the glyph colour and v3's per-status glyph match: info for accent, then the success, warning and danger icons, embedded with upstream geometry.",
-        "rust": "role.soft() + role.color + INFO_CIRCLE / CHECK_CIRCLE / WARNING_TRIANGLE / CIRCLE_EXCLAMATION",
+        "description": "The soft role surfaces with soft foreground glyphs and v3's per-status glyph match: info for accent, then the success, warning and danger icons, embedded with upstream geometry.",
+        "rust": "role.soft() + role.soft_foreground(colors.foreground) + INFO_CIRCLE / CHECK_CIRCLE / WARNING_TRIANGLE / CIRCLE_EXCLAMATION",
         "status": "implemented"
       },
       {
@@ -24307,7 +24509,7 @@
         "prop": "variant",
         "type": "\"transparent\" | \"default\" | \"secondary\" | \"tertiary\"",
         "default": "\"default\"",
-        "description": "Semantic variant indicating prominence level. Transparent paints nothing — no border, no background, no shadow, the full content box — while every other level fills and carries the surface shadow.",
+        "description": "Transparent keeps the full content box without a fill, border or shadow. Default, secondary and tertiary use their surface fills and the surface shadow. The Variants example shows all four at 320px.",
         "rustOwner": "Card",
         "rust": "variant(CardVariant)",
         "status": "implemented"
@@ -24557,7 +24759,7 @@
         "prop": "variant",
         "type": "\"transparent\" | \"default\" | \"secondary\" | \"tertiary\"",
         "default": "\"default\"",
-        "description": "The visual variant of the surface. The strict root is only `relative text-foreground` plus each variant's fill and foreground pair — no padding, gap, radius or border of its own.",
+        "description": "The variant sets the fill and foreground. The examples add padding, gaps and rounding, plus a border on the transparent example.",
         "rustOwner": "Surface",
         "rust": "variant(SurfaceVariant)",
         "status": "implemented"
@@ -24808,7 +25010,7 @@
         "prop": "type",
         "type": "'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body' | 'body-sm' | 'body-xs' | 'code'",
         "default": "'body'",
-        "description": "Semantic typography style, carrying the tagged scale's size/line-height pair, the heading weight and the code family. Named `kind` because `type` is a Rust keyword.",
+        "description": "Semantic typography style, carrying the tagged scale's size/line-height pair, the heading weight and the code family. The Scale example keeps a 160px metadata column beside the wrapping sample. Named `kind` because `type` is a Rust keyword.",
         "rustOwner": "Typography",
         "rust": "kind(TypographyType)",
         "status": "implemented"
@@ -25220,7 +25422,7 @@
       {
         "name": "Alert.Content",
         "slot": "alert__content",
-        "description": "`flex h-full grow flex-col items-start` column beside the indicator, with no gap of its own. The port folds it into the root's layout and draws the title and description directly inside it.",
+        "description": "`flex h-full grow flex-col items-start` column beside the indicator, with no gap of its own. The port draws the title and description here. In Usage, Refresh and Retry follow the description below 640px and sit beside the content at larger widths.",
         "rustOwner": "Alert",
         "status": "partial"
       },
@@ -25811,7 +26013,7 @@
         "prop": "overlap",
         "type": "'clip' | 'ring'",
         "default": "'clip'",
-        "description": "Stacked overlap style; ignored with `isGrid`. `ring` is the 2px `--background` outline. `clip` is v3's transparent crescent mask, which gpui cannot draw (no alpha masks): the port paints the same crescent as a 2px `--background` seam, identical on a solid background but not transparent over images or gradients.",
+        "description": "Stacked overlap style, ignored in grid mode. Clip removes the next rounded outline from standard fallback fills. Ring paints a 2px background outline around every avatar.",
         "rustOwner": "AvatarGroup",
         "rust": "overlap(AvatarGroupOverlap)",
         "status": "partial"
@@ -25931,8 +26133,8 @@
       },
       {
         "token": ".avatar-group--clip",
-        "description": "Platform-limited: gpui-pre 0.3.11 has only rectangular content masks, so the transparent crescent cannot be cut. The port paints it instead — a 2px `--background` seam around each avatar that follows another — which matches on a solid background but is opaque over images or gradients.",
-        "rust": "AvatarGroupOverlap::Clip => follows (BoxShadow seam in colors.background)",
+        "description": "GPUI supports rectangular content masks. Matching fallback fills can expose the underlying surface with a path. Images, delayed fallbacks, custom root styles, mismatched geometry and large overlaps retain the solid seam. Custom fallback content still has rectangular clipping.",
+        "rust": "Avatar::can_cut_before, clipped_fill and GroupDecor::seam",
         "status": "partial"
       },
       {
@@ -26096,13 +26298,13 @@
     "styling": [
       {
         "token": ".scroll-shadow",
-        "description": "The port uses a tracked GPUI scroller with explicit gradient overlays.",
+        "description": "Automatic fades follow the measured scroll distance in the current frame. The overlay reserves a 10px scrollbar lane unless hidden. Use fade_color for a solid card surface. A gradient background cannot be masked exactly.",
         "rust": "track_scroll + overflow_x_scroll / overflow_y_scroll",
         "status": "partial"
       },
       {
         "token": "--scroll-shadow-size",
-        "description": "Fade depth follows the size builder.",
+        "description": "The size sets full fade depth. Automatic edges grow linearly after the offset. Explicit edges remain fixed.",
         "rust": "size(Pixels)",
         "status": "implemented"
       },
@@ -26284,7 +26486,7 @@
       {
         "name": "Fieldset.Actions",
         "slot": "fieldset__actions",
-        "description": "`flex items-center gap-2 pt-1`: the trailing row for submit/cancel controls, 8px apart with a 4px top offset.",
+        "description": "`flex items-center gap-2 pt-1`: the trailing row for submit and reset controls, 8px apart with a 4px top offset.",
         "rustOwner": "FieldsetActions",
         "status": "implemented"
       }
@@ -26396,7 +26598,7 @@
         "prop": "children",
         "type": "ReactNode",
         "default": "—",
-        "description": "The content of the description. The port takes the text.",
+        "description": "The port takes text. Use Description::id for a standalone accessible label when the field does not already expose the same copy.",
         "rustOwner": "Description",
         "rust": "Description::new(text)",
         "status": "partial"

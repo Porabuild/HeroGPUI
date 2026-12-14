@@ -65,7 +65,7 @@ use gpui::{
 use herogpui_core::{element_id, SelectionMode};
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::{self, A11y as _};
+use crate::a11y::{self, A11y as _, ControlA11y as _};
 use crate::list_box::{extend_selection_range, ListBoxSelectionRange as SelectionRange};
 use crate::{icons, util};
 
@@ -593,7 +593,12 @@ impl RenderOnce for TreeView {
 
         let mut tree = div()
             .id(base.clone())
-            .a11y(a11y::Role::Tree)
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y(a11y::Role::Tree)
+                        .a11y_multiselectable(self.selection_mode == SelectionMode::Multiple)
+                })
+            })
             .relative()
             .flex()
             .flex_col()
@@ -747,14 +752,14 @@ impl RenderOnce for TreeView {
                         &element_id::scoped(&base, "item"),
                         row.key.clone(),
                     ))
-                    .a11y_named(
+                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                         a11y::Role::TreeItem,
                         &a11y::Name::labelled(row.label.clone()),
                     )
                     .a11y_level(row.depth)
                     .a11y_set_position(row.pos_in_set, row.set_size)
                     .when(row.has_children, |el| el.a11y_expanded(row.expanded))
-                    .when(selects, |el| el.a11y_selected(is_selected))
+                    .when(selects, |el| el.a11y_selected(is_selected))))
                     // One focus handle on the tree and a cursor through its
                     // rows: gpui states that relation on the row, not the
                     // container.

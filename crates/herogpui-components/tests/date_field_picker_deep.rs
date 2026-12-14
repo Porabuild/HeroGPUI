@@ -104,7 +104,7 @@ fn date_field_leading_zeros_follow_locale_and_force_all_numeric_segments(cx: &mu
         let output = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
-                "date_field_leading_zeros_follow_locale_and_force_all_numeric_segments",
+                "date_field_picker_deep::date_field_leading_zeros_follow_locale_and_force_all_numeric_segments",
                 "--nocapture",
             ])
             .env(CHILD, "1")
@@ -191,6 +191,45 @@ fn date_field_leading_zeros_follow_locale_and_force_all_numeric_segments(cx: &mu
     assert_eq!(
         latest(&forced, FieldSegment::Time(TimeSegment::Hour)).as_deref(),
         Some("08")
+    );
+}
+
+#[gpui::test]
+fn indian_date_field_edits_visible_segments_and_commits_iso(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| InputState::with_value(cx, "2026-12-13"));
+    let field = state.clone();
+    let rendered = events();
+    let log = rendered.clone();
+    let cx = open_host(cx, move || {
+        let log = log.clone();
+        DateField::new(field.clone())
+            .locale("hi-IN-u-ca-indian")
+            .segment(move |_, text| {
+                log.borrow_mut().push(text.to_string());
+                gpui::div().child(text).into_any_element()
+            })
+            .into_any_element()
+    });
+    refresh(cx);
+    assert!(rendered
+        .borrow()
+        .ends_with(&["22".into(), "9".into(), "1948".into()]));
+    press(cx, "tab");
+    press(cx, "end");
+    assert_eq!(
+        cx.update(|_, cx| state.read(cx).value().to_owned()),
+        "2026-12-21"
+    );
+    press(cx, "up");
+    assert_eq!(
+        cx.update(|_, cx| state.read(cx).value().to_owned()),
+        "2026-11-22"
+    );
+    press(cx, "right");
+    press(cx, "up");
+    assert_eq!(
+        cx.update(|_, cx| state.read(cx).value().to_owned()),
+        "2026-12-22"
     );
 }
 
@@ -611,6 +650,55 @@ fn date_picker_field_is_editable_like_the_composed_v3_date_field(cx: &mut TestAp
 }
 
 #[gpui::test]
+fn range_separator_tracks_the_start_date_when_the_field_grows(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| DateRangeState::new(cx));
+    let width = Rc::new(Cell::new(280.));
+    let field_width = width.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .w(px(field_width.get()))
+            .child(
+                DateRangePicker::new(state.clone())
+                    .locale("en-US")
+                    .range_separator(
+                        gpui::div()
+                            .debug_selector(|| "range-divider".to_owned())
+                            .child("to"),
+                    )
+                    .trigger_indicator(
+                        gpui::div()
+                            .debug_selector(|| "range-icon".to_owned())
+                            .size(px(16.)),
+                    ),
+            )
+            .into_any_element()
+    });
+
+    let divider = cx.debug_bounds("range-divider").unwrap();
+    let icon = cx.debug_bounds("range-icon").unwrap();
+    width.set(320.);
+    refresh(cx);
+    assert_eq!(
+        cx.debug_bounds("range-icon").unwrap().origin.x,
+        icon.origin.x + px(40.)
+    );
+    assert_eq!(cx.debug_bounds("range-divider").unwrap(), divider);
+
+    // Below the width of both dates, the focused endpoint must scroll
+    // into view without moving the calendar trigger.
+    width.set(210.);
+    refresh(cx);
+    press(cx, "tab");
+    let narrow_icon = cx.debug_bounds("range-icon").unwrap();
+    let before = cx.debug_bounds("range-divider").unwrap();
+    press(cx, "tab");
+    assert!(cx.debug_bounds("range-divider").unwrap().left() < before.left());
+    assert_eq!(cx.debug_bounds("range-icon").unwrap(), narrow_icon);
+    press(cx, "shift-tab");
+    assert_eq!(cx.debug_bounds("range-divider").unwrap(), before);
+}
+
+#[gpui::test]
 fn date_range_picker_start_field_is_editable(cx: &mut TestAppContext) {
     let state = cx.new(|cx| {
         DateRangeState::with_range(
@@ -631,6 +719,146 @@ fn date_range_picker_start_field_is_editable(cx: &mut TestAppContext) {
         cx.update(|_, cx| state.read(cx).start),
         Some(Date::new(2025, 1, 15))
     );
+}
+
+#[gpui::test]
+fn date_picker_shares_clock_edits_and_preserves_initial_form_reset(cx: &mut TestAppContext) {
+    use herogpui_components::{Time, TimeGranularity, TimeState};
+    let day = Date::new(2026, 2, 3);
+    let calendar = cx.new(|cx| CalendarState::with_selected(cx, day));
+    let clock = cx.new(|cx| TimeState::with_value(cx, Time::new(8, 45)));
+    let view_clock = clock.clone();
+    let view_calendar = calendar.clone();
+    let picker = move || {
+        DatePicker::new(view_calendar.clone())
+            .name("date")
+            .time(view_clock.clone(), TimeGranularity::Minute, HourCycle::H12)
+            .time_label("Time")
+            .time_zone_label("UTC")
+            .should_force_leading_zeros(true)
+    };
+    let first = picker();
+    let form = Form::new().field(cx.update(|cx| first.form_field(cx).unwrap()));
+    let reset = form.reset_handler();
+    let first = RefCell::new(Some(first));
+    let cx = open_host(cx, move || {
+        first
+            .borrow_mut()
+            .take()
+            .unwrap_or_else(&picker)
+            .into_any_element()
+    });
+    press(cx, "tab");
+    for _ in 0..3 {
+        press(cx, "right");
+    }
+    press(cx, "up");
+    assert_eq!(
+        cx.update(|_, cx| clock.read(cx).value),
+        Some(Time::new(9, 45))
+    );
+    assert_eq!(
+        cx.update(|_, cx| form.data(cx).text("date")).as_deref(),
+        Some("2026-02-03T09:45")
+    );
+    cx.update(|_, cx| {
+        calendar.update(cx, |state, cx| {
+            state.selected = Some(Date::new(2026, 2, 8));
+            cx.notify();
+        });
+        clock.update(cx, |state, cx| {
+            state.bump_focused(1);
+            cx.notify();
+        });
+    });
+    refresh(cx);
+    assert_eq!(
+        cx.update(|_, cx| form.data(cx).text("date")).as_deref(),
+        Some("2026-02-08T10:45")
+    );
+    cx.update(|window, cx| reset(window, cx));
+    refresh(cx);
+    assert_eq!(
+        cx.update(|_, cx| clock.read(cx).value),
+        Some(Time::new(8, 45))
+    );
+    assert_eq!(
+        cx.update(|_, cx| form.data(cx).text("date")).as_deref(),
+        Some("2026-02-03T08:45")
+    );
+}
+
+#[gpui::test]
+fn date_range_picker_edits_and_resets_both_clock_endpoints(cx: &mut TestAppContext) {
+    use herogpui_components::{Time, TimeGranularity, TimeState};
+    let dates = (Date::new(2026, 2, 3), Date::new(2026, 2, 10));
+    let state = cx.new(|cx| DateRangeState::with_range(cx, Some(dates.0), Some(dates.1)));
+    let start = cx.new(|cx| TimeState::with_value(cx, Time::new(8, 45)));
+    let end = cx.new(|cx| TimeState::with_value(cx, Time::new(18, 45)));
+    let start_for_view = start.clone();
+    let end_for_view = end.clone();
+    let picker = move || {
+        DateRangePicker::new(state.clone())
+            .start_name("start")
+            .end_name("end")
+            .time_range(
+                start_for_view.clone(),
+                end_for_view.clone(),
+                TimeGranularity::Second,
+                HourCycle::H12,
+            )
+            .should_force_leading_zeros(true)
+            .time_zone_label("UTC")
+            .time_labels("Start Time", "End Time")
+    };
+    let first = picker();
+    let form = cx
+        .update(|cx| first.form_fields(cx))
+        .into_iter()
+        .fold(Form::new(), |form, field| form.field(field));
+    let reset = form.reset_handler();
+    let first = RefCell::new(Some(first));
+    let cx = open_host(cx, move || {
+        first
+            .borrow_mut()
+            .take()
+            .unwrap_or_else(&picker)
+            .into_any_element()
+    });
+    press(cx, "tab");
+    for _ in 0..3 {
+        press(cx, "right");
+    }
+    press(cx, "up");
+    assert_eq!(
+        cx.update(|_, cx| start.read(cx).value),
+        Some(Time::new(9, 45))
+    );
+    assert_eq!(
+        cx.update(|_, cx| end.read(cx).value),
+        Some(Time::new(18, 45))
+    );
+    // A popover update must propagate back to the inline segments.
+    cx.update(|_, cx| {
+        end.update(cx, |s, cx| {
+            s.bump_focused(1);
+            cx.notify();
+        });
+    });
+    refresh(cx);
+    press(cx, "tab");
+    for _ in 0..5 {
+        press(cx, "right");
+    }
+    press(cx, "up");
+    let data = cx.update(|_, cx| form.data(cx));
+    assert_eq!(data.text("start").as_deref(), Some("2026-02-03T09:45:00"));
+    assert_eq!(data.text("end").as_deref(), Some("2026-02-10T19:45:01"));
+    cx.update(|window, cx| reset(window, cx));
+    refresh(cx);
+    let data = cx.update(|_, cx| form.data(cx));
+    assert_eq!(data.text("start").as_deref(), Some("2026-02-03T08:45:00"));
+    assert_eq!(data.text("end").as_deref(), Some("2026-02-10T18:45:00"));
 }
 
 #[gpui::test]

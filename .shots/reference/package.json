@@ -1,0 +1,18 @@
+{
+  "name": "herogpui-reference",
+  "private": true,
+  "dependencies": {
+    "@gravity-ui/icons": "2.24.1",
+    "@iconify-json/devicon": "1.2.90",
+    "@iconify-json/gravity-ui": "1.2.16",
+    "@iconify-json/ion": "1.2.8",
+    "@iconify-json/mdi": "1.2.3",
+    "@iconify-json/tabler": "1.2.50",
+    "@iconify/react": "6.0.5",
+    "@react-stately/data": "3.16.1",
+    "@tanstack/react-table": "9.3.1",
+    "clsx": "2.1.1",
+    "esbuild": "0.28.2",
+    "m3-ripple": "1.1.3"
+  }
+}

@@ -1,6 +1,7 @@
 //! ColorSlider.
 
 use super::*;
+use crate::a11y::{ControlA11y as _, ControlState};
 
 // ColorSlider
 // ---------------------------------------------------------------------------
@@ -24,113 +25,6 @@ pub struct ColorSliderThumbState {
 }
 
 const COLOR_SLIDER_TRACK_INSET_PX: f32 = 10.0;
-const COLOR_SLIDER_THUMB_TRANSITION_MS: u64 = 250;
-
-#[derive(Clone)]
-struct ColorSliderThumbMotion {
-    target: f32,
-    generation: usize,
-    from: f32,
-    position: Rc<Cell<f32>>,
-}
-
-struct ColorSliderThumbMotionFrame {
-    base: ElementId,
-    generation: usize,
-    from: f32,
-    to: f32,
-    position: Rc<Cell<f32>>,
-    animate: bool,
-}
-
-impl ColorSliderThumbMotionFrame {
-    fn render(self, thumb: gpui::Div, travel: Pixels, vertical: bool) -> gpui::AnyElement {
-        if !self.animate {
-            self.position.set(self.to);
-            return thumb.into_any_element();
-        }
-
-        let base = self.base;
-        let generation = self.generation;
-        let from = self.from;
-        let to = self.to;
-        let position = self.position;
-        thumb
-            .relative()
-            .with_animation(
-                element_id::indexed(&base, "thumb-position", generation),
-                Animation::new(Duration::from_millis(COLOR_SLIDER_THUMB_TRANSITION_MS))
-                    .with_easing(|t| crate::anim::Curve::Out.at(t)),
-                move |thumb, delta| {
-                    let next = from + (to - from) * delta;
-                    position.set(next);
-                    // The wrapper has already moved to the target. Offset the
-                    // visual child back toward the live frame until the tween
-                    // reaches the endpoint. Vertical tracks measure from the
-                    // opposite edge, so their sign is reversed.
-                    let offset = color_slider_thumb_transition_offset(next, to, travel, vertical);
-                    if vertical {
-                        thumb.top(offset)
-                    } else {
-                        thumb.left(offset)
-                    }
-                },
-            )
-            .into_any_element()
-    }
-}
-
-fn color_slider_thumb_motion(
-    id: &ElementId,
-    target: f32,
-    window: &mut Window,
-    cx: &mut App,
-) -> ColorSliderThumbMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, "thumb-position"), cx, |_, _| {
-        ColorSliderThumbMotion {
-            target,
-            generation: 0,
-            from: target,
-            position: Rc::new(Cell::new(target)),
-        }
-    });
-    let mut current = state.read(cx).clone();
-    if (current.target - target).abs() > f32::EPSILON {
-        current.target = target;
-        current.generation = current.generation.wrapping_add(1);
-        current.from = current.position.get();
-        state.update(cx, |stored, _| *stored = current.clone());
-    }
-    if ActiveTheme::reduce_motion(cx) && (current.position.get() - target).abs() > f32::EPSILON {
-        current.from = target;
-        current.position.set(target);
-        state.update(cx, |stored, _| *stored = current.clone());
-    }
-    ColorSliderThumbMotionFrame {
-        base: id.clone(),
-        generation: current.generation,
-        from: current.from,
-        to: target,
-        position: current.position,
-        animate: current.generation != 0
-            && !ActiveTheme::reduce_motion(cx)
-            && (current.from - target).abs() > f32::EPSILON,
-    }
-}
-
-pub(super) fn color_slider_thumb_transition_offset(
-    from: f32,
-    to: f32,
-    travel: Pixels,
-    vertical: bool,
-) -> Pixels {
-    let offset = if vertical {
-        (to - from) * f32::from(travel)
-    } else {
-        (from - to) * f32::from(travel)
-    };
-    px(offset)
-}
 
 /// ColorSlider — adjusts a single channel along a gradient track.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
@@ -343,6 +237,106 @@ impl ColorSlider {
     }
 }
 
+/// GPUI applies opacity per draw. Composite the disabled track (including
+/// the alpha checkerboard) once before dimming it, and leave the resting
+/// thumb's footprint clear so its own disabled fill doesn't mix with the hue.
+#[derive(Clone, Copy)]
+struct DisabledRamp {
+    value: PickerColor,
+    space: ColorSpace,
+    channel: ColorChannel,
+    length: f32,
+    vertical: bool,
+    thumb: f32,
+}
+
+impl PartialEq for DisabledRamp {
+    fn eq(&self, other: &Self) -> bool {
+        self.value == other.value
+            && self.value.model == other.value.model
+            && self.space == other.space
+            && self.channel == other.channel
+            && self.length.to_bits() == other.length.to_bits()
+            && self.vertical == other.vertical
+            && self.thumb == other.thumb
+    }
+}
+
+struct RampTexture {
+    ramp: DisabledRamp,
+    image: Arc<gpui::RenderImage>,
+}
+
+impl DisabledRamp {
+    fn texture(self) -> RampTexture {
+        // Sample at two pixels per point, with a bounded allocation even for
+        // an arbitrarily long track. RenderImage stores the channels as BGRA.
+        let size = (self.length * 2.).round().clamp(1., 4096.) as u32;
+        let (w, h) = if self.vertical {
+            (40, size)
+        } else {
+            (size, 40)
+        };
+        let inset = COLOR_SLIDER_TRACK_INSET_PX.min(self.length * 0.45);
+        let travel = (self.length - inset * 2.).max(f32::EPSILON);
+        let (min, max) = self.channel.range();
+        let pixels = image::RgbaImage::from_fn(w, h, |x, y| {
+            let (along, across) = if self.vertical { (y, x) } else { (x, y) };
+            let pos = (along as f32 + 0.5) * self.length / size as f32;
+            let side = (across as f32 + 0.5) / 2.;
+            let axis = if self.vertical {
+                self.length - pos
+            } else {
+                pos
+            };
+            let dx = axis - (inset + self.thumb * travel);
+            let dy = side - 10.;
+            if dx * dx + dy * dy < 8. * 8. {
+                return image::Rgba([0; 4]);
+            }
+            let t = ((axis - inset) / travel).clamp(0., 1.);
+            let color = self
+                .value
+                .with_channel_in(self.channel, self.space, min + t * (max - min));
+            let (r, g, b) = color.to_rgb();
+            let checker = if checker_odd(pos, self.length, inset) == checker_odd(side, 20., 0.) {
+                CHECKER_LIGHT
+            } else {
+                CHECKER_DARK
+            };
+            let gray = (checker & 255) as f32;
+            let channel =
+                |c: f32| (255. * c * color.alpha + gray * (1. - color.alpha)).round() as u8;
+            image::Rgba([channel(b), channel(g), channel(r), 255])
+        });
+        RampTexture {
+            ramp: self,
+            image: Arc::new(gpui::RenderImage::new([image::Frame::new(pixels)])),
+        }
+    }
+
+    fn render(self, id: &ElementId, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        use gpui::StyledImage;
+        let state = window.use_keyed_state(element_id::scoped(id, "disabled-ramp"), cx, |_, cx| {
+            cx.on_release(|entry: &mut RampTexture, cx| cx.drop_image(entry.image.clone(), None))
+                .detach();
+            self.texture()
+        });
+        if state.read(cx).ramp != self {
+            state.update(cx, |entry, cx| {
+                let old = std::mem::replace(entry, self.texture());
+                cx.drop_image(old.image, Some(window));
+            });
+        }
+        gpui::img(state.read(cx).image.clone())
+            .absolute()
+            .inset_0()
+            .size_full()
+            .object_fit(gpui::ObjectFit::Fill)
+            .rounded(px(COLOR_SLIDER_TRACK_INSET_PX))
+    }
+}
+
 /// Two gradient halves, `start -> middle` then `middle -> end`.
 ///
 /// `inset` is the fraction of the box at each end that must hold a constant
@@ -367,86 +361,67 @@ pub(super) fn three_stop_gradient(
     end: Hsla,
     radius: Pixels,
     inset: f32,
+    disabled: bool,
 ) -> gpui::Div {
-    let inset = inset.clamp(0.0, 0.45);
-    let half = (1.0 - inset * 2.0) / 2.0;
-    let extent = gpui::relative(half + inset);
-    let total = half + inset;
-    let (near_from, far_to) = if total > 0.0 {
-        (inset / total, half / total)
+    let offset = 2. * inset.clamp(0., 0.45);
+    let half = gpui::relative(0.5);
+    let band = || div().absolute();
+    let (near, far, angle) = if vertical {
+        (
+            band()
+                .bottom_0()
+                .left_0()
+                .right_0()
+                .h(half)
+                .rounded_bl(radius)
+                .rounded_br(radius),
+            band()
+                .top_0()
+                .left_0()
+                .right_0()
+                .h(half)
+                .rounded_tl(radius)
+                .rounded_tr(radius),
+            0.,
+        )
     } else {
-        (0.0, 1.0)
+        (
+            band()
+                .left_0()
+                .top_0()
+                .bottom_0()
+                .w(half)
+                .rounded_tl(radius)
+                .rounded_bl(radius),
+            band()
+                .right_0()
+                .top_0()
+                .bottom_0()
+                .w(half)
+                .rounded_tr(radius)
+                .rounded_br(radius),
+            90.,
+        )
     };
-    if vertical {
-        // Band 0 (`start`) is the bottom half.
-        div()
-            .absolute()
-            .inset_0()
-            .child(
-                div()
-                    .absolute()
-                    .top_0()
-                    .left_0()
-                    .right_0()
-                    .rounded_tl(radius)
-                    .rounded_tr(radius)
-                    .h(extent)
-                    .bg(gpui::linear_gradient(
-                        0.0,
-                        gpui::linear_color_stop(middle, 0.0),
-                        gpui::linear_color_stop(end, far_to),
-                    )),
-            )
-            .child(
-                div()
-                    .absolute()
-                    .bottom_0()
-                    .left_0()
-                    .right_0()
-                    .rounded_bl(radius)
-                    .rounded_br(radius)
-                    .h(extent)
-                    .bg(gpui::linear_gradient(
-                        0.0,
-                        gpui::linear_color_stop(start, near_from),
-                        gpui::linear_color_stop(middle, 1.0),
-                    )),
-            )
-    } else {
-        div()
-            .absolute()
-            .inset_0()
-            .child(
-                div()
-                    .absolute()
-                    .top_0()
-                    .bottom_0()
-                    .left_0()
-                    .rounded_tl(radius)
-                    .rounded_bl(radius)
-                    .w(extent)
-                    .bg(gpui::linear_gradient(
-                        90.0,
-                        gpui::linear_color_stop(start, near_from),
-                        gpui::linear_color_stop(middle, 1.0),
-                    )),
-            )
-            .child(
-                div()
-                    .absolute()
-                    .top_0()
-                    .bottom_0()
-                    .right_0()
-                    .rounded_tr(radius)
-                    .rounded_br(radius)
-                    .w(extent)
-                    .bg(gpui::linear_gradient(
-                        90.0,
-                        gpui::linear_color_stop(middle, 0.0),
-                        gpui::linear_color_stop(end, far_to),
-                    )),
-            )
-    }
+    // Apply the same sRGB interpolation as two-stop and hue sliders.
+    // A translucent ColorArea overlay must remain a single draw per half.
+    div()
+        .absolute()
+        .inset_0()
+        .child(channel_ramp(
+            near,
+            angle,
+            (start, offset),
+            (middle, 1.),
+            disabled,
+        ))
+        .child(channel_ramp(
+            far,
+            angle,
+            (middle, 0.),
+            (end, 1. - offset),
+            disabled,
+        ))
 }
 
 impl RenderOnce for ColorSlider {
@@ -542,7 +517,6 @@ impl RenderOnce for ColorSlider {
         // numbers for the same colour.
         let raw = self.value.channel_in(self.channel, self.color_space);
         let norm = ((raw - min) / (max - min)).clamp(0.0, 1.0);
-        let thumb_motion = color_slider_thumb_motion(&self.id, norm, window, cx);
         let default_thumb_color = cx.colors().default.color;
         // `.color-slider__track` is `relative rounded-2xl` with the gradient
         // inside it; `.color-slider__output` is the value read-out above.
@@ -592,84 +566,90 @@ impl RenderOnce for ColorSlider {
             .rounded(track_r)
             .overflow_hidden();
 
-        if self.channel == ColorChannel::Alpha {
-            // Light cells ride the rounded base; dark cells are one clipped
-            // silhouette (see `transparency_checker_cells`), so the
-            // translucent end keeps exact corners on vanilla GPUI.
-            let (checker_w, checker_h) = if vertical {
-                (track_h, self.length)
-            } else {
-                (self.length, track_h)
-            };
-            layers = layers
-                .bg(gpui::rgb(CHECKER_LIGHT))
-                .child(transparency_checker_cells(
-                    checker_w,
-                    checker_h,
-                    track_r,
-                    if self.is_disabled {
-                        cx.layout().disabled_opacity
-                    } else {
-                        1.0
-                    },
-                ));
-        }
-
-        // The ramp is one full-length element, and the 10px constant-colour
-        // end zones come from gradient stop *percentages* rather than from cap
-        // elements painted over or under it. Two vanilla-GPUI facts force that:
-        //
-        // * `opacity()` is applied per element, not per group, so a disabled
-        //   track's translucent ramp would let anything underneath show
-        //   through as solid blocks at the ends; and
-        // * a corner radius is clamped to half the element's shortest side, so
-        //   a 10px-wide cap tops out at r5 and cannot paint the track's r10
-        //   curve. A full-length ramp's box is `length x 20`, where r10 is
-        //   never clamped.
-        //
-        // GPUI's shader remaps `t` by `(t - stop0) / (stop1 - stop0)` and
-        // clamps to `[0, 1]` (`shaders.metal`, "Adjust t based on the stop
-        // percentages"), so a start stop at `f = cap / length` holds the start
-        // colour over the first `cap` pixels and an end stop at `1 - f` holds
-        // the end colour over the last `cap` pixels, while the travel in
-        // between is unchanged. Nothing but the alpha checkerboard is painted
-        // under the ramp, and nothing at all over it.
-        let (start_color, end_color) = self.gradient_ends();
-        let inset =
-            (COLOR_SLIDER_TRACK_INSET_PX / f32::from(self.length).max(1.0)).clamp(0.0, 0.45);
-        let ramp = div().absolute().inset_0().rounded(track_r);
-        let ramp = if self.channel == ColorChannel::Lightness {
-            let (start, middle, end) =
-                lightness_gradient_colors(self.display_color(), self.color_space, min, max);
-            ramp.child(three_stop_gradient(
-                vertical, start, middle, end, track_r, inset,
-            ))
-        } else if self.channel == ColorChannel::Hue {
-            ramp.child(hue_gradient(
-                self.display_color(),
-                self.color_space,
+        if self.is_disabled {
+            let disabled = DisabledRamp {
+                value: self.display_color(),
+                space: self.color_space,
+                channel: self.channel,
+                length: f32::from(self.length).max(1.),
                 vertical,
-                track_r,
-                inset,
-                self.is_disabled,
-            ))
-        } else if !self.is_disabled && self.channel != ColorChannel::Alpha {
-            channel_ramp(
-                ramp,
-                if vertical { 0. } else { 90. },
-                (start_color, inset),
-                (end_color, 1. - inset),
-                false,
-            )
+                thumb: norm,
+            };
+            layers = layers.child(disabled.render(&self.id, window, cx));
         } else {
-            ramp.bg(gpui::linear_gradient(
-                if vertical { 0.0 } else { 90.0 },
-                gpui::linear_color_stop(start_color, inset),
-                gpui::linear_color_stop(end_color, 1.0 - inset),
-            ))
-        };
-        layers = layers.child(ramp);
+            if self.channel == ColorChannel::Alpha {
+                // Light cells ride the rounded base; dark cells are one clipped
+                // silhouette (see `transparency_checker_cells`), so the
+                // translucent end keeps exact corners on vanilla GPUI.
+                let (checker_w, checker_h) = if vertical {
+                    (track_h, self.length)
+                } else {
+                    (self.length, track_h)
+                };
+                let cap = COLOR_SLIDER_TRACK_INSET_PX.min(f32::from(self.length).max(0.) * 0.45);
+                let caps = if vertical { (0., cap) } else { (cap, 0.) };
+                layers = layers
+                    .bg(gpui::rgb(CHECKER_LIGHT))
+                    .child(transparency_checker_cells(
+                        checker_w, checker_h, track_r, 1.0, caps,
+                    ));
+            }
 
+            // The ramp is one full-length element, and the 10px constant-colour
+            // end zones come from gradient stop *percentages* rather than from cap
+            // elements painted over or under it. Two vanilla-GPUI facts force that:
+            //
+            // * `opacity()` is applied per element, not per group, so a disabled
+            //   track's translucent ramp would let anything underneath show
+            //   through as solid blocks at the ends; and
+            // * a corner radius is clamped to half the element's shortest side, so
+            //   a 10px-wide cap tops out at r5 and cannot paint the track's r10
+            //   curve. A full-length ramp's box is `length x 20`, where r10 is
+            //   never clamped.
+            //
+            // GPUI's shader remaps `t` by `(t - stop0) / (stop1 - stop0)` and
+            // clamps to `[0, 1]` (`shaders.metal`, "Adjust t based on the stop
+            // percentages"), so a start stop at `f = cap / length` holds the start
+            // colour over the first `cap` pixels and an end stop at `1 - f` holds
+            // the end colour over the last `cap` pixels, while the travel in
+            // between is unchanged. Nothing but the alpha checkerboard is painted
+            // under the ramp, and nothing at all over it.
+            let (start_color, end_color) = self.gradient_ends();
+            let inset =
+                (COLOR_SLIDER_TRACK_INSET_PX / f32::from(self.length).max(1.0)).clamp(0.0, 0.45);
+            let ramp = div().absolute().inset_0().rounded(track_r);
+            let ramp = if self.channel == ColorChannel::Lightness {
+                let (start, middle, end) =
+                    lightness_gradient_colors(self.display_color(), self.color_space, min, max);
+                ramp.child(three_stop_gradient(
+                    vertical, start, middle, end, track_r, inset, false,
+                ))
+            } else if self.channel == ColorChannel::Hue {
+                ramp.child(hue_gradient(
+                    self.display_color(),
+                    self.color_space,
+                    vertical,
+                    track_r,
+                    inset,
+                    false,
+                ))
+            } else if self.channel != ColorChannel::Alpha {
+                channel_ramp(
+                    ramp,
+                    if vertical { 0. } else { 90. },
+                    (start_color, inset),
+                    (end_color, 1. - inset),
+                    false,
+                )
+            } else {
+                ramp.bg(gpui::linear_gradient(
+                    if vertical { 0.0 } else { 90.0 },
+                    gpui::linear_color_stop(start_color, inset),
+                    gpui::linear_color_stop(end_color, 1.0 - inset),
+                ))
+            };
+            layers = layers.child(ramp);
+        }
         track = track.child(layers);
 
         // HeroUI uses inset edge shadows, without a solid track border. A
@@ -683,6 +663,9 @@ impl RenderOnce for ColorSlider {
                 .shadow(color_track_shadows()),
         );
 
+        // React Aria moves the thumb with left/top. HeroUI transitions only
+        // transform and shadow. Interpolating this offset would make the
+        // visible thumb trail its hit target and the reported channel value.
         // A vertical slider's zero end is at the bottom, so the offset is
         // measured from the far edge.
         let travel = (f32::from(self.length) - COLOR_SLIDER_TRACK_INSET_PX * 2.0).max(0.0);
@@ -745,7 +728,7 @@ impl RenderOnce for ColorSlider {
                     gpui::CursorStyle::OpenHand
                 })
             })
-            .child(thumb_motion.render(thumb_visual, px(travel), vertical));
+            .child(thumb_visual);
         if !self.is_disabled {
             let hovered = thumb_hovered;
             thumb = thumb.on_hover(move |is_hovered, _, cx| {
@@ -983,10 +966,14 @@ impl RenderOnce for ColorSlider {
         let thumb_range = a11y::Range::new(min as f64, max as f64, raw as f64)
             .step(slider_step)
             .text(Some(value_text));
-        track = track
-            .a11y_named(a11y::Role::Slider, &a11y::Name::maybe(Some(slider_name)))
-            .a11y_range(&thumb_range)
-            .a11y_orientation(self.orientation);
+        track = track.map(|el| {
+            a11y::observe(el, cx, Some(&focus_handle), |el| {
+                el.a11y_named(a11y::Role::Slider, &a11y::Name::maybe(Some(slider_name)))
+                    .a11y_range(&thumb_range)
+                    .a11y_state(ControlState::disabled(self.is_disabled))
+                    .a11y_orientation(self.orientation)
+            })
+        });
         if !self.is_disabled {
             track = util::record_focus_bounds(track, &focus_handle, window, cx);
         }
@@ -1007,10 +994,7 @@ impl RenderOnce for ColorSlider {
             // which is what a caller needs to draw a swatch or a different
             // unit.
             Some(render) => render(self.value, &display),
-            None => div()
-                .text_color(cx.colors().muted)
-                .child(display)
-                .into_any_element(),
+            None => div().child(display).into_any_element(),
         };
 
         div()
@@ -1028,21 +1012,12 @@ impl RenderOnce for ColorSlider {
                     .text_size(px(14.))
                     .line_height(px(20.))
                     .font_weight(gpui::FontWeight::MEDIUM)
-                    .child(
-                        div()
-                            .text_color(cx.colors().foreground)
-                            .child(self.channel.localized_label(cx)),
-                    )
-                    // The disabled root dims Output through status-disabled,
-                    // while the stylesheet restores Label to full opacity.
-                    .child(
-                        div()
-                            .when(self.is_disabled, |output| {
-                                output.opacity(cx.layout().disabled_opacity)
-                            })
-                            .font_features(util::tabular_font_features())
-                            .child(output),
-                    ),
+                    .text_color(cx.colors().foreground)
+                    // CSS resets the label's *own* opacity to 1. The root's
+                    // disabled opacity still applies to both label and output.
+                    .when(self.is_disabled, |row| row.opacity(cx.layout().disabled_opacity))
+                    .child(div().child(self.channel.localized_label(cx)))
+                    .child(div().font_features(util::tabular_font_features()).child(output)),
             )
             .child(track)
     }
@@ -1124,3 +1099,65 @@ pub(super) fn slider_color_from_drag(
 }
 
 // ---------------------------------------------------------------------------
+
+#[cfg(test)]
+mod disabled_ramp_tests {
+    use super::*;
+
+    fn hue() -> DisabledRamp {
+        DisabledRamp {
+            value: PickerColor::hsb(200., 1., 1.),
+            space: ColorSpace::Hsl,
+            channel: ColorChannel::Hue,
+            length: 200.,
+            vertical: false,
+            thumb: 0.5,
+        }
+    }
+
+    #[test]
+    fn hue_endpoints_and_intermediate_colors_are_orientation_independent() {
+        let horizontal = hue().texture().image;
+        let vertical = DisabledRamp {
+            vertical: true,
+            ..hue()
+        }
+        .texture()
+        .image;
+        let row = horizontal.as_bytes(0).unwrap().as_chunks::<4>().0;
+        let column = vertical.as_bytes(0).unwrap().as_chunks::<4>().0;
+        for (x, pixel) in row.iter().take(400).enumerate() {
+            assert_eq!(*pixel, column[(399 - x) * 40]);
+            if !(20..380).contains(&x) {
+                assert_eq!(*pixel, [0, 0, 255, 255]);
+            }
+        }
+        assert!((126..=131).contains(&row[50][1]));
+        assert_eq!(row[50][2], 255);
+    }
+
+    #[test]
+    fn disabled_alpha_bakes_the_checkerboard_and_clears_only_the_resting_thumb() {
+        let ramp = DisabledRamp {
+            value: PickerColor::hsb(0., 1., 1.),
+            channel: ColorChannel::Alpha,
+            ..hue()
+        };
+        let image = ramp.texture().image;
+        let pixels = image.as_bytes(0).unwrap().as_chunks::<4>().0;
+        assert_eq!(pixels[0], [239, 239, 239, 255]);
+        assert_eq!(pixels[16], [247, 247, 247, 255]);
+        assert_eq!(pixels[399], [0, 0, 255, 255]);
+        assert_eq!(pixels[20 * 400 + 200], [0; 4]);
+        assert_eq!(pixels[20 * 400 + 216][3], 255);
+        let shifted = DisabledRamp {
+            thumb: 0.25,
+            ..ramp
+        };
+        assert!(shifted != ramp);
+        assert_eq!(
+            shifted.texture().image.as_bytes(0).unwrap()[(20 * 400 + 200) * 4 + 3],
+            255
+        );
+    }
+}

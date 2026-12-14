@@ -78,8 +78,12 @@ def write_json_atomic(path, value):
 def source_snapshot(root):
     """Conservative invalidation: any rendering/input/source change needs review."""
     files = set()
-    for suffix in ('.py', '.ps1', '.sh'):
+    for suffix in ('.py', '.ps1', '.sh', '.swift'):
         files.update(p for p in (root / '.shots').glob('*' + suffix) if p.is_file())
+    # Only capture sources and locks, never their installed dependency trees.
+    files.update(p for p in (root / '.shots/reference').glob('*')
+                 if p.is_file() and p.suffix in ('.mjs', '.json', '.py'))
+    files.update(p for p in (root / '.shots/reference/supplemental').rglob('*.tsx') if p.is_file())
     for directory in ('crates', 'gallery/src'):
         files.update(p for p in (root / directory).rglob('*.rs') if p.is_file())
         files.update(p for p in (root / directory).rglob('Cargo.toml') if p.is_file())
@@ -391,10 +395,58 @@ def validate_runs(inventory, root):
             raise ValueError(f'stale scripted run: {path}')
 
 
+def unique(entries):
+    out = {}
+    for key, value in entries:
+        if key in out:
+            raise ValueError(f'duplicate key: {key}')
+        out[key] = value
+    return out
+
+
+def evidence_run(doc, key):
+    """Resolve literal run IDs and nested paths without guessing between matches."""
+    if not isinstance(doc, dict) or not isinstance(key, str) or not key.strip():
+        return None
+
+    def matches(table, path):
+        if not isinstance(table, dict):
+            return
+        if path in table:
+            yield table[path]
+        for index, char in enumerate(path):
+            if char in '/.' and path[:index] in table:
+                yield from matches(table[path[:index]], path[index + 1:])
+
+    tables = (doc, doc.get('runs'), doc.get('loopChecks', {}).get('sequences'))
+    found = [r for table in tables for r in matches(table, key)]
+    if len(found) > 1:
+        raise ValueError(f'ambiguous evidence run: {key}')
+    return found[0] if found else None
+
+
+def run_conflicts(specimen, run):
+    """A matching file digest alone does not establish which recording was used."""
+    steps = run if isinstance(run, list) else [run]
+    if not steps or any(not isinstance(step, dict) or not step for step in steps):
+        return {'unresolved-run'}
+    config = specimen.get('configuration', {})
+    heading = specimen.get('port', {}).get('gallerySection')
+    issues = set()
+    for step in steps:
+        for field in ('theme', 'viewport', 'motion', 'fps'):
+            if field in step and field in config and step[field] != config[field]:
+                issues.add('conflicting-' + field)
+        if heading and 'section' in step and step['section'] != heading:
+            issues.add('conflicting-section')
+    return issues
+
+
 def validate_specimens(inventory, root):
     if inventory.get('verification_sha256') != verification_fingerprint(inventory):
         raise ValueError('inventory verification fingerprint does not match its inputs')
     validate_runs(inventory, root)
+    hashes, recordings = {}, {}
     seen = set()
     for specimen in inventory.get('specimens', []):
         sid = specimen['id']
@@ -412,11 +464,23 @@ def validate_specimens(inventory, root):
             if not evidence:
                 raise ValueError(f'{sid}: missing {surface} evidence')
             for item in evidence:
+                if not isinstance(item, dict) or not item.get('path') or not item.get('sha256'):
+                    raise ValueError(f'{sid}: unhashed {surface} evidence')
                 path = (root / item['path']).resolve()
                 if not path.is_relative_to(root.resolve()) or not path.is_file():
                     raise ValueError(f'{sid}: evidence must be a repository file')
-                if digest(path.read_bytes()) != item['sha256']:
+                if path not in hashes or ('run' in item and path not in recordings):
+                    data = path.read_bytes()
+                    hashes[path] = digest(data)
+                    if 'run' in item:
+                        recordings[path] = json.loads(data, object_pairs_hook=unique)
+                if hashes[path] != item['sha256']:
                     raise ValueError(f'{sid}: stale {surface} evidence: {item["path"]}')
+                if 'run' in item:
+                    run = evidence_run(recordings[path], item['run'])
+                    issues = run_conflicts(specimen, run)
+                    if issues:
+                        raise ValueError(f'{sid}: {surface} run {item["run"]!r}: {sorted(issues)}')
 
 
 def main():

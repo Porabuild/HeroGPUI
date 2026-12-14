@@ -3,6 +3,128 @@
 
 use super::*;
 
+/// Keep the same editors mounted when crossing the md breakpoint.
+#[derive(gpui::IntoElement)]
+struct ProgressScale {
+    bar: h::ProgressBar,
+    options: gpui::Div,
+}
+
+impl RenderOnce for ProgressScale {
+    fn render(self, window: &mut gpui::Window, _cx: &mut gpui::App) -> impl IntoElement {
+        let wide = window.viewport_size().width >= px(768.);
+        gpui::div()
+            .w_full()
+            .flex()
+            .map(|el| {
+                if wide {
+                    el.items_center().gap(px(40.))
+                } else {
+                    el.flex_col().gap(px(24.))
+                }
+            })
+            .child(
+                gpui::div()
+                    .flex()
+                    .justify_center()
+                    .max_w(px(448.))
+                    .map(|el| if wide { el.flex_1() } else { el.w_full() })
+                    .child(gpui::div().w_full().max_w(px(208.)).child(self.bar)),
+            )
+            .child(if wide {
+                h::Separator::new()
+                    .orientation(Orientation::Vertical)
+                    .sx(|el| el.h_auto().self_stretch())
+            } else {
+                h::Separator::new()
+            })
+            .child(self.options)
+    }
+}
+
+// Keep the draft intact during ordinary edits. Only a bound crossing the
+// current value should rewrite the displayed number.
+fn sync_progress_bounds(
+    state: &gpui::Entity<h::NumberState>,
+    min: f64,
+    max: f64,
+    cx: &mut gpui::App,
+) {
+    state.update(cx, |number, cx| {
+        number.set_range(min, max);
+        let value = number.value();
+        if value < min || value > max {
+            number.set_value(value, cx);
+        }
+        cx.notify();
+    });
+}
+
+#[derive(gpui::IntoElement)]
+struct SkeletonAnimationGrid(Vec<AnyElement>);
+
+fn skeleton_columns(width: gpui::Pixels) -> u16 {
+    if width >= px(1024.) {
+        3
+    } else if width >= px(640.) {
+        2
+    } else {
+        1
+    }
+}
+
+impl RenderOnce for SkeletonAnimationGrid {
+    fn render(self, window: &mut gpui::Window, _cx: &mut gpui::App) -> impl IntoElement {
+        gpui::div()
+            .w_full()
+            .max_w(px(576.))
+            .grid()
+            .grid_cols(skeleton_columns(window.viewport_size().width))
+            .gap(px(24.))
+            .children(self.0)
+    }
+}
+
+/// The tagged example places its action under the description below
+/// Tailwind's sm breakpoint. Keep one button and one focus stop per alert.
+#[derive(gpui::IntoElement)]
+struct AlertWithAction {
+    alert: h::Alert,
+    details: Option<AnyElement>,
+    action: h::Button,
+}
+
+impl AlertWithAction {
+    fn stacked(width: gpui::Pixels) -> bool {
+        width < px(640.)
+    }
+}
+
+impl RenderOnce for AlertWithAction {
+    fn render(self, window: &mut gpui::Window, _cx: &mut gpui::App) -> impl IntoElement {
+        let Self {
+            mut alert,
+            details,
+            action,
+        } = self;
+        if Self::stacked(window.viewport_size().width) {
+            alert.description_content(
+                gpui::div()
+                    .flex()
+                    .flex_col()
+                    .items_start()
+                    .children(details)
+                    .child(gpui::div().mt(px(8.)).child(action)),
+            )
+        } else {
+            if let Some(details) = details {
+                alert = alert.description_content(details);
+            }
+            alert.child(action)
+        }
+    }
+}
+
 impl Gallery {
     // Feedback
     // -----------------------------------------------------------------------
@@ -18,84 +140,87 @@ impl Gallery {
                     // v3's alert wall: default, accent with an action, danger
                     // with steps, a title-only success with a close button, a
                     // custom spinner indicator and a warning.
-                    specimen_body("alert-main", wide_col(vec![
-                        h::Alert::new("New features available")
-                            .description(ALERT_USAGE_DESCRIPTION)
-                            .into_any_element(),
-                        h::Alert::new("Update available")
-                            .status(Color::Accent)
-                            .description(
-                                "A new version of the application is available. Please \
-                                 refresh to get the latest features and bug fixes.",
-                            )
-                            .child(
-                                h::Button::new("alert-refresh")
+                    specimen_body("alert-main", gpui::div()
+                        .id("alert-usage-scroll")
+                        .w_full().max_w(px(576.)).max_h_full().overflow_y_scroll()
+                        .child(wide_col(vec![
+                            h::Alert::new("New features available")
+                                .description(ALERT_USAGE_DESCRIPTION)
+                                .into_any_element(),
+                            AlertWithAction {
+                                alert: h::Alert::new("Update available")
+                                    .status(Color::Accent)
+                                    .description(
+                                        "A new version of the application is available. Please \
+                                         refresh to get the latest features and bug fixes.",
+                                    ),
+                                details: None,
+                                action: h::Button::new("alert-refresh")
                                     .label("Refresh")
                                     .size(Size::Sm)
                                     .variant(Variant::Primary),
-                            )
-                            .into_any_element(),
-                        h::Alert::new("Unable to connect to server")
-                            .status(Color::Danger)
-                            .description(
-                                "We're experiencing connection issues. Please try the \
-                                 following:",
-                            )
-                            // v3's `<ul class="mt-2 list-inside list-disc
-                            // space-y-1 text-sm">` inside `Alert.Description`;
-                            // gpui has no list-style, so each row draws its
-                            // own disc.
-                            .description_content({
-                                let muted = cx.colors().muted;
-                                let item = |text: &'static str| {
+                            }.into_any_element(),
+                            AlertWithAction {
+                                alert: h::Alert::new("Unable to connect to server")
+                                    .status(Color::Danger)
+                                    .description(
+                                        "We're experiencing connection issues. Please try the \
+                                         following:",
+                                    ),
+                                // v3's `<ul class="mt-2 list-inside list-disc
+                                // space-y-1 text-sm">` inside `Alert.Description`;
+                                // gpui has no list-style, so each row draws its
+                                // own disc.
+                                details: Some({
+                                    let muted = cx.colors().muted;
+                                    let item = |text: &'static str| {
+                                        gpui::div()
+                                            .flex()
+                                            .flex_row()
+                                            .child(gpui::div().flex_shrink_0().w(px(20.)).h(px(20.))
+                                                .flex().items_center()
+                                                .child(gpui::div().size(px(4.)).rounded_full().bg(muted)))
+                                            .child(gpui::div().child(text))
+                                            .into_any_element()
+                                    };
                                     gpui::div()
+                                        .mt(px(8.))
                                         .flex()
-                                        .flex_row()
+                                        .flex_col()
                                         .gap(px(4.))
-                                        .child(gpui::div().flex_shrink_0().child("•"))
-                                        .child(gpui::div().child(text))
+                                        .text_size(px(14.))
+                                        .line_height(px(20.))
+                                        .text_color(muted)
+                                        .child(item("Check your internet connection"))
+                                        .child(item("Refresh the page"))
+                                        .child(item("Clear your browser cache"))
                                         .into_any_element()
-                                };
-                                gpui::div()
-                                    .mt(px(8.))
-                                    .flex()
-                                    .flex_col()
-                                    .gap(px(4.))
-                                    .text_size(px(14.))
-                                    .line_height(px(20.))
-                                    .text_color(muted)
-                                    .child(item("Check your internet connection"))
-                                    .child(item("Refresh the page"))
-                                    .child(item("Clear your browser cache"))
-                                    .into_any_element()
-                            })
-                            .child(
-                                h::Button::new("alert-retry")
+                                }),
+                                action: h::Button::new("alert-retry")
                                     .label("Retry")
                                     .size(Size::Sm)
                                     .variant(Variant::Danger),
-                            )
-                            .into_any_element(),
-                        h::Alert::new("Profile updated successfully")
-                            .status(Color::Success)
-                            .child(h::CloseButton::new("alert-success-close"))
-                            .into_any_element(),
-                        h::Alert::new("Processing your request")
-                            .status(Color::Accent)
-                            .description(
-                                "Please wait while we sync your data. This may take a few \
-                                 moments.",
-                            )
-                            .indicator(h::Spinner::new("alert-spinner").size(h::SpinnerSize::Sm))
-                            .into_any_element(),
-                        h::Alert::new("Scheduled maintenance")
-                            .status(Color::Warning)
-                            .description(
-                                "Our services will be unavailable on Sunday, March 15th \
-                                 from 2:00 AM to 6:00 AM UTC for scheduled maintenance.",
-                            )
-                            .into_any_element(),
-                    ]), cx),
+                            }.into_any_element(),
+                            h::Alert::new("Profile updated successfully")
+                                .status(Color::Success)
+                                .child(h::CloseButton::new("alert-success-close"))
+                                .into_any_element(),
+                            h::Alert::new("Processing your request")
+                                .status(Color::Accent)
+                                .description(
+                                    "Please wait while we sync your data. This may take a few \
+                                     moments.",
+                                )
+                                .indicator(h::Spinner::new("alert-spinner").size(h::SpinnerSize::Sm))
+                                .into_any_element(),
+                            h::Alert::new("Scheduled maintenance")
+                                .status(Color::Warning)
+                                .description(
+                                    "Our services will be unavailable on Sunday, March 15th \
+                                     from 2:00 AM to 6:00 AM UTC for scheduled maintenance.",
+                                )
+                                .into_any_element(),
+                        ])).into_any_element(), cx),
                 ),
                 (
                     "Colors",
@@ -163,7 +288,6 @@ impl Gallery {
     }
 
     pub fn page_meter(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let value = self.meter_value;
         component_doc_page!(
             "Meter",
             crate::pages::Page::Meter.description(),
@@ -182,57 +306,61 @@ impl Gallery {
                 ),
                 (
                     "Sizes",
-                    col(Size::ALL
-                        .iter()
-                        .enumerate()
-                        .map(|(index, s)| {
-                            let key = format!("meter-size-{s:?}");
-                            specimen_body(&key, fixed_demo(256., h::Meter::new(("meter-size", index), value).size(*s)), cx)
+                    gpui::div().flex().flex_col().gap(px(24.)).children(
+                        [
+                            (Size::Sm, "Small", 40., Color::Success),
+                            (Size::Md, "Medium", 60., Color::Accent),
+                            (Size::Lg, "Large", 80., Color::Warning),
+                        ].into_iter().enumerate().map(|(index, (size, label, amount, color))| {
+                            let key = format!("meter-size-{size:?}");
+                            specimen_body(&key, fixed_demo(256., h::Meter::new(("meter-size", index), amount)
+                                .size(size).label(label).show_value(true).color(color)), cx)
                         })
-                        .els()),
+                    ).into_any_element(),
                 ),
                 (
                     "Colors",
-                    col(Color::ALL
-                        .iter()
-                        .enumerate()
-                        .map(|(index, c)| {
+                    gpui::div().flex().flex_col().gap(px(24.)).children(
+                        Color::ALL.iter().enumerate().map(|(index, c)| {
                             let key = format!("meter-color-{c:?}");
-                            specimen_body(&key, fixed_demo(256., h::Meter::new(("meter-color", index), value).color(*c)), cx)
+                            specimen_body(&key, fixed_demo(256., h::Meter::new(("meter-color", index), 50.)
+                                .color(*c).label(c.label()).show_value(true)), cx)
                         })
-                        .els()),
+                    ).into_any_element(),
                 ),
                 (
                     "Without Label",
                     specimen_body("meter-no-label", col(vec![fixed_demo(
                         256.,
-                        h::Meter::new("meter-no-label", value)
+                        h::Meter::new("meter-no-label", 45.).aria_label("Storage usage")
                     )]), cx),
                 ),
                 (
                     "Custom Value Scale",
                     specimen_body("meter-custom-scale", col(vec![fixed_demo(
                         256.,
-                        h::Meter::new("meter-custom-scale", 320.)
+                        h::Meter::new("meter-custom-scale", 750.)
                             .min_value(0.)
-                            .max_value(500.)
-                            .label("Storage")
+                            .max_value(1000.)
+                            .label("Revenue")
                             .show_value(true)
-                            .format_options(herogpui_core::NumberFormat::unit("GB")),
+                            .format_options(herogpui_core::NumberFormat::currency("USD")),
                     )]), cx),
                 ),
                 (
                     "Styling Overrides",
-                    "`radius(px)` replaces the track's default corner.",
-                    specimen_body("meter-styling", col(vec![gpui::div()
-                        .w(px(256.))
-                        .child(
-                            h::Meter::new("meter-override", value)
-                                .label("Disk usage")
-                                .radius(px(4.))
-                                .show_value(true),
-                        )
-                        .into_any_element()]), cx),
+                    "Round both ends of the track and use a warning fill with a muted value.",
+                    specimen_body("meter-styling", {
+                        let muted = cx.colors().muted;
+                        fixed_demo(256., h::Meter::new("meter-override", self.meter_value)
+                            .aria_label("Storage used")
+                            .label("Storage used")
+                            .color(Color::Warning)
+                            .radius(px(4.))
+                            .show_value(true)
+                            .value_content(move |_, text| gpui::div().text_color(muted)
+                                .child(text.to_owned()).into_any_element()))
+                    }, cx),
                 ),
             ],
             cx,
@@ -259,48 +387,45 @@ impl Gallery {
                 ),
                 (
                     "Sizes",
-                    col(vec![
+                    gpui::div().flex().flex_col().gap(px(24.)).children([
                         specimen_body("progress-size-Sm", fixed_demo(
                             256.,
                             h::ProgressBar::new("progress-size-sm")
                                 .value(40.0)
-                                .size(Size::Sm),
+                                .size(Size::Sm).label("Small").show_value_label(true),
                         ), cx),
                         specimen_body("progress-size-Md", fixed_demo(
                             256.,
                             h::ProgressBar::new("progress-size-md")
                                 .value(60.0)
-                                .size(Size::Md),
+                                .size(Size::Md).label("Medium").show_value_label(true),
                         ), cx),
                         specimen_body("progress-size-Lg", fixed_demo(
                             256.,
                             h::ProgressBar::new("progress-size-lg")
                                 .value(80.0)
-                                .size(Size::Lg),
+                                .size(Size::Lg).label("Large").show_value_label(true),
                         ), cx),
-                    ]),
+                    ]).into_any_element(),
                 ),
                 (
                     "Colors",
-                    col(Color::ALL
-                        .iter()
-                        .enumerate()
-                        .map(|(index, c)| {
+                    gpui::div().flex().flex_col().gap(px(24.)).children(
+                        Color::ALL.iter().enumerate().map(|(index, c)| {
                             let key = format!("progress-color-{c:?}");
                             specimen_body(&key, fixed_demo(
                                 256.,
                                 h::ProgressBar::new(("progress-color", index))
-                                    .value(65.0)
-                                    .color(*c),
+                                    .value(50.).color(*c).label(c.label()).show_value_label(true),
                             ), cx)
                         })
-                        .els()),
+                    ).into_any_element(),
                 ),
                 (
                     "Without Label",
                     specimen_body("progress-no-label", col(vec![fixed_demo(
                         256.,
-                        h::ProgressBar::new("progress-no-label").value(65.0),
+                        h::ProgressBar::new("progress-no-label").value(45.).aria_label("Loading progress"),
                     )]), cx),
                 ),
                 (
@@ -309,35 +434,85 @@ impl Gallery {
                         256.,
                         h::ProgressBar::new("progress-indeterminate")
                             .is_indeterminate(true)
-                            .label("Uploading"),
+                            .label("Loading..."),
                     )]), cx),
                 ),
                 (
                     "Custom Value Scale",
-                    specimen_body("progress-custom-scale", col(vec![fixed_demo(
-                        256.,
-                        h::ProgressBar::new("progress-custom-scale")
-                            .value(320.0)
-                            .min_value(0.0)
-                            .max_value(500.0)
-                            .label("Downloaded")
-                            .show_value_label(true)
-                            .format_options(herogpui_core::NumberFormat::unit("MB")),
-                    )]), cx),
+                    specimen_body("progress-custom-scale", {
+                        let value = self.demo_number("progress-value", 750., 0., 1000., 1., cx);
+                        let minimum = self.demo_number("progress-min", 0., 0., 999., 1., cx);
+                        let maximum = self.demo_number("progress-max", 1000., 1., 2000., 1., cx);
+                        // Empty numerical drafts are NaN. Keep the last valid
+                        // limits until the user supplies another finite bound.
+                        let (min, max) = value.read(cx).range();
+                        let current = value.read(cx).value().max(min).min(max);
+                        let choice = self.demo_text_value("progress-format");
+                        let (selected, format) = match choice.as_str() {
+                            "currency" => ("currency", h::NumberFormat::currency("USD")),
+                            "decimal" => ("decimal", h::NumberFormat::decimal()),
+                            "unit" => ("unit", h::NumberFormat::unit("mile")),
+                            _ => ("percent", h::NumberFormat::percent()),
+                        };
+                        let bar = h::ProgressBar::new("progress-custom-scale")
+                            .aria_label("Revenue").label("Progress")
+                            .value(current as f32).min_value(min as f32).max_value(max as f32)
+                            .show_value_label(true).format_options(format);
+                        let lower_target = value.clone();
+                        let upper_target = value.clone();
+                        let options = gpui::div().flex().flex_col().gap(px(12.)).w(px(208.)).max_w_full()
+                            .child(gpui::div().text_size(px(12.)).line_height(px(16.))
+                                .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().muted).child("Options"))
+                            .child(h::NumberField::new(value).label("Value")
+                                .variant(FieldVariant::Secondary).full_width(true)
+                                .on_change(cx.listener(|_, _: &f64, _, cx| cx.notify())))
+                            .child(h::NumberField::new(minimum).label("Min Value").max_value(max - 1.)
+                                .variant(FieldVariant::Secondary).full_width(true)
+                                .on_change(cx.listener(move |_, next: &f64, _, cx| {
+                                    if next.is_finite() {
+                                        let (_, upper) = lower_target.read(cx).range();
+                                        sync_progress_bounds(&lower_target, *next, upper, cx);
+                                        cx.notify();
+                                    }
+                                })))
+                            .child(h::NumberField::new(maximum).label("Max Value").min_value(min + 1.)
+                                .variant(FieldVariant::Secondary).full_width(true)
+                                .on_change(cx.listener(move |_, next: &f64, _, cx| {
+                                    if next.is_finite() {
+                                        let (lower, _) = upper_target.read(cx).range();
+                                        sync_progress_bounds(&upper_target, lower, *next, cx);
+                                        cx.notify();
+                                    }
+                                })))
+                            .child(h::Select::new("progress-format", [
+                                ("currency", "Currency"), ("percent", "Percent"),
+                                ("decimal", "Decimal"), ("unit", "Unit"),
+                            ].into_iter().map(|(key, label)| h::PickerItem::new(key, label)).collect())
+                                .label("Format").variant(FieldVariant::Secondary).full_width(true)
+                                .value(Some(selected.into()))
+                                .on_change(cx.listener(|this, key: &Option<SharedString>, _, cx| {
+                                    if let Some(key) = key {
+                                        this.set_demo_text_value("progress-format", key.to_string());
+                                        cx.notify();
+                                    }
+                                })));
+                        ProgressScale { bar, options }.into_any_element()
+                    }, cx),
                 ),
                 (
                     "Styling Overrides",
-                    "`radius(px)` replaces the track's default corner.",
-                    specimen_body("progress-styling", col(vec![gpui::div()
-                        .w(px(256.))
-                        .child(
-                            h::ProgressBar::new("progress-override")
-                                .value(65.0)
-                                .label("Uploading")
-                                .radius(px(4.))
-                                .show_value_label(true),
-                        )
-                        .into_any_element()]), cx),
+                    "Round the track and display the upload percentage in smaller muted text.",
+                    specimen_body("progress-styling", {
+                        let muted = cx.colors().muted;
+                        fixed_demo(256., h::ProgressBar::new("progress-override")
+                            .value(45.)
+                            .aria_label("Upload progress").label("Uploading resume.pdf")
+                            .color(Color::Accent)
+                            .radius(px(4.))
+                            .show_value_label(true)
+                            .value_content(move |_, text, _| gpui::div().text_size(px(12.)).line_height(px(16.))
+                                .text_color(muted).child(text.to_owned()).into_any_element()))
+                    }, cx),
                 ),
             ],
             cx,
@@ -354,44 +529,41 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    specimen_body("progress-circle-main", row(vec![h::ProgressCircle::new().value(60.).into_any_element()]), cx),
+                    specimen_body("progress-circle-main", row(vec![h::ProgressCircle::new().id("progress-circle-main").aria_label("Loading").value(60.).into_any_element()]), cx),
                 ),
                 (
                     "Sizes",
-                    row(vec![
-                        specimen_body("progress-circle-size-Sm", h::ProgressCircle::new()
-                            .value(70.0)
-                            .size(Size::Sm)
-                            .into_any_element(), cx),
-                        specimen_body("progress-circle-size-Md", h::ProgressCircle::new()
-                            .value(70.0)
-                            .size(Size::Md)
-                            .into_any_element(), cx),
-                        specimen_body("progress-circle-size-Lg", h::ProgressCircle::new()
-                            .value(70.0)
-                            .size(Size::Lg)
-                            .into_any_element(), cx),
-                    ]),
+                    gpui::div().flex().items_center().gap(px(24.)).children(
+                        [(Size::Sm, 40.), (Size::Md, 60.), (Size::Lg, 80.)]
+                            .map(|(size, value)| {
+                                let key = format!("progress-circle-size-{size:?}");
+                                specimen_body(&key, h::ProgressCircle::new()
+                                    .id(SharedString::from(key.clone()))
+                                    .aria_label("Loading")
+                                    .value(value)
+                                    .size(size)
+                                    .into_any_element(), cx)
+                            })
+                    ).into_any_element(),
                 ),
                 (
                     "Colors",
-                    row(Color::ALL
-                        .iter()
-                        .map(|c| {
-                                {
-                                    let key = format!("progress-circle-color-{c:?}");
-                                    specimen_body(&key, spec(
-                                        c.label(),
-                                        h::ProgressCircle::new().value(70.0).color(*c),
-                                        cx,
-                                    ), cx)
-                                }
+                    gpui::div().flex().items_center().gap(px(24.)).children(
+                        Color::ALL.iter().map(|c| {
+                            let key = format!("progress-circle-color-{c:?}");
+                            specimen_body(&key, h::ProgressCircle::new()
+                                .id(SharedString::from(key.clone()))
+                                .aria_label(c.label())
+                                .value(60.)
+                                .color(*c)
+                                .into_any_element(), cx)
                         })
-                        .collect()),
+                    ).into_any_element(),
                 ),
                 (
                     "Indeterminate",
                     specimen_body("progress-circle-indeterminate", row(vec![h::ProgressCircle::new()
+                        .id("progress-circle-indeterminate").aria_label("Loading")
                         .is_indeterminate(true)
                         .into_any_element()]), cx),
                 ),
@@ -401,34 +573,30 @@ impl Gallery {
                         .flex()
                         .items_center()
                         .gap(px(12.))
-                        .child(h::ProgressCircle::new().value(75.))
+                        .child(h::ProgressCircle::new().id("progress-circle-label").aria_label("Loading").value(75.))
                         .child(gpui::div().text_size(px(14.)).child("75% Complete"))
                         .into_any_element()]), cx),
                 ),
                 (
-                    "Custom SVG Props", "The stroke keeps a fixed 4/36 view-box ratio as the circle scales; custom SVG attributes are not exposed by this canvas-backed port.",
-                    col(vec![
-                        row(Size::ALL
-                            .iter()
-                            .map(|sz| {
-                                {
-                                    let key = format!("progress-circle-size-{sz:?}");
-                                    specimen_body(&key, spec(
-                                        sz.label(),
-                                        h::ProgressCircle::new().value(60.).size(*sz),
-                                        cx,
-                                    ), cx)
-                                }
+                    "Custom SVG Props", "The track and fill share a stroke width in the 36-unit view box. The outer diameter stays fixed.",
+                    gpui::div().flex().items_end().gap(px(24.)).children(
+                        [(Size::Sm, "Thin circle", 2.), (Size::Md, "Default circle", 4.), (Size::Lg, "Thick circle", 6.)]
+                            .map(|(key, label, width)| {
+                                let ring = h::ProgressCircle::new()
+                                    .id(SharedString::from(format!("progress-svg-{key:?}")))
+                                    .aria_label(label)
+                                    .value(60.)
+                                    .stroke_width(width);
+                                specimen_body(&format!("progress-circle-size-{key:?}"), ring.into_any_element(), cx)
                             })
-                            .collect()),
-                    ]),
+                    ).into_any_element(),
                 ),
                 (
                     "Value Transition",
                     "Determinate value changes interpolate the retained arc over HeroUI's 300ms ease-out stroke transition; reduced motion settles directly.",
                     specimen_body("progress-circle-transition", row(vec![
                         h::ProgressCircle::new()
-                            .id("progress-circle-transition-ring")
+                            .id("progress-circle-transition-ring").aria_label("Loading")
                             .value(circle_value)
                             .into_any_element(),
                         h::Button::new("progress-circle-transition-toggle")
@@ -455,46 +623,82 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    // v3: a `shadow-panel` `w-[250px] rounded-lg p-4` frame
+                    // The pinned stylesheet has no shadow-panel utility. A transparent frame
                     // holding an `h-32` block and three `h-3` bars at 3/5, 4/5
                     // and 2/5 of the 218px content width.
-                    specimen_body("skeleton-main", col(vec![gpui::div()
-                        .w(px(250.))
-                        .p(px(16.))
-                        .flex()
-                        .flex_col()
-                        .gap(px(20.))
-                        .rounded(px(8.))
-                        .shadow(cx.layout().surface_shadow.clone())
-                        .child(h::Skeleton::new().w(px(218.)).h(px(128.)).radius(px(8.)))
-                        .child(
-                            gpui::div()
-                                .flex()
-                                .flex_col()
-                                .gap(px(12.))
-                                .child(h::Skeleton::new().w(px(130.)).h(px(12.)).radius(px(8.)))
-                                .child(h::Skeleton::new().w(px(174.)).h(px(12.)).radius(px(8.)))
-                                .child(h::Skeleton::new().w(px(87.)).h(px(12.)).radius(px(8.))),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "skeleton-main",
+                        col(vec![gpui::div()
+                            .w(px(250.))
+                            .p(px(16.))
+                            .flex()
+                            .flex_col()
+                            .gap(px(20.))
+                            .rounded(px(8.))
+                            .child(
+                                h::Skeleton::new()
+                                    .id("skeleton-cover")
+                                    .w(px(218.))
+                                    .h(px(128.))
+                                    .radius(px(8.))
+                            )
+                            .child(
+                                gpui::div()
+                                    .flex()
+                                    .flex_col()
+                                    .gap(px(12.))
+                                    .child(
+                                        h::Skeleton::new()
+                                            .id("skeleton-line-0")
+                                            .w(px(218. * 0.6))
+                                            .h(px(12.))
+                                            .radius(px(8.))
+                                    )
+                                    .child(
+                                        h::Skeleton::new()
+                                            .id("skeleton-line-1")
+                                            .w(px(218. * 0.8))
+                                            .h(px(12.))
+                                            .radius(px(8.))
+                                    )
+                                    .child(
+                                        h::Skeleton::new()
+                                            .id("skeleton-line-2")
+                                            .w(px(218. * 0.4))
+                                            .h(px(12.))
+                                            .radius(px(8.))
+                                    ),
+                            )
+                            .into_any_element()]),
+                        cx
+                    ),
                 ),
                 (
                     "Text Content",
-                    specimen_body("skeleton-text", col(vec![gpui::div()
-                        .w(px(420.))
-                        .flex()
-                        .flex_col()
-                        .gap(px(12.))
-                        .children(
-                            [1.0_f32, 0.83, 0.66, 1.0, 0.5]
-                                .into_iter()
-                                .map(|f| h::Skeleton::new().w(px(420. * f)).h(px(16.))),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "skeleton-text",
+                        gpui::div()
+                            .w_full()
+                            .max_w(px(448.))
+                            .flex()
+                            .flex_col()
+                            .gap(px(12.))
+                            .children([6, 5, 4, 6, 3].into_iter().enumerate().map(|(i, sixths)| {
+                                h::Skeleton::new()
+                                    .id(("text-line", i))
+                                    .h(px(16.))
+                                    .radius(px(4.))
+                                    .sx(|el| el.w(gpui::relative(sixths as f32 / 6.)))
+                            }),)
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "User Profile",
-                    specimen_body("skeleton-profile", col(vec![gpui::div()
+                    specimen_body(
+                        "skeleton-profile",
+                        col(vec![gpui::div()
                         .flex()
                         .items_center()
                         .gap(px(12.))
@@ -505,104 +709,197 @@ impl Gallery {
                         .child(
                             gpui::div()
                                 .flex_shrink_0()
-                                .child(h::Skeleton::new().w(px(40.)).h(px(40.)).radius(px(20.))),
+                                .child(h::Skeleton::new().id("skeleton-profile-40").w(px(40.)).h(px(40.)).radius(px(20.))),
                         )
                         .child(
                             gpui::div()
                                 .flex()
                                 .flex_col()
                                 .gap(px(8.))
-                                .child(h::Skeleton::new().w(px(144.)).h(px(12.)))
-                                .child(h::Skeleton::new().w(px(96.)).h(px(12.))),
+                                .child(h::Skeleton::new().id("skeleton-profile-144").w(px(144.)).h(px(12.)).radius(px(8.)))
+                                .child(h::Skeleton::new().id("skeleton-profile-96").w(px(96.)).h(px(12.)).radius(px(8.))),
                         )
-                        .into_any_element()]), cx),
+                        .into_any_element()]),
+                        cx
+                    ),
                 ),
                 (
                     "List Items",
-                    specimen_body("skeleton-list", col((0..3)
-                        .map(|_| {
-                            gpui::div()
-                                .flex()
-                                .items_center()
-                                .gap(px(12.))
-                                .child(h::Skeleton::new().w(px(40.)).h(px(40.)))
-                                .child(
-                                    gpui::div()
-                                        .flex()
-                                        .flex_col()
-                                        .gap(px(8.))
-                                        .child(h::Skeleton::new().w(px(320.)).h(px(12.)))
-                                        .child(h::Skeleton::new().w(px(256.)).h(px(12.))),
-                                )
-                        })
-                        .els()), cx),
+                    specimen_body(
+                        "skeleton-list",
+                        gpui::div()
+                            .w_full()
+                            .max_w(px(384.))
+                            .flex()
+                            .flex_col()
+                            .gap(px(16.))
+                            .children((0..3_usize).map(|i| {
+                                gpui::div()
+                                    .flex()
+                                    .items_center()
+                                    .gap(px(12.))
+                                    .child(
+                                        h::Skeleton::new()
+                                            .id(("list-avatar", i))
+                                            .w(px(40.))
+                                            .h(px(40.))
+                                            .radius(px(8.)),
+                                    )
+                                    .child(
+                                        gpui::div()
+                                            .flex()
+                                            .flex_col()
+                                            .flex_1()
+                                            .min_w_0()
+                                            .gap(px(8.))
+                                            .child(
+                                                h::Skeleton::new()
+                                                    .id(("list-title", i))
+                                                    .h(px(12.))
+                                                    .radius(px(4.)),
+                                            )
+                                            .child(
+                                                h::Skeleton::new()
+                                                    .id(("list-detail", i))
+                                                    .h(px(12.))
+                                                    .radius(px(4.))
+                                                    .sx(|el| el.w(gpui::relative(0.8))),
+                                            ),
+                                    )
+                            }))
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "Grid",
-                    specimen_body("skeleton-grid", col(vec![gpui::div()
-                        .flex()
-                        .flex_wrap()
-                        .gap(px(16.))
-                        .children((0..6).map(|_| h::Skeleton::new().w(px(130.)).h(px(96.))))
-                        .into_any_element()]), cx),
+                    specimen_body(
+                        "skeleton-grid",
+                        gpui::div()
+                            .w_full()
+                            .max_w(px(576.))
+                            .grid()
+                            .grid_cols(3)
+                            .gap(px(16.))
+                            .children((0..3_usize).map(|i| {
+                                h::Skeleton::new()
+                                    .id(("grid-cell", i))
+                                    .h(px(96.))
+                                    .radius(px(12.))
+                            }))
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
-                    "Single Shimmer", "One shimmer runs across a whole group: the animation sits on the parent and is turned off on each child.",
-                    specimen_body("skeleton-single-shimmer", col(vec![
+                    "Single Shimmer",
+                    "One shimmer sweeps from edge to edge across the group. The individual placeholders stay still.",
+                    specimen_body(
+                        "skeleton-single-shimmer",
                         h::Skeleton::new()
-                            .w(px(422.))
+                            .id("shared-shimmer")
                             .h(px(96.))
+                            .radius(px(12.))
+                            .sx(|el| el.w_full().max_w(px(576.)).bg(gpui::transparent_black()))
                             .animation_type(herogpui_theme::SkeletonAnimation::Shimmer)
-                            .child(
-                                gpui::div()
-                                    .flex()
-                                    .gap(px(16.))
-                                    .children((0..3).map(|_| {
-                                        h::Skeleton::new()
-                                            .w(px(130.))
-                                            .h(px(96.))
-                                            .animation_type(herogpui_theme::SkeletonAnimation::None)
-                                    })),
-                            )
+                            .child(gpui::div().grid().grid_cols(3).gap(px(16.)).children(
+                                (0..3_usize).map(|i| {
+                                    h::Skeleton::new()
+                                        .id(("shared-cell", i))
+                                        .h(px(96.))
+                                        .radius(px(12.))
+                                        .animation_type(herogpui_theme::SkeletonAnimation::None)
+                                })
+                            ))
                             .into_any_element(),
-                    ]), cx),
+                        cx
+                    ),
                 ),
                 (
                     "Animation Types",
-                    row(vec![
-                        specimen_body("skeleton-animation-Shimmer", spec(
-                            "Shimmer",
-                            h::Skeleton::new()
-                                .w(px(160.))
-                                .h(px(80.))
-                                .animation_type(herogpui_theme::SkeletonAnimation::Shimmer),
-                            cx,
-                        ), cx),
-                        specimen_body("skeleton-animation-Pulse", spec(
-                            "Pulse",
-                            h::Skeleton::new()
-                                .w(px(160.))
-                                .h(px(80.))
-                                .animation_type(herogpui_theme::SkeletonAnimation::Pulse),
-                            cx,
-                        ), cx),
-                        specimen_body("skeleton-animation-None", spec(
-                            "None",
-                            h::Skeleton::new()
-                                .w(px(160.))
-                                .h(px(80.))
-                                .animation_type(herogpui_theme::SkeletonAnimation::None),
-                            cx,
-                        ), cx),
-                    ]),
+                    SkeletonAnimationGrid(
+                        [
+                            (
+                                "skeleton-animation-Shimmer",
+                                "Shimmer",
+                                herogpui_theme::SkeletonAnimation::Shimmer
+                            ),
+                            (
+                                "skeleton-animation-Pulse",
+                                "Pulse",
+                                herogpui_theme::SkeletonAnimation::Pulse
+                            ),
+                            (
+                                "skeleton-animation-None",
+                                "None",
+                                herogpui_theme::SkeletonAnimation::None
+                            ),
+                        ]
+                        .into_iter()
+                        .map(|(key, title, motion)| {
+                            specimen_body(
+                                key,
+                                gpui::div()
+                                    .flex()
+                                    .flex_col()
+                                    .gap(px(8.))
+                                    .child(
+                                        h::a11y::static_text(key, title, cx)
+                                            .text_size(px(12.))
+                                            .line_height(px(16.))
+                                            .text_color(cx.colors().muted),
+                                    )
+                                    .child(
+                                        gpui::div()
+                                            .flex()
+                                            .flex_col()
+                                            .gap(px(12.))
+                                            .p(px(16.))
+                                            .children(
+                                                [(1., 80.), (0.6, 12.), (0.8, 12.)]
+                                                    .into_iter()
+                                                    .enumerate()
+                                                    .map(|(i, (width, height))| {
+                                                        h::Skeleton::new()
+                                                            .id((key, i))
+                                                            .h(px(height))
+                                                            .radius(px(8.))
+                                                            .animation_type(motion)
+                                                            .sx(|el| el.w(gpui::relative(width)))
+                                                    }),
+                                            ),
+                                    )
+                                    .into_any_element(),
+                                cx,
+                            )
+                        })
+                        .collect()
+                    )
+                    .into_any_element(),
                 ),
                 (
                     "Loading",
-                    specimen_body("skeleton-loading", col(vec![
-                        h::Skeleton::new().w(px(320.)).h(px(16.)).into_any_element(),
-                        h::Skeleton::new().w(px(260.)).h(px(16.)).into_any_element(),
-                        h::Skeleton::new().w(px(180.)).h(px(16.)).into_any_element(),
-                    ]), cx),
+                    specimen_body(
+                        "skeleton-loading",
+                        col(vec![
+                            h::Skeleton::new()
+                                .id("skeleton-loading-320")
+                                .w(px(320.))
+                                .h(px(16.))
+                                .into_any_element(),
+                            h::Skeleton::new()
+                                .id("skeleton-loading-260")
+                                .w(px(260.))
+                                .h(px(16.))
+                                .into_any_element(),
+                            h::Skeleton::new()
+                                .id("skeleton-loading-180")
+                                .w(px(180.))
+                                .h(px(16.))
+                                .into_any_element(),
+                        ]),
+                        cx
+                    ),
                 ),
             ],
             cx,
@@ -695,4 +992,45 @@ impl Gallery {
     }
 
     // -----------------------------------------------------------------------
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[gpui::test]
+    fn progress_scale_updates_display_and_clamps_both_ends(cx: &mut gpui::TestAppContext) {
+        let value = cx.new(|cx| h::NumberState::new(cx, 750.));
+        cx.update(|cx| {
+            for (min, max, expected) in [
+                (0., 1000., 750.),
+                (800., 1000., 800.),
+                (0., 700., 700.),
+                (0., 2000., 700.),
+            ] {
+                sync_progress_bounds(&value, min, max, cx);
+                let number = value.read(cx);
+                assert_eq!(number.range(), (min, max));
+                assert_eq!(number.value(), expected);
+                assert_eq!(number.display_text(), expected.to_string());
+            }
+        });
+    }
+
+    #[test]
+    fn alert_actions_stack_only_below_sm() {
+        for width in [360., 639.] {
+            assert!(AlertWithAction::stacked(px(width)));
+        }
+        for width in [640., 1024.] {
+            assert!(!AlertWithAction::stacked(px(width)));
+        }
+    }
+
+    #[test]
+    fn skeleton_grid_follows_the_tagged_breakpoints() {
+        for (width, expected) in [(360., 1), (639., 1), (640., 2), (1023., 2), (1024., 3)] {
+            assert_eq!(skeleton_columns(px(width)), expected);
+        }
+    }
 }

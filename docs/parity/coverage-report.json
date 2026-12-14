@@ -2,55 +2,55 @@
   "schema_version": 1,
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
-  "inventory_recorded_on": "2026-12-12",
-  "inventory_verification_sha256": "491334c1cefa2bb0204beba2990edaf7ff5b8a8725bcddb1b5ac2b3ed33c7ff8",
-  "source_snapshot_sha256": "30e82932899f23a5d110f0677ec78a1688fa80da31ae198af5e860b0d09b3507",
+  "inventory_recorded_on": "2026-12-14",
+  "inventory_verification_sha256": "c725aef95c33a4745f403b05cb1dbb49ea140e61aa3ef86c1c9da726960aea29",
+  "source_snapshot_sha256": "75be9316c833f0e51f7a9e7f07ab4c94cd8098bb2a90e324734efca10cf38836",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
-    "specimens": 822,
+    "specimens": 1026,
     "verified": 0,
-    "outstanding": 822,
-    "unobserved": 822,
+    "outstanding": 1026,
+    "unobserved": 834,
     "components": 69,
-    "gallery_sections": 815
+    "gallery_sections": 825
   },
   "status_counts": {
-    "implemented-unverified": 7,
+    "implemented-unverified": 9,
     "intentional-deviation": 0,
-    "measured-gap": 0,
+    "measured-gap": 192,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
-    "unreviewed": 815,
+    "unreviewed": 825,
     "verified": 0
   },
   "scope_counts": {
-    "component-state": 4,
+    "component-state": 198,
     "cross-component": 1,
-    "gallery-section": 815,
+    "gallery-section": 825,
     "platform-harness": 2
   },
   "evidence_counts": {
     "upstream": {
-      "specimens_with_evidence": 5,
-      "specimens_missing_evidence": 817
+      "specimens_with_evidence": 199,
+      "specimens_missing_evidence": 827
     },
     "native": {
-      "specimens_with_evidence": 1,
-      "specimens_missing_evidence": 821
+      "specimens_with_evidence": 195,
+      "specimens_missing_evidence": 831
     },
     "wasm": {
-      "specimens_with_evidence": 1,
-      "specimens_missing_evidence": 821
+      "specimens_with_evidence": 195,
+      "specimens_missing_evidence": 831
     },
     "tests": {
-      "specimens_with_evidence": 5,
-      "specimens_missing_evidence": 817
+      "specimens_with_evidence": 199,
+      "specimens_missing_evidence": 827
     },
     "all_surfaces": {
-      "specimens_with_evidence": 1,
-      "specimens_missing_evidence": 821
+      "specimens_with_evidence": 195,
+      "specimens_missing_evidence": 831
     }
   },
   "unobserved_statuses": [
@@ -58,10 +58,1516 @@
     "specified",
     "implemented-unverified"
   ],
-  "measured_gaps": [],
+  "measured_gaps": [
+    {
+      "id": "accordion/faq-layout/faq-dark-full-120",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-reduce-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-full-120",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-reduce-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/rest-dark-1024x681",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-dark-360x640",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-light-1024x681",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-light-360x640",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/usage/pointer-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "alert-dialog/usage/pointer-full-60",
+      "component": "Alert Dialog",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "alert/usage/pointer-full-60",
+      "component": "Alert",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "autocomplete/usage/pointer-full-60",
+      "component": "Autocomplete",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "avatar-group/usage/pointer-full-60",
+      "component": "AvatarGroup",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "avatar/usage/pointer-full-60",
+      "component": "Avatar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "badge/usage/pointer-full-60",
+      "component": "Badge",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "breadcrumbs/usage/pointer-full-60",
+      "component": "Breadcrumbs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button-group/usage/pointer-full-60",
+      "component": "Button Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-cancel-full-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-full-120",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-full-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-reduce-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "calendar/usage/pointer-full-60",
+      "component": "Calendar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "card/usage/pointer-full-60",
+      "component": "Card",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox-group/usage/pointer-full-60",
+      "component": "Checkbox Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-full-120",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-full-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-rapid-full-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-reduce-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "chip/usage/pointer-full-60",
+      "component": "Chip",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "close-button/usage/pointer-full-60",
+      "component": "Close Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-area/usage/pointer-full-60",
+      "component": "Color Area",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-field/usage/pointer-full-60",
+      "component": "Color Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-picker/usage/pointer-full-60",
+      "component": "Color Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-slider/usage/pointer-full-60",
+      "component": "Color Slider",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-swatch-picker/usage/pointer-full-60",
+      "component": "Color Swatch Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-swatch/usage/pointer-full-60",
+      "component": "Color Swatch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "combo-box/usage/pointer-full-60",
+      "component": "Combo Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-field/usage/pointer-full-60",
+      "component": "Date Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-picker/usage/pointer-full-60",
+      "component": "Date Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-range-picker/usage/pointer-dark-full-60",
+      "component": "Date Range Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-range-picker/usage/pointer-full-60",
+      "component": "Date Range Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "disclosure/usage/pointer-full-60",
+      "component": "Disclosure",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "drawer/usage/pointer-full-60",
+      "component": "Drawer",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "drawer/usage/pointer-reduce-60",
+      "component": "Drawer",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "dropdown/usage/pointer-full-60",
+      "component": "Dropdown",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "fieldset/usage/pointer-full-60",
+      "component": "Fieldset",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "form/usage/pointer-full-60",
+      "component": "Form",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "input-group/usage/pointer-full-60",
+      "component": "Input Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "input-otp/usage/edit-usage-full-60",
+      "component": "Input OTP",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "input-otp/usage/edit-usage-reduce-60",
+      "component": "Input OTP",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "input/usage/pointer-full-60",
+      "component": "Input",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "kbd/usage/pointer-full-60",
+      "component": "Kbd",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "label-messages/usage/pointer-full-60",
+      "component": "Label & Messages",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "link/usage/pointer-full-60",
+      "component": "Link",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "list-box/usage/pointer-dark-full-60",
+      "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "list-box/usage/pointer-full-60",
+      "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "meter/usage/pointer-full-60",
+      "component": "Meter",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-dismiss-full-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-full-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-reduce-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "number-field/usage/pointer-full-60",
+      "component": "Number Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "number-field/usage/pointer-hold-full-60",
+      "component": "Number Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "pagination/usage/pointer-full-60",
+      "component": "Pagination",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/custom-styles/pointer-custom-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/interactive-content/pointer-interactive-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/placement/pointer-place-bottom-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/placement/pointer-place-left-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/placement/pointer-place-right-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/placement/pointer-place-top-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/render-function/pointer-render-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/usage/pointer-dismiss-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/usage/pointer-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/with-arrow/pointer-arrow-default-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/with-arrow/pointer-arrow-offset-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-full-120",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-reduce-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-full-120",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-reduce-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-full-120",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-full-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-reduce-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-full-120",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-full-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-reduce-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-full-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "radio-group/usage/pointer-full-60",
+      "component": "Radio Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "range-calendar/usage/pointer-full-60",
+      "component": "Range Calendar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "scroll-shadow/usage/pointer-full-60",
+      "component": "Scroll Shadow",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "search-field/usage/pointer-full-60",
+      "component": "Search Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "select/usage/pointer-dark-full-60",
+      "component": "Select",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "select/usage/pointer-light-full-60",
+      "component": "Select",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "separator/usage/pointer-full-60",
+      "component": "Separator",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "sheet/usage/pointer-full-60",
+      "component": "Sheet",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-512x360-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "slider/usage/pointer-full-60",
+      "component": "Slider",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-full-120",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-full-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-reduce-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-full-120",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-full-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-reduce-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-full-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "surface/usage/pointer-full-60",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "surface/usage/rest-dark-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-dark-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-light-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-light-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-dark-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-dark-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-light-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-light-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "switch/usage/pointer-full-120",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-full-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-rapid-full-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-reduce-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "table/custom-cells/selection-and-sort",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "worker-selection"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-full-120",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-reduce-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-full-120",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-reduce-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/usage/pointer-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "table/variable-row-heights/scroll-1024",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "measured-scroll"
+    },
+    {
+      "id": "table/variable-row-heights/scroll-360",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "measured-scroll"
+    },
+    {
+      "id": "table/virtualization/scroll-1024",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "virtual-scroll"
+    },
+    {
+      "id": "table/virtualization/scroll-360",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "virtual-scroll"
+    },
+    {
+      "id": "tabs/usage/pointer-analytics-full-60",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tabs/usage/pointer-analytics-reduce-60",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tabs/usage/pointer-full-60",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tag-group/usage/pointer-dark-full-60",
+      "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tag-group/usage/pointer-full-60",
+      "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "text-area/full-width/pointer-resize-full-60",
+      "component": "Text Area",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "text-field/controlled/edit-controlled-full-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "text-field/controlled/edit-controlled-reduce-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "text-field/usage/pointer-full-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "text-field/validation/edit-validation-full-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "text-field/validation/edit-validation-reduce-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "time-field/usage/pointer-full-60",
+      "component": "Time Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toast/usage/pointer-full-60",
+      "component": "Toast",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-full-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-rapid-full-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-reduce-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toolbar/usage/pointer-full-60",
+      "component": "Toolbar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tooltip/usage/pointer-full-60",
+      "component": "Tooltip",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "typography/usage/pointer-full-60",
+      "component": "Typography",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    }
+  ],
   "intentional_deviations": [],
   "platform_limits": [],
   "unresolved": [
+    {
+      "id": "accordion/faq-layout/faq-dark-full-120",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-dark-reduce-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-full-120",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/faq-light-reduce-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "accordion/faq-layout/rest-dark-1024x681",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-dark-360x640",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-light-1024x681",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/faq-layout/rest-light-360x640",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "accordion/usage/pointer-full-60",
+      "component": "Accordion",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "alert-dialog/usage/pointer-full-60",
+      "component": "Alert Dialog",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "alert/usage/pointer-full-60",
+      "component": "Alert",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "autocomplete/usage/pointer-full-60",
+      "component": "Autocomplete",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "avatar-group/usage/pointer-full-60",
+      "component": "AvatarGroup",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "avatar/usage/pointer-full-60",
+      "component": "Avatar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "badge/usage/pointer-full-60",
+      "component": "Badge",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "breadcrumbs/usage/pointer-full-60",
+      "component": "Breadcrumbs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button-group/usage/pointer-full-60",
+      "component": "Button Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-cancel-full-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-full-120",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-full-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "button/usage/pointer-reduce-60",
+      "component": "Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
     {
       "id": "button/usage/press-motion",
       "component": "Button",
@@ -75,6 +1581,188 @@
       "scope": "component-state",
       "status": "implemented-unverified",
       "state": "rest-geometry"
+    },
+    {
+      "id": "calendar/usage/pointer-full-60",
+      "component": "Calendar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "card/usage/pointer-full-60",
+      "component": "Card",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox-group/usage/pointer-full-60",
+      "component": "Checkbox Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-full-120",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-full-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-rapid-full-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "checkbox/usage/pointer-reduce-60",
+      "component": "Checkbox",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "chip/usage/pointer-full-60",
+      "component": "Chip",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "close-button/usage/pointer-full-60",
+      "component": "Close Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-area/usage/pointer-full-60",
+      "component": "Color Area",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-field/usage/pointer-full-60",
+      "component": "Color Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-picker/usage/pointer-full-60",
+      "component": "Color Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-slider/usage/pointer-full-60",
+      "component": "Color Slider",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-swatch-picker/usage/pointer-full-60",
+      "component": "Color Swatch Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "color-swatch/usage/pointer-full-60",
+      "component": "Color Swatch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "combo-box/usage/pointer-full-60",
+      "component": "Combo Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-field/usage/pointer-full-60",
+      "component": "Date Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-picker/usage/pointer-full-60",
+      "component": "Date Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-range-picker/usage/pointer-dark-full-60",
+      "component": "Date Range Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "date-range-picker/usage/pointer-full-60",
+      "component": "Date Range Picker",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "disclosure/usage/pointer-full-60",
+      "component": "Disclosure",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "drawer/usage/pointer-full-60",
+      "component": "Drawer",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "drawer/usage/pointer-reduce-60",
+      "component": "Drawer",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "dropdown/usage/pointer-full-60",
+      "component": "Dropdown",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "fieldset/usage/pointer-full-60",
+      "component": "Fieldset",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "form/usage/pointer-full-60",
+      "component": "Form",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
     },
     {
       "id": "gallery/accordion/controlled",
@@ -630,6 +2318,13 @@
       "state": "section-seed"
     },
     {
+      "id": "gallery/button-group/danger-soft",
+      "component": "Button Group",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
       "id": "gallery/button-group/disabled-state",
       "component": "Button Group",
       "scope": "gallery-section",
@@ -749,6 +2444,13 @@
       "state": "section-seed"
     },
     {
+      "id": "gallery/button/outline-variant",
+      "component": "Button",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
       "id": "gallery/button/pixel-geometry",
       "component": "Button",
       "scope": "gallery-section",
@@ -814,6 +2516,13 @@
     {
       "id": "gallery/button/with-icons",
       "component": "Button",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/calendar/calendar-systems",
+      "component": "Calendar",
       "scope": "gallery-section",
       "status": "unreviewed",
       "state": "section-seed"
@@ -1240,6 +2949,13 @@
     },
     {
       "id": "gallery/chip/variants",
+      "component": "Chip",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/chip/vibrant-palette",
       "component": "Chip",
       "scope": "gallery-section",
       "status": "unreviewed",
@@ -2157,6 +3873,13 @@
     },
     {
       "id": "gallery/date-range-picker/format-options",
+      "component": "Date Range Picker",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/date-range-picker/input-container",
       "component": "Date Range Picker",
       "scope": "gallery-section",
       "status": "unreviewed",
@@ -3094,6 +4817,13 @@
       "state": "section-seed"
     },
     {
+      "id": "gallery/list-box/scrollbar-modes",
+      "component": "List Box",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
       "id": "gallery/list-box/single-selection",
       "component": "List Box",
       "scope": "gallery-section",
@@ -3109,6 +4839,13 @@
     },
     {
       "id": "gallery/list-box/usage",
+      "component": "List Box",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/list-box/variable-row-heights",
       "component": "List Box",
       "scope": "gallery-section",
       "status": "unreviewed",
@@ -3808,6 +5545,13 @@
       "state": "section-seed"
     },
     {
+      "id": "gallery/range-calendar/range-alignment-in-the-indian-calendar",
+      "component": "Range Calendar",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
       "id": "gallery/range-calendar/read-only",
       "component": "Range Calendar",
       "scope": "gallery-section",
@@ -3859,6 +5603,20 @@
     {
       "id": "gallery/range-calendar/year-picker",
       "component": "Range Calendar",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/scroll-shadow/custom-styles",
+      "component": "Scroll Shadow",
+      "scope": "gallery-section",
+      "status": "unreviewed",
+      "state": "section-seed"
+    },
+    {
+      "id": "gallery/scroll-shadow/fixed-visibility",
+      "component": "Scroll Shadow",
       "scope": "gallery-section",
       "status": "unreviewed",
       "state": "section-seed"
@@ -5782,11 +7540,326 @@
       "state": "section-seed"
     },
     {
+      "id": "input-group/usage/pointer-full-60",
+      "component": "Input Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "input-otp/usage/edit-usage-full-60",
+      "component": "Input OTP",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "input-otp/usage/edit-usage-reduce-60",
+      "component": "Input OTP",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "input/usage/pointer-full-60",
+      "component": "Input",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "kbd/usage/pointer-full-60",
+      "component": "Kbd",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "label-messages/usage/pointer-full-60",
+      "component": "Label & Messages",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "link/usage/pointer-full-60",
+      "component": "Link",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "list-box/usage/pointer-dark-full-60",
+      "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "list-box/usage/pointer-full-60",
+      "component": "List Box",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "meter/usage/pointer-full-60",
+      "component": "Meter",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-dismiss-full-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-full-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "modal/usage/pointer-reduce-60",
+      "component": "Modal",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "native/tag-remove/input-dispatch",
       "component": "Tag Group",
       "scope": "platform-harness",
       "status": "implemented-unverified",
       "state": "native-pointer-dispatch"
+    },
+    {
+      "id": "number-field/usage/pointer-full-60",
+      "component": "Number Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "number-field/usage/pointer-hold-full-60",
+      "component": "Number Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "pagination/usage/pointer-full-60",
+      "component": "Pagination",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/custom-styles/pointer-custom-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/interactive-content/pointer-interactive-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/placement/pointer-place-bottom-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/placement/pointer-place-left-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/placement/pointer-place-right-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/placement/pointer-place-top-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/render-function/pointer-render-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/usage/pointer-dismiss-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/usage/pointer-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/with-arrow/pointer-arrow-default-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "popover/with-arrow/pointer-arrow-offset-full-60",
+      "component": "Popover",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-full-120",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-dark-reduce-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-full-120",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-420x240-light-reduce-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-bar/indeterminate/loop-full-60",
+      "component": "Progress Bar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-full-120",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-full-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-dark-reduce-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-full-120",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-full-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-420x240-light-reduce-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "progress-circle/indeterminate/loop-full-60",
+      "component": "Progress Circle",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "radio-group/usage/pointer-full-60",
+      "component": "Radio Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "range-calendar/usage/pointer-full-60",
+      "component": "Range Calendar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "scroll-shadow/usage/pointer-full-60",
+      "component": "Scroll Shadow",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "search-field/usage/pointer-full-60",
+      "component": "Search Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
     },
     {
       "id": "select/clear/custom-child-scaling",
@@ -5796,6 +7869,27 @@
       "state": "clear-custom-content"
     },
     {
+      "id": "select/usage/pointer-dark-full-60",
+      "component": "Select",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "select/usage/pointer-light-full-60",
+      "component": "Select",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "separator/usage/pointer-full-60",
+      "component": "Separator",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "shared/focus-modality/escape",
       "component": "Shared focus modality",
       "scope": "cross-component",
@@ -5803,11 +7897,690 @@
       "state": "escape-focus-restoration"
     },
     {
+      "id": "sheet/usage/pointer-full-60",
+      "component": "Sheet",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/animation-types/loop-180x640-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/grid/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/list/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/single-shimmer/loop-360x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/initial-layout-dark",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "implemented-unverified",
+      "state": "initial-layout"
+    },
+    {
+      "id": "skeleton/text-content/initial-layout-light",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "implemented-unverified",
+      "state": "initial-layout"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/text-content/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-360x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-dark-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-420x240-light-reduce-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-512x360-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/usage/loop-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-dark-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-dark-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-light-full-120",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "skeleton/user-profile/loop-360x240-light-full-60",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "slider/usage/pointer-full-60",
+      "component": "Slider",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-full-120",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-full-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-dark-reduce-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-full-120",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-full-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-420x240-light-reduce-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "spinner/usage/loop-full-60",
+      "component": "Spinner",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "animation-loop"
+    },
+    {
+      "id": "surface/usage/pointer-full-60",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "surface/usage/rest-dark-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-dark-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-light-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/usage/rest-light-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-dark-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-dark-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-light-1024x681",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "surface/variants/rest-light-360x640",
+      "component": "Surface",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "rest"
+    },
+    {
+      "id": "switch/usage/pointer-full-120",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-full-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-rapid-full-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "switch/usage/pointer-reduce-60",
+      "component": "Switch",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "table/custom-cells/selection-and-sort",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "worker-selection"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-full-120",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-dark-reduce-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-full-120",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/expandable-rows/project-light-reduce-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "expand-collapse"
+    },
+    {
+      "id": "table/usage/pointer-full-60",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "table/variable-row-heights/scroll-1024",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "measured-scroll"
+    },
+    {
+      "id": "table/variable-row-heights/scroll-360",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "measured-scroll"
+    },
+    {
+      "id": "table/virtualization/scroll-1024",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "virtual-scroll"
+    },
+    {
+      "id": "table/virtualization/scroll-360",
+      "component": "Table",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "virtual-scroll"
+    },
+    {
+      "id": "tabs/usage/pointer-analytics-full-60",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tabs/usage/pointer-analytics-reduce-60",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tabs/usage/pointer-full-60",
+      "component": "Tabs",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
       "id": "tabs/vertical/wrapping",
       "component": "Tabs",
       "scope": "component-state",
       "status": "implemented-unverified",
       "state": "constrained-label-wrapping"
+    },
+    {
+      "id": "tag-group/usage/pointer-dark-full-60",
+      "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tag-group/usage/pointer-full-60",
+      "component": "Tag Group",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "text-area/full-width/pointer-resize-full-60",
+      "component": "Text Area",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "text-field/controlled/edit-controlled-full-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "text-field/controlled/edit-controlled-reduce-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "text-field/usage/pointer-full-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "text-field/validation/edit-validation-full-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "text-field/validation/edit-validation-reduce-60",
+      "component": "Text Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "text-insertion"
+    },
+    {
+      "id": "time-field/usage/pointer-full-60",
+      "component": "Time Field",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toast/usage/pointer-full-60",
+      "component": "Toast",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-full-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-rapid-full-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toggle-button/usage/pointer-reduce-60",
+      "component": "Toggle Button",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "toolbar/usage/pointer-full-60",
+      "component": "Toolbar",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "tooltip/usage/pointer-full-60",
+      "component": "Tooltip",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
+    },
+    {
+      "id": "typography/usage/pointer-full-60",
+      "component": "Typography",
+      "scope": "component-state",
+      "status": "measured-gap",
+      "state": "pointer-sequence"
     },
     {
       "id": "web/modal/open-state-url",
@@ -5820,11 +8593,11 @@
   "components": [
     {
       "component": "Accordion",
-      "specimens": 11,
+      "specimens": 22,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 11,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -5832,8 +8605,19 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 11,
+      "outstanding": 22,
       "unresolved_ids": [
+        "accordion/faq-layout/faq-dark-full-120",
+        "accordion/faq-layout/faq-dark-full-60",
+        "accordion/faq-layout/faq-dark-reduce-60",
+        "accordion/faq-layout/faq-light-full-120",
+        "accordion/faq-layout/faq-light-full-60",
+        "accordion/faq-layout/faq-light-reduce-60",
+        "accordion/faq-layout/rest-dark-1024x681",
+        "accordion/faq-layout/rest-dark-360x640",
+        "accordion/faq-layout/rest-light-1024x681",
+        "accordion/faq-layout/rest-light-360x640",
+        "accordion/usage/pointer-full-60",
         "gallery/accordion/controlled",
         "gallery/accordion/custom-indicator",
         "gallery/accordion/default",
@@ -5849,11 +8633,11 @@
     },
     {
       "component": "Alert",
-      "specimens": 5,
+      "specimens": 6,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -5861,8 +8645,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 5,
+      "outstanding": 6,
       "unresolved_ids": [
+        "alert/usage/pointer-full-60",
         "gallery/alert/closable",
         "gallery/alert/colors",
         "gallery/alert/custom-indicator",
@@ -5872,11 +8657,11 @@
     },
     {
       "component": "Alert Dialog",
-      "specimens": 13,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -5884,8 +8669,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 13,
+      "outstanding": 14,
       "unresolved_ids": [
+        "alert-dialog/usage/pointer-full-60",
         "gallery/alert-dialog/backdrop-variants",
         "gallery/alert-dialog/close-methods",
         "gallery/alert-dialog/controlled-state",
@@ -5903,11 +8689,11 @@
     },
     {
       "component": "Autocomplete",
-      "specimens": 23,
+      "specimens": 24,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -5915,8 +8701,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 23,
+      "outstanding": 24,
       "unresolved_ids": [
+        "autocomplete/usage/pointer-full-60",
         "gallery/autocomplete/allows-empty-collection",
         "gallery/autocomplete/asynchronous-filtering",
         "gallery/autocomplete/box-customisation",
@@ -5944,11 +8731,11 @@
     },
     {
       "component": "Avatar",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -5956,8 +8743,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
+        "avatar/usage/pointer-full-60",
         "gallery/avatar/colors",
         "gallery/avatar/custom-image-component",
         "gallery/avatar/fallback-content",
@@ -5969,11 +8757,11 @@
     },
     {
       "component": "AvatarGroup",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -5981,8 +8769,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
+        "avatar-group/usage/pointer-full-60",
         "gallery/avatar-group/custom-styles",
         "gallery/avatar-group/grid",
         "gallery/avatar-group/max",
@@ -5994,11 +8783,11 @@
     },
     {
       "component": "Badge",
-      "specimens": 8,
+      "specimens": 9,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6006,8 +8795,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 8,
+      "outstanding": 9,
       "unresolved_ids": [
+        "badge/usage/pointer-full-60",
         "gallery/badge/colors",
         "gallery/badge/dot-badge",
         "gallery/badge/placements",
@@ -6020,11 +8810,11 @@
     },
     {
       "component": "Breadcrumbs",
-      "specimens": 5,
+      "specimens": 6,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6032,8 +8822,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 5,
+      "outstanding": 6,
       "unresolved_ids": [
+        "breadcrumbs/usage/pointer-full-60",
         "gallery/breadcrumbs/custom-separator",
         "gallery/breadcrumbs/disabled-state",
         "gallery/breadcrumbs/navigation-levels",
@@ -6043,20 +8834,24 @@
     },
     {
       "component": "Button",
-      "specimens": 20,
+      "specimens": 25,
       "statuses": {
         "implemented-unverified": 2,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 4,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 18,
+        "unreviewed": 19,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 20,
+      "outstanding": 25,
       "unresolved_ids": [
+        "button/usage/pointer-cancel-full-60",
+        "button/usage/pointer-full-120",
+        "button/usage/pointer-full-60",
+        "button/usage/pointer-reduce-60",
         "button/usage/press-motion",
         "button/usage/rest-geometry",
         "gallery/button/adding-custom-variants",
@@ -6067,6 +8862,7 @@
         "gallery/button/icon-only",
         "gallery/button/loading",
         "gallery/button/loading-state",
+        "gallery/button/outline-variant",
         "gallery/button/pixel-geometry",
         "gallery/button/press-handler",
         "gallery/button/sizes",
@@ -6081,20 +8877,22 @@
     },
     {
       "component": "Button Group",
-      "specimens": 9,
+      "specimens": 11,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 9,
+        "unreviewed": 10,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 9,
+      "outstanding": 11,
       "unresolved_ids": [
+        "button-group/usage/pointer-full-60",
+        "gallery/button-group/danger-soft",
         "gallery/button-group/disabled-state",
         "gallery/button-group/full-width",
         "gallery/button-group/merged",
@@ -6108,20 +8906,22 @@
     },
     {
       "component": "Calendar",
-      "specimens": 22,
+      "specimens": 24,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 22,
+        "unreviewed": 23,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 22,
+      "outstanding": 24,
       "unresolved_ids": [
+        "calendar/usage/pointer-full-60",
+        "gallery/calendar/calendar-systems",
         "gallery/calendar/cell-indicators",
         "gallery/calendar/constraints",
         "gallery/calendar/controlled",
@@ -6148,11 +8948,11 @@
     },
     {
       "component": "Card",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6160,8 +8960,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
+        "card/usage/pointer-full-60",
         "gallery/card/horizontal-layout",
         "gallery/card/usage",
         "gallery/card/variants",
@@ -6172,11 +8973,11 @@
     },
     {
       "component": "Checkbox",
-      "specimens": 16,
+      "specimens": 20,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 4,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6184,8 +8985,12 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 16,
+      "outstanding": 20,
       "unresolved_ids": [
+        "checkbox/usage/pointer-full-120",
+        "checkbox/usage/pointer-full-60",
+        "checkbox/usage/pointer-rapid-full-60",
+        "checkbox/usage/pointer-reduce-60",
         "gallery/checkbox/controlled",
         "gallery/checkbox/custom-indicator",
         "gallery/checkbox/default-selected",
@@ -6206,11 +9011,11 @@
     },
     {
       "component": "Checkbox Group",
-      "specimens": 11,
+      "specimens": 12,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6218,8 +9023,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 11,
+      "outstanding": 12,
       "unresolved_ids": [
+        "checkbox-group/usage/pointer-full-60",
         "gallery/checkbox-group/controlled",
         "gallery/checkbox-group/disabled",
         "gallery/checkbox-group/features-and-add-ons-example",
@@ -6235,36 +9041,38 @@
     },
     {
       "component": "Chip",
-      "specimens": 7,
+      "specimens": 9,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 7,
+        "unreviewed": 8,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 9,
       "unresolved_ids": [
+        "chip/usage/pointer-full-60",
         "gallery/chip/colors",
         "gallery/chip/sizes",
         "gallery/chip/statuses",
         "gallery/chip/styling-overrides",
         "gallery/chip/usage",
         "gallery/chip/variants",
+        "gallery/chip/vibrant-palette",
         "gallery/chip/with-icons"
       ]
     },
     {
       "component": "Close Button",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6272,8 +9080,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
+        "close-button/usage/pointer-full-60",
         "gallery/close-button/disabled",
         "gallery/close-button/hover-colour",
         "gallery/close-button/interactive",
@@ -6285,11 +9094,11 @@
     },
     {
       "component": "Color Area",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6297,8 +9106,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
+        "color-area/usage/pointer-full-60",
         "gallery/color-area/color-space-channels",
         "gallery/color-area/controlled",
         "gallery/color-area/disabled",
@@ -6310,11 +9120,11 @@
     },
     {
       "component": "Color Field",
-      "specimens": 20,
+      "specimens": 21,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6322,8 +9132,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 20,
+      "outstanding": 21,
       "unresolved_ids": [
+        "color-field/usage/pointer-full-60",
         "gallery/color-field/blur-behaviour",
         "gallery/color-field/box-customisation",
         "gallery/color-field/channel-editing",
@@ -6348,11 +9159,11 @@
     },
     {
       "component": "Color Picker",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6360,8 +9171,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
+        "color-picker/usage/pointer-full-60",
         "gallery/color-picker/controlled",
         "gallery/color-picker/open-placement",
         "gallery/color-picker/usage",
@@ -6372,11 +9184,11 @@
     },
     {
       "component": "Color Slider",
-      "specimens": 9,
+      "specimens": 10,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6384,8 +9196,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 9,
+      "outstanding": 10,
       "unresolved_ids": [
+        "color-slider/usage/pointer-full-60",
         "gallery/color-slider/alpha-channel",
         "gallery/color-slider/channels",
         "gallery/color-slider/controlled",
@@ -6399,11 +9212,11 @@
     },
     {
       "component": "Color Swatch",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6411,8 +9224,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
+        "color-swatch/usage/pointer-full-60",
         "gallery/color-swatch/accessibility",
         "gallery/color-swatch/alpha",
         "gallery/color-swatch/palette",
@@ -6424,11 +9238,11 @@
     },
     {
       "component": "Color Swatch Picker",
-      "specimens": 12,
+      "specimens": 13,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6436,8 +9250,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 12,
+      "outstanding": 13,
       "unresolved_ids": [
+        "color-swatch-picker/usage/pointer-full-60",
         "gallery/color-swatch-picker/controlled",
         "gallery/color-swatch-picker/custom-indicator",
         "gallery/color-swatch-picker/default-value",
@@ -6454,11 +9269,11 @@
     },
     {
       "component": "Combo Box",
-      "specimens": 31,
+      "specimens": 32,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6466,8 +9281,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 31,
+      "outstanding": 32,
       "unresolved_ids": [
+        "combo-box/usage/pointer-full-60",
         "gallery/combo-box/allows-custom-value",
         "gallery/combo-box/asynchronous-loading",
         "gallery/combo-box/basic-usage",
@@ -6503,11 +9319,11 @@
     },
     {
       "component": "Date Field",
-      "specimens": 16,
+      "specimens": 17,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6515,8 +9331,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 16,
+      "outstanding": 17,
       "unresolved_ids": [
+        "date-field/usage/pointer-full-60",
         "gallery/date-field/box-customisation",
         "gallery/date-field/controlled",
         "gallery/date-field/disabled-state",
@@ -6537,11 +9354,11 @@
     },
     {
       "component": "Date Picker",
-      "specimens": 10,
+      "specimens": 11,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6549,8 +9366,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 10,
+      "outstanding": 11,
       "unresolved_ids": [
+        "date-picker/usage/pointer-full-60",
         "gallery/date-picker/controlled",
         "gallery/date-picker/custom-indicator",
         "gallery/date-picker/disabled",
@@ -6565,25 +9383,28 @@
     },
     {
       "component": "Date Range Picker",
-      "specimens": 10,
+      "specimens": 13,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 10,
+        "unreviewed": 11,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 10,
+      "outstanding": 13,
       "unresolved_ids": [
+        "date-range-picker/usage/pointer-dark-full-60",
+        "date-range-picker/usage/pointer-full-60",
         "gallery/date-range-picker/controlled",
         "gallery/date-range-picker/custom-indicator",
         "gallery/date-range-picker/disabled",
         "gallery/date-range-picker/form-example",
         "gallery/date-range-picker/format-options",
+        "gallery/date-range-picker/input-container",
         "gallery/date-range-picker/international-calendar",
         "gallery/date-range-picker/placement",
         "gallery/date-range-picker/render-function",
@@ -6593,11 +9414,11 @@
     },
     {
       "component": "Disclosure",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6605,8 +9426,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
+        "disclosure/usage/pointer-full-60",
         "gallery/disclosure/controlled",
         "gallery/disclosure/disabled-group",
         "gallery/disclosure/group",
@@ -6617,11 +9439,11 @@
     },
     {
       "component": "Drawer",
-      "specimens": 8,
+      "specimens": 10,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6629,8 +9451,10 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 8,
+      "outstanding": 10,
       "unresolved_ids": [
+        "drawer/usage/pointer-full-60",
+        "drawer/usage/pointer-reduce-60",
         "gallery/drawer/backdrop-variants",
         "gallery/drawer/controlled-state",
         "gallery/drawer/navigation-drawer",
@@ -6643,11 +9467,11 @@
     },
     {
       "component": "Dropdown",
-      "specimens": 26,
+      "specimens": 27,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6655,8 +9479,9 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 26,
+      "outstanding": 27,
       "unresolved_ids": [
+        "dropdown/usage/pointer-full-60",
         "gallery/dropdown/basic-usage",
         "gallery/dropdown/context-menu",
         "gallery/dropdown/controlled",
@@ -6687,11 +9512,11 @@
     },
     {
       "component": "Fieldset",
-      "specimens": 2,
+      "specimens": 3,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6699,19 +9524,20 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 2,
+      "outstanding": 3,
       "unresolved_ids": [
+        "fieldset/usage/pointer-full-60",
         "gallery/fieldset/in-surface",
         "gallery/fieldset/usage"
       ]
     },
     {
       "component": "Form",
-      "specimens": 2,
+      "specimens": 3,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6719,19 +9545,20 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 2,
+      "outstanding": 3,
       "unresolved_ids": [
+        "form/usage/pointer-full-60",
         "gallery/form/server-errors",
         "gallery/form/usage"
       ]
     },
     {
       "component": "Input",
-      "specimens": 9,
+      "specimens": 10,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6739,7 +9566,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 9,
+      "outstanding": 10,
       "unresolved_ids": [
         "gallery/input/compact-box",
         "gallery/input/controlled",
@@ -6749,16 +9576,17 @@
         "gallery/input/input-types",
         "gallery/input/states",
         "gallery/input/usage",
-        "gallery/input/variants"
+        "gallery/input/variants",
+        "input/usage/pointer-full-60"
       ]
     },
     {
       "component": "Input Group",
-      "specimens": 26,
+      "specimens": 27,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6766,7 +9594,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 26,
+      "outstanding": 27,
       "unresolved_ids": [
         "gallery/input-group/addons",
         "gallery/input-group/badge-suffix",
@@ -6793,16 +9621,17 @@
         "gallery/input-group/with-prefix-and-suffix",
         "gallery/input-group/with-prefix-icon",
         "gallery/input-group/with-suffix-icon",
-        "gallery/input-group/with-textarea"
+        "gallery/input-group/with-textarea",
+        "input-group/usage/pointer-full-60"
       ]
     },
     {
       "component": "Input OTP",
-      "specimens": 12,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6810,7 +9639,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 12,
+      "outstanding": 14,
       "unresolved_ids": [
         "gallery/input-otp/controlled",
         "gallery/input-otp/custom-slots",
@@ -6823,16 +9652,18 @@
         "gallery/input-otp/usage",
         "gallery/input-otp/variants",
         "gallery/input-otp/with-pattern",
-        "gallery/input-otp/with-validation"
+        "gallery/input-otp/with-validation",
+        "input-otp/usage/edit-usage-full-60",
+        "input-otp/usage/edit-usage-reduce-60"
       ]
     },
     {
       "component": "Kbd",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6840,7 +9671,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
         "gallery/kbd/inline-usage",
         "gallery/kbd/instructional-text",
@@ -6848,16 +9679,17 @@
         "gallery/kbd/special-keys",
         "gallery/kbd/styling-overrides",
         "gallery/kbd/usage",
-        "gallery/kbd/variants"
+        "gallery/kbd/variants",
+        "kbd/usage/pointer-full-60"
       ]
     },
     {
       "component": "Label & Messages",
-      "specimens": 13,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6865,7 +9697,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 13,
+      "outstanding": 14,
       "unresolved_ids": [
         "gallery/label-messages/basic-validation",
         "gallery/label-messages/custom-validation-logic",
@@ -6879,16 +9711,17 @@
         "gallery/label-messages/with-dynamic-messages",
         "gallery/label-messages/with-form-fields",
         "gallery/label-messages/with-invalid-state",
-        "gallery/label-messages/with-required-indicator"
+        "gallery/label-messages/with-required-indicator",
+        "label-messages/usage/pointer-full-60"
       ]
     },
     {
       "component": "Link",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6896,31 +9729,32 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
         "gallery/link/custom-icon",
         "gallery/link/icon-placement",
         "gallery/link/render-function",
         "gallery/link/styling-overrides",
         "gallery/link/text-decoration",
-        "gallery/link/usage"
+        "gallery/link/usage",
+        "link/usage/pointer-full-60"
       ]
     },
     {
       "component": "List Box",
-      "specimens": 18,
+      "specimens": 22,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 18,
+        "unreviewed": 20,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 18,
+      "outstanding": 22,
       "unresolved_ids": [
         "gallery/list-box/basic-usage",
         "gallery/list-box/controlled",
@@ -6933,22 +9767,26 @@
         "gallery/list-box/multi-select",
         "gallery/list-box/multiple-selection",
         "gallery/list-box/row-padding",
+        "gallery/list-box/scrollbar-modes",
         "gallery/list-box/single-selection",
         "gallery/list-box/tree-view",
         "gallery/list-box/usage",
+        "gallery/list-box/variable-row-heights",
         "gallery/list-box/virtual-list",
         "gallery/list-box/virtualization",
         "gallery/list-box/with-disabled-items",
-        "gallery/list-box/with-sections"
+        "gallery/list-box/with-sections",
+        "list-box/usage/pointer-dark-full-60",
+        "list-box/usage/pointer-full-60"
       ]
     },
     {
       "component": "Meter",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6956,23 +9794,24 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
         "gallery/meter/colors",
         "gallery/meter/custom-value-scale",
         "gallery/meter/sizes",
         "gallery/meter/styling-overrides",
         "gallery/meter/usage",
-        "gallery/meter/without-label"
+        "gallery/meter/without-label",
+        "meter/usage/pointer-full-60"
       ]
     },
     {
       "component": "Modal",
-      "specimens": 14,
+      "specimens": 17,
       "statuses": {
         "implemented-unverified": 1,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 3,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -6980,7 +9819,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 14,
+      "outstanding": 17,
       "unresolved_ids": [
         "gallery/modal/backdrop-variants",
         "gallery/modal/close-methods",
@@ -6995,16 +9834,19 @@
         "gallery/modal/sizes",
         "gallery/modal/usage",
         "gallery/modal/with-form",
+        "modal/usage/pointer-dismiss-full-60",
+        "modal/usage/pointer-full-60",
+        "modal/usage/pointer-reduce-60",
         "web/modal/open-state-url"
       ]
     },
     {
       "component": "Number Field",
-      "specimens": 18,
+      "specimens": 20,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7012,7 +9854,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 18,
+      "outstanding": 20,
       "unresolved_ids": [
         "gallery/number-field/box-customisation",
         "gallery/number-field/controlled",
@@ -7031,16 +9873,18 @@
         "gallery/number-field/with-chevrons",
         "gallery/number-field/with-description",
         "gallery/number-field/with-validation",
-        "gallery/number-field/without-steppers"
+        "gallery/number-field/without-steppers",
+        "number-field/usage/pointer-full-60",
+        "number-field/usage/pointer-hold-full-60"
       ]
     },
     {
       "component": "Pagination",
-      "specimens": 12,
+      "specimens": 13,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7048,7 +9892,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 12,
+      "outstanding": 13,
       "unresolved_ids": [
         "gallery/pagination/controlled",
         "gallery/pagination/custom-icons",
@@ -7061,16 +9905,17 @@
         "gallery/pagination/usage",
         "gallery/pagination/with-ellipsis",
         "gallery/pagination/with-summary",
-        "gallery/pagination/without-controls"
+        "gallery/pagination/without-controls",
+        "pagination/usage/pointer-full-60"
       ]
     },
     {
       "component": "Popover",
-      "specimens": 6,
+      "specimens": 17,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 11,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7078,23 +9923,34 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 17,
       "unresolved_ids": [
         "gallery/popover/custom-styles",
         "gallery/popover/interactive-content",
         "gallery/popover/placement",
         "gallery/popover/render-function",
         "gallery/popover/usage",
-        "gallery/popover/with-arrow"
+        "gallery/popover/with-arrow",
+        "popover/custom-styles/pointer-custom-full-60",
+        "popover/interactive-content/pointer-interactive-full-60",
+        "popover/placement/pointer-place-bottom-full-60",
+        "popover/placement/pointer-place-left-full-60",
+        "popover/placement/pointer-place-right-full-60",
+        "popover/placement/pointer-place-top-full-60",
+        "popover/render-function/pointer-render-full-60",
+        "popover/usage/pointer-dismiss-full-60",
+        "popover/usage/pointer-full-60",
+        "popover/with-arrow/pointer-arrow-default-full-60",
+        "popover/with-arrow/pointer-arrow-offset-full-60"
       ]
     },
     {
       "component": "Progress Bar",
-      "specimens": 7,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 7,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7102,7 +9958,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 14,
       "unresolved_ids": [
         "gallery/progress-bar/colors",
         "gallery/progress-bar/custom-value-scale",
@@ -7110,16 +9966,23 @@
         "gallery/progress-bar/sizes",
         "gallery/progress-bar/styling-overrides",
         "gallery/progress-bar/usage",
-        "gallery/progress-bar/without-label"
+        "gallery/progress-bar/without-label",
+        "progress-bar/indeterminate/loop-420x240-dark-full-120",
+        "progress-bar/indeterminate/loop-420x240-dark-full-60",
+        "progress-bar/indeterminate/loop-420x240-dark-reduce-60",
+        "progress-bar/indeterminate/loop-420x240-light-full-120",
+        "progress-bar/indeterminate/loop-420x240-light-full-60",
+        "progress-bar/indeterminate/loop-420x240-light-reduce-60",
+        "progress-bar/indeterminate/loop-full-60"
       ]
     },
     {
       "component": "Progress Circle",
-      "specimens": 7,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 7,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7127,7 +9990,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 14,
       "unresolved_ids": [
         "gallery/progress-circle/colors",
         "gallery/progress-circle/custom-svg-props",
@@ -7135,16 +9998,23 @@
         "gallery/progress-circle/sizes",
         "gallery/progress-circle/usage",
         "gallery/progress-circle/value-transition",
-        "gallery/progress-circle/with-label"
+        "gallery/progress-circle/with-label",
+        "progress-circle/indeterminate/loop-420x240-dark-full-120",
+        "progress-circle/indeterminate/loop-420x240-dark-full-60",
+        "progress-circle/indeterminate/loop-420x240-dark-reduce-60",
+        "progress-circle/indeterminate/loop-420x240-light-full-120",
+        "progress-circle/indeterminate/loop-420x240-light-full-60",
+        "progress-circle/indeterminate/loop-420x240-light-reduce-60",
+        "progress-circle/indeterminate/loop-full-60"
       ]
     },
     {
       "component": "Radio Group",
-      "specimens": 13,
+      "specimens": 14,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7152,7 +10022,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 13,
+      "outstanding": 14,
       "unresolved_ids": [
         "gallery/radio-group/controlled",
         "gallery/radio-group/custom-indicator",
@@ -7166,24 +10036,25 @@
         "gallery/radio-group/usage",
         "gallery/radio-group/validation",
         "gallery/radio-group/variants",
-        "gallery/radio-group/vertical"
+        "gallery/radio-group/vertical",
+        "radio-group/usage/pointer-full-60"
       ]
     },
     {
       "component": "Range Calendar",
-      "specimens": 21,
+      "specimens": 23,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 21,
+        "unreviewed": 22,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 21,
+      "outstanding": 23,
       "unresolved_ids": [
         "gallery/range-calendar/allows-non-contiguous-ranges",
         "gallery/range-calendar/anchor-based-unavailable-dates",
@@ -7198,6 +10069,7 @@
         "gallery/range-calendar/invalid",
         "gallery/range-calendar/min-and-max-dates",
         "gallery/range-calendar/multiple-months",
+        "gallery/range-calendar/range-alignment-in-the-indian-calendar",
         "gallery/range-calendar/read-only",
         "gallery/range-calendar/real-world-example",
         "gallery/range-calendar/styling-overrides",
@@ -7205,25 +10077,28 @@
         "gallery/range-calendar/usage",
         "gallery/range-calendar/week-view",
         "gallery/range-calendar/weeks-in-month",
-        "gallery/range-calendar/year-picker"
+        "gallery/range-calendar/year-picker",
+        "range-calendar/usage/pointer-full-60"
       ]
     },
     {
       "component": "Scroll Shadow",
-      "specimens": 9,
+      "specimens": 12,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
-        "unreviewed": 9,
+        "unreviewed": 11,
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 9,
+      "outstanding": 12,
       "unresolved_ids": [
+        "gallery/scroll-shadow/custom-styles",
+        "gallery/scroll-shadow/fixed-visibility",
         "gallery/scroll-shadow/hide-scroll-bar",
         "gallery/scroll-shadow/horizontal",
         "gallery/scroll-shadow/orientation",
@@ -7232,16 +10107,17 @@
         "gallery/scroll-shadow/usage",
         "gallery/scroll-shadow/vertical",
         "gallery/scroll-shadow/visibility-change",
-        "gallery/scroll-shadow/with-card"
+        "gallery/scroll-shadow/with-card",
+        "scroll-shadow/usage/pointer-full-60"
       ]
     },
     {
       "component": "Search Field",
-      "specimens": 15,
+      "specimens": 16,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7249,7 +10125,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 15,
+      "outstanding": 16,
       "unresolved_ids": [
         "gallery/search-field/box-customisation",
         "gallery/search-field/controlled",
@@ -7265,16 +10141,17 @@
         "gallery/search-field/variants",
         "gallery/search-field/with-description",
         "gallery/search-field/with-keyboard-shortcut",
-        "gallery/search-field/with-validation"
+        "gallery/search-field/with-validation",
+        "search-field/usage/pointer-full-60"
       ]
     },
     {
       "component": "Select",
-      "specimens": 30,
+      "specimens": 32,
       "statuses": {
         "implemented-unverified": 1,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7282,7 +10159,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 30,
+      "outstanding": 32,
       "unresolved_ids": [
         "gallery/select/asynchronous-loading",
         "gallery/select/box-customisation",
@@ -7313,16 +10190,18 @@
         "gallery/select/with-disabled-options",
         "gallery/select/with-sections",
         "gallery/select/wrapping-trigger",
-        "select/clear/custom-child-scaling"
+        "select/clear/custom-child-scaling",
+        "select/usage/pointer-dark-full-60",
+        "select/usage/pointer-light-full-60"
       ]
     },
     {
       "component": "Separator",
-      "specimens": 8,
+      "specimens": 9,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7330,7 +10209,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 8,
+      "outstanding": 9,
       "unresolved_ids": [
         "gallery/separator/collapsible-panels",
         "gallery/separator/decorative",
@@ -7339,7 +10218,8 @@
         "gallery/separator/variants",
         "gallery/separator/vertical",
         "gallery/separator/with-content",
-        "gallery/separator/with-surface"
+        "gallery/separator/with-surface",
+        "separator/usage/pointer-full-60"
       ]
     },
     {
@@ -7363,11 +10243,11 @@
     },
     {
       "component": "Sheet",
-      "specimens": 14,
+      "specimens": 15,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7375,7 +10255,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 14,
+      "outstanding": 15,
       "unresolved_ids": [
         "gallery/sheet/backdrop-variants",
         "gallery/sheet/controlled-state",
@@ -7390,16 +10270,17 @@
         "gallery/sheet/snap-points-custom-fade",
         "gallery/sheet/snap-points-sequential",
         "gallery/sheet/usage",
-        "gallery/sheet/with-form"
+        "gallery/sheet/with-form",
+        "sheet/usage/pointer-full-60"
       ]
     },
     {
       "component": "Skeleton",
-      "specimens": 8,
+      "specimens": 52,
       "statuses": {
-        "implemented-unverified": 0,
+        "implemented-unverified": 2,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 42,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7407,7 +10288,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 8,
+      "outstanding": 52,
       "unresolved_ids": [
         "gallery/skeleton/animation-types",
         "gallery/skeleton/grid",
@@ -7416,16 +10297,60 @@
         "gallery/skeleton/single-shimmer",
         "gallery/skeleton/text-content",
         "gallery/skeleton/usage",
-        "gallery/skeleton/user-profile"
+        "gallery/skeleton/user-profile",
+        "skeleton/animation-types/loop-180x640-dark-full-120",
+        "skeleton/animation-types/loop-180x640-dark-full-60",
+        "skeleton/animation-types/loop-180x640-dark-reduce-60",
+        "skeleton/animation-types/loop-180x640-light-full-120",
+        "skeleton/animation-types/loop-180x640-light-full-60",
+        "skeleton/animation-types/loop-180x640-light-reduce-60",
+        "skeleton/grid/loop-360x240-dark-full-120",
+        "skeleton/grid/loop-360x240-dark-full-60",
+        "skeleton/grid/loop-360x240-light-full-120",
+        "skeleton/grid/loop-360x240-light-full-60",
+        "skeleton/list/loop-360x240-dark-full-120",
+        "skeleton/list/loop-360x240-dark-full-60",
+        "skeleton/list/loop-360x240-light-full-120",
+        "skeleton/list/loop-360x240-light-full-60",
+        "skeleton/single-shimmer/loop-360x240-dark-full-120",
+        "skeleton/single-shimmer/loop-360x240-dark-full-60",
+        "skeleton/single-shimmer/loop-360x240-dark-reduce-60",
+        "skeleton/single-shimmer/loop-360x240-light-full-120",
+        "skeleton/single-shimmer/loop-360x240-light-full-60",
+        "skeleton/single-shimmer/loop-360x240-light-reduce-60",
+        "skeleton/text-content/initial-layout-dark",
+        "skeleton/text-content/initial-layout-light",
+        "skeleton/text-content/loop-360x240-dark-full-120",
+        "skeleton/text-content/loop-360x240-dark-full-60",
+        "skeleton/text-content/loop-360x240-light-full-120",
+        "skeleton/text-content/loop-360x240-light-full-60",
+        "skeleton/usage/loop-360x240-dark-full-120",
+        "skeleton/usage/loop-360x240-dark-full-60",
+        "skeleton/usage/loop-360x240-dark-reduce-60",
+        "skeleton/usage/loop-360x240-light-full-120",
+        "skeleton/usage/loop-360x240-light-full-60",
+        "skeleton/usage/loop-360x240-light-reduce-60",
+        "skeleton/usage/loop-420x240-dark-full-120",
+        "skeleton/usage/loop-420x240-dark-full-60",
+        "skeleton/usage/loop-420x240-dark-reduce-60",
+        "skeleton/usage/loop-420x240-light-full-120",
+        "skeleton/usage/loop-420x240-light-full-60",
+        "skeleton/usage/loop-420x240-light-reduce-60",
+        "skeleton/usage/loop-512x360-dark-full-60",
+        "skeleton/usage/loop-full-60",
+        "skeleton/user-profile/loop-360x240-dark-full-120",
+        "skeleton/user-profile/loop-360x240-dark-full-60",
+        "skeleton/user-profile/loop-360x240-light-full-120",
+        "skeleton/user-profile/loop-360x240-light-full-60"
       ]
     },
     {
       "component": "Slider",
-      "specimens": 22,
+      "specimens": 23,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7433,7 +10358,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 22,
+      "outstanding": 23,
       "unresolved_ids": [
         "gallery/slider/basic-usage",
         "gallery/slider/controlled-value",
@@ -7456,16 +10381,17 @@
         "gallery/slider/usage",
         "gallery/slider/vertical",
         "gallery/slider/vertical-orientation",
-        "gallery/slider/vertical-steps-and-marks"
+        "gallery/slider/vertical-steps-and-marks",
+        "slider/usage/pointer-full-60"
       ]
     },
     {
       "component": "Spinner",
-      "specimens": 6,
+      "specimens": 13,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 7,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7473,23 +10399,30 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 13,
       "unresolved_ids": [
         "gallery/spinner/colors",
         "gallery/spinner/custom-glyph",
         "gallery/spinner/pixel-sizes",
         "gallery/spinner/sizes",
         "gallery/spinner/speed",
-        "gallery/spinner/usage"
+        "gallery/spinner/usage",
+        "spinner/usage/loop-420x240-dark-full-120",
+        "spinner/usage/loop-420x240-dark-full-60",
+        "spinner/usage/loop-420x240-dark-reduce-60",
+        "spinner/usage/loop-420x240-light-full-120",
+        "spinner/usage/loop-420x240-light-full-60",
+        "spinner/usage/loop-420x240-light-reduce-60",
+        "spinner/usage/loop-full-60"
       ]
     },
     {
       "component": "Surface",
-      "specimens": 3,
+      "specimens": 12,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 9,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7497,20 +10430,29 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 3,
+      "outstanding": 12,
       "unresolved_ids": [
         "gallery/surface/usage",
         "gallery/surface/variants",
-        "gallery/surface/with-form-components"
+        "gallery/surface/with-form-components",
+        "surface/usage/pointer-full-60",
+        "surface/usage/rest-dark-1024x681",
+        "surface/usage/rest-dark-360x640",
+        "surface/usage/rest-light-1024x681",
+        "surface/usage/rest-light-360x640",
+        "surface/variants/rest-dark-1024x681",
+        "surface/variants/rest-dark-360x640",
+        "surface/variants/rest-light-1024x681",
+        "surface/variants/rest-light-360x640"
       ]
     },
     {
       "component": "Switch",
-      "specimens": 15,
+      "specimens": 19,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 4,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7518,7 +10460,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 15,
+      "outstanding": 19,
       "unresolved_ids": [
         "gallery/switch/controlled",
         "gallery/switch/default-selected",
@@ -7534,16 +10476,20 @@
         "gallery/switch/usage",
         "gallery/switch/with-description",
         "gallery/switch/with-icons",
-        "gallery/switch/without-label"
+        "gallery/switch/without-label",
+        "switch/usage/pointer-full-120",
+        "switch/usage/pointer-full-60",
+        "switch/usage/pointer-rapid-full-60",
+        "switch/usage/pointer-reduce-60"
       ]
     },
     {
       "component": "Table",
-      "specimens": 21,
+      "specimens": 33,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 12,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7551,7 +10497,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 21,
+      "outstanding": 33,
       "unresolved_ids": [
         "gallery/table/async-loading",
         "gallery/table/cell-selection",
@@ -7573,16 +10519,28 @@
         "gallery/table/usage",
         "gallery/table/variable-row-heights",
         "gallery/table/variants",
-        "gallery/table/virtualization"
+        "gallery/table/virtualization",
+        "table/custom-cells/selection-and-sort",
+        "table/expandable-rows/project-dark-full-120",
+        "table/expandable-rows/project-dark-full-60",
+        "table/expandable-rows/project-dark-reduce-60",
+        "table/expandable-rows/project-light-full-120",
+        "table/expandable-rows/project-light-full-60",
+        "table/expandable-rows/project-light-reduce-60",
+        "table/usage/pointer-full-60",
+        "table/variable-row-heights/scroll-1024",
+        "table/variable-row-heights/scroll-360",
+        "table/virtualization/scroll-1024",
+        "table/virtualization/scroll-360"
       ]
     },
     {
       "component": "Tabs",
-      "specimens": 18,
+      "specimens": 21,
       "statuses": {
         "implemented-unverified": 1,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 3,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7590,7 +10548,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 18,
+      "outstanding": 21,
       "unresolved_ids": [
         "gallery/tabs/alignment",
         "gallery/tabs/disabled-tab",
@@ -7609,16 +10567,19 @@
         "gallery/tabs/vertical-tab-width",
         "gallery/tabs/with-separator",
         "gallery/tabs/wrapping-labels",
+        "tabs/usage/pointer-analytics-full-60",
+        "tabs/usage/pointer-analytics-reduce-60",
+        "tabs/usage/pointer-full-60",
         "tabs/vertical/wrapping"
       ]
     },
     {
       "component": "Tag Group",
-      "specimens": 18,
+      "specimens": 20,
       "statuses": {
         "implemented-unverified": 1,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 2,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7626,7 +10587,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 18,
+      "outstanding": 20,
       "unresolved_ids": [
         "gallery/tag-group/controlled",
         "gallery/tag-group/disabled",
@@ -7645,16 +10606,18 @@
         "gallery/tag-group/with-list-data",
         "gallery/tag-group/with-prefix",
         "gallery/tag-group/with-remove-button",
-        "native/tag-remove/input-dispatch"
+        "native/tag-remove/input-dispatch",
+        "tag-group/usage/pointer-dark-full-60",
+        "tag-group/usage/pointer-full-60"
       ]
     },
     {
       "component": "Text Area",
-      "specimens": 6,
+      "specimens": 7,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7662,23 +10625,24 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 6,
+      "outstanding": 7,
       "unresolved_ids": [
         "gallery/text-area/controlled",
         "gallery/text-area/full-width",
         "gallery/text-area/in-surface",
         "gallery/text-area/rows-and-resizing",
         "gallery/text-area/usage",
-        "gallery/text-area/variants"
+        "gallery/text-area/variants",
+        "text-area/full-width/pointer-resize-full-60"
       ]
     },
     {
       "component": "Text Field",
-      "specimens": 12,
+      "specimens": 17,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 5,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7686,7 +10650,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 12,
+      "outstanding": 17,
       "unresolved_ids": [
         "gallery/text-field/controlled",
         "gallery/text-field/disabled-state",
@@ -7699,16 +10663,21 @@
         "gallery/text-field/textarea",
         "gallery/text-field/usage",
         "gallery/text-field/validation",
-        "gallery/text-field/with-description"
+        "gallery/text-field/with-description",
+        "text-field/controlled/edit-controlled-full-60",
+        "text-field/controlled/edit-controlled-reduce-60",
+        "text-field/usage/pointer-full-60",
+        "text-field/validation/edit-validation-full-60",
+        "text-field/validation/edit-validation-reduce-60"
       ]
     },
     {
       "component": "Time Field",
-      "specimens": 16,
+      "specimens": 17,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7716,7 +10685,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 16,
+      "outstanding": 17,
       "unresolved_ids": [
         "gallery/time-field/12-hour-with-seconds",
         "gallery/time-field/24-hour",
@@ -7733,16 +10702,17 @@
         "gallery/time-field/validation",
         "gallery/time-field/with-description",
         "gallery/time-field/with-icons",
-        "gallery/time-field/with-validation"
+        "gallery/time-field/with-validation",
+        "time-field/usage/pointer-full-60"
       ]
     },
     {
       "component": "Toast",
-      "specimens": 15,
+      "specimens": 16,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7750,7 +10720,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 15,
+      "outstanding": 16,
       "unresolved_ids": [
         "gallery/toast/callbacks",
         "gallery/toast/close-reveal",
@@ -7766,16 +10736,17 @@
         "gallery/toast/simple-toasts",
         "gallery/toast/usage",
         "gallery/toast/variants",
-        "gallery/toast/with-action"
+        "gallery/toast/with-action",
+        "toast/usage/pointer-full-60"
       ]
     },
     {
       "component": "Toggle Button",
-      "specimens": 17,
+      "specimens": 20,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 3,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7783,7 +10754,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 17,
+      "outstanding": 20,
       "unresolved_ids": [
         "gallery/toggle-button/controlled",
         "gallery/toggle-button/default-selected-keys",
@@ -7801,16 +10772,19 @@
         "gallery/toggle-button/usage",
         "gallery/toggle-button/variants",
         "gallery/toggle-button/vertical",
-        "gallery/toggle-button/without-separator"
+        "gallery/toggle-button/without-separator",
+        "toggle-button/usage/pointer-full-60",
+        "toggle-button/usage/pointer-rapid-full-60",
+        "toggle-button/usage/pointer-reduce-60"
       ]
     },
     {
       "component": "Toolbar",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7818,7 +10792,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
         "gallery/toolbar/attached",
         "gallery/toolbar/horizontal",
@@ -7826,16 +10800,17 @@
         "gallery/toolbar/title-bar",
         "gallery/toolbar/usage",
         "gallery/toolbar/vertical",
-        "gallery/toolbar/with-buttongroup"
+        "gallery/toolbar/with-buttongroup",
+        "toolbar/usage/pointer-full-60"
       ]
     },
     {
       "component": "Tooltip",
-      "specimens": 10,
+      "specimens": 11,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7843,7 +10818,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 10,
+      "outstanding": 11,
       "unresolved_ids": [
         "gallery/tooltip/custom-triggers",
         "gallery/tooltip/delay",
@@ -7854,16 +10829,17 @@
         "gallery/tooltip/rich-content",
         "gallery/tooltip/usage",
         "gallery/tooltip/with-arrow",
-        "gallery/tooltip/without-animation"
+        "gallery/tooltip/without-animation",
+        "tooltip/usage/pointer-full-60"
       ]
     },
     {
       "component": "Typography",
-      "specimens": 7,
+      "specimens": 8,
       "statuses": {
         "implemented-unverified": 0,
         "intentional-deviation": 0,
-        "measured-gap": 0,
+        "measured-gap": 1,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
@@ -7871,7 +10847,7 @@
         "verified": 0
       },
       "verified": 0,
-      "outstanding": 7,
+      "outstanding": 8,
       "unresolved_ids": [
         "gallery/typography/alignment-truncation",
         "gallery/typography/colors-weights",
@@ -7879,7 +10855,8 @@
         "gallery/typography/prose",
         "gallery/typography/render-props",
         "gallery/typography/scale",
-        "gallery/typography/usage"
+        "gallery/typography/usage",
+        "typography/usage/pointer-full-60"
       ]
     }
   ],
@@ -7887,8 +10864,8 @@
     {
       "path": "docs/parity/runs/interaction-sweep.json",
       "kind": "interaction-sweep",
-      "recorded_on": "2026-12-12",
-      "current": true,
+      "recorded_on": "2026-12-13",
+      "current": false,
       "counts": {
         "pass": 815,
         "fail": 0,
@@ -7900,14 +10877,40 @@
     {
       "path": "docs/parity/runs/native-a11y.json",
       "kind": "native-a11y",
-      "recorded_on": "2026-11-09",
+      "recorded_on": "2026-12-13",
       "current": false,
       "counts": {
-        "pass": 815,
+        "pass": 825,
         "fail": 0,
         "skip": 0
       },
-      "sections_passing": 815,
+      "sections_passing": 825,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/native-alert-routes.json",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 0,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/native-button-group-card-routes.json",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 0,
       "failing_ids": []
     },
     {
@@ -7924,10 +10927,166 @@
       "failing_ids": []
     },
     {
+      "path": "docs/parity/runs/native-faq-surface-routes.json",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 0,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/native-route-smoke.json",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 0,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/native-table-routes.json",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 0,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/native-tag-group-routes.json",
+      "kind": "native-route-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 0,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-alert-639.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 5,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-alert-640.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 5,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-alert-narrow.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 5,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-alert-wide.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 5,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-button-group-card-narrow.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 16,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 16,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-button-group-card-wide.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 16,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 16,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-faq-surface-narrow.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 14,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 14,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-faq-surface-wide.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 14,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 14,
+      "failing_ids": []
+    },
+    {
       "path": "docs/parity/runs/wasm-smoke.json",
       "kind": "wasm-smoke",
-      "recorded_on": "2026-12-12",
-      "current": true,
+      "recorded_on": "2026-12-13",
+      "current": false,
       "counts": {
         "pass": 815,
         "fail": 0,
@@ -7935,9 +11094,61 @@
       },
       "sections_passing": 815,
       "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-table-narrow.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 21,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-table-wide.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 21,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-tag-group-narrow.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 40,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 40,
+      "failing_ids": []
+    },
+    {
+      "path": "docs/parity/runs/wasm-tag-group-wide.json",
+      "kind": "wasm-smoke",
+      "recorded_on": "2026-12-13",
+      "current": false,
+      "counts": {
+        "pass": 40,
+        "fail": 0,
+        "skip": 0
+      },
+      "sections_passing": 40,
+      "failing_ids": []
     }
   ],
-  "sections_with_current_passing_run": 815,
+  "sections_with_current_passing_run": 0,
   "notes": [
     "This report summarizes the inventory; it does not establish visual or interaction parity.",
     "Gallery-section seeds must be expanded into concrete variant/state specimens before verification.",

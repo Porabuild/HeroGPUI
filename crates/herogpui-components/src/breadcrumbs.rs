@@ -1,5 +1,6 @@
 //! Breadcrumbs — port of `@heroui/breadcrumbs`.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     prelude::*, px, App, ClickEvent, FontWeight, InteractiveElement, IntoElement, Pixels,
     RenderOnce, SharedString, Styled, Window,
@@ -205,11 +206,8 @@ impl RenderOnce for Breadcrumbs {
                     // renders as a `<li>` — role `listitem` — holding a
                     // `<Link>` (`@heroui/react/.../breadcrumbs/breadcrumbs.js`
                     // composes exactly that) and, when it is not the current
-                    // page, the separator. Its `aria-current="page"` state has no
-                    // gpui builder on vanilla (see `a11y.rs`); the last crumb
-                    // is still styled and named as current, only the
-                    // announcement is missing until that lands upstream.
-                    .a11y(a11y::Role::ListItem)
+                    // page, the separator. The link carries the current state.
+                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::ListItem)))
                     .flex()
                     .flex_shrink_0()
                     .items_center()
@@ -250,8 +248,8 @@ impl RenderOnce for Breadcrumbs {
                     // not a bare span. `react-aria/.../link/useLink.js` adds
                     // the explicit role only for a non-anchor element; the
                     // node is a link either way.
-                    .a11y_named(a11y::Role::Link, &a11y::Name::labelled(crumb.label.clone()))
-                    .when(is_last, |el| el.a11y_current(a11y::AriaCurrent::Page))
+                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Link, &a11y::Name::labelled(crumb.label.clone()))
+                    .a11y_state(ControlState { current: is_last.then_some(a11y::AriaCurrent::Page), ..ControlState::disabled(!is_link) })))
                     .when_some(focus.as_ref(), |el, handle| el.track_focus(handle))
                     .text_size(text_size)
                     // `.breadcrumbs__link` is `text-sm leading-5 font-medium`:
@@ -375,13 +373,17 @@ impl RenderOnce for Breadcrumbs {
         // (`react-aria/dist/private/intl/breadcrumbs/en-US.mjs`). The port has
         // no locale plumbing, so the pinned en-US string is inlined, as the
         // toast region's would be.
-        let el = el.id(base_id).a11y_named(
-            a11y::Role::List,
-            &a11y::Name::labelled(crate::i18n::ui_string(
-                crate::i18n::UiString::Breadcrumbs,
-                cx,
-            )),
-        );
+        let el = el.id(base_id).map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::List,
+                    &a11y::Name::labelled(crate::i18n::ui_string(
+                        crate::i18n::UiString::Breadcrumbs,
+                        cx,
+                    )),
+                )
+            })
+        });
         crate::util::apply_sx(el, &self.sx)
     }
 }

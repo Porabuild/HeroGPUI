@@ -13,8 +13,9 @@
 //! (`text_fields::fieldset_disabled_disables_its_children` proves it).
 
 use gpui::{
-    div, px, AnyElement, App, ElementId, InteractiveElement, IntoElement, ParentElement, Pixels,
-    RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window,
+    div, prelude::FluentBuilder as _, px, AnyElement, App, ElementId, InteractiveElement,
+    IntoElement, ParentElement, Pixels, RenderOnce, SharedString, StatefulInteractiveElement,
+    Styled, Window,
 };
 
 use crate::a11y::{self, A11y as _};
@@ -123,22 +124,42 @@ impl RenderOnce for Label {
 #[derive(IntoElement)]
 pub struct Description {
     text: SharedString,
+    id: Option<ElementId>,
 }
 
 impl Description {
     /// Creates a description with the given text.
     pub fn new(text: impl Into<SharedString>) -> Self {
-        Self { text: text.into() }
+        Self {
+            text: text.into(),
+            id: None,
+        }
+    }
+
+    /// Expose a standalone description as a non-interactive accessible label.
+    /// Omit this when the owning control already exposes the description.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
+        self
     }
 }
 
 impl RenderOnce for Description {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        div()
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let root = div()
+            .relative()
+            .top(crate::util::field_text_offset(window, px(12.)))
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(cx.colors().muted)
-            .child(self.text.to_string())
+            .child(self.text.clone());
+        match self.id {
+            Some(id) => a11y::observe(root.id(id), cx, None, |el| {
+                el.a11y(a11y::Role::Label).a11y_text(&self.text, None)
+            })
+            .into_any_element(),
+            None => root.into_any_element(),
+        }
     }
 }
 
@@ -157,8 +178,10 @@ impl ErrorMessage {
 }
 
 impl RenderOnce for ErrorMessage {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         div()
+            .relative()
+            .top(crate::util::field_text_offset(window, px(12.)))
             .text_size(px(12.))
             .line_height(px(16.))
             .text_color(cx.colors().danger.color)
@@ -300,7 +323,10 @@ impl RenderOnce for Fieldset {
             .text_color(cx.colors().foreground)
             .children(self.children);
         match self.id {
-            Some(id) => el.id(id).a11y(a11y::Role::Group).into_any_element(),
+            Some(id) => el
+                .id(id)
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Group)))
+                .into_any_element(),
             None => el.into_any_element(),
         }
     }

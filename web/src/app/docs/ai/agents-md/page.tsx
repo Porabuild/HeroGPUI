@@ -174,11 +174,10 @@ export default function AgentsMdPage() {
       <P>
         The first paragraph of the root file pins the framework targets: the official crates.io{" "}
         <C>gpui</C> and <C>gpui_platform</C> crates in <C>Cargo.toml</C> and <C>Cargo.lock</C>, with
-        Rust{" "}
-        {SITE.rustVersion}. Newer upstream APIs are not evidence that an API is available here. Rule
-        three pins the design-system contract the same way: HeroUI 3.2.7 with its React Aria and
-        Stately versions. Check <Link href="/docs/ai/llms-txt">llms.txt</Link> and the task guides
-        before using an API that is not present in the checkout.
+        Rust {SITE.rustVersion}. Newer upstream APIs are not evidence that an API is available here.
+        Rule three pins the design-system contract the same way: HeroUI 3.2.7 with its React Aria
+        and Stately versions. Check <Link href="/docs/ai/llms-txt">llms.txt</Link> and the task
+        guides before using an API that is not present in the checkout.
       </P>
 
       <H3 id="verification-matches-the-change">Verification matches the change</H3>

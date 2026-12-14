@@ -46,7 +46,7 @@ use herogpui_core::{element_id, FieldVariant, Placement, SelectionMode};
 use herogpui_theme::ActiveTheme;
 
 use crate::{
-    a11y::{self, A11y as _},
+    a11y::{self, A11y as _, ControlA11y as _, ControlState},
     icons,
     input::{InputState, SearchField},
     matches::{empty_matches, MatchesCache},
@@ -845,7 +845,7 @@ impl RenderOnce for Autocomplete {
 
         // --- the trigger ----------------------------------------------------
         let mut field = self.trigger_field(&frame, window, cx);
-        let (value_slot, selected_text) = self.trigger_value(&frame, cx);
+        let (value_slot, selected_text) = self.trigger_value(&frame, cx, window);
         // `@heroui/react/dist/components/autocomplete/autocomplete.js` builds
         // this trigger from RAC `Select` + `Button` — v3's Autocomplete is a
         // Select whose popover holds a search field, not a ComboBox — so
@@ -858,13 +858,16 @@ impl RenderOnce for Autocomplete {
         // Stated here rather than at the head of the chain because
         // `selected_text` is what names it, and that is not known until the
         // value slot is resolved.
-        field = field
-            .a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::maybe(self.label.clone())
-                    .described(Some(SharedString::from(selected_text))),
-            )
-            .a11y_expanded(frame.open);
+        field = field.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::Button,
+                    &a11y::Name::maybe(self.label.clone())
+                        .described(Some(SharedString::from(selected_text))),
+                )
+                .a11y_expanded(frame.open)
+            })
+        });
         field = field.child(value_slot);
         field = field.child(self.clear_button(&frame, cx));
         field = self.trigger_indicator_slot(field, &frame, window, cx);
@@ -1339,6 +1342,7 @@ impl Autocomplete {
             ..
         } = *frame;
         let field_box = self.field;
+        let (height, text, line_height) = util::field_value_metrics(window);
         // `radius` overrides the detached panel only; the trigger is a field
         // box painted by the shared field chrome.
         let trigger_radius = util::field_radius(cx);
@@ -1358,13 +1362,15 @@ impl Autocomplete {
             .relative()
             .flex()
             .items_center()
-            .gap(px(8.))
-            .min_h(field_box.resolved_height())
+            // The pinned clear button sits directly beside the value.
+            // Only the absolute indicator reserves trailing padding.
+            .min_h(field_box.height.unwrap_or(height))
             .when_some(field_box.height, |el, h| el.h(h))
             .px(field_box.resolved_padding_x())
+            .when_some(field_box.picker_padding_y(is_invalid, cx), |el, p| el.py(p))
             .pr(px(28.))
-            .text_size(util::FIELD_TEXT)
-            .line_height(px(20.));
+            .text_size(text)
+            .line_height(line_height);
         if !field_box.is_bare {
             field = util::apply_field_chrome(
                 field,
@@ -1397,6 +1403,9 @@ impl Autocomplete {
         }
         if self.is_disabled {
             field = field.opacity(layout.disabled_opacity);
+            if layout.disabled_opacity < 1. && !field_box.is_bare {
+                field = util::exterior_field_shadow(field, trigger_radius);
+            }
         } else {
             // The cursor is an affordance, not chrome: a bare trigger stays
             // clickable and keeps the themed pointer.
@@ -1448,7 +1457,12 @@ impl Autocomplete {
     }
 
     /// `.autocomplete__value`: the selection's text, or the caller's slot.
-    fn trigger_value(&mut self, frame: &AutoFrame, cx: &App) -> (gpui::AnyElement, String) {
+    fn trigger_value(
+        &mut self,
+        frame: &AutoFrame,
+        cx: &App,
+        window: &Window,
+    ) -> (gpui::AnyElement, String) {
         let AutoFrame {
             ref items,
             ref colors,
@@ -1471,29 +1485,29 @@ impl Autocomplete {
             }
         }
         let selected_key_order = self.selected_keys.clone();
-        // `selectedText` — v3 joins with locale-aware separators; without CLDR
-        // data this is a comma and a space.
-        let selected_text = selected_items
-            .iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>()
-            .join(", ");
+        let selected_text = crate::selection::format_selected_names(&selected_items);
         let is_placeholder = selected_items.is_empty();
         let placeholder = self
             .placeholder
             .clone()
             // v3's own default for this prop.
             .unwrap_or_else(|| crate::i18n::ui_string(crate::i18n::UiString::SelectPlaceholder, cx));
-        // `.autocomplete__value` is `flex-1 text-start text-sm
+        // `.autocomplete__value` is `flex-1 text-start text-base sm:text-sm
         // wrap-break-word`, and `text-field-placeholder` while nothing is
         // chosen. Keep the value slot's min-content floor released so a
         // narrow trigger grows vertically for a long selected label.
+        let size = util::field_value_metrics(window).1;
         let default_children = gpui::div()
+            .when(self.font_family.is_none(), |value| {
+                value.relative().top(util::field_text_offset(window, size))
+            })
+            .when_some(
+                util::field_value_family(window, size, &self.font_family),
+                |value, family| value.font_family(family),
+            )
             .flex_1()
             .min_w_0()
             .whitespace_normal()
-            .text_size(util::FIELD_TEXT)
-            .line_height(px(20.))
             .text_color(if is_placeholder {
                 colors.field.placeholder
             } else {
@@ -1604,13 +1618,13 @@ impl Autocomplete {
             // it while the selection is empty — and gpui has no
             // `aria-hidden`, so the port leaves the empty button in the tree
             // where upstream removes it from it.
-            .a11y_named(
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                 a11y::Role::Button,
                 &a11y::Name::labelled(crate::i18n::ui_string(
                     crate::i18n::UiString::ClearSelection,
                     cx,
                 )),
-            )
+            )))
             // `.autocomplete__clear-button` is `h-6 w-6`
             // and then `size-5`, so 20px, `rounded-xl` and `p-1`
             // -- with the pinned `size-3.5` (14px) glyph inside.
@@ -2194,8 +2208,15 @@ impl Autocomplete {
                 // a `w-full` child lays out exactly as the child did.
                 gpui::div()
                     .id(element_id::scoped(base_id, "list"))
-                    .a11y(a11y::Role::ListBox)
-                    .a11y_orientation(herogpui_core::Orientation::Vertical)
+                    .map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            el.a11y(a11y::Role::ListBox)
+                                .a11y_multiselectable(
+                                    self.selection_mode == SelectionMode::Multiple,
+                                )
+                                .a11y_orientation(herogpui_core::Orientation::Vertical)
+                        })
+                    })
                     .flex()
                     .flex_col()
                     .w_full()
@@ -2223,28 +2244,26 @@ impl Autocomplete {
             None => {
                 let list_selector = format!("{base}-list-scroll");
                 let mut list = gpui::div()
-                        .id(element_id::scoped(base_id, "list"))
-                        // `[data-slot="list-box"]` is RAC's `ListBox`, i.e.
-                        // `useListBox.mjs`'s literal `role: 'listbox'` with
-                        // `'aria-orientation'` defaulting to vertical. The
-                        // search field above it is outside the list upstream
-                        // too, which is why the role is here and not on the
-                        // popover panel.
-                        .a11y(a11y::Role::ListBox)
-                        .a11y_orientation(herogpui_core::Orientation::Vertical)
-                        .debug_selector(move || list_selector)
-                        .flex()
-                        .flex_col()
-                        .w_full()
-                        .p(px(6.))
-                        .max_h(px(320.))
-                        .min_h_0()
-                        .overflow_y_scroll()
-                        .track_scroll(panel_scroll_now);
+                    .id(element_id::scoped(base_id, "list"))
+                    .debug_selector(move || list_selector)
+                    .flex()
+                    .flex_col()
+                    .w_full()
+                    .p(px(6.))
+                    .max_h(px(320.))
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .track_scroll(panel_scroll_now);
                 for index in 0..matches_len {
                     list = list.child(rows.row(index, None, cx));
                 }
-                list.into_any_element()
+                // Keep the observer after all rows indexed by the scroll handle.
+                a11y::observe_viewport(list, cx, None, Some(panel_scroll_now), |el| {
+                    el.a11y(a11y::Role::ListBox)
+                        .a11y_multiselectable(self.selection_mode == SelectionMode::Multiple)
+                        .a11y_orientation(herogpui_core::Orientation::Vertical)
+                })
+                .into_any_element()
             }
         }
     }
@@ -2536,15 +2555,16 @@ impl AutoRows {
                     // upstream's virtual focus; gpui states that relation on
                     // the descendant, so the row can carry it even though this
                     // component does not own the field.
-                    .a11y_named(
+                    .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                         a11y::Role::ListBoxOption,
                         &a11y::Name::labelled(item.label().clone()),
                     )
                     .a11y_selected(row_selected)
-                    .when(cursor_at == Some(index), |row| row.a11y_active_descendant())
+                    .a11y_state(ControlState::disabled(item_disabled))
                     .when(row_virtualized, |row| {
                         row.a11y_set_position(index, matches_len)
-                    })
+                    })))
+                    .when(cursor_at == Some(index), |row| row.a11y_active_descendant())
                     .debug_selector(move || row_selector)
                     .flex()
                     .items_center()

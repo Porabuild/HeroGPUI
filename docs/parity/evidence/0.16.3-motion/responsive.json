@@ -1,0 +1,241 @@
+{
+  "status": "measured-gap",
+  "before": "39ba6afa",
+  "after": {
+    "web": {
+      "inputsSha256": "ba2fd2afdb46db0d26dcb25a11a1157c5210301ee0e1a19d48495a5385396d32",
+      "artifactSha256": "a0d1976c06e9d561ec740ea9ae205b363616fb87b5657d26340ed8a7863353e2",
+      "glueSha256": "44766f0596f45f0450354bac3935845fe68f56ccbb22bee03c6c4a69a3ec57e3",
+      "commit": null,
+      "source": "local"
+    },
+    "nativeBinarySha256": "6426ea07125cb05a92fa60bd90f2b7ccc204e785cef25e7d902c4696f71ca6d9"
+  },
+  "viewport": "360x640@2",
+  "theme": "light",
+  "section": "Usage",
+  "examples": {
+    "button": {
+      "rgb": [
+        4,
+        133,
+        247
+      ],
+      "measurements": {
+        "reference": {
+          "sha256": "035a2bce6862ce6eadb61dca9a7e357a7d28a02dfcf46e533480afc3c0444e2a",
+          "bounds": [
+            270,
+            600,
+            450,
+            680
+          ],
+          "logicalExtent": [
+            90.0,
+            40.0
+          ]
+        },
+        "nativeBefore": {
+          "sha256": "b2bb7f300e8909bc803869c09cc579d59da5326fea009d51b0e5cb4618a30c6e",
+          "bounds": [
+            271,
+            604,
+            449,
+            676
+          ],
+          "logicalExtent": [
+            89.0,
+            36.0
+          ]
+        },
+        "nativeAfter": {
+          "sha256": "4a4a9d9df121056d77f172b048176f20f01291e4e59aaba0430fd4c332025287",
+          "bounds": [
+            271,
+            600,
+            449,
+            680
+          ],
+          "logicalExtent": [
+            89.0,
+            40.0
+          ]
+        },
+        "webBefore": {
+          "sha256": "f1d89cde90a759dafd55f5af080a4dcbdcebb488b4b28f3e3ad5af1eee160d4f",
+          "bounds": [
+            271,
+            604,
+            449,
+            676
+          ],
+          "logicalExtent": [
+            89.0,
+            36.0
+          ]
+        },
+        "webAfter": {
+          "sha256": "f2dd9d1f66440f8bde413bbe3591eb5ec71c803d6ccefdece818f2442865fb2f",
+          "bounds": [
+            271,
+            600,
+            449,
+            680
+          ],
+          "logicalExtent": [
+            89.0,
+            40.0
+          ]
+        }
+      }
+    },
+    "toggle-button": {
+      "rgb": [
+        235,
+        235,
+        236
+      ],
+      "measurements": {
+        "reference": {
+          "sha256": "37d3e747293db344ad5b47f639fad4e0c4ad3db3848db06b5bb0efc3d31d3b46",
+          "bounds": [
+            277,
+            600,
+            443,
+            680
+          ],
+          "logicalExtent": [
+            83.0,
+            40.0
+          ]
+        },
+        "nativeBefore": {
+          "sha256": "02858a95ed6ef89d6717a34dcede6c4de3a9bc5228fdbbf6bcba51df53f41cda",
+          "bounds": [
+            276,
+            604,
+            444,
+            676
+          ],
+          "logicalExtent": [
+            84.0,
+            36.0
+          ]
+        },
+        "nativeAfter": {
+          "sha256": "b8538e5b8f5968ba1879509c9fa00b1984e15937b5821b66cf0e1f8aaa807bea",
+          "bounds": [
+            276,
+            600,
+            444,
+            680
+          ],
+          "logicalExtent": [
+            84.0,
+            40.0
+          ]
+        },
+        "webBefore": {
+          "sha256": "a534a544892f2b0a53b261f86ace5d54f82ed398f8da730211538ca7a71d1f5e",
+          "bounds": [
+            276,
+            604,
+            444,
+            676
+          ],
+          "logicalExtent": [
+            84.0,
+            36.0
+          ]
+        },
+        "webAfter": {
+          "sha256": "06797b57a2012cdab8b58cd71dc79f25af71614e694c72f7ffd7e143d6976a05",
+          "bounds": [
+            276,
+            600,
+            444,
+            680
+          ],
+          "logicalExtent": [
+            84.0,
+            40.0
+          ]
+        }
+      }
+    },
+    "pagination": {
+      "rgb": [
+        235,
+        235,
+        236
+      ],
+      "measurements": {
+        "reference": {
+          "sha256": "3569c5a9f329a614c1b5fcdf110691c0c96ca60f9f37a56b0d2a8ac15b31432a",
+          "bounds": [
+            208,
+            604,
+            280,
+            676
+          ],
+          "logicalExtent": [
+            36.0,
+            36.0
+          ]
+        },
+        "nativeBefore": {
+          "sha256": "ba312617327a9e182e5357226ef795c95b08b554eb3f9839b66147253bb00675",
+          "bounds": [
+            283,
+            608,
+            347,
+            672
+          ],
+          "logicalExtent": [
+            32.0,
+            32.0
+          ]
+        },
+        "nativeAfter": {
+          "sha256": "f498bb949b15884a70b588314f61d24fded6a58d4b395379857fa1d377a0c4cc",
+          "bounds": [
+            271,
+            604,
+            343,
+            676
+          ],
+          "logicalExtent": [
+            36.0,
+            36.0
+          ]
+        },
+        "webBefore": {
+          "sha256": "16c392931e02c7f119f8678efa1586812b266e62ebf7e4ab4d896527b185ec6a",
+          "bounds": [
+            283,
+            608,
+            347,
+            672
+          ],
+          "logicalExtent": [
+            32.0,
+            32.0
+          ]
+        },
+        "webAfter": {
+          "sha256": "32e08d5a8a60e0aed313c309c14b7876a9a5f786300e82e4fa38ff5bff2e47d7",
+          "bounds": [
+            271,
+            604,
+            343,
+            676
+          ],
+          "logicalExtent": [
+            36.0,
+            36.0
+          ]
+        }
+      }
+    }
+  }
+}

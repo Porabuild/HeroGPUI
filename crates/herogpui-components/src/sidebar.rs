@@ -33,8 +33,7 @@
 //! each group `Role::Group` named by its label, a collapsible group's header
 //! `Role::Button` with `expanded`, and each item `Role::Link` named by its
 //! label, the cursor row marked as the active descendant. The active item's
-//! `aria-current="page"` is written through `A11y::a11y_current`, which the
-//! pinned gpui cannot express yet (a no-op, see `a11y.rs`).
+//! The active link carries the AccessKit current-page state.
 //!
 //! ```
 //! use herogpui_components::{IconName, Sidebar, SidebarGroup, SidebarItem};
@@ -56,6 +55,7 @@
 //! .on_select(|key, _window, _cx| println!("go to {key}"));
 //! ```
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -671,7 +671,11 @@ impl RenderOnce for Sidebar {
                     &element_id::scoped(&base, "group"),
                     group.key.clone(),
                 ))
-                .a11y_named(a11y::Role::Group, &a11y::Name::maybe(group.label.clone()))
+                .map(|el| {
+                    a11y::observe(el, cx, None, |el| {
+                        el.a11y_named(a11y::Role::Group, &a11y::Name::maybe(group.label.clone()))
+                    })
+                })
                 .flex()
                 .flex_col()
                 .gap(px(2.));
@@ -710,8 +714,15 @@ impl RenderOnce for Sidebar {
                             &element_id::scoped(&base, "heading"),
                             group.key.clone(),
                         ))
-                        .a11y_named(a11y::Role::Button, &a11y::Name::labelled(label.clone()))
-                        .a11y_expanded(group_open)
+                        .map(|el| {
+                            a11y::observe(el, cx, None, |el| {
+                                el.a11y_named(
+                                    a11y::Role::Button,
+                                    &a11y::Name::labelled(label.clone()),
+                                )
+                                .a11y_expanded(group_open)
+                            })
+                        })
                         .when(is_cursor, |el| el.a11y_active_descendant())
                         .relative()
                         .rounded(radius)
@@ -786,8 +797,18 @@ impl RenderOnce for Sidebar {
                         &element_id::scoped(&base, "item"),
                         item.key.clone(),
                     ))
-                    .a11y_named(a11y::Role::Link, &a11y::Name::labelled(item.label.clone()))
-                    .when(is_active, |el| el.a11y_current(a11y::AriaCurrent::Page))
+                    .map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            el.a11y_named(
+                                a11y::Role::Link,
+                                &a11y::Name::labelled(item.label.clone()),
+                            )
+                            .a11y_state(ControlState {
+                                current: is_active.then_some(a11y::AriaCurrent::Page),
+                                ..ControlState::disabled(item_disabled)
+                            })
+                        })
+                    })
                     .when(is_cursor, |el| el.a11y_active_descendant())
                     .relative()
                     .flex()
@@ -952,10 +973,14 @@ impl RenderOnce for Sidebar {
 
         let root = div()
             .id(base)
-            .a11y_named(
-                a11y::Role::Navigation,
-                &a11y::Name::labelled(self.label.clone()),
-            )
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::Navigation,
+                        &a11y::Name::labelled(self.label.clone()),
+                    )
+                })
+            })
             .flex()
             .flex_col()
             .h_full()

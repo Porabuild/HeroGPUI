@@ -63,6 +63,8 @@ pub(crate) struct GroupDecor {
     pub(crate) margin_start: Option<Pixels>,
     /// A `0 0 0 <seam>` box-shadow ring in this colour.
     pub(crate) seam: Option<(Pixels, gpui::Hsla)>,
+    /// Subtract the following avatar from the fallback fill (overlap, seam).
+    pub(crate) cut: Option<(Pixels, Pixels)>,
     /// `.avatar__fallback { padding-inline-end }` — the clip mode's optical
     /// nudge on every avatar except the last.
     pub(crate) fallback_pad_end: Option<Pixels>,
@@ -180,6 +182,20 @@ impl Avatar {
         // Inheriting is not the caller setting the prop.
         self.explicit = explicit;
         self
+    }
+
+    /// GPUI can draw the difference of two fills, but cannot mask a
+    /// portrait or an arbitrarily restyled root with that same path.
+    pub(crate) fn can_cut_before(&self, next: &Self, overlap: Pixels, seam: Pixels) -> bool {
+        self.source.is_none()
+            && self.fallback_delay_ms.is_none()
+            && self.sx.is_none()
+            && next.sx.is_none()
+            && self.size_px == next.size_px
+            && self.radius == next.radius
+            && overlap >= px(0.)
+            && seam >= px(0.)
+            && overlap + seam < self.size_px * 0.5
     }
 
     /// Applies the group's stacked-layout decoration.
@@ -372,6 +388,66 @@ fn observe_load(
     }
 }
 
+/// Horizontal extent of the rounded fill at distance `y` from the
+/// nearest horizontal edge. Growing the next outline by the seam keeps
+/// its corner center fixed. The two edges intersect near the top and
+/// bottom, where the original outline can still be the tighter bound.
+fn clip_span(size: f32, r: f32, overlap: f32, seam: f32, y: f32) -> (f32, f32) {
+    let dy = (r - y).max(0.);
+    let arc = |radius: f32| (radius * radius - dy * dy).max(0.).sqrt();
+    let left = r - arc(r);
+    let cut = size - overlap + r - arc(r + seam);
+    (left, (size - left).min(cut))
+}
+
+fn clipped_fill(
+    radius: Pixels,
+    overlap: Pixels,
+    seam: Pixels,
+    color: gpui::Hsla,
+) -> impl IntoElement {
+    gpui::canvas(
+        |_, _, _| (),
+        move |bounds, (), window, _| {
+            let size = f32::from(bounds.size.width);
+            let r = f32::from(radius).clamp(0., size * 0.5);
+            let mut path = gpui::PathBuilder::fill();
+            // Sample the corner by angle so the top of a circle stays smooth.
+            const STEPS: usize = 24;
+            let edge = |step: usize| {
+                let angle = std::f32::consts::FRAC_PI_2 * step as f32 / STEPS as f32;
+                let y = r * (1. - angle.cos());
+                let (left, right) = clip_span(size, r, overlap.into(), seam.into(), y);
+                (left, right, y)
+            };
+            let point = |x, y| bounds.origin + gpui::point(px(x), px(y));
+            path.move_to(point(edge(0).0, 0.));
+            for step in 0..=STEPS {
+                let (_, x, y) = edge(step);
+                path.line_to(point(x, y));
+            }
+            for step in (0..=STEPS).rev() {
+                let (_, x, y) = edge(step);
+                path.line_to(point(x, size - y));
+            }
+            for step in 0..=STEPS {
+                let (x, _, y) = edge(step);
+                path.line_to(point(x, size - y));
+            }
+            for step in (0..=STEPS).rev() {
+                let (x, _, y) = edge(step);
+                path.line_to(point(x, y));
+            }
+            path.close();
+            if let Ok(shape) = path.build() {
+                window.paint_path(shape, color);
+            }
+        },
+    )
+    .absolute()
+    .inset_0()
+}
+
 impl RenderOnce for Avatar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.colors();
@@ -423,7 +499,7 @@ impl RenderOnce for Avatar {
             .justify_center()
             .size(self.size_px)
             .rounded(radius)
-            .bg(bg)
+            .when(self.group.cut.is_none(), |el| el.bg(bg))
             .text_color(soft_fg)
             .text_size(font)
             .line_height(leading)
@@ -465,6 +541,30 @@ impl RenderOnce for Avatar {
             Some(content) => content,
             None => Avatar::initials(&self.name).into_any_element(),
         };
+        // Keep the original label measure and optical inset, but clip its
+        // ink at the straight edge of the cut. Wide initials such as KW
+        // otherwise extend through the seam on a small avatar.
+        let fallback_content = if let Some((overlap, seam)) = group.cut {
+            gpui::div()
+                .absolute()
+                .left_0()
+                .top_0()
+                .bottom_0()
+                .right(overlap + seam)
+                .overflow_hidden()
+                .child(
+                    gpui::div()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .size(self.size_px)
+                        .when_some(group.fallback_pad_end, |el, pad| el.pr(pad))
+                        .child(fallback_content),
+                )
+                .into_any_element()
+        } else {
+            fallback_content
+        };
         // `.avatar__fallback` is `size-full bg-default` and relies on the
         // avatar's `overflow-hidden` to clip its fill to the rounded corner.
         // gpui clips a child to the parent's *rect*, not to its radius, so a
@@ -476,12 +576,18 @@ impl RenderOnce for Avatar {
             .justify_center()
             .size_full()
             .rounded(radius)
-            .bg(fallback_bg)
+            .when(group.cut.is_none(), |el| el.bg(fallback_bg))
+            .when_some(group.cut, |el, (overlap, seam)| {
+                el.child(clipped_fill(radius, overlap, seam, fallback_bg))
+            })
             .text_color(soft_fg)
             .text_size(font)
             .line_height(leading)
             .font_weight(gpui::FontWeight::MEDIUM)
-            .when_some(group.fallback_pad_end, |el, pad| el.pr(pad))
+            .when_some(
+                group.fallback_pad_end.filter(|_| group.cut.is_none()),
+                |el, pad| el.pr(pad),
+            )
             .debug_selector(|| {
                 format!(
                     "avatar__fallback[{}]--{}",
@@ -782,6 +888,18 @@ mod outcome_guard {
     #[test]
     fn source_switch_before_report_suppresses() {
         assert!(!first_completion(false, 1, 0));
+    }
+
+    #[test]
+    fn clip_preserves_outer_corners_and_cuts_only_the_next_outline() {
+        assert_eq!(super::clip_span(48., 24., 8., 2., 0.), (24., 24.));
+        assert_eq!(super::clip_span(48., 24., 8., 2., 24.), (0., 38.));
+        assert_eq!(super::clip_span(40., 0., 8., 2., 0.), (0., 30.));
+        assert_eq!(super::clip_span(40., 8., 8., 2., 0.), (8., 32.));
+        assert_eq!(
+            super::clip_span(40., 8., 8., 2., 2.),
+            (8. - 28_f32.sqrt(), 32.)
+        );
     }
 
     #[test]

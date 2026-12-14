@@ -39,8 +39,8 @@ what they say: React Aria puts the *trigger* half of an overlay contract
 (`aria-expanded`, `aria-haspopup`, `aria-controls`) onto the caller's own
 button by injecting props through React context, and gpui has no equivalent —
 an element cannot be modified by the parent it is handed to. So a component
-that builds its own trigger row (`Accordion`) states `aria-expanded`, and a
-component whose trigger is a caller-supplied element (`Disclosure`,
+that builds its own trigger (`Accordion`, `Disclosure`) states `aria-expanded`, and a
+component whose trigger is a caller-supplied element (
 `Dropdown`, `Popover`, `Tooltip`) cannot. Wrapping the caller's element in a
 second node with a button role would report the trigger twice.
 
@@ -55,11 +55,10 @@ learned are worth keeping here:
   because that is when the rendered rows are a window onto a longer
   collection. This port virtualizes in exactly the same situations, so the
   guard ports with the attribute rather than the attribute alone.
-* **What a port cannot count, it does not claim.** A tree table's rows carry
-  `aria-level` and `aria-expanded` here, but not the
-  `aria-posinset`/`aria-setsize` beside them: upstream counts a row's
-  siblings out of the tree collection, and the port's row builder is handed a
-  flattened list of visible rows.
+* **Tree rows are a separate case.** `useTableRow` uses level, expanded
+  state and sibling position for tree rows. The port groups rows by the
+  direct parent key before painting. Expanding a parent projects all of its
+  immediate children together, even when a virtual body paints only a few.
 * **The trigger-ownership rule bites hardest in the pickers.**
   `useComboBox` does not decorate a trigger button — it turns the *text
   input* into the widget (`role: 'combobox'`, `aria-expanded`,
@@ -160,6 +159,9 @@ WAVE = ('waves 1-5 — form controls, overlays and disclosure, '
 # per-component inherited-behavior review during that migration.
 # --------------------------------------------------------------------------
 EXPOSES_A_ROLE = {
+    ('field.rs', 'Description'):
+        'Role::Label only for an explicitly identified standalone description. '
+        'Otherwise the control carries its description through Name::field.',
     ('sheet.rs', 'Sheet'): 'Role::Dialog or Role::AlertDialog, named by the heading or literal aria_label; SheetContent in react-aria-components 1.22.1 delegates to useDialog.',
 
     ('button.rs', 'Button'):
@@ -372,18 +374,13 @@ EXPOSES_A_ROLE = {
         'RAC `Button slot="trigger"` and a `DisclosurePanel` inside a '
         '`Disclosure`; `react-aria/.../disclosure/useDisclosure.js` supplies '
         '`aria-expanded` on the button and `role: \'group\'` + '
-        '`aria-labelledby: triggerId` on the panel. The trigger row is this '
-        'component\'s own element, so unlike `Disclosure` it can state both '
-        'halves.',
+        '`aria-labelledby: triggerId` on the panel.',
     ('disclosure.rs', 'Disclosure'):
-        'Role::Group on the open body, named by the trigger\'s text — '
-        '`DisclosurePanel` in `Disclosure.mjs` is `role: role = \'group\'` '
-        'and `useDisclosure.js` labels it `aria-labelledby: triggerId`. The '
-        'trigger\'s own `aria-expanded` is *not* stated: v3 composes the '
-        'trigger as a caller-supplied `<Button slot="trigger">` and RAC '
-        'injects the prop through React context, which gpui has no '
-        'equivalent of (see the note in `crates/herogpui-components/src/'
-        'a11y.rs`).',
+        'Role::Group on the open body, named by the trigger text. '
+        '`DisclosurePanel` in `Disclosure.mjs` defaults to group. '
+        '`useDisclosure.js` sets `aria-labelledby: triggerId` on it and '
+        '`aria-expanded` on the trigger. Disclosure passes that Boolean to '
+        'its built-in Button through `disclosure_expanded`.',
     # ---- wave 3: collections, navigation and pickers --------------------
     ('list_box.rs', 'ListBox'):
         'Role::ListBox on the list and Role::ListBoxOption on each option. '
@@ -458,8 +455,7 @@ EXPOSES_A_ROLE = {
         'heading (the disclosure trigger `useDisclosure` renders), and '
         'Role::Link named by its label on each item, the cursor row marked '
         'as the active descendant of the menu\'s single focus handle. The '
-        'active item\'s `aria-current="page"` goes through `a11y_current`, '
-        'which the pinned gpui cannot express (see `a11y.rs`).',
+        'active item\'s current-page state is written on its AccessKit node.',
     ('title_bar.rs', 'TitleBar'):
         'HeroGPUI extension with no HeroUI v3 upstream (window chrome is '
         'outside a web library). Role::TitleBar named by `title` on the bar '
@@ -485,8 +481,8 @@ EXPOSES_A_ROLE = {
         '`\'aria-label\': ariaLabel || strings.format(\'breadcrumbs\')` — '
         '`Breadcrumbs` in the pinned en-US strings. Each `Breadcrumb` is a '
         '`<li>` holding a `<Link>`, which `@heroui/react`\'s '
-        '`breadcrumbs.js` composes explicitly. Its `aria-current="page"` has '
-        'no gpui builder.',
+        '`breadcrumbs.js` composes explicitly. The final link reports '
+        'its current-page and disabled states together.',
     ('pagination.rs', 'Pagination'):
         'Role::Navigation on the bar and Role::Button on every page link and '
         'nav arrow. `@heroui/react/dist/components/pagination/pagination.js` '
@@ -495,8 +491,8 @@ EXPOSES_A_ROLE = {
         '"pagination"` hard-coded, around a `dom.ul`/`dom.li` list whose '
         'links are RAC `Button`s with `"aria-current": isActive ? "page" : '
         'undefined`. The `<ul>`/`<li>` layer has no counterpart element — the '
-        'port draws the cells straight into the row — and `aria-current` has '
-        'no gpui builder.',
+        'port draws the cells straight into the row. The active button '
+        'reports its current-page state on the AccessKit node.',
     ('tag_group.rs', 'TagGroup'):
         'Role::Grid on the tag list, or Role::Group when it is empty, and '
         'Role::Row plus `aria-selected` on each tag with Role::Button on its '
@@ -506,7 +502,7 @@ EXPOSES_A_ROLE = {
         '`.../gridlist/useGridListItem.mjs`\'s `role: \'row\'`. The '
         '`role: \'gridcell\'` node that hook also returns has no counterpart '
         'element: this port draws a tag\'s contents straight into the row. '
-        'The remove button\'s `Remove` label is the pinned en-US string.',
+        'The localized remove action and the row label name each button.',
     ('table.rs', 'Table'):
         'Role::Grid on the table — Role::TreeGrid when the collection nests '
         '— Role::Row on the header row and every body row, Role::RowGroup on '
@@ -516,13 +512,12 @@ EXPOSES_A_ROLE = {
         '`.../grid/useGrid.mjs`\'s `role: \'grid\'` to `\'treegrid\'` only '
         '`if (state.treeColumn != null)`; `.../table/useTableCell.mjs` swaps '
         '`gridcell` for `rowheader` on a `rowHeaderColumnKeys` column; '
-        '`aria-rowcount`/`aria-colcount`/`aria-rowindex` are set only '
-        '`if (isVirtualized)` and `aria-colindex` always. `aria-sort` and '
-        '`aria-multiselectable` have no gpui builder, the `rowgroup` around '
-        'the single header row has no counterpart element, and a tree row\'s '
-        '`aria-posinset`/`aria-setsize` are deliberately not guessed: the '
-        'row builder sees a flattened visible list, not the sibling count '
-        'upstream reads off the tree collection.',
+        '`aria-rowcount` and `aria-colcount` describe virtual grids. '
+        '`useTableHeaderRow.mjs` and `useTableRow.mjs` index the header first in flat virtual grids. '
+        'Tree rows report level and position among direct siblings and '
+        'expandable rows report their expanded state. The web observer '
+        'forwards sort direction. Multiple-selection grids set the AccessKit '
+        'multiselectable flag. Native sort direction has no GPUI builder. The header has no separate rowgroup.',
     ('select.rs', 'Select'):
         'Role::Button plus `aria-expanded` on the trigger, Role::ListBox on '
         'the popover list, Role::ListBoxOption plus `aria-selected` on each '
@@ -532,7 +527,7 @@ EXPOSES_A_ROLE = {
         '`\'aria-haspopup\': \'listbox\'`, `\'aria-expanded\': isOpen` and '
         '`\'aria-controls\'`, and `@heroui/react`\'s `select.js` renders it '
         'as an RAC `Button`. The list is RAC `ListBox`, i.e. `useListBox`. '
-        '`aria-haspopup` and `aria-controls` have no gpui builder.',
+        'The trigger reports the listbox popup via AccessKit. The `aria-controls` relation is still missing.',
     ('combo_box.rs', 'ComboBox'):
         'Role::Group on the field box, Role::Button plus `aria-expanded` on '
         'the chevron trigger, Role::ListBox on the popup and '
@@ -578,6 +573,10 @@ EXPOSES_A_ROLE = {
 # must not set a role: doing so would either duplicate the node or shadow it.
 # --------------------------------------------------------------------------
 DELEGATES = {
+    ('table.rs', 'TreeToggle'):
+        ('Button', 'self.button',
+         'The tagged expandable-rows.tsx marks its rotating Icon aria-hidden. '
+         'The enclosing Button owns the action and name. The row reports expansion.'),
     ('input.rs', 'TextField'):
         ('Input', 'self.inner.render',
          '`TextField::render` is `self.inner.render(..)` over a held `Input`. '
@@ -624,6 +623,9 @@ DELEGATES = {
 # or text upstream, so a node here would be an invention rather than parity.
 # --------------------------------------------------------------------------
 NO_NODE = {
+    ('button.rs', 'GroupLabel'):
+        'Measures text within a named button. The parent exposes the button '
+        'name, so another node would duplicate the label.',
     ('toggle_button.rs', 'ToggleSeparator'):
         'v3 renders the group separator with `aria-hidden` '
         '(`toggle-button-group/toggle-button-group.js`); it is a 1px rule '
@@ -641,12 +643,8 @@ NO_NODE = {
         'gpui has no id-reference graph, so the text reaches the control '
         'through `a11y::Name::field`, which is where `useField`\'s '
         '`aria-labelledby` lands in this port.',
-    ('field.rs', 'Description'):
-        'the description text is announced as part of the control\'s '
-        'description, not as a node: `useField.js` folds its id into the '
-        'control\'s `aria-describedby`, which `a11y::Name::field` inlines.',
     ('field.rs', 'ErrorMessage'):
-        'same as `Description` — `useField.js` folds the error id into the '
+        'as with an inline description, `useField.js` folds the error id into the '
         'control\'s `aria-describedby`.',
     ('field.rs', 'FieldError'):
         'the visibility-managing wrapper around `ErrorMessage`; it renders an '
@@ -877,7 +875,7 @@ ROLE_CALL = re.compile(r'\.a11y(?:_named)?\(')
 STATE_CALL = re.compile(
     r'\.a11y_(?:name|checked|pressed|expanded|range|orientation|text'
     r'|selected|set_position|level|grid_size|row_index|column_index'
-    r'|active_descendant)\(')
+    r'|state|current|active_descendant)\(')
 
 # gpui's own accessibility builders. Allowed only in the foundation module.
 #
@@ -1319,6 +1317,11 @@ def self_test():
            'a module recorded in PENDING_MODULES is out of scope for this '
            'wave and must not be flagged')
     del PENDING_MODULES['__pending__.rs']
+
+    expect('STALE NO_NODE' in verdicts({'button.rs': SAMPLE_GOOD.replace('for Button', 'for GroupLabel')}),
+           'a measurement wrapper must not create a second button')
+    expect('NO ROLE' in verdicts({'field.rs': SAMPLE_MISSING.replace('for Button', 'for Description')}),
+           'standalone descriptions must preserve their accessible label')
 
     # --- a stale NO_NODE / PENDING reason ----------------------------------
     stale_pending = {'separator.rs':

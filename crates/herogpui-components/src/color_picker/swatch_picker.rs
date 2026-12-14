@@ -1,6 +1,7 @@
 //! ColorSwatchPicker.
 
 use super::*;
+use crate::a11y::{ControlA11y as _, ControlState};
 
 const SWATCH_SCALE_TRANSITION_MS: u64 = 100;
 const SWATCH_INDICATOR_TRANSITION_MS: u64 = 150;
@@ -87,6 +88,7 @@ pub struct ColorSwatchPicker {
     /// `defaultValue` — set it to hand this component its own state.
     default_value: Option<PickerColor>,
     id: ElementId,
+    aria_label: Option<SharedString>,
     swatches: Vec<PickerColor>,
     value: Option<PickerColor>,
     size: SizeXl,
@@ -104,11 +106,18 @@ pub struct ColorSwatchPicker {
 }
 
 impl ColorSwatchPicker {
+    /// Names the palette independently of its swatches.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// Creates a picker over `swatches`, with the first-party default size, shape and layout.
     pub fn new(id: impl Into<ElementId>, swatches: Vec<PickerColor>) -> Self {
         Self {
             default_value: None,
             id: id.into(),
+            aria_label: None,
             swatches,
             value: None,
             // `.color-swatch` is `size-8` (32px), which is `SizeXl::Md` on v3's
@@ -133,8 +142,7 @@ impl ColorSwatchPicker {
 
     /// `defaultValue` — the uncontrolled initial colour.
     ///
-    /// Supplying it hands the component its own state: the constructor's
-    /// `value` becomes the seed, and a change moves the component's copy.
+    /// Without a seed the picker starts empty. A controlled `value` takes precedence.
     pub fn default_value(mut self, value: PickerColor) -> Self {
         self.default_value = Some(value);
         self
@@ -218,17 +226,13 @@ impl ColorSwatchPicker {
 
 impl RenderOnce for ColorSwatchPicker {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        // `defaultValue` opts into the component holding its own selection;
-        // `controlled` takes `cx` mutably, so it precedes the theme tokens.
+        // An absent value is an uncontrolled picker, including an empty initial selection.
         let (resolved, own) = util::controlled(
             window,
             cx,
             element_id::scoped(&self.id, "swatches-value"),
-            match self.default_value {
-                Some(_) => None,
-                None => Some(self.value),
-            },
-            self.default_value.or(self.value),
+            self.value.map(Some),
+            self.default_value,
         );
         self.value = resolved;
 
@@ -291,8 +295,7 @@ impl RenderOnce for ColorSwatchPicker {
             },
         };
         // RAC's grid delegate moves Up and Down between the same column of the
-        // adjacent row. A grid row holds the most cells of the active size
-        // that fit under the picker's 280px maximum with its 8px gap.
+        // adjacent row. Measure the available width after parent and sx constraints.
         let columns = window
             .use_keyed_state(element_id::scoped(&self.id, "columns"), cx, |_, _| {
                 Rc::new(Cell::new(0usize))
@@ -333,7 +336,7 @@ impl RenderOnce for ColorSwatchPicker {
                 });
             });
         row = match self.layout {
-            SwatchLayout::Grid => row.flex_row().flex_wrap().max_w(px(280.)),
+            SwatchLayout::Grid => row.flex_row().flex_wrap(),
             SwatchLayout::Stack => row.flex_col(),
         };
 
@@ -416,8 +419,8 @@ impl RenderOnce for ColorSwatchPicker {
                 .justify_center()
                 .size(item_edge)
                 .rounded(item_radius)
-                .border(border_width)
-                .border_color(gpui::transparent_black());
+                // Reserve space without insetting the absolute selection ring a second time.
+                .p(border_width);
 
             if let Some(render) = &self.item_content {
                 cell = cell.child(render(index, state));
@@ -467,15 +470,18 @@ impl RenderOnce for ColorSwatchPicker {
                 cell = cell.child(visual);
             }
 
-            let field_shadow = cx.layout().field_shadow.clone();
+            // A GPUI shadow covers the interior too. Paint it behind the swatch
+            // on the cell, leaving only the selection border on the overlay.
+            let shadows = if selected {
+                cx.layout().field_shadow.clone()
+            } else {
+                Vec::new()
+            };
             let border_visual = div()
                 .absolute()
                 .inset_0()
                 .rounded(item_radius)
-                .border(border_width)
-                .when(selected && !field_shadow.is_empty(), |b| {
-                    b.shadow(field_shadow)
-                });
+                .border(border_width);
             let border_visual = if border.animates(reduced_motion) {
                 let from = border.from();
                 let value = border.value();
@@ -536,8 +542,10 @@ impl RenderOnce for ColorSwatchPicker {
                                 "indicator-scale",
                                 indicator_scale.generation(),
                             ),
-                            Animation::new(Duration::from_millis(SWATCH_INDICATOR_TRANSITION_MS))
-                                .with_easing(crate::anim::ease_out()),
+                            Animation::new(
+                                indicator_scale.binary_duration(SWATCH_INDICATOR_TRANSITION_MS, 1.),
+                            )
+                            .with_easing(crate::anim::ease_out()),
                             move |el, delta| {
                                 let next = from + (target - from) * delta;
                                 value.set(next);
@@ -725,21 +733,32 @@ impl RenderOnce for ColorSwatchPicker {
                 });
             }
 
-            let mut cell = cell
-                .a11y_named(
-                    a11y::Role::RadioButton,
-                    &a11y::Name::labelled(swatch.to_hex()),
-                )
-                .a11y_selected(selected);
+            let mut cell = cell.map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        a11y::Role::RadioButton,
+                        &a11y::Name::labelled(swatch.to_hex()),
+                    )
+                    .a11y_selected(selected)
+                    .a11y_state(ControlState::disabled(item_disabled))
+                })
+            });
             if cursor_index == Some(index) {
                 cell = util::record_focus_bounds(cell, &swatch_focus, window, cx);
             }
             let focus_motion =
                 color_focus_ring_motion(&item_id, swatch_ring && item_focused, window, cx);
-            row = row.child(focus_motion.render(cell, Vec::new(), item_radius, true, cx));
+            row = row.child(focus_motion.render(cell, shadows, item_radius, true, cx));
         }
 
-        util::apply_sx(row, &self.sx).a11y(a11y::Role::RadioGroup)
+        util::apply_sx(row, &self.sx).map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::RadioGroup,
+                    &a11y::Name::maybe(self.aria_label.clone()),
+                )
+            })
+        })
     }
 }
 

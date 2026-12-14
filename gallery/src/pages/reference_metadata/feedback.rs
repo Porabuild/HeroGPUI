@@ -13,6 +13,16 @@ const PROGRESS_BAR_REQUIRED_PARTS: &[&str] = &[
 const PROGRESS_BAR_API: &[ApiDoc] = &[
     ApiDoc {
         owner: "ProgressBar",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Names a track without a visible label. A visible label takes precedence.",
+        rust_owner: "ProgressBar",
+        rust: "aria_label(text)",
+        status: ImplementationStatus::Implemented,
+    },
+    ApiDoc {
+        owner: "ProgressBar",
         prop: "value",
         ty: "number",
         default: "0",
@@ -76,7 +86,7 @@ const PROGRESS_BAR_API: &[ApiDoc] = &[
         prop: "formatOptions",
         ty: "Intl.NumberFormatOptions",
         default: "{style: \"percent\"}",
-        description: "Formats valueText; the local formatter covers common numeric styles without locale or CLDR data.",
+        description: "Percent rounds the fraction within the current range to a whole percent by default. Currency, decimal and unit formats use the clamped value. Locale selection is unavailable.",
         rust_owner: "ProgressBar",
         rust: "format_options(NumberFormat)",
         status: ImplementationStatus::Partial,
@@ -285,6 +295,16 @@ const PROGRESS_CIRCLE_API: &[ApiDoc] = &[
     },
     ApiDoc {
         owner: "ProgressCircle",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Accessible name for a ring with a unique element id.",
+        rust_owner: "ProgressCircle",
+        rust: "aria_label(text) + id(ElementId)",
+        status: ImplementationStatus::Implemented,
+    },
+    ApiDoc {
+        owner: "ProgressCircle",
         prop: "value",
         ty: "number",
         default: "0",
@@ -348,7 +368,7 @@ const PROGRESS_CIRCLE_API: &[ApiDoc] = &[
         prop: "formatOptions",
         ty: "Intl.NumberFormatOptions",
         default: "{style: \"percent\"}",
-        description: "Formats valueText; the local formatter covers common numeric styles without locale or CLDR data.",
+        description: "Percent rounds the fraction within the current range to a whole percent by default. Currency, decimal and unit formats use the clamped value. Locale selection is unavailable.",
         rust_owner: "ProgressCircle",
         rust: "format_options(NumberFormat)",
         status: ImplementationStatus::Partial,
@@ -406,7 +426,7 @@ const PROGRESS_CIRCLE_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "ProgressCircle.Track",
         slot: "progress-circle-track",
-        description: "SVG track counterpart represented by a border ring and canvas arc; it is not separately composable.",
+        description: "The border ring and canvas arc share stroke_width(f32) in a 36-unit view box. Track children cannot be supplied separately.",
         rust_owner: "ProgressCircle",
         status: ImplementationStatus::Partial,
     },
@@ -420,7 +440,7 @@ const PROGRESS_CIRCLE_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "ProgressCircle.FillCircle",
         slot: "progress-circle-fill-circle",
-        description: "Semantic-color canvas arc with normalized sweep; custom SVG attributes are unavailable.",
+        description: "The arc keeps the default SVG dash length when stroke_width changes. Arbitrary SVG attributes are unavailable.",
         rust_owner: "ProgressCircle",
         status: ImplementationStatus::Partial,
     },
@@ -663,7 +683,7 @@ const ALERT_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Alert.Content",
         slot: "alert__content",
-        description: "`flex h-full grow flex-col items-start` column beside the indicator, with no gap of its own. The port folds it into the root's layout and draws the title and description directly inside it.",
+        description: "`flex h-full grow flex-col items-start` column beside the indicator, with no gap of its own. The port draws the title and description here. In Usage, Refresh and Retry follow the description below 640px and sit beside the content at larger widths.",
         rust_owner: "Alert",
         status: ImplementationStatus::Partial,
     },
@@ -751,6 +771,16 @@ pub(super) const ALERT: ReferenceMetadata = ReferenceMetadata {
 const METER_REQUIRED_PARTS: &[&str] = &["Meter", "Meter.Output", "Meter.Track", "Meter.Fill"];
 
 const METER_API: &[ApiDoc] = &[
+    ApiDoc {
+        owner: "Meter",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Names a track without a visible label. A visible label takes precedence.",
+        rust_owner: "Meter",
+        rust: "aria_label(text)",
+        status: ImplementationStatus::Implemented,
+    },
     ApiDoc { owner: "Meter", prop: "value", ty: "number", default: "0", description: "Current value within the configured range.", rust_owner: "Meter", rust: "new(id, value) / value(f32)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Meter", prop: "minValue", ty: "number", default: "0", description: "Minimum value used to normalize the fill.", rust_owner: "Meter", rust: "min_value(f32)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Meter", prop: "maxValue", ty: "number", default: "100", description: "Maximum value used to normalize the fill.", rust_owner: "Meter", rust: "max_value(f32)", status: ImplementationStatus::Implemented },
@@ -871,7 +901,7 @@ const SKELETON_API: &[ApiDoc] = &[
 const SKELETON_PARTS: &[PartDoc] = &[PartDoc {
     name: "Skeleton",
     slot: "skeleton",
-    description: "Clipped placeholder surface with optional hidden layout content.",
+    description: "Clipped placeholder surface that can contain visible child shapes.",
     rust_owner: "Skeleton",
     status: ImplementationStatus::Implemented,
 }];
@@ -880,7 +910,7 @@ const SKELETON_STATES: &[StateDoc] = &[
     StateDoc {
         state: "Shimmer",
         selector: ".skeleton--shimmer",
-        description: "A highlight band sweeps across the placeholder.",
+        description: "A highlight sweeps across the full width and follows the rounded corners.",
         rust: "SkeletonAnimation::Shimmer",
         status: ImplementationStatus::Implemented,
     },
@@ -904,23 +934,23 @@ const SKELETON_STATES: &[StateDoc] = &[
 const SKELETON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".skeleton",
-        value: "relative overflow-hidden rounded-lg bg-surface-secondary/50",
+        value: "relative overflow-hidden rounded-sm bg-surface-tertiary/70",
         description: "Theme tertiary-surface placeholder clipped to the shared hairline radius; composed children retain their layout and remain visible under a parent shimmer.",
         rust: "surface_tertiary + hairline_radius + overflow_hidden + child composition",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {
         class_or_token: ".skeleton--shimmer",
-        value: "1.4s highlight sweep",
-        description: "A translucent background-colored band sweeps left to right.",
-        rust: "SkeletonAnimation::Shimmer + 1400ms repeated animation",
+        value: "2s linear highlight sweep",
+        description: "A single placeholder uses the tertiary surface color. A group shares one highlight across the child fills and the gaps between them. The Animation Types example exposes each caption as static text.",
+        rust: "SkeletonAnimation::Shimmer + 2000ms repeated animation",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {
         class_or_token: ".skeleton--pulse",
         value: "animate-pulse",
         description: "Opacity oscillates while motion is enabled.",
-        rust: "SkeletonAnimation::Pulse + 1600ms repeated animation",
+        rust: "SkeletonAnimation::Pulse + 2000ms repeated animation",
         status: ImplementationStatus::Implemented,
     },
 ];

@@ -2410,14 +2410,13 @@ mod tests {
                 && entry.rust.contains("default.hover()")
                 && !entry.rust.contains("soft_hover")
         }));
-        // The textarea rows math is proven; browser resizing remains the only
-        // partial portion because GPUI has no browser resize affordance.
+        // The grip changes the floor. A long value still grows the field.
         assert!(metadata.styling.iter().any(|entry| {
             entry.class_or_token.contains("input-group-textarea")
                 && entry.value.contains("38px")
-                && entry
-                    .description
-                    .contains("Browser resizing has no analogue")
+                && entry.value.contains("resize: vertical")
+                && entry.rust.contains("resize_grip")
+                && entry.description.contains("grows with its content")
         }));
         // The documented `InputGroup.TextArea.variant`, shadowed by the
         // group's shared chrome.
@@ -4204,6 +4203,12 @@ impl Widget {
             entry.name == "Table.LoadMoreContent"
                 && entry.status == reference_metadata::ImplementationStatus::Partial
         }));
+        assert!(metadata.api.iter().any(|entry| {
+            entry.owner == "Table.LoadMoreContent"
+                && entry.prop == "children"
+                && entry.rust == "load_more_content(content)"
+                && entry.status == reference_metadata::ImplementationStatus::Implemented
+        }));
         for prop in [
             "variant",
             "selectionMode",
@@ -4265,12 +4270,22 @@ impl Widget {
                 "{owner}::{prop} should stay Partial"
             );
         }
+        assert!(metadata.api.iter().any(|entry| {
+            entry.owner == "Table.Content"
+                && entry.prop == "aria-label"
+                && entry.rust == "aria_label(label)"
+                && entry.status == reference_metadata::ImplementationStatus::Implemented
+        }));
+        assert!(metadata.api.iter().any(|entry| {
+            entry.owner == "TableLayout"
+                && entry.prop == "headingHeight"
+                && entry.rust == "heading_height(height)"
+                && entry.status == reference_metadata::ImplementationStatus::Implemented
+        }));
         for (owner, prop) in [
-            ("Table.Content", "aria-label"),
             ("Table.Content", "dragAndDropHooks"),
             ("Table.Content", "keyboardNavigationBehavior"),
             ("Table.Cell", "colSpan"),
-            ("TableLayout", "headingHeight"),
             ("TableLayout", "dropIndicatorThickness"),
         ] {
             assert!(
@@ -4351,7 +4366,7 @@ impl Widget {
         assert!(metadata.api.iter().any(|entry| {
             entry.owner == "Accordion.Indicator"
                 && entry.prop == "children"
-                && entry.rust == "indicator(render)"
+                && entry.rust == "indicator_icon(render) or AccordionItem::indicator(render)"
                 && entry.status == reference_metadata::ImplementationStatus::Implemented
         }));
         assert!(metadata.states.iter().any(|entry| {

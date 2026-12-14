@@ -9,7 +9,7 @@ use gpui::{
 use herogpui_core::{element_id, SelectionMode};
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::{self, A11y as _};
+use crate::a11y::{self, A11y as _, ControlA11y as _};
 use crate::icons;
 
 /// One entry of a dropdown menu.
@@ -227,12 +227,8 @@ pub struct Menu {
     animate_entry: bool,
     animate_entry_is_set: bool,
     focus_handle: Option<gpui::FocusHandle>,
-    /// Set by `Dropdown`: the menu panel is where Escape and an outside press
-    /// land, and the open state belongs to the wrapper. The `bool` says
-    /// whether the trigger should take the focus back: Escape, an outside
-    /// press and a mouse pick can, because no key-up follows them; an Enter
-    /// pick cannot, because gpui activates a focused element on key up and the
-    /// trigger's click listener would reopen the menu it just closed.
+    /// The standalone callback retains its original refocus hint. A keyboard
+    /// pick passes false because the activation key has not been released yet.
     on_dismiss: Option<OnDismiss>,
     overlay_token: Option<crate::util::OverlayToken>,
     dropdown_composition: bool,
@@ -961,7 +957,11 @@ impl RenderOnce for Menu {
             } else { px(220.) }))
             // v3.2.7 keeps 16px on each viewport edge; narrow windows must
             // preserve the normal minimum instead of collapsing to 48svw.
-            .max_w(self.panel_max_width.unwrap_or(if dropdown_composition { viewport_width } else { window.viewport_size().width * 0.48 }))
+            .max_w(if dropdown_composition {
+                self.panel_max_width.unwrap_or(viewport_width).min(viewport_width)
+            } else {
+                self.panel_max_width.unwrap_or(window.viewport_size().width * 0.48)
+            })
             .gap(self.panel_gap.unwrap_or(px(2.)))
             .p(panel_padding)
             .bg(colors.overlay.background)
@@ -987,7 +987,8 @@ impl RenderOnce for Menu {
         // `aria-labelledby` pointing at the trigger and warns when neither
         // `aria-label` nor `aria-labelledby` is supplied; the port has no id
         // graph and `Menu` has no label prop in v3's API, so it is unnamed.
-        panel = panel.a11y(a11y::Role::Menu);
+        panel = panel
+            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y(a11y::Role::Menu)));
         if dropdown_composition || !self.deferred {
             // The surface already carries the positioner's bound; the panel
             // stretches to the surface's resolved height. A percentage `max_h`
@@ -1151,12 +1152,9 @@ impl RenderOnce for Menu {
                         if let Some(cb) = &on_action {
                             cb(&item_key, window, cx);
                         }
-                        // React Aria always closes for Enter. Space stays open
-                        // only in multiple mode, so another item can be ticked.
-                        // The focus is deliberately not sent back to the
-                        // trigger from a key: gpui activates a focused element
-                        // on key up, which would reopen the menu.
-                        if key == "enter" || mode != SelectionMode::Multiple {
+                        // useMenuItem closes on Enter in all modes. Space
+                        // keeps both radio and checkbox menus open for selection.
+                        if key == "enter" || mode == SelectionMode::None {
                             if let Some(cb) = &dismiss {
                                 cb(&false, window, cx);
                             }
@@ -1549,15 +1547,23 @@ impl RenderOnce for Menu {
                         );
                     }
 
-                    row = row
-                        .a11y_named(item_role, &a11y::Name::labelled(label).described(described));
-                    if has_submenu {
-                        let open_key =
-                            element_id::scoped(&element_id::scoped(&base_id, "sub"), key.clone());
-                        row = row.a11y_expanded(submenu_open.as_ref() == Some(&open_key));
-                    } else if self.selection_mode != SelectionMode::None {
-                        row = row.a11y_checked(is_selected, false);
-                    }
+                    row = row.map(|el| {
+                        a11y::observe(el, cx, None, |el| {
+                            let el = el
+                                .a11y_named(
+                                    item_role,
+                                    &a11y::Name::labelled(label).described(described),
+                                )
+                                .a11y_state(a11y::ControlState::disabled(is_item_disabled));
+                            if has_submenu {
+                                el.a11y_expanded(submenu_open.as_ref() == Some(&open_key))
+                            } else if self.selection_mode != SelectionMode::None {
+                                el.a11y_checked(is_selected, false)
+                            } else {
+                                el
+                            }
+                        })
+                    });
 
                     if !is_item_disabled && !has_submenu && !row_is_interactive {
                         let on_action = self.on_action.clone();
@@ -1596,8 +1602,6 @@ impl RenderOnce for Menu {
                                 cb(&key2, window, cx);
                             }
                             // A pointer pick stays open only in multiple mode.
-                            // The trigger gets focus back from a click; only a
-                            // keyboard key-up cannot safely refocus it.
                             if mode != SelectionMode::Multiple {
                                 if let Some(cb) = &dismiss {
                                     cb(&true, window, cx);
@@ -1929,6 +1933,7 @@ pub struct Dropdown {
     row_hover_bg: Option<gpui::Hsla>,
     /// The panel's corner radius, forwarded onto the menu that paints it.
     radius: Option<Pixels>,
+    panel_max_width: Option<Pixels>,
     placement: DropdownPlacement,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
@@ -2023,6 +2028,7 @@ impl Dropdown {
             on_action: None,
             row_hover_bg: None,
             radius: None,
+            panel_max_width: None,
             placement: DropdownPlacement::BottomStart,
             sx: None,
             recipes: Vec::new(),
@@ -2046,6 +2052,13 @@ impl Dropdown {
     /// the row with a class; this names the colour.
     pub fn row_hover_bg(mut self, color: impl Into<gpui::Hsla>) -> Self {
         self.row_hover_bg = Some(color.into());
+        self
+    }
+
+    /// Caps the popover width like a max-width class on Dropdown.Popover.
+    /// The viewport gutter and the menu's minimum width still apply.
+    pub fn panel_max_width(mut self, width: impl Into<Pixels>) -> Self {
+        self.panel_max_width = Some(width.into());
         self
     }
 
@@ -2207,17 +2220,29 @@ impl RenderOnce for Dropdown {
                 false
             });
 
-        // Where the focus goes when the menu closes. React Aria hands it back
-        // to the trigger, and the trigger element is the caller's, so the
-        // wrapper holds the handle. It is deliberately *not* a tab stop: gpui
-        // keeps any tracked handle in the tab order, so Tab carries on from here
-        // instead of starting the page over.
+        // Keep a non-tab-stop fallback for custom triggers with no focusable child.
         let trigger_focus = window.use_keyed_state(
             element_id::scoped(&wrap_base_id, "trigger-focus"),
             cx,
             |_, cx| cx.focus_handle(),
         );
         let trigger_handle = trigger_focus.read(cx).clone();
+        // Capture the actual opening button before Menu takes focus. Focusing
+        // only its wrapper loses the button's focus ring and accessible focus.
+        // Never borrow an unrelated control on a programmatic open.
+        let opener =
+            window.use_keyed_state(element_id::scoped(&wrap_base_id, "opener"), cx, |_, _| {
+                None::<gpui::WeakFocusHandle>
+            });
+        if !is_open {
+            if opener.read(cx).is_some() {
+                opener.update(cx, |saved, _| *saved = None);
+            }
+        } else if trigger_handle.contains_focused(window, cx) {
+            if let Some(child) = window.focused(cx).filter(|child| child.tab_stop) {
+                opener.update(cx, |saved, _| *saved = Some(child.downgrade()));
+            }
+        }
         let anchor_bounds = window
             .use_keyed_state(
                 element_id::scoped(&wrap_base_id, "anchor-bounds"),
@@ -2424,6 +2449,9 @@ impl RenderOnce for Dropdown {
             if let Some(radius) = self.radius {
                 menu = menu.radius(radius);
             }
+            if let Some(width) = self.panel_max_width {
+                menu = menu.panel_max_width(width);
+            }
             menu = menu.overlay_token(overlay_token);
             if let Some(on_action) = self.on_action.clone() {
                 menu = menu.on_action(move |k, w, cx| on_action(k, w, cx));
@@ -2455,11 +2483,16 @@ impl RenderOnce for Dropdown {
                     if let Some(cb) = &dismiss_cb {
                         cb(&false, window, cx);
                     }
-                    // The menu held the focus for its arrows; hand it back.
-                    // An Enter pick runs this inside the key event, where gpui
-                    // would activate the trigger on key up and reopen the menu
-                    // -- the keyboard path asks for no refocus for that reason.
-                    if *refocus {
+                    // GPUI 0.3.0 only synthesizes a click when key-down and
+                    // key-up share a focus generation. Returning from the menu
+                    // to the opening button cannot activate that button again.
+                    let child = opener
+                        .read(cx)
+                        .as_ref()
+                        .and_then(gpui::WeakFocusHandle::upgrade);
+                    if let Some(child) = child {
+                        window.focus(&child, cx);
+                    } else if *refocus {
                         window.focus(&back_to_trigger, cx);
                     }
                 });

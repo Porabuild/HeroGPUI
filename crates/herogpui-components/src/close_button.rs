@@ -4,6 +4,7 @@
 //! React API: `variant`, `isDisabled`, `onPress` and a custom-icon slot that
 //! replaces the default close glyph.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     div, prelude::*, px, AnyElement, App, ClickEvent, ElementId, InteractiveElement, IntoElement,
     ParentElement, Pixels, RenderOnce, Styled, Window,
@@ -327,7 +328,12 @@ impl RenderOnce for CloseButton {
         }
 
         el = el
-            .a11y_named(a11y::Role::Button, &name)
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    el.a11y_named(a11y::Role::Button, &name)
+                        .a11y_state(ControlState::disabled(self.is_disabled))
+                })
+            })
             .key_context("Button");
         el.style().refine(&slot_style);
         if self.is_disabled {

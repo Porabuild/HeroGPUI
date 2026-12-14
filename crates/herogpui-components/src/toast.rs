@@ -302,6 +302,12 @@ pub struct ToastStore {
 }
 
 impl ToastStore {
+    /// Create an independent queue for a [`ToastViewport::queue`]. Observe
+    /// this entity from the view that mounts the viewport.
+    pub fn create(cx: &mut App) -> Entity<Self> {
+        cx.new(|_| Self::new())
+    }
+
     fn new() -> Self {
         Self {
             toasts: Vec::new(),
@@ -531,7 +537,7 @@ pub fn toast_store(cx: &mut App) -> Entity<ToastStore> {
     if let Some(hub) = cx.try_global::<ToastHub>() {
         return hub.store.clone();
     }
-    let store = cx.new(|_| ToastStore::new());
+    let store = ToastStore::create(cx);
     cx.set_global(ToastHub {
         store: store.clone(),
     });
@@ -708,10 +714,21 @@ impl Toast {
     /// `duration` overrides [`Self::timeout`], which is how the caller that
     /// spells the timeout at the push site keeps working.
     pub fn push(self, duration: Option<Duration>, cx: &mut App) -> u64 {
+        let store = toast_store(cx);
+        self.push_to(&store, duration, cx)
+    }
+
+    /// Push to an independent queue. Timers, dismissal and callbacks stay
+    /// with this queue, even when another queue has the same numeric key.
+    pub fn push_to(
+        self,
+        store: &Entity<ToastStore>,
+        duration: Option<Duration>,
+        cx: &mut App,
+    ) -> u64 {
         // A zero timeout is v3's persistent toast, and so is `Some(ZERO)` from
         // the builder: either way there is no clock to arm.
         let timeout = duration.or(self.timeout).unwrap_or(Duration::ZERO);
-        let store = toast_store(cx);
         let (id, generation) = store.update(cx, |s, cx| {
             let id = s.next_id;
             s.next_id += 1;
@@ -753,6 +770,11 @@ impl Toast {
     /// falls back to a new toast, the way HeroUI does.
     pub fn update(self, id: u64, cx: &mut App) -> u64 {
         let store = toast_store(cx);
+        self.update_in(&store, id, cx)
+    }
+
+    /// Update a key in this queue only. A missing key adds to the same queue.
+    pub fn update_in(self, store: &Entity<ToastStore>, id: u64, cx: &mut App) -> u64 {
         let timeout = self
             .timeout_set
             .then_some(self.timeout.unwrap_or(Duration::ZERO));
@@ -792,7 +814,7 @@ impl Toast {
                 id
             }
             Some(None) => id,
-            None => self.push(None, cx),
+            None => self.push_to(store, None, cx),
         }
     }
 
@@ -957,6 +979,9 @@ pub fn pause_toasts(paused: bool, cx: &mut App) {
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct ToastViewport {
+    // Only the opaque handle crosses unwind boundaries. Accessing the store
+    // still requires a separate App borrow. Preserve the viewport's auto traits.
+    queue: Option<std::panic::AssertUnwindSafe<Entity<ToastStore>>>,
     placement: ToastPlacement,
     gap: Pixels,
     max_visible_toasts: usize,
@@ -979,6 +1004,7 @@ impl ToastViewport {
     /// Creates a viewport with the default placement, gap, width and inset.
     pub fn new() -> Self {
         Self {
+            queue: None,
             placement: ToastPlacement::default(),
             gap: px(12.),
             max_visible_toasts: DEFAULT_MAX_VISIBLE_TOASTS,
@@ -998,6 +1024,12 @@ impl ToastViewport {
     /// fold their landmarks into one.
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = Some(id.into());
+        self
+    }
+
+    /// Render an independent queue instead of the application-wide store.
+    pub fn queue(mut self, queue: Entity<ToastStore>) -> Self {
+        self.queue = Some(std::panic::AssertUnwindSafe(queue));
         self
     }
 
@@ -1084,23 +1116,20 @@ impl Default for ToastViewport {
 
 impl RenderOnce for ToastViewport {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let store = cx.try_global::<ToastHub>().map(|hub| hub.store.clone());
-        let (mut toasts, exiting, exiting_frontmost) = match store.as_ref() {
-            Some(store) => {
-                let snap = store.read(cx);
-                (
-                    snap.toasts().to_vec(),
-                    snap.exiting().to_vec(),
-                    snap.exit_frontmost.clone(),
-                )
-            }
-            None => (Vec::new(), Vec::new(), HashSet::new()),
-        };
+        let store = self.queue.map_or_else(|| toast_store(cx), |queue| queue.0);
+        let snap = store.read(cx);
+        let mut toasts = snap.toasts().to_vec();
+        let exiting = snap.exiting().to_vec();
+        let exiting_frontmost = snap.exit_frontmost.clone();
 
-        let region_id = self
-            .id
-            .clone()
-            .unwrap_or_else(|| ElementId::Name("toast-region".into()));
+        let region_id = element_id::indexed(
+            &self
+                .id
+                .clone()
+                .unwrap_or_else(|| ElementId::Name("toast-region".into())),
+            "queue",
+            store.entity_id().as_u64() as usize,
+        );
         let pointer_state =
             window.use_keyed_state(element_id::scoped(&region_id, "pointer"), cx, |_, _| false);
         let region_focus = window
@@ -1122,15 +1151,16 @@ impl RenderOnce for ToastViewport {
         let _hotkey_sub =
             window.use_keyed_state(element_id::scoped(&region_id, "hotkey"), cx, |_, cx| {
                 let focus = region_focus.clone();
+                let queue = store.downgrade();
                 cx.intercept_keystrokes(move |event, window, cx| {
-                    let Some(hub) = cx.try_global::<ToastHub>() else {
+                    let Some(queue) = queue.upgrade() else {
                         return;
                     };
-                    let hotkey = hub.store.read(cx).hotkey.clone();
+                    let hotkey = queue.read(cx).hotkey.clone();
                     if !hotkey.matches(&event.keystroke) {
                         return;
                     }
-                    if hub.store.read(cx).toasts().is_empty() {
+                    if queue.read(cx).toasts().is_empty() {
                         return;
                     }
                     focus.focus(window, cx);
@@ -1166,14 +1196,12 @@ impl RenderOnce for ToastViewport {
             pointer_state.update(cx, |held, _| *held = false);
         }
 
-        if let Some(store) = store.as_ref() {
-            store.update(cx, |s, _| {
-                s.interaction_paused = interaction_within;
-                s.exit_duration = self.exit_duration;
-                s.hotkey = self.hotkey.clone();
-                s.viewport_expanded = expanded;
-            });
-        }
+        store.update(cx, |s, _| {
+            s.interaction_paused = interaction_within;
+            s.exit_duration = self.exit_duration;
+            s.hotkey = self.hotkey.clone();
+            s.viewport_expanded = expanded;
+        });
 
         let stack_gap = if expanded || active_count <= 1 {
             self.gap
@@ -1213,7 +1241,7 @@ impl RenderOnce for ToastViewport {
                 + f32::from(self.gap) * active_count.saturating_sub(1) as f32)
         };
         let mut region = gpui::div()
-            .id(region_id)
+            .id(region_id.clone())
             .track_focus(&region_focus)
             .absolute();
         if stack_absolute {
@@ -1333,34 +1361,36 @@ impl RenderOnce for ToastViewport {
         }
         let visible_heights = measured_heights.clone();
         let visible_height_state = measured_height_state.clone();
-        let visible_cards = specs
-            .into_iter()
-            .map(move |(t, depth, offset)| ToastCardEl {
-                t,
-                width,
-                depth: if expanded && !stack_absolute {
-                    0
-                } else {
-                    depth
-                },
-                scale_factor: scale,
-                frontmost: depth == 0,
-                expanded,
-                hidden: false,
-                exiting: false,
-                peek,
-                stack_absolute,
-                stack_offset: offset,
-                front_height,
-                stack_top: top,
-                align_end,
-                align_center,
-                measured_heights: visible_heights.clone(),
-                height_state: visible_height_state.clone(),
-            });
+        let visible_cards = specs.into_iter().map(|(t, depth, offset)| ToastCardEl {
+            queue: store.clone(),
+            region_id: region_id.clone(),
+            t,
+            width,
+            depth: if expanded && !stack_absolute {
+                0
+            } else {
+                depth
+            },
+            scale_factor: scale,
+            frontmost: depth == 0,
+            expanded,
+            hidden: false,
+            exiting: false,
+            peek,
+            stack_absolute,
+            stack_offset: offset,
+            front_height,
+            stack_top: top,
+            align_end,
+            align_center,
+            measured_heights: visible_heights.clone(),
+            height_state: visible_height_state.clone(),
+        });
         let hidden_heights = measured_heights.clone();
         let hidden_height_state = measured_height_state.clone();
-        let hidden_cards = hidden.into_iter().map(move |t| ToastCardEl {
+        let hidden_cards = hidden.into_iter().map(|t| ToastCardEl {
+            queue: store.clone(),
+            region_id: region_id.clone(),
             t,
             width,
             depth: 0,
@@ -1381,9 +1411,11 @@ impl RenderOnce for ToastViewport {
         });
         let exiting_heights = measured_heights;
         let exiting_height_state = measured_height_state;
-        let exiting_cards = exiting.into_iter().map(move |t| {
+        let exiting_cards = exiting.into_iter().map(|t| {
             let frontmost = exiting_frontmost.contains(&t.id);
             ToastCardEl {
+                queue: store.clone(),
+                region_id: region_id.clone(),
                 t,
                 width,
                 depth: 0,
@@ -1415,7 +1447,11 @@ impl RenderOnce for ToastViewport {
                 SharedString::from(format!("{n} notifications."))
             };
             region
-                .a11y_named(a11y::Role::Region, &a11y::Name::labelled(name))
+                .map(|el| {
+                    a11y::observe(el, cx, None, |el| {
+                        el.a11y_named(a11y::Role::Region, &a11y::Name::labelled(name))
+                    })
+                })
                 .into_any_element()
         } else {
             region.into_any_element()
@@ -1425,6 +1461,8 @@ impl RenderOnce for ToastViewport {
 
 #[derive(IntoElement)]
 struct ToastCardEl {
+    queue: Entity<ToastStore>,
+    region_id: ElementId,
     t: ToastData,
     width: Pixels,
     depth: usize,
@@ -1457,7 +1495,7 @@ impl RenderOnce for ToastCardEl {
         // theme tokens are read: `use_keyed_state` takes `cx` mutably and
         // `colors` borrows it.
         // Every part of a toast card hangs off the toast's own numeric id.
-        let base_id = ElementId::named_usize("toast", self.t.id as usize);
+        let base_id = element_id::indexed(&self.region_id, "toast", self.t.id as usize);
         // Frontmost is always interactive. Expanded visible cards are too.
         // Hidden and exiting cards stay inert (`data-hidden` / `data-exiting`).
         let interactive = !self.hidden && !self.exiting && (self.frontmost || self.expanded);
@@ -1546,6 +1584,15 @@ impl RenderOnce for ToastCardEl {
             let height_state = self.height_state.clone();
             let toast_id = self.t.id;
             card = card.on_children_prepainted(move |bounds, _, cx| {
+                // observe() prepends a full-card, absolute accessibility
+                // marker in the Web gallery. Counting that previous height
+                // as content adds the padding again on every redraw.
+                #[cfg(feature = "gallery-source")]
+                let bounds = if cx.has_global::<a11y::observer::Observer>() {
+                    bounds.get(1..).unwrap_or_default()
+                } else {
+                    &bounds[..]
+                };
                 let content_height = bounds
                     .iter()
                     .map(|bound| f32::from(bound.size.height))
@@ -1560,10 +1607,10 @@ impl RenderOnce for ToastCardEl {
         }
         let mut card = card
             .id(base_id.clone())
-            .a11y_named(
+            .when(!self.hidden, |el| a11y::observe(el, cx, None, |el| el.a11y_named(
                 a11y::Role::AlertDialog,
                 &a11y::Name::labelled(self.t.title.clone()).described(self.t.description.clone()),
-            )
+            )))
             .w(width)
             .flex()
             .items_start()
@@ -1706,7 +1753,7 @@ impl RenderOnce for ToastCardEl {
         let mut trailing_action = None;
 
         // `.toast__action` — the button v3 configures with `actionProps`.
-        if let Some((label, on_press)) = self.t.action.clone() {
+        if let Some((label, on_press)) = self.t.action.clone().filter(|_| !self.hidden) {
             let id = self.t.id;
             let mut action = crate::button::Button::new(element_id::scoped(&base_id, "action"))
                 .label(label)
@@ -1714,10 +1761,11 @@ impl RenderOnce for ToastCardEl {
                 .size(herogpui_core::Size::Sm)
                 .is_disabled(!interactive);
             if interactive {
+                let queue = self.queue.clone();
                 action = action.on_press(move |_, _, cx| {
                     on_press(cx);
                     // v3's action closes the toast it belongs to.
-                    dismiss_toast(id, cx);
+                    ToastStore::close(&queue, id, cx);
                 });
             }
             let action = gpui::div()
@@ -1764,13 +1812,14 @@ impl RenderOnce for ToastCardEl {
                 // `--default-hover` refinement.
                 let close_hovered_for_click = close_hovered;
                 let close_focus_for_click = close_focus.clone();
+                let queue = self.queue.clone();
                 close_btn = close_btn.on_click(move |_, window, cx| {
                     let visible = *close_hovered_for_click.read(cx)
                         || close_focus_for_click
                             .as_ref()
                             .is_some_and(|focus| focus.is_focused(window));
                     if visible {
-                        dismiss_toast(id, cx);
+                        ToastStore::close(&queue, id, cx);
                     }
                 });
                 // A keyboard tab stop that rings on focus-visible — gpui builds
@@ -1783,7 +1832,12 @@ impl RenderOnce for ToastCardEl {
                 // carries `rounded(radius)` and the focus handle, not on the
                 // animated child surface below it.
                 close_btn = crate::util::ring_overlay_if_focused(
-                    close_btn.track_focus(close_focus),
+                    a11y::observe(
+                        close_btn.track_focus(close_focus),
+                        cx,
+                        Some(close_focus),
+                        |el| el.a11y_named(a11y::Role::Button, &a11y::Name::labelled("Close")),
+                    ),
                     close_focus,
                     true,
                     radius,
@@ -2108,7 +2162,8 @@ mod tests {
         assert!(source.contains("close-opacity"));
         assert!(source.contains("TOAST_OPACITY_MS"));
         assert!(source.contains("close_focus_for_click"));
-        assert!(source.contains("if visible {\n                        dismiss_toast"));
+        assert!(source
+            .contains("if visible {\n                        ToastStore::close(&queue, id, cx)"));
         assert!(source.contains("!ActiveTheme::reduce_motion(cx)"));
     }
 

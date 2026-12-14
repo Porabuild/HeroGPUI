@@ -115,6 +115,7 @@ pub struct ProgressBar {
     is_indeterminate: bool,
     label: Option<String>,
     show_value: bool,
+    aria_label: Option<SharedString>,
     value_label: Option<SharedString>,
     /// `ProgressBar.ValueLabel`'s render props: the closure is handed
     /// `percentage`, `valueText`, and `isIndeterminate`.
@@ -156,6 +157,7 @@ impl ProgressBar {
             is_indeterminate: false,
             label: None,
             show_value: false,
+            aria_label: None,
             value_label: None,
             value_content: None,
             format: None,
@@ -250,6 +252,13 @@ impl ProgressBar {
         self
     }
 
+    /// Names a track without a visible label. A visible [`label`](Self::label)
+    /// takes precedence and the accessible name never adds a layout row.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// Label rendered above the track (`label` + `showValueLabel`).
     pub fn label(mut self, l: impl Into<String>) -> Self {
         self.label = Some(l.into());
@@ -290,7 +299,8 @@ impl RenderOnce for ProgressBar {
         } else {
             self.value
         };
-        let fraction = fraction_of(self.value, self.min_value, self.max_value);
+        let precise_fraction = fraction_of(self.value, self.min_value, self.max_value);
+        let fraction = precise_fraction as f32;
         // `useProgressBar` formats the value label whether or not anything
         // displays it, because `aria-valuetext` carries it either way. An
         // indeterminate bar has neither.
@@ -301,7 +311,7 @@ impl RenderOnce for ProgressBar {
                     .clone()
                     .unwrap_or_else(herogpui_core::NumberFormat::percent);
                 let n = if format.style == herogpui_core::NumberStyle::Percent {
-                    fraction as f64
+                    precise_fraction
                 } else {
                     value as f64
                 };
@@ -337,11 +347,20 @@ impl RenderOnce for ProgressBar {
             .gap(px(4.))
             .w_full()
             .id(self.id.clone())
-            .a11y_named(
-                self.a11y_role,
-                &crate::a11y::Name::maybe(self.label.clone().map(SharedString::from)),
-            )
-            .a11y_range(&range);
+            .map(|el| {
+                crate::a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(
+                        self.a11y_role,
+                        &crate::a11y::Name::maybe(
+                            self.label
+                                .clone()
+                                .map(SharedString::from)
+                                .or(self.aria_label),
+                        ),
+                    )
+                    .a11y_range(&range)
+                })
+            });
 
         // `.progress-bar__output` / `.meter__output` is the value beside the
         // label, in the row above the track.
@@ -379,6 +398,10 @@ impl RenderOnce for ProgressBar {
                         )
                     }),
             );
+        } else {
+            // The CSS grid still has an empty label row. Its 4px gap
+            // precedes the track even when only aria-label names it.
+            el = el.child(gpui::div().h(px(0.)));
         }
 
         // `.progress-bar__track` / `.meter__track`, with
@@ -437,9 +460,10 @@ impl RenderOnce for ProgressBar {
 
 /// Normalises `value` into `0.0..=1.0` across the v3 `minValue`/`maxValue`
 /// range, guarding against an empty or inverted range.
-fn fraction_of(value: f32, min: f32, max: f32) -> f32 {
+fn fraction_of(value: f32, min: f32, max: f32) -> f64 {
+    let (value, min, max) = (f64::from(value), f64::from(min), f64::from(max));
     let span = max - min;
-    if span.abs() < f32::EPSILON {
+    if span == 0.0 {
         return 0.0;
     }
     ((value - min) / span).clamp(0.0, 1.0)
@@ -453,6 +477,14 @@ mod tests {
 
     fn close(left: f32, right: f32) -> bool {
         (left - right).abs() < f32::EPSILON
+    }
+
+    #[test]
+    fn progress_percent_preserves_half_steps_and_tiny_ranges() {
+        let format = herogpui_core::NumberFormat::percent();
+        assert_eq!(format.format(super::fraction_of(145., 0., 1000.)), "15%");
+        assert_eq!(format.format(super::fraction_of(1e-9, 0., 2e-9)), "50%");
+        assert_eq!(format.format(super::fraction_of(1., 1., 1.)), "0%");
     }
 
     #[test]
@@ -483,6 +515,31 @@ mod tests {
     }
 
     #[test]
+    fn progress_circle_strokes_scale_with_the_view_box_and_keep_the_svg_dash_length() {
+        use super::{ProgressCircle, Size};
+        use gpui::px;
+
+        for (size, diameter) in [(Size::Sm, 20.), (Size::Md, 28.), (Size::Lg, 36.)] {
+            let default = ProgressCircle::new().size(size);
+            assert_eq!(default.stroke_pixels(), px(diameter / 9.));
+            for (width, radius) in [(2., 17.), (4., 16.), (6., 15.)] {
+                let ring = ProgressCircle::new().stroke_width(width).size(size);
+                assert_eq!(ring.size_px, px(diameter));
+                assert!((f32::from(ring.stroke_pixels()) - diameter * width / 36.).abs() < 1e-5);
+                assert!(close(super::dash_fraction(0.6, width), 0.6 * 16. / radius));
+                assert!(super::dash_fraction(1., width) <= 1.);
+                assert_eq!(super::dash_fraction(0., width), 0.);
+            }
+        }
+        for width in [0., -1., 19., f32::NAN, f32::INFINITY] {
+            assert_eq!(
+                ProgressCircle::new().stroke_width(width).stroke_pixels(),
+                px(28. / 9.)
+            );
+        }
+    }
+
+    #[test]
     fn indeterminate_circle_rotates_track_and_fill_as_one_surface() {
         let source = include_str!("progress.rs")
             .rsplit("/// Circular progress ring")
@@ -503,7 +560,7 @@ mod tests {
         assert!(source.contains("PROGRESS_CIRCLE_FILL_MS"));
         assert!(source.contains("\"fill-fraction\""));
         assert!(source.contains("let paint_fraction = fraction_motion.value()"));
-        assert!(source.contains("let fraction = paint_fraction.get()"));
+        assert!(source.contains("let fraction = dash_fraction(paint_fraction.get(), stroke_units)"));
         assert!(source.contains("fraction_motion.animates(reduce_motion)"));
     }
 
@@ -540,6 +597,7 @@ pub struct ProgressCircle {
     max_value: f32,
     color: Color,
     size_px: Pixels,
+    stroke_width: f32,
     is_indeterminate: bool,
     show_value: bool,
     /// `ProgressCircle.ValueLabel`'s render props: `percentage`, `valueText`,
@@ -548,6 +606,7 @@ pub struct ProgressCircle {
     /// `formatOptions` — how the generated value label is written.
     format: Option<herogpui_core::NumberFormat>,
     id: Option<gpui::ElementId>,
+    aria_label: Option<SharedString>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
 }
@@ -561,11 +620,13 @@ impl ProgressCircle {
             max_value: 100.0,
             color: Color::Accent,
             size_px: px(28.),
+            stroke_width: 4.,
             is_indeterminate: false,
             show_value: false,
             value_content: None,
             format: None,
             id: None,
+            aria_label: None,
             sx: None,
         }
     }
@@ -575,6 +636,13 @@ impl ProgressCircle {
     /// into one.
     pub fn id(mut self, id: impl Into<gpui::ElementId>) -> Self {
         self.id = Some(id.into());
+        self
+    }
+
+    /// Sets the accessible name of a ring with an [`id`](Self::id).
+    /// Use distinct ids even when several rings have the same name.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
         self
     }
 
@@ -630,6 +698,23 @@ impl ProgressCircle {
         self
     }
 
+    /// Sets the shared track and fill stroke in the SVG's 36-unit view box.
+    /// The outer diameter stays fixed. Values outside (0, 18] use the default 4.
+    /// As in HeroUI's Custom SVG Props example, the dash length still uses
+    /// the default radius of 16 even when the stroke changes the path radius.
+    pub fn stroke_width(mut self, width: f32) -> Self {
+        self.stroke_width = if width > 0. && width <= 18. {
+            width
+        } else {
+            4.
+        };
+        self
+    }
+
+    fn stroke_pixels(&self) -> Pixels {
+        self.size_px * self.stroke_width / 36.
+    }
+
     /// The one slot for caller-owned low-level styling: GPUI's styling methods
     /// (`bg`, `text_color`, `w`, `h`, `p`, `rounded`, `border_color`, …)
     /// applied to the ring's root element after every value the size and the
@@ -658,6 +743,12 @@ impl Default for ProgressCircle {
     }
 }
 
+// HeroUI 3.2.7 computes both dash attributes with the original SVG
+// circumference, even when the example supplies another circle radius.
+fn dash_fraction(fraction: f32, stroke_width: f32) -> f32 {
+    (fraction * 16. / (18. - stroke_width / 2.)).min(1.)
+}
+
 impl RenderOnce for ProgressCircle {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // A value change moves the SVG stroke-dashoffset over 300ms. The
@@ -673,12 +764,13 @@ impl RenderOnce for ProgressCircle {
         } else {
             self.value
         };
-        let fraction = if self.is_indeterminate {
+        let precise_fraction = if self.is_indeterminate {
             // An indeterminate ring shows a fixed quarter arc.
             0.25
         } else {
             fraction_of(self.value, self.min_value, self.max_value)
         };
+        let fraction = precise_fraction as f32;
         // An id-less ring still needs per-instance motion state. The old
         // constant fallback made every anonymous ring share one tween slot --
         // one `Rc<Cell>` fraction -- so an indeterminate sibling's `settle()`
@@ -701,6 +793,7 @@ impl RenderOnce for ProgressCircle {
             );
             let ring = element_id::scoped(&ring, self.min_value.to_bits().to_string());
             let ring = element_id::scoped(&ring, self.max_value.to_bits().to_string());
+            let ring = element_id::scoped(&ring, self.stroke_width.to_bits().to_string());
             element_id::scoped(&ring, f32::from(self.size_px).to_bits().to_string())
         });
         let motion_id = match &self.id {
@@ -748,8 +841,8 @@ impl RenderOnce for ProgressCircle {
         } else {
             cx.role(self.color).color
         };
-        // v3 uses stroke-width 4 in a 36-unit viewBox.
-        let stroke_w = self.size_px / 9.;
+        let stroke_w = self.stroke_pixels();
+        let stroke_units = self.stroke_width;
         let spins = self.is_indeterminate && !reduce_motion;
         let rotation = std::rc::Rc::new(std::cell::Cell::new(0.0f32));
         let paint_rotation = rotation.clone();
@@ -757,7 +850,7 @@ impl RenderOnce for ProgressCircle {
         let arc = gpui::canvas(
             move |bounds, _, _| bounds,
             move |bounds, _, window, _| {
-                let fraction = paint_fraction.get();
+                let fraction = dash_fraction(paint_fraction.get(), stroke_units);
                 if fraction <= 0.0 {
                     return;
                 }
@@ -874,7 +967,7 @@ impl RenderOnce for ProgressCircle {
                     (0.0, String::new())
                 } else {
                     let n = if format.style == herogpui_core::NumberStyle::Percent {
-                        fraction as f64
+                        precise_fraction
                     } else {
                         value as f64
                     };
@@ -906,8 +999,15 @@ impl RenderOnce for ProgressCircle {
                     )
                 };
                 el.id(id)
-                    .a11y(crate::a11y::Role::ProgressIndicator)
-                    .a11y_range(&range)
+                    .map(|el| {
+                        crate::a11y::observe(el, cx, None, |el| {
+                            el.a11y_named(
+                                crate::a11y::Role::ProgressIndicator,
+                                &crate::a11y::Name::maybe(self.aria_label),
+                            )
+                            .a11y_range(&range)
+                        })
+                    })
                     .into_any_element()
             }
             None => el.into_any_element(),

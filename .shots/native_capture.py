@@ -14,7 +14,7 @@ reset/state/ack semantics, and it owns the macOS half of the protocol:
    staleness oracle; a fresh build is a no-op) and resolve the image from
    `gallery/Cargo.toml`'s `[[bin]]` plus `cargo metadata`'s target directory
    -- never from an assumed path.
-2. Launch the gallery detached with `HEROGPUI_UNFOCUSED=1` and a per-run
+2. Launch detached (unfocused unless --foreground) with a per-run
    `HEROGPUI_CONTROL` file, without touching the caller's environment.
 3. Publish complete UTF-8 requests by atomic replacement -- the exact
    semantics of `.shots/control.ps1` -- and wait for the case-sensitive
@@ -317,15 +317,8 @@ def choose_window(windows, pid):
 # -- PNG verification (stdlib: this repository has no PIL dependency) -----------
 
 
-def png_decoded_prefixes(path, sample_pixels=96):
-    """Decode just enough of a PNG to return a prefix of every scanline.
-
-    Returns `(width, height, rows)` where each row is the filter-reconstructed
-    first `min(width, sample_pixels)` pixels. Scanline filters are undone over
-    that prefix only, which is enough to judge a capture without decoding
-    megapixels. Interlaced PNGs are rejected: `screencapture` never writes
-    them, and guessing at one would be worse than failing.
-    """
+def png_scanlines(path):
+    """Read the raw filtered scanlines of a non-interlaced 8-bit capture."""
     data = Path(path).read_bytes()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise CaptureError(f"{path} is not a PNG")
@@ -362,6 +355,15 @@ def png_decoded_prefixes(path, sample_pixels=96):
     stride = width * channels
     if len(raw) < height * (stride + 1):
         raise CaptureError(f"{path} image data is truncated")
+    if width == 0 or height == 0:
+        raise CaptureError(f"{path} has zero dimensions")
+    return width, height, channels, raw
+
+
+def png_decoded_prefixes(path, sample_pixels=96):
+    """Return the reconstructed left edge for callers inspecting scanlines."""
+    width, height, channels, raw = png_scanlines(path)
+    stride = width * channels
     span = min(width, sample_pixels) * channels
     bpp = channels
     rows = []
@@ -398,20 +400,35 @@ def png_decoded_prefixes(path, sample_pixels=96):
     return width, height, rows
 
 
-def png_summary(path, sample_pixels=96, distinct_cap=8):
-    """Dimensions and uniformity of a PNG, decoded just far enough to judge.
+def png_summary(path):
+    """Check every pixel, including centered previews on a solid stage.
 
-    A Screen Recording denial does not fail `screencapture` -- it produces a
-    uniform frame or the desktop wallpaper instead of the window -- so the
-    capture is checked against exactly that before it can become evidence.
+    For a constant image each scanline filter has exactly one encoding.
+    Compare against those encodings in bulk instead of reconstructing
+    millions of individual channel values in Python.
     """
-    width, height, rows = png_decoded_prefixes(path, sample_pixels=sample_pixels)
-    seen = set()
-    for row in rows:
-        seen.add(row)
-        if len(seen) > distinct_cap:
-            return {"width": width, "height": height, "uniform": False}
-    return {"width": width, "height": height, "uniform": len(seen) <= 1}
+    width, height, channels, raw = png_scanlines(path)
+    stride = width * channels
+    # The top left pixel has no predictors under any of the five filters.
+    pixel = raw[1:1 + channels]
+    solid = pixel * width
+    zeros = bytes(stride)
+    sub = pixel + zeros[channels:]
+    # Average predicts floor(value / 2) where just one neighbor exists.
+    half = bytes((value + 1) // 2 for value in pixel)
+    # None, Sub, Up, Average, Paeth. On later rows Paeth predicts the
+    # previous pixel value even at x=0, where only the upper neighbor exists.
+    first = (solid, sub, solid, pixel + half * (width - 1), sub)
+    later = (solid, sub, zeros, half + zeros[channels:], zeros)
+    uniform = True
+    for y in range(height):
+        start = y * (stride + 1)
+        kind = raw[start]
+        if kind > 4:
+            raise CaptureError(f"{path} row {y} has unknown filter {kind}")
+        if uniform:
+            uniform = raw.startswith((first if y == 0 else later)[kind], start + 1)
+    return {"width": width, "height": height, "uniform": uniform}
 
 
 # -- capture --------------------------------------------------------------------
@@ -550,7 +567,27 @@ def slug(value):
     return re.sub(r"[^A-Za-z0-9]+", "-", value or "").strip("-").lower()
 
 
-def collect_frames(control, output):
+def check_fixed_clock(rows, fps, input_steps, settle_ms):
+    """Derive the complete timeline independently from the control request."""
+    def ticks(ms):
+        return (ms * fps + 999) // 1000
+
+    chunks = [1]  # settled mount at virtual time zero
+    for step in (input_steps or "").split():
+        chunks.append(max(1, ticks(int(step[5:]))) if step.startswith("wait:") else 1)
+    chunks[-1] += ticks(settle_ms)
+    if len(rows) != sum(chunks):
+        raise CaptureError(f"expected {sum(chunks)} fixed-clock frames, got {len(rows)}")
+    index = 0
+    for step, count in enumerate(chunks):
+        for _ in range(count):
+            expected = index * 1_000_000 // fps
+            if rows[index][1:] != [str(step), str(expected)]:
+                raise CaptureError(f"incorrect step or timestamp at frame {index}")
+            index += 1
+
+
+def collect_frames(control, output, fps=None, input_steps=None, settle_ms=0):
     """Validate an entire Metal trace before publishing its directory."""
     source = control.with_suffix(".frames")
     destination = output.with_suffix(".frames")
@@ -562,20 +599,28 @@ def collect_frames(control, output):
         rows = list(csv.reader(index))
     if len(rows) < 2 or rows[0] != ["frame", "step", "elapsed_us"]:
         raise CaptureError("missing frames or invalid frame index")
+    if fps is not None:
+        check_fixed_clock(rows[1:], fps, input_steps, settle_ms)
+        dimensions = png_decoded_prefixes(output, sample_pixels=1)[:2]
     step = elapsed = 0
     for i, row in enumerate(rows[1:]):
         if (len(row) != 3 or row[0] != f"{i:04}.png" or not (source / row[0]).is_file()
                 or not row[1].isdecimal() or int(row[1]) < step
                 or not row[2].isdecimal() or int(row[2]) < elapsed):
             raise CaptureError(f"missing or invalid frame {i}")
+        if fps is not None and png_decoded_prefixes(source / row[0], sample_pixels=1)[:2] != dimensions:
+            raise CaptureError(f"frame {i} dimensions changed")
         step, elapsed = int(row[1]), int(row[2])
     if (source / rows[-1][0]).read_bytes() != output.read_bytes():
         raise CaptureError("final trace frame differs from the capture")
     shutil.move(str(source), str(destination))
-    return {"directory": destination.name, "count": len(rows) - 1, "elapsed_us": elapsed}
+    meta = {"directory": destination.name, "count": len(rows) - 1, "elapsed_us": elapsed}
+    if fps is not None:
+        meta.update(clock="gpui-test-dispatcher", fps=fps)
+    return meta
 
 
-def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None, frames=False):
+def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None, frames=False, fps=None, plain_stage=False, *, foreground=False):
     """Start the gallery detached; its environment overrides are the child's own.
 
     Every HEROGPUI_* variable of the caller is stripped first, so a stray
@@ -586,11 +631,18 @@ def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms
         if not name.startswith("HEROGPUI_")
     }
     environment["HEROGPUI_CONTROL"] = str(control_path)
+    if plain_stage:
+        environment["HEROGPUI_STAGE"] = "plain"
     if capture_ms is not None:
         environment["HEROGPUI_CAPTURE_MS"] = str(capture_ms)
         if frames:
             environment["HEROGPUI_CAPTURE_FRAMES"] = "1"
-    environment["HEROGPUI_UNFOCUSED"] = "1"
+            if fps is not None:
+                environment["HEROGPUI_CAPTURE_FPS"] = str(fps)
+    if foreground and capture_ms is not None:
+        raise DriverError("a hidden Metal window cannot take foreground focus")
+    if not foreground:
+        environment["HEROGPUI_UNFOCUSED"] = "1"
     if window_size:
         environment["HEROGPUI_WINDOW_SIZE"] = window_size
     return subprocess.Popen(
@@ -658,6 +710,43 @@ def capture_plan(args, repo=ROOT):
     return plan
 
 
+def read_focus(helper, pid):
+    import ax_tree
+    try:
+        return ax_tree.ax_json(helper, "active", pid)
+    except (RuntimeError, subprocess.TimeoutExpired, ValueError) as exc:
+        raise DriverError(f"cannot read gallery keyboard focus: {exc}") from exc
+
+
+def wait_for_focus(helper, pid, expected, timeout_s=3):
+    """Read the child app's focused AX element without sending it a focus action."""
+    import ax_tree
+    deadline = time.monotonic() + timeout_s
+    while True:
+        state = read_focus(helper, pid)
+        actual = [[node.get("role"), ax_tree.node_name(node)] for node in state.get("matches", [])]
+        if state.get("frontmost") is True and actual == [list(expected)]:
+            return {"role": actual[0][0], "name": actual[0][1],
+                    "app_role": state.get("appRole")}
+        if time.monotonic() >= deadline:
+            raise DriverError(f"expected foreground focus {expected}, got {actual} "
+                              f"(frontmost={state.get('frontmost')}, app={state.get('appRole')})")
+        time.sleep(0.05)
+
+
+def capture_focused_window(window, out_path, helper, expected):
+    """Only publish the screenshot if focus survives the capture."""
+    staging = out_path.with_name(f"{out_path.stem}.{uuid.uuid4().hex}.png")
+    try:
+        wait_for_focus(helper, window["pid"], expected)
+        captured = capture_window(window, staging)
+        verified = wait_for_focus(helper, window["pid"], expected, timeout_s=0)
+        staging.replace(out_path)
+        return captured, verified
+    finally:
+        staging.unlink(missing_ok=True)
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description="macOS native-surface gallery capture driver",
@@ -668,8 +757,13 @@ def parse_args(argv=None):
                         help="capture every isolated preview using web gallery shot paths")
     parser.add_argument("--method", choices=("metal", "window"), default="metal",
                         help="hidden Metal scene (default) or macOS window backing store")
+    parser.add_argument("--foreground", action="store_true",
+                        help="activate the visible gallery for keyboard testing (interrupts typing)")
+    parser.add_argument("--expect-focus", nargs=2, metavar=("AX_ROLE", "NAME"),
+                        help="require this macOS accessibility focus during window capture")
     parser.add_argument("--frames", action="store_true",
                         help="save every driver-drawn Metal frame and its timestamp alongside the PNG")
+    parser.add_argument("--fps", type=int, help="step GPUI time at 1–240 fps (requires --frames)")
     parser.add_argument("--input", help="gallery control steps, e.g. 'move:512,340 key:tab'")
     parser.add_argument("--page", help="exact navigation title, e.g. 'Combo Box'")
     parser.add_argument("--section", help="case-insensitive substring/CSV section filter")
@@ -679,6 +773,8 @@ def parse_args(argv=None):
     parser.add_argument("--overlays", choices=("0", "1"))
     parser.add_argument("--reset", choices=("0", "1"))
     parser.add_argument("--preview", choices=("gallery", "component"))
+    parser.add_argument("--plain-stage", action="store_true",
+                        help="omit decorative dots in component previews")
     parser.add_argument("--motion", choices=("full", "reduce"))
     parser.add_argument("--out-template", default=DEFAULT_OUT_TEMPLATE,
                         help="path template with {n}, {theme}, {page}, {section} "
@@ -695,6 +791,12 @@ def parse_args(argv=None):
     parser.add_argument("--skip-build", action="store_true",
                         help="launch the existing image without invoking Cargo")
     args = parser.parse_args(argv)
+    if args.foreground and args.method != "window":
+        parser.error("--foreground requires --method window")
+    if args.expect_focus and not args.foreground:
+        parser.error("--expect-focus requires --foreground")
+    if args.fps is not None and (not args.frames or not 1 <= args.fps <= 240):
+        parser.error("--fps requires --frames and a rate between 1 and 240")
     if args.frames and args.method != "metal":
         parser.error("--frames requires --method metal")
     if args.settle_ms < 0 or args.ack_timeout_ms <= 0:
@@ -706,6 +808,8 @@ def parse_args(argv=None):
                 or args.reset == "0" or args.out_template != DEFAULT_OUT_TEMPLATE):
             parser.error("--all-examples uses its own preview, reset, page, section and output")
         args.preview, args.reset = "component", "1"
+    if args.plain_stage and args.preview != "component":
+        parser.error("--plain-stage requires --preview component or --all-examples")
     # An occluded window can start with the real pointer over a control.
     # Keep idle comparisons deterministic without changing interaction traces.
     if args.method == "metal" and args.preview == "component" and args.input is None and not args.frames:
@@ -733,6 +837,12 @@ def main(argv=None):
         # Both branches below shell out to cargo against the published
         # `gpui` / `gpui_platform` 0.3.0 crates directly -- no setup step needed.
         plan = capture_plan(args)
+        if args.expect_focus:
+            import ax_tree
+            try:
+                helper = ax_tree.compile_helper()
+            except RuntimeError as exc:
+                raise DriverError(str(exc)) from exc
         if args.frames:
             for *_, output in plan:
                 if output.with_suffix(".frames").exists():
@@ -755,10 +865,14 @@ def main(argv=None):
     try:
         with log_path.open("w", encoding="utf-8") as log_file:
             child = launch_gallery(binary, ROOT, control, args.window_size, log_file,
-                                   args.settle_ms if metal else None, frames=args.frames)
+                                   args.settle_ms if metal else None, frames=args.frames, fps=args.fps,
+                                   plain_stage=args.plain_stage, foreground=args.foreground)
             started = True
             if not metal:
                 wait_for_window(child.pid)
+                if args.expect_focus:
+                    # Activate AccessKit before sending the first keystroke.
+                    read_focus(helper, child.pid)
 
             git_info = git_state()
             host = {
@@ -789,12 +903,23 @@ def main(argv=None):
                     window = choose_window(onscreen_windows(), child.pid)
                     if window is None:
                         raise DriverError(f"gallery window vanished before capture {n}")
-                    captured = capture_window(window, out_path)
+                    if args.expect_focus:
+                        captured, verified = capture_focused_window(
+                            window, out_path, helper, args.expect_focus)
+                    else:
+                        captured = capture_window(window, out_path)
                 record = provenance(lines, window, captured, binary_sha256, binary, profile,
                                     host, git_info)
                 record["capture"]["settle_ms"] = args.settle_ms
+                if args.foreground:
+                    record["capture"]["foreground_requested"] = True
+                if args.expect_focus:
+                    record["capture"]["verified_focus"] = verified
+                if args.preview == "component":
+                    record["capture"]["stage"] = "plain" if args.plain_stage else "dotted"
                 if args.frames:
-                    record["capture"]["frames"] = collect_frames(control, out_path)
+                    record["capture"]["frames"] = collect_frames(
+                        control, out_path, args.fps, args.input, args.settle_ms)
                 write_json_atomic(out_path.with_suffix(".json"), record)
                 captures.append(out_path)
                 print(

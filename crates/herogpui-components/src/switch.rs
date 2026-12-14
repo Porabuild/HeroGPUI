@@ -1,5 +1,6 @@
 //! Switch — port of `@heroui/switch`.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
@@ -315,6 +316,7 @@ pub struct Switch {
     /// The track's hover/press fill, in place of the checked / unchecked
     /// hover token. The Tween motion is unchanged.
     hover_bg: Option<gpui::Hsla>,
+    selected_bg: Option<gpui::Hsla>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
     recipes: Vec<gpui::SharedString>,
@@ -392,6 +394,7 @@ impl Switch {
             label_first: false,
             on_change: None,
             hover_bg: None,
+            selected_bg: None,
             recipes: Vec::new(),
             form_state: Rc::new(RefCell::new(crate::form::LiveFormFieldState {
                 commit_validation: None,
@@ -489,6 +492,13 @@ impl Switch {
     /// state and toggles itself.
     pub fn default_selected(mut self, v: bool) -> Self {
         self.default_checked = v;
+        self
+    }
+
+    /// Override the selected track color without changing the thumb or
+    /// unchecked track. An explicit hover color still takes precedence.
+    pub fn selected_bg(mut self, color: impl Into<gpui::Hsla>) -> Self {
+        self.selected_bg = Some(color.into());
         self
     }
 
@@ -734,8 +744,8 @@ impl RenderOnce for Switch {
             let sem = cx.role(Color::Accent);
             let colors = cx.colors();
             (
-                sem.color,
-                sem.hover(),
+                self.selected_bg.unwrap_or(sem.color),
+                self.selected_bg.unwrap_or_else(|| sem.hover()),
                 sem.foreground,
                 colors.default.color,
                 colors.default.hover(),
@@ -793,7 +803,8 @@ impl RenderOnce for Switch {
             // `util::inner_fill_radius`); the track clip remains as the
             // backstop for anything those layers do not cover.
             .overflow_hidden()
-            .bg(track_bg)
+            // The animated fill paints both resting and moving frames.
+            // Painting the target underneath would composite alpha twice.
             .flex()
             .items_center()
             .px(scaled_thumb_inset)
@@ -920,18 +931,30 @@ impl RenderOnce for Switch {
             track.into_any_element()
         };
 
+        let control_state = ControlState {
+            disabled: self.is_disabled,
+            invalid: display.is_invalid,
+            required: self.is_required,
+            read_only: self.is_read_only,
+            ..ControlState::default()
+        };
         // `.switch__content` is `gap-3`. v3 gets the label's side from the order
         // of its children, so `label_first` puts it before the control.
         let mut el = gpui::div()
             .id(self.id.clone())
-            .a11y_named(a11y::Role::Switch, &name)
-            .a11y_checked(checked, false)
             .when(!self.is_disabled, |root| root.track_focus(&focus_handle))
             .flex()
             .items_center()
             .gap(px(12.))
             .text_size(px(14.))
             .line_height(px(20.))
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    el.a11y_named(a11y::Role::Switch, &name)
+                        .a11y_state(control_state)
+                        .a11y_checked(checked, false)
+                })
+            })
             .when_some(self.text_size, |el, size| {
                 el.text_size(size)
                     .line_height(crate::util::leading_for(size).unwrap_or(px(20.)))

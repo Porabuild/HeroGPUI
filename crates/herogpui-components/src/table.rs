@@ -16,7 +16,7 @@ use herogpui_core::{element_id, SelectionBehavior, SelectionMode};
 use herogpui_theme::ActiveTheme;
 
 use crate::{
-    a11y::{self, A11y as _},
+    a11y::{self, A11y as _, ControlA11y as _},
     checkbox::Checkbox,
     icons,
 };
@@ -121,6 +121,8 @@ pub struct TableColumn {
     label: SharedString,
     allows_sorting: bool,
     is_row_header: bool,
+    hide_separator: bool,
+    align_header_end: bool,
     /// `allowsResizing` — whether a handle on this column's trailing edge
     /// resizes it.
     allows_resizing: bool,
@@ -129,6 +131,7 @@ pub struct TableColumn {
     /// `defaultWidth` — the uncontrolled starting width. Without one the
     /// column shares the row evenly, which is what `flex-1` does.
     default_width: Option<Pixels>,
+    flex_weight: f32,
     /// `minWidth` — the column's floor.
     min_width: Option<Pixels>,
     /// `maxWidth` — the column's ceiling.
@@ -144,13 +147,29 @@ impl TableColumn {
             label: label.into(),
             allows_sorting: false,
             is_row_header: false,
+            hide_separator: false,
+            align_header_end: false,
             allows_resizing: false,
             width: None,
             default_width: None,
+            flex_weight: 1.,
             min_width: None,
             max_width: None,
             frozen: false,
         }
+    }
+
+    /// Hide the trailing header separator, like `after:hidden` in Custom Cells.
+    pub fn hide_separator(mut self, hide: bool) -> Self {
+        self.hide_separator = hide;
+        self
+    }
+
+    /// Align the header label to the trailing edge (`text-end`). A sortable
+    /// header retains its label and indicator layout.
+    pub fn align_header_end(mut self, align: bool) -> Self {
+        self.align_header_end = align;
+        self
     }
 
     /// `allowsResizing` — put a drag handle on this column's trailing edge.
@@ -163,6 +182,20 @@ impl TableColumn {
     /// moves.
     pub fn default_width(mut self, width: impl Into<Pixels>) -> Self {
         self.default_width = Some(width.into());
+        self.flex_weight = 1.;
+        self
+    }
+
+    /// A fractional `defaultWidth`, e.g. `2fr`. Flexible columns default to
+    /// one share. A controlled or resized pixel width takes precedence.
+    /// Invalid weights fall back to one share.
+    pub fn default_width_fr(mut self, shares: f32) -> Self {
+        self.default_width = None;
+        self.flex_weight = if shares.is_finite() && shares > 0. {
+            shares
+        } else {
+            1.
+        };
         self
     }
 
@@ -192,9 +225,8 @@ impl TableColumn {
 
     /// `isRowHeader` — this column names the row.
     ///
-    /// With no accessibility layer to expose it to, the effect here is visual:
-    /// the column's cells carry medium weight so the identifying value reads
-    /// first.
+    /// The column's cells expose the row header role with ordinary body typography.
+    /// Text and labeled cells in these columns also name the accessible row.
     pub fn is_row_header(mut self, v: bool) -> Self {
         self.is_row_header = v;
         self
@@ -231,12 +263,17 @@ impl From<&str> for TableColumn {
     }
 }
 
+struct CellContent {
+    element: AnyElement,
+    label: Option<SharedString>,
+}
+
 /// One row (`Table.Row`).
 #[must_use = "builder methods return a new value; pass it on to its component"]
 pub struct TableRow {
     key: Option<SharedString>,
     text_value: Option<SharedString>,
-    cells: Vec<AnyElement>,
+    cells: Vec<CellContent>,
     /// The rows nested under this one. v3 calls them the row's `children`, and
     /// `expandedKeys` decides which parents show theirs.
     children: Vec<TableRow>,
@@ -260,6 +297,45 @@ pub struct VirtualTreeMetadata {
 impl TableRow {
     /// Creates a row from its cells, with no key, text value or children.
     pub fn new(cells: Vec<AnyElement>) -> Self {
+        Self::with_cells(
+            cells
+                .into_iter()
+                .map(|element| CellContent {
+                    element,
+                    label: None,
+                })
+                .collect(),
+        )
+    }
+
+    /// Plain text cells. Each string is both the visible content and the
+    /// accessible name of its cell, including after column reordering.
+    /// Row typeahead still uses [`Self::text_value`].
+    pub fn from_text(cells: impl IntoIterator<Item = impl Into<SharedString>>) -> Self {
+        Self::from_labeled_cells(cells.into_iter().map(|text| {
+            let text = text.into();
+            let element = gpui::div().child(text.clone()).into_any_element();
+            (text, element)
+        }))
+    }
+
+    /// Composed cells with explicit accessible names, in column order.
+    /// Use [`Self::new`] when children already supply their own semantics.
+    pub fn from_labeled_cells(
+        cells: impl IntoIterator<Item = (impl Into<SharedString>, AnyElement)>,
+    ) -> Self {
+        Self::with_cells(
+            cells
+                .into_iter()
+                .map(|(label, element)| CellContent {
+                    label: Some(label.into()),
+                    element,
+                })
+                .collect(),
+        )
+    }
+
+    fn with_cells(cells: Vec<CellContent>) -> Self {
         Self {
             key: None,
             text_value: None,
@@ -534,13 +610,32 @@ fn shift_home_end_extends(key_name: &str, control: bool, macos: bool) -> bool {
     !matches!(key_name, "home" | "end") || (!macos && control)
 }
 
-/// A column with a `defaultWidth` takes it; the rest split what is left.
-///
-/// `flex_basis(0)` is the part that matters: a bare `flex_1` sizes a cell by its
-/// content, so the tree column's indent shifted every column after it, and a
-/// fraction of the *whole* row cannot account for the fixed columns.
-fn flex_cell(el: gpui::Div) -> gpui::Div {
-    el.flex_basis(px(0.)).flex_1()
+/// Taffy clamps a zero flex basis to the cell's horizontal padding.
+/// Give the unpadded sort and resize wrappers the same basis as their
+/// cells, proportional to the track weight, so the row and header split
+/// the available space at exactly the same positions.
+fn flex_cell<E: gpui::Styled>(el: E, weight: f32) -> E {
+    el.flex_basis(px(32. * weight))
+        .flex_grow(weight)
+        .flex_shrink(1.)
+}
+
+fn header_separator(colors: &herogpui_theme::ThemeColors, cx: &App) -> gpui::Div {
+    gpui::div()
+        .absolute()
+        .right_0()
+        .top(px(10.))
+        .h(px(16.))
+        .w(px(1.))
+        .rounded(crate::util::hairline_radius(cx))
+        .bg(colors.separator)
+}
+
+fn selection_track<E: gpui::Styled>(el: E, weight: Option<f32>) -> E {
+    match weight {
+        Some(shares) => flex_cell(el, shares).min_w(px(32.)),
+        None => el.w(px(40.)).flex_shrink_0(),
+    }
 }
 
 /// Frozen leading columns (HeroGPUI extension, see [`TableColumn::frozen`]):
@@ -647,6 +742,71 @@ fn tree_column_padding(depth: usize) -> Option<Pixels> {
     (depth > 0).then(|| px(16. * (depth as f32 + 1.)))
 }
 
+/// Expansion reveals all direct children together. The projection lists
+/// them in collection order, interleaved with descendants. Group by the
+/// parent key, including the root group, without building virtual cells.
+fn tree_positions(rows: &[(bool, Option<SharedString>)]) -> Vec<(usize, usize)> {
+    let mut counts = std::collections::HashMap::new();
+    let mut positions = Vec::with_capacity(rows.len());
+    for (_, parent) in rows {
+        let count = counts.entry(parent).or_insert(0);
+        positions.push((*count, 0));
+        *count += 1;
+    }
+    for ((_, parent), (_, total)) in rows.iter().zip(&mut positions) {
+        *total = counts[parent];
+    }
+    positions
+}
+
+#[derive(IntoElement)]
+struct TreeToggle {
+    id: gpui::ElementId,
+    expanded: bool,
+    button: crate::button::Button,
+}
+
+impl RenderOnce for TreeToggle {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        // The button remounts its animated skin on press and release. Keep
+        // both the rotation and its clock above that changing element path.
+        let reduced = ActiveTheme::reduce_motion(cx);
+        let target = if self.expanded { 1.0_f32 } else { 0. };
+        let mut rotation = crate::anim::Tween::keyed(&self.id, "tree-rotation", target, window, cx);
+        rotation.snap_if_reduced(reduced);
+        let progress = if rotation.animates(reduced) {
+            let now = cx.background_executor().now();
+            let start = window.use_keyed_state(
+                element_id::indexed(&self.id, "tree-start", rotation.generation()),
+                cx,
+                |_, _| now,
+            );
+            let elapsed = (now - *start.read(cx)).as_secs_f32() / 0.150;
+            if elapsed >= 1. {
+                rotation.settle();
+                target
+            } else {
+                window.request_animation_frame();
+                let amount = crate::anim::tailwind_default_ease()(elapsed);
+                let value = rotation.from() + (target - rotation.from()) * amount;
+                rotation.value().set(value);
+                value
+            }
+        } else {
+            target
+        };
+        self.button.child(
+            gpui::svg()
+                .size(px(16.))
+                .path(icons::CHEVRON_RIGHT)
+                .text_color(cx.colors().muted)
+                .with_transformation(gpui::Transformation::rotate(gpui::radians(
+                    progress * std::f32::consts::FRAC_PI_2,
+                ))),
+        )
+    }
+}
+
 /// The horizontal extent of the direct children that a cell lays out. GPUI
 /// reports absolute child bounds, so taking their union keeps a label and a
 /// sort indicator together while ignoring an empty cell. One-pixel separator
@@ -739,6 +899,7 @@ pub struct Table {
     /// -- so the default is a name shared by every table, which only goes wrong
     /// when a page shows two of them.
     id: SharedString,
+    aria_label: Option<SharedString>,
     /// `indicator` — v3's render prop for the sort chevron, handed the
     /// `sortDirection` the column is sorted in.
     indicator: Option<Indicator>,
@@ -753,6 +914,7 @@ pub struct Table {
     /// virtualizes the body: a fixed row height is what lets the scroll geometry
     /// be computed rather than laid out.
     row_height: Option<Pixels>,
+    heading_height: Option<Pixels>,
     /// `TableLayout`'s `estimatedRowHeight` — virtualizes rows whose heights
     /// differ, where `rowHeight` needs them all the same.
     estimated_row_height: Option<Pixels>,
@@ -774,6 +936,7 @@ pub struct Table {
     virtual_tree_metadata: Option<VirtualTree>,
     variant: TableVariant,
     selection_mode: SelectionMode,
+    selection_weight: Option<f32>,
     selection_behavior: SelectionBehavior,
     selected_keys: Vec<SharedString>,
     default_selected_keys: Vec<SharedString>,
@@ -783,6 +946,7 @@ pub struct Table {
     sort_descriptor: Option<SortDescriptor>,
     show_indicator: bool,
     is_pending: bool,
+    load_more_content: Option<AnyElement>,
     empty_state: Option<AnyElement>,
     footer: Option<AnyElement>,
     on_row_click: Option<OnRowClick>,
@@ -812,6 +976,7 @@ impl Table {
     pub fn new(columns: Vec<SharedString>) -> Self {
         Self {
             id: SharedString::from("table"),
+            aria_label: None,
             indicator: None,
             columns: columns.into_iter().map(TableColumn::new).collect(),
             rows: Vec::new(),
@@ -819,6 +984,7 @@ impl Table {
             expanded_keys: Vec::new(),
             on_expanded_change: None,
             row_height: None,
+            heading_height: None,
             estimated_row_height: None,
             loader_height: None,
             load_more_offset: 1.0,
@@ -830,6 +996,7 @@ impl Table {
             virtual_tree_metadata: None,
             variant: TableVariant::Primary,
             selection_mode: SelectionMode::None,
+            selection_weight: None,
             selection_behavior: SelectionBehavior::Toggle,
             selected_keys: Vec::new(),
             default_selected_keys: Vec::new(),
@@ -839,6 +1006,7 @@ impl Table {
             sort_descriptor: None,
             show_indicator: true,
             is_pending: false,
+            load_more_content: None,
             empty_state: None,
             footer: None,
             on_row_click: None,
@@ -863,6 +1031,12 @@ impl Table {
     /// given and nothing else.
     pub fn id(mut self, id: impl Into<SharedString>) -> Self {
         self.id = id.into();
+        self
+    }
+
+    /// `Table.Content`'s accessible name on the grid or tree grid.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
         self
     }
 
@@ -907,8 +1081,16 @@ impl Table {
         self
     }
 
-    /// How tall the scrolling body is. v3's example sets it with `h-[400px]` on
-    /// the table itself.
+    /// `TableLayout.headingHeight` reserves the column header band above
+    /// the virtual viewport. It defaults to the fixed row height or the
+    /// natural header height when the rows are measured individually.
+    pub fn heading_height(mut self, height: impl Into<Pixels>) -> Self {
+        self.heading_height = Some(height.into());
+        self
+    }
+
+    /// Cap the scrolling body below the header. Ordinary rows use their
+    /// natural height up to the cap. Virtual bodies reserve the viewport.
     pub fn max_h(mut self, height: impl Into<Pixels>) -> Self {
         self.max_h = Some(height.into());
         self
@@ -1049,9 +1231,19 @@ impl Table {
         self
     }
 
-    /// `selectionMode` — adds the selection column when not `None`.
+    /// `selectionMode` — adds a 40px leading track when enabled.
+    /// Rows use secondary checkboxes. Multiple selection adds a primary
+    /// select-all checkbox in the header.
     pub fn selection_mode(mut self, mode: SelectionMode) -> Self {
         self.selection_mode = mode;
+        self
+    }
+
+    /// Give the selection column a share of the flexible space alongside
+    /// [`TableColumn::default_width_fr`]. The 16px checkbox and its 16px
+    /// leading inset always fit. Invalid weights restore the fixed 40px track.
+    pub fn selection_column_width_fr(mut self, shares: f32) -> Self {
+        self.selection_weight = (shares.is_finite() && shares > 0.).then_some(shares);
         self
     }
 
@@ -1160,6 +1352,12 @@ impl Table {
         self
     }
 
+    /// Replace the default spinner and label inside `Table.LoadMoreContent`.
+    pub fn load_more_content(mut self, content: impl IntoElement) -> Self {
+        self.load_more_content = Some(content.into_any_element());
+        self
+    }
+
     /// `scrollOffset` on `Table.LoadMore` — how many viewport heights before
     /// the sentinel enters view the load should start. React Aria defaults to
     /// one; v3's async example sets zero for an exact intersection.
@@ -1206,13 +1404,13 @@ impl Table {
     }
 
     /// `Table.Footer` — a row under the body, which is where v3 puts a table's
-    /// pagination.
+    /// pagination. It stays in view when the columns scroll horizontally.
     pub fn footer(mut self, content: impl IntoElement) -> Self {
         self.footer = Some(content.into_any_element());
         self
     }
 
-    /// `renderEmptyState` — shown in place of rows when there are none.
+    /// `renderEmptyState` — shown directly on the tray when there are no rows.
     pub fn empty_state(mut self, content: impl IntoElement) -> Self {
         self.empty_state = Some(content.into_any_element());
         self
@@ -1405,6 +1603,73 @@ struct ColumnTracks {
     resize_measurements: std::sync::Arc<Vec<Option<Pixels>>>,
 }
 
+impl ColumnTracks {
+    /// React Stately TableUtils.buildColumnWidths freezes tracks at their
+    /// bounds, then rounds cumulative edges in CSS pixels. Rounding each
+    /// width independently can gain or lose a pixel on every third column.
+    fn distribute_virtual_widths(&mut self, columns: &[TableColumn], available: Pixels) {
+        let available = f32::from(available).max(0.);
+        let mut remaining = f64::from(available.floor());
+        let mut flexible = Vec::new();
+        for (i, width) in self.effective_widths.iter_mut().enumerate() {
+            let (min, max) = self.layout_width_bounds[i];
+            let min = f32::from(min.unwrap_or_default()).max(32.).ceil();
+            let max = max.map_or(f32::MAX, f32::from).floor().max(min);
+            if let Some(width) = width {
+                *width = px(f32::from(*width).clamp(min, max));
+                remaining -= f64::from(f32::from(*width));
+            } else {
+                flexible.push((
+                    i,
+                    f64::from(columns[i].flex_weight),
+                    f64::from(min),
+                    f64::from(max),
+                ));
+            }
+        }
+        while !flexible.is_empty() {
+            let unit = remaining
+                / flexible
+                    .iter()
+                    .map(|&(_, weight, _, _)| weight)
+                    .sum::<f64>();
+            let violation = flexible
+                .iter()
+                .map(|&(_, weight, min, max)| {
+                    let share = unit * weight;
+                    share.clamp(min, max) - share
+                })
+                .sum::<f64>();
+            flexible.retain(|&(i, weight, min, max)| {
+                let share = unit * weight;
+                let width = share.clamp(min, max);
+                // A positive total locks the min constraints, a negative
+                // total locks the max constraints. Each pass removes at
+                // least one track before redistributing free space.
+                if violation == 0.
+                    || (violation > 0. && share < min)
+                    || (violation < 0. && share > max)
+                {
+                    self.effective_widths[i] = Some(px(width as f32));
+                    remaining -= width;
+                    false
+                } else {
+                    true
+                }
+            });
+        }
+        let mut edge = 0.;
+        for width in self.effective_widths.iter_mut().flatten() {
+            let next = edge + f32::from(*width);
+            *width = px(next.round() - edge.round());
+            edge = next;
+        }
+        if let Some(Some(last)) = self.effective_widths.last_mut() {
+            *last += px(available.fract());
+        }
+    }
+}
+
 /// The body rows after flattening, and what the keyboard reads off them.
 struct RowCollection {
     flat: Vec<FlatRow>,
@@ -1414,16 +1679,13 @@ struct RowCollection {
     virtual_typeahead_indices: Option<Vec<usize>>,
     /// The row the keyboard cursor rings, when the body owns focus.
     cursor_at: Option<usize>,
-    /// Whether any row in this table is expandable at all: a flat table
-    /// keeps its cells flush, rather than reserving a chevron's width.
-    tree_column_has_children: bool,
 }
 
 /// The per-render row facts [`Table::row_ctx`] folds into a [`RowCtx`].
 struct RowCtxRows {
+    sibling_positions: Option<Vec<(usize, usize)>>,
     row_keys: Vec<SharedString>,
     cursor: Option<usize>,
-    tree_column_has_children: bool,
     expanded: std::rc::Rc<Vec<SharedString>>,
     is_tree: bool,
     virtualized: bool,
@@ -1440,6 +1702,24 @@ impl RenderOnce for Table {
         // HeroGPUI extension: put the columns and cells in display order
         // first, so everything below works in display positions.
         let column_order = self.apply_column_order(&base_id, window, cx);
+        // Flexbox can leave space unused for weights below one. Stately's
+        // fractional tracks always divide all the room left by fixed tracks.
+        let unit = self
+            .columns
+            .iter()
+            .map(|c| c.flex_weight)
+            .chain(
+                self.selection_weight
+                    .filter(|_| self.selection_mode != SelectionMode::None),
+            )
+            .reduce(f32::min)
+            .unwrap_or(1.);
+        for column in &mut self.columns {
+            column.flex_weight /= unit;
+        }
+        if let Some(weight) = &mut self.selection_weight {
+            *weight /= unit;
+        }
         let frozen = self.frozen_columns(&base_id, window, cx);
         let (selected_keys, selection_own) = crate::util::controlled(
             window,
@@ -1462,7 +1742,7 @@ impl RenderOnce for Table {
         let focus = self.header_focus_state(&base_id, &state, window, cx);
 
         let resizable = self.columns.iter().any(|c| c.allows_resizing);
-        let tracks = self.column_tracks(&state, frozen.as_ref());
+        let mut tracks = self.column_tracks(&state, frozen.as_ref());
         let colors = cx.colors().clone();
         // Copies of the tokens the tail needs: the row builder borrows `cx`
         // mutably, which ends the borrow `cx.colors()` holds.
@@ -1472,7 +1752,44 @@ impl RenderOnce for Table {
         let (selectable_collection_keys, load_more_collection) =
             self.selection_collections(&virtual_body);
 
-        let mut wrapper = self.wrapper_tray(&state.table_focus, &colors, secondary, cx);
+        let mut wrapper = self.wrapper_tray(&colors, secondary, cx);
+        // A virtual grid with explicit track floors can compute the same
+        // widths before and after a row enters the window. Intrinsically
+        // sized, split and interactively resized grids still use flex layout.
+        if virtual_body.projection.is_some()
+            && frozen.is_none()
+            && !resizable
+            && (!selectable || self.selection_weight.is_none())
+            && self
+                .columns
+                .iter()
+                .all(|column| column.min_width.is_some() && column.flex_weight.is_finite())
+            && tracks.effective_widths.iter().any(Option::is_none)
+        {
+            let viewport = window.use_keyed_state(
+                element_id::scoped(&base_id, "virtual-viewport-width"),
+                cx,
+                |_, _| None::<Pixels>,
+            );
+            if let Some(width) = *viewport.read(cx) {
+                let selection = if selectable { px(40.) } else { px(0.) };
+                let available = width - selection - self.padding.unwrap_or_default() * 2.;
+                tracks.distribute_virtual_widths(&self.columns, available);
+            }
+            // Read the scroll viewport, never the overflowing grid. This
+            // lets a previously wide table shrink again without feedback.
+            wrapper = wrapper.on_children_prepainted(move |bounds, window, cx| {
+                if let Some(scroll) = bounds.first() {
+                    let width = Some(scroll.size.width);
+                    if *viewport.read(cx) != width {
+                        viewport.update(cx, |stored, _| *stored = width);
+                        // Prepaint runs during a draw. Explicitly schedule
+                        // the follow-up layout, including on an idle web tab.
+                        window.request_animation_frame();
+                    }
+                }
+            });
+        }
 
         // `useTable`'s `state.treeColumn != null` means the collection was
         // built as a tree, not merely that a column index was named:
@@ -1482,7 +1799,10 @@ impl RenderOnce for Table {
         let is_tree = self.virtual_tree_metadata.is_some()
             || self.rows.iter().any(|row| !row.children.is_empty());
         let mut table = self
-            .grid_element(&base_id, selectable, is_tree, &virtual_body)
+            .grid_element(&base_id, selectable, is_tree, &virtual_body, cx)
+            // An anonymous wrapper has no AccessKit node. Give the actual grid
+            // the roving focus handle so it can identify its active row.
+            .track_focus(&state.table_focus)
             .when(frozen.is_some(), |grid| grid.w_full());
 
         // ---- header ------------------------------------------------------
@@ -1491,6 +1811,8 @@ impl RenderOnce for Table {
             colors: &colors,
             secondary,
             selectable,
+            virtualized: virtual_body.projection.is_some(),
+            is_tree,
             effective_widths: &tracks.effective_widths,
             layout_width_bounds: &tracks.layout_width_bounds,
             measured_widths: &state.measured_widths,
@@ -1525,13 +1847,12 @@ impl RenderOnce for Table {
         // single `role: 'rowgroup'` — the `<tbody>` around the data rows.
         let mut body = gpui::div()
             .id(element_id::scoped(&base_id, "body"))
-            .a11y(a11y::Role::RowGroup)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::RowGroup)))
             .flex()
             .flex_col()
             .w_full();
         if !secondary {
             body = body
-                .bg(colors.surface.background)
                 .rounded(cx.layout().radius_2xl().min(px(32.)))
                 .overflow_hidden();
         }
@@ -1547,6 +1868,47 @@ impl RenderOnce for Table {
         }
         // ---- rows --------------------------------------------------------
         let rows = self.row_collection(&mut virtual_body, &state, window, cx);
+        // Natural-height rows share a single vertical viewport with the
+        // load-more sentinel. Keep the header and footer outside it. Both
+        // virtual list engines already own a vertical viewport.
+        let capped = self.max_h.filter(|_| self.virtual_rows.is_none());
+        if let Some(height) = capped {
+            let viewport =
+                window.use_keyed_state(element_id::scoped(&base_id, "body-scroll"), cx, |_, _| {
+                    (gpui::ScrollHandle::new(), None::<usize>)
+                });
+            let (scroll, previous) = viewport.read(cx).clone();
+            // The active descendant drives scrolling even when focus
+            // rings are hidden. Only reveal a change, so a later wheel
+            // gesture can move away from the active row.
+            let active = state.row_cursor.read(cx).as_ref().and_then(|key| {
+                rows.visible_collection_keys
+                    .iter()
+                    .position(|row| row == key)
+            });
+            if previous != active {
+                if let Some(index) = active {
+                    scroll.scroll_to_item(index);
+                }
+                viewport.update(cx, |state, _| state.1 = active);
+            }
+            // The radius belongs to the first and last rows. A clip in
+            // the middle of a row has a straight edge, even at rest.
+            let offset = -scroll.offset().y;
+            let can_scroll_down = offset + px(0.5) < scroll.max_offset().y;
+            if offset > px(0.5) {
+                body = body.rounded_tl(px(0.)).rounded_tr(px(0.));
+            }
+            if can_scroll_down || self.on_load_more.is_some() || self.is_pending {
+                body = body.rounded_bl(px(0.)).rounded_br(px(0.));
+            }
+            body = body
+                .min_h_0()
+                .max_h(height)
+                .overflow_y_scroll()
+                .track_scroll(&scroll)
+                .restrict_scroll_to_axis();
+        }
         let expanded_keys = std::rc::Rc::new(std::mem::take(&mut self.expanded_keys));
 
         // Everything a row needs, held once. The virtual path builds its rows
@@ -1568,13 +1930,18 @@ impl RenderOnce for Table {
             &rows.visible_collection_keys,
             frozen.clone(),
         );
-        let (round_top, round_bottom) = self.row_edge_rounding(
+        let (round_top, mut round_bottom) = self.row_edge_rounding(
             secondary,
             &virtual_body.scroll_now,
             virtual_body.list_state.as_ref(),
             virtual_body.visible_count,
             cx,
         );
+        if (capped.is_some() && (self.on_load_more.is_some() || self.is_pending))
+            || (virtual_body.list_state.is_some() && self.is_pending)
+        {
+            round_bottom = None;
+        }
         let RowCollection {
             flat,
             tree_rows,
@@ -1582,16 +1949,16 @@ impl RenderOnce for Table {
             typeahead_labels,
             virtual_typeahead_indices,
             cursor_at,
-            tree_column_has_children,
         } = rows;
+        let sibling_positions = is_tree.then(|| tree_positions(&tree_rows));
         let ctx = std::rc::Rc::new(self.row_ctx(
             &base_id,
             &state,
             &tracks,
             RowCtxRows {
                 row_keys: visible_collection_keys,
+                sibling_positions,
                 cursor: cursor_at,
-                tree_column_has_children,
                 expanded: expanded_keys.clone(),
                 is_tree,
                 virtualized: virtual_body.projection.is_some(),
@@ -1635,6 +2002,8 @@ impl RenderOnce for Table {
             .projection
             .map_or_default(|projection| std::sync::Arc::clone(&projection.visible));
 
+        // Keep the row group transparent. The cell's hover and selected
+        // surface alphas must composite directly over the primary tray.
         body = self.body_rows(
             body,
             BodyRows {
@@ -1659,26 +2028,26 @@ impl RenderOnce for Table {
             }
         }
 
-        table = table.child(body);
-
         // ---- load-more sentinel ------------------------------------------
-        if self.is_pending || self.on_load_more.is_some() {
-            table = self.load_more(
-                table,
-                LoadMore {
-                    base_id: &base_id,
-                    state: state.load_more_state,
-                    collection: load_more_collection,
-                    virtual_scroll: load_more_virtual_scroll,
-                    variable_scroll: load_more_variable_scroll,
-                    muted,
-                    loading_text: crate::i18n::ui_string(crate::i18n::UiString::LoadingMore, cx),
-                },
-            );
-        }
-
-        if let Some(footer) = self.footer.take() {
-            table = table.child(Self::footer_row(footer));
+        let sentinel = (self.is_pending || self.on_load_more.is_some()).then(|| LoadMore {
+            base_id: &base_id,
+            state: state.load_more_state,
+            collection: load_more_collection,
+            virtual_scroll: load_more_virtual_scroll,
+            variable_scroll: load_more_variable_scroll,
+            muted,
+            loading_text: crate::i18n::ui_string(crate::i18n::UiString::LoadingMore, cx),
+        });
+        if capped.is_some() {
+            if let Some(load_more) = sentinel {
+                body = self.load_more(body, load_more);
+            }
+            table = table.child(body);
+        } else {
+            table = table.child(body);
+            if let Some(load_more) = sentinel {
+                table = self.load_more(table, load_more);
+            }
         }
 
         let scroll_x = window
@@ -1689,13 +2058,51 @@ impl RenderOnce for Table {
             )
             .read(cx)
             .clone();
-        let el = wrapper.child(Self::scroll_container(&base_id, &table_id, table, scroll_x));
+        // Table.Footer is a sibling of Table.ScrollContainer. Its controls
+        // stay within the tray even when the data columns overflow.
+        let el = wrapper
+            .child(Self::scroll_container(&base_id, &table_id, table, scroll_x))
+            .when_some(self.footer.take(), |tray, footer| {
+                tray.child(Self::footer_row(footer))
+            });
         crate::util::apply_sx(el, &self.sx)
     }
 }
 
 // ---- Table::render setup and chrome ----
 impl Table {
+    /// Intrinsic widths grow as cells are measured. Drop that high-water
+    /// mark when the content changes, even when a pager reuses row keys.
+    /// Virtual collections supply an identity so this never invokes a
+    /// virtual row or key factory.
+    fn measurement_identity(&self) -> u64 {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        fn rows(data: &[TableRow], state: &mut DefaultHasher) {
+            data.len().hash(state);
+            for row in data {
+                row.key.hash(state);
+                row.text_value.hash(state);
+                row.cells.len().hash(state);
+                for cell in &row.cells {
+                    cell.label.hash(state);
+                }
+                rows(&row.children, state);
+            }
+        }
+        let mut state = DefaultHasher::new();
+        for column in &self.columns {
+            column.label.hash(&mut state);
+            column.allows_resizing.hash(&mut state);
+            column.min_width.is_some().hash(&mut state);
+        }
+        if let Some((count, identity, _, _)) = &self.virtual_rows {
+            (count, identity).hash(&mut state);
+        } else {
+            rows(&self.rows, &mut state);
+        }
+        state.finish()
+    }
+
     /// Creates (or reads back) the keyed state one render needs.
     fn table_state(
         &self,
@@ -1715,6 +2122,28 @@ impl Table {
             cx,
             |_, _| Vec::<Option<Pixels>>::new(),
         );
+        let identity = self.measurement_identity();
+        let previous = window.use_keyed_state(
+            element_id::scoped(base_id, "measurement-identity"),
+            cx,
+            |_, _| identity,
+        );
+        if *previous.read(cx) != identity {
+            previous.update(cx, |old, _| *old = identity);
+            measured_widths.update(cx, |values, _| {
+                for (index, value) in values.iter_mut().enumerate() {
+                    // The resizer uses its probe as a drag origin. User
+                    // widths live independently in the resized state.
+                    if !self
+                        .columns
+                        .get(index)
+                        .is_some_and(|column| column.allows_resizing)
+                    {
+                        *value = None;
+                    }
+                }
+            });
+        }
         let measured_widths_now = measured_widths.read(cx).clone();
         let dragging =
             window.use_keyed_state(element_id::scoped(base_id, "resizing"), cx, |_, _| {
@@ -1887,8 +2316,8 @@ impl Table {
         // The one column-track computation. Upstream draws a `border-separate`
         // table, so the header's `<th>` cells resolve tracks every row shares;
         // this port stands in for that with one `(width, min, max)` triple per
-        // column — the explicit width when one wins, otherwise `flex-basis:0;
-        // flex-grow:1` floored by the widest cell measured across the header
+        // column — the explicit width when one wins, otherwise proportional
+        // flex floored by the widest cell measured across the header
         // and every body row. The header cells below and every `RowCtx` row
         // must read this same triple, and the sortable and resizable header
         // wrappers must carry it too: a wrapper that only grows equally would
@@ -1904,14 +2333,17 @@ impl Table {
         // A frozen column does not share out the free space: its part is
         // sized to its cells, so the header's and every row's frozen parts
         // only agree when each frozen column has one width. Once the column
-        // is measured that is its shared floor; a resizable column's probe
-        // measures it first.
+        // is measured that is its shared floor. A frozen resizable
+        // column keeps the allocated width from its first probe.
         if let Some(frozen) = frozen {
             for (c, column) in self.columns.iter().enumerate().take(frozen.count) {
                 let measured = state.measured_widths_now.get(c).copied().flatten();
-                if effective_widths[c].is_none() && (!column.allows_resizing || measured.is_some())
-                {
-                    effective_widths[c] = layout_width_bounds[c].0;
+                if effective_widths[c].is_none() {
+                    effective_widths[c] = if column.allows_resizing {
+                        measured.map(|width| width.max(px(resize_limits[c].0)))
+                    } else {
+                        layout_width_bounds[c].0
+                    };
                 }
             }
         }
@@ -1963,11 +2395,9 @@ impl Table {
         (selectable_collection_keys, load_more_collection)
     }
 
-    /// The table's root: the body's focus stop, and on the primary variant
-    /// the `.table-root--primary` tray.
+    /// The table's root, including the primary variant's tray.
     fn wrapper_tray(
         &self,
-        table_focus: &gpui::FocusHandle,
         colors: &herogpui_theme::ThemeColors,
         secondary: bool,
         cx: &App,
@@ -1976,7 +2406,6 @@ impl Table {
             .w_full()
             .flex()
             .flex_col()
-            .track_focus(table_focus)
             .overflow_hidden()
             .rounded(
                 self.radius
@@ -2004,13 +2433,14 @@ impl Table {
     }
 
     /// `.table__content`: the grid itself, the column the header, body,
-    /// load-more row and footer stack in.
+    /// and load-more row stack in.
     fn grid_element(
         &self,
         base_id: &gpui::ElementId,
         selectable: bool,
         is_tree: bool,
         virtual_body: &VirtualBody,
+        cx: &App,
     ) -> gpui::Stateful<gpui::Div> {
         // The wrapper is a column, so this content column may shrink
         // vertically with a bounded parent -- that is what lets a virtual
@@ -2064,18 +2494,22 @@ impl Table {
             // longer collection and the counts cannot be read off the tree —
             // and `useTable` then makes the row count
             // `state.collection.size + state.collection.headerRows.length`,
-            // which is why the one header row is added to it. The
-            // `aria-multiselectable` that `useGrid` sets beside them has no
-            // gpui builder (see `crate::a11y`).
-            .id(element_id::scoped(base_id, "grid"))
-            .a11y(if is_tree {
-                a11y::Role::TreeGrid
-            } else {
-                a11y::Role::Grid
-            });
-        if let Some(rows) = virtual_row_total {
-            table = table.a11y_grid_size(rows + 1, grid_column_count);
-        }
+            // which is why the one header row is added to it.
+            .id(element_id::scoped(base_id, "grid"));
+        table = a11y::observe(table, cx, None, |el| {
+            el.a11y_named(
+                if is_tree {
+                    a11y::Role::TreeGrid
+                } else {
+                    a11y::Role::Grid
+                },
+                &a11y::Name::maybe(self.aria_label.clone()),
+            )
+            .a11y_multiselectable(self.selection_mode == SelectionMode::Multiple)
+            .when_some(virtual_row_total, |table, rows| {
+                table.a11y_grid_size(rows + 1, grid_column_count)
+            })
+        });
         table
     }
 
@@ -2103,17 +2537,23 @@ impl Table {
         };
         let mut header = measured
             .id(element_id::scoped(base_id, "header"))
-            // `useTableHeaderRow.mjs` is a bare `role: 'row'`. Upstream wraps
-            // it in a `<TableHeader>` whose `useTableRowGroup` gives it
-            // `role: 'rowgroup'`; this port draws the single header row
-            // directly into the table, so there is no second element for that
-            // node to sit on. The body below *is* a container of rows, and it
-            // carries the rowgroup.
-            .a11y(a11y::Role::Row)
+            // useTableHeaderRow and useTableRow count this header first.
+            // Both omit row indices in a tree grid.
+            .map(|el| a11y::observe(el, cx, None, |el| {
+                el.a11y(a11y::Role::Row).when(hx.virtualized && !hx.is_tree, |row| row.a11y_row_index(0))
+            }))
             .flex()
-            .border_b_1()
-            .border_color(colors.separator.alpha(0.5))
-            .when(!secondary, |h| h.bg(colors.surface_secondary));
+            // TableLayout.buildColumn reserves the heading height, while
+            // the tagged header cells retain their own padding and line box.
+            .when(hx.virtualized, |h| h.when_some(self.heading_height.or(self.row_height), |h,height| {
+                h.h(height).flex_shrink_0().items_start()
+            }))
+            // In border-separate HTML tables the thead border occupies no
+            // space. Only virtual div headers paint it. The tray already
+            // supplies the primary fill, including its curved top corners.
+            .when(!secondary && hx.virtualized, |h| {
+                h.border_b_1().border_color(colors.separator.alpha(0.5))
+            });
 
         let mut cells: Vec<AnyElement> = Vec::new();
         if hx.selectable {
@@ -2231,17 +2671,6 @@ impl Table {
         } else {
             None
         };
-        // Whether any row in this table is expandable at all: a flat table
-        // keeps its cells flush, rather than reserving a chevron's width.
-        let tree_column_has_children = virtual_projection.as_ref().map_or_else(
-            || flat.iter().any(|(_, _, has, _, _)| *has),
-            |projection| {
-                projection
-                    .visible
-                    .iter()
-                    .any(|(_, _, metadata)| metadata.has_children)
-            },
-        );
         RowCollection {
             flat,
             tree_rows,
@@ -2249,7 +2678,6 @@ impl Table {
             typeahead_labels,
             virtual_typeahead_indices,
             cursor_at,
-            tree_column_has_children,
         }
     }
 
@@ -2268,14 +2696,10 @@ impl Table {
             measure_intrinsic: self
                 .columns
                 .iter()
-                // `on_children_prepainted` reports the browser canvas child
-                // bounds as the full flex track during a web rerender. If we
-                // feed that transient width back as a minimum, the first
-                // column consumes the whole table after a selection update.
-                // Native GPUI reports intrinsic child bounds correctly, so
-                // retain the measurement path there and let web flex tracks
-                // remain fluid unless a caller pins a width.
-                .map(|column| !column.allows_resizing && !cfg!(target_arch = "wasm32"))
+                // A virtual window is not a representative sample of the
+                // collection. Keep configured floors stable as longer values
+                // enter the viewport. Unspecified tracks still fit content.
+                .map(|column| !column.allows_resizing && (!rows.virtualized || column.min_width.is_none()))
                 .collect(),
             widths: self
                 .columns
@@ -2287,17 +2711,19 @@ impl Table {
                         tracks.effective_widths.get(c).copied().flatten(),
                         layout_min,
                         layout_max,
+                        self.columns[c].flex_weight,
                     )
                 })
                 .collect(),
             row_header_columns: self.columns.iter().map(|c| c.is_row_header).collect(),
             tree_column: self.tree_column,
-            tree_column_has_children: rows.tree_column_has_children,
             selectable: self.selection_mode != SelectionMode::None,
             selection_mode: self.selection_mode,
+            selection_weight: self.selection_weight,
             selection_behavior: self.selection_behavior,
             selected_keys: self.selected_keys.clone(),
             row_keys: rows.row_keys,
+            sibling_positions: rows.sibling_positions,
             disabled_keys: self.disabled_keys.clone(),
             disallow_empty_selection: self.disallow_empty_selection,
             expanded: rows.expanded,
@@ -2313,6 +2739,7 @@ impl Table {
             row_hover_bg: self.row_hover_bg,
             hover_group_prefix: self.id.clone(),
             virtualized: rows.virtualized,
+            capped: self.max_h.is_some() && self.virtual_rows.is_none(),
             round_top: rows.round_top,
             round_bottom: rows.round_bottom,
             is_tree: rows.is_tree,
@@ -2442,10 +2869,10 @@ fn layout_width_bounds(
                 if effective_widths[column_index].is_some() {
                     (None, None)
                 } else {
-                    let min = measured.map_or(resize_limits[column_index].0, |width| {
-                        resize_limits[column_index].0.max(f32::from(width))
-                    });
-                    (Some(px(min)), column.max_width)
+                    // resize_width_probe records the allocated width for the
+                    // next drag, not an intrinsic minimum. Using that as the
+                    // floor prevents shrinkage after a viewport resize.
+                    (Some(px(resize_limits[column_index].0)), column.max_width)
                 }
             } else {
                 let min = match (column.min_width, measured) {
@@ -2470,6 +2897,8 @@ struct HeaderParts<'a> {
     colors: &'a herogpui_theme::ThemeColors,
     secondary: bool,
     selectable: bool,
+    virtualized: bool,
+    is_tree: bool,
     effective_widths: &'a [Option<Pixels>],
     layout_width_bounds: &'a [(Option<Pixels>, Option<Pixels>)],
     measured_widths: &'a gpui::Entity<Vec<Option<Pixels>>>,
@@ -3450,7 +3879,7 @@ impl Table {
     }
 
     /// The intrusive `gpui::list` state of an `estimatedRowHeight` virtual
-    /// body, reset whenever the visible row count changes.
+    /// body, including its trailing loader when pending.
     fn virtual_list_state(
         &self,
         base_id: &gpui::ElementId,
@@ -3464,7 +3893,7 @@ impl Table {
             &self.virtual_rows,
         ) {
             (None, Some(estimate), Some((_, identity, _, _))) => {
-                let count = virtual_visible_count;
+                let count = virtual_visible_count + usize::from(self.is_pending);
                 let overdraw = self.max_h.unwrap_or(px(400.)).max(estimate * 3.);
                 let state = window
                     .use_keyed_state(
@@ -3478,8 +3907,15 @@ impl Table {
                     .read(cx)
                     .list_state()
                     .clone();
-                if state.item_count() != count {
-                    state.reset(count);
+                // The loader is the last list item, outside the collection
+                // projection. Preserve the scroll anchor when it appears,
+                // disappears or is replaced by the next page.
+                let old = state.item_count();
+                if old != count {
+                    state.splice(old.min(count)..old, count.saturating_sub(old));
+                    if count > old {
+                        return Some(state.with_uniform_item_height(estimate));
+                    }
                 }
                 Some(state)
             }
@@ -3559,13 +3995,13 @@ impl Table {
             // upstream, so its header is a `role: 'columnheader'` like any
             // other (`useTableColumnHeader.mjs`), holding the select-all
             // checkbox `useTableSelectAllCheckbox` names.
-            .a11y(a11y::Role::ColumnHeader)
-            .a11y_column_index(0)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::ColumnHeader)
+            .a11y_column_index(0)))
             .flex()
             .items_center()
-            .justify_center()
+            .pl(px(16.))
             .relative()
-            .w(px(44.))
+            .map(|el| selection_track(el, self.selection_weight))
             .py(px(10.));
         if secondary {
             let radius = cx.layout().radius_2xl().min(px(32.));
@@ -3625,6 +4061,9 @@ impl Table {
             }
             cell = cell.child(box_el);
         }
+        if !self.columns.is_empty() {
+            cell = cell.child(header_separator(colors, cx));
+        }
         cell
     }
 
@@ -3661,7 +4100,7 @@ impl Table {
         let first_header = column_index == 0 && !selectable;
         let last_header = column_index + 1 == self.columns.len();
         let mut cell = gpui::div()
-            .when(effective.is_none(), flex_cell)
+            .when(effective.is_none(), |el| flex_cell(el, column.flex_weight))
             .when_some(effective, |c, w| c.w(w))
             .when_some(layout_min, |c, w| c.min_w(w))
             .when_some(layout_max, |c, w| c.max_w(w))
@@ -3675,13 +4114,10 @@ impl Table {
             .line_height(px(16.))
             .font_weight(gpui::FontWeight::MEDIUM)
             .when(column.allows_sorting, |c| c.w_full().justify_between())
-            .text_color(if sorted.is_some() {
-                colors.foreground
-            } else {
-                colors.muted
-            })
+            .when(column.align_header_end && !column.allows_sorting, |c| c.justify_end())
+            .text_color(colors.muted)
             .relative();
-        if !column.allows_resizing && !cfg!(target_arch = "wasm32") {
+        if !column.allows_resizing {
             let measurements = measured_widths.clone();
             // The label and the sort indicator; a focused header's ring is an
             // overlay as wide as the cell (see `RowCtx::data_cell`).
@@ -3719,6 +4155,10 @@ impl Table {
             }
         }
 
+        // Share the hover group between the label and the SVG. Sorting
+        // alone does not change the column's muted rest colour.
+        let sort_group =
+            || -> SharedString { format!("{}-sort-hover-{}", self.id, column.label).into() };
         if let Some(descriptor) = sorted {
             if self.show_indicator {
                 // `indicator` is v3's render prop on
@@ -3739,7 +4179,8 @@ impl Table {
                                 .size(px(12.))
                                 .path(icons::CHEVRON_UP)
                                 // svg() never inherits text colour.
-                                .text_color(colors.foreground),
+                                .text_color(colors.muted)
+                                .group_hover(sort_group(), |s| s.text_color(colors.foreground)),
                             100,
                             window,
                             cx,
@@ -3749,17 +4190,8 @@ impl Table {
             }
         }
 
-        if !last_header && !column.allows_resizing {
-            cell = cell.child(
-                gpui::div()
-                    .absolute()
-                    .right_0()
-                    .top(px(10.))
-                    .h(px(16.))
-                    .w(px(1.))
-                    .rounded(crate::util::hairline_radius(cx))
-                    .bg(colors.separator),
-            );
+        if !last_header && !column.allows_resizing && !column.hide_separator {
+            cell = cell.child(header_separator(colors, cx));
         }
 
         // A sortable header wraps the cell in a click target, which is a
@@ -3770,11 +4202,7 @@ impl Table {
                     SortDescriptor::next(self.sort_descriptor.as_ref(), column.label.clone());
                 // `.table__column[data-allows-sorting]:hover` recolours the
                 // header text to `--foreground`; it paints no background.
-                // A group name is a plain string, not an `ElementId`, so it
-                // cannot carry structure -- but it still has to start from
-                // this table's own id, or two tables share the group.
-                let sort_group: SharedString =
-                    format!("{}-sort-hover-{}", self.id, column.label).into();
+                let sort_group = sort_group();
                 let header_cell = gpui::div()
                     .id(element_id::scoped(
                         &element_id::scoped(base_id, "sort"),
@@ -3782,16 +4210,20 @@ impl Table {
                     ))
                     // `useTableColumnHeader.mjs` is `role: 'columnheader'`
                     // with `'aria-colindex'` from the grid cell props
-                    // underneath it and `'aria-sort'` on a sortable
-                    // column. The sort direction has no gpui builder —
-                    // upstream itself drops it on Android Talkback and
-                    // duplicates it into `aria-describedby` instead — so
-                    // it is a recorded omission in `crate::a11y`.
-                    .a11y_named(
-                        a11y::Role::ColumnHeader,
-                        &a11y::Name::labelled(column.label.clone()),
-                    )
-                    .a11y_column_index(column_index + usize::from(selectable))
+                    // underneath it and `'aria-sort'` on a sortable column.
+                    .map(|el| {
+                        a11y::observe(el, cx, Some(&header_focus[column_index]), |el| {
+                            a11y::record_sort_header(sorted.map(|sort| match sort.direction {
+                                SortDirection::Ascending => gpui::accesskit::SortDirection::Ascending,
+                                SortDirection::Descending => gpui::accesskit::SortDirection::Descending,
+                            }));
+                            el.a11y_named(
+                                a11y::Role::ColumnHeader,
+                                &a11y::Name::labelled(column.label.clone()),
+                            )
+                            .a11y_column_index(column_index + usize::from(selectable))
+                        })
+                    })
                     .group(sort_group.clone())
                     // The wrapper owns the column's track, so it reads the
                     // same triple the body cell read: a fixed width when
@@ -3800,7 +4232,7 @@ impl Table {
                     // ignored the width entirely and resolved the header's
                     // tracks separately from the body's.
                     .when(effective.is_none(), |wrapper| {
-                        wrapper.flex_basis(px(0.)).flex_grow(1.).flex_shrink(1.)
+                        flex_cell(wrapper, column.flex_weight)
                     })
                     .when_some(effective, |wrapper, w| wrapper.w(w))
                     .when_some(layout_min, |wrapper, w| wrapper.min_w(w))
@@ -3836,11 +4268,11 @@ impl Table {
                 // The same `role: 'columnheader'`; a column that does not
                 // sort simply has no `aria-sort` upstream either
                 // (`ariaSort` stays `undefined` unless `allowsSorting`).
-                .a11y_named(
+                .map(|el| a11y::observe(el, cx, Some(&header_focus[column_index]), |el| el.a11y_named(
                     a11y::Role::ColumnHeader,
                     &a11y::Name::labelled(column.label.clone()),
                 )
-                .a11y_column_index(column_index + usize::from(selectable))
+                .a11y_column_index(column_index + usize::from(selectable))))
                 .track_focus(&header_focus[column_index])
                 .relative()
                 .when(header_focused[column_index], |c| {
@@ -3940,7 +4372,7 @@ impl Table {
         };
         gpui::div()
             .relative()
-            .when(effective.is_none(), flex_cell)
+            .when(effective.is_none(), |el| flex_cell(el, column.flex_weight))
             .when_some(effective, |c, w| c.w(w))
             // The wrapper owns the column's track, so it carries the
             // shared bounds instead of leaning on the inner cell's
@@ -4376,7 +4808,7 @@ impl Table {
     /// measured [`VirtualList`](crate::VirtualList) for `estimatedRowHeight`, or every flattened
     /// plain row.
     fn body_rows(
-        &self,
+        &mut self,
         mut body: gpui::Stateful<gpui::Div>,
         rows_in: BodyRows<'_>,
         window: &Window,
@@ -4438,10 +4870,9 @@ impl Table {
                 )
                 .height(height)
                 .debug_selector(rows_selector)
-                .when(
-                    ctx.frozen.is_some(),
-                    crate::VirtualList::restrict_scroll_to_axis,
-                ),
+                // The horizontal scroller owns x even without frozen
+                // columns. GPUI otherwise maps a pure x wheel to y as well.
+                .restrict_scroll_to_axis(),
             );
         } else if let (Some(state), Some((_, _, _, factory))) =
             (virtual_list_state, self.virtual_rows.clone())
@@ -4449,13 +4880,32 @@ impl Table {
             let height = self.max_h.unwrap_or(px(400.));
             let rows = ctx.clone();
             let projection = virtual_projection;
+            let estimate = self
+                .estimated_row_height
+                .expect("measured list needs an estimate");
+            let last_width = state.viewport_bounds().size.width;
+            let loader_height = self.loader_height.unwrap_or(estimate);
+            let mut loader = self.is_pending.then(|| {
+                self.pending_row(
+                    base_id,
+                    cx.colors().muted,
+                    crate::i18n::ui_string(crate::i18n::UiString::LoadingMore, cx),
+                )
+                .h(loader_height)
+                .into_any_element()
+            });
             let measured_heights =
                 virtual_row_heights.expect("estimated row height creates a measurement store");
             body = body.child(
                 crate::VirtualList::new(
                     element_id::scoped(base_id, "variable-rows"),
-                    &crate::VirtualListHandle::from_list_state(state),
+                    &crate::VirtualListHandle::from_list_state(state.clone()),
                     move |i, _window, cx| {
+                        if i == row_count {
+                            return loader.take().unwrap_or_else(|| {
+                                gpui::div().h(loader_height).into_any_element()
+                            });
+                        }
                         let (source_index, key, metadata) = &projection[i];
                         let row_data = factory(*source_index);
                         let row = rows.row(
@@ -4496,6 +4946,21 @@ impl Table {
                 )
                 .height(height),
             );
+            // GPUI 0.3.0 clears all item height hints at first prepaint
+            // and on width changes. Seed them afterwards, or the first
+            // large wheel gesture can only reach the end of the overdraw.
+            body = body.child(
+                gpui::canvas(
+                    move |_, window, _| {
+                        if state.viewport_bounds().size.width != last_width {
+                            state.clone().with_uniform_item_height(estimate);
+                            window.request_animation_frame();
+                        }
+                    },
+                    |_, _, _, _| {},
+                )
+                .absolute(),
+            );
         } else {
             for (i, (row_data, depth, has_children, tree_key, _)) in flat.into_iter().enumerate() {
                 body = body.child(ctx.row(
@@ -4518,7 +4983,7 @@ impl Table {
     /// the end of the collection nears the viewport, and the pending row
     /// (`.table__load-more-content`) while `is_pending`.
     fn load_more(
-        &self,
+        &mut self,
         mut table: gpui::Stateful<gpui::Div>,
         load_more: LoadMore<'_>,
     ) -> gpui::Stateful<gpui::Div> {
@@ -4531,6 +4996,7 @@ impl Table {
             muted,
             loading_text,
         } = load_more;
+        let measured = variable_scroll.is_some();
         if let Some(cb) = self.on_load_more.clone() {
             let scroll_offset = self.load_more_offset;
             table = table.child(
@@ -4598,14 +5064,28 @@ impl Table {
                     },
                     |_, _, _, _| {},
                 )
-                .size(px(1.)),
+                .size(px(1.))
+                .when(measured, |probe| probe.absolute())
+                .flex_shrink_0(),
             );
         }
 
-        if self.is_pending {
-            let sentinel = gpui::div()
+        if self.is_pending && !measured {
+            table = table.child(self.pending_row(base_id, muted, loading_text));
+        }
+        table
+    }
+
+    fn pending_row(
+        &mut self,
+        base_id: &gpui::ElementId,
+        muted: gpui::Hsla,
+        loading_text: SharedString,
+    ) -> gpui::Stateful<gpui::Div> {
+        let mut sentinel = gpui::div()
             .id(element_id::scoped(base_id, "load-more"))
             .flex()
+            .flex_shrink_0()
             .items_center()
             .justify_center()
             .gap(px(8.))
@@ -4615,15 +5095,18 @@ impl Table {
             .py(px(8.))
             .when_some(self.loader_height, |el, h| el.h(h))
             .text_size(px(13.))
-            .text_color(muted)
+            .text_color(muted);
+        if let Some(content) = self.load_more_content.take() {
+            sentinel = sentinel.child(content);
+        } else {
+            sentinel = sentinel
                 .child(
                     crate::spinner::Spinner::new(element_id::scoped(base_id, "load-spinner"))
                         .size(herogpui_core::Size::Sm),
                 )
                 .child(loading_text);
-            table = table.child(sentinel);
         }
-        table
+        sentinel
     }
 
     /// Which of the row run's edges coincide with a curved edge of the box
@@ -4707,6 +5190,7 @@ fn edge_corner_rounding(
 }
 
 struct RowCtx {
+    sibling_positions: Option<Vec<(usize, usize)>>,
     /// The table's id, so one table's row ids cannot collide with another's.
     /// Every row part is scoped off it.
     id: gpui::ElementId,
@@ -4715,13 +5199,13 @@ struct RowCtx {
     /// disagree with the header or its siblings.
     measured_widths: gpui::Entity<Vec<Option<Pixels>>>,
     measure_intrinsic: Vec<bool>,
-    /// `(defaultWidth or the resize, minWidth, maxWidth)` per column.
-    widths: Vec<(Option<Pixels>, Option<Pixels>, Option<Pixels>)>,
+    /// `(effective width, minWidth, maxWidth, fractional weight)` per column.
+    widths: Vec<(Option<Pixels>, Option<Pixels>, Option<Pixels>, f32)>,
     row_header_columns: Vec<bool>,
     tree_column: usize,
-    tree_column_has_children: bool,
     selectable: bool,
     selection_mode: SelectionMode,
+    selection_weight: Option<f32>,
     selection_behavior: SelectionBehavior,
     selected_keys: Vec<SharedString>,
     row_keys: Vec<SharedString>,
@@ -4750,6 +5234,8 @@ struct RowCtx {
     /// Whether the collection is windowed, which is the guard upstream puts
     /// `aria-rowindex` behind (`.../grid/useGridRow.mjs`).
     virtualized: bool,
+    /// Natural rows inside an explicit scroll viewport retain their height.
+    capped: bool,
     /// The radius the first row's outer cells must round their fill to, when
     /// the top of the row run really is the curved edge of its box. `None`
     /// leaves the fill square, which is what a scrolled virtual body needs.
@@ -4821,6 +5307,25 @@ impl RowCtx {
         let row_focused = self.cursor == Some(i);
         let row_anchor = self.cursor_own.read(cx).as_ref() == Some(tree_key);
 
+        // React Aria getRowLabelledBy joins the row-header cells. A column
+        // reorder moves the header flags and cell contents together.
+        let mut labels = row_data
+            .cells
+            .iter()
+            .zip(&self.row_header_columns)
+            .filter_map(|(cell, is_header)| {
+                if *is_header {
+                    cell.label.as_ref()
+                } else {
+                    None
+                }
+            })
+            .filter(|label| !label.is_empty());
+        let row_name = labels.next().map(|first| {
+            labels.fold(first.clone(), |name, label| {
+                format!("{name} {label}").into()
+            })
+        });
         let mut row = gpui::div()
             .id(element_id::indexed(&self.id, "row", i))
             // `useTableRow.mjs` delegates to `.../grid/useGridRow.mjs`:
@@ -4830,20 +5335,25 @@ impl RowCtx {
             // `'aria-expanded': hasChildRows ? ... : undefined` and
             // `'aria-level': treeNode.level + 1`.
             //
-            // The `aria-posinset`/`aria-setsize` half of that tree block is
-            // *not* stated, and not because gpui lacks the builders: upstream
-            // counts a row's siblings out of the tree collection, and what
-            // reaches this function is the flattened list of *visible* rows
-            // plus this row's own depth. The sibling count at that depth is
-            // not derivable from it, and a guess is worse than silence.
-            .a11y(a11y::Role::Row)
-            .when(self.selection_mode != SelectionMode::None, |row| {
-                row.a11y_selected(is_selected)
-            })
-            .when(self.virtualized, |row| row.a11y_row_index(i))
-            .when(self.is_tree, |row| row.a11y_level(depth))
-            .when(self.is_tree && has_children, |row| {
-                row.a11y_expanded(self.expanded.iter().any(|k| k == tree_key))
+            // Tree rows report position among immediate siblings instead
+            // of a virtual flat row index (useTableRow.mjs).
+            .map(|el| {
+                a11y::observe(el, cx, row_anchor.then_some(&self.focus), |row| {
+                    row.a11y_named(a11y::Role::Row, &a11y::Name::maybe(row_name))
+                        .when(row_anchor, |row| row.a11y_active_descendant())
+                        .when(self.selection_mode != SelectionMode::None, |row| {
+                            row.a11y_selected(is_selected)
+                        })
+                        .when(self.virtualized && !self.is_tree, |row| row.a11y_row_index(i + 1))
+                        .when_some(self.sibling_positions.as_ref(), |row, positions| {
+                            let (index, count) = positions[i];
+                            row.a11y_set_position(index, count)
+                        })
+                        .when(self.is_tree, |row| row.a11y_level(depth))
+                        .when(self.is_tree && has_children, |row| {
+                            row.a11y_expanded(self.expanded.iter().any(|k| k == tree_key))
+                        })
+                })
             })
             .flex()
             .group(hover_group.clone())
@@ -4852,8 +5362,9 @@ impl RowCtx {
             // is true of both virtual paths, so it is not conditional on the
             // fixed height any more -- `gpui::list`'s rows have none.
             .w_full()
+            .when(self.capped, |row| row.flex_shrink_0())
             .when_some(fixed_h, |e, h| e.h(h));
-        if !self.secondary && i + 1 < self.row_keys.len() {
+        if self.virtualized && !self.secondary && i + 1 < self.row_keys.len() {
             row = row.border_b_1().border_color(colors.separator.alpha(0.5));
         }
 
@@ -4885,7 +5396,7 @@ impl RowCtx {
             row = self.frozen_row_parts(row, frozen, &paint, row_data, cx);
         } else {
             if self.selectable {
-                row = row.child(self.select_cell(&paint, cx));
+                row = row.child(self.select_cell(&paint, row_data.text_value.as_ref(), cx));
             }
 
             // Cells are flex rows so inline children (chips, buttons) size to
@@ -4925,7 +5436,7 @@ impl RowCtx {
         let data_count = row_data.cells.len();
         let mut lead = frozen.frozen_part();
         if self.selectable {
-            lead = lead.child(self.select_cell(paint, cx));
+            lead = lead.child(self.select_cell(paint, row_data.text_value.as_ref(), cx));
         }
         let mut cells = row_data.cells.into_iter().enumerate();
         let lead = lead.children(
@@ -4953,9 +5464,9 @@ impl RowCtx {
     /// header, even when a caller supplies fewer cells than columns. The
     /// empty track has no accessibility node or interaction target.
     fn empty_frozen_track(&self, row: usize, column: usize) -> gpui::Stateful<gpui::Div> {
-        let (width, min_width, max_width) = self.widths[column];
+        let (width, min_width, max_width, weight) = self.widths[column];
         gpui::div()
-            .when(width.is_none(), flex_cell)
+            .when(width.is_none(), |el| flex_cell(el, weight))
             .when_some(width, |cell, width| cell.w(width))
             .when_some(min_width, |cell, width| cell.min_w(width))
             .when_some(max_width, |cell, width| cell.max_w(width))
@@ -4967,7 +5478,12 @@ impl RowCtx {
     }
 
     /// The selection column's body cell and its checkbox.
-    fn select_cell(&self, paint: &RowPaint, cx: &App) -> gpui::Stateful<gpui::Div> {
+    fn select_cell(
+        &self,
+        paint: &RowPaint,
+        row_name: Option<&SharedString>,
+        cx: &App,
+    ) -> gpui::Stateful<gpui::Div> {
         let RowPaint {
             i,
             is_selected,
@@ -4986,14 +5502,18 @@ impl RowCtx {
             // The selection column's body cell. `useTableCell.mjs` gives
             // every data cell `.../grid/useGridCell.mjs`'s
             // `role: 'gridcell'` and `'aria-colindex': colIndex + 1`.
-            .a11y(a11y::Role::GridCell)
-            .a11y_column_index(0)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::GridCell)
+            .a11y_column_index(0)))
             .flex()
             .items_center()
-            .justify_center()
+            .pl(px(16.))
             .relative()
-            .w(px(44.))
+            .map(|el| selection_track(el, self.selection_weight))
             .py(px(10.))
+            .when(!self.virtualized || self.secondary, |e| {
+                e.border_b_1().border_color(cx.colors().separator_tertiary().alpha(0.5))
+            })
+            .when(!self.secondary, |cell| cell.bg(cx.colors().surface.background))
             .when_some(selected_bg, |cell, bg| cell.bg(bg))
             .when_some(hover_bg, |cell, bg| {
                 cell.group_hover(hover_group.clone(), move |s| s.bg(bg))
@@ -5007,10 +5527,16 @@ impl RowCtx {
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
                 cx.stop_propagation();
             });
+        let select = crate::i18n::ui_string(crate::i18n::UiString::Select, cx);
+        let label = match row_name.filter(|name| !name.is_empty()) {
+            Some(name) => format!("{select} {name}").into(),
+            None => select,
+        };
         let mut box_el = Checkbox::new(element_id::indexed(&self.id, "select", i))
+            .variant(herogpui_core::FieldVariant::Secondary)
             .is_selected(is_selected)
             .is_disabled(is_disabled)
-            .aria_label(crate::i18n::ui_string(crate::i18n::UiString::Select, cx));
+            .aria_label(label);
         let cb = self.on_selection_change.clone();
         if !is_disabled && (cb.is_some() || self.selection_own.is_some()) {
             let current = self.selected_keys.clone();
@@ -5067,7 +5593,7 @@ impl RowCtx {
         &self,
         paint: &RowPaint,
         c: usize,
-        cell: AnyElement,
+        cell: CellContent,
         cx: &App,
     ) -> gpui::Stateful<gpui::Div> {
         let colors = cx.colors();
@@ -5088,27 +5614,33 @@ impl RowCtx {
         let key = &paint.key;
         let tree_column = self.tree_column;
         let row_header_columns = &self.row_header_columns;
-        let (width, min_width, max_width) =
-            self.widths.get(c).copied().unwrap_or((None, None, None));
+        let (width, min_width, max_width, weight) = self
+            .widths
+            .get(c)
+            .copied()
+            .unwrap_or((None, None, None, 1.));
         let mut cell_el = gpui::div()
-            .when(width.is_none(), flex_cell)
+            .when(width.is_none(), |el| flex_cell(el, weight))
             .when_some(width, |e, w| e.w(w))
             .when_some(min_width, |e, w| e.min_w(w))
             .when_some(max_width, |e, w| e.max_w(w))
             .flex()
-            .items_center()
+            // Virtual cells are blocks. Centering content in the space
+            // left after padding shifts it up when a fixed row is short.
+            .when(self.virtualized, |cell| cell.items_start())
+            .when(!self.virtualized, |cell| cell.items_center())
             .gap(px(6.))
             .relative()
             // `.table__cell` is `px-4 py-3`.
             .px(px(16.))
             .py(px(12.))
-            .when(self.secondary, |e| {
+            // With border-separate the td edge paints even on the last
+            // ordinary row. Virtual primary rows own their edge instead.
+            .when(!self.virtualized || self.secondary, |e| {
                 e.border_b_1()
                     .border_color(colors.separator_tertiary().alpha(0.5))
             })
-            .when(row_header_columns.get(c).copied().unwrap_or(false), |e| {
-                e.font_weight(gpui::FontWeight::MEDIUM)
-            })
+            .when(!self.secondary, |cell| cell.bg(cx.colors().surface.background))
             .when_some(selected_bg, |cell, bg| cell.bg(bg))
             .when_some(hover_bg, |cell, bg| {
                 cell.group_hover(hover_group.clone(), move |s| s.bg(bg))
@@ -5128,13 +5660,11 @@ impl RowCtx {
             } else {
                 0.
             };
-            // Only the cell's own content: the tree column's chevron or
-            // spacer, then the caller's element. The rings a focused row or a
+            // Only the cell's own content: the optional chevron and
+            // the caller's element. The rings a focused row or a
             // selected cell add after them are `inset_0` overlays as wide as
             // the cell, and measuring them grew the floor every frame.
-            let content_children = 1 + usize::from(
-                c == tree_column && (has_children || depth > 0 || self.tree_column_has_children),
-            );
+            let content_children = 1 + usize::from(c == tree_column && has_children);
             cell_el = cell_el.on_children_prepainted(move |bounds, _, cx| {
                 let content =
                     intrinsic_children_width(&bounds[..content_children.min(bounds.len())]);
@@ -5153,46 +5683,42 @@ impl RowCtx {
                 });
             });
         }
-        // At the end of the chain, and after `flex_cell` — that helper
-        // takes a `gpui::Div`, which an `.id(..)` would have turned into a
-        // `Stateful<Div>` — and clear of the `.table__cell` padding window
-        // `.shots/design_audit.py` opens on the comment above.
-        //
-        // `useTableCell.mjs` is `.../grid/useGridCell.mjs`'s
-        // `role: 'gridcell'`, swapped for `'rowheader'` when the cell's
-        // column key is in `rowHeaderColumnKeys` — the port's
-        // `TableColumn::is_row_header`. The cell's contents are an
-        // arbitrary `AnyElement` here, so unlike a row (which upstream
-        // names from `node.textValue`) it carries no name of its own;
-        // whatever the caller composed inside reports itself.
+        // React Aria useTableCell swaps gridcell for rowheader on identifying
+        // columns. Keep text and its name together through permute_row.
+        // Composed elements supply their own semantics.
+        let name = a11y::Name::maybe(cell.label);
+        let cell = cell.element;
         let mut cell_el = cell_el
             .debug_selector(move || format!("table-row-track-{i}-{c}"))
             .id(element_id::indexed(
                 &element_id::indexed(&self.id, "row", i),
                 "cell",
                 c,
-            ))
-            .a11y(if row_header_columns.get(c).copied().unwrap_or(false) {
-                a11y::Role::RowHeader
-            } else {
-                a11y::Role::GridCell
-            })
-            .a11y_column_index(c + usize::from(self.selectable));
-        // The tree column carries the indent and the chevron; a row with
-        // no children still indents, so siblings line up.
+            ));
+        // The tagged tree gives leaves only their level indentation.
         if c == tree_column {
             if let Some(padding) = tree_column_padding(depth) {
                 cell_el = cell_el.pl(padding);
             }
             if has_children {
-                cell_el = cell_el.child(self.tree_chevron(paint, cx));
-            } else if depth > 0 || self.tree_column_has_children {
-                // A leaf keeps the chevron's width so its text lines up
-                // with its expandable siblings'.
-                cell_el = cell_el.child(gpui::div().size(px(18.)).flex_shrink_0());
+                cell_el = cell_el.gap(px(4.)).child(self.tree_chevron(paint));
             }
         }
-        cell_el = cell_el.child(cell);
+        // The observer appends a full-width marker. Insert it after every
+        // intrinsic child so the next frame never counts it as content.
+        cell_el = cell_el.child(cell).map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    if row_header_columns.get(c).copied().unwrap_or(false) {
+                        a11y::Role::RowHeader
+                    } else {
+                        a11y::Role::GridCell
+                    },
+                    &name,
+                )
+                .a11y_column_index(c + usize::from(self.selectable))
+            })
+        });
         if let Some(cell_ctx) = &self.cell {
             cell_el = cell_ctx.decorate(cell_el, key, c, is_disabled, cx);
         }
@@ -5209,62 +5735,46 @@ impl RowCtx {
     }
 
     /// The tree column's expand/collapse chevron on a row with children.
-    fn tree_chevron(&self, paint: &RowPaint, cx: &App) -> gpui::Stateful<gpui::Div> {
-        let colors = cx.colors();
-        let is_disabled = paint.is_disabled;
-        let is_expanded = paint.is_expanded;
-        let toggle_key = paint.key.clone();
-        let mut chevron = gpui::div()
-            .id(element_id::scoped(
-                &element_id::scoped(&self.id, "expand"),
-                toggle_key.clone(),
-            ))
-            .flex()
-            .items_center()
-            .justify_center()
-            .size(px(18.))
-            .flex_shrink_0()
-            .when(!is_disabled, |chevron| {
-                chevron
-                    .cursor(crate::util::interactive_cursor(cx))
-                    .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
-                        cx.stop_propagation();
-                    })
-            })
-            .child(
-                gpui::svg()
-                    .size(px(12.))
-                    .path(if is_expanded {
-                        icons::CHEVRON_DOWN
-                    } else {
-                        icons::CHEVRON_RIGHT
-                    })
-                    .text_color(colors.muted),
-            );
-        if !is_disabled {
-            if let Some(cb) = self.on_expanded_change.clone() {
-                let key = toggle_key;
-                let before = self.expanded.clone();
-                let focus = self.focus.clone();
-                let cursor = self.cursor_own.clone();
-                chevron = chevron.on_click(move |_, window, cx| {
-                    cx.stop_propagation();
-                    let mut next = before.as_ref().clone();
-                    if let Some(at) = next.iter().position(|k| *k == key) {
-                        next.remove(at);
-                    } else {
-                        next.push(key.clone());
-                    }
-                    cb(&next, window, cx);
-                    window.focus(&focus, cx);
-                    cursor.update(cx, |value, cx| {
-                        *value = Some(key.clone());
-                        cx.notify();
-                    });
+    fn tree_chevron(&self, paint: &RowPaint) -> gpui::Stateful<gpui::Div> {
+        let key = paint.key.clone();
+        let id = element_id::scoped(&element_id::scoped(&self.id, "expand"), key.clone());
+        let mut button = crate::button::Button::new(id.clone())
+            .row_trigger()
+            .aria_label("Toggle row")
+            .variant(herogpui_core::Variant::Ghost)
+            .size(herogpui_core::Size::Sm)
+            .is_icon_only(true)
+            .is_disabled(paint.is_disabled || self.on_expanded_change.is_none());
+        if let Some(cb) = self.on_expanded_change.clone() {
+            let before = self.expanded.clone();
+            let focus = self.focus.clone();
+            let cursor = self.cursor_own.clone();
+            button = button.on_press(move |_, window, cx| {
+                cx.stop_propagation();
+                let mut next = before.as_ref().clone();
+                if let Some(at) = next.iter().position(|k| *k == key) {
+                    next.remove(at);
+                } else {
+                    next.push(key.clone());
+                }
+                cb(&next, window, cx);
+                window.focus(&focus, cx);
+                cursor.update(cx, |value, cx| {
+                    *value = Some(key.clone());
+                    cx.notify();
                 });
-            }
+            });
         }
-        chevron
+        gpui::div()
+            .id(element_id::scoped(&id, "slot"))
+            .flex()
+            .flex_shrink_0()
+            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(TreeToggle {
+                id,
+                button,
+                expanded: paint.is_expanded,
+            })
     }
 
     /// The row's press: focus and cursor on mouse down, then the row's
@@ -5497,7 +6007,7 @@ fn moved_order(order: &[usize], from: usize, to: usize) -> Vec<usize> {
 /// Reorders a row's cells (and its children's) into display order. A row
 /// with fewer cells than columns keeps the ones it has, in display order.
 fn permute_row(row: &mut TableRow, order: &[usize]) {
-    let mut cells: Vec<Option<AnyElement>> = std::mem::take(&mut row.cells)
+    let mut cells: Vec<Option<CellContent>> = std::mem::take(&mut row.cells)
         .into_iter()
         .map(Some)
         .collect();
@@ -6459,16 +6969,17 @@ mod tests {
     }
 
     #[test]
-    fn table_last_row_omits_the_bottom_separator() {
+    fn virtual_table_last_row_omits_the_bottom_separator() {
         let source = include_str!("table.rs")
             .split("#[cfg(test)]")
             .next()
             .expect("the implementation section is always present");
         assert!(
-            source.contains("if !self.secondary && i + 1 < self.row_keys.len() {")
-                && source
-                    .contains("row = row.border_b_1().border_color(colors.separator.alpha(0.5));"),
-            "the final visible Table row must not receive a bottom separator"
+            source.contains(
+                "if self.virtualized && !self.secondary && i + 1 < self.row_keys.len() {"
+            ) && source
+                .contains("row = row.border_b_1().border_color(colors.separator.alpha(0.5));"),
+            "the final virtual Table row must not receive a bottom separator"
         );
     }
 

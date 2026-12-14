@@ -1,0 +1,324 @@
+{
+  "status": "measured-gap",
+  "nativeBinarySha256": "0ddc2ba783d1b688ca4a90916e50ba96723b3721cf7229c4fc8adc6e08b24192",
+  "artifact": {
+    "inputsSha256": "be26e1d1653159a9ff1683459b197ad202e9b4c4de196af57b696ac5ef26c88d",
+    "artifactSha256": "bf58345ca7803e454382972f919d329ce52a1458fddbad940389708b854f601f",
+    "glueSha256": "df75da5754d6032d5807bddfa53117cf8084a5166b0a466b1b1b39e07f61d876",
+    "commit": null,
+    "source": "local"
+  },
+  "theme": "light",
+  "motion": "reduce",
+  "viewport": "1024x681",
+  "nativeObservationSha256": "a113c76509ccc9e4a4599511ed48fe9bd310ac72fe8183b38491537e2190b740",
+  "chromeObservationSha256": "935c3d09b23a5f6444b412384cb835ce098c53db526c157ba2216a70a4021d29",
+  "settledNativePreviews": 815,
+  "chromePreviews": 815,
+  "emptyNative": 86,
+  "emptyChrome": 81,
+  "nativeExpanded": 0,
+  "chromeExpanded": 174,
+  "differentPresence": [
+    {
+      "story": "separator",
+      "section": "Usage",
+      "native": [],
+      "chrome": [
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        },
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        },
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        }
+      ]
+    },
+    {
+      "story": "separator",
+      "section": "Variants",
+      "native": [],
+      "chrome": [
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        },
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        },
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        }
+      ]
+    },
+    {
+      "story": "separator",
+      "section": "With Surface",
+      "native": [],
+      "chrome": [
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        }
+      ]
+    },
+    {
+      "story": "separator",
+      "section": "Vertical",
+      "native": [],
+      "chrome": [
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        },
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        }
+      ]
+    },
+    {
+      "story": "separator",
+      "section": "With Content",
+      "native": [],
+      "chrome": [
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        },
+        {
+          "role": "separator",
+          "name": "",
+          "expanded": null
+        }
+      ]
+    }
+  ],
+  "disclosure": [
+    {
+      "story": "disclosure",
+      "section": "Usage",
+      "native": [
+        {
+          "role": "AXButton",
+          "name": "Preview HeroUI Native",
+          "expanded": null
+        },
+        {
+          "role": "AXGroup",
+          "name": "Preview HeroUI Native",
+          "expanded": null
+        },
+        {
+          "role": "AXButton",
+          "name": "Download on App Store",
+          "expanded": null
+        }
+      ],
+      "chrome": [
+        {
+          "role": "button",
+          "name": "Preview HeroUI Native",
+          "expanded": true
+        },
+        {
+          "role": "group",
+          "name": "Preview HeroUI Native",
+          "expanded": null
+        },
+        {
+          "role": "button",
+          "name": "Download on App Store",
+          "expanded": null
+        }
+      ]
+    },
+    {
+      "story": "disclosure",
+      "section": "Controlled",
+      "native": [
+        {
+          "role": "AXButton",
+          "name": "Returns",
+          "expanded": null
+        },
+        {
+          "role": "AXGroup",
+          "name": "Returns",
+          "expanded": null
+        },
+        {
+          "role": "AXButton",
+          "name": "Warranty",
+          "expanded": null
+        }
+      ],
+      "chrome": [
+        {
+          "role": "button",
+          "name": "Returns",
+          "expanded": true
+        },
+        {
+          "role": "group",
+          "name": "Returns",
+          "expanded": null
+        },
+        {
+          "role": "button",
+          "name": "Warranty",
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "story": "disclosure",
+      "section": "Render Function",
+      "native": [
+        {
+          "role": "AXButton",
+          "name": "Account details",
+          "expanded": null
+        },
+        {
+          "role": "AXGroup",
+          "name": "Account details",
+          "expanded": null
+        }
+      ],
+      "chrome": [
+        {
+          "role": "button",
+          "name": "Account details",
+          "expanded": true
+        },
+        {
+          "role": "group",
+          "name": "Account details",
+          "expanded": null
+        }
+      ]
+    },
+    {
+      "story": "disclosure",
+      "section": "Single",
+      "native": [
+        {
+          "role": "AXButton",
+          "name": "Shipping details",
+          "expanded": null
+        },
+        {
+          "role": "AXGroup",
+          "name": "Shipping details",
+          "expanded": null
+        }
+      ],
+      "chrome": [
+        {
+          "role": "button",
+          "name": "Shipping details",
+          "expanded": true
+        },
+        {
+          "role": "group",
+          "name": "Shipping details",
+          "expanded": null
+        }
+      ]
+    },
+    {
+      "story": "disclosure",
+      "section": "Group",
+      "native": [
+        {
+          "role": "AXButton",
+          "name": "Returns",
+          "expanded": null
+        },
+        {
+          "role": "AXGroup",
+          "name": "Returns",
+          "expanded": null
+        },
+        {
+          "role": "AXButton",
+          "name": "Warranty",
+          "expanded": null
+        }
+      ],
+      "chrome": [
+        {
+          "role": "button",
+          "name": "Returns",
+          "expanded": true
+        },
+        {
+          "role": "group",
+          "name": "Returns",
+          "expanded": null
+        },
+        {
+          "role": "button",
+          "name": "Warranty",
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "story": "disclosure",
+      "section": "Disabled Group",
+      "native": [
+        {
+          "role": "AXButton",
+          "name": "Returns",
+          "expanded": null
+        },
+        {
+          "role": "AXGroup",
+          "name": "Returns",
+          "expanded": null
+        },
+        {
+          "role": "AXButton",
+          "name": "Warranty",
+          "expanded": null
+        }
+      ],
+      "chrome": [
+        {
+          "role": "button",
+          "name": "Returns",
+          "expanded": true
+        },
+        {
+          "role": "group",
+          "name": "Returns",
+          "expanded": null
+        },
+        {
+          "role": "button",
+          "name": "Warranty",
+          "expanded": false
+        }
+      ]
+    }
+  ]
+}

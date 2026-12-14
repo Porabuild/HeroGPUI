@@ -1,0 +1,389 @@
+{
+  "status": "measured-gap",
+  "viewport": "360x640@2",
+  "stage": "plain",
+  "nativeBinarySha256": "ed244d6ce768bb48902c95d7cbe4099bf1d26159b5f8832f3214becf705c5788",
+  "webArtifactSha256": "a5bebdfe2de3d9634cc9716e428a3d2cf589603074575ecfc066c372000f991c",
+  "beforeNativeSha256": "815eaa37bf9880faea8053d038864ea0b62881c49d56cb5e560cb65fb9e3cd20",
+  "beforeWebSha256": "2ec105c6c14270de2f15b0386165ecc726fee3f82a18e72511020af3c4d0fa9e",
+  "measurements": [
+    {
+      "theme": "light",
+      "source": "typography/typography-scale",
+      "referenceSha256": "3aa8a2f53c62c299ef8bd2cfe5a3bed0f88642b9bfdeeec66a3ae17df2dad49b",
+      "lines": [
+        [
+          5,
+          10,
+          163,
+          67
+        ],
+        [
+          4,
+          13,
+          198,
+          67
+        ],
+        [
+          4,
+          10,
+          334,
+          67
+        ],
+        [
+          3,
+          10,
+          333,
+          57
+        ],
+        [
+          0,
+          14,
+          128,
+          48
+        ]
+      ],
+      "before": {
+        "macSha256": "4c29350bce5778e937e2d0c58ce2ba29b4d1e1b86f750733fd3c8b1bd4841d95",
+        "webSha256": "c9e183f1402309b8c6a1410743d35947ffb141809ee4d6bcf0376398c465ca07",
+        "nativeReference": {
+          "changedPixels": 144180,
+          "maxChannelError": 221,
+          "absoluteError": 69252055,
+          "bounds": [
+            0,
+            49,
+            720,
+            1280
+          ]
+        },
+        "webReference": {
+          "changedPixels": 137889,
+          "maxChannelError": 221,
+          "absoluteError": 66336084,
+          "bounds": [
+            0,
+            49,
+            720,
+            1280
+          ]
+        },
+        "nativeWeb": {
+          "changedPixels": 28575,
+          "maxChannelError": 221,
+          "absoluteError": 3748259,
+          "bounds": [
+            0,
+            49,
+            648,
+            1280
+          ]
+        },
+        "macLines": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "webLines": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "after": {
+        "macSha256": "a5cde475d3bb84c30e14111e0f182652d7a8783cff776251118aa86553a52e83",
+        "webSha256": "e5f5d31ec1ff09d4490657f5ef39e3d4d47e852ba108796cc4df4ff5bbcf6da0",
+        "nativeReference": {
+          "changedPixels": 35100,
+          "maxChannelError": 221,
+          "absoluteError": 2652529,
+          "bounds": [
+            0,
+            50,
+            720,
+            1263
+          ]
+        },
+        "webReference": {
+          "changedPixels": 40384,
+          "maxChannelError": 221,
+          "absoluteError": 5599422,
+          "bounds": [
+            0,
+            50,
+            720,
+            1263
+          ]
+        },
+        "nativeWeb": {
+          "changedPixels": 31209,
+          "maxChannelError": 221,
+          "absoluteError": 4043503,
+          "bounds": [
+            0,
+            50,
+            718,
+            1263
+          ]
+        },
+        "macLines": [
+          [
+            5,
+            10,
+            163,
+            67
+          ],
+          [
+            4,
+            13,
+            198,
+            67
+          ],
+          [
+            4,
+            10,
+            334,
+            67
+          ],
+          [
+            3,
+            10,
+            333,
+            58
+          ],
+          [
+            0,
+            14,
+            128,
+            48
+          ]
+        ],
+        "webLines": [
+          [
+            5,
+            11,
+            162,
+            67
+          ],
+          [
+            5,
+            13,
+            198,
+            67
+          ],
+          [
+            4,
+            11,
+            333,
+            67
+          ],
+          [
+            3,
+            10,
+            333,
+            57
+          ],
+          [
+            0,
+            13,
+            127,
+            48
+          ]
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "source": "typography/typography-scale",
+      "referenceSha256": "15fdb5473ae40daaa6947a37f2d955cfb91d716ad0daba06cf2e5212319bbb6b",
+      "lines": [
+        [
+          5,
+          10,
+          163,
+          67
+        ],
+        [
+          4,
+          13,
+          199,
+          67
+        ],
+        [
+          4,
+          10,
+          334,
+          67
+        ],
+        [
+          3,
+          10,
+          333,
+          58
+        ],
+        [
+          0,
+          14,
+          128,
+          48
+        ]
+      ],
+      "before": {
+        "macSha256": "630b0267b3707492d9d8beb0c84c0833919165a3cf6a0d26b5ebef0aecccae9a",
+        "webSha256": "63c06d0406fc4eb44822995b5671275b7ca58d19de91ee2be78c881d1363faf0",
+        "nativeReference": {
+          "changedPixels": 144888,
+          "maxChannelError": 246,
+          "absoluteError": 80434963,
+          "bounds": [
+            0,
+            49,
+            720,
+            1280
+          ]
+        },
+        "webReference": {
+          "changedPixels": 137886,
+          "maxChannelError": 246,
+          "absoluteError": 77744483,
+          "bounds": [
+            0,
+            49,
+            720,
+            1280
+          ]
+        },
+        "nativeWeb": {
+          "changedPixels": 29174,
+          "maxChannelError": 246,
+          "absoluteError": 3890946,
+          "bounds": [
+            0,
+            49,
+            648,
+            1280
+          ]
+        },
+        "macLines": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "webLines": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "after": {
+        "macSha256": "56fab27824d3a95143592d0f936dfcbaaae619ad8107d1fba5b05938d3b503ce",
+        "webSha256": "0eceb01ccb0e2ea8726013b1e874854592481293d3a898dec8fa42b613024144",
+        "nativeReference": {
+          "changedPixels": 28464,
+          "maxChannelError": 246,
+          "absoluteError": 3802474,
+          "bounds": [
+            0,
+            50,
+            718,
+            1263
+          ]
+        },
+        "webReference": {
+          "changedPixels": 33174,
+          "maxChannelError": 246,
+          "absoluteError": 6741256,
+          "bounds": [
+            0,
+            50,
+            718,
+            1263
+          ]
+        },
+        "nativeWeb": {
+          "changedPixels": 31972,
+          "maxChannelError": 246,
+          "absoluteError": 4199100,
+          "bounds": [
+            0,
+            50,
+            718,
+            1263
+          ]
+        },
+        "macLines": [
+          [
+            5,
+            10,
+            163,
+            67
+          ],
+          [
+            4,
+            13,
+            198,
+            67
+          ],
+          [
+            4,
+            10,
+            334,
+            67
+          ],
+          [
+            3,
+            10,
+            333,
+            58
+          ],
+          [
+            0,
+            14,
+            128,
+            48
+          ]
+        ],
+        "webLines": [
+          [
+            5,
+            11,
+            162,
+            67
+          ],
+          [
+            4,
+            13,
+            198,
+            67
+          ],
+          [
+            4,
+            11,
+            333,
+            67
+          ],
+          [
+            3,
+            10,
+            333,
+            57
+          ],
+          [
+            0,
+            13,
+            127,
+            48
+          ]
+        ]
+      }
+    }
+  ]
+}

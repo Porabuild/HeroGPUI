@@ -17,7 +17,7 @@
 //!
 //! `input` runs after the requested view draws: space-separated `move`,
 //! `drag` (move with the left button held), `down`, `up`, `click` (each
-//! `:x,y` in window points), `scroll:x,y,dy`, `key:<keystroke>`,
+//! `:x,y` in window points), `scroll:x,y,dy`, `scroll-x:x,y,dx`, `key:<keystroke>`,
 //! `type:<text>` (`_` types a space), `exit` (pointer leaves the window) and
 //! `wait:<ms>`. They are dispatched through `Window::dispatch_event`, so
 //! hover, press and keyboard modality follow real input; the ack follows the
@@ -43,6 +43,18 @@ use herogpui_theme::ActiveTheme;
 use crate::app::Gallery;
 use crate::pages::Page;
 
+#[cfg(all(target_os = "macos", feature = "native-capture"))]
+pub mod fixed_clock;
+
+/// Use the same local time as the pinned HeroUI fixture for recorded
+/// TimeField examples. This never advances or freezes the animation clock.
+pub(crate) struct CaptureTime(pub herogpui_components::Time);
+impl Global for CaptureTime {}
+
+pub fn use_reference_time(cx: &mut App) {
+    cx.set_global(CaptureTime(herogpui_components::Time::new(12, 0)));
+}
+
 /// The section filter and the matches observed while rendering it.
 #[derive(Default)]
 pub struct SectionFilter {
@@ -56,6 +68,15 @@ impl Global for SectionFilter {}
 pub struct PreviewOnly(pub bool);
 
 impl Global for PreviewOnly {}
+
+/// Omit only the gallery's decorative dot layer for comparisons with the
+/// solid-background React stage. The live example and theme are unchanged.
+pub(crate) struct PlainStage;
+impl Global for PlainStage {}
+
+pub fn use_plain_stage(cx: &mut App) {
+    cx.set_global(PlainStage);
+}
 
 /// Optional stable key for one live example inside a component preview.
 ///
@@ -89,23 +110,36 @@ fn install_sections(sections: Vec<String>, cx: &mut App) {
 }
 
 /// The web host reuses a window across examples. Leave notifications alone on
-/// a repeat message, but retire them when their originating preview unmounts.
+/// a repeat message. Return true when the old preview unmounts.
 #[cfg(any(target_family = "wasm", test))]
-pub fn switch_preview(gallery: &mut Gallery, page: Option<Page>, section: &str, cx: &mut App) {
+pub fn switch_preview(
+    gallery: &mut Gallery,
+    page: Option<Page>,
+    section: &str,
+    cx: &mut App,
+) -> bool {
     let sections = parse_sections(section);
     let page = page.unwrap_or(gallery.page);
-    if gallery.page != page
+    let changed = gallery.page != page
         || cx
             .try_global::<SectionFilter>()
-            .is_none_or(|filter| filter.sections != sections)
-    {
-        gallery.toast_promises.clear();
+            .is_none_or(|filter| filter.sections != sections);
+    if changed {
+        gallery.reset_demo_toasts();
+        gallery.picker_loads.clear();
+        gallery.order_submission = None;
+        gallery.color_submission = None;
+        gallery.search_submission = None;
+        gallery.prompt_submission = None;
+        gallery.table_load = None;
+        gallery.table_batches = 1;
         herogpui_components::clear_toasts(cx);
         herogpui_components::pause_toasts(false, cx);
         crate::app::reset_toast_closed(cx);
     }
     install_sections(sections, cx);
     gallery.set_initial_page(page);
+    changed
 }
 
 pub fn set_preview_only(preview: bool, cx: &mut App) {
@@ -118,6 +152,18 @@ pub fn init_specimen_filter(cx: &mut App) {
 }
 
 pub fn set_specimen_filter(key: Option<&str>, cx: &mut App) {
+    // Links created before the Hindi examples still identify the original
+    // English specimens by key. Only remap their former exact section.
+    if cx
+        .try_global::<SectionFilter>()
+        .is_some_and(|filter| filter.sections.as_slice() == ["international calendars"])
+    {
+        match key {
+            Some("cal-indian" | "cal-hebrew") => set_section_filter("Calendar Systems", cx),
+            Some("rc-indian") => set_section_filter("Range Alignment in the Indian Calendar", cx),
+            _ => {}
+        }
+    }
     cx.set_global(SpecimenFilter {
         key: key.filter(|key| !key.is_empty()).map(str::to_owned),
         matched: Rc::new(Cell::new(false)),
@@ -323,7 +369,7 @@ pub(crate) enum Step {
     Down(gpui::Point<gpui::Pixels>),
     Up(gpui::Point<gpui::Pixels>),
     Click(gpui::Point<gpui::Pixels>),
-    Scroll(gpui::Point<gpui::Pixels>, f32),
+    Scroll(gpui::Point<gpui::Pixels>, gpui::Point<gpui::Pixels>),
     Key(String),
     Type(String),
     Exit,
@@ -355,12 +401,21 @@ fn parse_steps(raw: &str) -> Result<Vec<Step>, String> {
                 "down" => Step::Down(parse_point(arg)?),
                 "up" => Step::Up(parse_point(arg)?),
                 "click" => Step::Click(parse_point(arg)?),
-                "scroll" => {
-                    let (at, dy) = arg
+                "scroll" | "scroll-x" => {
+                    let (at, delta) = arg
                         .rsplit_once(',')
-                        .ok_or_else(|| format!("expected x,y,dy: {arg}"))?;
-                    let dy = dy.parse().map_err(|_| format!("bad delta: {dy}"))?;
-                    Step::Scroll(parse_point(at)?, dy)
+                        .ok_or_else(|| format!("expected x,y,delta: {arg}"))?;
+                    let amount = delta
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|v| v.is_finite())
+                        .ok_or_else(|| format!("bad delta: {delta}"))?;
+                    let (dx, dy) = if verb == "scroll-x" {
+                        (amount, 0.)
+                    } else {
+                        (0., amount)
+                    };
+                    Step::Scroll(parse_point(at)?, gpui::point(gpui::px(dx), gpui::px(dy)))
                 }
                 "key" if !arg.is_empty() => Step::Key(arg.to_owned()),
                 "type" if !arg.is_empty() => Step::Type(arg.replace('_', " ")),
@@ -420,11 +475,11 @@ pub(crate) fn dispatch_step(step: &Step, window: &mut Window, cx: &mut App) -> R
             window.dispatch_event(down(*at), cx);
             window.dispatch_event(up(*at), cx);
         }
-        Step::Scroll(at, dy) => {
+        Step::Scroll(at, delta) => {
             window.dispatch_event(
                 PlatformInput::Scroll(ScrollEvent {
                     position: *at,
-                    delta: ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(*dy))),
+                    delta: ScrollDelta::Pixels(*delta),
                     ..Default::default()
                 }),
                 cx,
@@ -559,11 +614,12 @@ fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
         NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
     ));
     let temporary = PathBuf::from(name);
-    let mut file = std::fs::File::create_new(&temporary)?;
-    let result = file
-        .write_all(text.as_bytes())
-        .and_then(|()| file.sync_all());
-    drop(file);
+    // Close the temporary file before renaming it, including on Windows.
+    let result = {
+        let mut file = std::fs::File::create_new(&temporary)?;
+        file.write_all(text.as_bytes())
+            .and_then(|()| file.sync_all())
+    };
     let result = result.and_then(|()| std::fs::rename(&temporary, path));
     if result.is_err() {
         let _ = std::fs::remove_file(&temporary);
@@ -875,7 +931,13 @@ pub(crate) fn apply(
             if request.reset {
                 window.blur(cx);
                 herogpui_components::extend::set_focus_visible(false, cx);
-                gallery.toast_promises.clear();
+                gallery.reset_demo_toasts();
+                gallery.picker_loads.clear();
+                gallery.order_submission = None;
+                gallery.color_submission = None;
+                gallery.search_submission = None;
+                gallery.prompt_submission = None;
+                gallery.table_load = None;
                 Gallery::reset_shared_demo_state(cx);
                 window.replace_root(cx, |_, cx| {
                     let mut fresh = Gallery::new(cx);
@@ -900,6 +962,21 @@ mod tests {
     use gpui::{prelude::*, Focusable, TestAppContext};
     use herogpui_theme::ThemeProvider;
 
+    #[test]
+    fn scroll_steps_preserve_axis_and_direction() {
+        let at = parse_point("20,50").unwrap();
+        assert_eq!(
+            parse_steps("scroll:20,50,-30 scroll-x:20,50,40").unwrap(),
+            vec![
+                Step::Scroll(at, parse_point("0,-30").unwrap()),
+                Step::Scroll(at, parse_point("40,0").unwrap())
+            ]
+        );
+        for bad in ["scroll-x:20,50", "scroll-x:20,50,NaN", "scroll:20,50,inf"] {
+            assert!(parse_steps(bad).is_err());
+        }
+    }
+
     fn open_gallery(cx: &mut TestAppContext) -> WindowHandle<Gallery> {
         cx.update(|cx| {
             ThemeProvider::init(cx);
@@ -913,6 +990,34 @@ mod tests {
             gallery.set_initial_page(Page::Button);
             gallery
         })
+    }
+
+    #[gpui::test]
+    fn plain_stage_is_opt_in_and_survives_gallery_replacement(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        cx.update(|cx| {
+            assert!(cx.try_global::<PlainStage>().is_none());
+            use_plain_stage(cx);
+            let request = Request::parse("seq=stage\npage=Button\nsection=Usage\nreset=1").unwrap();
+            assert!(apply(request, window, FrameAck::default(), cx));
+            assert!(cx.try_global::<PlainStage>().is_some());
+        });
+    }
+
+    #[gpui::test]
+    fn reference_time_survives_gallery_replacement(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        cx.update(|cx| {
+            assert!(cx.try_global::<CaptureTime>().is_none());
+            use_reference_time(cx);
+            let request =
+                Request::parse("seq=clock\npage=Time Field\nsection=Disabled State\nreset=1")
+                    .unwrap();
+            assert!(apply(request, window, FrameAck::default(), cx));
+            window.entity(cx).unwrap().read_with(cx, |gallery, cx| {
+                assert_eq!(gallery.demo_now(cx), herogpui_components::Time::new(12, 0));
+            });
+        });
     }
 
     #[test]
@@ -972,6 +1077,31 @@ mod tests {
             Some(" open "),
         ] {
             assert!(!overlays_requested(closed), "{closed:?} must read closed");
+        }
+    }
+
+    #[gpui::test]
+    fn calendar_preview_preserves_legacy_international_specimens(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        for (page, key) in [
+            ("Calendar", "cal-hindi"),
+            ("Calendar", "cal-indian"),
+            ("Calendar", "cal-hebrew"),
+            ("Range Calendar", "rc-indian"),
+            ("Range Calendar", "rc-hindi"),
+        ] {
+            let completion = FrameAck::default();
+            cx.update(|cx| {
+                let request = Request::parse(&format!(
+                    "seq=legacy\npage={page}\nsection=International Calendars\npreview=component\nspecimen={key}"
+                )).unwrap();
+                assert!(apply(request, window, completion.clone(), cx));
+                cx.update_window(window.into(), |_, window, cx| {
+                    window.draw(cx).clear(cx);
+                    window.simulate_next_frame(cx);
+                }).unwrap();
+            });
+            assert_eq!(completion.0.get(), Some(true), "{page}/{key}");
         }
     }
 
@@ -1058,6 +1188,8 @@ mod tests {
 
         for (page, section, specimen, expected) in [
             ("Button", "Variants", "btn-v-DangerSoft", true),
+            ("Button", "Outline Variant", "btn-outline-variant", true),
+            ("Button", "Outline Variant", "btn-v-Outline", false),
             ("Button", "", "btn-v-DangerSoft", true),
             ("Button", "Variants", "btn-v-does-not-exist", false),
             ("Select", "Usage", "sel-main", true),
@@ -1122,6 +1254,10 @@ mod tests {
             ("Radio Group", "Disabled", "rg-disabled", true),
             ("Switch", "Usage", "sw-main", true),
             ("Switch", "Sizes", "sw-size-Md", true),
+            ("Switch", "With Icons", "sw-icon-selected", true),
+            ("Switch", "With Icons", "sw-icon-volume", true),
+            ("Switch", "Disabled", "sw-disabled-off", true),
+            ("Switch", "Without Label", "sw-without-label-on", true),
             ("Switch", "Form Integration", "sw-form", true),
             ("Alert", "Usage", "alert-main", true),
             ("Alert", "Colors", "alert-color-Danger", true),
@@ -1152,21 +1288,34 @@ mod tests {
             ),
             ("Spinner", "Usage", "spinner-main", true),
             ("Spinner", "Sizes", "spinner-size-Md", true),
+            ("Alert Dialog", "Controlled State", "ad-controlled", true),
+            ("Alert Dialog", "Controlled State", "ad-overlay-state", true),
             ("Alert Dialog", "Sizes", "ad-size-md", true),
             ("Alert Dialog", "Statuses", "ad-st-danger", true),
+            ("Alert Dialog", "Statuses", "ad-st-warning", true),
+            ("Alert Dialog", "Statuses", "ad-st-success", true),
+            ("Alert Dialog", "Statuses", "ad-st-accent", true),
+            ("Alert Dialog", "Custom Backdrop", "ad-custom-bd", true),
             ("Alert Dialog", "Placements", "ad-pl-top", true),
             ("Alert Dialog", "Placements", "ad-pl-bottom", true),
             ("Alert Dialog", "Dismiss Behavior", "ad-dismiss", true),
+            ("Alert Dialog", "Dismiss Behavior", "ad-keyboard", true),
+            ("Modal", "Dismiss Behavior", "md-no-dismiss", true),
+            ("Modal", "Dismiss Behavior", "md-keyboard", true),
             ("Drawer", "Placement", "dr-left", true),
             ("Drawer", "Placement", "dr-right", true),
             ("Drawer", "Placement", "dr-top", true),
             ("Drawer", "Placement", "dr-bottom", true),
             ("Drawer", "Controlled State", "dr-controlled", true),
+            ("Drawer", "Controlled State", "dr-overlay-state", true),
             ("Modal", "Sizes", "md-size-lg", true),
             ("Modal", "Placement", "md-place-top", true),
             ("Modal", "Placement", "md-place-bottom", true),
             ("Modal", "Scroll Behavior", "md-scroll-inside", true),
+            ("Modal", "Scroll Behavior", "md-scroll-outside", true),
+            ("Modal", "Scroll Behavior", "md-scroll-unknown", false),
             ("Modal", "Controlled State", "md-controlled", true),
+            ("Modal", "Controlled State", "md-overlay-state", true),
             ("Modal", "Controlled State", "md-does-not-exist", false),
             ("Popover", "Placement", "po-pl-top", true),
             ("Popover", "Placement", "po-pl-bottom", true),
@@ -1228,6 +1377,7 @@ mod tests {
             ),
             ("List Box", "Usage", "lb-main", true),
             ("List Box", "Virtualization", "lb-virtualization", true),
+            ("List Box", "Variable Row Heights", "lb-variable", true),
             ("List Box", "Controlled", "lb-controlled", true),
             (
                 "List Box",
@@ -1274,7 +1424,14 @@ mod tests {
             ),
             ("Button Group", "Usage", "bgroup-usage", true),
             ("Button Group", "Variants", "bgroup-v-Outline", true),
+            ("Button Group", "Danger Soft", "bgroup-v-DangerSoft", true),
             ("Button Group", "Sizes", "bgroup-size-Lg", true),
+            ("Date Field", "Granularity", "df-gran-day", true),
+            ("Date Field", "Granularity", "df-gran-hour", true),
+            ("Date Field", "Granularity", "df-gran-minute", true),
+            ("Date Field", "Granularity", "df-gran-second", true),
+            ("Date Field", "Granularity", "df-gran-12h", true),
+            ("Date Field", "Granularity", "df-gran-other", false),
             ("Close Button", "Usage", "close-usage", true),
             ("Toggle Button", "Controlled", "toggle-controlled", true),
             ("Toggle Button", "Sizes", "toggle-size-Lg", true),
@@ -1364,6 +1521,73 @@ mod tests {
     }
 
     #[gpui::test]
+    fn preview_table_load_survives_repeats_but_stops_when_unmounted(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let gallery = window.entity(cx).unwrap();
+        gallery.update(cx, |gallery, cx| {
+            assert!(switch_preview(
+                gallery,
+                Some(Page::Table),
+                "Async Loading",
+                cx
+            ));
+            gallery.table_batches = 2;
+            gallery.table_load = Some(cx.spawn(async |_, _| std::future::pending().await));
+            assert!(!switch_preview(gallery, None, "Async Loading", cx));
+            assert_eq!(gallery.table_batches, 2);
+            assert!(gallery.table_load.is_some());
+            assert!(switch_preview(gallery, None, "Usage", cx));
+            assert_eq!(gallery.table_batches, 1);
+            assert!(gallery.table_load.is_none());
+        });
+    }
+
+    #[gpui::test]
+    fn toast_observer_does_not_inflate_measured_height(cx: &mut TestAppContext) {
+        use herogpui_components::{a11y::observer::Observer, Toast};
+        let window = open_gallery(cx);
+        let id = cx.update(|cx| {
+            cx.set_global(Observer(|_, _| {}));
+            Toast::new("Event created")
+                .description("Event has been created")
+                .push(Some(Duration::ZERO), cx)
+        });
+        let key: &'static str = Box::leak(format!("toast-slot-{id}").into_boxed_str());
+        let mut visual = gpui::VisualTestContext::from_window(window.into(), cx);
+        for _ in 0..6 {
+            visual.update(|window, cx| window.draw(cx).clear(cx));
+        }
+        // Two 20px text lines plus the 12px top and bottom padding.
+        assert_eq!(visual.debug_bounds(key).unwrap().size.height, gpui::px(64.));
+    }
+
+    #[gpui::test]
+    fn toast_placements_survive_rerenders_and_reset_on_navigation(cx: &mut TestAppContext) {
+        use herogpui_components::{Toast, ToastPlacement};
+        let window = open_gallery(cx);
+        window.entity(cx).unwrap().update(cx, |gallery, cx| {
+            switch_preview(gallery, Some(Page::Toast), "Placements", cx);
+            let top = gallery.demo_toast_queue("top", ToastPlacement::Top, 3, false, cx);
+            let bottom = gallery.demo_toast_queue("bottom", ToastPlacement::Bottom, 3, false, cx);
+            Toast::new("Top").push_to(&top, None, cx);
+            Toast::new("Bottom").push_to(&bottom, None, cx);
+            switch_preview(gallery, None, "Placements", cx);
+            let same = gallery.demo_toast_queue("top", ToastPlacement::Top, 3, false, cx);
+            assert_eq!(same.read(cx).toasts()[0].title.as_ref(), "Top");
+            assert_eq!(bottom.read(cx).toasts()[0].title.as_ref(), "Bottom");
+            assert!(gallery.toasts.read(cx).toasts().is_empty());
+            switch_preview(gallery, None, "Usage", cx);
+            let fresh = gallery.demo_toast_queue("top", ToastPlacement::Top, 3, false, cx);
+            assert!(fresh.read(cx).toasts().is_empty());
+            Toast::new("Local").push_to(&fresh, None, cx);
+            gallery.set_initial_page(Page::Button);
+            gallery.set_initial_page(Page::Toast);
+            let returned = gallery.demo_toast_queue("top", ToastPlacement::Top, 3, false, cx);
+            assert!(returned.read(cx).toasts().is_empty());
+        });
+    }
+
+    #[gpui::test]
     fn preview_notifications_belong_to_their_page_and_section(cx: &mut TestAppContext) {
         let window = open_gallery(cx);
         window.entity(cx).unwrap().update(cx, |gallery, cx| {
@@ -1380,22 +1604,53 @@ mod tests {
     }
 
     #[gpui::test]
+    fn toast_history_tracks_dismissals_and_keeps_only_the_latest_five(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            use crate::app::{
+                record_toast_closed, reset_toast_closed, toast_history, toasts_closed,
+            };
+            for title in ["A", "B", "C", "D", "E", "F"] {
+                let id = herogpui_components::Toast::new(title)
+                    .on_close(move |cx| record_toast_closed(title, cx))
+                    .push(Some(Duration::ZERO), cx);
+                herogpui_components::dismiss_toast(id, cx);
+                herogpui_components::dismiss_toast(id, cx);
+            }
+            assert_eq!(toasts_closed(cx), 6);
+            let messages: Vec<_> = toast_history(cx).iter().map(|entry| entry.0).collect();
+            assert_eq!(messages, ["F", "E", "D", "C", "B"]);
+            reset_toast_closed(cx);
+            assert!(toast_history(cx).is_empty());
+            assert_eq!(toasts_closed(cx), 0);
+        });
+    }
+
+    #[gpui::test]
     fn resetting_replaces_the_root_and_retires_its_demo_state(cx: &mut TestAppContext) {
         let window = open_gallery(cx);
         let old = window.entity(cx).unwrap();
         let input = old.read_with(cx, |gallery, _| gallery.input_name.clone());
-        old.update(cx, |gallery, cx| {
+        let expanded = old.update(cx, |gallery, cx| {
             gallery.button_clicks = 42;
             gallery.modal_open = true;
             gallery.set_demo_flag("example", true);
-            gallery.set_demo_flag("toast-expanded", true);
             gallery
                 .input_name
                 .update(cx, |input, _| input.set_value("old value"));
+            gallery.demo_toast_queue(
+                "expanded",
+                herogpui_components::ToastPlacement::Bottom,
+                3,
+                true,
+                cx,
+            )
         });
         let completion = FrameAck::default();
         cx.update(|cx| {
             crate::app::bump_toast_closed(cx);
+            for title in ["First", "Second"] {
+                herogpui_components::Toast::new(title).push_to(&expanded, Some(Duration::ZERO), cx);
+            }
             herogpui_components::Toast::new("Old toast").push(None, cx);
             herogpui_components::Toast::new("Another old toast").push(None, cx);
             herogpui_components::extend::set_focus_visible(true, cx);
@@ -1408,7 +1663,7 @@ mod tests {
             cx.update_window(window.into(), |_, window, cx| window.draw(cx).clear(cx))
                 .unwrap();
             assert!(
-                old.read(cx).toasts.read(cx).is_expanded(),
+                expanded.read(cx).is_expanded(),
                 "component previews must render the toast region"
             );
             let request = Request::parse("seq=reset\npage=Select\nsection=Usage\nreset=1").unwrap();
@@ -1582,7 +1837,7 @@ mod tests {
                     let allows_custom = &gallery.demo_text["cb-custom"];
                     assert_ne!(allows_custom.entity_id(), first.entity_id());
                     assert_ne!(allows_custom.entity_id(), second.entity_id());
-                    assert_eq!(allows_custom.read(cx).value(), "Zig");
+                    assert_eq!(allows_custom.read(cx).value(), "");
                     assert!(gallery.demo_flag("cb-usage-open", false));
                     assert!(!gallery.demo_flag("cb-custom-open", false));
                 });
@@ -1613,7 +1868,35 @@ mod tests {
                 ],
             ),
             ("Date Range Picker", &["drp-controlled", "drp-usage"]),
-            ("Time Field", &["tmf-24-hour", "tmf-12-hour-seconds"]),
+            (
+                "Date Field",
+                &[
+                    "df-usage",
+                    "df-gran-day",
+                    "df-dis",
+                    "df-dis-empty",
+                    "df-req",
+                    "df-req-start",
+                    "df-invalid",
+                    "df-invalid-future",
+                    "df-ctl",
+                    "df-form",
+                ],
+            ),
+            (
+                "Time Field",
+                &[
+                    "tmf-24-hour",
+                    "tmf-12-hour-seconds",
+                    "tmf-usage",
+                    "tmf-dis",
+                    "tmf-dis-empty",
+                    "tmf-desc",
+                    "tmf-desc-end",
+                    "tmf-full",
+                    "tmf-full-icons",
+                ],
+            ),
         ];
         let mut missing = Vec::new();
         for (page, keys) in cases {
@@ -1639,6 +1922,7 @@ mod tests {
                         "Date Range Picker" => {
                             gallery.demo_range.get(key).map(|state| state.entity_id())
                         }
+                        "Date Field" => gallery.demo_text.get(key).map(|state| state.entity_id()),
                         "Time Field" => gallery.demo_time.get(key).map(|state| state.entity_id()),
                         _ => unreachable!(),
                     })
@@ -1725,6 +2009,375 @@ mod tests {
             crate::app::select_theme("purple", cx);
             assert_eq!(cx.theme().id.as_ref(), "light");
         });
+    }
+
+    #[gpui::test]
+    fn preview_copy_buttons_use_current_content(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        for (page, title, key) in [
+            (Page::Toast, "Setup", None),
+            (Page::InputGroup, "Copy Button Suffix", Some("ig-copy")),
+            (
+                Page::InputGroup,
+                "Icon Prefix and Copy Button",
+                Some("ig-key"),
+            ),
+        ] {
+            window
+                .update(&mut vcx, |gallery, _, cx| {
+                    switch_preview(gallery, Some(page), title, cx);
+                    cx.notify();
+                })
+                .unwrap();
+            vcx.run_until_parked();
+            if let Some(key) = key {
+                vcx.simulate_keystrokes("tab");
+                vcx.simulate_input(key);
+                vcx.run_until_parked();
+            }
+            vcx.simulate_keystrokes("tab enter");
+            // GPUI dispatches keyboard clicks on release.
+            let os = vcx.cx.read(|app| app.platform_info().os);
+            vcx.simulate_event(gpui::KeyUpEvent {
+                keystroke: gpui::Keystroke::parse_with_os("enter", os).unwrap(),
+            });
+            vcx.run_until_parked();
+            window
+                .update(&mut vcx, |gallery, _, cx| {
+                    let text = cx.read_from_clipboard().and_then(|item| item.text());
+                    if let Some(key) = key {
+                        let state = gallery.demo_text[key].read(cx);
+                        assert!(state.value().contains(key), "{title}");
+                        assert_eq!(text.as_deref(), Some(state.value()), "{title}");
+                    } else {
+                        assert_eq!(
+                            text.as_deref(),
+                            Some(crate::pages::components::toast_setup_block())
+                        );
+                    }
+                })
+                .unwrap();
+        }
+    }
+
+    #[gpui::test]
+    fn brand_color_requires_valid_input_and_clears_after_submission(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, Some(Page::ColorField), "Form Example", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        vcx.simulate_keystrokes("tab enter");
+        vcx.run_until_parked();
+        let check = |vcx: &mut gpui::VisualTestContext, pending: bool, text: &str| {
+            window
+                .update(vcx, |g, _, cx| {
+                    assert_eq!(g.demo_text["cf-form"].read(cx).value(), text);
+                    assert_eq!(g.color_submission.is_some(), pending);
+                })
+                .unwrap();
+        };
+        check(&mut vcx, false, "");
+        vcx.simulate_input("#0485F7");
+        vcx.run_until_parked();
+        vcx.simulate_keystrokes("enter");
+        vcx.run_until_parked();
+        check(&mut vcx, true, "#0485F7");
+        vcx.executor().advance_clock(Duration::from_millis(1500));
+        vcx.run_until_parked();
+        check(&mut vcx, false, "");
+    }
+
+    #[gpui::test]
+    fn controlled_calendar_presets_keep_selection_and_navigation_separate(cx: &mut TestAppContext) {
+        use herogpui_components::Date;
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        for (page, panel) in [
+            (Page::Calendar, "cal-controlled-panel"),
+            (Page::RangeCalendar, "rc-controlled-panel"),
+        ] {
+            window
+                .update(&mut vcx, |gallery, _, cx| {
+                    switch_preview(gallery, Some(page), "Controlled", cx);
+                    cx.notify();
+                })
+                .unwrap();
+            vcx.run_until_parked();
+            let click = |vcx: &mut gpui::VisualTestContext, top: bool, fraction: f32| {
+                let bounds = vcx.debug_bounds(panel).unwrap();
+                let y = if top {
+                    bounds.top() + gpui::px(16.)
+                } else {
+                    bounds.bottom() - gpui::px(16.)
+                };
+                vcx.simulate_click(
+                    gpui::point(bounds.left() + bounds.size.width * fraction, y),
+                    gpui::Modifiers::none(),
+                );
+                vcx.run_until_parked();
+            };
+            let check = |vcx: &mut gpui::VisualTestContext, selected: bool| {
+                window
+                    .update(vcx, |gallery, _, cx| {
+                        if page == Page::Calendar {
+                            assert_eq!(
+                                gallery.demo_calendar["cal-controlled"].read(cx).selected,
+                                selected.then(|| Date::new(2025, 12, 25))
+                            );
+                        } else {
+                            let state = gallery.demo_range["rc-controlled"].read(cx);
+                            assert_eq!(state.start, selected.then(|| Date::new(2025, 12, 20)));
+                            assert_eq!(state.end, selected.then(|| Date::new(2025, 12, 31)));
+                        }
+                    })
+                    .unwrap();
+            };
+            check(&mut vcx, false);
+            click(&mut vcx, false, 0.5);
+            check(&mut vcx, true);
+            if page == Page::RangeCalendar {
+                click(&mut vcx, true, 0.15);
+                check(&mut vcx, true);
+                window
+                    .update(&mut vcx, |gallery, _, _| {
+                        assert_eq!(gallery.controlled_range_focus, Date::today());
+                    })
+                    .unwrap();
+            }
+            click(&mut vcx, false, 0.88);
+            check(&mut vcx, false);
+        }
+    }
+
+    #[gpui::test]
+    fn appointment_form_submits_today_and_resets_the_calendar(cx: &mut TestAppContext) {
+        use herogpui_components::{add_days, Date};
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, Some(Page::DatePicker), "Form Example", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        let today = Date::today();
+        for date in [None, Some(add_days(&today, -1)), Some(today)] {
+            window
+                .update(&mut vcx, |gallery, _, cx| {
+                    gallery.demo_calendar["dp-form"].update(cx, |calendar, cx| {
+                        calendar.selected = date;
+                        calendar.selected_dates = date.into_iter().collect();
+                        cx.notify();
+                    });
+                    cx.notify();
+                })
+                .unwrap();
+            vcx.run_until_parked();
+            let submit = vcx.debug_bounds("appointment-submit").unwrap();
+            vcx.simulate_click(submit.center(), gpui::Modifiers::none());
+            vcx.run_until_parked();
+            window
+                .update(&mut vcx, |gallery, _, _| {
+                    assert_eq!(
+                        gallery.appointment_submission.is_some(),
+                        date == Some(today)
+                    );
+                })
+                .unwrap();
+        }
+        vcx.executor().advance_clock(Duration::from_millis(1200));
+        vcx.run_until_parked();
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                assert!(gallery.appointment_submission.is_none());
+                let calendar = gallery.demo_calendar["dp-form"].read(cx);
+                assert!(calendar.selected.is_none() && calendar.selected_dates.is_empty());
+            })
+            .unwrap();
+    }
+
+    #[gpui::test]
+    fn trip_form_checks_both_dates_and_clears_after_submission(cx: &mut TestAppContext) {
+        use herogpui_components::{add_days, Date};
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, Some(Page::DateRangePicker), "Form Example", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        let today = Date::today();
+        let state = window
+            .update(&mut vcx, |g, _, _| g.demo_range["drp-form"].clone())
+            .unwrap();
+        let pending = |vcx: &mut gpui::VisualTestContext| {
+            window
+                .update(vcx, |g, _, _| g.trip_submission.is_some())
+                .unwrap()
+        };
+        for (start, end, valid) in [
+            (0, None, false),
+            (-1, Some(1), false),
+            (2, Some(1), false),
+            (0, Some(4), true),
+        ] {
+            window
+                .update(&mut vcx, |_, _, cx| {
+                    state.update(cx, |range, cx| {
+                        range.start = Some(add_days(&today, start));
+                        range.end = end.map(|n| add_days(&today, n));
+                        cx.notify();
+                    });
+                    cx.notify();
+                })
+                .unwrap();
+            vcx.run_until_parked();
+            let submit = vcx.debug_bounds("trip-submit").unwrap();
+            vcx.simulate_click(submit.center(), gpui::Modifiers::none());
+            vcx.run_until_parked();
+            assert_eq!(pending(&mut vcx), valid, "range {start}..{end:?}");
+        }
+        vcx.executor().advance_clock(Duration::from_millis(1000));
+        let submit = vcx.debug_bounds("trip-submit").unwrap();
+        vcx.simulate_click(submit.center(), gpui::Modifiers::none());
+        vcx.run_until_parked();
+        assert!(pending(&mut vcx));
+        vcx.executor().advance_clock(Duration::from_millis(200));
+        vcx.run_until_parked();
+        assert!(!pending(&mut vcx));
+        window
+            .update(&mut vcx, |_, _, cx| {
+                let range = state.read(cx);
+                assert_eq!((range.start, range.end), (None, None));
+            })
+            .unwrap();
+    }
+
+    #[gpui::test]
+    fn prompt_submission_ignores_blank_text_and_clears_after_one_second(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, Some(Page::InputGroup), "With TextArea", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        let check = |vcx: &mut gpui::VisualTestContext, pending: bool, text: &str| {
+            window
+                .update(vcx, |g, _, cx| {
+                    assert_eq!(g.prompt_submission.is_some(), pending);
+                    assert_eq!(g.demo_text["ig-area"].read(cx).value(), text);
+                })
+                .unwrap();
+        };
+        let button = vcx.debug_bounds("prompt-send").unwrap();
+        let editor = vcx.debug_bounds("prompt-editor").unwrap();
+        for (value, pending) in [("  ", false), ("hello", true)] {
+            vcx.simulate_click(editor.center(), gpui::Modifiers::none());
+            vcx.run_until_parked();
+            vcx.simulate_input(value);
+            vcx.run_until_parked();
+            check(&mut vcx, false, if pending { "  hello" } else { "  " });
+            vcx.simulate_click(button.center(), gpui::Modifiers::none());
+            vcx.run_until_parked();
+            check(&mut vcx, pending, if pending { "  hello" } else { "  " });
+        }
+        vcx.executor().advance_clock(Duration::from_millis(900));
+        vcx.run_until_parked();
+        check(&mut vcx, true, "  hello");
+        vcx.executor().advance_clock(Duration::from_millis(100));
+        vcx.run_until_parked();
+        check(&mut vcx, false, "");
+    }
+
+    #[gpui::test]
+    fn search_form_submits_once_and_resets_the_live_editor(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, Some(Page::SearchField), "Form Example", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        vcx.simulate_keystrokes("tab");
+        vcx.simulate_input("ab");
+        vcx.simulate_keystrokes("enter");
+        vcx.run_until_parked();
+        let check = |vcx: &mut gpui::VisualTestContext, pending: bool, text: &str| {
+            window
+                .update(vcx, |g, _, cx| {
+                    assert_eq!(g.demo_text["sf-form"].read(cx).value(), text);
+                    assert_eq!(g.search_submission.is_some(), pending);
+                })
+                .unwrap();
+        };
+        check(&mut vcx, false, "ab");
+        vcx.simulate_input("c");
+        vcx.run_until_parked();
+        vcx.simulate_keystrokes("enter");
+        vcx.run_until_parked();
+        check(&mut vcx, true, "abc");
+        vcx.executor().advance_clock(Duration::from_millis(1000));
+        vcx.simulate_keystrokes("enter");
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(500));
+        vcx.run_until_parked();
+        check(&mut vcx, false, "");
+    }
+
+    #[gpui::test]
+    fn search_shortcut_focus_and_escape_are_scoped_to_the_demo(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(
+                    gallery,
+                    Some(Page::SearchField),
+                    "With Keyboard Shortcut",
+                    cx,
+                );
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        let state = window
+            .update(&mut vcx, |g, _, _| g.demo_text["sf-shortcut"].clone())
+            .unwrap();
+        let focused = |vcx: &mut gpui::VisualTestContext| {
+            vcx.update(|w, cx| state.read(cx).focus_handle(cx).is_focused(w))
+        };
+        vcx.simulate_keystrokes("shift-s");
+        vcx.run_until_parked();
+        assert!(focused(&mut vcx));
+        vcx.simulate_input("query");
+        vcx.simulate_keystrokes("escape");
+        vcx.run_until_parked();
+        assert!(!focused(&mut vcx));
+        vcx.update(|_, cx| assert_eq!(state.read(cx).value(), "query"));
+        window
+            .update(&mut vcx, |gallery, _, cx| {
+                switch_preview(gallery, None, "Usage", cx);
+                cx.notify();
+            })
+            .unwrap();
+        vcx.run_until_parked();
+        vcx.simulate_keystrokes("shift-s");
+        vcx.run_until_parked();
+        assert!(!focused(&mut vcx));
     }
 
     /// The CommandPalette demo opens from Cmd/Ctrl-K on any page, filters the

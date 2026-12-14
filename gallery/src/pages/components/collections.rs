@@ -3,6 +3,125 @@
 
 use super::*;
 
+// React displays selected collection items in insertion order. The component callback
+// supplies a set, so keep the existing order and append new keys. When a
+// single action adds several keys, use their order in the collection.
+fn tag_selection_order(
+    previous: &[SharedString],
+    keys: &HashSet<SharedString>,
+    collection: &[&str],
+) -> Vec<SharedString> {
+    let mut ordered: Vec<_> = previous
+        .iter()
+        .filter(|key| keys.contains(*key))
+        .cloned()
+        .collect();
+    for &key in collection {
+        if let Some(key) = keys.get(key) {
+            if !ordered.contains(key) {
+                ordered.push(key.clone());
+            }
+        }
+    }
+    ordered
+}
+
+/// Stable fallback initials match the tagged demo when its remote images
+/// are unavailable. Keep the same accessible descriptions as the visual rows.
+fn user_list(id: &'static str, cx: &gpui::App) -> h::ListBox {
+    let users = [
+        ("1", "Bob", "bob@heroui.com", "B"),
+        ("2", "Fred", "fred@heroui.com", "F"),
+        ("3", "Martha", "martha@heroui.com", "M"),
+    ];
+    let muted = cx.colors().muted;
+    let items = users
+        .iter()
+        .map(|&(key, name, email, _)| h::ListBoxItem::new(key, name).description(email))
+        .collect();
+    h::ListBox::new(id, items)
+        .aria_label("Users")
+        .item_content(move |key, _| {
+            let &(_, name, email, fallback) = users
+                .iter()
+                .find(|user| user.0 == key.as_ref())
+                .expect("user row");
+            gpui::div()
+                .flex()
+                .items_center()
+                .gap(px(12.))
+                .flex_1()
+                .min_w_0()
+                .child(
+                    h::Avatar::new(el_id(format!("{id}-avatar-{key}")))
+                        .name(name)
+                        .fallback(fallback)
+                        .size(Size::Sm),
+                )
+                .child(
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .min_w_0()
+                        .child(
+                            gpui::div()
+                                .font_weight(gpui::FontWeight::MEDIUM)
+                                .child(name),
+                        )
+                        .child(
+                            gpui::div()
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(muted)
+                                .child(email),
+                        ),
+                )
+                .into_any_element()
+        })
+}
+
+fn list_panel(list: h::ListBox, cx: &gpui::App) -> AnyElement {
+    h::Surface::new()
+        .padding(px(0.))
+        .sx(|el| {
+            el.w(px(256.))
+                .rounded(px(24.))
+                .shadow(cx.layout().surface_shadow.clone())
+        })
+        .child(list)
+        .into_any_element()
+}
+
+fn file_actions(id: &'static str, cx: &mut Context<'_, Gallery>) -> h::ListBox {
+    h::ListBox::new(
+        id,
+        vec![
+            h::ListBoxItem::section("Actions"),
+            h::ListBoxItem::new("new-file", "New file")
+                .icon(h::IconName::FilePlus.path())
+                .description("Create a new file")
+                .shortcut("⌘ N"),
+            h::ListBoxItem::new("edit-file", "Edit file")
+                .icon(h::IconName::Pencil.path())
+                .description("Make changes")
+                .shortcut("⌘ E"),
+            h::ListBoxItem::separator(),
+            h::ListBoxItem::section("Danger zone"),
+            h::ListBoxItem::new("delete-file", "Delete file")
+                .icon(h::IconName::Trash2.path())
+                .description("Move to trash")
+                .shortcut("⌘ ⇧ D")
+                .danger(),
+        ],
+    )
+    .aria_label("File actions")
+    .padding(px(8.))
+    .on_action(cx.listener(|_, key: &SharedString, _, cx| {
+        h::Toast::new(format!("Selected item: {key}"))
+            .push(Some(std::time::Duration::from_secs(4)), cx);
+    }))
+}
+
 impl Gallery {
     // Collections
     // -----------------------------------------------------------------------
@@ -344,12 +463,20 @@ impl Gallery {
                     "Custom Trigger",
                     col(vec![h::Dropdown::uncontrolled(
                         "Jane Doe-dd",
-                        h::Avatar::new("dd-trigger-avatar").name("Jane Doe"),
+                        h::Button::new("dd-avatar-trigger")
+                            .aria_label("Jane Doe")
+                            .variant(Variant::Ghost)
+                            .is_icon_only(true)
+                            .width(px(40.))
+                            .height(px(40.))
+                            .radius(px(20.))
+                            .child(h::Avatar::new("dd-trigger-avatar").name("Jane Doe")),
                         vec![
+                            h::MenuItem::new("dashboard", "Dashboard"),
                             h::MenuItem::new("profile", "Profile"),
-                            h::MenuItem::new("settings", "Settings"),
-                            h::MenuItem::Separator,
-                            h::MenuItem::new("logout", "Log out").danger(),
+                            h::MenuItem::new("settings", "Settings").icon(h::icons::GEAR),
+                            h::MenuItem::new("new-project", "Create Team"),
+                            h::MenuItem::new("logout", "Log Out").danger(),
                         ],
                     )
                     .id("Jane Doe-dd")
@@ -666,6 +793,33 @@ impl Gallery {
     }
 
     pub fn page_list_box(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
+        let chosen = self
+            .demo_selections
+            .entry("lb-controlled")
+            .or_insert_with(|| vec!["1".into()])
+            .clone();
+        let caption = if chosen.is_empty() {
+            "None".to_owned()
+        } else {
+            chosen
+                .iter()
+                .map(|k| k.as_ref())
+                .collect::<Vec<&str>>()
+                .join(", ")
+        };
+        let check_color = cx.colors().accent.soft_foreground(cx.colors().foreground);
+        let custom_check = move |selected| {
+            gpui::div()
+                .when(selected, |el| {
+                    el.child(
+                        gpui::svg()
+                            .size(px(16.))
+                            .path(h::icons::CHECK)
+                            .text_color(check_color),
+                    )
+                })
+                .into_any_element()
+        };
         let selection = self.list_selection.clone();
         let items = vec![
             h::ListBoxItem::section("Mail"),
@@ -686,218 +840,98 @@ impl Gallery {
                 // leading `Avatar size="sm"` and label/description stack.
                 (
                     "Usage", "Labels use 14px text with 20px lines; descriptions and section headers use 12px text with 16px lines.",
-                    specimen_body("lb-main", col(vec![{
-                        let muted = cx.colors().muted;
-                        gpui::div()
-                            .w(px(220.))
-                            .child(
-                                h::ListBox::new(
-                                    "lb-usage",
-                                    vec![
-                                        h::ListBoxItem::new("1", "Bob")
-                                            .description("bob@heroui.com"),
-                                        h::ListBoxItem::new("2", "Fred")
-                                            .description("fred@heroui.com"),
-                                        h::ListBoxItem::new("3", "Martha")
-                                            .description("martha@heroui.com"),
-                                    ],
-                                )
-                                .selection_mode(SelectionMode::Single)
-                                .item_content(move |key, _| {
-                                    let (name, email, fallback) = match &**key {
-                                        "1" => ("Bob", "bob@heroui.com", "B"),
-                                        "2" => ("Fred", "fred@heroui.com", "F"),
-                                        _ => ("Martha", "martha@heroui.com", "M"),
-                                    };
-                                    gpui::div()
-                                        .flex()
-                                        .flex_row()
-                                        .items_center()
-                                        .gap(px(12.))
-                                        .flex_1()
-                                        .min_w_0()
-                                        .child(
-                                            h::Avatar::new(el_id(format!(
-                                                "lb-usage-avatar-{key}"
-                                            )))
-                                            .name(name)
-                                            .src(sample_avatar_source())
-                                            .fallback(fallback)
-                                            .size(Size::Sm),
-                                        )
-                                        .child(
-                                            gpui::div()
-                                                .flex()
-                                                .flex_col()
-                                                .min_w_0()
-                                                .child(
-                                                    gpui::div()
-                                                        .font_weight(gpui::FontWeight::MEDIUM)
-                                                        .child(name),
-                                                )
-                                                .child(
-                                                    gpui::div()
-                                                        .text_size(px(12.))
-                                                        .line_height(px(16.))
-                                                        .text_color(muted)
-                                                        .child(email),
-                                                ),
-                                        )
-                                        .into_any_element()
-                                }),
-                            )
-                            .into_any_element()
-                    }]), cx),
+                    specimen_body("lb-main", gpui::div().w(px(220.))
+                        .child(user_list("lb-usage", cx).selection_mode(SelectionMode::Single))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Disabled Items",
-                    specimen_body("lb-disabled", col(vec![gpui::div()
-                        .w(px(280.))
-                        .child(
-                            h::ListBox::new(
-                                "lb-disabled",
-                                vec![
-                                    h::ListBoxItem::new("inbox", "Inbox"),
-                                    h::ListBoxItem::new("sent", "Sent"),
-                                    h::ListBoxItem::new("drafts", "Drafts"),
-                                ],
-                            )
-                            .selection_mode(SelectionMode::None)
-                            .disabled_keys([SharedString::from("drafts")]),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("lb-disabled", list_panel(file_actions("lb-disabled", cx)
+                        .selection_mode(SelectionMode::None)
+                        .disabled_keys([SharedString::from("delete-file")]), cx), cx),
                 ),
                 (
                     "With Sections",
-                    specimen_body("lb-sections", col(vec![gpui::div()
-                        .w(px(256.))
-                        .child(h::ListBox::new(
-                            "lb-sections",
-                            vec![
-                                h::ListBoxItem::section("Actions"),
-                                h::ListBoxItem::new("new-file", "New file")
-                                    .description("Create a new file")
-                                    .shortcut("⌘ N"),
-                                h::ListBoxItem::new("edit-file", "Edit file")
-                                    .description("Make changes")
-                                    .shortcut("⌘ E"),
-                                h::ListBoxItem::separator(),
-                                h::ListBoxItem::section("Danger zone"),
-                                h::ListBoxItem::new("delete-file", "Delete file")
-                                    .description("Move to trash")
-                                    .shortcut("⌘ ⇧ D")
-                                    .danger(),
-                            ],
-                        ).on_action(cx.listener(|this, key: &SharedString, _, cx| {
-                            this.set_demo_text_value("lb-section-action", key.to_string());
-                            cx.notify();
-                        })))
-                        .into_any_element(), para(&format!("Selected item: {}", self.demo_text_value("lb-section-action")), cx)]), cx),
+                    specimen_body("lb-sections", list_panel(file_actions("lb-sections", cx)
+                        .selection_mode(SelectionMode::None), cx), cx),
                 ),
                 (
                     "Multi Select",
-                    specimen_body("lb-multiple", col(vec![gpui::div()
-                        .w(px(280.))
-                        .child(
-                            h::ListBox::new(
-                                "lb-multi-select",
-                                vec![
-                                    h::ListBoxItem::new("inbox", "Inbox"),
-                                    h::ListBoxItem::new("sent", "Sent"),
-                                    h::ListBoxItem::new("spam", "Spam"),
-                                ],
-                            )
-                            .selection_mode(SelectionMode::Multiple)
-                            .selected_keys(selection.iter().cloned())
-                            .on_selection_change(cx.listener(
-                                |this, keys: &HashSet<SharedString>, _, cx| {
-                                    this.list_selection = keys.clone();
-                                    cx.notify();
-                                },
-                            )),
-                        )
-                        .into_any_element()]), cx),
+                    specimen_body("lb-multiple", list_panel(user_list("lb-multi-select", cx)
+                        .selection_mode(SelectionMode::Multiple), cx), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("lb-controlled", col(vec![
-                        gpui::div()
-                            .w(px(280.))
-                            .child(
-                                h::ListBox::new(
-                                    "lb-controlled",
-                                    vec![
-                                        h::ListBoxItem::new("inbox", "Inbox"),
-                                        h::ListBoxItem::new("sent", "Sent"),
-                                        h::ListBoxItem::new("spam", "Spam"),
-                                    ],
-                                )
-                                .selection_mode(SelectionMode::Multiple)
-                                .selected_keys(selection.iter().cloned())
-                                // `onAction` fires on a press, selection or not.
-                                .on_action(cx.listener(|this, key: &SharedString, _, cx| {
-                                    this.set_demo_text_value("lb-action", key.to_string());
-                                    cx.notify();
-                                }))
-                                .on_selection_change(cx.listener(
-                                    |this, keys: &HashSet<SharedString>, _, cx| {
-                                        this.list_selection = keys.clone();
-                                        cx.notify();
-                                    },
-                                )),
-                            )
-                            .into_any_element(),
-                        para(&format!("{} selected", selection.len()), cx),
-                    ]), cx),
+                    specimen_body("lb-controlled", gpui::div().flex().flex_col().gap(px(16.))
+                        .child(list_panel(user_list("lb-controlled", cx)
+                            .selection_mode(SelectionMode::Multiple)
+                            .selected_keys(chosen)
+                            .indicator(custom_check)
+                            .on_selection_change(cx.listener(|this, keys: &HashSet<SharedString>, _, cx| {
+                                let previous = this.demo_selection("lb-controlled");
+                                let next = tag_selection_order(&previous, keys, &["1", "2", "3"]);
+                                this.set_demo_selection("lb-controlled", next);
+                                cx.notify();
+                            })), cx))
+                        .child(h::a11y::static_text("lb-caption", format!("Selected: {caption}"), cx)
+                            .text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted))
+                        .into_any_element(), cx),
+                ),
+                (
+                    "Scrollbar Modes", "The two visible modes use GPUI overlays and follow the platform auto-hide setting. Hidden keeps wheel and keyboard scrolling.",
+                    specimen_body("lb-scrollbar-modes", {
+                        let animals = [
+                            "Aardvark", "Alpaca", "Antelope", "Bear", "Cat", "Dog", "Fox",
+                            "Giraffe", "Kangaroo", "Koala", "Lemur", "Otter", "Panda",
+                            "Penguin", "Rabbit", "Snake", "Turtle", "Wombat", "Zebra",
+                        ];
+                        let modes = [("heroui", "HeroUI thin", Some(6.)), ("browser", "Browser default", Some(8.)), ("hidden", "Hidden", None)];
+                        gpui::div().id("animal-lists").w_full().min_h_0().max_h_full().overflow_y_scroll()
+                            .child(gpui::div().w_full().flex().flex_wrap().justify_center().gap(px(16.))
+                            .children(modes.into_iter().enumerate().map(|(index, (mode, title, thickness))| {
+                                let handle = &self.animal_scroll[index];
+                                let animals = animals.map(|name| {
+                                    h::ListBoxItem::new(format!("{mode}-{}", name.to_ascii_lowercase()), name)
+                                });
+                                gpui::div().flex().flex_col().flex_none().w(px(260.)).gap(px(8.))
+                                    .child(h::a11y::static_text(("animal-title", index), title, cx)
+                                        .px(px(4.)).text_size(px(14.)).line_height(px(20.))
+                                        .font_weight(gpui::FontWeight::SEMIBOLD).text_color(cx.colors().muted))
+                                    .child(h::Surface::new().padding(px(0.)).gap(px(0.))
+                                        .sx(|el| el.relative().rounded(px(24.)).overflow_hidden()
+                                            .shadow(cx.layout().surface_shadow.clone()))
+                                        .child(h::ListBox::new(("animal-list", index), animals.into())
+                                            .aria_label(format!("{title} animals"))
+                                            .selection_mode(SelectionMode::Single)
+                                            .max_h(px(208.)).padding(px(8.)).track_scroll(handle))
+                                        .when_some(thickness, |surface, width| surface.child(
+                                            h::Scrollbar::new(("animal-scroll", index), handle.clone()).track(px(width))
+                                        )))
+                            }))).into_any_element()
+                    }, cx),
                 ),
                 (
                     "Virtualization", "`row_height` makes the list geometry computable instead of laid out, so a uniform `VirtualList` builds only the rows in view — one thousand users, fifty pixels each. The fixed-row list caps at `max_h`, shrinks below it in a bounded parent, and PageUp/PageDown move by the visible viewport, including after resize, while skipping disabled stops.",
-                    specimen_body("lb-virtualization", col(vec![
-                        gpui::div()
-                            .w(px(300.))
-                            .child(
-                                h::ListBox::new("lb-virtual", virtual_users())
-                                    .selection_mode(SelectionMode::None)
-                                    .row_height(px(50.))
-                                    .max_h(px(400.)),
-                            )
-                            .into_any_element(),
-                        gpui::div()
-                            .w(px(300.))
-                            .child(
-                                h::ListBox::new("lb-virtual-var", virtual_users_described())
-                                    .selection_mode(SelectionMode::None)
-                                    .estimated_row_height(px(44.))
-                                    .heading_height(px(28.))
-                                    .max_h(px(400.)),
-                            )
-                            .into_any_element(),
-                        para(
-                            "`estimated_row_height` is the other half: rows that are \
-                             *not* all one height, measured as they are built. Every \
-                             third row here carries a description, so it is taller.",
-                            cx,
-                        ),
-                    ]), cx),
+                    specimen_body("lb-virtualization", gpui::div().w(px(300.))
+                        .child(h::ListBox::new("lb-virtual", virtual_users())
+                            .aria_label("Virtualized list with 1000 items")
+                            .selection_mode(SelectionMode::None)
+                            .row_height(px(50.)).max_h(px(400. - 2. * 4.)))
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Custom Check Icon", "There is no separate indicator part; a row's `variant` carries the indicator style, so the danger row below shows the same tick in its own colour.",
-                    specimen_body("lb-check-icon", col(vec![
-                        gpui::div()
-                            .w(px(280.))
-                            .child(
-                                h::ListBox::new(
-                                    "lb-check",
-                                    vec![
-                                        h::ListBoxItem::new("keep", "Keep"),
-                                        h::ListBoxItem::new("delete", "Delete").danger(),
-                                    ],
-                                )
-                                .selection_mode(SelectionMode::Multiple)
-                                .default_selected_keys([SharedString::from("keep")]),
-                            )
-                            .into_any_element(),
-                    ]), cx),
+                    "Variable Row Heights", "The list measures rows as they appear. A heading starts each batch of 100 users and every third user has a description.",
+                    specimen_body("lb-variable", gpui::div().w(px(300.))
+                        .child(h::ListBox::new("lb-virtual-var", virtual_users_described())
+                            .aria_label("Users with descriptions")
+                            .selection_mode(SelectionMode::None)
+                            .estimated_row_height(px(44.)).heading_height(px(28.)).max_h(px(400. - 2. * 4.)))
+                        .into_any_element(), cx),
+                ),
+                (
+                    "Custom Check Icon", "The indicator slot draws a check in the accent foreground for each selected user.",
+                    specimen_body("lb-check-icon", list_panel(user_list("lb-check", cx)
+                        .selection_mode(SelectionMode::Multiple).indicator(custom_check), cx), cx),
                 ),
                 (
                     "Row Padding",
@@ -912,6 +946,7 @@ impl Gallery {
                                     h::ListBoxItem::new("b", "Beta"),
                                 ],
                             )
+                            .aria_label("Letters")
                             .row_padding_x(px(16.))
                             .row_padding_y(px(2.))
                             .row_hover_bg(cx.colors().accent.soft()),
@@ -931,6 +966,7 @@ impl Gallery {
                                         h::ListBoxItem::new("sent", "Sent"),
                                     ],
                                 )
+                                .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Single)
                                 .default_selected_keys([SharedString::from("inbox")])
                                 .disallow_empty_selection(true),
@@ -951,6 +987,7 @@ impl Gallery {
                                         h::ListBoxItem::new("sent", "Sent"),
                                     ],
                                 )
+                                .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Single)
                                 .default_selected_keys([SharedString::from("inbox")])
                                 .escape_key_behavior(h::EscapeKeyBehavior::None),
@@ -1087,6 +1124,7 @@ impl Gallery {
                         .w(px(280.))
                         .child(
                             h::ListBox::new("lb-single", items.clone())
+                                .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Single)
                                 .selected_keys(selection.iter().cloned())
                                 .on_selection_change(cx.listener(
@@ -1104,6 +1142,7 @@ impl Gallery {
                         .w(px(280.))
                         .child(
                             h::ListBox::new("lb-multi", items)
+                                .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Multiple)
                                 .selected_keys(selection.iter().cloned())
                                 .on_selection_change(cx.listener(
@@ -1129,6 +1168,7 @@ impl Gallery {
                                         .description("alice@example.com"),
                                 ],
                             )
+                            .aria_label("Users")
                             .selection_mode(SelectionMode::Single),
                         )
                         .into_any_element()]), cx),
@@ -1147,6 +1187,7 @@ impl Gallery {
                                         h::ListBoxItem::new("opt-3", "Option 3"),
                                     ],
                                 )
+                                .aria_label("Options")
                                 .selection_mode(SelectionMode::Multiple)
                                 .selected_keys(self.lb_pair_selection.iter().cloned())
                                 .on_selection_change(cx.listener(
@@ -1172,6 +1213,7 @@ impl Gallery {
                                     h::ListBoxItem::new("discard", "Discard").danger(),
                                 ],
                             )
+                            .aria_label("Message actions")
                             .selection_mode(SelectionMode::Multiple)
                             .default_selected_keys([SharedString::from("archive")]),
                         )
@@ -1183,201 +1225,322 @@ impl Gallery {
     }
 
     pub fn page_tag_group(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let tag_keys = self.tags.clone();
-        // Each demo needs its own list, so this is a factory rather than one
-        // vector: a `Tag` is moved into the group that shows it.
-        let tags = move || -> Vec<h::Tag> {
-            tag_keys
-                .iter()
-                .map(|k| h::Tag::new(k.clone(), title_case(k)))
+        let tags = || -> Vec<h::Tag> {
+            ["Design", "Engineering", "Product", "Research"]
+                .into_iter()
+                .map(|name| h::Tag::new(name.to_lowercase(), name))
                 .collect()
         };
+        let removable_tags = self.tags.clone();
+        let hover_removed = self.demo_selection("tg-hover-removed");
+        let removed_categories = self.demo_selection("tg-removed-categories");
+        let removed_frameworks = self.demo_selection("tg-removed-frameworks");
+        let removed_members = self.demo_selection("tg-removed-members");
+        let members = self
+            .demo_selections
+            .get("tg-members")
+            .cloned()
+            .unwrap_or_else(|| vec!["fred".into(), "michael".into()]);
+        let member_tag = |group: &'static str| {
+            move |tag: &h::Tag, _state: h::InteractiveState| {
+                let name = title_case(tag.key());
+                gpui::div()
+                    .flex()
+                    .items_center()
+                    .gap(px(4.))
+                    .child(
+                        h::Avatar::new(el_id(format!("{group}-{}", tag.key())))
+                            .name(name.clone())
+                            .size(Size::Sm)
+                            .sx(|el| el.size(px(16.))),
+                    )
+                    .child(name)
+                    .into_any_element()
+            }
+        };
         let selection = self.tag_selection.clone();
-        let tag_selection = selection.clone();
+        let categories = || {
+            vec![
+                h::Tag::new("news", "News"),
+                h::Tag::new("travel", "Travel"),
+                h::Tag::new("gaming", "Gaming"),
+            ]
+        };
+        let all_categories = || {
+            let mut items = categories();
+            items.push(h::Tag::new("shopping", "Shopping"));
+            items
+        };
+        let selected = self
+            .demo_selections
+            .get("tg-controlled")
+            .cloned()
+            .unwrap_or_else(|| vec!["news".into(), "travel".into()]);
+        let amenities = self.demo_selection("tg-error");
         component_doc_page!(
             "Tag Group",
             crate::pages::Page::TagGroup.description(),
             crate::pages::Page::TagGroup.import_line(),
             vec![
                 // v3's Usage is four icon tags in single-selection mode.
-                // v3 names the group with `aria-label="Tags"` only; the
-                // port's `label` always paints, so the group goes unnamed
-                // rather than gaining a visible label v3 does not have.
                 (
                     "Usage",
                     specimen_body("tg-main", col(vec![h::TagGroup::new(
                         "tg-usage",
                         vec![
                             h::Tag::new("default-news", "News")
-                                .icon(h::IconName::FileText.path()),
+                                .icon("herogpui/icons/tag-square-article.svg"),
                             h::Tag::new("default-travel", "Travel")
-                                .icon(h::IconName::Globe.path()),
+                                .icon("herogpui/icons/accordion-planet-earth.svg"),
                             h::Tag::new("default-gaming", "Gaming")
-                                .icon(h::IconName::Rocket.path()),
+                                .icon("herogpui/icons/tag-rocket.svg"),
                             h::Tag::new("default-shopping", "Shopping")
-                                .icon(h::IconName::ShoppingBag.path()),
+                                .icon("herogpui/icons/accordion-shopping-bag.svg"),
                         ],
                     )
+                    .aria_label("Tags")
                     .selection_mode(SelectionMode::Single)
                     .into_any_element()]), cx),
                 ),
                 (
                     "Sizes",
                     "Small and medium tags use 16px line boxes; large tags use 20px, independent of inherited text styles.",
-                    specimen_body("tg-sizes", col(vec![
-                        h::TagGroup::new("tg-sm", tags())
-                            .size(Size::Sm)
-                            .into_any_element(),
-                        h::TagGroup::new("tg-md", tags())
-                            .size(Size::Md)
-                            .into_any_element(),
-                        h::TagGroup::new("tg-lg", tags())
-                            .size(Size::Lg)
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("tg-sizes", gpui::div().flex().flex_col().gap(px(24.))
+                        .child(h::TagGroup::new("tg-sm", categories())
+                            .selection_mode(SelectionMode::Single).label("Small").size(Size::Sm))
+                        .child(h::TagGroup::new("tg-md", categories())
+                            .selection_mode(SelectionMode::Single).label("Medium").size(Size::Md))
+                        .child(h::TagGroup::new("tg-lg", categories())
+                            .selection_mode(SelectionMode::Single).label("Large").size(Size::Lg))
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Variants", "The default variant draws each tag as its own bordered pill; the surface variant tints the tag group so it reads inside a panel.",
-                    specimen_body("tg-variants", col(vec![
-                        h::TagGroup::new("tg-default", tags()).into_any_element(),
-                        h::TagGroup::new("tg-surface", tags())
-                            .variant(h::TagVariant::Surface)
-                            .into_any_element(),
-                    ]), cx),
+                    "Variants", "The default variant draws each tag as its own bordered pill. The surface variant tints the tag group.",
+                    specimen_body("tg-variants", gpui::div().flex().flex_col().gap(px(32.))
+                        .child(h::TagGroup::new("tg-default", categories())
+                            .selection_mode(SelectionMode::Single).label("Default"))
+                        .child(h::TagGroup::new("tg-surface", categories())
+                            .selection_mode(SelectionMode::Single).label("Surface")
+                            .variant(h::TagVariant::Surface))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Disabled",
-                    specimen_body("tg-disabled", col(vec![
-                        h::TagGroup::new("tg-disabled", tags())
-                            .label("Skills")
-                            .is_disabled(true)
-                            .into_any_element(),
-                        h::TagGroup::new("tg-disabled-keys", tags())
-                            .label("Some disabled")
-                            // `disabledKeys` disables individual tags rather
-                            // than the whole group.
-                            .disabled_keys([SharedString::from("rust")])
-                            .into_any_element(),
-                    ]), cx),
+                    specimen_body("tg-disabled", gpui::div().flex().flex_col().gap(px(16.))
+                        .child(h::TagGroup::new("tg-disabled", vec![
+                            h::Tag::new("news", "News").is_disabled(true),
+                            h::Tag::new("travel", "Travel"),
+                            h::Tag::new("gaming", "Gaming").is_disabled(true),
+                        ])
+                            .selection_mode(SelectionMode::Single)
+                            .label("Disabled Tags")
+                            .description("Some tags are disabled"))
+                        .child(h::TagGroup::new("tg-disabled-keys", categories())
+                            .selection_mode(SelectionMode::Single)
+                            .label("Disabled Keys")
+                            .description("Tags disabled via disabledKeys prop")
+                            .disabled_keys([SharedString::from("travel")]))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Selection Modes",
-                    specimen_body("tg-selection-modes", col(vec![
-                        spec(
-                            "Single",
-                            h::TagGroup::new("tg-single", tags())
-                                .selection_mode(SelectionMode::Single),
-                            cx,
-                        ),
-                        spec(
-                            "Multiple",
-                            h::TagGroup::new("tg-multiple", tags())
-                                .selection_mode(SelectionMode::Multiple),
-                            cx,
-                        ),
-                    ]), cx),
+                    // The tagged example gives the children implicit IDs.
+                    // Its string keys do not select any visible row on mount.
+                    specimen_body("tg-selection-modes", gpui::div().flex().flex_col().gap(px(32.))
+                        .child(h::TagGroup::new("tg-single", all_categories())
+                            .label("Single Selection")
+                            .selection_mode(SelectionMode::Single)
+                            .description("Choose one category"))
+                        .child(h::TagGroup::new("tg-multiple", all_categories())
+                            .label("Multiple Selection")
+                            .selection_mode(SelectionMode::Multiple)
+                            .description("Choose multiple categories"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("tg-controlled", col(vec![
-                        h::TagGroup::new("tg-controlled", tags())
-                            .selection_mode(SelectionMode::Multiple)
-                            .selected_keys(tag_selection.iter().cloned())
-                            .on_selection_change(cx.listener(
-                                |this, keys: &HashSet<SharedString>, _, cx| {
-                                    this.tag_selection = keys.clone();
-                                    cx.notify();
-                                },
-                            ))
-                            .into_any_element(),
-                        para(&format!("{} selected", tag_selection.len()), cx),
-                    ]), cx),
+                    specimen_body("tg-controlled", h::TagGroup::new("tg-controlled", all_categories())
+                        .label("Categories (controlled)")
+                        .selection_mode(SelectionMode::Multiple)
+                        .selected_keys(selected.iter().cloned())
+                        .description(format!("Selected: {}", if selected.is_empty() {
+                            "None".to_owned()
+                        } else {
+                            selected.iter().map(SharedString::as_ref).collect::<Vec<_>>().join(", ")
+                        }))
+                        .on_selection_change(cx.listener({
+                            let previous = selected.clone();
+                            move |this, keys: &HashSet<SharedString>, _, cx| {
+                                let next = tag_selection_order(&previous, keys, &["news", "travel", "gaming", "shopping"]);
+                                this.set_demo_selection("tg-controlled", next);
+                                cx.notify();
+                            }
+                        }))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Error Message",
-                    specimen_body("tg-error", col(vec![h::TagGroup::new("tg-error", tags())
-                        .label("Skills")
-                        .description("Pick at least one")
-                        .into_any_element()]), cx),
+                    specimen_body("tg-error", h::TagGroup::new("tg-error", vec![
+                            h::Tag::new("laundry", "Laundry"),
+                            h::Tag::new("fitness", "Fitness center"),
+                            h::Tag::new("parking", "Parking"),
+                            h::Tag::new("pool", "Swimming pool"),
+                            h::Tag::new("breakfast", "Breakfast"),
+                        ])
+                            .label("Amenities")
+                            .selection_mode(SelectionMode::Multiple)
+                            .selected_keys(amenities.iter().cloned())
+                            .description(if amenities.is_empty() {
+                                "Select at least one category".to_owned()
+                            } else {
+                                format!("Selected: {}", amenities.iter().map(SharedString::as_ref).collect::<Vec<_>>().join(", "))
+                            })
+                            .on_selection_change(cx.listener({
+                            let previous = amenities.clone();
+                            move |this, keys: &HashSet<SharedString>, _, cx| {
+                                let next = tag_selection_order(&previous, keys, &["laundry", "fitness", "parking", "pool", "breakfast"]);
+                                this.set_demo_selection("tg-error", next);
+                                cx.notify();
+                            }
+                        }))
+                        .when(amenities.is_empty(), |group| {
+                            group.error_message("Please select at least one category")
+                        })
+                        .into_any_element(), cx),
                 ),
                 (
                     "With List Data",
-                    specimen_body("tg-list", col(vec![h::TagGroup::new(
-                        "tg-list",
-                        ["Design", "Research", "Writing", "Support", "Ops"]
-                            .into_iter()
-                            .map(|name| h::Tag::new(name.to_lowercase(), name))
-                            .collect(),
-                    )
-                    .label("Teams")
-                    .into_any_element()]), cx),
+                    specimen_body("tg-list", gpui::div().w(px(384.)).max_w_full().flex().flex_col().gap(px(16.))
+                        .child(h::TagGroup::new(
+                            "tg-list",
+                            ["Fred", "Michael", "Jane", "Alice", "Bob", "Charlie"]
+                                .into_iter()
+                                .map(|name| h::Tag::new(name.to_lowercase(), name))
+                                .filter(|tag| !removed_members.contains(tag.key()))
+                                .collect(),
+                        )
+                        .label("Team Members")
+                        .selection_mode(SelectionMode::Multiple)
+                        .selected_keys(members.iter().cloned())
+                        .description("Select team members for your project")
+                        .empty_state("No team members")
+                        .tag_content(member_tag("list-member"))
+                        .on_selection_change(cx.listener({
+                            let previous = members.clone();
+                            move |this, keys: &HashSet<SharedString>, _, cx| {
+                                let next = tag_selection_order(&previous, keys, &["fred", "michael", "jane", "alice", "bob", "charlie"]);
+                                this.set_demo_selection("tg-members", next);
+                                cx.notify();
+                            }
+                        }))
+                        .on_remove(cx.listener({
+                            let current = members.clone();
+                            move |this, keys: &HashSet<SharedString>, _, cx| {
+                                this.demo_selections.entry("tg-removed-members").or_default()
+                                    .extend(keys.iter().cloned());
+                                this.set_demo_selection("tg-members",
+                                    current.iter().filter(|key| !keys.contains(*key)).cloned().collect());
+                                cx.notify();
+                            }
+                        })))
+                        .when(!members.is_empty(), |el| el.child(
+                            gpui::div().flex().flex_col().gap(px(8.)).text_size(px(14.)).line_height(px(20.))
+                            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
+                                .text_color(cx.colors().muted).child("Selected:"))
+                            .child(gpui::div().flex().flex_wrap().gap(px(8.))
+                                .children(members.iter().map(|key| {
+                                    let name = title_case(key);
+                                    gpui::div().flex().items_center().gap(px(8.))
+                                        .rounded(px(8.)).bg(cx.colors().surface_tertiary)
+                                        .px(px(8.)).py(px(4.))
+                                        .child(h::Avatar::new(el_id(format!("selected-{key}")))
+                                            .name(name.clone()).size(Size::Sm).sx(|el| el.size(px(16.))))
+                                        .child(name)
+                                })))
+                        ))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Prefix",
-                    specimen_body("tg-prefix", col(vec![h::TagGroup::new(
-                        "tg-prefix",
-                        vec![
-                            h::Tag::new("rust", "Rust").icon(h::icons::CHECK),
-                            h::Tag::new("gpui", "GPUI").icon(h::icons::CHECK),
-                        ],
-                    )
-                    .label("Verified")
-                    .into_any_element()]), cx),
+                    specimen_body("tg-prefix", gpui::div().flex().flex_col().gap(px(32.))
+                        .child(h::TagGroup::new("tg-prefix", vec![
+                            h::Tag::new("news", "News").icon("herogpui/icons/tag-square-article.svg"),
+                            h::Tag::new("travel", "Travel").icon("herogpui/icons/accordion-planet-earth.svg"),
+                            h::Tag::new("gaming", "Gaming").icon("herogpui/icons/tag-rocket.svg"),
+                            h::Tag::new("shopping", "Shopping").icon("herogpui/icons/accordion-shopping-bag.svg"),
+                        ])
+                        .selection_mode(SelectionMode::Single)
+                        .label("With Icons")
+                        .description("Tags with icons"))
+                        .child(h::TagGroup::new("tg-prefix-avatars", vec![
+                            h::Tag::new("fred", "Fred"),
+                            h::Tag::new("michael", "Michael"),
+                            h::Tag::new("jane", "Jane"),
+                        ])
+                        .selection_mode(SelectionMode::Single)
+                        .tag_content(member_tag("prefix-member"))
+                        .label("With Avatars")
+                        .description("Tags with avatars"))
+                        .into_any_element(), cx),
                 ),
                 (
                     "With Remove Button",
-                    "The 24px remove target extends around the 12px icon without changing tag spacing.",
-                    specimen_body("tg-remove-button", col(vec![
-                        spec(
-                            "Default remove button",
-                            h::TagGroup::new("tg-remove-button", tags())
-                                .label("Skills")
-                                .on_remove(cx.listener(
-                                    |this, keys: &HashSet<SharedString>, _, cx| {
-                                        this.tags.retain(|key| !keys.contains(key));
-                                        this.tag_selection.retain(|key| !keys.contains(key));
-                                        cx.notify();
-                                    },
-                                )),
-                            cx,
-                        ),
-                        spec(
-                            "Custom remove button",
-                            {
-                                let custom_tags: Vec<h::Tag> = tags()
-                                    .into_iter()
-                                    .map(|tag| {
-                                        tag.remove_content(|| {
-                                            gpui::div().child("−").into_any_element()
-                                        })
-                                    })
-                                    .collect();
-                                h::TagGroup::new("tg-custom-remove-button", custom_tags)
-                                    .label("Skills")
-                                    .on_remove(cx.listener(
-                                        |this, keys: &HashSet<SharedString>, _, cx| {
-                                            this.tags.retain(|key| !keys.contains(key));
-                                            this.tag_selection.retain(|key| !keys.contains(key));
-                                            cx.notify();
-                                        },
-                                    ))
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                    "The 24px remove target extends around the 12px icon without changing tag spacing. Pressing scales the icon inside that target.",
+                    specimen_body("tg-remove-button", gpui::div().w(px(448.)).max_w_full().flex().flex_col().gap(px(32.))
+                        .child(h::TagGroup::new("tg-remove-button", all_categories().into_iter()
+                            .filter(|tag| !removed_categories.contains(tag.key())).collect())
+                            .label("Default Remove Button")
+                            .description("Click the X to remove tags")
+                            .selection_mode(SelectionMode::Single)
+                            .empty_state("No categories found")
+                            .sx(|el| el.w(px(384.)).max_w_full())
+                            .on_remove(cx.listener(
+                                |this, keys: &HashSet<SharedString>, _, cx| {
+                                    this.demo_selections.entry("tg-removed-categories").or_default()
+                                        .extend(keys.iter().cloned());
+                                    cx.notify();
+                                },
+                            )))
+                        .child(h::TagGroup::new("tg-custom-remove-button",
+                            ["React", "Vue", "Angular", "Svelte"]
+                                .into_iter()
+                                .map(|name| {
+                                    let ink = cx.colors().default.foreground;
+                                    h::Tag::new(name.to_lowercase(), name)
+                                        .remove_content(move || gpui::svg()
+                                            .size(px(12.))
+                                            .text_color(ink)
+                                            .path("herogpui/icons/tag-circle-xmark-fill.svg")
+                                            .into_any_element())
+                                })
+                                .filter(|tag| !removed_frameworks.contains(tag.key()))
+                                .collect())
+                            .label("Custom Remove Button")
+                            .description("Custom remove button with icon")
+                            .selection_mode(SelectionMode::Single)
+                            .empty_state("No frameworks found")
+                            .full_width(true)
+                            .on_remove(cx.listener(
+                                |this, keys: &HashSet<SharedString>, _, cx| {
+                                    this.demo_selections.entry("tg-removed-frameworks").or_default()
+                                        .extend(keys.iter().cloned());
+                                    cx.notify();
+                                },
+                            )))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Hover Colour",
                     "`hover_bg` names a hovered tag's fill and `remove_hover_bg` the remove button's, which stays a circle.",
-                    specimen_body("tg-hover", col(vec![h::TagGroup::new("tg-hover-bg", tags())
+                    specimen_body("tg-hover", col(vec![h::TagGroup::new("tg-hover-bg", tags().into_iter()
+                        .filter(|tag| !hover_removed.contains(tag.key())).collect())
                         .label("Skills")
                         .selection_mode(SelectionMode::Single)
                         .hover_bg(cx.colors().accent.soft())
                         .remove_hover_bg(cx.colors().accent.soft_hover())
                         .on_remove(cx.listener(
                             |this, keys: &HashSet<SharedString>, _, cx| {
-                                this.tags.retain(|key| !keys.contains(key));
-                                this.tag_selection.retain(|key| !keys.contains(key));
+                                this.demo_selections.entry("tg-hover-removed").or_default().extend(keys.iter().cloned());
                                 cx.notify();
                             },
                         ))
@@ -1390,7 +1553,7 @@ impl Gallery {
                         h::TagGroup::new("tg-transitions", tags())
                             .label("Hover or select a skill")
                             .selection_mode(SelectionMode::Single)
-                            .default_selected_keys([SharedString::from("rust")])
+                            .default_selected_keys([SharedString::from("design")])
                             .into_any_element(),
                     ]), cx),
                 ),
@@ -1422,13 +1585,13 @@ impl Gallery {
                 ),
                 (
                     "Removable",
-                    specimen_body("tg-removable", col(vec![h::TagGroup::new("tg-remove", tags())
+                    specimen_body("tg-removable", col(vec![h::TagGroup::new("tg-remove", removable_tags.iter()
+                        .map(|key| h::Tag::new(key.clone(), title_case(key))).collect())
                         .label("Team")
                         .description("Remove a tag to see the group update.")
                         .empty_state("All tags removed")
                         .on_remove(cx.listener(|this, keys: &HashSet<SharedString>, _, cx| {
                             this.tags.retain(|key| !keys.contains(key));
-                            this.tag_selection.retain(|key| !keys.contains(key));
                             cx.notify();
                         }))
                         .into_any_element()]), cx),
@@ -1436,6 +1599,7 @@ impl Gallery {
                 (
                     "Selectable",
                     specimen_body("tg-selectable", col(vec![h::TagGroup::new("tg-select", tags())
+                        .aria_label("Team")
                         .selection_mode(SelectionMode::Multiple)
                         .selected_keys(selection.iter().cloned())
                         .on_selection_change(cx.listener(
@@ -1460,4 +1624,22 @@ impl Gallery {
     }
 
     // -----------------------------------------------------------------------
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tag_group_selection_retains_click_order_and_appends_ranges() {
+        let keys = HashSet::from(["news".into(), "gaming".into(), "travel".into()]);
+        let previous = ["travel".into(), "shopping".into()];
+        let ordered =
+            tag_selection_order(&previous, &keys, &["news", "travel", "gaming", "shopping"]);
+        assert_eq!(
+            ordered.iter().map(SharedString::as_ref).collect::<Vec<_>>(),
+            ["travel", "news", "gaming"]
+        );
+        assert!(tag_selection_order(&ordered, &HashSet::new(), &["news"]).is_empty());
+    }
 }

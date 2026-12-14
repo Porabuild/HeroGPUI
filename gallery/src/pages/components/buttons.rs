@@ -3,6 +3,290 @@
 
 use super::*;
 
+/// The tagged flex-wrap rows start each new line at the leading edge.
+fn button_row(children: Vec<AnyElement>) -> AnyElement {
+    gpui::div()
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap(px(12.))
+        .max_w_full()
+        .children(children)
+        .into_any_element()
+}
+
+fn formatting_group(id: &'static str, include_strike: bool) -> h::ToggleButtonGroup {
+    let mut group = h::ToggleButtonGroup::new(id)
+        .aria_label("Text formatting")
+        .selection_mode(SelectionMode::Multiple)
+        .separators(true);
+    for (key, label, path) in [
+        ("bold", "Bold", "herogpui/icons/toggle-bold.svg"),
+        ("italic", "Italic", "herogpui/icons/toggle-italic.svg"),
+        (
+            "underline",
+            "Underline",
+            "herogpui/icons/toggle-underline.svg",
+        ),
+        (
+            "strikethrough",
+            "Strikethrough",
+            "herogpui/icons/toggle-strikethrough.svg",
+        ),
+    ] {
+        if include_strike || key != "strikethrough" {
+            group = group.child_toggle(
+                h::ToggleButton::new(el_id(format!("{id}-{key}")))
+                    .key(key)
+                    .is_icon_only(true)
+                    .aria_label(label)
+                    .child(gpui::svg().path(path)),
+            );
+        }
+    }
+    group
+}
+
+fn alignment_group(id: &'static str) -> h::ToggleButtonGroup {
+    let mut group = h::ToggleButtonGroup::new(id)
+        .aria_label("Text alignment")
+        .selection_mode(SelectionMode::Single)
+        .separators(true);
+    for (key, label, path) in [
+        ("left", "Left", "herogpui/icons/toggle-text-align-left.svg"),
+        (
+            "center",
+            "Center",
+            "herogpui/icons/toggle-text-align-center.svg",
+        ),
+        (
+            "right",
+            "Right",
+            "herogpui/icons/toggle-text-align-right.svg",
+        ),
+    ] {
+        group = group.child_toggle(
+            h::ToggleButton::new(el_id(format!("{id}-{key}")))
+                .key(key)
+                .aria_label(label)
+                .child(gpui::svg().path(path))
+                .child(label),
+        );
+    }
+    group
+}
+
+fn toggle_example(label: &'static str, group: h::ToggleButtonGroup, cx: &gpui::App) -> AnyElement {
+    gpui::div()
+        .flex()
+        .flex_col()
+        .items_start()
+        .gap(px(8.))
+        .child(
+            gpui::div()
+                .text_size(px(14.))
+                .line_height(px(20.))
+                .text_color(cx.colors().muted)
+                .child(label),
+        )
+        .child(group)
+        .into_any_element()
+}
+
+fn group_icon(id: &'static str, label: &'static str, path: &'static str) -> h::Button {
+    h::Button::new(id)
+        .aria_label(label)
+        .is_icon_only(true)
+        .child(gpui::svg().path(path))
+}
+
+fn group_alignment(prefix: &'static str, justify: bool) -> h::ButtonGroup {
+    let mut group = h::ButtonGroup::new().separators(true);
+    for (key, label, path) in [
+        (
+            "left",
+            "Align left",
+            "herogpui/icons/toggle-text-align-left.svg",
+        ),
+        (
+            "center",
+            "Align center",
+            "herogpui/icons/toggle-text-align-center.svg",
+        ),
+        (
+            "right",
+            "Align right",
+            "herogpui/icons/toggle-text-align-right.svg",
+        ),
+        (
+            "justify",
+            "Justify",
+            "herogpui/icons/group-text-align-justify.svg",
+        ),
+    ] {
+        if justify || key != "justify" {
+            group = group.button(
+                h::Button::new(el_id(format!("{prefix}-{key}")))
+                    .is_icon_only(true)
+                    .aria_label(label)
+                    .child(gpui::svg().path(path)),
+            );
+        }
+    }
+    group
+}
+
+fn group_caption(label: &'static str, group: h::ButtonGroup, cx: &gpui::App) -> AnyElement {
+    gpui::div()
+        .flex()
+        .flex_col()
+        .items_start()
+        .gap(px(8.))
+        .child(
+            gpui::div()
+                .text_size(px(14.))
+                .line_height(px(20.))
+                .text_color(cx.colors().muted)
+                .child(label),
+        )
+        .child(group)
+        .into_any_element()
+}
+
+fn merge_actions() -> h::ButtonGroup {
+    let more = group_icon(
+        "bgu-merge-more",
+        "More options",
+        "herogpui/icons/accordion-chevron-down.svg",
+    )
+    .sx(|el| el.rounded_tl(px(0.)).rounded_bl(px(0.)));
+    let menu = h::Dropdown::uncontrolled("bgu-merge-menu", more, vec![
+        h::MenuItem::new("merge", "Create a merge commit")
+            .description("All commits from this branch will be added to the base branch"),
+        h::MenuItem::new("squash-and-merge", "Squash and merge")
+            .description("The 14 commits from this branch will be combined into one commit in the base branch"),
+        h::MenuItem::new("rebase-and-merge", "Rebase and merge")
+            .description("The 14 commits from this branch will be rebased and added to the base branch"),
+    ]).placement(h::Placement::BottomEnd).panel_max_width(px(290.));
+    h::ButtonGroup::new()
+        .separators(true)
+        .button(h::Button::new("bgu-merge").label("Merge pull request"))
+        .child(menu)
+}
+
+fn group_count(value: &'static str) -> h::Chip {
+    h::Chip::new()
+        .color(Color::Accent)
+        .size(Size::Sm)
+        .variant(h::ChipVariant::Soft)
+        .child(h::ChipLabel::new().child(value))
+}
+
+fn group_actions() -> AnyElement {
+    let group = || {
+        h::ButtonGroup::new()
+            .variant(Variant::Tertiary)
+            .separators(true)
+    };
+    let more = "herogpui/icons/accordion-chevron-down.svg";
+    gpui::div()
+        .flex()
+        .flex_wrap()
+        .max_w_full()
+        .gap_x(px(8.))
+        .gap_y(px(16.))
+        .child(
+            group()
+                .button(
+                    h::Button::new("bgu-fork")
+                        .aria_label("Fork 24")
+                        .child(
+                            gpui::svg()
+                                .path("herogpui/icons/group-code-fork.svg")
+                                .size(px(14.))
+                                .mx(px(-2.)),
+                        )
+                        .child("Fork")
+                        .child(group_count("24")),
+                )
+                .button(group_icon("bgu-fork-more", "More fork options", more)),
+        )
+        .child(
+            group()
+                .button(group_icon(
+                    "bgu-qr",
+                    "Show QR code",
+                    "herogpui/icons/group-qr-code.svg",
+                ))
+                .button(h::Button::new("bgu-scan").label("Scan to pay")),
+        )
+        .child(
+            group()
+                .button(
+                    h::Button::new("bgu-like")
+                        .aria_label("2.4K")
+                        .child(gpui::svg().path("herogpui/icons/group-thumbs-up.svg"))
+                        .child(
+                            gpui::div()
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child("2.4K"),
+                        ),
+                )
+                .button(group_icon(
+                    "bgu-dislike",
+                    "Dislike",
+                    "herogpui/icons/group-thumbs-down.svg",
+                )),
+        )
+        .child(
+            group()
+                .button(
+                    h::Button::new("bgu-star")
+                        .aria_label("Star")
+                        .child(
+                            gpui::svg()
+                                .path("herogpui/icons/group-star.svg")
+                                .size(px(14.))
+                                .mx(px(-2.)),
+                        )
+                        .child("Star"),
+                )
+                .button(
+                    h::Button::new("bgu-star-count")
+                        .aria_label("104")
+                        .padding_x(px(8.))
+                        .child(group_count("104")),
+                ),
+        )
+        .child(
+            group()
+                .button(
+                    h::Button::new("bgu-pin")
+                        .aria_label("Pinned")
+                        .child(gpui::svg().path("herogpui/icons/group-pin.svg"))
+                        .child("Pinned"),
+                )
+                .button(group_icon("bgu-pin-more", "More pin options", more)),
+        )
+        .into_any_element()
+}
+
+/// The multicolor mark needs an image, since GPUI's Svg is a tint mask.
+#[derive(gpui::IntoElement)]
+struct GoogleMark;
+
+impl RenderOnce for GoogleMark {
+    fn render(self, window: &mut gpui::Window, _: &mut gpui::App) -> impl IntoElement {
+        let narrow = window.viewport_size().width < px(640.);
+        gpui::img("herogpui/icons/social-google.svg")
+            .size(px(if narrow { 20. } else { 16. }))
+            .mx(px(-2.))
+            .flex_shrink_0()
+    }
+}
+
 impl Gallery {
     // ---------------------------------------------------------------------------
     // Buttons
@@ -18,15 +302,14 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    // v3's Button is a plain default button; the press handler
-                    // lives in "Press handler" below.
                     specimen_body("btn-usage", row(vec![h::Button::new("btn-usage")
                         .label("Click me")
+                        .on_press(|_, _, _| println!("Button pressed"))
                         .into_any_element()]), cx),
                 ),
                 (
                     "Variants",
-                    row(Variant::ALL
+                    button_row(Variant::ALL
                         .iter()
                         .filter_map(|v| {
                             let key = format!("btn-v-{v:?}");
@@ -37,6 +320,59 @@ impl Gallery {
                             })
                         })
                         .els()),
+                ),
+                (
+                    "Outline Variant",
+                    "Compare a standalone outline with the shared border of three grouped buttons.",
+                    specimen_body(
+                        "btn-outline-variant",
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .items_start()
+                            .gap(px(24.))
+                            .child(
+                                gpui::div()
+                                    .flex()
+                                    .flex_col()
+                                    .items_start()
+                                    .gap(px(8.))
+                                    .child(
+                                        h::a11y::static_text("outline-button-caption", "Button", cx)
+                                            .text_size(px(14.))
+                                            .line_height(px(20.))
+                                            .text_color(cx.colors().muted),
+                                    )
+                                    .child(
+                                        h::Button::new("outline-button")
+                                            .variant(Variant::Outline)
+                                            .label("Outline"),
+                                    ),
+                            )
+                            .child(
+                                gpui::div()
+                                    .flex()
+                                    .flex_col()
+                                    .items_start()
+                                    .gap(px(8.))
+                                    .child(
+                                        h::a11y::static_text("outline-group-caption", "ButtonGroup", cx)
+                                            .text_size(px(14.))
+                                            .line_height(px(20.))
+                                            .text_color(cx.colors().muted),
+                                    )
+                                    .child(
+                                        h::ButtonGroup::new()
+                                            .id("outline-group")
+                                            .variant(Variant::Outline)
+                                            .button(h::Button::new("outline-first").label("First"))
+                                            .button(h::Button::new("outline-second").label("Second"))
+                                            .button(h::Button::new("outline-third").label("Third")),
+                                    ),
+                            )
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "Sizes",
@@ -54,24 +390,24 @@ impl Gallery {
                 ),
                 (
                     "With Icons",
-                    row(vec![
+                    button_row(vec![
                         h::Button::new("btn-i-1").aria_label("Search")
-                            .child(icon(h::icons::GLOBE, cx))
+                            .child(gpui::svg().path(h::icons::GLOBE))
                             .child("Search")
                             .into_any_element(),
                         h::Button::new("btn-i-2").aria_label("Add Member")
                             .variant(Variant::Secondary)
-                            .child(icon(h::icons::PLUS, cx))
+                            .child(gpui::svg().path(h::icons::PLUS))
                             .child("Add Member")
                             .into_any_element(),
                         h::Button::new("btn-i-3").aria_label("Email")
                             .variant(Variant::Tertiary)
-                            .child(icon(h::icons::MAIL, cx))
+                            .child(gpui::svg().path(h::icons::MAIL))
                             .child("Email")
                             .into_any_element(),
                         h::Button::new("btn-i-4").aria_label("Delete")
                             .variant(Variant::Danger)
-                            .child(icon(h::icons::TRASH, cx))
+                            .child(gpui::svg().path(h::icons::TRASH))
                             .child("Delete")
                             .into_any_element(),
                     ]),
@@ -79,20 +415,20 @@ impl Gallery {
                 (
                     "Icon Only",
                     row(vec![
-                        h::Button::new("btn-io-1").aria_label("More")
+                        h::Button::new("btn-io-1").aria_label("More options")
                             .is_icon_only(true)
                             .variant(Variant::Tertiary)
-                            .child(icon(h::icons::ELLIPSIS, cx))
+                            .child(gpui::svg().path(h::icons::ELLIPSIS))
                             .into_any_element(),
                         h::Button::new("btn-io-2").aria_label("Settings")
                             .is_icon_only(true)
                             .variant(Variant::Secondary)
-                            .child(icon(h::icons::GEAR, cx))
+                            .child(gpui::svg().path(h::icons::GEAR))
                             .into_any_element(),
                         h::Button::new("btn-io-3").aria_label("Delete")
                             .is_icon_only(true)
                             .variant(Variant::Danger)
-                            .child(icon(h::icons::TRASH, cx))
+                            .child(gpui::svg().path(h::icons::TRASH))
                             .into_any_element(),
                     ]),
                 ),
@@ -119,27 +455,20 @@ impl Gallery {
                 ),
                 (
                     "Loading State", "The caller owns the pending window: pressing starts an upload and the state resets itself after two seconds.",
-                    specimen_body("btn-loading-state", row(vec![h::Button::new("btn-loading-state").aria_label("Upload File")
+                    specimen_body("btn-loading-state", row(vec![h::Button::new("btn-loading-state")
+                        .aria_label(if self.button_upload_pending { "Uploading..." } else { "Upload File" })
                         .is_pending(self.button_upload_pending)
                         .content(move |state| {
-                            gpui::div()
-                                .flex()
-                                .items_center()
-                                .gap(px(8.))
-                                .when(state.is_pending, |content| {
-                                    content.child(
-                                        h::Spinner::new("btn-loading-state-spinner")
-                                            .size(h::SpinnerSize::Sm)
-                                            .current_color(pending_foreground),
-                                    )
-                                })
-                                .child(if state.is_pending {
-                                    "Uploading..."
-                                } else {
-                                    "Upload File"
-                                })
-                                .into_any_element()
+                            if state.is_pending {
+                                h::Spinner::new("btn-loading-state-spinner")
+                                    .size(h::SpinnerSize::Sm)
+                                    .current_color(pending_foreground)
+                                    .into_any_element()
+                            } else {
+                                gpui::svg().path("herogpui/icons/paperclip.svg").into_any_element()
+                            }
                         })
+                        .child(if self.button_upload_pending { "Uploading..." } else { "Upload File" })
                         .on_press({
                             let gallery = cx.entity().downgrade();
                             move |_, window, cx: &mut gpui::App| {
@@ -188,15 +517,16 @@ impl Gallery {
                         .child(
                             h::Button::new("btn-full-icon").aria_label("With Icon")
                                 .full_width(true)
-                                .child(icon(h::icons::PLUS, cx))
+                                .child(gpui::svg().path(h::icons::PLUS))
                                 .child("With Icon"),
                         )
                         .into_any_element(),
                 ),
                 (
                     "Disabled State",
-                    row(Variant::ALL
+                    button_row(Variant::ALL
                         .iter()
+                        .filter(|v| **v != Variant::DangerSoft)
                         .filter_map(|v| {
                             let key = format!("btn-d-{v:?}");
                             crate::control::specimen_wanted(&key, cx).then(|| {
@@ -209,54 +539,47 @@ impl Gallery {
                         .els()),
                 ),
                 (
-                    "Social Buttons", "Full-width tertiary buttons behind a leading brand mark. The marks are trademarks, so this example shows the same layout with its own glyphs.",
-                    col(vec![
-                        gpui::div()
-                            .flex()
-                            .flex_col()
-                            .w(px(280.))
-                            .gap(px(12.))
-                            .child(
-                                h::Button::new("btn-soc-1").aria_label("Sign in with Email")
-                                    .variant(Variant::Tertiary)
-                                    .full_width(true)
-                                    .child(icon(h::icons::MAIL, cx))
-                                    .child("Sign in with Email"),
-                            )
-                            .child(
-                                h::Button::new("btn-soc-2").aria_label("Sign in with a passkey")
-                                    .variant(Variant::Tertiary)
-                                    .full_width(true)
-                                    .child(icon(h::icons::KEY, cx))
-                                    .child("Sign in with a passkey"),
-                            )
-                            .child(
-                                h::Button::new("btn-soc-3").aria_label("Single sign-on")
-                                    .variant(Variant::Tertiary)
-                                    .full_width(true)
-                                    .child(icon(h::icons::GLOBE, cx))
-                                    .child("Single sign-on"),
-                            )
-                            .into_any_element(),
-                    ]),
+                    "Social Buttons",
+                    gpui::div().flex().flex_col().w_full().max_w(px(320.)).gap(px(12.))
+                        .child(h::Button::new("btn-soc-1").aria_label("Sign in with Google")
+                            .variant(Variant::Tertiary).full_width(true)
+                            .child(GoogleMark).child("Sign in with Google"))
+                        .child(h::Button::new("btn-soc-2").aria_label("Sign in with GitHub")
+                            .variant(Variant::Tertiary).full_width(true)
+                            .child(gpui::svg().path("herogpui/icons/social-github.svg"))
+                            .child("Sign in with GitHub"))
+                        .child(h::Button::new("btn-soc-3").aria_label("Sign in with Apple")
+                            .variant(Variant::Tertiary).full_width(true)
+                            .child(gpui::svg().path("herogpui/icons/social-logo-apple.svg"))
+                            .child("Sign in with Apple"))
+                        .into_any_element(),
                 ),
                 (
-                    "Adding custom variants", "Fix a preset in place: a constructor layers its own radius and emphasis on top of the base, and callers keep the plain `Button` API.",
-                    row({
-                        let custom_button = |id: &'static str, label: &'static str| {
-                            h::Button::new(id)
-                                .label(label)
-                                .variant(Variant::Secondary)
-                                .size(Size::Lg)
-                                .sx(|el| el.rounded_full())
-                        };
-                        vec![
-                            custom_button("btn-custom-primary", "Custom Button")
-                                .into_any_element(),
-                            custom_button("btn-custom-secondary", "Another Preset")
-                                .into_any_element(),
-                        ]
-                    }),
+                    "Adding custom variants",
+                    "A custom primary preset with semibold text, a pill radius and a dark-theme hover fill.",
+                    {
+                        let dark = cx.is_dark_theme();
+                        let button = h::Button::new("btn-custom-primary")
+                            .label("Custom Button")
+                            .height(px(44.)).padding_x(px(24.))
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .sx(|el| el.rounded_full().text_color(gpui::white())
+                                .when(dark, |el| el.bg(gpui::white().alpha(0.10)))
+                                .shadow(vec![
+                                    gpui::BoxShadow {
+                                        color: gpui::black().alpha(0.10),
+                                        offset: gpui::point(px(0.), px(4.)),
+                                        blur_radius: px(6.), spread_radius: px(-1.), inset: false,
+                                    },
+                                    gpui::BoxShadow {
+                                        color: gpui::black().alpha(0.10),
+                                        offset: gpui::point(px(0.), px(2.)),
+                                        blur_radius: px(4.), spread_radius: px(-2.), inset: false,
+                                    },
+                                ]));
+                        if dark { button.hover_bg(gpui::white().alpha(0.15)) } else { button }
+                            .into_any_element()
+                    },
                 ),
                 (
                     "Pixel Geometry", "`width`, `min_width`, `height` and `padding_x` set the box in place of the size ladder. An explicit pixel `width` beats `full_width`, and the pressed skin keeps the fixed box.",
@@ -384,417 +707,276 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    // v3 composes icon+label buttons as children; `content`
-                    // reproduces that order while `label` stays the accessible
-                    // name (v3's `aria-label` on icon-only members). Closest
-                    // glyph substitutions: CodeFork→GitBranch, QrCode→
-                    // LayoutGrid, TextAlignLeft/Right/Justify→TextAlignStart/
-                    // End/Menu. v3's Dropdown around the merge chevron cannot
-                    // compose — `ButtonGroup::button` takes a `Button` only.
                     specimen_body(
                         "bgroup-usage",
-                        {
-                            let fg = cx.colors().foreground;
-                            let accent_fg = cx.colors().accent.foreground;
-                            let icon_only =
-                                |id: &'static str,
-                                 name: &'static str,
-                                 ic: h::IconName,
-                                 sz: Option<f32>,
-                                 color: gpui::Hsla| {
-                                    h::Button::new(id).is_icon_only(true).label(name).content(
-                                        move |_| {
-                                            let icon = h::Icon::new(ic).color(color);
-                                            match sz {
-                                                Some(s) => icon.size(px(s)).into_any_element(),
-                                                None => icon.into_any_element(),
-                                            }
-                                        },
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .items_start()
+                            .max_w_full()
+                            .gap(px(24.))
+                            .child(merge_actions())
+                            .child(group_actions())
+                            .child(
+                                h::ButtonGroup::new()
+                                    .variant(Variant::Tertiary)
+                                    .separators(true)
+                                    .button(
+                                        h::Button::new("bgu-prev")
+                                            .aria_label("Previous")
+                                            .child(
+                                                gpui::svg()
+                                                    .path("herogpui/icons/group-chevron-left.svg")
+                                            )
+                                            .child("Previous")
                                     )
-                                };
-                            let lead = |id: &'static str,
-                                        name: &'static str,
-                                        ic: h::IconName,
-                                        sz: Option<f32>,
-                                        text: &'static str,
-                                        color: gpui::Hsla| {
-                                h::Button::new(id).label(name).content(move |_| {
-                                    let icon = h::Icon::new(ic).color(color);
-                                    let icon = match sz {
-                                        Some(s) => icon.size(px(s)).into_any_element(),
-                                        None => icon.into_any_element(),
-                                    };
-                                    gpui::div()
-                                        .flex()
-                                        .items_center()
-                                        .gap(px(8.))
-                                        .child(icon)
-                                        .child(text)
-                                        .into_any_element()
-                                })
-                            };
-                            gpui::div()
-                                .flex()
-                                .flex_col()
-                                .items_start()
-                                .gap(px(24.))
-                                .child(
-                                    h::ButtonGroup::new()
-                                        .separators(true)
-                                        .button(
-                                            h::Button::new("bgu-merge").label("Merge pull request"),
-                                        )
-                                        .button(icon_only(
-                                            "bgu-merge-more",
-                                            "More options",
-                                            h::IconName::ChevronDown,
-                                            None,
-                                            accent_fg,
-                                        )),
-                                )
-                                .child(
-                                    gpui::div()
-                                        .flex()
-                                        .flex_wrap()
-                                        .gap_x(px(8.))
-                                        .gap_y(px(16.))
-                                        .children(vec![
-                                            h::ButtonGroup::new()
-                                                .variant(Variant::Tertiary)
-                                                .separators(true)
-                                                .button(
-                                                    h::Button::new("bgu-fork")
-                                                        .label("Fork 24")
-                                                        .content(move |_| {
-                                                            gpui::div()
-                                                                .flex()
-                                                                .items_center()
-                                                                .gap(px(8.))
-                                                                .child(
-                                                                    h::Icon::new(
-                                                                        h::IconName::GitBranch,
-                                                                    )
-                                                                    .size(px(14.))
-                                                                    .color(fg),
-                                                                )
-                                                                .child("Fork")
-                                                                .child(
-                                                                    h::Chip::new()
-                                                                        .color(Color::Accent)
-                                                                        .size(Size::Sm)
-                                                                        .variant(
-                                                                            h::ChipVariant::Soft,
-                                                                        )
-                                                                        .child(
-                                                                            h::ChipLabel::new()
-                                                                                .child("24"),
-                                                                        ),
-                                                                )
-                                                                .into_any_element()
-                                                        }),
-                                                )
-                                                .button(icon_only(
-                                                    "bgu-fork-more",
-                                                    "More fork options",
-                                                    h::IconName::ChevronDown,
-                                                    None,
-                                                    fg,
-                                                )),
-                                            h::ButtonGroup::new()
-                                                .variant(Variant::Tertiary)
-                                                .separators(true)
-                                                .button(icon_only(
-                                                    "bgu-qr",
-                                                    "Show QR code",
-                                                    h::IconName::LayoutGrid,
-                                                    None,
-                                                    fg,
-                                                ))
-                                                .button(
-                                                    h::Button::new("bgu-scan").label("Scan to pay"),
-                                                ),
-                                            h::ButtonGroup::new()
-                                                .variant(Variant::Tertiary)
-                                                .separators(true)
-                                                .button(
-                                                    h::Button::new("bgu-like")
-                                                        .label("2.4K")
-                                                        .content(move |_| {
-                                                            gpui::div()
-                                                            .flex()
-                                                            .items_center()
-                                                            .gap(px(8.))
-                                                            .child(
-                                                                h::Icon::new(h::IconName::ThumbsUp)
-                                                                    .color(fg),
-                                                            )
-                                                            .child(
-                                                                gpui::div()
-                                                                    .text_size(px(12.))
-                                                                    .font_weight(
-                                                                        gpui::FontWeight::SEMIBOLD,
-                                                                    )
-                                                                    .child("2.4K"),
-                                                            )
-                                                            .into_any_element()
-                                                        }),
-                                                )
-                                                .button(icon_only(
-                                                    "bgu-dislike",
-                                                    "Dislike",
-                                                    h::IconName::ThumbsDown,
-                                                    None,
-                                                    fg,
-                                                )),
-                                            h::ButtonGroup::new()
-                                                .variant(Variant::Tertiary)
-                                                .separators(true)
-                                                .button(lead(
-                                                    "bgu-star",
-                                                    "Star",
-                                                    h::IconName::Star,
-                                                    Some(14.),
-                                                    "Star",
-                                                    fg,
-                                                ))
-                                                .button(
-                                                    h::Button::new("bgu-star-count")
-                                                        .label("104")
-                                                        .padding_x(px(8.))
-                                                        .content(move |_| {
-                                                            h::Chip::new()
-                                                                .color(Color::Accent)
-                                                                .size(Size::Sm)
-                                                                .variant(h::ChipVariant::Soft)
-                                                                .child(
-                                                                    h::ChipLabel::new()
-                                                                        .child("104"),
-                                                                )
-                                                                .into_any_element()
-                                                        }),
-                                                ),
-                                            h::ButtonGroup::new()
-                                                .variant(Variant::Tertiary)
-                                                .separators(true)
-                                                .button(lead(
-                                                    "bgu-pin",
-                                                    "Pinned",
-                                                    h::IconName::Pin,
-                                                    None,
-                                                    "Pinned",
-                                                    fg,
-                                                ))
-                                                .button(icon_only(
-                                                    "bgu-pin-more",
-                                                    "More pin options",
-                                                    h::IconName::ChevronDown,
-                                                    None,
-                                                    fg,
-                                                )),
-                                        ]),
-                                )
-                                .child(
-                                    h::ButtonGroup::new()
-                                        .variant(Variant::Tertiary)
-                                        .separators(true)
-                                        .button(lead(
-                                            "bgu-prev",
-                                            "Previous",
-                                            h::IconName::ChevronLeft,
-                                            None,
-                                            "Previous",
-                                            fg,
-                                        ))
-                                        .button(h::Button::new("bgu-next").label("Next").content(
-                                            move |_| {
-                                                gpui::div()
-                                                    .flex()
-                                                    .items_center()
-                                                    .gap(px(8.))
-                                                    .child("Next")
-                                                    .child(
-                                                        h::Icon::new(h::IconName::ChevronRight)
-                                                            .color(fg),
-                                                    )
-                                                    .into_any_element()
-                                            },
-                                        )),
-                                )
-                                .child(
-                                    h::ButtonGroup::new()
-                                        .variant(Variant::Tertiary)
-                                        .separators(true)
-                                        .button(lead(
-                                            "bgu-photos",
-                                            "Photos",
-                                            h::IconName::Image,
-                                            None,
-                                            "Photos",
-                                            fg,
-                                        ))
-                                        .button(lead(
-                                            "bgu-videos",
-                                            "Videos",
-                                            h::IconName::Video,
-                                            None,
-                                            "Videos",
-                                            fg,
-                                        ))
-                                        .button(icon_only(
-                                            "bgu-content-more",
-                                            "More options",
-                                            h::IconName::Ellipsis,
-                                            None,
-                                            fg,
-                                        )),
-                                )
-                                .child(
-                                    h::ButtonGroup::new()
-                                        .variant(Variant::Tertiary)
-                                        .separators(true)
-                                        .button(h::Button::new("bgu-left").label("Left"))
-                                        .button(h::Button::new("bgu-center").label("Center"))
-                                        .button(h::Button::new("bgu-right").label("Right")),
-                                )
-                                .child(
-                                    h::ButtonGroup::new()
-                                        .variant(Variant::Tertiary)
-                                        .separators(true)
-                                        .button(icon_only(
-                                            "bgu-align-left",
-                                            "Align left",
-                                            h::IconName::TextAlignStart,
-                                            None,
-                                            fg,
-                                        ))
-                                        .button(icon_only(
-                                            "bgu-align-center",
-                                            "Align center",
-                                            h::IconName::TextAlignCenter,
-                                            None,
-                                            fg,
-                                        ))
-                                        .button(icon_only(
-                                            "bgu-align-right",
-                                            "Align right",
-                                            h::IconName::TextAlignEnd,
-                                            None,
-                                            fg,
-                                        ))
-                                        .button(icon_only(
-                                            "bgu-align-justify",
-                                            "Justify",
-                                            h::IconName::Menu,
-                                            None,
-                                            fg,
-                                        )),
-                                )
-                                .into_any_element()
-                        },
+                                    .button(
+                                        h::Button::new("bgu-next")
+                                            .aria_label("Next")
+                                            .child("Next")
+                                            .child(
+                                                gpui::svg()
+                                                    .path("herogpui/icons/group-chevron-right.svg")
+                                            )
+                                    )
+                            )
+                            .child(
+                                h::ButtonGroup::new()
+                                    .variant(Variant::Tertiary)
+                                    .separators(true)
+                                    .button(
+                                        h::Button::new("bgu-photos")
+                                            .aria_label("Photos")
+                                            .child(
+                                                gpui::svg()
+                                                    .path("herogpui/icons/group-picture.svg")
+                                            )
+                                            .child("Photos")
+                                    )
+                                    .button(
+                                        h::Button::new("bgu-videos")
+                                            .aria_label("Videos")
+                                            .child(
+                                                gpui::svg().path("herogpui/icons/group-video.svg")
+                                            )
+                                            .child("Videos")
+                                    )
+                                    .button(group_icon(
+                                        "bgu-content-more",
+                                        "More options",
+                                        h::icons::ELLIPSIS
+                                    ))
+                            )
+                            .child(
+                                h::ButtonGroup::new()
+                                    .variant(Variant::Tertiary)
+                                    .separators(true)
+                                    .button(h::Button::new("bgu-left").label("Left"))
+                                    .button(h::Button::new("bgu-center").label("Center"))
+                                    .button(h::Button::new("bgu-right").label("Right"))
+                            )
+                            .child(group_alignment("bgu-align", true).variant(Variant::Tertiary))
+                            .into_any_element(),
                         cx
                     ),
                 ),
                 (
                     "Variants",
-                    col(Variant::GROUP
-                        .iter()
-                        .filter_map(|v| {
-                            let key = format!("bgroup-v-{v:?}");
-                            crate::control::specimen_wanted(&key, cx).then(|| {
-                                h::ButtonGroup::new()
-                                    .variant(*v)
-                                    .separators(true)
-                                    .button(
-                                        h::Button::new(el_id(format!("bgv-{v:?}-1"))).label("One"),
-                                    )
-                                    .button(
-                                        h::Button::new(el_id(format!("bgv-{v:?}-2"))).label("Two"),
-                                    )
-                            })
-                        })
-                        .els()),
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(24.))
+                        .children(
+                            Variant::GROUP
+                                .into_iter()
+                                .filter(|v| *v != Variant::DangerSoft)
+                                .filter_map(|v| {
+                                    let key = format!("bgroup-v-{v:?}");
+                                    crate::control::specimen_wanted(&key, cx).then(|| {
+                                        gpui::div()
+                                            .flex()
+                                            .flex_col()
+                                            .items_start()
+                                            .gap(px(8.))
+                                            .child(
+                                                gpui::div()
+                                                    .text_size(px(14.))
+                                                    .line_height(px(20.))
+                                                    .text_color(cx.colors().muted)
+                                                    .child(v.label()),
+                                            )
+                                            .child(
+                                                h::ButtonGroup::new()
+                                                    .variant(v)
+                                                    .separators(true)
+                                                    .button(
+                                                        h::Button::new(el_id(format!(
+                                                            "bgv-{v:?}-1"
+                                                        )))
+                                                        .label("First"),
+                                                    )
+                                                    .button(
+                                                        h::Button::new(el_id(format!(
+                                                            "bgv-{v:?}-2"
+                                                        )))
+                                                        .label("Second"),
+                                                    )
+                                                    .button(
+                                                        h::Button::new(el_id(format!(
+                                                            "bgv-{v:?}-3"
+                                                        )))
+                                                        .label("Third"),
+                                                    ),
+                                            )
+                                    })
+                                })
+                        )
+                        .into_any_element(),
+                ),
+                (
+                    "Danger Soft",
+                    "ButtonGroup also inherits the danger-soft variant from Button.",
+                    specimen_body(
+                        "bgroup-v-DangerSoft",
+                        h::ButtonGroup::new()
+                            .variant(Variant::DangerSoft)
+                            .separators(true)
+                            .button(h::Button::new("bgv-DangerSoft-1").label("First"))
+                            .button(h::Button::new("bgv-DangerSoft-2").label("Second"))
+                            .button(h::Button::new("bgv-DangerSoft-3").label("Third"))
+                            .into_any_element(),
+                        cx
+                    ),
                 ),
                 (
                     "Sizes",
-                    col(Size::ALL
-                        .iter()
-                        .filter_map(|sz| {
+                    gpui::div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(16.))
+                        .children(Size::ALL.into_iter().filter_map(|sz| {
                             let key = format!("bgroup-size-{sz:?}");
                             crate::control::specimen_wanted(&key, cx).then(|| {
-                                h::ButtonGroup::new()
-                                    .variant(Variant::Secondary)
-                                    .size(*sz)
-                                    .separators(true)
-                                    .button(
-                                        h::Button::new(el_id(format!("bgs-{sz:?}-1")))
-                                            .label("Left"),
+                                let label = if sz == Size::Md {
+                                    "Medium (default)"
+                                } else {
+                                    sz.label()
+                                };
+                                gpui::div()
+                                    .flex()
+                                    .flex_col()
+                                    .items_start()
+                                    .gap(px(8.))
+                                    .child(
+                                        gpui::div()
+                                            .text_size(px(14.))
+                                            .line_height(px(20.))
+                                            .text_color(cx.colors().muted)
+                                            .child(label),
                                     )
-                                    .button(
-                                        h::Button::new(el_id(format!("bgs-{sz:?}-2")))
-                                            .label("Middle"),
-                                    )
-                                    .button(
-                                        h::Button::new(el_id(format!("bgs-{sz:?}-3")))
-                                            .label("Right"),
+                                    .child(
+                                        h::ButtonGroup::new()
+                                            .variant(Variant::Secondary)
+                                            .size(sz)
+                                            .separators(true)
+                                            .button(
+                                                h::Button::new(el_id(format!("bgs-{sz:?}-1")))
+                                                    .label("First"),
+                                            )
+                                            .button(
+                                                h::Button::new(el_id(format!("bgs-{sz:?}-2")))
+                                                    .label("Second"),
+                                            )
+                                            .button(
+                                                h::Button::new(el_id(format!("bgs-{sz:?}-3")))
+                                                    .label("Third"),
+                                            ),
                                     )
                             })
-                        })
-                        .els()),
+                        }))
+                        .into_any_element(),
                 ),
                 (
                     "Orientation",
-                    row(vec![
-                        specimen_body(
+                    gpui::div()
+                        .flex()
+                        .items_start()
+                        .gap(px(32.))
+                        .child(specimen_body(
                             "bgroup-orientation-horizontal",
-                            h::ButtonGroup::new()
-                                .variant(Variant::Secondary)
-                                .separators(true)
-                                .button(h::Button::new("bgo-l").label("Left"))
-                                .button(h::Button::new("bgo-c").label("Center"))
-                                .button(h::Button::new("bgo-r").label("Right"))
-                                .into_any_element(),
+                            group_caption(
+                                "Horizontal",
+                                group_alignment("bgo", true).variant(Variant::Tertiary),
+                                cx
+                            ),
                             cx
-                        ),
-                        specimen_body(
+                        ))
+                        .child(specimen_body(
                             "bgroup-orientation-vertical",
-                            h::ButtonGroup::new()
-                                .variant(Variant::Secondary)
-                                .orientation(Orientation::Vertical)
-                                .separators(true)
-                                .button(h::Button::new("bgv-top").label("Top"))
-                                .button(h::Button::new("bgv-mid").label("Middle"))
-                                .button(h::Button::new("bgv-bot").label("Bottom"))
-                                .into_any_element(),
+                            group_caption(
+                                "Vertical",
+                                group_alignment("bgv", true)
+                                    .variant(Variant::Tertiary)
+                                    .orientation(Orientation::Vertical)
+                                    .sx(|el| el.self_center()),
+                                cx
+                            ),
                             cx
-                        ),
-                    ]),
+                        ))
+                        .into_any_element(),
                 ),
                 (
                     "With Icons",
                     specimen_body(
                         "bgroup-icons",
-                        row(vec![h::ButtonGroup::new()
-                            .variant(Variant::Tertiary)
-                            .separators(true)
-                            .button(
-                                h::Button::new("bgi-1")
-                                    .aria_label("Fork")
-                                    .child(icon(h::icons::COPY, cx))
-                                    .child("Fork"),
-                            )
-                            .button(
-                                h::Button::new("bgi-2")
-                                    .aria_label("Star")
-                                    .child(icon(h::icons::PLUS, cx))
-                                    .child("Star"),
-                            )
-                            .button(
-                                h::Button::new("bgi-3")
-                                    .aria_label("More")
-                                    .is_icon_only(true)
-                                    .child(icon(h::icons::ELLIPSIS, cx)),
-                            )
-                            .into_any_element()]),
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(24.))
+                            .child(group_caption(
+                                "With icons",
+                                h::ButtonGroup::new()
+                                    .variant(Variant::Secondary)
+                                    .separators(true)
+                                    .button(
+                                        h::Button::new("bgi-search")
+                                            .aria_label("Search")
+                                            .child(gpui::svg().path(h::icons::GLOBE))
+                                            .child("Search")
+                                    )
+                                    .button(
+                                        h::Button::new("bgi-add")
+                                            .aria_label("Add")
+                                            .child(gpui::svg().path(h::icons::PLUS))
+                                            .child("Add")
+                                    )
+                                    .button(
+                                        h::Button::new("bgi-delete")
+                                            .aria_label("Delete")
+                                            .child(gpui::svg().path(h::icons::TRASH))
+                                            .child("Delete")
+                                    ),
+                                cx
+                            ))
+                            .child(group_caption(
+                                "Icon only buttons",
+                                h::ButtonGroup::new()
+                                    .variant(Variant::Tertiary)
+                                    .separators(true)
+                                    .button(group_icon(
+                                        "bgi-search-only",
+                                        "Search",
+                                        h::icons::GLOBE
+                                    ))
+                                    .button(group_icon("bgi-add-only", "Add", h::icons::PLUS))
+                                    .button(group_icon(
+                                        "bgi-delete-only",
+                                        "Delete",
+                                        h::icons::TRASH
+                                    )),
+                                cx
+                            ))
+                            .into_any_element(),
                         cx
                     ),
                 ),
@@ -816,36 +998,7 @@ impl Gallery {
                                     .button(h::Button::new("bgf-2").label("Second"))
                                     .button(h::Button::new("bgf-3").label("Third")),
                             )
-                            .child({
-                                let foreground = cx.colors().accent.foreground;
-                                let align =
-                                    |id: &'static str, name: &'static str, icon: h::IconName| {
-                                        h::Button::new(id)
-                                            .is_icon_only(true)
-                                            .aria_label(name)
-                                            .child(
-                                                h::Icon::new(icon).size(px(16.)).color(foreground),
-                                            )
-                                    };
-                                h::ButtonGroup::new()
-                                    .full_width(true)
-                                    .separators(true)
-                                    .button(align(
-                                        "bgf-left",
-                                        "Align left",
-                                        h::IconName::TextAlignStart,
-                                    ))
-                                    .button(align(
-                                        "bgf-center",
-                                        "Align center",
-                                        h::IconName::TextAlignCenter,
-                                    ))
-                                    .button(align(
-                                        "bgf-right",
-                                        "Align right",
-                                        h::IconName::TextAlignEnd,
-                                    ))
-                            })
+                            .child(group_alignment("bgf", false).full_width(true))
                             .into_any_element(),
                         cx
                     ),
@@ -854,13 +1007,57 @@ impl Gallery {
                     "Disabled State",
                     specimen_body(
                         "bgroup-disabled",
-                        row(vec![h::ButtonGroup::new()
-                            .variant(Variant::Secondary)
-                            .is_disabled(true)
-                            .separators(true)
-                            .button(h::Button::new("bgd2-1").label("One"))
-                            .button(h::Button::new("bgd2-2").label("Two"))
-                            .into_any_element()]),
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(24.))
+                            .children(
+                                [
+                                    ("All buttons disabled", false),
+                                    ("Group disabled, but one button overrides", true),
+                                ]
+                                .into_iter()
+                                .map(|(label, enabled)| {
+                                    let third = h::Button::new(el_id(format!("bgd-{enabled}-3")));
+                                    gpui::div()
+                                        .flex()
+                                        .flex_col()
+                                        .items_start()
+                                        .gap(px(8.))
+                                        .child(
+                                            gpui::div()
+                                                .text_size(px(14.))
+                                                .line_height(px(20.))
+                                                .text_color(cx.colors().muted)
+                                                .child(label),
+                                        )
+                                        .child(
+                                            h::ButtonGroup::new()
+                                                .is_disabled(true)
+                                                .separators(true)
+                                                .button(
+                                                    h::Button::new(el_id(format!(
+                                                        "bgd-{enabled}-1"
+                                                    )))
+                                                    .label("First"),
+                                                )
+                                                .button(
+                                                    h::Button::new(el_id(format!(
+                                                        "bgd-{enabled}-2"
+                                                    )))
+                                                    .label("Second"),
+                                                )
+                                                .button(if enabled {
+                                                    third
+                                                        .is_disabled(false)
+                                                        .label("Third (enabled)")
+                                                } else {
+                                                    third.label("Third")
+                                                }),
+                                        )
+                                })
+                            )
+                            .into_any_element(),
                         cx
                     ),
                 ),
@@ -868,14 +1065,11 @@ impl Gallery {
                     "Without Separator",
                     specimen_body(
                         "bgroup-without-separator",
-                        row(vec![h::ButtonGroup::new()
-                        .variant(Variant::Secondary)
-                        // v3: omit the `<ButtonGroup.Separator />` child
-                        // composition — the port's default draws no dividers.
-                        .button(h::Button::new("bgn-1").label("One"))
-                        .button(h::Button::new("bgn-2").label("Two"))
-                        .button(h::Button::new("bgn-3").label("Three"))
-                        .into_any_element()]),
+                        h::ButtonGroup::new()
+                            .button(h::Button::new("bgn-1").label("First"))
+                            .button(h::Button::new("bgn-2").label("Second"))
+                            .button(h::Button::new("bgn-3").label("Third"))
+                            .into_any_element(),
                         cx
                     ),
                 ),
@@ -996,232 +1190,126 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    // v3: a heart icon before the "Like" label. `content`
-                    // owns the row so the icon leads and `label` still names
-                    // the toggle for assistive technology.
                     specimen_body("toggle-usage", row(vec![h::ToggleButton::new("tb-usage")
-                        .label("Like")
-                        .content(|_| {
-                            gpui::div()
-                                .flex()
-                                .items_center()
-                                .gap(px(8.))
-                                .child(h::Icon::new(h::IconName::Heart))
-                                .child("Like")
-                                .into_any_element()
-                        })
-                        .into_any_element()]), cx),
+                        .aria_label("Like")
+                        .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                        .child("Like").into_any_element()]), cx),
                 ),
                 (
                     "Variants",
                     specimen_body("toggle-variants", row(vec![
-                        h::ToggleButton::new("tb-v-default")
-                            .label("Default")
-                            .default_selected(true)
-                            .into_any_element(),
-                        h::ToggleButton::new("tb-v-ghost")
-                            .label("Ghost")
-                            .variant(h::ToggleVariant::Ghost)
-                            .default_selected(true)
-                            .into_any_element(),
+                        h::ToggleButton::new("tb-v-default").aria_label("Default")
+                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                            .child("Default").into_any_element(),
+                        h::ToggleButton::new("tb-v-ghost").aria_label("Ghost").variant(h::ToggleVariant::Ghost)
+                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                            .child("Ghost").into_any_element(),
                     ]), cx),
                 ),
                 (
                     "Icon Only",
                     specimen_body("toggle-icon-only", row(vec![
-                        h::ToggleButton::new("tb-io-1")
-                            .is_icon_only(true)
-                                    .aria_label("Show")
-                            .default_selected(true)
-                            .child(icon(h::icons::EYE, cx))
-                            .into_any_element(),
-                        h::ToggleButton::new("tb-io-2")
-                            .is_icon_only(true)
-                                    .aria_label("Copy")
-                            .child(icon(h::icons::COPY, cx))
-                            .into_any_element(),
-                        h::ToggleButton::new("tb-io-3")
-                            .is_icon_only(true)
-                                    .aria_label("Search")
-                            .child(icon(h::icons::SEARCH, cx))
-                            .into_any_element(),
+                        h::ToggleButton::new("tb-io-1").is_icon_only(true).aria_label("Like")
+                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg")).into_any_element(),
+                        h::ToggleButton::new("tb-io-2").is_icon_only(true).aria_label("Bookmark")
+                            .variant(h::ToggleVariant::Ghost)
+                            .child(gpui::svg().path("herogpui/icons/toggle-bookmark.svg")).into_any_element(),
                     ]), cx),
                 ),
                 (
                     "Sizes",
-                    row(Size::ALL
-                        .iter()
-                        .filter_map(|sz| {
+                    {
+                        let mut labels = Vec::new();
+                        let mut icons = Vec::new();
+                        for (sz, label) in Size::ALL.into_iter().filter_map(|sz| {
                             let key = format!("toggle-size-{sz:?}");
-                            crate::control::specimen_wanted(&key, cx).then(|| {
-                                h::ToggleButton::new(el_id(format!("tb-sz-{sz:?}")))
-                                    .label(sz.label())
-                                    .size(*sz)
-                                    .default_selected(true)
-                            })
-                        })
-                        .els()),
+                            crate::control::specimen_wanted(&key, cx).then(|| (sz, sz.label()))
+                        }) {
+                                labels.push(h::ToggleButton::new(el_id(format!("tb-sz-{sz:?}")))
+                                    .aria_label(label).size(sz)
+                                    .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                                    .child(label).into_any_element());
+                                icons.push(h::ToggleButton::new(el_id(format!("tb-icon-sz-{sz:?}")))
+                                    .aria_label("Like").is_icon_only(true).size(sz)
+                                    .child(gpui::svg().path("herogpui/icons/toggle-heart.svg")).into_any_element());
+                        }
+                        gpui::div().flex().flex_col().items_start().gap(px(24.))
+                            .child(row(labels)).child(row(icons)).into_any_element()
+                    },
                 ),
                 (
                     "Orientation",
-                    row(vec![specimen_body("toggle-orientation-horizontal", h::ToggleButtonGroup::new("toggle-orientation-horizontal")
-                            .separators(true)
-                            .child_toggle(h::ToggleButton::new("tbo-h-1").label("Day"))
-                            .child_toggle(h::ToggleButton::new("tbo-h-2").label("Week"))
-                            .child_toggle(h::ToggleButton::new("tbo-h-3").label("Month"))
-                            .into_any_element(), cx),
-                        specimen_body("toggle-orientation-vertical", h::ToggleButtonGroup::new("toggle-orientation-vertical")
-                            .orientation(Orientation::Vertical)
-                            .separators(true)
-                            .child_toggle(h::ToggleButton::new("tbo-v-1").label("Day"))
-                            .child_toggle(h::ToggleButton::new("tbo-v-2").label("Week"))
-                            .child_toggle(h::ToggleButton::new("tbo-v-3").label("Month"))
-                            .into_any_element(), cx),
-                    ]),
+                    gpui::div().flex().items_start().gap(px(32.))
+                        .child(specimen_body("toggle-orientation-horizontal", toggle_example(
+                            "Horizontal", formatting_group("toggle-orientation-horizontal", false), cx,
+                        ), cx))
+                        .child(specimen_body("toggle-orientation-vertical", toggle_example(
+                            "Vertical", formatting_group("toggle-orientation-vertical", false)
+                                .orientation(Orientation::Vertical), cx,
+                        ), cx))
+                        .into_any_element(),
                 ),
                 (
                     "Full Width",
                     specimen_body("toggle-full-width", gpui::div()
                         .w_full().max_w(px(448.)).flex().flex_col().gap(px(12.))
-                        .child(
-                            h::ToggleButtonGroup::new("toggle-format-full-width")
-                                .full_width(true)
-                                .selection_mode(SelectionMode::Multiple)
-                                .separators(true)
-                                .child_toggle(h::ToggleButton::new("tbf-bold").is_icon_only(true).aria_label("Bold").child(h::Icon::new(h::IconName::Bold)))
-                                .child_toggle(h::ToggleButton::new("tbf-italic").is_icon_only(true).aria_label("Italic").child(h::Icon::new(h::IconName::Italic)))
-                                .child_toggle(h::ToggleButton::new("tbf-underline").is_icon_only(true).aria_label("Underline").child(h::Icon::new(h::IconName::Underline)))
-                                .child_toggle(h::ToggleButton::new("tbf-strike").is_icon_only(true).aria_label("Strikethrough").child(h::Icon::new(h::IconName::Strikethrough))),
-                        )
-                        .child(
-                            h::ToggleButtonGroup::new("toggle-full-width")
-                                .full_width(true)
-                                .separators(true)
-                                .child_toggle(h::ToggleButton::new("tbf-1").aria_label("Left").child(h::Icon::new(h::IconName::TextAlignStart)).child("Left"))
-                                .child_toggle(h::ToggleButton::new("tbf-2").aria_label("Center").child(h::Icon::new(h::IconName::TextAlignCenter)).child("Center"))
-                                .child_toggle(h::ToggleButton::new("tbf-3").aria_label("Right").child(h::Icon::new(h::IconName::TextAlignEnd)).child("Right")),
-                        )
+                        .child(formatting_group("toggle-format-full-width", true).full_width(true))
+                        .child(alignment_group("toggle-full-width").full_width(true))
                         .into_any_element(), cx),
                 ),
                 (
                     "Disabled",
                     specimen_body("toggle-disabled", row(vec![
-                        h::ToggleButton::new("tb-dis-1")
-                            .label("Off")
-                            .is_disabled(true)
-                            .into_any_element(),
-                        h::ToggleButton::new("tb-dis-2")
-                            .label("On")
-                            .is_selected(true)
-                            .is_disabled(true)
-                            .into_any_element(),
+                        h::ToggleButton::new("tb-dis-1").aria_label("Like").is_disabled(true)
+                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                            .child("Like").into_any_element(),
+                        h::ToggleButton::new("tb-dis-2").aria_label("Like").default_selected(true).is_disabled(true)
+                            .child(gpui::svg().path("herogpui/icons/toggle-heart-fill.svg"))
+                            .child("Like").into_any_element(),
                     ]), cx),
                 ),
                 (
                     "Without Separator",
-                    specimen_body("toggle-without-separator", row(vec![h::ToggleButtonGroup::new("toggle-without-separator")
-                        // v3: omit the `<ToggleButtonGroup.Separator />` child
-                        // composition — the port's default draws no dividers.
-                        .child_toggle(h::ToggleButton::new("tbn-1").label("One"))
-                        .child_toggle(h::ToggleButton::new("tbn-2").label("Two"))
-                        .child_toggle(h::ToggleButton::new("tbn-3").label("Three"))
-                        .into_any_element()]), cx),
+                    specimen_body("toggle-without-separator",
+                        formatting_group("toggle-without-separator", true)
+                            .separators(false)
+                            .into_any_element(), cx),
                 ),
                 (
-                    "Detached", "`is_detached` separates the buttons with gaps instead of connecting them; the attached icon group above the detached one shows the default for contrast.",
-                    specimen_body("toggle-detached", col(vec![
-                        h::ToggleButtonGroup::new("toggle-attached")
-                            .separators(true)
-                            .child_toggle(
-                                h::ToggleButton::new("tbatt-1")
-                                    .is_icon_only(true)
-                                    .aria_label("Favorite")
-                                    .child(icon(h::icons::HEART, cx)),
-                            )
-                            .child_toggle(
-                                h::ToggleButton::new("tbatt-2")
-                                    .is_icon_only(true)
-                                    .aria_label("Settings")
-                                    .child(icon(h::icons::GEAR, cx)),
-                            )
-                            .child_toggle(
-                                h::ToggleButton::new("tbatt-3")
-                                    .is_icon_only(true)
-                                    .aria_label("Mail")
-                                    .child(icon(h::icons::MAIL, cx)),
-                            )
-                            .into_any_element(),
-                        h::ToggleButtonGroup::new("toggle-detached")
-                            .is_detached(true)
-                            .child_toggle(
-                                h::ToggleButton::new("tbd-1")
-                                    .is_icon_only(true)
-                                    .aria_label("Favorite")
-                                    .child(icon(h::icons::HEART, cx)),
-                            )
-                            .child_toggle(
-                                h::ToggleButton::new("tbd-2")
-                                    .is_icon_only(true)
-                                    .aria_label("Settings")
-                                    .child(icon(h::icons::GEAR, cx)),
-                            )
-                            .child_toggle(
-                                h::ToggleButton::new("tbd-3")
-                                    .is_icon_only(true)
-                                    .aria_label("Mail")
-                                    .child(icon(h::icons::MAIL, cx)),
-                            )
-                            .into_any_element(),
-                    ]), cx),
+                    "Detached",
+                    specimen_body("toggle-detached", gpui::div().flex().flex_col().gap(px(24.))
+                        .child(toggle_example("Attached (default)", formatting_group("toggle-attached", true), cx))
+                        .child(toggle_example("Detached", formatting_group("toggle-detached", true).is_detached(true), cx))
+                        .into_any_element(), cx),
                 ),
                 (
-                    "Selection Mode", "Single: exactly one member stays selected.",
-                    specimen_body("toggle-selection-mode", col(vec![
-                        h::ToggleButtonGroup::new("toggle-selection-single")
-                            .selection_mode(SelectionMode::Single)
-                            .separators(true)
-                            .child_toggle(h::ToggleButton::new("tbsm-s-1").key("a").label("A"))
-                            .child_toggle(h::ToggleButton::new("tbsm-s-2").key("b").label("B"))
-                            .child_toggle(h::ToggleButton::new("tbsm-s-3").key("c").label("C"))
-                            .into_any_element(),
-                        para("Multiple: any number of members can be selected.", cx),
-                        h::ToggleButtonGroup::new("toggle-selection-multiple")
-                            .selection_mode(SelectionMode::Multiple)
-                            .separators(true)
-                            .child_toggle(h::ToggleButton::new("tbsm-m-1").key("a").label("A"))
-                            .child_toggle(h::ToggleButton::new("tbsm-m-2").key("b").label("B"))
-                            .child_toggle(h::ToggleButton::new("tbsm-m-3").key("c").label("C"))
-                            .into_any_element(),
-                    ]), cx),
+                    "Selection Mode",
+                    specimen_body("toggle-selection-mode", gpui::div().flex().flex_col().gap(px(24.))
+                        .child(toggle_example("Single selection", alignment_group("toggle-selection-single")
+                            .default_selected_keys(["center"]), cx))
+                        .child(toggle_example("Multiple selection", formatting_group("toggle-selection-multiple", true)
+                            .default_selected_keys(["bold", "underline"]), cx))
+                        .into_any_element(), cx),
                 ),
                 (
                     "Controlled",
-                    specimen_body("toggle-controlled", col(vec![
-                        h::ToggleButton::new("tb-like")
-                            .label(if liked { "Liked" } else { "Like" })
-                            .is_selected(liked)
-                            .child(icon(
-                                if liked {
-                                    h::icons::HEART_FILL
-                                } else {
-                                    h::icons::HEART
-                                },
-                                cx,
-                            ))
-                            .on_change(cx.listener(|this, v: &bool, _, cx| {
-                                this.toggle_like = *v;
-                                cx.notify();
-                            }))
-                            .into_any_element(),
-                        para(
-                            if liked {
-                                "Status: selected"
-                            } else {
-                                "Status: not selected"
-                            },
-                            cx,
-                        ),
-                    ]), cx),
+                    {
+                        let label = if liked { "Liked" } else { "Like" };
+                        specimen_body("toggle-controlled", gpui::div().flex().flex_col().items_start().gap(px(16.))
+                            .child(h::ToggleButton::new("tb-like").aria_label(label)
+                                .is_selected(liked)
+                                .child(gpui::svg().path(if liked { "herogpui/icons/toggle-heart-fill.svg" } else { "herogpui/icons/toggle-heart.svg" }))
+                                .child(label)
+                                .on_change(cx.listener(|this, v: &bool, _, cx| {
+                                    this.toggle_like = *v;
+                                    cx.notify();
+                                })))
+                            .child(gpui::div().flex().text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted)
+                                .child("Status: ")
+                                .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
+                                    .child(if liked { "Selected" } else { "Not selected" })))
+                            .into_any_element(), cx)
+                    },
                 ),
                 (
                     "Hover Colour",
@@ -1234,6 +1322,7 @@ impl Gallery {
                 (
                     "Single selection",
                     specimen_body("toggle-single-selection", row(vec![h::ToggleButtonGroup::new("toggle-single")
+                        .aria_label("Text alignment")
                         .selection_mode(SelectionMode::Single)
                         .separators(true)
                         .selected_keys(single.into_iter().collect::<Vec<_>>())
@@ -1253,6 +1342,7 @@ impl Gallery {
                 (
                     "Multiple selection",
                     specimen_body("toggle-multiple-selection", row(vec![h::ToggleButtonGroup::new("toggle-multiple")
+                        .aria_label("Text formatting")
                         .selection_mode(SelectionMode::Multiple)
                         .separators(true)
                         .selected_keys(multiple.iter().cloned().collect::<Vec<_>>())
@@ -1277,6 +1367,7 @@ impl Gallery {
                     "Default Selected Keys", "Uncontrolled: `defaultSelectedKeys` seeds the group's own selection, and the group keeps ownership from there — clicking a member still toggles it.",
                     specimen_body("toggle-default-selected-keys", col(vec![
                         h::ToggleButtonGroup::new("toggle-default-single")
+                            .aria_label("Text alignment")
                             .selection_mode(SelectionMode::Single)
                             .separators(true)
                             .default_selected_keys(["center"])
@@ -1296,6 +1387,7 @@ impl Gallery {
                             .into_any_element(),
                         para("Multiple: any number of members can be selected.", cx),
                         h::ToggleButtonGroup::new("toggle-default-multiple")
+                            .aria_label("Text formatting")
                             .selection_mode(SelectionMode::Multiple)
                             .separators(true)
                             .default_selected_keys(["bold", "underline"])
@@ -1319,6 +1411,7 @@ impl Gallery {
                     "Vertical",
                     specimen_body("toggle-vertical", row(vec![
                         h::ToggleButtonGroup::new("toggle-vertical")
+                            .aria_label("Vertical position")
                             .orientation(Orientation::Vertical)
                             .separators(true)
                             .child_toggle(h::ToggleButton::new("tbv-1").label("Top"))

@@ -5,6 +5,7 @@
 // consecutive walks agree on a node count > 8.
 //
 //   ax_dump tree  <pid> [--settle-ms N]
+//   ax_dump active <pid>         # read focus without moving it
 //   ax_dump focus <pid> <path>   # path like "0,5,2" (indices from the window)
 //   ax_dump press <pid> <path>
 //
@@ -148,7 +149,7 @@ func trustedOrExit() {
 
 let args = Array(CommandLine.arguments.dropFirst())
 guard let command = args.first else {
-    FileHandle.standardError.write("usage: ax_dump tree|focus|press <pid> [path] [--settle-ms N]\n".data(using: .utf8)!)
+    FileHandle.standardError.write("usage: ax_dump tree|active|focus|press <pid> [path] [--settle-ms N]\n".data(using: .utf8)!)
     exit(64)
 }
 
@@ -185,6 +186,37 @@ case "tree":
     emitJSON(["trusted": true, "nodes": lastNodes, "node_count": lastCount, "settled": false])
     exit(0)
 
+case "active":
+    guard args.count == 2, let pid = Int32(args[1]) else { exit(64) }
+    trustedOrExit()
+    let app = appElement(pid)
+    var result: [String: Any] = ["frontmost": scalar(attr(app, kAXFrontmostAttribute))]
+    if let window = firstWindow(app) {
+        // AccessKit can expose the window as AXFocusedUIElement while
+        // reporting AXFocused on one of its descendants. Keep both facts.
+        if let focused = attr(app, kAXFocusedUIElementAttribute),
+           CFGetTypeID(focused) == AXUIElementGetTypeID() {
+            result["appRole"] = scalar(attr(focused as! AXUIElement, kAXRoleAttribute))
+        }
+        var matches: [[String: Any]] = []
+        func visit(_ element: AXUIElement) {
+            if attr(element, kAXFocusedAttribute) as? Bool == true {
+                var node: [String: Any] = [:]
+                node["role"] = scalar(attr(element, kAXRoleAttribute))
+                node["title"] = scalar(attr(element, kAXTitleAttribute))
+                node["description"] = scalar(attr(element, kAXDescriptionAttribute))
+                node["placeholder"] = scalar(attr(element, kAXPlaceholderValueAttribute))
+                if let label = titleElementText(element) { node["titleElement"] = label }
+                matches.append(node)
+            }
+            for child in childrenOf(element) { visit(child) }
+        }
+        for child in childrenOf(window) { visit(child) }
+        result["matches"] = matches
+    }
+    emitJSON(result)
+    exit(0)
+
 case "focus", "press":
     guard args.count >= 3, let pid = Int32(args[1]) else { exit(64) }
     let path = args[2]
@@ -194,21 +226,20 @@ case "focus", "press":
         FileHandle.standardError.write("ax_dump: cannot resolve path \(path)\n".data(using: .utf8)!)
         exit(4)
     }
+    let result: AXError
     if command == "focus" {
-        AXUIElementSetAttributeValue(target, kAXFocusedAttribute as CFString, kCFBooleanTrue)
+        result = AXUIElementSetAttributeValue(target, kAXFocusedAttribute as CFString, kCFBooleanTrue)
     } else {
-        AXUIElementPerformAction(target, kAXPressAction as CFString)
+        result = AXUIElementPerformAction(target, kAXPressAction as CFString)
     }
-    Thread.sleep(forTimeInterval: 0.3)
+    if result == .success { Thread.sleep(forTimeInterval: 0.3) }
+    var response = nodeDict(target, [])
+    response["actionResult"] = result.rawValue
     if command == "focus" {
-        if let focused = attr(app, kAXFocusedUIElementAttribute) {
-            emitJSON(nodeDict(focused as! AXUIElement, []))
-        } else {
-            emitJSON(["role": NSNull()])
-        }
-    } else {
-        emitJSON(nodeDict(target, []))
+        let focused = attr(app, kAXFocusedUIElementAttribute)
+        response["targetFocused"] = focused.map { CFEqual($0, target) } ?? false
     }
+    emitJSON(response)
 
 default:
     FileHandle.standardError.write("ax_dump: unknown command \(command)\n".data(using: .utf8)!)

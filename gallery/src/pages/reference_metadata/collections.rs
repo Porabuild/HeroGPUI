@@ -110,10 +110,10 @@ const DROPDOWN_API: &[ApiDoc] = &[
         prop: "className",
         ty: "string",
         default: "—",
-        description: "Additional CSS classes for the popover.",
+        description: "Limit the panel width within the viewport gutters. Arbitrary CSS classes are not supported.",
         rust_owner: "Dropdown",
-        rust: "—",
-        status: ImplementationStatus::Unavailable,
+        rust: "panel_max_width(px)",
+        status: ImplementationStatus::Partial,
     },
     ApiDoc {
         owner: "Dropdown.Popover",
@@ -564,7 +564,7 @@ const DROPDOWN_STATES: &[StateDoc] = &[
     StateDoc {
         state: "Selected",
         selector: "[data-selected=\"true\"] / aria-selected",
-        description: "Item is selected in single or multiple mode.",
+        description: "Space selects an item in single or multiple mode and leaves the menu open. Enter selects and closes.",
         rust: "selected_keys + selection_mode",
         status: ImplementationStatus::Implemented,
     },
@@ -596,7 +596,7 @@ const DROPDOWN_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".dropdown__trigger",
         value: "inline-block; outline-none; cursor-interactive",
-        description: "Trigger base, cursor and focus surface.",
+        description: "Trigger base and cursor. Enter and Escape restore keyboard focus to the opening control when available.",
         rust: "Dropdown::render trigger_wrap + cursor_pointer",
         status: ImplementationStatus::Partial,
     },
@@ -759,7 +759,7 @@ const LIST_BOX_REQUIRED_PARTS: &[&str] = &[
 ];
 
 const LIST_BOX_API: &[ApiDoc] = &[
-    ApiDoc { owner: "ListBox", prop: "selectionMode", ty: "\"none\" | \"single\" | \"multiple\"", default: "\"none\"", description: "Chooses inert, single, or multiple selection semantics; the wrapper sets no default, so the pinned React Stately one applies.", rust_owner: "ListBox", rust: "selection_mode(SelectionMode)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "ListBox", prop: "selectionMode", ty: "\"none\" | \"single\" | \"multiple\"", default: "\"none\"", description: "Multiple mode marks the list as multiselectable. Virtual positions count disabled options and skip headings and separators.", rust_owner: "ListBox", rust: "selection_mode(SelectionMode)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListBox", prop: "selectedKeys", ty: "Selection", default: "—", description: "Controlled selected keys; the owner must accept reported changes.", rust_owner: "ListBox", rust: "selected_keys(keys)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListBox", prop: "defaultSelectedKeys", ty: "Selection", default: "—", description: "Seeds the list's uncontrolled selected-key set once.", rust_owner: "ListBox", rust: "default_selected_keys(keys)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListBox", prop: "onSelectionChange", ty: "(keys: Selection) => void", default: "—", description: "Reports the complete selected-key set after pointer and keyboard changes.", rust_owner: "ListBox", rust: "on_selection_change(callback)", status: ImplementationStatus::Implemented },
@@ -774,7 +774,7 @@ const LIST_BOX_API: &[ApiDoc] = &[
     ApiDoc { owner: "ListBox", prop: "renderEmptyState", ty: "(props: ListBoxRenderProps) => ReactNode", default: "—", description: "An empty collection renders no synthetic option and has no empty-state slot.", rust_owner: "ListBox", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "ListBox", prop: "layout / orientation", ty: "\"stack\" | \"grid\" / Orientation", default: "\"stack\" / \"vertical\"", description: "This port exposes the pinned vertical stack layout only.", rust_owner: "ListBox", rust: "fixed vertical stack", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "ListBox", prop: "children", ty: "ReactNode", default: "—", description: "Items, sections, and separators are supplied as the constructor collection.", rust_owner: "ListBox", rust: "new(id, items)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ListBox", prop: "aria-label / aria-labelledby", ty: "string", default: "—", description: "GPUI has no accessibility tree attributes.", rust_owner: "ListBox", rust: "—", status: ImplementationStatus::Unavailable },
+    ApiDoc { owner: "ListBox", prop: "aria-label / aria-labelledby", ty: "string", default: "—", description: "Names the list directly. DOM ID references are unavailable.", rust_owner: "ListBox", rust: "aria_label(text)", status: ImplementationStatus::Partial },
     ApiDoc { owner: "ListBox", prop: "className / render", ty: "string / DOMRenderFunction", default: "—", description: "Browser CSS classes and DOM root substitution are unavailable.", rust_owner: "ListBox", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "ListBox.Item", prop: "id", ty: "Key", default: "—", description: "Stable option identity used for selection and callbacks.", rust_owner: "ListBoxItem", rust: "new(key, label)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListBox.Item", prop: "textValue", ty: "string", default: "—", description: "The constructor label is the option's typeahead text.", rust_owner: "ListBoxItem", rust: "new(key, label)", status: ImplementationStatus::Implemented },
@@ -785,7 +785,7 @@ const LIST_BOX_API: &[ApiDoc] = &[
     ApiDoc { owner: "ListBox.ItemIndicator", prop: "children", ty: "ReactNode | RenderFunction", default: "checkmark", description: "Replaces the selected indicator and receives isSelected.", rust_owner: "ListBox", rust: "indicator(render)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListBox.Section", prop: "children", ty: "ReactNode", default: "—", description: "Section headers and separators are explicit collection records.", rust_owner: "ListBoxItem", rust: "section(label) / separator()", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListLayout", prop: "rowHeight", ty: "number | undefined", default: "48", description: "Fixed row geometry enables uniform-list virtualization; the virtual list caps at max_h, shrinks below it in a bounded parent, and pages by the visible viewport while skipping disabled stops.", rust_owner: "ListBox", rust: "row_height(px)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ListLayout", prop: "estimatedRowHeight", ty: "number | undefined", default: "—", description: "Estimated variable row geometry enables measured list virtualization.", rust_owner: "ListBox", rust: "estimated_row_height(px)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "ListLayout", prop: "estimatedRowHeight", ty: "number | undefined", default: "—", description: "Variable Row Heights measures section headings and rows with or without email descriptions.", rust_owner: "ListBox", rust: "estimated_row_height(px)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListLayout", prop: "headingHeight", ty: "number | undefined", default: "48", description: "Sets virtual section-row height.", rust_owner: "ListBox", rust: "heading_height(px)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ListLayout", prop: "estimatedHeadingHeight", ty: "number | undefined", default: "—", description: "Section headings are single-line records rather than independently estimated layouts.", rust_owner: "ListBox", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "ListLayout", prop: "loaderHeight / dropIndicatorThickness", ty: "number | undefined", default: "48 / 2", description: "This collection has neither a loader row nor drag-and-drop indicators.", rust_owner: "ListBox", rust: "—", status: ImplementationStatus::Unavailable },
@@ -810,6 +810,7 @@ const LIST_BOX_STATES: &[StateDoc] = &[
 ];
 
 const LIST_BOX_STYLING: &[StyleDoc] = &[
+    StyleDoc { class_or_token: "[data-scrollbar] .scrollbar", value: "thin / default / none", description: "Keyboard and typeahead reveal the active option. A plain capped list can share its scroll position with a thin or standard GPUI scrollbar, or omit the overlay. GPUI uses platform auto-hide preferences and cannot draw a browser-native scrollbar.", rust: "ListBox::max_h + track_scroll(&handle) + optional Scrollbar::track", status: ImplementationStatus::Partial },
     StyleDoc { class_or_token: ".label / .description / .header / .kbd--light", value: "label text-sm font-medium; description/header text-xs; light Kbd shortcuts", description: "Built-in labels use 14px/20px medium text; descriptions and section headers use 12px/16px. Descriptions stack without a gap, and shortcuts reuse light Kbd.", rust: "ListBox built-in text styles + Kbd::new().variant(Light)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".list-box", value: "relative w-full overflow-clip p-1", description: "Full-width clipped list with four-pixel inset.", rust: "relative + w_full + overflow_hidden + padding 4px", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".list-box > * + *", value: "mt-1", description: "Four pixels between direct collection records without flex-shrinking virtual content.", rust: "gap 4px in row geometry", status: ImplementationStatus::Implemented },
@@ -818,7 +819,7 @@ const LIST_BOX_STYLING: &[StyleDoc] = &[
     StyleDoc { class_or_token: ".list-box-item hover", value: "bg-default", description: "Enabled pointer hover uses the default surface fill.", rust: "colors.default.color hover", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".list-box-item__indicator", value: "absolute end-2 size-4 text-default-foreground", description: "Size, end offset, vertical centering and default/danger colors match; the row reserves the pinned 28px end padding for both built-in and custom indicators.", rust: "absolute trailing 16px indicator + pr(28px)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".list-box-item--danger", value: "indicator and label text-danger", description: "Danger options and their indicator use the danger semantic color.", rust: "ListBoxItemVariant::Danger", status: ImplementationStatus::Implemented },
-    StyleDoc { class_or_token: ".list-box-section", value: "flex flex-col items-start gap-0", description: "The port flattens section heading records into the list rather than nesting a section container.", rust: "ListBoxItem::Section row", status: ImplementationStatus::Partial },
+    StyleDoc { class_or_token: ".list-box-section", value: "flex flex-col items-start gap-0", description: "Heading and options have zero internal gap. The list keeps a flat scroll index for each row.", rust: "ListBoxItem::Section row", status: ImplementationStatus::Partial },
     StyleDoc { class_or_token: ".list-box separator", value: "ms-[3%] w-[94%]", description: "Separators are centered at 94% width.", rust: "separator margin and width", status: ImplementationStatus::Implemented },
 ];
 
@@ -840,7 +841,8 @@ pub(super) const LIST_BOX: ReferenceMetadata = ReferenceMetadata {
 const TAG_GROUP_REQUIRED_PARTS: &[&str] = &["TagGroup", "TagGroup.List", "Tag", "Tag.RemoveButton"];
 
 const TAG_GROUP_API: &[ApiDoc] = &[
-    ApiDoc { owner: "TagGroup", prop: "selectionMode", ty: "\"none\" | \"single\" | \"multiple\"", default: "\"none\"", description: "Chooses inert, single, or multiple tag selection.", rust_owner: "TagGroup", rust: "selection_mode(SelectionMode)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "TagGroup", prop: "aria-label", ty: "string", default: "—", description: "Names a populated grid or empty group without painting a label. Overrides the visible label for accessibility.", rust_owner: "TagGroup", rust: "aria_label(text)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "TagGroup", prop: "selectionMode", ty: "\"none\" | \"single\" | \"multiple\"", default: "\"none\"", description: "Chooses inert, single, or multiple tag selection. The grid reports multiselectable in multiple mode.", rust_owner: "TagGroup", rust: "selection_mode(SelectionMode)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TagGroup", prop: "selectedKeys", ty: "Selection", default: "—", description: "Controlled selected keys; the owner must accept reported changes.", rust_owner: "TagGroup", rust: "selected_keys(keys)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TagGroup", prop: "defaultSelectedKeys", ty: "Selection", default: "—", description: "Seeds the group's uncontrolled selected-key set once.", rust_owner: "TagGroup", rust: "default_selected_keys(keys)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TagGroup", prop: "onSelectionChange", ty: "(keys: Selection) => void", default: "—", description: "Reports the complete selected-key set after pointer and keyboard changes.", rust_owner: "TagGroup", rust: "on_selection_change(callback)", status: ImplementationStatus::Implemented },
@@ -854,12 +856,12 @@ const TAG_GROUP_API: &[ApiDoc] = &[
     ApiDoc { owner: "TagGroup", prop: "selectionBehavior", ty: "\"toggle\" | \"replace\"", default: "\"toggle\"", description: "The port implements pinned toggle selection only.", rust_owner: "TagGroup", rust: "fixed toggle behavior", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "TagGroup", prop: "shouldSelectOnPressUp", ty: "boolean", default: "false", description: "GPUI activation occurs on click release and is not caller-configurable.", rust_owner: "TagGroup", rust: "fixed release activation", status: ImplementationStatus::Partial },
     ApiDoc { owner: "TagGroup", prop: "onAction", ty: "(key: Key) => void", default: "—", description: "Tags expose selection and removal but no separate item action callback.", rust_owner: "TagGroup", rust: "—", status: ImplementationStatus::Unavailable },
-    ApiDoc { owner: "TagGroup", prop: "children", ty: "ReactNode | RenderFunction", default: "—", description: "The constructor collection plus label and description builders provide the compound content.", rust_owner: "TagGroup", rust: "new(id, tags) / label / description", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "TagGroup", prop: "errorMessage", ty: "ReactNode", default: "—", description: "The port has no validation or error-message slot on TagGroup.", rust_owner: "TagGroup", rust: "—", status: ImplementationStatus::Unavailable },
+    ApiDoc { owner: "TagGroup", prop: "children", ty: "ReactNode | RenderFunction", default: "—", description: "The list keeps its visible and accessible description even when the collection is empty.", rust_owner: "TagGroup", rust: "new(id, tags) / label / description", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "TagGroup", prop: "errorMessage", ty: "ReactNode", default: "—", description: "Text errors follow the description and are announced with it. Arbitrary React nodes are unsupported.", rust_owner: "TagGroup", rust: "error_message", status: ImplementationStatus::Partial },
     ApiDoc { owner: "TagGroup", prop: "className / render", ty: "string / DOMRenderFunction", default: "—", description: "Browser CSS classes and DOM root substitution are unavailable.", rust_owner: "TagGroup", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "TagGroup.List", prop: "items", ty: "Iterable<T>", default: "—", description: "The constructor accepts the complete typed tag collection.", rust_owner: "TagGroup", rust: "new(id, tags)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "TagGroup.List", prop: "renderEmptyState", ty: "(props: TagListRenderProps) => ReactNode", default: "—", description: "A custom string replaces the built-in empty message, without list render props.", rust_owner: "TagGroup", rust: "empty_state(text)", status: ImplementationStatus::Partial },
-    ApiDoc { owner: "TagGroup.List", prop: "children", ty: "ReactNode | RenderFunction", default: "—", description: "Static tags are supplied as the constructor collection; dynamic list render state is unavailable.", rust_owner: "TagGroup", rust: "new(id, tags)", status: ImplementationStatus::Partial },
+    ApiDoc { owner: "TagGroup.List", prop: "children", ty: "ReactNode | RenderFunction", default: "—", description: "The gallery rebuilds the tag collection from its own selection and removal state. Dynamic list render props are unavailable.", rust_owner: "TagGroup", rust: "new(id, tags)", status: ImplementationStatus::Partial },
     ApiDoc { owner: "TagGroup.List", prop: "className / render", ty: "string / DOMRenderFunction", default: "—", description: "The list part cannot be replaced or styled through browser classes.", rust_owner: "TagGroup", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "Tag", prop: "id", ty: "Key", default: "—", description: "Stable tag identity used for selection and removal callbacks.", rust_owner: "Tag", rust: "new(key, label)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Tag", prop: "textValue", ty: "string", default: "—", description: "The constructor label is the tag's visible and keyboard text.", rust_owner: "Tag", rust: "new(key, label)", status: ImplementationStatus::Implemented },
@@ -897,7 +899,7 @@ const TAG_GROUP_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Tag.RemoveButton",
         slot: "tag-remove-button",
-        description: "Automatic per-tag remove action with replaceable caller content.",
+        description: "Automatic per-tag remove action with replaceable caller content. A direct SVG scales inside the 24px target when pressed.",
         rust_owner: "Tag",
         status: ImplementationStatus::Implemented,
     },
@@ -915,7 +917,7 @@ const TAG_GROUP_STATES: &[StateDoc] = &[
 const TAG_GROUP_STYLING: &[StyleDoc] = &[
     StyleDoc { class_or_token: ".tag-group", value: "relative flex flex-col gap-1", description: "Root positioning, column layout, and four-pixel field-part spacing match.", rust: "relative + flex_col + gap(4)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".tag-group__list", value: "relative flex flex-wrap gap-1.5", description: "The tag list wraps with six-pixel gaps.", rust: "relative + flex_wrap + gap(6)", status: ImplementationStatus::Implemented },
-    StyleDoc { class_or_token: ".tag-group description / errorMessage", value: "p-1", description: "Description inset matches; TagGroup has no error-message slot.", rust: "description p(4)", status: ImplementationStatus::Partial },
+    StyleDoc { class_or_token: ".tag-group description / errorMessage", value: "p-1", description: "Description and error text each have a four-pixel inset.", rust: "description / error_message p(4)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".tag", value: "relative inline-flex items-center gap-1 rounded-xl font-medium", description: "Core geometry and typography match; GPUI has no selectable-text or browser highlight properties.", rust: "relative + flex + items_center + gap(4) + small_radius + MEDIUM", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".tag transitions", value: "color/scale/opacity/background 100ms ease-smooth; shadow 100ms ease-out", description: "Background colors now interpolate through the pinned 100ms ease-smooth track on a stable rounded fill; color, scale, opacity and shadow endpoints that have no portable property animation remain state-swapped.", rust: "anim::hover_fade_with_duration_and_easing + stable interaction slot", status: ImplementationStatus::Partial },
     StyleDoc { class_or_token: ".tag--sm / --md / --lg", value: "8x2 12/16px / 8x4 12/16px / 10x6 14/20px", description: "Size paddings, text sizes and explicit line heights match independently of host text styles, including the large 16px radius.", rust: "metrics(Size) + radius(Size)", status: ImplementationStatus::Implemented },

@@ -295,11 +295,17 @@ def supporting_text_indent_from(src, owner):
         indent = r'circle\s*\+\s*gap'
     else:
         return None
+    if owner == 'Checkbox' and 'let (box_px, icon_px, mark) = self.mark_metrics();' in body:
+        if not metrics or checkbox_checkmark_canvas_from(src) is None:
+            return None
+        match = re.search(r'if let Some\(description\) = message\.or\(self\.description\) \{[^;]*?'
+                          r'\.pl\(' + indent + r'\)[^;]*?\.child\(crate::field::Description::new\(description\)\)', body)
+        return metrics[0] + float(match[1]) if match else None
     if not metrics or not re.search(binding, body):
         return None
     values = []
     for part in ['Description', 'ErrorMessage']:
-        match = re.search(r'\.pl\(' + indent + r'\)\s*\.child\(crate::field::' + part + r'::new', body)
+        match = re.search(r'\.pl\(' + indent + r'\)\s*(?:\.when\(row_disabled, \|el\| \{\s*el\.opacity\([^()]+\)\s*\}\)\s*)?\.child\(crate::field::' + part + r'::new', body)
         if not match:
             return None
         values.append(metrics[0] + (float(match.group(1)) if owner == 'Checkbox' else metrics[3]))
@@ -399,10 +405,22 @@ def swatch_picker_default(field):
     pair, so the `__item` readers below resolve the mapping instead of
     restating 32/2/16 here; a default that moves takes the readers with it.
     """
-    src = read_path(SRC + 'color_picker.rs')
-    m = re.search(r'impl ColorSwatchPicker \{[\s\S]{0,600}?'
-                  + re.escape(field) + r': \w+::(\w+),', src)
-    return m.group(1) if m else None
+    return swatch_picker_default_from(read_path(SRC + 'color_picker.rs'), field)
+
+
+def swatch_picker_default_from(source, field):
+    constructors = [body for impl in rust_blocks_after(source, 'impl ColorSwatchPicker ')
+                    for body in rust_blocks_after(impl, 'pub fn new(')]
+    if len(constructors) != 1:
+        return None
+    literal = re.fullmatch(r'\s*Self\s*\{(.*)\}\s*', constructors[0], re.S)
+    if not literal:
+        return None
+    enum = {'size': 'SizeXl', 'shape': 'SwatchShape'}[field]
+    pattern = r'(?m)^\s*' + field + r':\s*' + enum + r'::(\w+),'
+    matches = [match[1] for match in re.finditer(pattern, literal[1])
+               if _brace_depth_at(literal[1], 0, match.start()) == 0]
+    return matches[0] if len(matches) == 1 else None
 
 
 def swatch_picker_size(_group):
@@ -455,6 +473,11 @@ INPUT_GROUP_SLOT_PX = (
     r'\.justify_center\(\)\s*\.px\(px\((\d+(?:\.\d*)?)\.\)\)\s*'
     r'\.text_color\(colors\.field\.placeholder\)')
 
+CALENDAR_HEADER_PX = (
+    r'pub\(crate\) fn panel_header\([^{}]*\) -> gpui::Div \{\s*(?:use gpui::[^;]+;\s*)?'
+    r'let row = div\(\)\s*\.flex\(\)\s*\.items_center\(\)\s*\.justify_between\(\)'
+    r'\s*\.w_full\(\)\s*\.px\(px\((\d+(?:\.\d*)?)\.\)\);')
+
 # (css file, rule selector, metric, our label, our file, regex, transform)
 #
 # The regex must capture our value in group 1, or the transform turns the match
@@ -486,8 +509,7 @@ CHECKS = [
      SRC + 'button_group.rs',
      r'let separator_radius = util::(\w+_radius)', helper_px),
     ('calendar', '.calendar__header', 'px', 'Calendar header px',
-     SRC + 'calendar.rs',
-     r'`\.calendar__header` is `px-0\.5`\.[\s\S]{0,60}?\.px\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     SRC + 'calendar_view.rs', CALENDAR_HEADER_PX, None),
     ('accordion', '.accordion__body-inner', 'px', 'Accordion body px',
      SRC + 'accordion.rs',
      r'px\(px\((\d+(?:\.\d*)?)\.\)\)', None),
@@ -729,13 +751,13 @@ CHECKS = [
      r'are `p-3`\.[\s\S]{0,60}?\.p\(px\((\d+(?:\.\d*)?)\.\)\)', None),
     ('color-picker', '.color-picker__popover', 'min_w', 'ColorPicker popover min width',
      SRC + 'color_picker.rs',
-     r'`gap-3 min-w-62 px-2`[\s\S]{0,300}?\.min_w\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     r'\.min_w\(px\(([\d.]+)\)\)(?:\s*\.\w+\(px\([\d.]+\)\))*\s*\.id\(element_id::scoped\(&self\.id, "panel"\)\)', None),
     ('color-picker', '.color-picker__popover', 'px', 'ColorPicker popover px',
      SRC + 'color_picker.rs',
-     r'`gap-3 min-w-62 px-2`[\s\S]{0,260}?\.px\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     r'\.px\(px\(([\d.]+)\)\)(?:\s*\.\w+\(px\([\d.]+\)\))*\s*\.id\(element_id::scoped\(&self\.id, "panel"\)\)', None),
     ('color-picker', '.color-picker__popover', 'gap', 'ColorPicker popover gap',
      SRC + 'color_picker.rs',
-     r'`gap-3 min-w-62 px-2`[\s\S]{0,200}?\.gap\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     r'\.gap\(px\(([\d.]+)\)\)(?:\s*\.\w+\(px\([\d.]+\)\))*\s*\.id\(element_id::scoped\(&self\.id, "panel"\)\)', None),
     ('color-picker', '.color-picker__popover', 'radius', 'ColorPicker popover radius',
      SRC + 'color_picker.rs',
      r'let popover_radius = layout\.capped\(layout\.radius_lg\(\) \* (\d+(?:\.\d*)?)\)',
@@ -766,7 +788,7 @@ CHECKS = [
      r'crate::calendar::(CALENDAR_WIDTH)', lambda _: 252.0),
     ('range-calendar', '.range-calendar__heading', 'text', 'RangeCalendar heading text',
      SRC + 'range_calendar.rs',
-     r'let heading = [\s\S]{0,400}?\.text_size\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     r'let heading = \|text: String,[^{]*\{\s*let heading_name = text\.clone\(\);\s*let label = div\(\)[^;]*?\.text_size\(px\(([\d.]+)\)\)', None),
     ('table', '.table__cell', 'text', 'Table cell text',
      SRC + 'table.rs',
      r'let mut table = gpui::div\([\s\S]{0,240}?\.text_size\(px\((\d+(?:\.\d*)?)\.\)\)', None),
@@ -848,7 +870,7 @@ CHECKS = [
      r'\.min_h\(util::(FIELD_HEIGHT)\)', lambda _: 36.0),
     ('search-field', '.search-field__group', 'h', 'search-field height',
      SRC + 'input.rs',
-     r'let \(h, text\) = \(crate::util::(FIELD_HEIGHT)', lambda _: 36.0),
+     'responsive:input_height', None),
     ('color-input-group', '.color-input-group', 'h', 'color-input-group height',
      SRC + 'color_picker.rs',
      r'\.h\((field_box\.resolved_height\(\))\)', field_box_px),
@@ -875,10 +897,10 @@ CHECKS = [
      r'\.text_size\(util::(FIELD_TEXT)\)', lambda _: 14.0),
     ('select', '.select__trigger', 'text', '.select__trigger text -> FIELD_TEXT',
      SRC + 'select.rs',
-     r'self\.trigger_text_size\.unwrap_or\(util::(FIELD_TEXT)\)', lambda _: 14.0),
+     'responsive:select_text', None),
     ('select', '.select__value', 'text', '.select__value text -> FIELD_TEXT',
      SRC + 'select.rs',
-     r'self\.trigger_text_size\.unwrap_or\(util::(FIELD_TEXT)\)', lambda _: 14.0),
+     'responsive:value_text', None),
     ('color-input-group', '.color-input-group', 'text', '.color-input-group text -> FIELD_TEXT',
      SRC + 'color_picker.rs',
      r'\.text_size\(util::(FIELD_TEXT)\)', lambda _: 14.0),
@@ -911,7 +933,7 @@ CHECKS = [
      # a swatch added after them is still a child of the padded box; only a
      # rebinding of `field` would move it out of that box.
      r'let mut field = div\(\)(?:(?!;)[\s\S])*?\.px\((field_box\.resolved_padding_x\(\))\)'
-     r'(?:(?!let (?:mut )?field\b)[\s\S])*?field = field\.child\(ColorSwatch::new',
+     r'(?:(?!let (?:mut )?field\b)[\s\S])*?field = field\.children\(prefix\)',
      field_box_px),
     ('date-input-group', '.date-input-group__prefix', 'ms',
      'DateField prefix inset -> group px', SRC + 'date_picker.rs',
@@ -1085,7 +1107,7 @@ CHECKS = [
      r'`\.table__load-more-content` is `gap-2 py-2`[\s\S]{0,160}?\.py\(px\((\d+(?:\.\d*)?)\.\)\)', None),
     ('pagination', '.pagination__content', 'gap', 'Pagination row gap',
      SRC + 'pagination.rs',
-     r'is `gap-1`[\s\S]{0,120}?\.gap\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     r'let mut row = gpui::div\(\)\s*\.flex\(\)\s*\.items_center\(\)\s*\.gap\(px\(([\d.]+)\)\)', None),
     ('pagination', '.pagination__link', 'size', 'Pagination cell Md', SRC + 'pagination.rs',
      r'Size::Md => px\((\d+(?:\.\d*)?)\.\)', None),
     ('pagination', '.pagination__link--nav', 'gap', 'Pagination nav gap',
@@ -1574,7 +1596,7 @@ CHECKS = [
      r'px\(38\.\), px\(40\.\), px\(14\.\), px\((\d+(?:\.\d*)?)\.\)', None),
     ('select', '.select__trigger', 'min_h', 'Select trigger height',
      SRC + 'select.rs',
-     r'let \(h, text\) = \(\s*field_box\.(resolved_height)\(\),', field_box_px),
+     'responsive:select_height', None),
     ('select', '.select__trigger', 'radius', 'field chrome -> util::_radius',
      SRC + 'util.rs',
      r'radius_override\.unwrap_or_else\(\|\| (field_radius)\(cx\)\)', helper_px),
@@ -1615,8 +1637,7 @@ CHECKS = [
     ('label', '.label', 'text', 'Label text', SRC + 'field.rs',
      r'impl RenderOnce for Label[\s\S]{0,400}?\.text_size\(px\((\d+(?:\.\d*)?)\.\)\)', None),
     ('description', '.description', 'text', 'Description text', SRC + 'field.rs',
-     r'impl RenderOnce for Description[\s\S]{0,200}?\.text_size\(px\((\d+(?:\.\d*)?)\.\)\)',
-     None),
+     r'impl RenderOnce for Description\s*\{[^;]*?\.text_size\(px\(([\d.]+)\)\)', None),
     ('error-message', '.error-message', 'text', 'ErrorMessage text', SRC + 'field.rs',
      r'impl RenderOnce for ErrorMessage[\s\S]{0,200}?\.text_size\(px\((\d+(?:\.\d*)?)\.\)\)',
      None),
@@ -1648,10 +1669,10 @@ CHECKS = [
 
     # --- the dialogs' padded container, and the modal icon -------------------
     ('modal', '.modal__container', 'p', 'Modal container padding', SRC + 'modal.rs',
-     r'`\.modal__container` is `p-4 sm:p-10`\.\s*\.p\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     'responsive:modal_padding', None),
     ('alert-dialog', '.alert-dialog__container', 'p', 'AlertDialog container padding',
      SRC + 'alert_dialog.rs',
-     r'`\.alert-dialog__container` is `p-4 sm:p-10`\.\s*\.p\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     'responsive:alert_padding', None),
     ('modal', '.modal__icon', 'size', 'Modal icon box', SRC + 'modal.rs',
      r'`\.modal__icon` is `size-10 rounded-3xl`[\s\S]{0,900}?\.size\(px\((\d+(?:\.\d*)?)\.\)\)',
      None),
@@ -1836,15 +1857,12 @@ CHECKS = [
      r'\.text_size\(util::(FIELD_TEXT)\)', lambda _: 14.0),
     ('search-field', '.search-field__group', 'text', 'search-field text -> FIELD_TEXT',
      SRC + 'input.rs',
-     r'let \(h, text\) = \(crate::util::FIELD_HEIGHT, crate::util::(FIELD_TEXT)\)',
-     lambda _: 14.0),
+     'responsive:input_text', None),
     ('search-field', '.search-field__input', 'text', 'search-field input -> FIELD_TEXT',
      SRC + 'input.rs',
-     r'let \(h, text\) = \(crate::util::FIELD_HEIGHT, crate::util::(FIELD_TEXT)\)',
-     lambda _: 14.0),
+     'responsive:input_text', None),
     ('textarea', '.textarea', 'text', 'textarea text -> FIELD_TEXT', SRC + 'input.rs',
-     r'let \(h, text\) = \(crate::util::FIELD_HEIGHT, crate::util::(FIELD_TEXT)\)',
-     lambda _: 14.0),
+     'responsive:input_text', None),
     ('input', '.input', 'px', 'Input padding_x', SRC + 'input.rs',
      r'match self\.in_group \{\s*None => f\.px\(px\((\d+(?:\.\d*)?)\.\)\),\s*'
      r'Some\(\(prefix, suffix\)\)', None),
@@ -1933,8 +1951,7 @@ CHECKS = [
      r'`\.calendar__cell-indicator` is `size-\[3px\]`[\s\S]{0,300}?'
      r'\.rounded\(px\((\d+(?:\.\d*)?)\.\)\)', None),
     ('range-calendar', '.range-calendar__header', 'px', 'RangeCalendar header px',
-     SRC + 'range_calendar.rs',
-     r'`\.range-calendar__header` is `px-0\.5`\.\s*\.px\(px\((\d+(?:\.\d*)?)\.\)\)', None),
+     SRC + 'calendar_view.rs', CALENDAR_HEADER_PX, None),
     ('range-calendar', '.range-calendar__cell', 'radius',
      'RangeCalendar cell -> control_radius', SRC + 'range_calendar.rs',
      r'\.rounded\(util::(control_radius)\(cx\)\)', helper_px),
@@ -1983,10 +2000,9 @@ CHECKS = [
      'DateRangePicker trigger text -> FIELD_TEXT', SRC + 'date_picker.rs',
      r'let mut field = gpui::div\(\)(?:(?!;)[\s\S])*?'
      r'\.text_size\(crate::util::(FIELD_TEXT)\)', lambda _: 14.0),
-    ('date-picker', '.date-picker__trigger-indicator', 'size', 'DatePicker trigger glyph',
+    ('date-picker', '.date-picker__trigger-indicator', 'size', 'DatePicker trigger indicator slot',
      SRC + 'date_picker.rs',
-     r'\.size\(px\((\d+(?:\.\d*)?)\.\)\)\s*\.path\(icons::CALENDAR\)',
-     None),
+     r'\.size\(px\(([\d.]+)\)\)\s*\.child\(trigger_indicator\)', None),
     ('date-range-picker', '.date-range-picker__trigger-indicator', 'size',
      'DateRangePicker trigger glyph', SRC + 'date_picker.rs',
      r'`\.date-range-picker__trigger-indicator` is `size-4`\.\s*'
@@ -2033,7 +2049,7 @@ CHECKS = [
      r'\.px\((field_box\.resolved_padding_x\(\))\)', field_box_px),
     ('autocomplete', '.autocomplete__trigger', 'px', 'Autocomplete trigger px',
      SRC + 'autocomplete.rs',
-     r'\.min_h\(field_box\.resolved_height\(\)\)\s*'
+     r'\.min_h\(field_box\.height\.unwrap_or\(height\)\)\s*'
      r'\.when_some\(field_box\.height, \|el, h\| el\.h\(h\)\)\s*'
      r'\.px\((field_box\.resolved_padding_x\(\))\)', field_box_px),
     ('toast', '.toast__indicator', 'p', 'Toast indicator padding', SRC + 'toast.rs',
@@ -2882,7 +2898,50 @@ def range_calendar_grid_width(path):
     return float(width.group(1)) / float(divisor.group(1)) * int(columns.group(1))
 
 
+def responsive_metric(source, name, shared):
+    """Resolve desktop defaults only through a matching consumer and shared helper."""
+    src = mask_literals(strip_cfg_test(source))
+    if name in ('modal_padding', 'alert_padding'):
+        binding = 'crate::modal::' if name == 'alert_padding' else ''
+        if ('let (inset, placement) = ' + binding + 'dialog_layout(viewport.width, self.placement);' not in src
+                or '.p(inset)' not in src):
+            return None
+        bodies = list(rust_blocks_after(shared, 'fn dialog_layout('))
+        if len(bodies) != 1 or 'let narrow = width < px(640.);' not in bodies[0]:
+            return None
+        match = re.search(r'px\(if narrow \{ 16\. \} else \{ ([\d.]+) \}\)', bodies[0])
+        return float(match[1]) if match else None
+    uses = {
+        'input_height': ('let (h, text, line_height) = crate::util::field_value_metrics(window);', '.h(h)'),
+        'input_text': ('let (h, text, line_height) = crate::util::field_value_metrics(window);', '.text_size(text)'),
+        'select_height': ('let (height, size, line_height) = util::field_value_metrics(window);',
+                          'let h = field_box.height.unwrap_or(height);', '.min_h(h)'),
+        'select_text': ('let (height, size, line_height) = util::field_value_metrics(window);',
+                        'let text = self.trigger_text_size.unwrap_or(size);', '.text_size(text)'),
+        'value_text': ('.trigger_text_size', '.unwrap_or_else(|| util::field_value_metrics(window).1)',),
+    }
+    pos = 0
+    for token in uses[name]:
+        at = src.find(token, pos)
+        if at < 0:
+            return None
+        pos = at + len(token)
+    bodies = list(rust_blocks_after(shared, 'fn field_value_metrics('))
+    if len(bodies) != 1 or not re.search(
+            r'if window\.viewport_size\(\)\.width < gpui::px\(640\.\) \{[^{}]*\} else \{\s*'
+            r'\(FIELD_HEIGHT, FIELD_TEXT, gpui::px\(20\.\)\)', bodies[0]):
+        return None
+    constant = 'FIELD_HEIGHT' if name.endswith('_height') else 'FIELD_TEXT'
+    values = re.findall(r'pub const ' + constant + r': Pixels = gpui::px\(([\d.]+)\);',
+                        mask_literals(mask_comments(shared)))
+    return float(values[0]) if len(values) == 1 else None
+
+
 def our_value(path, pattern, transform):
+    if pattern.startswith('responsive:'):
+        name = pattern.split(':')[1]
+        shared = 'modal.rs' if name.endswith('_padding') else 'util.rs'
+        return responsive_metric(read_path(path), name, read_path(SRC + shared))
     if pattern == 'range_calendar_grid_width':
         return range_calendar_grid_width(path)
     if pattern.startswith('tag_leading_'):
@@ -3211,6 +3270,22 @@ def checkbox_checkmark_canvas_from(source):
     arguments are the checkmark tween wiring ending in the canvas literal.
     """
     src = strip_cfg_test(source)
+    if 'fn mark_metrics(' in src:
+        bodies = list(rust_blocks_after(src, 'fn mark_metrics('))
+        metrics = checkbox_md_metrics(src)
+        if len(bodies) != 1 or not metrics:
+            return None
+        match = re.fullmatch(
+            r'\s*let \(edge, indicator, _\) = self\.size\.metrics\(\);\s*'
+            r'let edge = self\.control_size\.unwrap_or\(edge\);\s*'
+            r'let mark = self\.checkmark_size\.unwrap_or\(indicator - px\(([\d.]+)\)\)\.min\(edge\);\s*'
+            r'\(edge, indicator\.min\(edge\), mark\)\s*', bodies[0])
+        code = mask_literals(mask_comments(src))
+        if not match or 'let (box_px, icon_px, mark) = self.mark_metrics();' not in code or not re.search(
+                r'\.size\(icon_px\.max\(mark\)\)\s*\.flex\(\)\s*\.items_center\(\)\s*\.justify_center\(\)\s*'
+                r'\.child\(check_layer\(\s*&self\.id,\s*check_stroke,\s*reduce_motion,\s*mark,\s*accent_foreground,\s*\)\)', code):
+            return None
+        return min(metrics[0], metrics[1] - float(match[1]))
     wrapper = None
     for opening in re.finditer(r'(?<![A-Za-z0-9_])(?:gpui::)?div\(\)', src):
         chain = list(builder_chain_methods(src, opening.end()))
@@ -3972,6 +4047,30 @@ def self_test():
         if not condition:
             failures.append(message)
 
+    shared = read_path(SRC + 'util.rs')
+    select = read_path(SRC + 'select.rs')
+    expect(responsive_metric(select, 'select_height', shared) == 36., 'desktop select height')
+    expect(responsive_metric(select.replace('.min_h(h)', '.min_h(height)'), 'select_height', shared) is None,
+           'a disconnected select height must be unreadable')
+    expect(responsive_metric(select, 'select_text', shared.replace('FIELD_HEIGHT, FIELD_TEXT', 'FIELD_HEIGHT, other')) is None,
+           'a disconnected desktop text token must be unreadable')
+    checkbox = read_path(SRC + 'checkbox.rs')
+    expect(checkbox_checkmark_canvas_from(checkbox.replace('indicator - px(2.)', 'indicator - px(3.)')) == 9.,
+           'checkmark inset must resolve through the actual metric')
+    expect(checkbox_checkmark_canvas_from(checkbox.replace('icon_px.max(mark)', 'icon_px')) is None,
+           'an unrecognised checkmark wrapper must be unreadable')
+
+    picker = ('impl ColorSwatchPicker {\n' + ' ' * 700 +
+              'pub fn other() -> Self { Self {\nsize: SizeXl::Sm,\n} }\n'
+              'pub fn new() -> Self { Self {\nsize: SizeXl::Md,\nshape: SwatchShape::Circle,\n} }\n}')
+    expect(swatch_picker_default_from(picker, 'size') == 'Md', 'read the constructor after long sibling methods')
+    expect(swatch_picker_default_from(picker.replace('size: SizeXl::Md,', ''), 'size') is None,
+           'a sibling cannot supply a missing picker default')
+    expect(swatch_picker_default_from(picker.replace('SwatchShape::Circle', 'other'), 'shape') is None,
+           'a computed picker default must remain unreadable')
+    nested = picker.replace('size: SizeXl::Md,', 'child: Item {\nsize: SizeXl::Md,\n},')
+    expect(swatch_picker_default_from(nested, 'size') is None, 'a child cannot supply the picker size')
+
     # Named radius expressions and viewport floors introduced by v3.2.7.
     expect(measure('--avatar-radius: calc(var(--radius) * 2);').get('radius') == 16., 'avatar custom radius')
     expect('radius' not in measure('--other-radius: calc(var(--radius) * 2);'), 'unrelated variable cannot satisfy avatar radius')
@@ -3979,6 +4078,11 @@ def self_test():
     expect('radius' not in measure('border-radius: min(32px, calc(var(--unknown-2xl) + var(--spacing) * 1.5));'), 'unknown radius must remain unreadable')
     expect(measure('min-width: min(calc(var(--spacing) * 55), 100%, calc(100svw - 2rem));').get('min_w') == 220., 'viewport minimum')
     expect(measure('@apply gap-x-1.5 sm:gap-y-0;').get('gap_x') == 6., 'horizontal toast gap')
+
+    header = read_path(SRC + 'calendar_view.rs')
+    expect(re.search(CALENDAR_HEADER_PX, header) is not None, 'shared calendar panel inset')
+    expect(re.search(CALENDAR_HEADER_PX, header.replace('.px(px(', '.py(px(') + '\nother.px(px(2.));') is None,
+           'a vertical inset and unrelated padding cannot satisfy the calendar header')
 
     dropdown_min = next(row[5] for row in CHECKS if row[3] == 'Dropdown menu min width')
     dropdown_source = read_path(SRC + 'dropdown.rs')

@@ -686,14 +686,12 @@ fn popover_should_flip_moves_an_overflowing_bottom_panel_above(cx: &mut TestAppC
         .debug_bounds("popover-arrow")
         .expect("Popover.Arrow must render on the resolved side");
 
-    // Requested below, the 68px panel plus 12px Arrow would start at y=1056
-    // and overflow the 1080px test window. React Aria's default
-    // `shouldFlip=true` changes the orientation, so the panel lands at
-    // y=912..980, its probe spans y=928..964, and the downward Arrow occupies
-    // y=980..992 with the configured 8px remaining before the trigger.
+    // React Aria positions the panel 8px above the trigger, then anchors
+    // the 12px arrow to its edge. The arrow box overlaps the gap.
+    assert_eq!((bounds.origin.y, bounds.bottom()), (px(940.), px(976.)));
     assert_eq!(
         (arrow.origin.y, arrow.bottom()),
-        (px(980.), px(992.)),
+        (px(992.), px(1004.)),
         "the arrow must follow the resolved top side; got {arrow:?}"
     );
     click(cx, 36., 958.);
@@ -778,15 +776,15 @@ fn popover_without_the_arrow_part_renders_no_arrow(cx: &mut TestAppContext) {
 /// A composed `Popover.Arrow` takes the built-in arrow's resolved position.
 ///
 /// With `Bottom` and the trigger 100x36 at (0,0), the arrow leaf lands at
-/// (44, 44): 6px left of the trigger centre and 12px above the panel top
-/// (56) minus the arrow's own 12px. The same coordinates the built-in leaf
-/// is proven at by the flip test above.
+/// (44, 34): 6px left of the trigger centre and 12px above the panel top
+/// at 36 + 10. Composing the arrow does not change the explicit offset.
 #[gpui::test]
 fn popover_arrow_part_renders_custom_arrow_content(cx: &mut TestAppContext) {
     still();
     let cx = open_host(cx, || {
         Popover::new(gpui::div().w(px(100.)).h(px(36.)).child("Trigger"))
             .id("pl-pop-custom-arrow")
+            .offset(px(10.))
             .default_open(true)
             .placement(Placement::Bottom)
             .show_close_button(false)
@@ -814,7 +812,7 @@ fn popover_arrow_part_renders_custom_arrow_content(cx: &mut TestAppContext) {
         .expect("a composed Popover.Arrow with custom content must render");
     assert_eq!(
         (tip.origin.x, tip.origin.y),
-        (px(44.), px(44.)),
+        (px(44.), px(34.)),
         "the custom arrow element must take the resolved arrow position; got {tip:?}"
     );
 }

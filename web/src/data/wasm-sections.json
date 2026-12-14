@@ -2,6 +2,7 @@
   "button": [
     "Usage",
     "Variants",
+    "Outline Variant",
     "Sizes",
     "With Icons",
     "Icon Only",
@@ -22,6 +23,7 @@
   "button-group": [
     "Usage",
     "Variants",
+    "Danger Soft",
     "Sizes",
     "Orientation",
     "With Icons",
@@ -92,7 +94,9 @@
     "With Sections",
     "Multi Select",
     "Controlled",
+    "Scrollbar Modes",
     "Virtualization",
+    "Variable Row Heights",
     "Custom Check Icon",
     "Row Padding",
     "Disallow Empty Selection",
@@ -252,6 +256,7 @@
   "chip": [
     "Usage",
     "Variants",
+    "Vibrant Palette",
     "Statuses",
     "With Icons",
     "Colors",
@@ -300,6 +305,7 @@
     "Multiple Months",
     "Real-World Example",
     "International Calendars",
+    "Calendar Systems",
     "Constraints",
     "First day of week",
     "Heading Offset",
@@ -337,6 +343,7 @@
   ],
   "date-range-picker": [
     "Usage",
+    "Input Container",
     "Disabled",
     "Controlled",
     "Validation",
@@ -367,6 +374,7 @@
     "Real-World Example",
     "Multiple Months",
     "International Calendars",
+    "Range Alignment in the Indian Calendar",
     "Heading Offset",
     "Styling Overrides"
   ],
@@ -946,6 +954,8 @@
     "With Card",
     "Hide Scroll Bar",
     "Visibility Change",
+    "Custom Styles",
+    "Fixed Visibility",
     "Vertical",
     "Horizontal",
     "Shadows disabled"

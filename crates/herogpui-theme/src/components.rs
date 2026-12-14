@@ -310,8 +310,7 @@ component_style! {
         /// The trigger is `min-h` based, so a single-line value keeps the
         /// resolved height (36px of `line-height: 20px` plus 8px each side)
         /// while a value that wraps to two lines grows the trigger the way
-        /// upstream's `py-2` does. Unset leaves the trigger unpadded, which is
-        /// the pre-0.10.0 geometry.
+        /// upstream's `py-2` does. Bare and fixed-height triggers default to zero.
         padding_y: Pixels,
         /// Text size in the trigger.
         trigger_text_size: Pixels,

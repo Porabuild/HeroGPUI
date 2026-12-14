@@ -646,9 +646,73 @@ fn swatch_picker_first_disabled_still_enters_on_the_next_enabled(cx: &mut TestAp
     );
 }
 
+/// The last XL swatch needs 328px. It should be clickable in the first row
+/// when the host has space, even without an initial value or callback.
+#[gpui::test]
+fn swatch_picker_empty_grid_owns_selection_at_available_width(cx: &mut TestAppContext) {
+    still();
+    let selected = std::rc::Rc::new(std::cell::Cell::new(None));
+    let saved = selected.clone();
+    let cx = open_host(cx, move || {
+        let saved = saved.clone();
+        ColorSwatchPicker::new(
+            "empty-grid",
+            (0..7)
+                .map(|i| PickerColor::hsb(i as f32 * 40., 1., 1.))
+                .collect(),
+        )
+        .size(SizeXl::Xl)
+        .indicator(move |index, state| {
+            if state.is_selected {
+                saved.set(Some(index));
+            }
+            gpui::div().into_any_element()
+        })
+        .into_any_element()
+    });
+    assert_eq!(selected.get(), None);
+    click(cx, 308., 20.);
+    flush_frame(cx);
+    assert_eq!(selected.take(), Some(6));
+    press(cx, "left");
+    press(cx, "enter");
+    flush_frame(cx);
+    assert_eq!(selected.get(), Some(5));
+}
+
+#[gpui::test]
+fn swatch_picker_controlled_value_wins_over_seed(cx: &mut TestAppContext) {
+    let red = PickerColor::from_hex("#F43F5E").unwrap();
+    let green = PickerColor::from_hex("#10B981").unwrap();
+    let selected = std::rc::Rc::new(std::cell::Cell::new(None));
+    let saved = selected.clone();
+    let seen = events();
+    let sink = seen.clone();
+    let cx = open_host(cx, move || {
+        let saved = saved.clone();
+        let sink = sink.clone();
+        ColorSwatchPicker::new("controlled-grid", vec![red, green])
+            .value(red)
+            .default_value(green)
+            .on_change(move |c, _, _| sink.borrow_mut().push(c.to_hex()))
+            .indicator(move |index, state| {
+                if state.is_selected {
+                    saved.set(Some(index));
+                }
+                gpui::div().into_any_element()
+            })
+            .into_any_element()
+    });
+    assert_eq!(selected.take(), Some(0));
+    click(cx, 56., 16.);
+    flush_frame(cx);
+    assert_eq!(seen.borrow().as_slice(), ["#10B981"]);
+    assert_eq!(selected.get(), Some(0));
+}
+
 /// A wrapped grid has more than one row, and RAC's grid delegate moves Up and
 /// Down between the same column of the adjacent row. A row holds seven 32px
-/// cells with an 8px gap under the 280px cap (`32n + 8(n - 1) <= 280`), so
+/// cells with an 8px gap in a 280px container (`32n + 8(n - 1) <= 280`), so
 /// the eighth swatch sits alone on the second row: Down from the first column
 /// lands on it and Up brings the focus back.
 #[gpui::test]
@@ -664,6 +728,7 @@ fn swatch_picker_grid_arrows_move_between_rows(cx: &mut TestAppContext) {
     let cx = open_host(cx, move || {
         let recorded = for_view.clone();
         ColorSwatchPicker::new("pt-csp-grid", swatches.clone())
+            .sx(|row| row.w(px(280.)))
             .on_change(move |c, _, _| recorded.borrow_mut().push(c.to_hex()))
             .into_any_element()
     });
@@ -877,7 +942,14 @@ fn swatch_picker_focus_ring_is_the_offset_overlay(cx: &mut TestAppContext) {
     let green = PickerColor::from_hex("#10B981").unwrap();
     let blue = PickerColor::from_hex("#3B82F6").unwrap();
     let cx = open_host(cx, move || {
-        ColorSwatchPicker::new("pt-csp-ring", vec![red, green, blue]).into_any_element()
+        // Leave room for the offset outside the cell. The window clips negative coordinates.
+        gpui::div()
+            .p(px(8.))
+            .child(ColorSwatchPicker::new(
+                "pt-csp-ring",
+                vec![red, green, blue],
+            ))
+            .into_any_element()
     });
     harness::settle(cx);
     press(cx, "tab");
@@ -897,6 +969,12 @@ fn swatch_picker_focus_ring_is_the_offset_overlay(cx: &mut TestAppContext) {
         1,
         "a focused swatch must paint one offset-overlay ring\n{}",
         scene.describe()
+    );
+    let band = scene.bounds(rings[0]);
+    assert_eq!(band.origin, point(px(8. - gap), px(8. - gap)));
+    assert_eq!(
+        band.size,
+        gpui::size(px(32. + 2. * gap), px(32. + 2. * gap))
     );
     assert!(
         !scene.band_is_clipped(rings[0]),

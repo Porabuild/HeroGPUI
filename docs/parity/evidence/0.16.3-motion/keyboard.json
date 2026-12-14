@@ -1,0 +1,288 @@
+{
+  "status": "measured-gap",
+  "viewport": "800x620@2",
+  "theme": "light",
+  "motion": "reduce",
+  "binary": "7b54f3f790916b495ab349c5e8e57064fec39d49b6e2f615f0775b0d1e1fa734",
+  "results": [
+    {
+      "page": "Dropdown",
+      "section": "Custom Trigger",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Dropdown",
+      "section": "Custom Trigger",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Jane Doe",
+          null
+        ]
+      ],
+      "image": "08477482300bb30d5993b7740573e685071f429c6ce800130955976a728ae980"
+    },
+    {
+      "page": "Dropdown",
+      "section": "Custom Trigger",
+      "input": "key:enter",
+      "focused": [
+        [
+          "AXMenu",
+          "",
+          null
+        ]
+      ],
+      "image": "0b89cfdd0f02f26b2e31dbeb946fa2a9d8f26039f5a1acd7f5b5f0a349ece682"
+    },
+    {
+      "page": "Dropdown",
+      "section": "Custom Trigger",
+      "input": "key:escape",
+      "focused": [
+        [
+          "AXButton",
+          "Jane Doe",
+          null
+        ]
+      ],
+      "image": "08477482300bb30d5993b7740573e685071f429c6ce800130955976a728ae980"
+    },
+    {
+      "page": "Dropdown",
+      "section": "With Single Selection",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Dropdown",
+      "section": "With Single Selection",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Sort by",
+          null
+        ]
+      ],
+      "image": "e9be33a03f02f1b305a2d6c6856eeda35d5b56b70523f9889f2a57c49d594f15"
+    },
+    {
+      "page": "Dropdown",
+      "section": "With Single Selection",
+      "input": "key:enter",
+      "focused": [
+        [
+          "AXMenu",
+          "",
+          null
+        ]
+      ],
+      "image": "6bf2731e7d958aac11a4a48ee0f011238a475494ac501c0e4222f177eebe8e35"
+    },
+    {
+      "page": "Dropdown",
+      "section": "With Single Selection",
+      "input": "key:down key:space",
+      "focused": [
+        [
+          "AXMenu",
+          "",
+          null
+        ]
+      ],
+      "image": "b457d5556c550d5424a3fa252e056c1adaaf28a1e14103ebc338b9b152a3cdc9"
+    },
+    {
+      "page": "Dropdown",
+      "section": "With Single Selection",
+      "input": "key:enter",
+      "focused": [
+        [
+          "AXButton",
+          "Sort by",
+          null
+        ]
+      ],
+      "image": "e9be33a03f02f1b305a2d6c6856eeda35d5b56b70523f9889f2a57c49d594f15"
+    },
+    {
+      "page": "Modal",
+      "section": "Custom Trigger",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Modal",
+      "section": "Custom Trigger",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Settings Manage your preferences",
+          null
+        ]
+      ],
+      "image": "3832da84f694bf61a16b1e8aed76fcc1fdc7ef09a55b1075c7cc2dfc77171153"
+    },
+    {
+      "page": "Modal",
+      "section": "Custom Trigger",
+      "input": "key:enter",
+      "focused": [],
+      "image": "7583b44065839ef6d5028da3d5bb01dcdc1129db4a86c234bf77462ad2a389e7"
+    },
+    {
+      "page": "Modal",
+      "section": "Custom Trigger",
+      "input": "key:escape",
+      "focused": [
+        [
+          "AXButton",
+          "Settings Manage your preferences",
+          null
+        ]
+      ],
+      "image": "3832da84f694bf61a16b1e8aed76fcc1fdc7ef09a55b1075c7cc2dfc77171153"
+    },
+    {
+      "page": "Popover",
+      "section": "Interactive Content",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Popover",
+      "section": "Interactive Content",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "User profile",
+          null
+        ]
+      ],
+      "image": "8fd1702276b2f7b2f09edc2c2a9b580f3489ec9d88a1e216b39bc62d34a0d2bc"
+    },
+    {
+      "page": "Popover",
+      "section": "Interactive Content",
+      "input": "key:enter",
+      "focused": [
+        [
+          "AXWindow",
+          "Sarah Johnson",
+          null
+        ]
+      ],
+      "image": "1f972c20449bbdaa23b83b46ff0d0721d9efa0250333ffefd95ee560385b1bb3"
+    },
+    {
+      "page": "Popover",
+      "section": "Interactive Content",
+      "input": "key:escape",
+      "focused": [
+        [
+          "AXButton",
+          "User profile",
+          null
+        ]
+      ],
+      "image": "8fd1702276b2f7b2f09edc2c2a9b580f3489ec9d88a1e216b39bc62d34a0d2bc"
+    },
+    {
+      "page": "Alert Dialog",
+      "section": "Custom Trigger",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Alert Dialog",
+      "section": "Custom Trigger",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Delete Item Permanently remove this item",
+          null
+        ]
+      ],
+      "image": "a87dd1d9dc88d36d3ed2ce95ea2c81deef1553aa6c00d0a195658d38d343f76f"
+    },
+    {
+      "page": "Alert Dialog",
+      "section": "Custom Trigger",
+      "input": "key:enter",
+      "focused": [],
+      "image": "5753499b2df71caac3671c75857d553b0c7472190679b5319d90af6edd34513c"
+    },
+    {
+      "page": "Alert Dialog",
+      "section": "Custom Trigger",
+      "input": "key:escape",
+      "focused": [],
+      "image": "5753499b2df71caac3671c75857d553b0c7472190679b5319d90af6edd34513c"
+    },
+    {
+      "page": "Alert Dialog",
+      "section": "Custom Trigger",
+      "input": "key:tab key:enter",
+      "focused": [
+        [
+          "AXButton",
+          "Delete Item Permanently remove this item",
+          null
+        ]
+      ],
+      "image": "a87dd1d9dc88d36d3ed2ce95ea2c81deef1553aa6c00d0a195658d38d343f76f"
+    },
+    {
+      "page": "Tag Group",
+      "section": "Usage",
+      "input": null,
+      "focused": []
+    },
+    {
+      "page": "Tag Group",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXRow",
+          "News",
+          null
+        ]
+      ],
+      "image": "1729f27b4abcafca7e55c68ce45560cf22e70630d897b3f33bc379350a5b82b2"
+    },
+    {
+      "page": "Tag Group",
+      "section": "Usage",
+      "input": "key:right key:space",
+      "focused": [
+        [
+          "AXRow",
+          "Travel",
+          null
+        ]
+      ],
+      "image": "73634523ed5b489fb15dc691beb4ad61ed9ef7f7ca4abce97b04663bba2d29d2"
+    },
+    {
+      "page": "Tag Group",
+      "section": "Usage",
+      "input": "key:right key:enter",
+      "focused": [
+        [
+          "AXRow",
+          "Gaming",
+          null
+        ]
+      ],
+      "image": "cb3f1b915c26e2296325583ce8e6be5dd030c3eeb4209ff641ad8529a6448fa3"
+    }
+  ],
+  "duration": 26.06
+}

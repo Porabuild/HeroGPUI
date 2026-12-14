@@ -1,6 +1,6 @@
 //! Modal — port of `@heroui/modal`.
 //!
-//! Covers the window with a dimmed backdrop and a centered panel when `is_open`,
+//! Covers the window with a dimmed backdrop and a responsive panel when `is_open`,
 //! including when composed inside a clipped or positioned container.
 
 use gpui::{
@@ -70,7 +70,7 @@ impl ModalSize {
 /// Vertical placement (`placement`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ModalPlacement {
-    /// `"auto"` — centred on desktop; v3 only switches to a sheet on mobile.
+    /// `"auto"` — bottom below 640px and centered at larger widths.
     #[default]
     Auto,
     /// Vertically centered.
@@ -81,18 +81,24 @@ pub enum ModalPlacement {
     Bottom,
 }
 
-/// HeroUI's desktop entry translation for a placed modal or alert dialog.
-///
-/// The pinned sheet uses `slide-in-from-top-1` and `slide-in-from-bottom-1`
-/// (four pixels) for the explicit top and bottom placements. `Auto` is
-/// centered on the desktop breakpoint and `Center` has no translation. The
-/// sign is expressed in GPUI's relative-offset coordinates: a top placement
-/// starts four pixels toward the trigger side and a bottom placement starts
-/// four pixels toward the trigger side before settling into its slot.
+/// Resolve p-4 sm:p-10 and mt-auto sm:my-auto from the current viewport.
+/// Native windows and embedded web previews can cross this breakpoint live.
+pub(crate) fn dialog_layout(width: Pixels, placement: ModalPlacement) -> (Pixels, ModalPlacement) {
+    let narrow = width < px(640.);
+    let resolved = match placement {
+        ModalPlacement::Auto if narrow => ModalPlacement::Bottom,
+        ModalPlacement::Auto => ModalPlacement::Center,
+        explicit => explicit,
+    };
+    (px(if narrow { 16. } else { 40. }), resolved)
+}
+
+/// CSS translateY is negative for -ny and positive for -y. GPUI's relative
+/// top offset has the same sign. Auto is resolved before animation starts.
 pub(crate) fn placement_entry_offset(placement: ModalPlacement) -> (f32, f32) {
     match placement {
-        ModalPlacement::Top => (0.0, 4.0),
-        ModalPlacement::Bottom => (0.0, -4.0),
+        ModalPlacement::Top => (0.0, -4.0),
+        ModalPlacement::Bottom => (0.0, 4.0),
         ModalPlacement::Auto | ModalPlacement::Center => (0.0, 0.0),
     }
 }
@@ -130,6 +136,33 @@ pub enum DismissReason {
 /// The dismissal callback shape shared by the dialog family.
 pub type OnClose = std::sync::Arc<dyn Fn(&DismissReason, &mut Window, &mut App) + 'static>;
 
+// Bind close slots at render time so builder order cannot lose a callback.
+// Keep ordinary and closing children in the caller's original tab order.
+pub(crate) enum FooterChild {
+    Element(AnyElement),
+    Close(Box<crate::Button>),
+}
+
+pub(crate) fn dialog_footer(
+    children: Vec<FooterChild>,
+    dismiss: Option<&OnClose>,
+) -> Vec<AnyElement> {
+    children
+        .into_iter()
+        .map(|child| match child {
+            FooterChild::Element(el) => el,
+            FooterChild::Close(button) => match dismiss.cloned() {
+                Some(close) => button
+                    .before_press(move |_, window, cx| {
+                        close(&DismissReason::CloseButton, window, cx);
+                    })
+                    .into_any_element(),
+                None => button.into_any_element(),
+            },
+        })
+        .collect()
+}
+
 /// `onOpenChange` — every overlay reports dismissal through this shape.
 pub type OnOpenChange = std::sync::Arc<dyn Fn(&bool, &mut Window, &mut App) + 'static>;
 
@@ -151,7 +184,7 @@ pub struct Modal {
     scroll: ModalScroll,
     on_open_change: Option<OnOpenChange>,
     body: Vec<AnyElement>,
-    footer: Vec<AnyElement>,
+    footer: Vec<FooterChild>,
     on_close: Option<OnClose>,
     /// The panel's corner radius, in place of the owning `container_radius`
     /// helper. `Full` paints no radius at all, override or not.
@@ -432,7 +465,7 @@ impl Modal {
             icon_color: None,
             size: ModalSize::Md,
             backdrop: Backdrop::Opaque,
-            placement: ModalPlacement::Center,
+            placement: ModalPlacement::Auto,
             is_dismissible: true,
             is_keyboard_dismiss_disabled: false,
             scroll: ModalScroll::default(),
@@ -550,7 +583,16 @@ impl Modal {
 
     /// Adds a child to the footer row (ModalFooter).
     pub fn footer_child(mut self, el: impl IntoElement) -> Self {
-        self.footer.push(el.into_any_element());
+        self.footer
+            .push(FooterChild::Element(el.into_any_element()));
+        self
+    }
+
+    /// Append a footer Button with the HeroUI close slot. Activation requests
+    /// dismissal before firing the Button's own handler. Disabled and pending
+    /// buttons keep their normal press guards.
+    pub fn close_child(mut self, button: crate::Button) -> Self {
+        self.footer.push(FooterChild::Close(Box::new(button)));
         self
     }
 
@@ -631,10 +673,11 @@ impl RenderOnce for Modal {
         // so neither slot swallows it — and hand each the modal's dismissal
         // paths to wire the default `CloseButton` with, regardless of
         // `is_dismissible`.
+        let mut footer = dialog_footer(self.footer, dismiss.as_ref());
         let mut close_triggers =
             take_close_triggers::<ModalCloseTrigger>(&mut self.body, dismiss.clone(), &self.id, 0);
         close_triggers.extend(take_close_triggers::<ModalCloseTrigger>(
-            &mut self.footer,
+            &mut footer,
             dismiss.clone(),
             &self.id,
             close_triggers.len(),
@@ -690,12 +733,13 @@ impl RenderOnce for Modal {
 
         let has_header = header.is_some();
         let has_body = !self.body.is_empty();
-        // Inside scrolling fits the container's content box: p-10 keeps
-        // 40px of scrim around the panel; Full removes that padding.
         let scroll_inside = self.scroll == ModalScroll::Inside;
         let full = self.size == ModalSize::Full;
-        let panel_max = window.viewport_size().height - if full { px(0.) } else { px(80.) };
-        let inside_body_max = panel_max - self.padding.unwrap_or(px(24.)) * 2.;
+        let viewport = window.viewport_size();
+        let (inset, placement) = dialog_layout(viewport.width, self.placement);
+        let inset = if full { px(0.) } else { inset };
+        let panel_max = (viewport.height - inset * 2.).max(px(0.));
+        let inside_body_max = (panel_max - self.padding.unwrap_or(px(24.)) * 2.).max(px(0.));
         // The panel radius: an instance override replaces the helper's value,
         // and `Full` paints none either way. Read off `self` before the body
         // and the footer are moved into the panel.
@@ -709,14 +753,11 @@ impl RenderOnce for Modal {
             .w_full()
             .when(
                 self.scroll == ModalScroll::Outside
-                    && matches!(
-                        self.placement,
-                        ModalPlacement::Center | ModalPlacement::Auto
-                    ),
+                    && matches!(placement, ModalPlacement::Center | ModalPlacement::Auto),
                 gpui::Styled::my_auto,
             )
             .when(
-                self.scroll == ModalScroll::Outside && self.placement == ModalPlacement::Bottom,
+                self.scroll == ModalScroll::Outside && placement == ModalPlacement::Bottom,
                 gpui::Styled::mt_auto,
             )
             .when_some(self.panel_width.or(self.size.max_width()), |e, w| {
@@ -800,11 +841,16 @@ impl RenderOnce for Modal {
         // be the wrong repair.
         let panel = panel
             .id(element_id::scoped(&self.id, "dialog"))
-            .a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()));
+            .track_focus(&focus_handle)
+            .map(|el| {
+                a11y::observe(el, cx, Some(&focus_handle), |el| {
+                    el.a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))
+                })
+            });
 
         // `.modal__footer` is `flex-row items-center justify-end gap-2` with no
         // border: the separator this used to draw is not in v3's sheet.
-        let mut panel = if self.footer.is_empty() {
+        let mut panel = if footer.is_empty() {
             panel
         } else {
             panel.child(
@@ -815,7 +861,7 @@ impl RenderOnce for Modal {
                     .gap(px(8.))
                     // `+ .modal__footer` is `mt-5` after either sibling.
                     .when(has_header || has_body, |f| f.mt(px(20.)))
-                    .children(self.footer),
+                    .children(footer),
             )
         };
 
@@ -868,16 +914,14 @@ impl RenderOnce for Modal {
             gpui::div()
                 // `overflow_y_scroll` needs a stateful element, so the id is set
                 // unconditionally and only the overflow is conditional.
-                .id(element_id::scoped(&self.id, "scroll"))
-                .track_focus(&focus_handle),
+                .id(element_id::scoped(&self.id, "scroll")),
             &focus_handle,
         )
         .absolute()
         .inset_0()
         .flex()
         // `.modal__container` is `p-4 sm:p-10`.
-        .p(px(40.))
-        .when(full, |e| e.p(px(0.)))
+        .p(inset)
         // `Outside` scrolls here -- the dialog grows and this container moves.
         // `Inside` has the body's own scroller instead; keeping this one would
         // put two scroll containers under the pointer, and a wheel over the
@@ -893,18 +937,18 @@ impl RenderOnce for Modal {
         .when(
             self.scroll == ModalScroll::Inside
                 && matches!(
-                    self.placement,
+                    placement,
                     ModalPlacement::Center | ModalPlacement::Auto
                 ),
             |e| e.items_center().justify_center(),
         )
         .when(
-            self.scroll == ModalScroll::Inside && self.placement == ModalPlacement::Top,
+            self.scroll == ModalScroll::Inside && placement == ModalPlacement::Top,
             |e| e.items_start().justify_center(),
         )
         .when(
             self.scroll == ModalScroll::Inside
-                && self.placement == ModalPlacement::Bottom,
+                && placement == ModalPlacement::Bottom,
             |e| e.items_end().justify_center(),
         );
         if let Some(on_escape) = keyboard_dismiss {
@@ -944,16 +988,17 @@ impl RenderOnce for Modal {
                 cx,
             )
         });
+        let (slide_x, slide_y) = placement_entry_offset(placement);
         let zoom = crate::anim::ZoomBox {
-            // Fixed-width presets scale geometrically. `Cover` and `Full` have
-            // no width here; Full also has no radius, so its zoom-100 rule is
-            // the shared fade with no geometric interpolation.
-            width: self.panel_width.or(self.size.max_width()),
+            // Full shares the placement translation, without scale or radius.
+            width: if full {
+                None
+            } else {
+                self.panel_width.or(self.size.max_width())
+            },
             radius: (!full).then_some(panel_radius),
-            slide_x: (!full && placement_entry_offset(self.placement).0 != 0.0)
-                .then(|| px(placement_entry_offset(self.placement).0)),
-            slide_y: (!full && placement_entry_offset(self.placement).1 != 0.0)
-                .then(|| px(placement_entry_offset(self.placement).1)),
+            slide_x: (slide_x != 0.).then(|| px(slide_x)),
+            slide_y: (slide_y != 0.).then(|| px(slide_y)),
             ..Default::default()
         };
         overlay = overlay.child(if exiting {
@@ -981,12 +1026,24 @@ impl RenderOnce for Modal {
 
 #[cfg(test)]
 mod tests {
-    use super::{placement_entry_offset, ModalPlacement};
+    use super::{dialog_layout, placement_entry_offset, ModalPlacement};
+    use gpui::px;
+
+    #[test]
+    fn dialog_layout_tracks_the_sm_breakpoint() {
+        use ModalPlacement::{Auto, Bottom, Center, Top};
+        assert_eq!(dialog_layout(px(639.5), Auto), (px(16.), Bottom));
+        assert_eq!(dialog_layout(px(640.), Auto), (px(40.), Center));
+        for placement in [Center, Top, Bottom] {
+            assert_eq!(dialog_layout(px(360.), placement), (px(16.), placement));
+            assert_eq!(dialog_layout(px(1024.), placement), (px(40.), placement));
+        }
+    }
 
     #[test]
     fn placement_entry_offsets_follow_the_painted_side() {
-        assert_eq!(placement_entry_offset(ModalPlacement::Top), (0.0, 4.0));
-        assert_eq!(placement_entry_offset(ModalPlacement::Bottom), (0.0, -4.0));
+        assert_eq!(placement_entry_offset(ModalPlacement::Top), (0.0, -4.0));
+        assert_eq!(placement_entry_offset(ModalPlacement::Bottom), (0.0, 4.0));
         assert_eq!(placement_entry_offset(ModalPlacement::Auto), (0.0, 0.0));
         assert_eq!(placement_entry_offset(ModalPlacement::Center), (0.0, 0.0));
     }

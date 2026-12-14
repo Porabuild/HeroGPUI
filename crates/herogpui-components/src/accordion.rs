@@ -9,7 +9,7 @@ use gpui::{
 use herogpui_core::element_id;
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::{self, A11y as _};
+use crate::a11y::{self, A11y as _, ControlA11y as _};
 use crate::icons;
 
 /// The state of one accordion item, handed to its indicator render function.
@@ -131,6 +131,13 @@ impl AccordionVariant {
     }
 }
 
+type IndicatorIcon =
+    std::sync::Arc<dyn Fn(&AccordionItem, AccordionItemState) -> SharedString + 'static>;
+
+type TriggerContent = std::sync::Arc<
+    dyn Fn(&AccordionItem, AccordionItemState, &mut Window, &mut App) -> AnyElement + 'static,
+>;
+
 type OnToggle = std::sync::Arc<dyn Fn(&SharedString, &mut Window, &mut App) + 'static>;
 
 /// HeroUI Accordion (controlled).
@@ -138,6 +145,8 @@ type OnToggle = std::sync::Arc<dyn Fn(&SharedString, &mut Window, &mut App) + 's
 #[derive(IntoElement)]
 pub struct Accordion {
     items: Vec<AccordionItem>,
+    trigger_content: Option<TriggerContent>,
+    indicator_icon: Option<IndicatorIcon>,
     /// Scopes this instance's keyed state against its neighbours'.
     id: Option<gpui::ElementId>,
     /// `expandedKeys` — `None` leaves the accordion holding the set, seeded
@@ -164,6 +173,28 @@ pub struct Accordion {
 }
 
 impl Accordion {
+    /// Replaces the title and subtitle visuals inside each trigger. The title
+    /// and subtitle still name and describe the button for accessibility.
+    /// Focus, press handling and the trailing indicator stay on the trigger.
+    pub fn trigger_content(
+        mut self,
+        render: impl Fn(&AccordionItem, AccordionItemState, &mut Window, &mut App) -> AnyElement
+            + 'static,
+    ) -> Self {
+        self.trigger_content = Some(std::sync::Arc::new(render));
+        self
+    }
+
+    /// Chooses an SVG path per item while retaining the built-in rotation,
+    /// size and tint. An explicit [`AccordionItem::indicator`] takes priority.
+    pub fn indicator_icon(
+        mut self,
+        icon: impl Fn(&AccordionItem, AccordionItemState) -> SharedString + 'static,
+    ) -> Self {
+        self.indicator_icon = Some(std::sync::Arc::new(icon));
+        self
+    }
+
     /// `allowsMultipleExpanded` — when false, expanding one item collapses the
     /// rest. The caller still owns `expanded_keys`; this only changes what the
     /// toggle callback reports.
@@ -186,6 +217,8 @@ impl Accordion {
     pub fn new(items: Vec<AccordionItem>) -> Self {
         Self {
             items,
+            trigger_content: None,
+            indicator_icon: None,
             id: None,
             expanded_keys: None,
             default_expanded_keys: HashSet::new(),
@@ -388,14 +421,13 @@ impl RenderOnce for Accordion {
                 // `accordion/accordion.js` renders the trigger as an RAC
                 // `Button slot="trigger"` inside a `Disclosure`, and
                 // `react-aria/dist/private/disclosure/useDisclosure.js` is what
-                // puts `aria-expanded` on it. The row is this component's own
-                // element, so unlike `Disclosure`'s caller-supplied trigger it
-                // can carry both halves.
-                .a11y_named(
+                // puts `aria-expanded` on it. Like Disclosure, the accordion
+                // owns its trigger and reports the current expansion there.
+                .map(|el| a11y::observe(el, cx, header_focus, |el| el.a11y_named(
                     a11y::Role::Button,
                     &a11y::Name::labelled(item.title.clone()).described(item.subtitle.clone()),
                 )
-                .a11y_expanded(is_open)
+                .a11y_expanded(is_open).a11y_state(a11y::ControlState::disabled(item_disabled))))
                 .flex()
                 .items_center()
                 .justify_between()
@@ -479,23 +511,33 @@ impl RenderOnce for Accordion {
                     header.rounded_bl(surface_radius).rounded_br(surface_radius)
                 });
 
-            let mut title_col = gpui::div().flex().flex_col();
-            title_col = title_col.child(
-                gpui::div()
+            // Let text wrap within the space left by the fixed-size indicator.
+            let mut title_col = gpui::div().flex().flex_col().flex_1().min_w(px(0.));
+            if let Some(render) = &self.trigger_content {
+                title_col = title_col
                     .text_size(px(14.))
                     .line_height(px(20.))
                     .font_weight(gpui::FontWeight::MEDIUM)
                     .text_color(colors.foreground)
-                    .child(item.title.to_string()),
-            );
-            if let Some(sub) = &item.subtitle {
+                    .child(render(&item, item_state, window, cx));
+            } else {
                 title_col = title_col.child(
                     gpui::div()
-                        .text_size(px(12.))
-                        .line_height(px(16.))
-                        .text_color(colors.muted)
-                        .child(sub.to_string()),
+                        .text_size(px(14.))
+                        .line_height(px(20.))
+                        .font_weight(gpui::FontWeight::MEDIUM)
+                        .text_color(colors.foreground)
+                        .child(item.title.to_string()),
                 );
+                if let Some(sub) = &item.subtitle {
+                    title_col = title_col.child(
+                        gpui::div()
+                            .text_size(px(12.))
+                            .line_height(px(16.))
+                            .text_color(colors.muted)
+                            .child(sub.to_string()),
+                    );
+                }
             }
             header = header.child(title_col);
 
@@ -518,6 +560,9 @@ impl RenderOnce for Accordion {
                     gpui::svg()
                         .size(px(16.))
                         .path(icons::CHEVRON_DOWN)
+                        .when_some(self.indicator_icon.as_ref(), |svg, icon| {
+                            svg.path(icon(&item, item_state))
+                        })
                         .text_color(colors.muted)
                         .flex_shrink_0(),
                     window,
@@ -578,7 +623,7 @@ impl RenderOnce for Accordion {
             // `.accordion__heading` wraps the trigger and `.accordion__panel`
             // the body. The panel owns the measured height transition while
             // its body carries the pinned inset and text metrics.
-            let mut section = gpui::div().flex().flex_col().child(header);
+            let mut section = gpui::div().relative().flex().flex_col().child(header);
             let item_id = element_id::scoped(&id, item.key.clone());
             let panel_id = element_id::scoped(&item_id, "panel");
             let panel = gpui::div()
@@ -589,7 +634,7 @@ impl RenderOnce for Accordion {
                 // gpui has no id graph, so the trigger's text is inlined as
                 // the panel's name.
                 .id(panel_id.clone())
-                .a11y_named(a11y::Role::Group, &a11y::Name::labelled(item.title.clone()));
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::Group, &a11y::Name::labelled(item.title.clone()))));
             let body = gpui::div()
                 .px(px(16.))
                 .pb(px(16.))
@@ -605,24 +650,22 @@ impl RenderOnce for Accordion {
                 section = section.child(panel);
             }
 
-            // `.accordion__item::after` is a 1px `bg-separator` line at the
-            // bottom of every item but the last, inset to 3%/94% on a surface.
-            let inset = self.variant == AccordionVariant::Surface;
-            section = section.when(!self.hide_separator && i + 1 < count, |s| {
-                s.child(
-                    gpui::div()
-                        .h(px(1.))
-                        .rounded(crate::util::hairline_radius(cx))
-                        .bg(colors.separator)
-                        .map(|line| {
-                            if inset {
-                                line.mx(gpui::relative(0.03)).w(gpui::relative(0.94))
-                            } else {
-                                line.w_full()
-                            }
-                        }),
-                )
-            });
+            // `.accordion__item::after` overlays the last pixel of the item, so
+            // hiding it must leave subsequent triggers in the same place.
+            if !self.hide_separator && !last {
+                let line = gpui::div()
+                    .absolute()
+                    .bottom_0()
+                    .h(px(1.))
+                    .rounded(crate::util::hairline_radius(cx));
+                section = section.child(if surface {
+                    line.left(gpui::relative(0.03))
+                        .w(gpui::relative(0.94))
+                        .bg(herogpui_core::soft_mix(colors.surface.foreground, 0.06))
+                } else {
+                    line.left_0().w_full().bg(colors.separator)
+                });
+            }
 
             container = container.child(section);
         }

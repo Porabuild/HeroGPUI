@@ -87,6 +87,36 @@ class UnnamedTests(unittest.TestCase):
 
 
 class StateTests(unittest.TestCase):
+    def test_missing_or_enabled_disabled_specimen_fails(self):
+        tree = [N("AXButton", "Copy"), N("AXCheckBox", "Active", enabled=True),
+                N("AXCheckBox", "Other", enabled=False)]
+        self.assertTrue(ax.disabled_violations(tree, "Checkbox"))
+        tree.append(N("AXCheckBox", "Premium Feature", enabled=True))
+        self.assertTrue(ax.disabled_violations(tree, "Checkbox"))
+        tree[-1]["enabled"] = False
+        self.assertEqual(ax.disabled_violations(tree, "Checkbox"), [])
+
+    def test_disabled_date_segments_are_checked_individually(self):
+        groups = [N("AXGroup", "Date", enabled=False, help="This date field is disabled",
+                    children=[N("AXTextField", part, enabled=False)
+                              for part in ("day", "month", "year")]) for _ in range(2)]
+        tree = [N("AXButton", "Copy"), N("AXTextField", "month", enabled=True), *groups]
+        self.assertEqual(ax.disabled_violations(tree, "Date Field"), [])
+        groups[1]["children"][2]["enabled"] = True
+        self.assertTrue(ax.disabled_violations(tree, "Date Field"))
+        self.assertTrue(ax.disabled_violations(tree[:-1], "Date Field"))
+
+    def test_press_requires_action_and_os_success(self):
+        target = N("AXButton", "Run", enabled=True, actions=[])
+        with patch.object(ax, "ax_json", return_value=N("AXButton", actionResult=-25205)) as run:
+            proc = type("Process", (), {"pid": 7})()
+            self.assertIn("skipped", ax.press_probe(None, proc, [], [(target, (0,))]))
+            run.assert_not_called()
+            target["actions"] = ["AXPress"]
+            self.assertFalse(ax.press_probe(None, proc, [], [(target, (0,))])["accepted"])
+            run.return_value = N("AXButton", actionResult=0)
+            self.assertTrue(ax.press_probe(None, proc, [], [(target, (0,))])["accepted"])
+
     def test_checkbox_values(self):
         for v in (0, 1, 2):
             self.assertEqual(ax.state_violations([N("AXCheckBox", value=v)]), [])

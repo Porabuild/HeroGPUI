@@ -182,7 +182,7 @@ const TYPOGRAPHY_API: &[ApiDoc] = &[
         prop: "type",
         ty: "'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body' | 'body-sm' | 'body-xs' | 'code'",
         default: "'body'",
-        description: "Semantic typography style, carrying the tagged scale's size/line-height pair, the heading weight and the code family. Named `kind` because `type` is a Rust keyword.",
+        description: "Semantic typography style, carrying the tagged scale's size/line-height pair, the heading weight and the code family. The Scale example keeps a 160px metadata column beside the wrapping sample. Named `kind` because `type` is a Rust keyword.",
         rust_owner: "Typography",
         rust: "kind(TypographyType)",
         status: ImplementationStatus::Implemented,

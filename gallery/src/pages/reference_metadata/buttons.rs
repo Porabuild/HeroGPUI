@@ -83,7 +83,7 @@ const BUTTON_API: &[ApiDoc] = &[
         prop: "children",
         ty: "ReactNode | (values: ButtonRenderProps) => ReactNode",
         default: "—",
-        description: "Text, arbitrary children and state-driven content are supported through separate builders.",
+        description: "An auto-sized text-only label preserves fractional advances. Arbitrary children and state-driven content use separate builders.",
         rust_owner: "Button",
         rust: "label(value) / child(element) / content(render)",
         status: ImplementationStatus::Partial,
@@ -193,14 +193,14 @@ const BUTTON_STATES: &[StateDoc] = &[
     StateDoc {
         state: "Disabled",
         selector: ".button:disabled / [aria-disabled=\"true\"]",
-        description: "Disabled buttons are dimmed, inert and removed from the tab order.",
+        description: "Disabled buttons report disabled to assistive technology, dim and leave the tab order.",
         rust: "is_disabled + disabled_opacity",
         status: ImplementationStatus::Implemented,
     },
     StateDoc {
         state: "Pending",
         selector: ".button[data-pending=\"true\"]",
-        description: "Pending buttons are dimmed and inert but remain focusable.",
+        description: "Pending buttons report disabled to assistive technology and reject presses while retaining keyboard focus.",
         rust: "is_pending + disabled_opacity + interactive=false",
         status: ImplementationStatus::Implemented,
     },
@@ -245,7 +245,7 @@ const BUTTON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".button--outline",
         value: "transparent / 60% default hover / default-foreground / border-border",
-        description: "Outlined variant with the pinned translucent hover fill.",
+        description: "The outline uses a translucent hover fill. In the Outline Variant example, the standalone button keeps its full border and the three ButtonGroup members share one outer border.",
         rust: "Variant::Outline + colors.default.color.alpha(0.6) + colors.border",
         status: ImplementationStatus::Implemented,
     },
@@ -280,7 +280,7 @@ const BUTTON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".button svg",
         value: "responsive 16px/20px icon size with pointer-events-none and alignment margins",
-        description: "Caller-owned GPUI children do not receive selector-driven icon sizing or margins.",
+        description: "Direct SVG children default to the control foreground. Unsized icons use responsive dimensions and margins. Nested content remains caller-styled.",
         rust: "child(element)",
         status: ImplementationStatus::Partial,
     },
@@ -319,7 +319,7 @@ const BUTTON_GROUP_REQUIRED_PARTS: &[&str] = &["ButtonGroup", "ButtonGroup.Separ
 
 const BUTTON_GROUP_API: &[ApiDoc] = &[
     ApiDoc { owner: "ButtonGroup", prop: "id", ty: "string", default: "—", description: "Optional GPUI identity. A named group reports role=group; an unnamed one produces no AccessKit node.", rust_owner: "ButtonGroup", rust: "id(ElementId)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ButtonGroup", prop: "variant", ty: "'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'", default: "—", description: "Supplies a default variant to direct Button members while preserving explicit child variants; unset members keep Button's own default. The pinned context type is ButtonProps['variant'], so all seven values inherit.", rust_owner: "ButtonGroup", rust: "variant(Variant) + Button::group_defaults", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "ButtonGroup", prop: "variant", ty: "'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost' | 'danger' | 'danger-soft'", default: "—", description: "Supplies a default variant to direct Button members while preserving explicit child variants; unset members keep Button's own default. The pinned context type accepts all seven Button variants. The gallery shows danger-soft separately from the six tagged examples.", rust_owner: "ButtonGroup", rust: "variant(Variant) + Button::group_defaults", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ButtonGroup", prop: "size", ty: "'sm' | 'md' | 'lg'", default: "—", description: "Supplies a default size to direct Button members while preserving explicit child sizes; unset members keep Button's own default.", rust_owner: "ButtonGroup", rust: "size(Size) + Button::group_defaults", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ButtonGroup", prop: "orientation", ty: "horizontal | vertical", default: "horizontal", description: "Chooses row or column layout and the corresponding joined-edge geometry.", rust_owner: "ButtonGroup", rust: "orientation(Orientation)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ButtonGroup", prop: "fullWidth", ty: "boolean", default: "false", description: "The group root fills its parent, and each typed member resolves pinned button.tsx's finalFullWidth = fullWidth ?? context.fullWidth: unset members inherit, an explicit child false/true overrides, and only resolved-full members take an equal stretch slot.", rust_owner: "ButtonGroup", rust: "full_width(bool) + Button::group_defaults", status: ImplementationStatus::Implemented },
@@ -350,13 +350,13 @@ const BUTTON_GROUP_STATES: &[StateDoc] = &[
     StateDoc { state: "Horizontal", selector: ".button-group--horizontal", description: "Members form a row with start/end outer corners.", rust: "Orientation::Horizontal + GroupEdge", status: ImplementationStatus::Implemented },
     StateDoc { state: "Vertical", selector: ".button-group--vertical", description: "Members form a column with top/bottom outer corners.", rust: "Orientation::Vertical + GroupEdge", status: ImplementationStatus::Implemented },
     StateDoc { state: "Full width", selector: ".button-group--full-width", description: "The group fills its parent for text and icon buttons; each member that resolves fullWidth ?? context.fullWidth shares the width equally, and an explicit child false frees its share.", rust: "full_width + w_full + resolved member flex_1 slots", status: ImplementationStatus::Implemented },
-    StateDoc { state: "Disabled", selector: "ButtonGroup isDisabled context", description: "Unset children inherit disabled; an explicit child false overrides it.", rust: "Button::group_defaults precedence", status: ImplementationStatus::Implemented },
+    StateDoc { state: "Disabled", selector: "ButtonGroup isDisabled context", description: "The first group disables every child. In the second group the last button overrides the inherited disabled state.", rust: "Button::group_defaults precedence", status: ImplementationStatus::Implemented },
     StateDoc { state: "Pressed", selector: ".button-group .button[data-pressed=true]", description: "Grouped buttons suppress the standalone press scale.", rust: "Button group_edge skips anim::pressed", status: ImplementationStatus::Implemented },
     StateDoc { state: "Focus visible", selector: ".button-group .button[data-focus-visible=true]", description: "The focus ring is present, but GPUI has no z-index elevation equivalent for overlapping adjacent controls.", rust: "Button ring_if_focused without z-10", status: ImplementationStatus::Partial },
 ];
 
 const BUTTON_GROUP_STYLING: &[StyleDoc] = &[
-    StyleDoc { class_or_token: ".button-group", value: "inline-flex h-auto items-center justify-center gap-0", description: "Flex alignment and zero gap match; GPUI has no inline-flex display mode and relies on the parent layout for intrinsic width.", rust: "div flex items_center justify_center", status: ImplementationStatus::Partial },
+    StyleDoc { class_or_token: ".button-group", value: "inline-flex h-auto items-center justify-center gap-0", description: "Plain member labels use fractional text advances. GPUI relies on the parent layout for intrinsic group width.", rust: "div flex items_center justify_center", status: ImplementationStatus::Partial },
     StyleDoc { class_or_token: ".button-group--horizontal / --vertical", value: "flex-row / flex-col", description: "Both orientations match.", rust: "Orientation + flex_row/flex_col", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".button-group .button edge radii", value: "3xl outer corners; middle corners square; lone member fully rounded", description: "Only the first/last external corners retain the 24px Button radius, and a lone member keeps the full radius.", rust: "GroupEdge + group_radius", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".button-group .button pressed", value: "transform: none", description: "Grouped members skip Button's pressed-scale wrapper.", rust: "group_edge.is_none() gate", status: ImplementationStatus::Implemented },
@@ -659,6 +659,16 @@ const TOGGLE_BUTTON_REQUIRED_PARTS: &[&str] = &[
 ];
 
 const TOGGLE_BUTTON_API: &[ApiDoc] = &[
+    ApiDoc {
+        owner: "ToggleButtonGroup",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Names the group independently of the individual buttons.",
+        rust_owner: "ToggleButtonGroup",
+        rust: "aria_label(text)",
+        status: ImplementationStatus::Implemented,
+    },
     ApiDoc {
         owner: "ToggleButton",
         prop: "variant",
@@ -1160,7 +1170,7 @@ const TOGGLE_BUTTON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".toggle-button svg",
         value: "size-5 with responsive size-4 and small vertical margins",
-        description: "Built-in SVG icon sizing and alignment; arbitrary child elements are accepted by the port without this selector-specific treatment.",
+        description: "Direct SVG children default to the control foreground. Unsized icons use responsive dimensions and margins. Nested content remains caller-styled.",
         rust: "child(element)",
         status: ImplementationStatus::Partial,
     },
@@ -1174,7 +1184,7 @@ const TOGGLE_BUTTON_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".toggle-button-group",
         value: "inline-flex h-auto w-fit items-center justify-center gap-0",
-        description: "Connected group container.",
+        description: "Connected group with fractional advances for plain member labels.",
         rust: "flex + items_center + justify_center + gap(px(0.))",
         status: ImplementationStatus::Implemented,
     },

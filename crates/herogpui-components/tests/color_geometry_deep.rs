@@ -337,6 +337,55 @@ fn color_slider_drag_clamps_and_ends_after_release_outside(cx: &mut TestAppConte
     );
 }
 
+/// The 3.2.7 thumb transition covers transform and box-shadow. React Aria
+/// positions the thumb by left/top, which must follow the current value
+/// immediately, including while the pointer is still held down.
+#[gpui::test]
+fn color_slider_painted_thumb_tracks_each_pointer_sample(cx: &mut TestAppContext) {
+    for vertical in [false, true] {
+        let host = open_host(cx, move || {
+            let seed = PickerColor::hsb(0., 1., 1.);
+            ColorSlider::new("pointer-track", seed, ColorChannel::Hue)
+                .default_value(seed)
+                .orientation(if vertical {
+                    Orientation::Vertical
+                } else {
+                    Orientation::Horizontal
+                })
+                .length(px(240.))
+                .show_label(false)
+                .thumb(|_| {
+                    gpui::div()
+                        .size_full()
+                        .debug_selector(|| "painted-thumb".into())
+                        .into_any_element()
+                })
+                .into_any_element()
+        });
+        let at = |v: f32| {
+            if vertical {
+                point(px(10.), px(v))
+            } else {
+                point(px(v), px(10.))
+            }
+        };
+        for (i, v) in [120., 175., 65.].into_iter().enumerate() {
+            if i == 0 {
+                host.simulate_mouse_down(at(v), MouseButton::Left, Modifiers::none());
+            } else {
+                host.simulate_mouse_move(at(v), Some(MouseButton::Left), Modifiers::none());
+            }
+            flush_frame(host);
+            let actual = host
+                .debug_bounds("painted-thumb")
+                .expect("thumb visible")
+                .center();
+            assert_eq!(actual, at(v), "vertical={vertical}, sample {i}");
+        }
+        host.simulate_mouse_up(at(65.), MouseButton::Left, Modifiers::none());
+    }
+}
+
 /// Pinned React Aria 1.20.0 exposes the shared `ColorThumbRenderProps` from a
 /// ColorSlider thumb. Pressing the current coordinate is deliberately used:
 /// dragging state must rerender even when no color-change callback fires.
@@ -918,7 +967,7 @@ fn color_slider_pointer_snaps_to_the_channel_step(cx: &mut TestAppContext) {
 fn channel_color_field_steps_with_up_and_down(cx: &mut TestAppContext) {
     let recorded = events();
     let state = cx.new(|cx| InputState::with_value(cx, "180"));
-    let state_for_view = state;
+    let state_for_view = state.clone();
     let for_view = recorded.clone();
     let cx = open_host(cx, move || {
         let recorded = for_view.clone();
@@ -938,9 +987,19 @@ fn channel_color_field_steps_with_up_and_down(cx: &mut TestAppContext) {
     click(cx, 60., 18.);
     press(cx, "up");
     press(cx, "down");
+    press(cx, "pageup");
+    press(cx, "pagedown");
+    press(cx, "home");
+    press(cx, "home");
+    press(cx, "end");
+    press(cx, "up");
+    assert_eq!(
+        state.read_with(cx, |field, _| field.value().to_owned()),
+        "360°"
+    );
     assert_eq!(
         recorded.borrow().as_slice(),
-        ["181", "180"],
+        ["181", "180", "181", "180", "0", "360"],
         "the pinned ColorChannelField delegates to NumberField's one-step spinbutton keys"
     );
 }
@@ -1383,6 +1442,12 @@ fn uncontrolled_color_field_form_reads_hex_after_typing(cx: &mut TestAppContext)
     flush_frame(cx);
     click(cx, 60., 70.);
     assert_eq!(submitted.borrow().as_slice(), ["#00FF00"]);
+
+    click(cx, 60., 18.);
+    press(cx, "ctrl-a backspace");
+    flush_frame(cx);
+    click(cx, 60., 70.);
+    assert_eq!(submitted.borrow().as_slice(), ["#00FF00", ""]);
 }
 
 #[gpui::test]
@@ -1655,11 +1720,17 @@ fn color_text_metrics_do_not_inherit_host_leading(cx: &mut TestAppContext) {
                     PickerColor::hsb(0., 1., 1.),
                 ))
                 .child(
-                    ColorField::new("leading-field", PickerColor::hsb(0., 1., 1.)).suffix(
-                        gpui::div()
-                            .debug_selector(|| "leading-suffix".to_owned())
-                            .child("HEX"),
-                    ),
+                    ColorField::new("leading-field", None::<PickerColor>)
+                        .prefix(
+                            gpui::div()
+                                .debug_selector(|| "leading-prefix".to_owned())
+                                .child("#"),
+                        )
+                        .suffix(
+                            gpui::div()
+                                .debug_selector(|| "leading-suffix".to_owned())
+                                .child("HEX"),
+                        ),
                 )
                 .into_any_element()
         });
@@ -1669,6 +1740,7 @@ fn color_text_metrics_do_not_inherit_host_leading(cx: &mut TestAppContext) {
             [px(44.), px(24.), px(36.)],
             "host leading {inherited}"
         );
+        assert!(cx.debug_bounds("leading-prefix").is_some());
         assert_eq!(
             cx.debug_bounds("leading-suffix")
                 .expect("suffix paints")
@@ -2012,4 +2084,108 @@ fn opaque_hsb_area_bases_the_alpha_ramp_on_white(cx: &mut TestAppContext) {
         }),
         "the base must span the whole area, including the unsaturated edge"
     );
+}
+
+#[gpui::test]
+fn color_slider_output_inherits_foreground_and_dims_once(cx: &mut TestAppContext) {
+    use herogpui_theme::ActiveTheme;
+    let style = harness::style_sink();
+    let record = style.clone();
+    let marker = gpui::hsla(0.127, 0.86, 0.64, 1.);
+    let cx = open_host(cx, move || {
+        let record = record.clone();
+        gpui::div()
+            .text_color(gpui::rgb(0xff0000))
+            .child(
+                ColorSlider::new(
+                    "disabled-caption",
+                    PickerColor::hsb(200., 1., 1.),
+                    ColorChannel::Hue,
+                )
+                .is_disabled(true)
+                .output(move |_, text| {
+                    assert_eq!(text, "200°");
+                    gpui::div()
+                        .size(px(8.))
+                        .bg(marker)
+                        .child(harness::style_probe(&record))
+                        .into_any_element()
+                }),
+            )
+            .into_any_element()
+    });
+    harness::settle(cx);
+    let (fg, dim) = cx.update(|_, cx| (cx.colors().foreground, cx.layout().disabled_opacity));
+    assert_eq!(harness::seen_style(&style, "output").color, fg);
+    assert!(harness::has_color(
+        &harness::painted(cx).solids(),
+        marker.opacity(dim)
+    ));
+}
+
+/// A direct black-to-red gradient interpolates differently on WGPU and Metal.
+/// Check both painted halves, their axis and the physical end-stop inset.
+#[gpui::test]
+fn hsl_lightness_uses_two_constant_color_alpha_ramps(cx: &mut TestAppContext) {
+    for (direction, angle) in [(Orientation::Horizontal, 90.), (Orientation::Vertical, 0.)] {
+        let value = PickerColor::hsb(0., 1., 1.);
+        let host = open_host(cx, move || {
+            ColorSlider::new("lightness", value, ColorChannel::Lightness)
+                .color_space(ColorSpace::Hsl)
+                .length(px(200.))
+                .orientation(direction)
+                .show_label(false)
+                .into_any_element()
+        });
+        let painted = harness::painted(host);
+        for (base, end, from, to) in [
+            (gpui::black(), value.to_hsla(), 0.1, 1.),
+            (value.to_hsla(), gpui::white(), 0., 0.9),
+        ] {
+            let ramp = gpui::linear_gradient(
+                angle,
+                gpui::linear_color_stop(end.alpha(0.), from),
+                gpui::linear_color_stop(end, to),
+            );
+            let quad = painted
+                .quads
+                .iter()
+                .find(|q| q.background == ramp)
+                .unwrap_or_else(|| {
+                    panic!("missing {direction:?} {ramp:?}: {}", painted.describe())
+                });
+            let bounds = painted.bounds(quad);
+            assert!(painted
+                .filled(base)
+                .iter()
+                .any(|q| painted.bounds(q) == bounds));
+            let expected = if direction.is_horizontal() {
+                (100., 20.)
+            } else {
+                (20., 100.)
+            };
+            assert_eq!(bounds.size, gpui::size(px(expected.0), px(expected.1)));
+        }
+    }
+}
+
+#[gpui::test]
+fn color_swatch_inset_does_not_shrink_the_fill(cx: &mut TestAppContext) {
+    let color = PickerColor::from_hex("#0485F7").unwrap();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .items_start()
+            .child(herogpui_components::ColorSwatch::new(color))
+            .into_any_element()
+    });
+    let scene = harness::painted(cx);
+    let full = |q: &gpui::Quad| scene.bounds(q).size == gpui::size(px(32.), px(32.));
+    assert!(scene
+        .quads
+        .iter()
+        .any(|q| full(q) && q.background.as_solid() == Some(color.to_hsla())));
+    assert!(scene.quads.iter().any(|q| full(q)
+        && scene.borders(q).map(px) == [px(1.); 4]
+        && q.border_color == gpui::black().alpha(0.1)));
 }

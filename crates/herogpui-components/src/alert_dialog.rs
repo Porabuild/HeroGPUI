@@ -160,7 +160,10 @@ pub struct AlertDialog {
     title: SharedString,
     description: Option<SharedString>,
     size: AlertDialogSize,
+    panel_width: Option<Pixels>,
     backdrop: Backdrop,
+    backdrop_child: Option<AnyElement>,
+    header_child: Option<AnyElement>,
     placement: ModalPlacement,
     /// `status` on `AlertDialog.Icon`. `None` renders no icon, matching a v3
     /// dialog that does not compose one.
@@ -173,7 +176,7 @@ pub struct AlertDialog {
     /// Composed `AlertDialog.Footer` children. Any composed child retires the
     /// built-in cancel/confirm pair: v3's footer is caller-composed, which is
     /// where a danger or pending confirm is spelled.
-    footer: Vec<AnyElement>,
+    footer: Vec<crate::modal::FooterChild>,
     children: Vec<AnyElement>,
     on_confirm: Option<OnAction>,
     on_cancel: Option<OnAction>,
@@ -204,7 +207,10 @@ impl AlertDialog {
             title: title.into(),
             description: None,
             size: AlertDialogSize::default(),
+            panel_width: None,
             backdrop: Backdrop::Opaque,
+            backdrop_child: None,
+            header_child: None,
             placement: ModalPlacement::default(),
             status: None,
             // v3 defaults an alert dialog to non-dismissible: the user has to
@@ -242,6 +248,12 @@ impl AlertDialog {
         self
     }
 
+    /// Override the panel's maximum width, keeping the viewport inset.
+    pub fn panel_width(mut self, width: impl Into<Pixels>) -> Self {
+        self.panel_width = Some(width.into());
+        self
+    }
+
     /// `placement` on `AlertDialog.Container`.
     pub fn placement(mut self, placement: ModalPlacement) -> Self {
         self.placement = placement;
@@ -273,6 +285,20 @@ impl AlertDialog {
     /// `onOpenChange` — fires with `false` when the dialog is dismissed.
     pub fn on_open_change(mut self, f: impl Fn(&bool, &mut Window, &mut App) + 'static) -> Self {
         self.on_open_change = Some(Arc::new(f));
+        self
+    }
+
+    /// Replaces the default scrim fill with decorative content inside the
+    /// animated, window-sized backdrop. The panel still owns outside presses.
+    pub fn backdrop_child(mut self, content: impl IntoElement) -> Self {
+        self.backdrop_child = Some(content.into_any_element());
+        self
+    }
+
+    /// Replaces the visible icon and heading. The constructor title still
+    /// names the dialog for assistive technology.
+    pub fn header_child(mut self, content: impl IntoElement) -> Self {
+        self.header_child = Some(content.into_any_element());
         self
     }
 
@@ -322,7 +348,17 @@ impl AlertDialog {
     /// composed child retires the built-in pair and owns its own close
     /// reporting; repeated calls append in order.
     pub fn footer_child(mut self, el: impl IntoElement) -> Self {
-        self.footer.push(el.into_any_element());
+        self.footer
+            .push(crate::modal::FooterChild::Element(el.into_any_element()));
+        self
+    }
+
+    /// Append a footer Button with the HeroUI close slot. Activation requests
+    /// dismissal before firing the Button's own handler. Disabled and pending
+    /// buttons keep their normal press guards.
+    pub fn close_child(mut self, button: Button) -> Self {
+        self.footer
+            .push(crate::modal::FooterChild::Close(Box::new(button)));
         self
     }
 
@@ -415,6 +451,7 @@ impl RenderOnce for AlertDialog {
         // footer row — so neither slot swallows it — and hand each the close
         // path above to wire the default `CloseButton` with.
         let composed_footer = !self.footer.is_empty();
+        let mut footer = crate::modal::dialog_footer(self.footer, close_action.as_ref());
         let mut close_triggers = crate::modal::take_close_triggers::<AlertDialogCloseTrigger>(
             &mut self.children,
             close_action.clone(),
@@ -423,21 +460,18 @@ impl RenderOnce for AlertDialog {
         );
         close_triggers.extend(
             crate::modal::take_close_triggers::<AlertDialogCloseTrigger>(
-                &mut self.footer,
+                &mut footer,
                 close_action.clone(),
                 &self.id,
                 close_triggers.len(),
             ),
         );
 
-        // `.alert-dialog__container` is `p-4 sm:p-10`, so its content box —
-        // the box v3's `max-h-full` dialog resolves against — is the viewport
-        // less 80px. Absolute pixels because gpui resolves a percentage
-        // max height against the parent *content box*, which is exactly the
-        // budget this number names.
-        let panel_max_h = window.viewport_size().height - px(80.);
+        let viewport = window.viewport_size();
+        let (inset, placement) = crate::modal::dialog_layout(viewport.width, self.placement);
+        let panel_max_h = (viewport.height - inset * 2.).max(px(0.));
         // The dialog's own `p-6` takes 48 of that before the body sees any.
-        let body_max_h = panel_max_h - px(48.);
+        let body_max_h = (panel_max_h - px(48.)).max(px(0.));
 
         // The panel's corner, resolved once: the zoom below has to interpolate
         // the same value the panel paints.
@@ -454,16 +488,16 @@ impl RenderOnce for AlertDialog {
             // description upstream — `useDialog` points `aria-describedby` at
             // the content id only `when role === 'alertdialog'` — so the
             // description text joins the name here rather than being a node.
-            .id(element_id::scoped(&self.id, "dialog"))
-            .a11y_named(
+            .id(element_id::scoped(&self.id, "dialog")).track_focus(&focus_handle)
+            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(
                 a11y::Role::AlertDialog,
                 &a11y::Name::labelled(self.title.clone()).described(self.description.clone()),
-            )
+            )))
             .relative()
             .flex()
             .flex_col()
             .w_full()
-            .when_some(self.size.max_width(), |e, w| e.max_w(w))
+            .when_some(self.panel_width.or(self.size.max_width()), |e, w| e.max_w(w))
             .max_h(panel_max_h)
             // `.alert-dialog__dialog` is `overflow-clip`: a long body scrolls
             // inside the body slot below instead of pushing the footer out of
@@ -487,7 +521,7 @@ impl RenderOnce for AlertDialog {
             .when(!layout.overlay_shadow.is_empty(), |e| {
                 e.shadow(layout.overlay_shadow.clone())
             })
-            .child({
+            .child(self.header_child.take().unwrap_or_else(|| {
                 // `.alert-dialog__header` is `flex flex-col gap-3`, and the icon
                 // is a *child* of it: `size-10 rounded-3xl` above the heading,
                 // not a disc floating in the corner.
@@ -518,8 +552,8 @@ impl RenderOnce for AlertDialog {
                         .line_height(px(24.))
                         .font_weight(gpui::FontWeight::MEDIUM)
                         .child(self.title.to_string()),
-                )
-            });
+                ).into_any_element()
+            }));
 
         // `.alert-dialog__body` is one scrolling slot that holds the
         // description and any composed children: `min-h-0 flex-1 scrollbar`,
@@ -539,7 +573,8 @@ impl RenderOnce for AlertDialog {
                 .mt(px(8.))
                 .mx(px(-3.))
                 .p(px(3.))
-                .w_full()
+                // Stretch into the negative margins. A fixed 100% width
+                // loses 6px of text width to padding and wraps early.
                 .min_h_0()
                 .max_h(body_max_h)
                 .overflow_y_scroll()
@@ -636,8 +671,8 @@ impl RenderOnce for AlertDialog {
 
             actions = actions.child(cancel).child(confirm);
             panel = panel.child(actions);
-        } else if !self.footer.is_empty() {
-            panel = panel.child(actions.children(self.footer));
+        } else if !footer.is_empty() {
+            panel = panel.child(actions.children(footer));
         }
 
         let backdrop_bg = match self.backdrop {
@@ -692,8 +727,11 @@ impl RenderOnce for AlertDialog {
         let backdrop = div()
             .id(element_id::scoped(&self.id, "backdrop"))
             .absolute()
-            .inset_0()
-            .bg(backdrop_bg);
+            .inset_0();
+        let backdrop = match self.backdrop_child.take() {
+            Some(content) => backdrop.child(content),
+            None => backdrop.bg(backdrop_bg),
+        };
         // v3 fades the backdrop in alongside the panel, and out with it.
         let backdrop = if exiting {
             crate::anim::exiting(
@@ -720,21 +758,17 @@ impl RenderOnce for AlertDialog {
                 .inset_0()
                 .flex()
                 // `.alert-dialog__container` is `p-4 sm:p-10`.
-                .p(px(40.))
-                .track_focus(&focus_handle),
+                .p(inset),
             &focus_handle,
         )
         .when(
-            matches!(
-                self.placement,
-                ModalPlacement::Center | ModalPlacement::Auto
-            ),
+            matches!(placement, ModalPlacement::Center | ModalPlacement::Auto),
             |e| e.items_center().justify_center(),
         )
-        .when(self.placement == ModalPlacement::Top, |e| {
+        .when(placement == ModalPlacement::Top, |e| {
             e.items_start().justify_center()
         })
-        .when(self.placement == ModalPlacement::Bottom, |e| {
+        .when(placement == ModalPlacement::Bottom, |e| {
             e.items_end().justify_center()
         })
         .child(backdrop)
@@ -743,10 +777,10 @@ impl RenderOnce for AlertDialog {
             // The zoom scales a known box; `Cover` has no width of its own and
             // the `ZoomBox` carries no height, so there is nothing to hand it —
             // its enter/exit zoom rides the padding, radius and fade alone.
-            if let Some(w) = self.size.max_width() {
+            if let Some(w) = self.panel_width.or(self.size.max_width()) {
                 zoom = zoom.sized(w);
             }
-            let (slide_x, slide_y) = crate::modal::placement_entry_offset(self.placement);
+            let (slide_x, slide_y) = crate::modal::placement_entry_offset(placement);
             zoom.slide_x = (slide_x != 0.0).then(|| px(slide_x));
             zoom.slide_y = (slide_y != 0.0).then(|| px(slide_y));
             if exiting {

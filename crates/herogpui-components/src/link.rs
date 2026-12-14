@@ -9,6 +9,7 @@
 //! (`App::open_url`), so v3's anchor-only `target` / `rel` / `download` have
 //! no meaning here and are not offered.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     div, prelude::*, px, App, ClickEvent, ElementId, Hsla, InteractiveElement, IntoElement, Pixels,
     RenderOnce, SharedString, StyleRefinement, Styled, UnderlineStyle, Window,
@@ -247,7 +248,8 @@ impl RenderOnce for Link {
         // no name, which is why the label is restated on the node.
         let mut el = div()
             .id(self.id.clone())
-            .a11y_named(a11y::Role::Link, &a11y::Name::maybe(self.label.clone()))
+            .map(|el| a11y::observe(el, cx, Some(&focus), |el| el.a11y_named(a11y::Role::Link, &a11y::Name::maybe(self.label.clone()))
+            .a11y_state(ControlState::disabled(self.is_disabled))))
             .flex()
             .items_center()
             .w_auto()

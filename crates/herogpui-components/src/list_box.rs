@@ -6,7 +6,9 @@
 //! `default | danger` item variant. Sections are expressed with
 //! [`ListBoxItem::section`] headers and [`ListBoxItem::separator`].
 
+use std::cell::OnceCell;
 use std::collections::HashSet;
+use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
@@ -17,7 +19,7 @@ use herogpui_core::{element_id, SelectionMode};
 use herogpui_theme::ActiveTheme;
 
 use crate::{
-    a11y::{self, A11y as _},
+    a11y::{self, A11y as _, ControlA11y as _, ControlState},
     icons, util, EscapeKeyBehavior,
 };
 
@@ -226,6 +228,7 @@ fn shift_home_end_extends(key_name: &str, control: bool, macos: bool) -> bool {
 #[derive(IntoElement)]
 pub struct ListBox {
     id: ElementId,
+    aria_label: Option<SharedString>,
     items: Vec<ListBoxItem>,
     selection_mode: SelectionMode,
     selected_keys: HashSet<SharedString>,
@@ -237,6 +240,7 @@ pub struct ListBox {
     /// Applies to every item unless the item overrides it.
     variant: ListBoxItemVariant,
     max_h: Option<gpui::Pixels>,
+    scroll_handle: Option<gpui::ScrollHandle>,
     /// `shouldFocusWrap` — whether arrow keys wrap at the ends.
     should_focus_wrap: bool,
     /// `ListLayout`'s `rowHeight`. Setting it virtualizes the list: a fixed row
@@ -255,7 +259,7 @@ pub struct ListBox {
     /// virtual.
     heading_height: Option<gpui::Pixels>,
     /// `ListLayout`'s `gap` and `padding`, which override the stylesheet's.
-    gap: gpui::Pixels,
+    gap: Option<gpui::Pixels>,
     padding: gpui::Pixels,
     /// `ListBox.ItemIndicator` — draw the tick yourself. v3 hands its render
     /// function `isSelected`, so this closure receives it.
@@ -271,10 +275,17 @@ pub struct ListBox {
 }
 
 impl ListBox {
+    /// Names the list independently of its options.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// Creates a non-selecting list with the given id and items.
     pub fn new(id: impl Into<ElementId>, items: Vec<ListBoxItem>) -> Self {
         Self {
             id: id.into(),
+            aria_label: None,
             items,
             // Pinned `useListState` (`useMultipleSelectionState`) defaults
             // `selectionMode` to `none`; HeroUI's v3 ListBox wrapper forwards
@@ -296,9 +307,10 @@ impl ListBox {
             estimated_row_height: None,
             heading_height: None,
             // `.list-box` is `p-1` with `mt-1` between children.
-            gap: px(4.),
+            gap: None,
             padding: px(4.),
             max_h: None,
+            scroll_handle: None,
             indicator: None,
             item_content: None,
             on_selection_change: None,
@@ -370,6 +382,14 @@ impl ListBox {
         self
     }
 
+    /// Shares a plain, height-capped list's scroll position with an external
+    /// [`crate::Scrollbar`]. Keep the handle stable across renders. Virtual
+    /// lists own their scrolling and ignore this handle.
+    pub fn track_scroll(mut self, handle: &gpui::ScrollHandle) -> Self {
+        self.scroll_handle = Some(handle.clone());
+        self
+    }
+
     /// `ListLayout`'s `rowHeight` — **and** what virtualizes the list.
     ///
     /// v3 wraps the list in `<Virtualizer layout={ListLayout}
@@ -404,7 +424,7 @@ impl ListBox {
 
     /// `ListLayout`'s `gap`, overriding the stylesheet's `mt-1`.
     pub fn gap(mut self, gap: impl Into<gpui::Pixels>) -> Self {
-        self.gap = gap.into();
+        self.gap = Some(gap.into());
         self
     }
 
@@ -485,6 +505,17 @@ impl ListBox {
     }
 }
 
+/// Shared by the handlers for one frame. Headers and separators have a
+/// layout index but no option position. Disabled options keep their positions
+/// in a range, even though they cannot be selected.
+struct ListBoxFrame {
+    order: Vec<SharedString>,
+    positions: Vec<usize>,
+    selectable: HashSet<SharedString>,
+    selected: HashSet<SharedString>,
+    interactions: Vec<OnceCell<util::Interaction>>,
+}
+
 impl RenderOnce for ListBox {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // Which row the keyboard is on, and the handle that receives the keys.
@@ -511,10 +542,10 @@ impl RenderOnce for ListBox {
             window,
             cx,
             element_id::scoped(&base_id, "selected"),
-            self.is_controlled.then(|| self.selected_keys.clone()),
-            self.default_selected_keys.clone(),
+            self.is_controlled
+                .then(|| std::mem::take(&mut self.selected_keys)),
+            std::mem::take(&mut self.default_selected_keys),
         );
-        self.selected_keys = selected_keys;
         // React Aria keeps the focused row in view. Two handles, because the
         // virtual list owns its own scrolling and a plain one does not.
         let list_scroll = {
@@ -569,7 +600,16 @@ impl RenderOnce for ListBox {
             None
         };
         let list_scroll_now = list_scroll.read(cx).clone();
-        let box_scroll_now = box_scroll.read(cx).clone();
+        let box_scroll_now = if self.max_h.is_some()
+            && self.row_height.is_none()
+            && self.estimated_row_height.is_none()
+        {
+            self.scroll_handle
+                .take()
+                .unwrap_or_else(|| box_scroll.read(cx).clone())
+        } else {
+            box_scroll.read(cx).clone()
+        };
         let list_handle_now = list_state.read(cx).clone();
         let list_state_now = list_handle_now.list_state().clone();
         // The letters typed so far. A search that reset every frame could only
@@ -577,44 +617,35 @@ impl RenderOnce for ListBox {
         let typed = window.use_keyed_state(element_id::scoped(&base_id, "typed"), cx, |_, _| {
             crate::list_nav::Typeahead::default()
         });
-        // One hover/press slot per row. Custom `item_content` render props
-        // read the slot's state, and ordinary rows use the same slot for the
-        // default HeroUI `scale(0.98)` press skin.
-        let interaction: std::rc::Rc<Vec<util::Interaction>> = std::rc::Rc::new(
-            (0..self.items.len())
-                .map(|index| {
-                    util::interaction(
-                        element_id::scoped(
-                            &element_id::indexed(&self.id, "item", index),
-                            "interaction",
-                        ),
-                        window,
-                        cx,
-                    )
-                })
-                .collect(),
-        );
-
         let colors = cx.colors();
 
         // `.list-box` is `relative w-full overflow-clip p-1` with `mt-1` between
         // children, and nothing else: the popover around it paints the panel.
         // This used to draw its own surface, border and radius, which put a
         // second panel inside every picker.
+        // ScrollHandle indexes every layout child, including absolute
+        // accessibility markers. Attach the list observer after its rows
+        // so keyboard reveal and paging use the same indices on the web.
+        let list_name = a11y::Name::maybe(self.aria_label.clone());
+        let viewport = (self.max_h.is_some()
+            && self.row_height.is_none()
+            && self.estimated_row_height.is_none())
+        .then_some(&box_scroll_now);
+        let multiple = self.selection_mode == SelectionMode::Multiple;
+        let observe_list = |list: gpui::Stateful<gpui::Div>, cx: &App| {
+            a11y::observe_viewport(list, cx, Some(&focus_handle), viewport, |el| {
+                el.a11y_named(a11y::Role::ListBox, &list_name)
+                    .a11y_multiselectable(multiple)
+                    .a11y_orientation(herogpui_core::Orientation::Vertical)
+            })
+        };
         let mut list = div()
             .id(self.id.clone())
-            // `react-aria/dist/private/listbox/useListBox.mjs` is one literal
-            // `role: 'listbox'` with `'aria-orientation': orientation`, which
-            // defaults to vertical and is the only axis this port's list
-            // lays out on. `aria-multiselectable` is the recorded omission in
-            // `crate::a11y`: gpui has no builder for it.
-            .a11y(a11y::Role::ListBox)
-            .a11y_orientation(herogpui_core::Orientation::Vertical)
             .relative()
             .w_full()
             .flex()
             .flex_col()
-            .gap(self.gap)
+            .gap(self.gap.unwrap_or(px(4.)))
             .p(self.padding)
             .overflow_hidden()
             .text_color(colors.foreground)
@@ -630,7 +661,8 @@ impl RenderOnce for ListBox {
         // A virtualized list scrolls inside its uniform `VirtualList`, which owns the
         // scroll offset it computes the visible range from; a second scroller
         // around it would move the rows without telling it.
-        if let (Some(max_h), None) = (self.max_h, self.row_height) {
+        if let (Some(max_h), None, None) = (self.max_h, self.row_height, self.estimated_row_height)
+        {
             list = list
                 .max_h(max_h)
                 .overflow_y_scroll()
@@ -676,7 +708,7 @@ impl RenderOnce for ListBox {
                 .iter()
                 .copied()
                 .find(|index| match self.items.get(*index) {
-                    Some(ListBoxItem::Option { key, .. }) => self.selected_keys.contains(key),
+                    Some(ListBoxItem::Option { key, .. }) => selected_keys.contains(key),
                     _ => false,
                 })
                 .or_else(|| stops.first().copied());
@@ -689,7 +721,28 @@ impl RenderOnce for ListBox {
         // focus-ring modality or window activation.
         let anchor_at = has_focus.then_some(cursor_at).flatten();
 
-        if !stops.is_empty() || !self.selected_keys.is_empty() {
+        let mut order = Vec::with_capacity(self.items.len());
+        let mut positions = Vec::with_capacity(self.items.len());
+        for item in &self.items {
+            positions.push(order.len());
+            if let Some(key) = item.key() {
+                order.push(key.clone());
+            }
+        }
+        let selectable = if multiple {
+            stops.iter().map(|&i| order[positions[i]].clone()).collect()
+        } else {
+            HashSet::new()
+        };
+        let frame = Rc::new(ListBoxFrame {
+            order,
+            positions,
+            selectable,
+            selected: selected_keys,
+            interactions: (0..self.items.len()).map(|_| OnceCell::new()).collect(),
+        });
+
+        if !stops.is_empty() || !frame.selected.is_empty() {
             let held = cursor.clone();
             let stops_for_keys = stops;
             let wrap = self.should_focus_wrap;
@@ -712,12 +765,7 @@ impl RenderOnce for ListBox {
             let plain_rows = self.row_height.is_none() && self.estimated_row_height.is_none();
             let plain_scrollable = plain_rows && self.max_h.is_some();
             let key_list_scroll = list_scroll_now.clone();
-            let key_box_scroll = box_scroll_now;
-            let keys: Vec<SharedString> = self
-                .items
-                .iter()
-                .map(|item| item.key().cloned().unwrap_or_default())
-                .collect();
+            let key_box_scroll = box_scroll_now.clone();
             // Every row's text, so typeahead can search it. A row that cannot be
             // landed on has no label here, so it is never a match.
             let labels: Vec<String> = self
@@ -732,18 +780,14 @@ impl RenderOnce for ListBox {
             let mode = self.selection_mode;
             let disallow_empty = self.disallow_empty_selection;
             let escape_key_behavior = self.escape_key_behavior;
-            let selected_now = self.selected_keys.clone();
+            let frame = frame.clone();
             let on_selection_change = self.on_selection_change.clone();
             let on_action = self.on_action.clone();
             let selection_own_for_keys = selection_own.clone();
             let selection_range_for_keys = selection_range.clone();
-            let interaction_for_keys = interaction.clone();
             let entry_at = cursor_at;
-            let selectable_keys: HashSet<SharedString> = stops_for_keys
-                .iter()
-                .filter_map(|index| keys.get(*index).cloned())
-                .collect();
             list = list.on_key_down(move |event, window, cx| {
+                let selected_now = &frame.selected;
                 let from = (*held.read(cx))
                     .filter(|index| stops_for_keys.contains(index))
                     .or(entry_at.filter(|index| stops_for_keys.contains(index)));
@@ -761,10 +805,7 @@ impl RenderOnce for ListBox {
                     }
                     && mode == SelectionMode::Multiple
                 {
-                    let next: HashSet<SharedString> = stops_for_keys
-                        .iter()
-                        .filter_map(|index| keys.get(*index).cloned())
-                        .collect();
+                    let next = &frame.selectable;
                     let all_selected = next.iter().all(|key| selected_now.contains(key));
                     if !all_selected {
                         if let Some(held) = &selection_own_for_keys {
@@ -774,7 +815,7 @@ impl RenderOnce for ListBox {
                             });
                         }
                         if let Some(cb) = &on_selection_change {
-                            cb(&next, window, cx);
+                            cb(next, window, cx);
                         }
                         selection_range_for_keys.update(cx, |range, _| {
                             range.anchor = None;
@@ -812,7 +853,7 @@ impl RenderOnce for ListBox {
                 }
                 let page_by_step = |from: usize, step: usize| match key_name {
                     "pagedown" => {
-                        let boundary = from.saturating_add(step).min(keys.len() - 1);
+                        let boundary = from.saturating_add(step).min(frame.positions.len() - 1);
                         stops_for_keys
                             .iter()
                             .copied()
@@ -966,12 +1007,12 @@ impl RenderOnce for ListBox {
                             && shift_home_end_extends(key_name, modifiers.control, is_mac)
                             && Some(next) != from;
                         if extends_selection {
-                            if let Some(target) = keys.get(next) {
+                            if let Some(target) = frame.order.get(frame.positions[next]) {
                                 let range = selection_range_for_keys.read(cx).clone();
                                 let next_selection = extend_selection_range(
-                                    &selected_now,
-                                    &keys,
-                                    &selectable_keys,
+                                    selected_now,
+                                    &frame.order,
+                                    &frame.selectable,
                                     &range,
                                     target,
                                 );
@@ -982,7 +1023,7 @@ impl RenderOnce for ListBox {
                                     range.current = Some(target.clone());
                                     range.is_all = false;
                                 });
-                                if next_selection != selected_now {
+                                if next_selection != *selected_now {
                                     if let Some(held) = &selection_own_for_keys {
                                         held.update(cx, |value, cx| {
                                             *value = next_selection.clone();
@@ -1018,11 +1059,12 @@ impl RenderOnce for ListBox {
                         let Some(index) = from else {
                             return;
                         };
-                        let Some(item_key) = keys.get(index).cloned() else {
+                        let Some(item_key) = frame.order.get(frame.positions[index]).cloned()
+                        else {
                             return;
                         };
                         if crate::selection::reports_changes(mode) || on_action.is_some() {
-                            if let Some(slot) = interaction_for_keys.get(index) {
+                            if let Some(slot) = frame.interactions[index].get() {
                                 util::begin_keyboard_press(slot, event, window, cx);
                             }
                         }
@@ -1061,7 +1103,7 @@ impl RenderOnce for ListBox {
                                     set
                                 }
                             };
-                            if next != selected_now {
+                            if next != *selected_now {
                                 if let Some(held) = &selection_own_for_keys {
                                     held.update(cx, |value, cx| {
                                         *value = next.clone();
@@ -1116,6 +1158,14 @@ impl RenderOnce for ListBox {
                                 *v = Some(found);
                                 cx.notify();
                             });
+                            if fixed_virtual {
+                                key_list_scroll
+                                    .scroll_to_item(found, crate::VirtualListScroll::Reveal);
+                            } else if let Some(state) = &variable_scroll {
+                                state.scroll_to_reveal_item(found);
+                            } else if plain_scrollable {
+                                key_box_scroll.scroll_to_item(found);
+                            }
                         }
                     }
                 }
@@ -1138,12 +1188,11 @@ impl RenderOnce for ListBox {
         if self.row_height.is_none() && self.estimated_row_height.is_some() {
             let height = self.max_h.unwrap_or(px(400.));
             let count = self.items.len();
-            let rows = std::rc::Rc::new(self);
+            let rows = Rc::new(self);
             let handle = list_handle_now;
             if handle.item_count() != count {
                 handle.set_item_count(count);
             }
-            let interaction = interaction.clone();
             let row_range = selection_range.clone();
             let measured_heights =
                 variable_row_heights.expect("estimated row height creates a measurement store");
@@ -1158,7 +1207,8 @@ impl RenderOnce for ListBox {
                                 focused_at,
                                 anchor_at,
                                 None,
-                                interaction.get(index),
+                                &frame,
+                                false,
                                 &cursor,
                                 &row_range,
                                 selection_own.as_ref(),
@@ -1192,7 +1242,8 @@ impl RenderOnce for ListBox {
                         },
                     )
                     .height(height),
-                ),
+                )
+                .map(|list| observe_list(list, cx)),
                 &sx,
             )
             .into_any_element();
@@ -1202,8 +1253,7 @@ impl RenderOnce for ListBox {
             let height = self.max_h.unwrap_or(px(400.));
             let list_id = self.id.clone();
             let count = self.items.len();
-            let rows = std::rc::Rc::new(self);
-            let interaction = interaction.clone();
+            let rows = Rc::new(self);
             let row_range = selection_range.clone();
             // The headless probe name for the virtual viewport's bounds.
             let rows_selector = format!("{base}-rows");
@@ -1225,7 +1275,8 @@ impl RenderOnce for ListBox {
                             focused_at,
                             anchor_at,
                             Some(row_height),
-                            interaction.get(i),
+                            &frame,
+                            false,
                             &cursor,
                             &row_range,
                             selection_own.as_ref(),
@@ -1235,20 +1286,28 @@ impl RenderOnce for ListBox {
                     })
                     .height(height)
                     .debug_selector(rows_selector),
-                ),
+                )
+                .map(|list| observe_list(list, cx)),
                 &sx,
             )
             .into_any_element();
         }
 
         let mut items = Vec::with_capacity(self.items.len());
+        let mut in_section = false;
         for index in 0..self.items.len() {
+            match self.items[index] {
+                ListBoxItem::Section(_) => in_section = true,
+                ListBoxItem::Separator => in_section = false,
+                ListBoxItem::Option { .. } => {}
+            }
             items.push(self.row(
                 index,
                 focused_at,
                 anchor_at,
                 None,
-                interaction.get(index),
+                &frame,
+                in_section && self.gap.is_none(),
                 &cursor,
                 &selection_range,
                 selection_own.as_ref(),
@@ -1256,7 +1315,7 @@ impl RenderOnce for ListBox {
                 cx,
             ));
         }
-        util::apply_sx(list.children(items), &sx).into_any_element()
+        util::apply_sx(observe_list(list.children(items), cx), &sx).into_any_element()
     }
 }
 
@@ -1274,14 +1333,14 @@ impl ListBox {
         cursor_at: Option<usize>,
         anchor_at: Option<usize>,
         fixed_h: Option<gpui::Pixels>,
-        interaction: Option<&util::Interaction>,
+        frame: &Rc<ListBoxFrame>,
+        section_option: bool,
         cursor: &gpui::Entity<Option<usize>>,
         selection_range: &gpui::Entity<ListBoxSelectionRange>,
         selection_own: Option<&gpui::Entity<HashSet<SharedString>>>,
         window: &mut Window,
         cx: &mut App,
     ) -> gpui::AnyElement {
-        let colors = cx.colors();
         // `.list-box-item` is `min-h-9`.
         let row_h = fixed_h.unwrap_or(px(36.));
         let text_size = util::FIELD_TEXT;
@@ -1292,11 +1351,10 @@ impl ListBox {
         match &self.items[index] {
             ListBoxItem::Separator => sized(
                 div()
-                    .my(px(4.))
                     .mx(gpui::relative(0.03))
                     .w(gpui::relative(0.94))
                     .h(cx.layout().border_width)
-                    .bg(colors.separator),
+                    .bg(cx.colors().separator),
             )
             .into_any_element(),
             ListBoxItem::Section(label) => sized(
@@ -1308,7 +1366,7 @@ impl ListBox {
                     .text_size(px(12.))
                     .line_height(px(16.))
                     .font_weight(gpui::FontWeight::MEDIUM)
-                    .text_color(colors.muted)
+                    .text_color(cx.colors().muted)
                     .child(label.to_string()),
             )
             .into_any_element(),
@@ -1327,16 +1385,10 @@ impl ListBox {
                     *variant
                 };
                 let disabled = *is_disabled || self.disabled_keys.contains(key);
-                let selected = self.selected_keys.contains(key);
+                let selected = frame.selected.contains(key);
                 let pressable = !disabled
                     && (crate::selection::reports_changes(self.selection_mode)
                         || self.on_action.is_some());
-
-                let fg = match variant {
-                    ListBoxItemVariant::Default => colors.foreground,
-                    ListBoxItemVariant::Danger => colors.danger.color,
-                };
-                let hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);
 
                 // `useOption.mjs` is `role: 'option'` with
                 // `'aria-selected': selectionMode !== 'none' ? isSelected :
@@ -1347,15 +1399,29 @@ impl ListBox {
                 // situation: only a window of rows is built, so the position
                 // cannot be counted from the tree.
                 let virtualized = self.row_height.is_some() || self.estimated_row_height.is_some();
-                let option_count = self
-                    .items
-                    .iter()
-                    .filter(|item| matches!(item, ListBoxItem::Option { .. }))
-                    .count();
-                let option_index = self.items[..index]
-                    .iter()
-                    .filter(|item| matches!(item, ListBoxItem::Option { .. }))
-                    .count();
+                let option_count = frame.order.len();
+                let option_index = frame.positions[index];
+                // Materialize press state only for options the viewport builds.
+                // A virtual list may measure and render the same index twice.
+                let interaction = pressable.then(|| {
+                    frame.interactions[index].get_or_init(|| {
+                        util::interaction(
+                            element_id::scoped(
+                                &element_id::indexed(&self.id, "item", index),
+                                "interaction",
+                            ),
+                            window,
+                            cx,
+                        )
+                    })
+                });
+                let colors = cx.colors();
+                let fg = match variant {
+                    ListBoxItemVariant::Default => colors.foreground,
+                    ListBoxItemVariant::Danger => colors.danger.color,
+                };
+                let hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);
+
                 let row_name = a11y::Name::labelled(label.clone()).described(description.clone());
                 let mut row = div()
                     .id(element_id::indexed(&self.id, "item", index))
@@ -1413,13 +1479,27 @@ impl ListBox {
                 let mut row = row;
 
                 if let Some(path) = icon {
-                    row = row.child(
-                        gpui::svg()
-                            .size(util::FIELD_ICON)
-                            .path(path.clone())
-                            .flex_shrink_0()
-                            .text_color(fg),
-                    );
+                    let icon = gpui::svg()
+                        .size(util::FIELD_ICON)
+                        .path(path.clone())
+                        .flex_shrink_0()
+                        .text_color(fg);
+                    // Two-line file actions align the icon to the first line.
+                    row = if description.is_some() && self.item_content.is_none() {
+                        let tint = match variant {
+                            ListBoxItemVariant::Default => colors.muted,
+                            ListBoxItemVariant::Danger => fg,
+                        };
+                        row.child(
+                            div()
+                                .flex_none()
+                                .h(px(32.))
+                                .pt(px(1.))
+                                .child(icon.text_color(tint)),
+                        )
+                    } else {
+                        row.child(icon)
+                    };
                 }
 
                 // Label plus optional description stack -- or the render
@@ -1547,14 +1627,25 @@ impl ListBox {
                     }
                 }
 
+                // Sections flatten into indexed scroll children. Cancel the
+                // default direct-child gap for their gap-0 contents only.
+                if section_option {
+                    row = row.mt(-px(4.));
+                }
+                let row_focus = (anchor_at == Some(index))
+                    .then(|| window.focused(cx))
+                    .flatten();
                 row = row
-                    .a11y_named(a11y::Role::ListBoxOption, &row_name)
-                    .when(self.selection_mode != SelectionMode::None, |row| {
-                        row.a11y_selected(selected)
-                    })
-                    .when(virtualized, |row| {
-                        row.a11y_set_position(option_index, option_count)
-                    })
+                    .map(|el| a11y::observe(el, cx, row_focus.as_ref(), |el| {
+                        el.a11y_named(a11y::Role::ListBoxOption, &row_name)
+                            .a11y_state(ControlState::disabled(disabled))
+                            .when(self.selection_mode != SelectionMode::None, |row| {
+                                row.a11y_selected(selected)
+                            })
+                            .when(virtualized, |row| {
+                                row.a11y_set_position(option_index, option_count)
+                            })
+                    }))
                     // The list holds one focus handle and moves a cursor
                     // through the rows, which is `shouldUseVirtualFocus` in
                     // upstream's terms. gpui states that relation on the
@@ -1566,33 +1657,12 @@ impl ListBox {
                     let key = key.clone();
                     let mode = self.selection_mode;
                     let disallow_empty = self.disallow_empty_selection;
-                    let current = self.selected_keys.clone();
+                    let frame = frame.clone();
                     let on_selection_change = self.on_selection_change.clone();
                     let on_action = self.on_action.clone();
                     let moved = cursor.clone();
                     let selection_own = selection_own.cloned();
                     let range_for_click = selection_range.clone();
-                    // The collection order the range resolves against -- every
-                    // option's key, disabled ones included: they keep their
-                    // collection positions so the span traversal preserves
-                    // indexes, while the `selectable` filter keeps their
-                    // insertions out of the range.
-                    let collection: Vec<SharedString> = self
-                        .items
-                        .iter()
-                        .filter_map(|item| item.key().cloned())
-                        .collect();
-                    let selectable: HashSet<SharedString> = self
-                        .items
-                        .iter()
-                        .filter_map(|item| match item {
-                            ListBoxItem::Option {
-                                key, is_disabled, ..
-                            } => (!is_disabled && !self.disabled_keys.contains(key))
-                                .then(|| key.clone()),
-                            _ => None,
-                        })
-                        .collect();
                     row = row
                         .on_mouse_down(gpui::MouseButton::Left, move |_, _, cx| {
                             moved.update(cx, |value, cx| {
@@ -1601,6 +1671,7 @@ impl ListBox {
                             });
                         })
                         .on_click(move |ev, window, cx| {
+                            let current = &frame.selected;
                             let has_primary_action = on_action.is_some()
                                 && (mode == SelectionMode::None || current.is_empty());
                             if has_primary_action {
@@ -1622,9 +1693,9 @@ impl ListBox {
                                 let next = if extends_selection {
                                     let range = range_for_click.read(cx).clone();
                                     extend_selection_range(
-                                        &current,
-                                        &collection,
-                                        &selectable,
+                                        current,
+                                        &frame.order,
+                                        &frame.selectable,
                                         &range,
                                         &key,
                                     )
@@ -1651,7 +1722,7 @@ impl ListBox {
                                         }
                                     }
                                 };
-                                if next != current {
+                                if next != *current {
                                     if let Some(held) = &selection_own {
                                         held.update(cx, |value, cx| {
                                             *value = next.clone();
@@ -1692,9 +1763,7 @@ impl ListBox {
                         });
                 }
 
-                if anchor_at == Some(index)
-                    && let Some(focus) = window.focused(cx)
-                {
+                if let Some(focus) = row_focus {
                     row = util::record_focus_bounds(row, &focus, window, cx);
                 }
                 row.into_any_element()

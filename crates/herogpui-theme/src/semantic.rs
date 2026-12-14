@@ -841,10 +841,12 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "v3 gives dark mode one colour for both; the shadow separates them"]
-    fn dark_surface_is_darker_than_overlay() {
+    fn dark_surface_and_overlay_share_the_same_fill_above_the_page() {
+        // HeroUI 3.2.7 variables.css assigns both tokens the same OKLCH
+        // value. Only the page background is darker than this pair.
         let c = ThemeColors::dark();
-        assert!(c.surface.background.l < c.overlay.background.l);
+        assert_eq!(c.surface.background, c.overlay.background);
+        assert!(c.background.l < c.surface.background.l);
     }
 
     #[test]

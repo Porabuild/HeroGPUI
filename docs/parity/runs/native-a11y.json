@@ -1,9 +1,9 @@
 {
  "schema_version": 1,
  "kind": "native-a11y",
- "recorded_on": "2026-11-09",
- "native_binary_sha256": "2d78ef34a8cd5aad5d0bade517c1e37621b2c8f596f0a70867a0401eaa97baa5",
- "source_sha256": "1e552986ee51ff0b27f2eda5fa0acb55473c9eb9c95be51012acb67e30371dd9",
+ "recorded_on": "2026-12-13",
+ "native_binary_sha256": "0ddc2ba783d1b688ca4a90916e50ba96723b3721cf7229c4fc8adc6e08b24192",
+ "source_sha256": "5bf156ddd4dc6c3a05e835a2d048bb1ead68d7e44b9ccac28d8cfd09f5760ac8",
  "platform": "macOS 27.2 arm64",
  "window_size": "1280x6000",
  "pages": [
@@ -15,32 +15,44 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": {
     "role": "AXButton",
     "subrole": "AXUnknown",
+    "name": "Click me",
+    "accepted": true,
+    "actionResult": 0,
     "before": null,
     "after": null,
-    "actions": [],
-    "accepted": true
+    "actions": [
+     "AXPress"
+    ]
    },
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 8
   },
   {
    "page": "Button Group",
-   "nodes": 97,
-   "interactive": 67,
+   "nodes": 100,
+   "interactive": 70,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 2
   },
   {
    "page": "Close Button",
@@ -49,40 +61,52 @@
    "unnamed": [],
    "state_violations": [],
    "focus": {
-    "tried": 7,
-    "landed": 0
+    "tried": 6,
+    "landed": 0,
+    "results": {
+     "0": 6
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Toggle Button",
-   "nodes": 111,
-   "interactive": 51,
+   "nodes": 116,
+   "interactive": 55,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 2
   },
   {
    "page": "Dropdown",
-   "nodes": 94,
-   "interactive": 29,
+   "nodes": 95,
+   "interactive": 30,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "List Box",
@@ -92,39 +116,51 @@
    "state_violations": [],
    "focus": {
     "tried": 2,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 2
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Tag Group",
-   "nodes": 172,
+   "nodes": 166,
    "interactive": 16,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Color Area",
    "nodes": 49,
-   "interactive": 16,
+   "interactive": 17,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 2
   },
   {
    "page": "Color Field",
@@ -134,11 +170,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Color Picker",
@@ -148,25 +188,33 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Color Slider",
-   "nodes": 46,
-   "interactive": 16,
+   "nodes": 48,
+   "interactive": 18,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Color Swatch",
@@ -180,21 +228,26 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Color Swatch Picker",
-   "nodes": 177,
-   "interactive": 127,
+   "nodes": 176,
+   "interactive": 123,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 8
   },
   {
    "page": "Slider",
@@ -204,11 +257,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 3
   },
   {
    "page": "Switch",
@@ -218,11 +275,17 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": {
     "role": "AXCheckBox",
     "subrole": "AXSwitch",
+    "name": "Enable notifications",
+    "accepted": true,
+    "actionResult": 0,
     "before": false,
     "after": true,
     "actions": [
@@ -231,7 +294,8 @@
     "value_changed": true
    },
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 2
   },
   {
    "page": "Badge",
@@ -245,7 +309,8 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Chip",
@@ -259,49 +324,62 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Table",
-   "nodes": 481,
+   "nodes": 483,
    "interactive": 20,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Calendar",
-   "nodes": 1011,
-   "interactive": 906,
+   "nodes": 1017,
+   "interactive": 912,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Date Field",
    "nodes": 153,
-   "interactive": 87,
+   "interactive": 85,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 7
   },
   {
    "page": "Date Picker",
@@ -311,11 +389,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 3
   },
   {
    "page": "Date Range Picker",
@@ -325,39 +407,51 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 6
   },
   {
    "page": "Range Calendar",
-   "nodes": 1180,
-   "interactive": 1079,
+   "nodes": 1165,
+   "interactive": 1064,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Time Field",
-   "nodes": 147,
+   "nodes": 153,
    "interactive": 86,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 7
   },
   {
    "page": "Alert",
@@ -367,11 +461,15 @@
    "state_violations": [],
    "focus": {
     "tried": 4,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 4
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Meter",
@@ -385,7 +483,8 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Progress Bar",
@@ -399,21 +498,26 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Progress Circle",
-   "nodes": 28,
+   "nodes": 42,
    "interactive": 1,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 1,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 1
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Skeleton",
@@ -427,7 +531,8 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Spinner",
@@ -441,7 +546,8 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Checkbox",
@@ -451,11 +557,17 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": {
     "role": "AXCheckBox",
     "subrole": "AXUnknown",
+    "name": "Accept terms and conditions",
+    "accepted": true,
+    "actionResult": 0,
     "before": false,
     "after": true,
     "actions": [
@@ -464,7 +576,8 @@
     "value_changed": true
    },
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Checkbox Group",
@@ -474,11 +587,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 9
   },
   {
    "page": "Fieldset",
@@ -488,11 +605,15 @@
    "state_violations": [],
    "focus": {
     "tried": 8,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 8
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Label & Messages",
@@ -502,11 +623,15 @@
    "state_violations": [],
    "focus": {
     "tried": 6,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 6
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Form",
@@ -516,25 +641,33 @@
    "state_violations": [],
    "focus": {
     "tried": 9,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 9
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Input",
-   "nodes": 48,
-   "interactive": 18,
+   "nodes": 49,
+   "interactive": 19,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Input Group",
@@ -544,11 +677,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Input OTP",
@@ -558,11 +695,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Number Field",
@@ -572,11 +713,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 3
   },
   {
    "page": "Radio Group",
@@ -586,25 +731,33 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 4
   },
   {
    "page": "Search Field",
-   "nodes": 59,
-   "interactive": 17,
+   "nodes": 62,
+   "interactive": 20,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Text Area",
@@ -614,25 +767,33 @@
    "state_violations": [],
    "focus": {
     "tried": 8,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 8
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Text Field",
-   "nodes": 50,
-   "interactive": 14,
+   "nodes": 57,
+   "interactive": 21,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Card",
@@ -642,11 +803,15 @@
    "state_violations": [],
    "focus": {
     "tried": 8,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 8
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Separator",
@@ -660,7 +825,8 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Surface",
@@ -670,11 +836,15 @@
    "state_violations": [],
    "focus": {
     "tried": 2,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 2
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Toolbar",
@@ -684,11 +854,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Avatar",
@@ -702,7 +876,8 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "AvatarGroup",
@@ -716,7 +891,8 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Accordion",
@@ -726,11 +902,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 4
   },
   {
    "page": "Breadcrumbs",
@@ -740,11 +920,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 11
   },
   {
    "page": "Disclosure",
@@ -753,12 +937,16 @@
    "unnamed": [],
    "state_violations": [],
    "focus": {
-    "tried": 10,
-    "landed": 0
+    "tried": 8,
+    "landed": 0,
+    "results": {
+     "0": 8
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 2
   },
   {
    "page": "Link",
@@ -768,11 +956,15 @@
    "state_violations": [],
    "focus": {
     "tried": 7,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 7
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Pagination",
@@ -782,11 +974,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 19
   },
   {
    "page": "Tabs",
@@ -796,25 +992,33 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 2
   },
   {
    "page": "Alert Dialog",
-   "nodes": 64,
-   "interactive": 26,
+   "nodes": 65,
+   "interactive": 27,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Drawer",
@@ -824,11 +1028,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Sheet",
@@ -838,39 +1046,51 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Modal",
-   "nodes": 61,
-   "interactive": 23,
+   "nodes": 62,
+   "interactive": 24,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Popover",
-   "nodes": 33,
-   "interactive": 9,
+   "nodes": 34,
+   "interactive": 10,
    "unnamed": [],
    "state_violations": [],
    "focus": {
-    "tried": 9,
-    "landed": 0
+    "tried": 10,
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Toast",
@@ -880,25 +1100,33 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Tooltip",
-   "nodes": 60,
-   "interactive": 32,
+   "nodes": 66,
+   "interactive": 34,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Autocomplete",
@@ -908,11 +1136,15 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Combo Box",
@@ -922,25 +1154,33 @@
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Select",
-   "nodes": 97,
-   "interactive": 30,
+   "nodes": 103,
+   "interactive": 32,
    "unnamed": [],
    "state_violations": [],
    "focus": {
     "tried": 10,
-    "landed": 0
+    "landed": 0,
+    "results": {
+     "0": 10
+    }
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 1
   },
   {
    "page": "Kbd",
@@ -954,7 +1194,8 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Typography",
@@ -968,7 +1209,8 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   },
   {
    "page": "Scroll Shadow",
@@ -982,7 +1224,8 @@
    },
    "press": null,
    "result": "pass",
-   "detail": null
+   "detail": null,
+   "disabled": 0
   }
  ],
  "summary": {

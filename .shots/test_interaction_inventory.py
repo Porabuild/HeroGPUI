@@ -145,6 +145,44 @@ class InventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stale'):
             inventory.validate_specimens(current, self.root)
 
+    def test_verified_run_must_resolve_and_match_the_requested_state(self):
+        current = self.current()
+        path = self.root / 'recording.json'
+        ref = {'path': path.name, 'run': 'button/usage/press'}
+        state = dict(theme='dark', viewport={'width': 360}, motion='full', fps=60)
+        current['specimens'] = [dict(
+            id='button/usage/press', status='verified', port=dict(gallerySection='Usage'),
+            verified_snapshot=current['verification_sha256'], configuration=state,
+            evidence={k: [ref] for k in ('upstream', 'native', 'wasm', 'tests')})]
+
+        def validate(run):
+            path.write_text(json.dumps({'runs': {'button/usage/press': run}}))
+            ref['sha256'] = inventory.digest(path.read_bytes())
+            inventory.validate_specimens(current, self.root)
+
+        validate(dict(state, section='Usage'))
+        validate([state, state])
+        for value in (None, True, {}, [], [None], 'unrelated'):
+            with self.assertRaisesRegex(ValueError, 'unresolved-run'):
+                validate(value)
+        for field, value in [('theme', 'light'), ('section', 'Sizes'), ('fps', 120),
+                             ('motion', 'reduce'), ('viewport', {'width': 1024})]:
+            with self.assertRaisesRegex(ValueError, 'conflicting-' + field):
+                validate([state, {field: value}])
+        for name in ('', None, 'missing'):
+            ref['run'] = name
+            with self.assertRaisesRegex(ValueError, 'unresolved-run'):
+                validate(state)
+
+    def test_run_paths_reject_ambiguous_and_duplicate_keys(self):
+        run = {'fps': 60}
+        self.assertEqual(inventory.evidence_run({'runs': {'a/b': {'c.d': run}}}, 'a/b/c.d'), run)
+        for doc in ({'a/b': run, 'a': {'b': run}}, {'a/b': run, 'runs': {'a/b': run}}):
+            with self.assertRaisesRegex(ValueError, 'ambiguous'):
+                inventory.evidence_run(doc, 'a/b')
+        with self.assertRaisesRegex(ValueError, 'duplicate key'):
+            json.loads('{"runs": {}, "runs": {}}', object_pairs_hook=inventory.unique)
+
     def test_duplicate_unknown_status_and_wrong_snapshot_fail(self):
         current = self.current()
         for rows in ([{'id': 'same', 'status': 'specified'}] * 2,
@@ -160,7 +198,9 @@ class InventoryTests(unittest.TestCase):
                  'web/src/components/preview/gallery-frame.tsx',
                  'gallery/assets/icon.svg', 'crates/herogpui-web/fonts/font.ttf',
                  'gallery/Cargo.toml', '.shots/control.ps1', '.shots/run-tests.sh',
-                 '.shots/parity_report.py')
+                 '.shots/parity_report.py', '.shots/ax_dump.swift', '.shots/reference/capture.mjs',
+                 '.shots/reference/supplemental/button/press-handler.tsx',
+                 '.shots/reference/candidates.json', '.shots/reference/sources.py')
         for name in paths:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)

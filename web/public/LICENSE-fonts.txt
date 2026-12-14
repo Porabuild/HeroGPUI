@@ -6,11 +6,14 @@ python -m fontTools.varLib.instancer Inter-Regular.source.ttf wght=WEIGHT opsz=1
 Copy each static face's Windows PostScript name to its Macintosh record. CoreText otherwise reports InterVariable for all four weights and GPUI drops the duplicates.
 python -c "from fontTools.ttLib import TTFont; p='Inter-NAME.source.ttf'; f=TTFont(p,recalcTimestamp=False); n=f['name']; n.setName(n.getName(6,3,1,1033).toUnicode(),6,1,0,0); f.save(p)"
 Run python .shots/subset-fonts.py from the repository root to regenerate the embedded files.
-Noto Sans SC, Noto Sans KR and Noto Emoji: https://github.com/google/fonts/tree/5e35378e6bda803962ee6fd257e444a7d459660d/ofl
+Noto Sans SC, Noto Sans KR, Noto Sans Devanagari and Noto Emoji: https://github.com/google/fonts/tree/5e35378e6bda803962ee6fd257e444a7d459660d/ofl
 Static regular instances generated with fontTools 4.64.0 varLib.instancer: wght=400; Noto Sans SC and Noto Sans KR updateFontNames=True.
+NotoSansDevanagari-Regular.source.ttf from ofl/notosansdevanagari/NotoSansDevanagari[wdth,wght].ttf at the same revision, using fontTools 4.68.0 varLib.instancer wght=400 wdth=100 --update-name-table --no-recalc-timestamp.
+Noto Sans SC headroom expanded for Japanese calendar and suggestion labels (終開補) using fontTools 4.68.0, retaining all previous code points before instancing at wght=400.
 The *.source.ttf files of Noto Sans SC and Noto Sans KR are pre-reduced to a glyph headroom (see .shots/subset-fonts.py); the other sources are not subsetted.
 
 Font copyrights:
+- Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)
 - Copyright 2014-2021 Adobe, with Reserved Font Name 'Source'
 - Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 - Copyright 2020 The JetBrains Mono Project Authors

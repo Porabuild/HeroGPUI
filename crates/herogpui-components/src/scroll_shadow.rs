@@ -24,9 +24,8 @@ pub enum ScrollShadowVariant {
 /// `Auto` is derived from the live scroll offset: a tracked `ScrollHandle`
 /// reports where the content sits, so the leading fade appears once it has been
 /// scrolled away from the start and the trailing one goes when the end is
-/// reached. The offset is a frame behind -- gpui fills the handle during
-/// prepaint -- which `onVisibilityChange` reports from a canvas in the same
-/// frame.
+/// reached. The canvas reads the current range after the scroller prepaints
+/// and reports a change in the same frame.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ScrollShadowVisibility {
     /// Derived from the scroll position.
@@ -69,6 +68,86 @@ impl ScrollShadowVisibility {
     }
 }
 
+// The scroll timeline grows each edge linearly over `size` pixels after
+// `offset`. The independent JS visibility callback allows one trailing
+// pixel of rounding. Explicit visibility uses the full fixed CSS mask.
+fn fade_edges(
+    orientation: Orientation,
+    visibility: ScrollShadowVisibility,
+    position: Pixels,
+    limit: Pixels,
+    size: Pixels,
+    offset: Pixels,
+) -> (ScrollShadowVisibility, [Pixels; 2]) {
+    use ScrollShadowVisibility as Edge;
+    let zero = px(0.);
+    let size = size.max(zero);
+    if visibility != Edge::Auto {
+        return (
+            visibility,
+            [
+                if visibility.shows_start(orientation) {
+                    size
+                } else {
+                    zero
+                },
+                if visibility.shows_end(orientation) {
+                    size
+                } else {
+                    zero
+                },
+            ],
+        );
+    }
+    if limit <= zero {
+        return (Edge::None, [zero; 2]);
+    }
+    let position = position.clamp(zero, limit);
+    let before = position - offset;
+    let after = limit - position - offset;
+    let edge = match (before > zero, after > px(1.)) {
+        (true, true) => Edge::Both,
+        (true, false) if orientation.is_horizontal() => Edge::Left,
+        (true, false) => Edge::Top,
+        (false, true) if orientation.is_horizontal() => Edge::Right,
+        (false, true) => Edge::Bottom,
+        (false, false) => Edge::None,
+    };
+    (edge, [before.clamp(zero, size), after.clamp(zero, size)])
+}
+
+// A gradient spans just one edge. Only round its two outside corners,
+// leaving the transparent end square and the reserved scrollbar lane clear.
+fn fade_corners(
+    corners: gpui::Corners<Option<Pixels>>,
+    horizontal: bool,
+    start: bool,
+    depth: Pixels,
+    lane: Pixels,
+) -> gpui::Corners<Pixels> {
+    let radius = |corner: Option<Pixels>, edge, inset: Pixels| {
+        if edge {
+            (corner.unwrap_or_default() - inset).clamp(px(0.), depth)
+        } else {
+            px(0.)
+        }
+    };
+    gpui::Corners {
+        top_left: radius(corners.top_left, start, px(0.)),
+        top_right: radius(
+            corners.top_right,
+            start != horizontal,
+            if horizontal { px(0.) } else { lane },
+        ),
+        bottom_left: radius(
+            corners.bottom_left,
+            start == horizontal,
+            if horizontal { lane } else { px(0.) },
+        ),
+        bottom_right: radius(corners.bottom_right, !start, lane),
+    }
+}
+
 /// HeroUI ScrollShadow.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
@@ -77,6 +156,7 @@ pub struct ScrollShadow {
     orientation: Orientation,
     /// Gradient depth in pixels (`size`, default 40).
     size: Pixels,
+    fade_color: Option<gpui::Hsla>,
     /// Scroll distance before the shadow appears (`offset`).
     offset: Pixels,
     is_enabled: bool,
@@ -108,6 +188,7 @@ impl ScrollShadow {
             id: id.into(),
             orientation: Orientation::Vertical,
             size: px(40.),
+            fade_color: None,
             offset: px(0.),
             is_enabled: true,
             visibility: ScrollShadowVisibility::Auto,
@@ -188,6 +269,13 @@ impl ScrollShadow {
         self
     }
 
+    /// Opaque surface beneath the content. GPUI emulates the CSS alpha mask
+    /// with a gradient over the content. Defaults to the page background.
+    pub fn fade_color(mut self, color: impl Into<gpui::Hsla>) -> Self {
+        self.fade_color = Some(color.into());
+        self
+    }
+
     /// Sets the maximum height.
     pub fn max_h(mut self, v: impl Into<Pixels>) -> Self {
         self.max_h = Some(v.into());
@@ -239,7 +327,7 @@ impl RenderOnce for ScrollShadow {
             cx,
             |_, _| ScrollShadowVisibility::None,
         );
-        let bg = cx.colors().background;
+        let bg = self.fade_color.unwrap_or(cx.colors().background);
         let horizontal = self.orientation.is_horizontal();
 
         let mut scroller = div()
@@ -304,116 +392,159 @@ impl RenderOnce for ScrollShadow {
             return crate::util::apply_sx(root, &self.sx).into_any_element();
         }
 
-        // `Auto`: the leading fade once the content has been scrolled away from
-        // the start, the trailing one until the end is reached. `offset` counts
-        // *backwards* from zero, and `max_offset` is how far it can go.
-        //
-        // The scroller's wheel listener adds the delta straight into the
-        // tracked handle's offset cell during event dispatch; layout clamps it
-        // into `[-max, 0]` only on the next pass. A wheel over a box whose
-        // content fits (`max` = 0) would therefore read as a one-frame -40px
-        // offset here and resolve `Auto` to a spurious one-frame edge shadow.
-        // Clamp what this render reads to the same range layout clamps to:
-        // `Auto` must never report an edge while the offset sits outside the
-        // scrollable range, which is exactly the "nothing to scroll" case —
-        // v3's contract is that content which fits shows no shadow, ever.
-        let offset = scroll.offset();
-        let max = scroll.max_offset();
-        let (scrolled, scroll_max) = if horizontal {
-            (
-                f32::from(offset.x).clamp(-f32::from(max.x), 0.0),
-                f32::from(max.x),
-            )
+        // The scroll handle is populated by the preceding child's prepaint.
+        // Read it now so the first frame, resizes and wheel events all use
+        // the range that is actually being drawn.
+        let orientation = self.orientation;
+        let visibility = self.visibility;
+        let size = self.size;
+        let offset = self.offset;
+        let handler = self.on_visibility_change;
+        let lane = if self.hide_scroll_bar {
+            px(0.)
         } else {
-            (
-                f32::from(offset.y).clamp(-f32::from(max.y), 0.0),
-                f32::from(max.y),
-            )
+            px(10.)
         };
-        let (past_start, before_end) = (
-            scrolled < -f32::from(self.offset),
-            scrolled - f32::from(self.offset) > -scroll_max,
-        );
-        let resolved = if self.visibility == ScrollShadowVisibility::Auto {
-            match (past_start, before_end) {
-                (true, true) => ScrollShadowVisibility::Both,
-                (true, false) if horizontal => ScrollShadowVisibility::Left,
-                (true, false) => ScrollShadowVisibility::Top,
-                (false, true) if horizontal => ScrollShadowVisibility::Right,
-                (false, true) => ScrollShadowVisibility::Bottom,
-                (false, false) => ScrollShadowVisibility::None,
-            }
-        } else {
-            self.visibility
-        };
-        let reports_visibility = self.visibility == ScrollShadowVisibility::Auto;
-
-        // The fades are absolutely positioned siblings so they do not scroll
-        // with the content.
-        // Fade to the *same* colour at zero alpha. Interpolating toward
-        // `transparent_black` would drag the midpoint through grey.
-        let clear = bg.alpha(0.0);
-        let fade = |from_start: bool| {
-            let stops = if from_start { (bg, clear) } else { (clear, bg) };
-            let angle = if horizontal { 90.0 } else { 180.0 };
-            let mut el = div().absolute().bg(gpui::linear_gradient(
-                angle,
-                gpui::linear_color_stop(stops.0, 0.0),
-                gpui::linear_color_stop(stops.1, 1.0),
-            ));
-            el = if horizontal {
-                el.top_0().bottom_0().w(self.size)
-            } else {
-                el.left_0().right_0().h(self.size)
-            };
-            match (horizontal, from_start) {
-                (true, true) => el.left(self.offset),
-                (true, false) => el.right(self.offset),
-                (false, true) => el.top(self.offset),
-                (false, false) => el.bottom(self.offset),
-            }
-        };
-
+        let corners = crate::util::sx_radius(&self.sx);
+        let max_before_layout = scroll.max_offset();
+        let fades = canvas(
+            move |_, window, cx| {
+                let max = scroll.max_offset();
+                let pos = scroll.offset();
+                let (position, limit) = if horizontal {
+                    (-pos.x, max.x)
+                } else {
+                    (-pos.y, max.y)
+                };
+                let (resolved, depths) =
+                    fade_edges(orientation, visibility, position, limit, size, offset);
+                // Scrollbar reads the previous layout during render.
+                if !self.hide_scroll_bar && max != max_before_layout {
+                    window.request_animation_frame();
+                }
+                if visibility == ScrollShadowVisibility::Auto && *reported.read(cx) != resolved {
+                    reported.update(cx, |value, _| *value = resolved);
+                    if let Some(f) = &handler {
+                        f(&resolved, window, cx);
+                        // A listener can change a caption whose layout was
+                        // already computed. WASM otherwise displays the prior
+                        // edge until the next wheel or pointer event.
+                        window.request_animation_frame();
+                    }
+                }
+                (scroll.bounds(), depths)
+            },
+            move |_, (viewport, depths), window, _| {
+                let clear = bg.alpha(0.);
+                let angle = if horizontal { 90. } else { 180. };
+                for (index, depth) in depths.into_iter().enumerate() {
+                    let mut bounds = viewport;
+                    let (along, across, origin) = if horizontal {
+                        (
+                            &mut bounds.size.width,
+                            &mut bounds.size.height,
+                            &mut bounds.origin.x,
+                        )
+                    } else {
+                        (
+                            &mut bounds.size.height,
+                            &mut bounds.size.width,
+                            &mut bounds.origin.y,
+                        )
+                    };
+                    if depth <= px(0.) || *across <= lane || *along <= px(0.) {
+                        continue;
+                    }
+                    *across -= lane;
+                    let depth = depth.min(*along);
+                    let stops = if index == 0 {
+                        (bg, clear)
+                    } else {
+                        *origin += *along - depth;
+                        (clear, bg)
+                    };
+                    *along = depth;
+                    window.paint_quad(
+                        gpui::fill(
+                            bounds,
+                            gpui::linear_gradient(
+                                angle,
+                                gpui::linear_color_stop(stops.0, 0.),
+                                gpui::linear_color_stop(stops.1, 1.),
+                            ),
+                        )
+                        .corner_radii(fade_corners(
+                            corners,
+                            horizontal,
+                            index == 0,
+                            depth,
+                            lane,
+                        )),
+                    );
+                }
+            },
+        )
+        .absolute()
+        .inset_0();
         let root = div()
             .relative()
             .child(scroller)
-            .when(resolved.shows_start(self.orientation), |el| {
-                el.child(fade(true))
-            })
-            .when(resolved.shows_end(self.orientation), |el| {
-                el.child(fade(false))
-            })
-            .when_some(bar, |el, bar| el.child(bar))
-            .when(reports_visibility, |el| {
-                // The offset is written during prepaint, so what changed is
-                // known here and reported from here.
-                let handler = self.on_visibility_change.clone();
-                el.child(
-                    canvas(
-                        move |_, window, cx| {
-                            // Layout just populated the range. An idle preview may
-                            // never draw again without an explicit request.
-                            if scroll.max_offset() != max {
-                                window.request_animation_frame();
-                            }
-                            if *reported.read(cx) != resolved {
-                                reported.update(cx, |value, cx| {
-                                    *value = resolved;
-                                    cx.notify();
-                                });
-                                if let Some(f) = &handler {
-                                    f(&resolved, window, cx);
-                                }
-                            }
-                        },
-                        |_, _, _, _| {},
-                    )
-                    .absolute()
-                    .size(px(0.)),
-                )
-            });
+            .child(fades)
+            .when_some(bar, |el, bar| el.child(bar));
         crate::util::apply_sx(root, &self.sx).into_any_element()
     }
 }
 
 crate::util::impl_component_styled!(ScrollShadow);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn scroll_shadow_rounds_the_outer_edge_and_reserves_the_lane() {
+        let corners = gpui::Corners {
+            top_left: Some(px(24.)),
+            top_right: Some(px(24.)),
+            bottom_left: Some(px(24.)),
+            bottom_right: Some(px(24.)),
+        };
+        let bottom = fade_corners(corners, false, false, px(40.), px(10.));
+        assert_eq!((bottom.top_left, bottom.top_right), (px(0.), px(0.)));
+        assert_eq!(
+            (bottom.bottom_left, bottom.bottom_right),
+            (px(24.), px(14.))
+        );
+        let left = fade_corners(corners, true, true, px(4.), px(0.));
+        assert_eq!((left.top_left, left.bottom_left), (px(4.), px(4.)));
+        assert_eq!((left.top_right, left.bottom_right), (px(0.), px(0.)));
+    }
+
+    #[test]
+    fn scroll_shadow_auto_tracks_distance_and_fixed_edges_ignore_offset() {
+        use ScrollShadowVisibility as Edge;
+        let edges = |v, position, limit| {
+            fade_edges(
+                Orientation::Horizontal,
+                v,
+                px(position),
+                px(limit),
+                px(40.),
+                px(8.),
+            )
+        };
+        for (at, name, depths) in [
+            (-20., Edge::Right, [0., 40.]),
+            (8., Edge::Right, [0., 40.]),
+            (9., Edge::Both, [1., 40.]),
+            (28., Edge::Both, [20., 40.]),
+            (60., Edge::Both, [40., 40.]),
+            (100., Edge::Both, [40., 12.]),
+            (111., Edge::Left, [40., 1.]),
+            (130., Edge::Left, [40., 0.]),
+        ] {
+            assert_eq!(edges(Edge::Auto, at, 120.), (name, depths.map(px)));
+        }
+        assert_eq!(edges(Edge::Auto, 12., 24.), (Edge::Both, [px(4.); 2]));
+        assert_eq!(edges(Edge::Both, 0., 0.), (Edge::Both, [px(40.); 2]));
+    }
+}

@@ -4,8 +4,8 @@
 use std::collections::{HashMap, HashSet};
 
 use gpui::{
-    prelude::*, px, App, Context, Entity, IntoElement, ParentElement, Render, SharedString,
-    StatefulInteractiveElement, Styled, Window,
+    prelude::*, px, App, Context, Entity, Focusable, IntoElement, ParentElement, Render,
+    SharedString, StatefulInteractiveElement, Styled, Window,
 };
 use herogpui_components as h;
 use herogpui_theme::{
@@ -42,27 +42,44 @@ pub const MONO_FONT: &str = if cfg!(any(target_arch = "wasm32", target_os = "mac
     "Consolas"
 };
 
-/// How many demo toasts have closed.
-///
-/// A toast outlives the button that pushed it, and its `onClose` runs from the
-/// dismissal with no view in hand, so the count cannot live in the `Gallery`
-/// entity's demo state. It lives in a global, and closing a toast refreshes the
-/// windows that show it.
-struct ToastsClosed(usize);
+/// Close callbacks can outlive the trigger that created the notification.
+#[derive(Default)]
+struct ToastsClosed {
+    count: usize,
+    recent: Vec<(&'static str, String)>,
+}
 impl gpui::Global for ToastsClosed {}
 
 pub fn bump_toast_closed(cx: &mut App) {
-    let next = cx.try_global::<ToastsClosed>().map_or(0, |c| c.0) + 1;
-    cx.set_global(ToastsClosed(next));
+    cx.default_global::<ToastsClosed>().count += 1;
     cx.refresh_windows();
 }
 
+pub(crate) fn record_toast_closed(message: &'static str, cx: &mut App) {
+    let time = jiff::Zoned::now().strftime("%H:%M:%S").to_string();
+    let history = cx.default_global::<ToastsClosed>();
+    history.recent.insert(0, (message, time));
+    history.recent.truncate(5);
+    bump_toast_closed(cx);
+}
+
 pub fn toasts_closed(cx: &App) -> usize {
-    cx.try_global::<ToastsClosed>().map_or(0, |c| c.0)
+    cx.try_global::<ToastsClosed>().map_or(0, |c| c.count)
+}
+
+pub(crate) fn toast_history(cx: &App) -> &[(&'static str, String)] {
+    cx.try_global::<ToastsClosed>().map_or(&[], |c| &c.recent)
 }
 
 pub(crate) fn reset_toast_closed(cx: &mut App) {
-    cx.set_global(ToastsClosed(0));
+    cx.set_global(ToastsClosed::default());
+}
+
+struct DemoToastQueue {
+    store: Entity<h::ToastStore>,
+    placement: h::ToastPlacement,
+    limit: usize,
+    expanded: bool,
 }
 
 /// Root view of the gallery window.
@@ -115,8 +132,9 @@ pub struct Gallery {
     pub dropdown_last_basic: SharedString,
     pub dropdown_doc_marks: Vec<SharedString>,
     pub lb_pair_selection: HashSet<SharedString>,
-    pub select_lang_controlled: Option<SharedString>,
+    /// The active page of the Pagination usage example.
     pub pagination_page: usize,
+    pub(crate) pagination_pages: HashMap<&'static str, usize>,
     pub alert_visible: bool,
     pub input_submitted: String,
 
@@ -125,17 +143,20 @@ pub struct Gallery {
     pub input_bio: Entity<h::InputState>,
 
     // -- parity batch state --------------------------------------------------
-    pub select_lang: Option<SharedString>,
-    pub select_multi: Vec<SharedString>,
     pub select_open: bool,
     pub ac_entity: Entity<h::InputState>,
     pub drawer_open: bool,
-    pub otp_done: String,
+    pub(crate) otp_complete: bool,
+    pub(crate) otp_completion_task: Option<gpui::Task<()>>,
+    pub(crate) otp_form_task: Option<gpui::Task<()>>,
+    pub(crate) otp_form_invalid: bool,
+    pub(crate) otp_validation_invalid: bool,
     /// InputOTP "Controlled": every keystroke, not just completion.
     pub otp_typed: String,
     pub number: Entity<h::NumberState>,
-    pub price: Entity<h::NumberState>,
     pub cal_picked: Option<h::Date>,
+    pub controlled_calendar_focus: h::Date,
+    pub controlled_range_focus: h::Date,
     pub calendar_focus: h::Date,
     pub range_calendar_focus: h::Date,
     pub date_picker_open: bool,
@@ -156,14 +177,30 @@ pub struct Gallery {
 
     // -- v3 additions --------------------------------------------------------
     pub close_button_presses: u32,
+    pub animal_scroll: [gpui::ScrollHandle; 3],
     pub list_selection: HashSet<SharedString>,
     /// Remaining tag keys, so the remove demo can actually remove.
     pub tags: Vec<SharedString>,
     pub tag_selection: HashSet<SharedString>,
     pub checkbox_group: HashSet<SharedString>,
     pub alert_dialog_open: bool,
+    pub channel_color: Option<h::PickerColor>,
     pub picker_color: h::PickerColor,
+    pub picker_examples: HashMap<&'static str, h::PickerColor>,
+    pub picker_slider_space: h::ColorSpace,
+    pub picker_field_space: h::ColorSpace,
+    pub slider_hue: h::PickerColor,
+    pub slider_hsl: h::PickerColor,
+    pub slider_rgb: h::PickerColor,
+    pub area_axes: (h::ColorSpace, h::ColorChannel, h::ColorChannel),
+    pub area_color: h::PickerColor,
     pub swatch_selected: h::PickerColor,
+    pub(crate) order_submission: Option<gpui::Task<()>>,
+    pub(crate) color_submission: Option<gpui::Task<()>>,
+    pub(crate) appointment_submission: Option<gpui::Task<()>>,
+    pub(crate) trip_submission: Option<gpui::Task<()>>,
+    pub(crate) prompt_submission: Option<gpui::Task<()>>,
+    pub(crate) search_submission: Option<gpui::Task<()>>,
     pub search_state: Entity<h::InputState>,
     /// The Icons page's name filter.
     pub icons_search: Entity<h::InputState>,
@@ -172,6 +209,11 @@ pub struct Gallery {
     pub cal_year_picker: bool,
     pub table_selection: Vec<SharedString>,
     pub table_sort: Option<h::SortDescriptor>,
+    pub worker_sort: Option<h::SortDescriptor>,
+    pub(crate) table_batches: usize,
+    // Dropping the gallery on reset cancels any in-flight page.
+    pub(crate) picker_loads: HashMap<&'static str, gpui::Task<()>>,
+    pub(crate) table_load: Option<gpui::Task<()>>,
     pub dropdown_multi: Vec<SharedString>,
 
     // -- per-demo state -----------------------------------------------------
@@ -183,6 +225,7 @@ pub struct Gallery {
     // demos it actually shows.
     pub demo_text: HashMap<&'static str, Entity<h::InputState>>,
     pub demo_number: HashMap<&'static str, Entity<h::NumberState>>,
+    pub trip_times: [Entity<h::TimeState>; 2],
     pub demo_time: HashMap<&'static str, Entity<h::TimeState>>,
     pub demo_otp: HashMap<&'static str, Entity<h::OtpState>>,
     pub demo_calendar: HashMap<&'static str, Entity<h::CalendarState>>,
@@ -191,10 +234,7 @@ pub struct Gallery {
     /// `HEROGPUI_OPEN_OVERLAYS=1`: every overlay demo starts open, so a smoke
     /// run and a screenshot both see the panel rather than just its trigger.
     pub overlays_open: bool,
-    /// Which corner the shell's `ToastViewport` sits in -- the Toast page's
-    /// "Placements" demo sets it, which is the only way one viewport can show
-    /// what `placement` does.
-    pub toast_placement: h::ToastPlacement,
+    toast_queues: std::collections::BTreeMap<&'static str, DemoToastQueue>,
     pub demo_values: HashMap<&'static str, f32>,
     pub demo_strings: HashMap<&'static str, String>,
     pub demo_selections: HashMap<&'static str, Vec<SharedString>>,
@@ -245,7 +285,7 @@ impl Gallery {
                     "toggle-motion" => toggle_reduce_motion(cx),
                     _ => {
                         if let Some((_, page)) = pages.iter().find(|(known, _)| known == key) {
-                            this.page = *page;
+                            this.set_initial_page(*page);
                         }
                     }
                 }
@@ -256,6 +296,40 @@ impl Gallery {
 
     /// Cmd-K (Ctrl-K off macOS) toggles the CommandPalette demo from anywhere
     /// in the shell.
+    fn search_shortcut(
+        &mut self,
+        event: &gpui::KeyDownEvent,
+        window: &mut Window,
+        cx: &mut Context<'_, Self>,
+    ) {
+        if self.page != Page::SearchField
+            || self.command_palette_open
+            || !crate::control::section_wanted("With Keyboard Shortcut", cx)
+        {
+            return;
+        }
+        let Some(state) = self.demo_text.get("sf-shortcut") else {
+            return;
+        };
+        let key = &event.keystroke;
+        let modifiers = key.modifiers;
+        let focus = state.read(cx).focus_handle(cx);
+        if key.key.eq_ignore_ascii_case("s")
+            && modifiers.shift
+            && !modifiers.platform
+            && !modifiers.control
+            && !modifiers.alt
+        {
+            window.focus(&focus, cx);
+        } else if key.key == "escape" && focus.is_focused(window) {
+            window.blur(cx);
+        } else {
+            return;
+        }
+        window.prevent_default();
+        cx.stop_propagation();
+    }
+
     fn toggle_command_palette(
         &mut self,
         event: &gpui::KeyDownEvent,
@@ -269,10 +343,46 @@ impl Gallery {
         }
     }
 
-    fn toast_viewport(&self) -> h::ToastViewport {
-        h::ToastViewport::new()
-            .placement(self.toast_placement)
-            .is_expanded(self.demo_flag("toast-expanded", false))
+    pub(crate) fn demo_toast_queue(
+        &mut self,
+        key: &'static str,
+        placement: h::ToastPlacement,
+        limit: usize,
+        expanded: bool,
+        cx: &mut Context<'_, Self>,
+    ) -> Entity<h::ToastStore> {
+        self.toast_queues
+            .entry(key)
+            .or_insert_with(|| {
+                let store = h::ToastStore::create(cx);
+                cx.observe(&store, |_, _, cx| cx.notify()).detach();
+                DemoToastQueue {
+                    store,
+                    placement,
+                    limit,
+                    expanded,
+                }
+            })
+            .store
+            .clone()
+    }
+
+    pub(crate) fn reset_demo_toasts(&mut self) {
+        self.toast_promises.clear();
+        self.toast_queues.clear();
+    }
+
+    fn toast_viewports(&self) -> impl Iterator<Item = h::ToastViewport> + '_ {
+        std::iter::once(h::ToastViewport::new()).chain(self.toast_queues.iter().map(
+            |(key, demo)| {
+                h::ToastViewport::new()
+                    .id(*key)
+                    .queue(demo.store.clone())
+                    .placement(demo.placement)
+                    .max_visible_toasts(demo.limit)
+                    .is_expanded(demo.expanded)
+            },
+        ))
     }
 
     pub(crate) fn track_toast_promise(&mut self, task: gpui::Task<()>) {
@@ -322,12 +432,20 @@ impl Gallery {
         state
     }
 
+    pub fn demo_now(&self, cx: &App) -> h::Time {
+        if let Some(time) = cx.try_global::<crate::control::CaptureTime>() {
+            return time.0;
+        }
+        let now = jiff::Zoned::now();
+        h::Time::new(now.hour() as u32, now.minute() as u32).with_second(now.second() as u32)
+    }
+
     /// The time state for one demo, created on first use.
     pub fn demo_time(&mut self, key: &'static str, cx: &mut App) -> Entity<h::TimeState> {
         if let Some(state) = self.demo_time.get(key) {
             return state.clone();
         }
-        let state = cx.new(|cx| h::TimeState::with_value(cx, h::Time::new(9, 30)));
+        let state = cx.new(|cx| h::TimeState::new(cx));
         self.demo_time.insert(key, state.clone());
         state
     }
@@ -416,25 +534,12 @@ impl Gallery {
         register_theme_presets(cx);
         let name = cx.new(|cx| h::InputState::new(cx));
         let email = cx.new(|cx| h::InputState::new(cx));
-        // Seeded with newlines so the multi-line surface is visible at rest.
-        let bio = cx.new(|cx| {
-            h::InputState::with_value(
-                cx,
-                "Built with HeroGPUI.
-Enter inserts a newline here, and a long paragraph wraps inside the field instead of running off the edge.",
-            )
-        });
+        let bio = cx.new(|cx| h::InputState::new(cx));
         let ac = cx.new(|cx| h::InputState::new(cx));
         let number = cx.new(|cx| {
             let mut n = h::NumberState::new(cx, 5.0);
             n.set_range(0.0, 20.0);
             n.set_step(1.0);
-            n
-        });
-        let price = cx.new(|cx| {
-            let mut n = h::NumberState::new(cx, 1200.0);
-            n.set_range(0.0, 100_000.0);
-            n.set_step(50.0);
             n
         });
         let search_state = cx.new(|cx| h::InputState::new(cx));
@@ -446,7 +551,7 @@ Enter inserts a newline here, and a long paragraph wraps inside the field instea
         cx.observe(&toasts, |_, _, cx| cx.notify()).detach();
 
         let mut accordion_open = HashSet::new();
-        accordion_open.insert(SharedString::from("1"));
+        accordion_open.insert(SharedString::from("getting-started"));
         let mut disclosure_group_expanded = HashSet::new();
         disclosure_group_expanded.insert(SharedString::from("returns"));
         let mut toggle_multiple = HashSet::new();
@@ -462,10 +567,10 @@ Enter inserts a newline here, and a long paragraph wraps inside the field instea
             cb_select_all_selected: false,
             cb_select_all_indeterminate: true,
             radio_sel: Some(0),
-            radio_plan: SharedString::from("Pro"),
+            radio_plan: SharedString::from("pro"),
             slider_value: 40.0,
             slider_range: vec![20.0, 70.0],
-            tab_underline: "home".into(),
+            tab_underline: "overview".into(),
             tab_solid: "music".into(),
             accordion_open,
             modal_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
@@ -491,25 +596,28 @@ Enter inserts a newline here, and a long paragraph wraps inside the field instea
                 keys.insert(SharedString::from("opt-1"));
                 keys
             },
-            select_lang_controlled: None,
             pagination_page: 1,
+            pagination_pages: HashMap::new(),
             alert_visible: true,
             input_submitted: String::new(),
             input_name: name,
             input_email: email,
             input_bio: bio,
-            select_lang: None,
-            select_multi: vec![SharedString::from("Rust")],
             select_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             ac_entity: ac,
             drawer_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
-            otp_done: String::new(),
+            otp_complete: false,
+            otp_completion_task: None,
+            otp_form_task: None,
+            otp_form_invalid: false,
+            otp_validation_invalid: false,
             otp_typed: String::new(),
             number,
-            price,
             cal_picked: None,
-            calendar_focus: h::Date::today(),
-            range_calendar_focus: h::Date::today(),
+            controlled_calendar_focus: h::Date::new(2025, 12, 25),
+            controlled_range_focus: h::Date::new(2025, 12, 25),
+            calendar_focus: h::Date::new(2025, 6, 15),
+            range_calendar_focus: h::Date::new(2025, 6, 15),
             date_picker_open: false,
             range_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             date_iso: None,
@@ -521,9 +629,10 @@ Enter inserts a newline here, and a long paragraph wraps inside the field instea
             toggle_like: false,
             toggle_single: Some(SharedString::from("center")),
             toggle_multiple,
-            meter_value: 60.0,
+            meter_value: 68.0,
 
             close_button_presses: 0,
+            animal_scroll: std::array::from_fn(|_| gpui::ScrollHandle::new()),
             list_selection: HashSet::from([SharedString::from("inbox")]),
             tags: ["design", "engineering", "product", "research"]
                 .into_iter()
@@ -532,8 +641,27 @@ Enter inserts a newline here, and a long paragraph wraps inside the field instea
             tag_selection: HashSet::new(),
             checkbox_group: HashSet::from([SharedString::from("email")]),
             alert_dialog_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
+            channel_color: h::PickerColor::from_hex("#7F007F"),
+            picker_examples: HashMap::new(),
+            picker_slider_space: h::ColorSpace::Hsl,
+            picker_field_space: h::ColorSpace::Hsl,
             picker_color: h::PickerColor::from_hex("#0085F5").unwrap_or_default(),
+            slider_hue: h::PickerColor::hsb(200., 1., 1.),
+            slider_hsl: h::PickerColor::hsb(0., 1., 1.),
+            slider_rgb: h::PickerColor::from_hex("#FF6432").expect("RGB slider seed"),
+            area_axes: (
+                h::ColorSpace::Hsb,
+                h::ColorChannel::Saturation,
+                h::ColorChannel::Brightness,
+            ),
+            area_color: h::PickerColor::hsb(219., 0.58, 0.93),
             swatch_selected: h::PickerColor::from_hex("#0085F5").unwrap_or_default(),
+            order_submission: None,
+            color_submission: None,
+            appointment_submission: None,
+            trip_submission: None,
+            prompt_submission: None,
+            search_submission: None,
             search_state,
             icons_search,
             icons_query: String::new(),
@@ -541,9 +669,15 @@ Enter inserts a newline here, and a long paragraph wraps inside the field instea
             cal_year_picker: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             table_selection: Vec::new(),
             table_sort: None,
+            worker_sort: None,
+            table_batches: 1,
+            picker_loads: HashMap::new(),
+            table_load: None,
             dropdown_multi: Vec::new(),
             demo_text: HashMap::new(),
             demo_number: HashMap::new(),
+            trip_times: [8, 18]
+                .map(|hour| cx.new(|cx| h::TimeState::with_value(cx, h::Time::new(hour, 45)))),
             demo_time: HashMap::new(),
             demo_otp: HashMap::new(),
             demo_calendar: HashMap::new(),
@@ -552,7 +686,7 @@ Enter inserts a newline here, and a long paragraph wraps inside the field instea
             overlays_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
             // v3's `ToastProvider` defaults `placement` to `"bottom"`, so the
             // shell starts there and the Toast page's Placements demo moves it.
-            toast_placement: h::ToastPlacement::default(),
+            toast_queues: Default::default(),
             demo_values: HashMap::new(),
             demo_strings: HashMap::new(),
             demo_selections: HashMap::new(),
@@ -602,6 +736,7 @@ pub fn select_theme(id: &str, cx: &mut App) {
 
 impl Render for Gallery {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+        herogpui_components::a11y::observer::begin_frame(_window, cx);
         #[cfg(test)]
         sweep::note_draw(_window, cx);
         if let Some(completion) = self.control_frame.take() {
@@ -618,10 +753,11 @@ impl Render for Gallery {
                 .text_size(px(14.))
                 .line_height(px(20.))
                 .relative()
+                .capture_key_down(cx.listener(Self::search_shortcut))
                 .on_key_down(cx.listener(Self::toggle_command_palette))
                 .child(self.render_current_page(cx))
                 .child(self.command_palette(cx))
-                .child(self.toast_viewport());
+                .children(self.toast_viewports());
             #[cfg(test)]
             let root = if sweep::underline_text() {
                 root.underline()
@@ -894,14 +1030,14 @@ impl Render for Gallery {
                 col = col.child(
                     row.child(item.title())
                         .on_click(cx.listener(move |this, _, _, cx| {
-                            this.page = item;
+                            this.set_initial_page(item);
                             this.dropdown_open = false;
                             cx.notify();
                         }))
                         .on_key_down(cx.listener(
                             move |this, event: &gpui::KeyDownEvent, _, cx| {
                                 if matches!(event.keystroke.key.as_str(), "enter" | "space") {
-                                    this.page = item;
+                                    this.set_initial_page(item);
                                     this.dropdown_open = false;
                                     cx.notify();
                                 }
@@ -937,13 +1073,14 @@ impl Render for Gallery {
             .text_size(px(14.))
             .line_height(px(20.))
             .relative()
+            .capture_key_down(cx.listener(Self::search_shortcut))
             .on_key_down(cx.listener(Self::toggle_command_palette))
             .child(navbar)
             .child(gpui::div().flex().flex_1().min_h_0().child(sidebar).child(content))
             .child(self.command_palette(cx))
             // Toasts last so they paint above the shell. Modal and Drawer
             // demos live on their own pages.
-            .child(self.toast_viewport())
+            .children(self.toast_viewports())
     }
 }
 
@@ -951,6 +1088,11 @@ impl Gallery {
     /// Used by the `HEROGPUI_PAGE` env var to open a specific docs page
     /// (screenshot/testing helper).
     pub fn set_initial_page(&mut self, page: Page) {
+        // Local providers unmount with the Toast page. Keep the global
+        // viewport available to callers on every page.
+        if self.page == Page::Toast && page != Page::Toast {
+            self.toast_queues.clear();
+        }
         self.page = page;
     }
 

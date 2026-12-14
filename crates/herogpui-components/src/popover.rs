@@ -67,7 +67,6 @@ struct PopoverPositioner {
     placement: PopoverPlacement,
     offset: Pixels,
     should_flip: bool,
-    has_arrow: bool,
     constrain_height: bool,
     /// Align a side panel's cross axis to the trigger's start edge instead of
     /// `placement`'s alignment.
@@ -348,7 +347,6 @@ impl PopoverPositioner {
         placement: PopoverPlacement,
         offset: Pixels,
         should_flip: bool,
-        has_arrow: bool,
     ) -> Self {
         Self {
             trigger,
@@ -356,7 +354,6 @@ impl PopoverPositioner {
             placement,
             offset,
             should_flip,
-            has_arrow,
             constrain_height: false,
             cross_start: false,
             match_trigger_width: false,
@@ -416,11 +413,12 @@ impl PopoverPositioner {
             return preferred;
         }
         let opposite = preferred.opposite();
-        let arrow = if self.has_arrow { px(12.) } else { px(0.) };
+        // React Aria 3.53.1 calculatePosition uses the arrow size on the
+        // cross axis. The main-axis offset already measures to the panel.
         let extent = match preferred {
             PopoverSide::Top | PopoverSide::Bottom => popup.height + self.offset,
             PopoverSide::Left | PopoverSide::Right => popup.width + self.offset,
-        } + arrow;
+        };
         if extent <= self.available(preferred, trigger, viewport) {
             preferred
         } else if extent <= self.available(opposite, trigger, viewport) {
@@ -443,7 +441,7 @@ impl PopoverPositioner {
     ) -> gpui::Point<Pixels> {
         use herogpui_core::PlacementAlign;
 
-        let gap = self.offset + if self.has_arrow { px(12.) } else { px(0.) };
+        let gap = self.offset;
         let align = self.placement.align();
         let aligned_x = match align {
             PlacementAlign::Start => trigger.left(),
@@ -748,7 +746,6 @@ pub(crate) fn popover_with_resolved_placement(
         placement,
         offset,
         true,
-        false,
     );
     // The picker panel owns the scroll container. The positioner supplies the
     // available height from the resolved physical side, then lays the panel
@@ -775,7 +772,6 @@ pub(crate) fn scrollable_popover_with_resolved_placement(
         placement,
         px(8.),
         true,
-        false,
     );
     positioner.constrain_height = true;
     if let Some(handle) = resolved_placement {
@@ -799,7 +795,6 @@ pub(crate) fn scrollable_field_popover_with_resolved_placement(
         placement,
         px(8.),
         true,
-        false,
     );
     positioner.constrain_height = true;
     positioner.match_trigger_width = true;
@@ -827,7 +822,6 @@ pub(crate) fn scrollable_submenu_popover(
         PopoverPlacement::Right,
         px(8.),
         true,
-        false,
     );
     positioner.constrain_height = true;
     positioner.cross_start = true;
@@ -912,7 +906,7 @@ impl Popover {
         self
     }
 
-    /// `offset` — distance from the trigger, 8px in v3.
+    /// Distance from the trigger to the panel edge, including any arrow. Defaults to 8px.
     pub fn offset(mut self, offset: impl Into<Pixels>) -> Self {
         self.offset = Some(offset.into());
         self
@@ -1225,10 +1219,10 @@ impl RenderOnce for Popover {
             // dialog must have a title for accessibility") and is unnamed here
             // for the same reason.
             .id(element_id::scoped(&self.id, "dialog"))
-            .a11y_named(
+            .map(|el| a11y::observe(el, cx, Some(&panel_focus), |el| el.a11y_named(
                 a11y::Role::Dialog,
                 &a11y::Name::maybe(self.aria_label.clone().or(self.title.clone())),
-            )
+            )))
             .w(panel_width)
             .flex()
             .flex_col()
@@ -1254,13 +1248,11 @@ impl RenderOnce for Popover {
         }
         // v3 composes the arrow as a part inside the panel's children. Hand
         // every composed `Popover.Arrow` the resolved placement it needs to
-        // draw, and let the positioner reserve the arrow's 12px of gap.
-        let mut has_arrow = false;
+        // draw. Its absolute box occupies the existing trigger gap.
         for child in &mut self.children {
             if let Some(arrow) = child.downcast_mut::<PopoverArrow>() {
                 arrow.resolved = resolved.clone();
                 arrow.background = Some(panel_bg);
-                has_arrow = true;
             }
         }
         panel = panel.children(self.children);
@@ -1326,7 +1318,6 @@ impl RenderOnce for Popover {
             self.placement,
             offset,
             self.should_flip,
-            has_arrow,
         )
         .with_resolved_placement(resolved_placement)
         .child(panel);

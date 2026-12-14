@@ -2,8 +2,8 @@
 # HeroGPUI parity coverage report
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
-Inventory date: `2026-12-12`
-Inventory verification: `491334c1cefa2bb0204beba2990edaf7ff5b8a8725bcddb1b5ac2b3ed33c7ff8`
+Inventory date: `2026-12-14`
+Inventory verification: `c725aef95c33a4745f403b05cb1dbb49ea140e61aa3ef86c1c9da726960aea29`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -12,126 +12,144 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Metric | Count |
 | --- | --- |
-| Specimens | 822 |
+| Specimens | 1026 |
 | Verified | 0 |
-| Outstanding | 822 |
-| Unobserved/unreviewed | 822 |
+| Outstanding | 1026 |
+| Unobserved/unreviewed | 834 |
 | Components | 69 |
-| Gallery sections | 815 |
+| Gallery sections | 825 |
 
 ## Status distribution
 
 | Status | Specimens |
 | --- | --- |
-| implemented-unverified | 7 |
+| implemented-unverified | 9 |
 | intentional-deviation | 0 |
-| measured-gap | 0 |
+| measured-gap | 192 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
-| unreviewed | 815 |
+| unreviewed | 825 |
 | verified | 0 |
 
 ## Evidence surfaces
 
 | Surface | With evidence | Missing evidence |
 | --- | --- | --- |
-| upstream | 5 | 817 |
-| native | 1 | 821 |
-| wasm | 1 | 821 |
-| tests | 5 | 817 |
-| all_surfaces | 1 | 821 |
+| upstream | 199 | 827 |
+| native | 195 | 831 |
+| wasm | 195 | 831 |
+| tests | 199 | 827 |
+| all_surfaces | 195 | 831 |
 
 ## Scripted runs
 
 | Run | Kind | Recorded | Current | Pass | Fail | Sections passing |
 | --- | --- | --- | --- | --- | --- | --- |
-| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-12 | yes | 815 | 0 | 815 |
-| `docs/parity/runs/native-a11y.json` | native-a11y | 2026-11-09 | stale | 815 | 0 | 815 |
+| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-13 | stale | 815 | 0 | 815 |
+| `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-13 | stale | 825 | 0 | 825 |
+| `docs/parity/runs/native-alert-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
+| `docs/parity/runs/native-button-group-card-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
 | `docs/parity/runs/native-ce7bd3af.json` | native-route-smoke | - | unknown | 0 | 0 | 0 |
-| `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-12 | yes | 815 | 0 | 815 |
+| `docs/parity/runs/native-faq-surface-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
+| `docs/parity/runs/native-route-smoke.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
+| `docs/parity/runs/native-table-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
+| `docs/parity/runs/native-tag-group-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
+| `docs/parity/runs/wasm-alert-639.json` | wasm-smoke | 2026-12-13 | stale | 5 | 0 | 5 |
+| `docs/parity/runs/wasm-alert-640.json` | wasm-smoke | 2026-12-13 | stale | 5 | 0 | 5 |
+| `docs/parity/runs/wasm-alert-narrow.json` | wasm-smoke | 2026-12-13 | stale | 5 | 0 | 5 |
+| `docs/parity/runs/wasm-alert-wide.json` | wasm-smoke | 2026-12-13 | stale | 5 | 0 | 5 |
+| `docs/parity/runs/wasm-button-group-card-narrow.json` | wasm-smoke | 2026-12-13 | stale | 16 | 0 | 16 |
+| `docs/parity/runs/wasm-button-group-card-wide.json` | wasm-smoke | 2026-12-13 | stale | 16 | 0 | 16 |
+| `docs/parity/runs/wasm-faq-surface-narrow.json` | wasm-smoke | 2026-12-13 | stale | 14 | 0 | 14 |
+| `docs/parity/runs/wasm-faq-surface-wide.json` | wasm-smoke | 2026-12-13 | stale | 14 | 0 | 14 |
+| `docs/parity/runs/wasm-smoke.json` | wasm-smoke | 2026-12-13 | stale | 815 | 0 | 815 |
+| `docs/parity/runs/wasm-table-narrow.json` | wasm-smoke | 2026-12-13 | stale | 21 | 0 | 21 |
+| `docs/parity/runs/wasm-table-wide.json` | wasm-smoke | 2026-12-13 | stale | 21 | 0 | 21 |
+| `docs/parity/runs/wasm-tag-group-narrow.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
+| `docs/parity/runs/wasm-tag-group-wide.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 
-Gallery sections with a current passing run: **815** of 815. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
+Gallery sections with a current passing run: **0** of 825. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 
 ## Component queue
 
 | Component | Specimens | Verified | Outstanding |
 | --- | --- | --- | --- |
-| Accordion | 11 | 0 | 11 |
-| Alert | 5 | 0 | 5 |
-| Alert Dialog | 13 | 0 | 13 |
-| Autocomplete | 23 | 0 | 23 |
-| Avatar | 7 | 0 | 7 |
-| AvatarGroup | 7 | 0 | 7 |
-| Badge | 8 | 0 | 8 |
-| Breadcrumbs | 5 | 0 | 5 |
-| Button | 20 | 0 | 20 |
-| Button Group | 9 | 0 | 9 |
-| Calendar | 22 | 0 | 22 |
-| Card | 6 | 0 | 6 |
-| Checkbox | 16 | 0 | 16 |
-| Checkbox Group | 11 | 0 | 11 |
-| Chip | 7 | 0 | 7 |
-| Close Button | 7 | 0 | 7 |
-| Color Area | 7 | 0 | 7 |
-| Color Field | 20 | 0 | 20 |
-| Color Picker | 6 | 0 | 6 |
-| Color Slider | 9 | 0 | 9 |
-| Color Swatch | 7 | 0 | 7 |
-| Color Swatch Picker | 12 | 0 | 12 |
-| Combo Box | 31 | 0 | 31 |
-| Date Field | 16 | 0 | 16 |
-| Date Picker | 10 | 0 | 10 |
-| Date Range Picker | 10 | 0 | 10 |
-| Disclosure | 6 | 0 | 6 |
-| Drawer | 8 | 0 | 8 |
-| Dropdown | 26 | 0 | 26 |
-| Fieldset | 2 | 0 | 2 |
-| Form | 2 | 0 | 2 |
-| Input | 9 | 0 | 9 |
-| Input Group | 26 | 0 | 26 |
-| Input OTP | 12 | 0 | 12 |
-| Kbd | 7 | 0 | 7 |
-| Label & Messages | 13 | 0 | 13 |
-| Link | 6 | 0 | 6 |
-| List Box | 18 | 0 | 18 |
-| Meter | 6 | 0 | 6 |
-| Modal | 14 | 0 | 14 |
-| Number Field | 18 | 0 | 18 |
-| Pagination | 12 | 0 | 12 |
-| Popover | 6 | 0 | 6 |
-| Progress Bar | 7 | 0 | 7 |
-| Progress Circle | 7 | 0 | 7 |
-| Radio Group | 13 | 0 | 13 |
-| Range Calendar | 21 | 0 | 21 |
-| Scroll Shadow | 9 | 0 | 9 |
-| Search Field | 15 | 0 | 15 |
-| Select | 30 | 0 | 30 |
-| Separator | 8 | 0 | 8 |
+| Accordion | 22 | 0 | 22 |
+| Alert | 6 | 0 | 6 |
+| Alert Dialog | 14 | 0 | 14 |
+| Autocomplete | 24 | 0 | 24 |
+| Avatar | 8 | 0 | 8 |
+| AvatarGroup | 8 | 0 | 8 |
+| Badge | 9 | 0 | 9 |
+| Breadcrumbs | 6 | 0 | 6 |
+| Button | 25 | 0 | 25 |
+| Button Group | 11 | 0 | 11 |
+| Calendar | 24 | 0 | 24 |
+| Card | 7 | 0 | 7 |
+| Checkbox | 20 | 0 | 20 |
+| Checkbox Group | 12 | 0 | 12 |
+| Chip | 9 | 0 | 9 |
+| Close Button | 8 | 0 | 8 |
+| Color Area | 8 | 0 | 8 |
+| Color Field | 21 | 0 | 21 |
+| Color Picker | 7 | 0 | 7 |
+| Color Slider | 10 | 0 | 10 |
+| Color Swatch | 8 | 0 | 8 |
+| Color Swatch Picker | 13 | 0 | 13 |
+| Combo Box | 32 | 0 | 32 |
+| Date Field | 17 | 0 | 17 |
+| Date Picker | 11 | 0 | 11 |
+| Date Range Picker | 13 | 0 | 13 |
+| Disclosure | 7 | 0 | 7 |
+| Drawer | 10 | 0 | 10 |
+| Dropdown | 27 | 0 | 27 |
+| Fieldset | 3 | 0 | 3 |
+| Form | 3 | 0 | 3 |
+| Input | 10 | 0 | 10 |
+| Input Group | 27 | 0 | 27 |
+| Input OTP | 14 | 0 | 14 |
+| Kbd | 8 | 0 | 8 |
+| Label & Messages | 14 | 0 | 14 |
+| Link | 7 | 0 | 7 |
+| List Box | 22 | 0 | 22 |
+| Meter | 7 | 0 | 7 |
+| Modal | 17 | 0 | 17 |
+| Number Field | 20 | 0 | 20 |
+| Pagination | 13 | 0 | 13 |
+| Popover | 17 | 0 | 17 |
+| Progress Bar | 14 | 0 | 14 |
+| Progress Circle | 14 | 0 | 14 |
+| Radio Group | 14 | 0 | 14 |
+| Range Calendar | 23 | 0 | 23 |
+| Scroll Shadow | 12 | 0 | 12 |
+| Search Field | 16 | 0 | 16 |
+| Select | 32 | 0 | 32 |
+| Separator | 9 | 0 | 9 |
 | Shared focus modality | 1 | 0 | 1 |
-| Sheet | 14 | 0 | 14 |
-| Skeleton | 8 | 0 | 8 |
-| Slider | 22 | 0 | 22 |
-| Spinner | 6 | 0 | 6 |
-| Surface | 3 | 0 | 3 |
-| Switch | 15 | 0 | 15 |
-| Table | 21 | 0 | 21 |
-| Tabs | 18 | 0 | 18 |
-| Tag Group | 18 | 0 | 18 |
-| Text Area | 6 | 0 | 6 |
-| Text Field | 12 | 0 | 12 |
-| Time Field | 16 | 0 | 16 |
-| Toast | 15 | 0 | 15 |
-| Toggle Button | 17 | 0 | 17 |
-| Toolbar | 7 | 0 | 7 |
-| Tooltip | 10 | 0 | 10 |
-| Typography | 7 | 0 | 7 |
+| Sheet | 15 | 0 | 15 |
+| Skeleton | 52 | 0 | 52 |
+| Slider | 23 | 0 | 23 |
+| Spinner | 13 | 0 | 13 |
+| Surface | 12 | 0 | 12 |
+| Switch | 19 | 0 | 19 |
+| Table | 33 | 0 | 33 |
+| Tabs | 21 | 0 | 21 |
+| Tag Group | 20 | 0 | 20 |
+| Text Area | 7 | 0 | 7 |
+| Text Field | 17 | 0 | 17 |
+| Time Field | 17 | 0 | 17 |
+| Toast | 16 | 0 | 16 |
+| Toggle Button | 20 | 0 | 20 |
+| Toolbar | 8 | 0 | 8 |
+| Tooltip | 11 | 0 | 11 |
+| Typography | 8 | 0 | 8 |
 
 ## Explicit gap queues
 
-- Measured gaps: **0**
+- Measured gaps: **192**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **822**
+- Unresolved specimen records: **1026**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

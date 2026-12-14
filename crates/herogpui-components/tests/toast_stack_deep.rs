@@ -327,3 +327,79 @@ fn disabled_hotkey_does_not_expand(cx: &mut TestAppContext) {
         "hotkey={{[]}} must leave the stack collapsed"
     );
 }
+
+#[gpui::test]
+fn independent_toast_queues_keep_equal_keys_and_actions_separate(cx: &mut TestAppContext) {
+    use herogpui_components::{ToastPlacement, ToastStore};
+    still();
+    let (left, right) = cx.update(|cx| {
+        let left = ToastStore::create(cx);
+        let right = ToastStore::create(cx);
+        let first =
+            Toast::new("Left")
+                .action("Done", |_| {})
+                .push_to(&left, Some(Duration::ZERO), cx);
+        let second = Toast::new("Right").push_to(&right, Some(Duration::ZERO), cx);
+        assert_eq!(first, second);
+        assert_eq!(Toast::new("Updated").update_in(&right, second, cx), second);
+        assert_eq!(left.read(cx).toasts()[0].title.as_ref(), "Left");
+        assert_eq!(right.read(cx).toasts()[0].title.as_ref(), "Updated");
+        (left, right)
+    });
+    let a = left.clone();
+    let b = right.clone();
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .size_full()
+            .relative()
+            .child(
+                ToastViewport::new()
+                    .queue(a.clone())
+                    .placement(ToastPlacement::TopStart),
+            )
+            .child(
+                ToastViewport::new()
+                    .queue(b.clone())
+                    .placement(ToastPlacement::BottomEnd),
+            )
+            .into_any_element()
+    });
+    let action = cx.debug_bounds("toast-action").unwrap().center();
+    assert!(action.x < px(480.) && action.y < px(150.));
+    harness::click(cx, action.x.into(), action.y.into());
+    cx.update(|_, cx| {
+        assert!(left.read(cx).toasts().is_empty());
+        assert_eq!(right.read(cx).toasts().len(), 1);
+        assert!(toast_store(cx).read(cx).toasts().is_empty());
+    });
+}
+
+#[gpui::test]
+fn independent_toast_queue_timeout_and_fallback_stay_local(cx: &mut TestAppContext) {
+    use herogpui_components::ToastStore;
+    still();
+    let queue = cx.update(|cx| {
+        let queue = ToastStore::create(cx);
+        let id = Toast::new("Local")
+            .timeout(Duration::from_millis(200))
+            .update_in(&queue, 999, cx);
+        assert_eq!(Toast::new("Global").push(Some(Duration::ZERO), cx), id);
+        queue
+    });
+    let local = queue.clone();
+    let cx = open_host(cx, move || {
+        ToastViewport::new().queue(local.clone()).into_any_element()
+    });
+    cx.executor().advance_clock(Duration::from_millis(500));
+    cx.run_until_parked();
+    cx.update(|_, cx| {
+        assert!(queue.read(cx).toasts().is_empty());
+        assert_eq!(toast_store(cx).read(cx).toasts().len(), 1);
+    });
+}
+
+#[test]
+fn toast_viewport_preserves_unwind_traits() {
+    fn check<T: std::panic::UnwindSafe + std::panic::RefUnwindSafe>() {}
+    check::<ToastViewport>();
+}

@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "kind": "wasm-smoke",
+  "recorded_on": "2026-12-13",
+  "artifact": {
+    "inputsSha256": "c450b0f76af5003bc73d3df080bfbc25affbfce55f41c185adc8b2dd44f4274a",
+    "artifactSha256": "e76d4e155ecb4f2dd8a5656a6cc83b13fb7554f7adc52ae21c4becbc56d585d0",
+    "glueSha256": "bc7d16e8663c2f39ddf09ec20c5b92b00a6f457b40e987e7e738875bf6c9e5af",
+    "commit": null,
+    "source": "local"
+  },
+  "browser": "Chrome/159.0.8154.59",
+  "requestedAngleBackend": "metal",
+  "platform": "darwin-arm64",
+  "stillMotion": "reduce",
+  "stage": "plain",
+  "timeFieldLocalTime": "12:00:00",
+  "viewport": "360x640@2",
+  "boot_ms": 274,
+  "checks": [
+    {
+      "name": "boot",
+      "result": "pass",
+      "detail": "274 ms"
+    },
+    {
+      "name": "blank-baseline",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "motion:button/Loading",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "pointer-exit:button/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "accessibility:live-controls",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:input/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:text-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:text-area/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:search-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:number-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:table-horizontal",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:scroll-shadow-horizontal",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:scroll-shadow-shift",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:table-shift",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:page-vertical",
+      "result": "pass",
+      "detail": null
+    }
+  ],
+  "examples": [
+    {
+      "id": "gallery/surface/usage",
+      "story": "surface",
+      "section": "Usage",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "3b089a08b8a105d48a9724a292b99be136c724b13576f2d955526db5de607204",
+      "detail": null
+    },
+    {
+      "id": "gallery/surface/variants",
+      "story": "surface",
+      "section": "Variants",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "aa2b24aa836ff879a10cb2d8aca8d5fad152cf714efce0bec0576eaf9d3f3bec",
+      "detail": null
+    },
+    {
+      "id": "gallery/surface/with-form-components",
+      "story": "surface",
+      "section": "With Form Components",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "1391d1a7b4558e425b2f8a493bf5242f5fae33a6d494fb8f910aa82a6f093a32",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/usage",
+      "story": "accordion",
+      "section": "Usage",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "82ad8c17a74fd879babc92b44f0037fb523823027c2b37808472bcb03d2a3428",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/surface",
+      "story": "accordion",
+      "section": "Surface",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "24ae54882d4128543784e0cab72273b15cad07ca3f1d439d936ffad23ed99530",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/without-separator",
+      "story": "accordion",
+      "section": "Without Separator",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "7de89867a9cecd5e5060dbb0489f721069862e48ce67f6d26716c6c73b5011ac",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/multiple-expanded",
+      "story": "accordion",
+      "section": "Multiple Expanded",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "f74ad6906d3c55e1a5a84195739f22c72bc1226a827f7cdf0526fb00c2b672f7",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/disabled-state",
+      "story": "accordion",
+      "section": "Disabled State",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "41dceb9651931fa290fbd1fc5f27079892bf495a9a66d7235ad60dee66357ee8",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/controlled",
+      "story": "accordion",
+      "section": "Controlled",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "fce915d1431608c7801dad0f7eb933ff8aaefac87dd04f50b748420e022d39f5",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/custom-indicator",
+      "story": "accordion",
+      "section": "Custom Indicator",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "f3bb7baa2335fe1e3fafcae0c4b6aadbaed2cf1230f5fa2926208518c7b7083e",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/faq-layout",
+      "story": "accordion",
+      "section": "FAQ Layout",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "03028e7d6171d3c3fe223f65e772c5b245f75e2403b9a201c2c3b5000aada532",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/hover-colour",
+      "story": "accordion",
+      "section": "Hover Colour",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "640b216fd244a80862d40c01bab76b404a2462b114383a5d60484d6787686a65",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/default",
+      "story": "accordion",
+      "section": "Default",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "1f48b9a202b6322ab06ca2df157695425c9333cb6ae23347cd92646c620e6f01",
+      "detail": null
+    },
+    {
+      "id": "gallery/accordion/hidden-separator",
+      "story": "accordion",
+      "section": "Hidden separator",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "7de89867a9cecd5e5060dbb0489f721069862e48ce67f6d26716c6c73b5011ac",
+      "detail": null
+    }
+  ],
+  "allowlist": {},
+  "summary": {
+    "examples": 14,
+    "passed": 14,
+    "failed": 0,
+    "checks_failed": 0
+  }
+}

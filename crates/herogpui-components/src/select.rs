@@ -14,6 +14,7 @@
 //! value walk the collection, so a selection reads in row order however it
 //! was picked — the walk `Select.Value` has always followed.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{
     cell::{Cell, RefCell},
     collections::HashSet,
@@ -38,19 +39,7 @@ use crate::{
 type OnSelectionChange =
     std::sync::Arc<dyn Fn(&Option<SharedString>, &mut Window, &mut App) + 'static>;
 
-// This port approximates pinned RAC's en-US `Intl.ListFormat` conjunction.
-fn format_selected_names(names: &[String]) -> String {
-    match names {
-        [] => String::new(),
-        [name] => name.clone(),
-        [first, second] => format!("{first} and {second}"),
-        _ => format!(
-            "{}, and {}",
-            names[..names.len() - 1].join(", "),
-            names.last().expect("the multiple-item branch is non-empty")
-        ),
-    }
-}
+use crate::selection::format_selected_names;
 
 /// A selection re-ordered to collection order: every chosen key that still
 /// resolves to an item, in row order. Select reports its selection through
@@ -192,6 +181,8 @@ impl SelectClearButton {
     }
 
     /// Replaces the default close icon with caller content.
+    /// A direct SVG with pixel dimensions scales with the press. Arbitrary
+    /// custom subtrees keep their own layout inside the scaled control.
     pub fn child(mut self, child: impl IntoElement) -> Self {
         self.children.push(child.into_any_element());
         self
@@ -462,18 +453,8 @@ impl Select {
         self
     }
 
-    /// Adds vertical padding to the trigger, in place of v3's `py-2`.
-    ///
-    /// The trigger is a `min-h` box, so this changes nothing for a value that
-    /// fits on one line: `px(8.)` on the stock 20px line advance resolves to
-    /// the same 36px the minimum already imposes. A value that wraps to two
-    /// lines then grows the trigger the way upstream's `py-2` does, instead of
-    /// keeping the 36px floor and pressing the two lines against its edges.
-    ///
-    /// Unset leaves the trigger unpadded, which is the pre-0.10.0 geometry.
-    /// It is the select that carries this rather than the whole field family:
-    /// the other members hold a single-line editor, whose box
-    /// [`Select::height`]'s counterparts already name outright.
+    /// Overrides the trigger's vertical padding. Stock triggers use 8px per
+    /// edge, including wrapped values. Bare and fixed-height triggers default to zero.
     pub fn padding_y(mut self, p: impl Into<Pixels>) -> Self {
         self.field.padding_y = Some(p.into());
         self
@@ -513,7 +494,8 @@ impl Select {
         self
     }
 
-    #[doc = "Sets spacing between option rows, including fixed-height virtual rows."]
+    /// Sets spacing between option rows. Natural rows default to a 4px gap.
+    /// Fixed-height virtual rows have no additional gap unless configured.
     pub fn panel_gap(mut self, value: impl Into<Pixels>) -> Self {
         self.panel_gap = Some(value.into());
         self
@@ -1125,11 +1107,11 @@ impl Select {
     }
 
     fn value_text_multiple(&self, selected_keys: &[SharedString]) -> SharedString {
-        let names: Vec<String> = self
+        let names: Vec<SharedString> = self
             .items
             .iter()
             .filter(|item| selected_keys.contains(item.key()))
-            .map(|item| item.label().to_string())
+            .map(|item| item.label().clone())
             .collect();
         if names.is_empty() {
             self.placeholder.clone()
@@ -1273,24 +1255,32 @@ impl RenderOnce for Select {
             field = self.trigger_keys(field, &frame);
         }
 
-        let (value_text, value_slot) = self.trigger_value(&frame, &colors);
+        let (value_text, value_slot) = self.trigger_value(&frame, window, &colors);
         // `react-aria/dist/private/select/useSelect.mjs` derives the trigger
         // from `useMenuTrigger({type: 'listbox'})`, so
         // `.../overlays/useOverlayTrigger.mjs` gives it
         // `'aria-haspopup': 'listbox'`, `'aria-expanded': isOpen` and
         // `'aria-controls': isOpen ? overlayId : undefined`; HeroUI renders it
         // as an RAC `Button` (`select/select.js`), i.e. a native `<button>`.
-        // Only `aria-expanded` ports: `aria-haspopup` and `aria-controls` have
-        // no gpui builder and no id graph to point at (see `crate::a11y`).
+        // The trigger exposes its listbox popup and expanded state.
+        // The ID relation for `aria-controls` remains unavailable.
         // `useSelect` names the trigger `aria-labelledby: [valueId, label]`,
         // which resolves to the field's label followed by the drawn value.
-        field = field
-            .a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::maybe(self.aria_label.clone().or(self.label.clone()))
-                    .described(Some(value_text)),
-            )
-            .a11y_expanded(frame.is_open);
+        field = field.map(|el| {
+            a11y::observe(el, cx, Some(&frame.focus_handle), |el| {
+                el.a11y_named(
+                    a11y::Role::Button,
+                    &a11y::Name::maybe(self.aria_label.clone().or(self.label.clone()))
+                        .described(Some(value_text)),
+                )
+                .a11y_expanded(frame.is_open)
+                .a11y_state(ControlState {
+                    disabled: self.is_disabled,
+                    popup: Some(gpui::accesskit::HasPopup::Listbox),
+                    ..ControlState::default()
+                })
+            })
+        });
         field = field.child(value_slot);
         field = self.clear_buttons(field, &frame, &colors, window, cx);
         field = self.trigger_indicator_slot(field, &frame, &colors, window, cx);
@@ -1780,10 +1770,9 @@ impl Select {
         let sem = *cx.role(Color::Accent);
         // `.select__trigger` is `min-h-9 ... text-sm`.
         let field_box = self.field;
-        let (h, text) = (
-            field_box.resolved_height(),
-            self.trigger_text_size.unwrap_or(util::FIELD_TEXT),
-        );
+        let (height, size, line_height) = util::field_value_metrics(window);
+        let h = field_box.height.unwrap_or(height);
+        let text = self.trigger_text_size.unwrap_or(size);
 
         let trigger_id = element_id::scoped(&self.id, "trigger");
         let trigger_selector = format!("select-trigger-{}", id_debug(&self.id));
@@ -1795,12 +1784,13 @@ impl Select {
             .flex()
             .items_center()
             .justify_between()
-            .gap(px(8.))
+            // The pinned clear button sits directly beside the value.
+            // Only the absolute indicator reserves trailing padding.
             .when_some(self.font_family.clone(), |field, family| field.font_family(family))
             .min_h(h)
             .when_some(field_box.height, |el, h| el.h(h))
             .px(field_box.resolved_padding_x())
-            .when_some(field_box.padding_y, |el, p| el.py(p))
+            .when_some(field_box.picker_padding_y(self.is_invalid, cx), |el, p| el.py(p))
             // HeroUI's trigger reserves `pe-7` for its always-present
             // `.select__indicator`, whether or not a clear button is composed.
             // The indicator is taken out of flex flow below, so the value and
@@ -1808,7 +1798,7 @@ impl Select {
             .relative()
             .pr(px(28.))
             .text_size(text)
-            .line_height(px(20.))
+            .line_height(line_height)
             .cursor(util::interactive_cursor(cx));
 
         let _border_color = if is_open { sem.color } else { colors.separator };
@@ -1842,6 +1832,9 @@ impl Select {
 
         if self.is_disabled {
             field = field.opacity(layout.disabled_opacity);
+            if layout.disabled_opacity < 1. && !field_box.is_bare {
+                field = util::exterior_field_shadow(field, trigger_radius);
+            }
         } else if !field_box.is_bare && !self.is_invalid && !trigger_focused {
             let idle_bg = match self.variant {
                 FieldVariant::Primary => colors.field.background,
@@ -1974,6 +1967,7 @@ impl Select {
     fn trigger_value(
         &self,
         frame: &SelectFrame,
+        window: &Window,
         colors: &herogpui_theme::ThemeColors,
     ) -> (SharedString, gpui::AnyElement) {
         let SelectFrame {
@@ -2003,7 +1997,12 @@ impl Select {
         // What the trigger draws when the caller does not: v3's
         // `defaultChildren`, which a `Select.Value` closure can hand straight
         // back for the placeholder case.
+        let size = self
+            .trigger_text_size
+            .unwrap_or_else(|| util::field_value_metrics(window).1);
         let default_children = gpui::div()
+            .when(self.font_family.is_none(), |value| value.relative().top(util::field_text_offset(window, size)))
+            .when_some(util::field_value_family(window,size,&self.font_family), |value,family| value.font_family(family))
             // HeroUI's `.select__value` uses `wrap-break-word`: a long
             // selected label grows the trigger instead of disappearing into
             // an ellipsis. `min_w_0` keeps the value slot from forcing the
@@ -2022,11 +2021,7 @@ impl Select {
         // `Select.Value` — a caller-drawn value replaces the trigger's text.
         let value_slot = match &self.value_content {
             Some(render) => {
-                let names = chosen_items
-                    .iter()
-                    .map(ToString::to_string)
-                    .collect::<Vec<_>>();
-                let text = format_selected_names(&names);
+                let text = format_selected_names(&chosen_items);
                 gpui::div()
                     .flex_1()
                     .min_w_0()
@@ -2063,7 +2058,7 @@ impl Select {
             ref clear_selection,
             ..
         } = *frame;
-        for (index, (button, slot)) in std::mem::take(&mut self.clear_buttons)
+        for (index, (mut button, slot)) in std::mem::take(&mut self.clear_buttons)
             .into_iter()
             .zip(clear_slots)
             .enumerate()
@@ -2088,7 +2083,15 @@ impl Select {
                         .text_color(colors.muted),
                 )
             } else {
-                visual.children(button.children)
+                for child in &mut button.children {
+                    if let Some(svg) = child.downcast_mut::<gpui::Svg>() {
+                        svg.text_style().color.get_or_insert(colors.muted);
+                    }
+                    if pressed {
+                        util::fit_press_svg(child, |size| (size * scale).into());
+                    }
+                }
+                visual.text_color(colors.muted).children(button.children)
             };
             let mut opacity = crate::anim::Tween::keyed(
                 &id,
@@ -2164,6 +2167,8 @@ impl Select {
                 gpui::div()
                     .relative()
                     .size(px(20.))
+                    // Each adjacent 24px target overhangs its slot by 2px.
+                    .when(index > 0, |el| el.ml(px(4.)))
                     .flex_shrink_0()
                     .child(target),
             );
@@ -2418,6 +2423,7 @@ impl Select {
         radius: Pixels,
         colors: &herogpui_theme::ThemeColors,
         layout: &herogpui_theme::LayoutTheme,
+        cx: &App,
     ) -> gpui::Stateful<gpui::Div> {
         // `useListBox` is named through `useField`, i.e. by the same
         // `<Label>` the trigger points at.
@@ -2428,7 +2434,6 @@ impl Select {
                 .flex()
                 .flex_col()
                 .p(self.panel_padding.unwrap_or(px(6.)))
-                .gap(self.panel_gap.unwrap_or(px(0.)))
                 .bg(colors.overlay.background)
                 .rounded(radius)
                 // v3 gives a floating panel no border: `.popover` and friends are
@@ -2445,10 +2450,10 @@ impl Select {
                 // `react-aria/dist/private/listbox/useListBox.mjs` is one
                 // literal `role: 'listbox'` with `'aria-orientation'`
                 // defaulting to vertical. The scroller *is* that list here:
-                // the rows are its children. `aria-multiselectable` has no
-                // gpui builder (see `crate::a11y`).
-                .a11y_named(a11y::Role::ListBox, &a11y::Name::maybe(list_name))
-                .a11y_orientation(herogpui_core::Orientation::Vertical)
+                // the rows are its children.
+                .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::ListBox, &a11y::Name::maybe(list_name))
+                .a11y_multiselectable(self.selection_mode == SelectionMode::Multiple)
+                    .a11y_orientation(herogpui_core::Orientation::Vertical)))
                 .debug_selector({
                     let base = base.to_owned();
                     move || format!("{base}-panel")
@@ -2504,7 +2509,7 @@ impl Select {
         // The entry zoom interpolates the panel's own radius, so one
         // binding feeds both the painted shape and the animation.
         let radius = self.radius.unwrap_or_else(|| util::picker_radius(cx));
-        let panel = self.panel_surface(&base, &base_id, radius, colors, layout);
+        let panel = self.panel_surface(&base, &base_id, radius, colors, layout, cx);
 
         // React Aria dismisses the list on a press outside it. Escape is
         // already read by the trigger's key handler, so only the press half
@@ -2607,7 +2612,11 @@ impl Select {
         };
 
         let gutter = util::focus_ring_gutter(cx);
-        let gap = self.panel_gap.unwrap_or(px(0.));
+        // HeroUI 3.2.7 applies mt-1 only between direct ListBox children.
+        // In a virtual list the sole child owns the row positions instead.
+        let gap = self
+            .panel_gap
+            .unwrap_or(if row_virtualized { px(0.) } else { px(4.) });
         match self.row_height {
             // Virtual: only the rows in view are built, which is what makes
             // a thousand options affordable. The list itself is the scroll
@@ -3422,14 +3431,15 @@ impl SelectRows {
         }
 
         item = item
-                        .a11y_named(
+                        .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(
                             a11y::Role::ListBoxOption,
                             &a11y::Name::labelled(opt.label().clone()),
                         )
                         .a11y_selected(is_sel)
+            .a11y_state(ControlState::disabled(opt_disabled))
                         .when(row_virtualized, |item| {
                             item.a11y_set_position(i, options_len)
-                        })
+                        })))
                         // The trigger keeps the real focus while the list is
                         // open, and a cursor walks the rows -- upstream's
                         // `shouldUseVirtualFocus`. gpui states that relation

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="120" viewBox="0 0 288 120">
+  <defs>
+    <pattern id="stripes" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 16.887 16.887 0H18.302L0 18.302Z"/>
+    </pattern>
+  </defs>
+  <rect width="288" height="120" fill="url(#stripes)"/>
+</svg>

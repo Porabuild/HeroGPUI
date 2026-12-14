@@ -1416,7 +1416,7 @@ fn radio_group_option_content_tracks_selection(cx: &mut TestAppContext) {
     // A pointer pick on row 1: the row (16px control + 12px gap + 40px
     // content = 68px wide, 20px tall) centres at (48, 46), the next row
     // stepping 20 + 16px. The selection moves and the stop follows.
-    click(cx, 48., 46.);
+    click(cx, 48., 62.);
     flush_frame(cx);
     assert!(
         radio_state_of(&recorded, "Two").is_selected,

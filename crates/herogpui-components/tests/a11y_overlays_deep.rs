@@ -1,9 +1,7 @@
 //! What wave 2 of the accessibility contract changed, and what can be checked.
 //!
-//! Read `a11y_deep.rs` first: it pins the fact that the AccessKit tree itself
-//! is *not* observable from the headless platform, and that test still holds
-//! for everything here. So these tests assert the other half — the half a role
-//! change can actually break.
+//! Headless AccessKit activation lets us check the named node that receives
+//! initial focus. The interaction tests also check the keyboard contracts.
 //!
 //! # Why an overlay is the sharp case
 //!
@@ -160,6 +158,61 @@ fn two_disclosure_groups_open_independently(cx: &mut TestAppContext) {
         "the second stop must be the right group: one trigger each, or the two \
          groups share a tab stop and an expansion"
     );
+}
+
+#[gpui::test]
+fn disclosure_buttons_report_live_expansion_without_marking_plain_buttons(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(Disclosure::new("details", "Details").child("Content"))
+            .child(
+                DisclosureGroup::new("shipping")
+                    .item("returns", "Returns", gpui::div().child("Thirty days."))
+                    .item("warranty", "Warranty", gpui::div().child("Two years.")),
+            )
+            .child(Button::new("plain").label("Plain"))
+            .into_any_element()
+    });
+    cx.simulate_accessibility_activation();
+    let check = |cx: &mut gpui::VisualTestContext, details: bool, returns: bool, warranty: bool| {
+        cx.update(|window, cx| {
+            window.draw(cx).clear(cx);
+            let tree: serde_json::Value =
+                serde_json::from_str(&window.debug_a11y_tree_json().unwrap()).unwrap();
+            let buttons: Vec<_> = tree["nodes"]
+                .as_object()
+                .unwrap()
+                .values()
+                .map(|node| &node["aria"])
+                .filter(|node| node["role"] == "Button")
+                .collect();
+            assert_eq!(buttons.len(), 4);
+            for (name, expected) in [
+                ("Details", Some(details)),
+                ("Returns", Some(returns)),
+                ("Warranty", Some(warranty)),
+                ("Plain", None),
+            ] {
+                let button = buttons.iter().find(|node| node["label"] == name).unwrap();
+                assert_eq!(button["expanded"].as_bool(), expected, "{name}");
+            }
+        });
+    };
+    check(cx, false, false, false);
+    for states in [
+        (true, false, false),
+        (true, true, false),
+        (true, false, true),
+    ] {
+        press(cx, "tab");
+        press(cx, "enter");
+        check(cx, states.0, states.1, states.2);
+    }
+    press(cx, "enter");
+    check(cx, true, false, false);
 }
 
 /// A single `Disclosure` composed twice with the *same* body content: the body
@@ -434,4 +487,65 @@ fn two_stacked_toasts_close_one_at_a_time(cx: &mut TestAppContext) {
         [] as [&str; 0],
         "neither action handler may have run"
     );
+}
+fn assert_dialog_focus(cx: &mut gpui::VisualTestContext, role: &str) {
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let tree: serde_json::Value =
+            serde_json::from_str(&window.debug_a11y_tree_json().unwrap()).unwrap();
+        let focused = &tree["nodes"][tree["gpui_focus"].as_str().expect("focused dialog")]["aria"];
+        assert_eq!(focused["role"], role);
+        assert_eq!(focused["label"], "Settings");
+    });
+}
+
+#[gpui::test]
+fn modal_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        herogpui_components::Modal::new()
+            .id("settings")
+            .title("Settings")
+            .is_open(true)
+            .into_any_element()
+    });
+    assert_dialog_focus(cx, "Dialog");
+}
+
+#[gpui::test]
+fn alert_dialog_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        herogpui_components::AlertDialog::new("Settings")
+            .id("settings")
+            .is_open(true)
+            .into_any_element()
+    });
+    assert_dialog_focus(cx, "AlertDialog");
+}
+
+#[gpui::test]
+fn drawer_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        herogpui_components::Drawer::new()
+            .id("settings")
+            .title("Settings")
+            .is_open(true)
+            .into_any_element()
+    });
+    assert_dialog_focus(cx, "Dialog");
+}
+
+#[gpui::test]
+fn sheet_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
+    harness::still();
+    let cx = open_host(cx, || {
+        herogpui_components::Sheet::new("settings")
+            .title("Settings")
+            .is_open(true)
+            .into_any_element()
+    });
+    assert_dialog_focus(cx, "Dialog");
 }

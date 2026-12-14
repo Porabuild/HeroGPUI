@@ -3,6 +3,7 @@
 //! Toggle between selected/unselected. Supports all button variants, sizes,
 //! icon-only, controlled `isSelected` and group selection modes.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     div, prelude::*, px, AnyElement, App, ClickEvent, ElementId, IntoElement, ParentElement,
     Pixels, RenderOnce, SharedString, Styled, Window,
@@ -308,7 +309,7 @@ impl ParentElement for ToggleButton {
 }
 
 impl RenderOnce for ToggleButton {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // `controlled` takes `cx` mutably, so it precedes the theme tokens.
         let (is_selected, own) = crate::util::controlled(
             window,
@@ -415,6 +416,7 @@ impl RenderOnce for ToggleButton {
             Size::Md => (px(36.), px(16.), px(8.), crate::anim::PRESSED_SCALE),
             Size::Lg => (px(40.), px(16.), px(8.), crate::anim::PRESSED_SCALE_FIRM),
         };
+        let height = crate::util::responsive_control_size(height, window);
         let (text, line) = match self.size {
             Size::Sm | Size::Md => (px(14.), px(20.)),
             Size::Lg => (px(16.), px(24.)),
@@ -477,27 +479,38 @@ impl RenderOnce for ToggleButton {
             let (is_hovered, is_pressed) =
                 interaction.as_ref().map_or_default(|slot| *slot.read(cx));
             let focused = focus_handle.is_focused(window);
-            el = el.child(render(crate::util::InteractiveState {
-                is_hovered,
-                is_pressed,
-                is_focused: focused,
-                is_focus_visible: focused && crate::util::focus_visible(cx),
-                is_selected,
-                is_disabled: self.is_disabled,
-                is_pending: false,
-                is_indeterminate: false,
-            }));
+            self.children.insert(
+                0,
+                render(crate::util::InteractiveState {
+                    is_hovered,
+                    is_pressed,
+                    is_focused: focused,
+                    is_focus_visible: focused && crate::util::focus_visible(cx),
+                    is_selected,
+                    is_disabled: self.is_disabled,
+                    is_pending: false,
+                    is_indeterminate: false,
+                }),
+            );
         } else if let Some(label) = self.label {
-            el = el.child(label.to_string());
+            self.children.insert(0, label.into_any_element());
+        }
+        if is_grouped {
+            crate::button::shape_group_labels(&mut self.children);
         }
         // The interaction tracking belongs on the press slot, like Button:
         // key events dispatch along the focus path, which runs through the
         // slot the focus handle below tracks.
-        el = el.children(self.children);
-
-        let (skin_style, slot_style) =
+        let (mut skin_style, slot_style) =
             crate::util::split_press_style(&self.sx.clone().unwrap_or_default());
+        // The fade already incorporates the solid sx background at rest.
+        if self.hover_bg.is_some() && fade.is_some() && sx_background.is_some() {
+            skin_style.background = None;
+        }
         el.style().refine(&skin_style);
+        let icon_color = el.style().text.color.unwrap_or(colors.foreground);
+        crate::button::style_button_icons(&mut self.children, self.size, icon_color, window);
+        el = el.children(self.children);
         let sx_size = crate::util::sx_pixel_size(&self.sx);
         // The press wrap (or the disabled dimming, which must cover the label
         // above the skin too) comes after every visual child: children added
@@ -551,11 +564,21 @@ impl RenderOnce for ToggleButton {
 
         el = el.map(|e| {
             if single {
-                e.a11y_named(a11y::Role::RadioButton, &name)
-                    .a11y_checked(is_selected, false)
+                e.map(|el| {
+                    a11y::observe(el, cx, Some(&focus_handle), |el| {
+                        el.a11y_named(a11y::Role::RadioButton, &name)
+                            .a11y_state(ControlState::disabled(self.is_disabled))
+                            .a11y_checked(is_selected, false)
+                    })
+                })
             } else {
-                e.a11y_named(a11y::Role::Button, &name)
-                    .a11y_pressed(is_selected)
+                e.map(|el| {
+                    a11y::observe(el, cx, Some(&focus_handle), |el| {
+                        el.a11y_named(a11y::Role::Button, &name)
+                            .a11y_state(ControlState::disabled(self.is_disabled))
+                            .a11y_pressed(is_selected)
+                    })
+                })
             }
         });
         el = el.key_context("Button");
@@ -637,6 +660,7 @@ impl RenderOnce for ToggleButton {
 #[derive(IntoElement)]
 pub struct ToggleButtonGroup {
     id: ElementId,
+    aria_label: Option<SharedString>,
     selected: Vec<SharedString>,
     default_selected: Vec<SharedString>,
     /// `Vec` alone cannot distinguish controlled empty from uncontrolled.
@@ -658,6 +682,12 @@ pub struct ToggleButtonGroup {
 }
 
 impl ToggleButtonGroup {
+    /// Names the group independently of the individual buttons.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// `orientation` — lays the group out along the given axis.
     pub fn orientation(mut self, orientation: SelectionOrientation) -> Self {
         self.is_vertical = orientation == SelectionOrientation::Vertical;
@@ -682,6 +712,7 @@ impl ToggleButtonGroup {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
+            aria_label: None,
             selected: Vec::new(),
             default_selected: Vec::new(),
             is_controlled: false,
@@ -808,8 +839,12 @@ impl RenderOnce for ToggleButtonGroup {
         };
         let mut row = div()
             .id(self.id.clone())
-            .a11y(group_role)
-            .a11y_orientation(orientation)
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(group_role, &a11y::Name::maybe(self.aria_label.clone()))
+                        .a11y_orientation(orientation)
+                })
+            })
             .flex()
             .items_center()
             .justify_center()

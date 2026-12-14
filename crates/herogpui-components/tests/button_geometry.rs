@@ -140,6 +140,51 @@ fn default_geometry_stays_the_size_ladder(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn grouped_labels_keep_fractional_advances(cx: &mut TestAppContext) {
+    use herogpui_components::{ButtonGroup, ToggleButton, ToggleButtonGroup};
+
+    let buttons = sink();
+    let toggles = sink();
+    let standalone = sink();
+    let (b, t, s) = (buttons.clone(), toggles.clone(), standalone.clone());
+    let cx = open_host_geometry(cx, move || {
+        let mut group = ButtonGroup::new();
+        let mut toggle_group = ToggleButtonGroup::new("fractional-toggles");
+        for i in 0_usize..5 {
+            group = group.button(Button::new(("member", i)).label("Search"));
+            toggle_group = toggle_group.child_toggle(
+                ToggleButton::new(("toggle", i))
+                    .aria_label("Search")
+                    .child("Search"),
+            );
+        }
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                gpui::div()
+                    .flex()
+                    .children((0_usize..5).map(|i| Button::new(("standalone", i)).label("Search")))
+                    .child(marker(&s)),
+            )
+            .child(gpui::div().flex().child(group).child(marker(&b)))
+            .child(gpui::div().flex().child(toggle_group).child(marker(&t)))
+            .into_any_element()
+    });
+    flush_frame(cx);
+    let expected = cx.update(|window, _| {
+        5. * (MD_PADDING_X + text_width(window.text_system(), "Search", 14., FontWeight::MEDIUM))
+    });
+    for actual in [
+        origin_x(&buttons),
+        origin_x(&toggles),
+        origin_x(&standalone),
+    ] {
+        assert!(close(actual, expected), "expected {expected}, got {actual}");
+    }
+}
+
+#[gpui::test]
 fn width_fixes_the_box_and_beats_full_width(cx: &mut TestAppContext) {
     let plain_sink = sink();
     let both_sink = sink();
@@ -569,4 +614,101 @@ fn open_host_geometry(
     content: impl Fn() -> gpui::AnyElement + 'static,
 ) -> &mut VisualTestContext {
     harness::open_host(cx, content)
+}
+
+#[gpui::test]
+fn responsive_controls_follow_live_md_breakpoint(cx: &mut TestAppContext) {
+    use herogpui_components::{Pagination, ToggleButton};
+
+    let markers = [sink(), sink(), sink(), sink(), sink()];
+    let [small, medium, large, fixed, pages] = markers.clone();
+    let cx = open_host_geometry(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .items_start()
+            .child(
+                gpui::div()
+                    .flex()
+                    .child(Button::new("small").size(Size::Sm).is_icon_only(true))
+                    .child(marker(&small)),
+            )
+            .child(Button::new("medium").label(LABEL))
+            .child(marker(&medium))
+            .child(
+                gpui::div()
+                    .flex()
+                    .child(ToggleButton::new("large").size(Size::Lg).is_icon_only(true))
+                    .child(marker(&large)),
+            )
+            .child(Button::new("fixed").height(px(31.)).label(LABEL))
+            .child(marker(&fixed))
+            .child(Pagination::new("pages", 1, 3))
+            .child(marker(&pages))
+            .into_any_element()
+    });
+    let [small, medium, large, fixed, pages] = &markers;
+    for (width, extra) in [(768., 0.), (767., 4.), (360., 4.), (1024., 0.)] {
+        cx.simulate_resize(gpui::size(px(width), px(600.)));
+        flush_frame(cx);
+        flush_frame(cx);
+        assert_eq!(origin_x(small), 32. + extra, "small button at {width}");
+        assert_eq!(origin_y(medium), 68. + 2. * extra);
+        assert_eq!(origin_x(large), 40. + extra);
+        assert_eq!(origin_y(fixed) - origin_y(medium) - MARKER_H, 71. + extra);
+        assert_eq!(origin_y(pages) - origin_y(fixed) - MARKER_H, 32. + extra);
+    }
+}
+
+#[gpui::test]
+fn direct_button_icons_follow_sm_and_preserve_explicit_dimensions(cx: &mut TestAppContext) {
+    use herogpui_components::ToggleButton;
+    let cx = open_host_geometry(cx, || {
+        gpui::div()
+            .flex()
+            .gap(px(8.))
+            .child(Button::new("normal-icon").child(gpui::svg().debug_selector(|| "normal".into())))
+            .child(
+                Button::new("small-icon")
+                    .size(Size::Sm)
+                    .child(gpui::svg().debug_selector(|| "small".into())),
+            )
+            .child(
+                ToggleButton::new("toggle-icon")
+                    .child(gpui::svg().debug_selector(|| "toggle".into())),
+            )
+            .child(
+                Button::new("fixed-icon")
+                    .child(gpui::svg().size(px(10.)).debug_selector(|| "fixed".into())),
+            )
+            .child(Button::new("rendered-icon").content(|_| {
+                gpui::svg()
+                    .debug_selector(|| "rendered".into())
+                    .into_any_element()
+            }))
+            .child(ToggleButton::new("rendered-toggle").content(|_| {
+                gpui::svg()
+                    .debug_selector(|| "rendered-toggle".into())
+                    .into_any_element()
+            }))
+            .into_any_element()
+    });
+    for (width, side) in [(639., 20.), (640., 16.), (360., 20.)] {
+        cx.simulate_resize(gpui::size(px(width), px(480.)));
+        flush_frame(cx);
+        for (selector, size) in [
+            ("normal", side),
+            ("rendered", side),
+            ("rendered-toggle", side),
+            ("toggle", side),
+            ("small", 16.),
+            ("fixed", 10.),
+        ] {
+            assert_eq!(
+                cx.debug_bounds(selector).unwrap().size,
+                gpui::size(px(size), px(size)),
+                "{selector} at {width}"
+            );
+        }
+    }
 }

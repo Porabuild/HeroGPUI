@@ -679,7 +679,7 @@ function replaceIconHelpers(code) {
 /// let the capture harness address one example; the reader's code is the body
 /// alone. `specimen_wanted(&key, cx).then(|| body)` becomes `Some(body)`, which
 /// keeps the surrounding `filter_map` well typed.
-function removeSpecimenHelpers(code) {
+export function removeSpecimenHelpers(code) {
   code = replaceCalls(code, new Set(["specimen_body"]), (_call, src, args) =>
     args.length === 3
       ? normalizeIndent(
@@ -705,6 +705,12 @@ function removeSpecimenHelpers(code) {
     const group = scanGroup(code, open);
     if (!group) break;
     const then = skipTrivia(code, group.end);
+    // An unfiltered example includes both options in a comparison.
+    // Keep the bindings so later expressions can use the same conditions.
+    if (code[then] === ";" && /\blet\s+\w+\s*=\s*$/.test(code.slice(0, at))) {
+      code = code.slice(0, at) + "true" + code.slice(group.end);
+      continue;
+    }
     if (!code.startsWith(".then(", then)) break;
     const thenGroup = scanGroup(code, then + ".then".length);
     if (!thenGroup) break;
@@ -780,13 +786,15 @@ function rewriteIdExpression(expr, pageSlug) {
   return expr.slice(0, bodyStart) + next + expr.slice(literal.end - 1);
 }
 
+// The first argument is a data key. Rewriting it would disconnect the item
+// from selection, expansion, and callback values elsewhere in the snippet.
+const KEYED_CONSTRUCTOR =
+  /\b(?:AccordionItem|CheckboxOption|CommandItem|ListBoxItem|MenuBarMenu|MenuItem|PickerItem|SidebarGroup|SidebarItem|TabItem|Tag|TreeItem)\s*::\s*$/;
+
 export function humanizeGalleryIds(code, pageSlug) {
   const edits = namedCalls(code, new Set(["id", "new"]))
-    // Collection item keys are values reported to callers, not gallery element ids.
     .filter(
-      (call) =>
-        call.name !== "new" ||
-        !/\b(?:ListBoxItem|MenuItem)\s*::\s*$/.test(code.slice(0, call.start)),
+      (call) => call.name !== "new" || !KEYED_CONSTRUCTOR.test(code.slice(0, call.start)),
     )
     .map((call) => callArgs(code, call)[0])
     .filter(Boolean)
@@ -1040,7 +1048,7 @@ function resolveImportPaths(canonical, code, aliases) {
   for (const name of importNamesFromCode(code, aliases)) {
     if (!path.has(name)) path.set(name, "herogpui::prelude");
   }
-  // Rule: `cx.colors()`/`cx.layout()`/`cx.role()`/`cx.theme()` are
+  // Theme queries such as `cx.colors()` and `cx.is_dark_theme()` are
   // `ActiveTheme` trait methods — the call site never names the trait, so a
   // snippet can need it in scope with no path-shaped token to detect. The
   // prelude re-exports the trait by name, so bind it like any other import
@@ -1050,7 +1058,7 @@ function resolveImportPaths(canonical, code, aliases) {
   if (
     !path.has("ActiveTheme") &&
     !globs.includes("herogpui::prelude") &&
-    /\b(?:cx|window|app)\.(?:colors|layout|role|theme)\(\)?/.test(code)
+    /\b(?:cx|window|app)\.(?:colors|layout|role|theme|is_dark_theme)\(\)?/.test(code)
   ) {
     path.set("ActiveTheme", "herogpui::prelude");
   }
@@ -1093,6 +1101,11 @@ export function addImports(canonical, code, aliases) {
   const gpuiNames = GPUI_NAMES.filter(
     (name) => !path.has(name) && new RegExp(`(?<![\\w:.])${name}\\b(?!\\s*!)`).test(code),
   );
+  // Focusable supplies focus_handle on the field state behind a Label.
+  // GPUI's prelude does not bring this trait into scope.
+  if (!path.has("Focusable") && /\.focus_handle\s*\(/.test(code)) {
+    gpuiNames.push("Focusable");
+  }
   if (gpuiNames.length) {
     gpuiLines.push(
       gpuiNames.length > 1

@@ -17,7 +17,7 @@ const SHEET_REQUIRED_PARTS: &[&str] = &[
 ];
 const SHEET_API: &[ApiDoc] = &[
     ApiDoc { owner: "Sheet", prop: "children", ty: "ReactNode", default: "—", description: "Compound parts.", rust_owner: "Sheet", rust: "ParentElement::extend body only", status: ImplementationStatus::Partial },
-    ApiDoc { owner: "Sheet", prop: "isOpen", ty: "boolean", default: "—", description: "Controlled visibility.", rust_owner: "Sheet", rust: "is_open(bool)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "Sheet", prop: "isOpen", ty: "boolean", default: "—", description: "Controlled visibility shared by the trigger, Toggle button and status.", rust_owner: "Sheet", rust: "is_open(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Sheet", prop: "defaultOpen", ty: "boolean", default: "false", description: "Initial uncontrolled visibility.", rust_owner: "Sheet", rust: "default_open(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Sheet", prop: "onOpenChange", ty: "(open: boolean) => void", default: "—", description: "Called when a visibility change is requested.", rust_owner: "Sheet", rust: "on_open_change(callback)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "Sheet", prop: "onClose", ty: "() => void", default: "—", description: "Called when closing is requested.", rust_owner: "Sheet", rust: "on_close(callback)", status: ImplementationStatus::Implemented },
@@ -30,7 +30,7 @@ const SHEET_API: &[ApiDoc] = &[
     ApiDoc { owner: "Sheet.Close", prop: "children", ty: "ReactElement", default: "—", description: "One pressable child; its onPress handler is composed with closing.", rust_owner: "Sheet", rust: "close_child(element)", status: ImplementationStatus::Partial },
     ApiDoc { owner: "Sheet.Backdrop", prop: "children", ty: "ReactNode", default: "—", description: "Content to render.", rust_owner: "Sheet", rust: "ParentElement::extend body only", status: ImplementationStatus::Partial },
     ApiDoc { owner: "Sheet.Backdrop", prop: "className", ty: "string", default: "—", description: "CSS classes.", rust_owner: "Sheet", rust: "—", status: ImplementationStatus::Unavailable },
-    ApiDoc { owner: "Sheet.Backdrop", prop: "variant", ty: "\"opaque\" | \"blur\" | \"transparent\"", default: "\"opaque\"", description: "Backdrop appearance.", rust_owner: "Sheet", rust: "backdrop(Backdrop)", status: ImplementationStatus::Partial },
+    ApiDoc { owner: "Sheet.Backdrop", prop: "variant", ty: "\"opaque\" | \"blur\" | \"transparent\"", default: "\"opaque\"", description: "Opaque, blur and transparent are selectable. Blur uses a lighter scrim because GPUI lacks backdrop filters.", rust_owner: "Sheet", rust: "backdrop(Backdrop)", status: ImplementationStatus::Partial },
     ApiDoc { owner: "Sheet.Backdrop", prop: "isExiting", ty: "boolean", default: "—", description: "Retained closed DOM content is not ported: GPUI has no inert subtree that preserves paint while removing pointer/focus targets.", rust_owner: "Sheet", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "Sheet.Content", prop: "children", ty: "ReactNode | ((values: SheetRenderProps) => ReactNode)", default: "—", description: "Content or a function receiving React Aria sheet state.", rust_owner: "Sheet", rust: "content(callback)", status: ImplementationStatus::Partial },
     ApiDoc { owner: "Sheet.Content", prop: "className", ty: "string", default: "—", description: "CSS classes.", rust_owner: "Sheet", rust: "—", status: ImplementationStatus::Unavailable },
@@ -89,7 +89,7 @@ const SHEET_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "Sheet.Dialog",
         slot: "sheet-dialog",
-        description: "Native composition through aria_label.",
+        description: "The dialog receives initial focus and takes its accessible name from aria_label or the title.",
         rust_owner: "Sheet",
         status: ImplementationStatus::Partial,
     },

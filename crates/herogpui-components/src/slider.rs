@@ -1,5 +1,6 @@
 //! Slider — port of `@heroui/slider` (single or multi-thumb).
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{cell::RefCell, rc::Rc};
 
 use gpui::{
@@ -103,6 +104,19 @@ fn slider_thumb_motion(
     }
 }
 
+// Publish the shortest decimal that round-trips to the slider's f32.
+// Direct widening exposes binary noise (0.4 becomes 0.4000000059604645)
+// in accessibility values, neighboring range limits and precise output.
+fn slider_decimal(value: f32) -> f64 {
+    if value.fract() == 0. || !value.is_finite() {
+        return f64::from(value);
+    }
+    value
+        .to_string()
+        .parse()
+        .unwrap_or_else(|_| f64::from(value))
+}
+
 fn format_value_labels(
     values: &[f32],
     format: Option<&herogpui_core::NumberFormat>,
@@ -111,7 +125,7 @@ fn format_value_labels(
     let format = format.unwrap_or(&default_format);
     values
         .iter()
-        .map(|value| format.format(f64::from(*value)))
+        .map(|value| format.format(slider_decimal(*value)))
         .collect()
 }
 
@@ -175,6 +189,7 @@ pub struct Slider {
     on_drag_end: Option<DragCallback>,
     is_disabled: bool,
     orientation: Orientation,
+    vertical_track_height: gpui::Pixels,
     label: Option<String>,
     /// `aria-label` — the explicit accessible name, which wins over the
     /// label-derived name exactly as the HTML name computation ranks it.
@@ -228,6 +243,16 @@ impl Slider {
         self
     }
 
+    /// Height of the vertical track, excluding output, label and gaps.
+    /// Defaults to 160px. Reserve space for both end insets and the thumb.
+    pub fn vertical_track_height(mut self, height: impl Into<gpui::Pixels>) -> Self {
+        let height = height.into();
+        if f32::from(height).is_finite() {
+            self.vertical_track_height = height.max(px(28.));
+        }
+        self
+    }
+
     /// `value` — also accepted positionally by [`Slider::new`].
     pub fn value(mut self, value: f32) -> Self {
         self.value = value;
@@ -251,6 +276,7 @@ impl Slider {
             on_drag_end: None,
             is_disabled: false,
             orientation: Orientation::Horizontal,
+            vertical_track_height: px(160.),
             label: None,
             aria_label: None,
             show_value: false,
@@ -890,47 +916,70 @@ impl RenderOnce for Slider {
         // The accessibility calls come after the layout chain deliberately:
         // `design_audit.py` reads this wrapper's gap through a pattern
         // anchored on `gpui::div()` followed by its layout calls.
+        let vertical = !self.orientation.is_horizontal();
+        let show_output = self.show_value || self.output.is_some();
         let mut el = gpui::div()
             .flex()
             .flex_col()
             .gap(px(4.))
-            .when(self.orientation.is_horizontal(), |e| e.w_full())
+            .when(!vertical, |e| e.w_full())
+            .when(vertical, |e| e.gap(px(8.)))
+            .when(vertical && (self.label.is_some() || show_output), |e| {
+                e.items_center()
+            })
+            .when(self.is_disabled, |e| e.opacity(layout.disabled_opacity))
             .id(element_id::scoped(&self.id, "group"))
-            .a11y_named(crate::a11y::Role::Group, &group_name);
+            .map(|el| {
+                crate::a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(crate::a11y::Role::Group, &group_name)
+                        .a11y_state(ControlState::disabled(self.is_disabled))
+                })
+            });
 
-        // `.slider__output` is `text-sm font-medium tabular-nums` beside the
-        // label; the two share the row above the track.
-        let show_output = self.show_value || self.output.is_some();
-        if self.label.is_some() || show_output {
-            el = el.child(
-                gpui::div()
-                    .flex()
-                    .justify_between()
-                    .text_size(px(14.))
-                    .line_height(px(20.))
-                    .font_weight(gpui::FontWeight::MEDIUM)
-                    .text_color(colors.foreground)
-                    .child(self.label.clone().unwrap_or_default())
-                    .when(show_output, |l| {
-                        let formatted_values = format_value_labels(&thumbs, self.format.as_ref());
-                        let output = match &self.output {
-                            Some(render) => render(&thumbs, &formatted_values),
-                            None => gpui::div()
-                                .child(default_output(&formatted_values))
-                                .into_any_element(),
-                        };
-                        l.child(
-                            gpui::div()
-                                .font_features(crate::util::tabular_font_features())
-                                .child(output),
-                        )
-                    }),
-            );
-        }
+        // `.slider__output` is `text-sm font-medium tabular-nums`.
+        // Horizontal captions share a row. In a vertical slider the value
+        // sits above the track and the label below it.
+        let caption = || {
+            gpui::div()
+                .text_size(px(14.))
+                .line_height(px(20.))
+                .font_weight(gpui::FontWeight::MEDIUM)
+                .text_color(colors.foreground)
+        };
+        let output = show_output.then(|| {
+            let formatted = format_value_labels(&thumbs, self.format.as_ref());
+            let content = match &self.output {
+                Some(render) => render(&thumbs, &formatted),
+                None => gpui::div()
+                    .child(default_output(&formatted))
+                    .into_any_element(),
+            };
+            caption()
+                .font_features(crate::util::tabular_font_features())
+                .debug_selector(|| "slider-output".into())
+                .child(content)
+        });
+        let label = self.label.clone().map(|label| {
+            caption()
+                .debug_selector(|| "slider-label".into())
+                .child(label)
+        });
+        let bottom_label = if vertical {
+            el = el.children(output);
+            label
+        } else {
+            if label.is_some() || show_output {
+                el = el.child(
+                    gpui::div()
+                        .flex()
+                        .justify_between()
+                        .child(label.unwrap_or_else(caption))
+                        .children(output),
+                );
+            }
+            None
+        };
 
-        // A vertical slider swaps the axis: the rail runs top to bottom and
-        // the fill grows upward from the zero end.
-        let vertical = !self.orientation.is_horizontal();
         let locale = crate::i18n::locale(cx);
         let rtl = !vertical && crate::i18n::is_rtl(&locale);
         let sx_radius = crate::util::sx_radius(&self.sx);
@@ -961,7 +1010,7 @@ impl RenderOnce for Slider {
             if small {
                 track.w(track_cross).h_full()
             } else {
-                track.w(track_cross).h(px(160.))
+                track.w(track_cross).h(self.vertical_track_height)
             }
         } else {
             track.w_full().h(track_cross)
@@ -1111,10 +1160,7 @@ impl RenderOnce for Slider {
             .relative()
             .text_size(px(12.))
             .line_height(px(16.))
-            .font_features(crate::util::tabular_font_features())
-            .when(self.is_disabled, |marks| {
-                marks.opacity(layout.disabled_opacity)
-            });
+            .font_features(crate::util::tabular_font_features());
         let has_marks = self
             .marks
             .iter()
@@ -1153,7 +1199,13 @@ impl RenderOnce for Slider {
                         .w(px(0.))
                         .justify_center()
                 })
-                .child(gpui::div().flex_shrink_0().children(children));
+                .child(
+                    gpui::div()
+                        .flex_shrink_0()
+                        .relative()
+                        .top(crate::util::field_text_offset(window, px(12.)))
+                        .children(children),
+                );
             let mark_id = element_id::indexed(&self.id, "mark-color", index);
             let target = if filled {
                 colors.foreground
@@ -1186,8 +1238,7 @@ impl RenderOnce for Slider {
         marks = if vertical {
             marks
                 .grid_cols_max_content(1)
-                .h(px(160.) - axis_inset * 2.)
-                .min_w(px(32.))
+                .h(self.vertical_track_height - axis_inset * 2.)
                 .my(axis_inset)
         } else {
             marks.min_h(px(16.)).mx(axis_inset)
@@ -1244,15 +1295,30 @@ impl RenderOnce for Slider {
             } else {
                 self.max
             };
-            let thumb_range =
-                crate::a11y::Range::new(thumb_min as f64, thumb_max as f64, thumbs[index] as f64)
-                    .step(self.step as f64)
-                    .text(thumb_labels.get(index).cloned());
+            let thumb_range = crate::a11y::Range::new(
+                slider_decimal(thumb_min),
+                slider_decimal(thumb_max),
+                slider_decimal(thumbs[index]),
+            )
+            .step(slider_decimal(self.step))
+            .text(thumb_labels.get(index).cloned());
             let mut thumb_el = gpui::div()
                 .id(element_id::indexed(&self.id, "thumb", index))
-                .a11y_named(crate::a11y::Role::Slider, &group_name)
-                .a11y_range(&thumb_range)
-                .a11y_orientation(self.orientation)
+                .map(|el| {
+                    crate::a11y::observe(
+                        el,
+                        cx,
+                        (index == active_at.min(fractions.len().saturating_sub(1))
+                            && thumb_enabled[index])
+                            .then_some(&focus_handle),
+                        |el| {
+                            el.a11y_named(crate::a11y::Role::Slider, &group_name)
+                                .a11y_state(ControlState::disabled(!thumb_enabled[index]))
+                                .a11y_range(&thumb_range)
+                                .a11y_orientation(self.orientation)
+                        },
+                    )
+                })
                 .absolute()
                 .flex()
                 .items_center()
@@ -1396,7 +1462,7 @@ impl RenderOnce for Slider {
                 .items_center()
                 .justify_center();
             let container = if vertical {
-                container.w(hit_cross).h(px(160.))
+                container.w(hit_cross).h(self.vertical_track_height)
             } else {
                 container.w_full().h(hit_cross)
             };
@@ -1407,8 +1473,6 @@ impl RenderOnce for Slider {
 
         if !self.is_disabled {
             interactive = crate::util::cursor_interactive(interactive, cx);
-        } else {
-            interactive = interactive.opacity(layout.disabled_opacity);
         }
 
         // bounds recorder
@@ -1733,7 +1797,7 @@ impl RenderOnce for Slider {
         } else {
             el.child(interactive).when(has_marks, |el| el.child(marks))
         };
-        el = crate::util::apply_sx(el, &self.sx);
+        el = crate::util::apply_sx(el.children(bottom_label), &self.sx);
         el
     }
 }
@@ -2357,6 +2421,24 @@ fn axis_fraction(pos: gpui::Point<gpui::Pixels>, bounds: Bounds<f32>, vertical: 
 #[cfg(test)]
 mod tests {
     use super::{default_output, fill_reaches_end, fill_reaches_start, format_value_labels};
+
+    #[test]
+    fn slider_decimals_keep_fractional_values_without_widening_noise() {
+        for (value, expected) in [
+            (0.4_f32, 0.4_f64),
+            (0.8, 0.8),
+            (-0.1, -0.1),
+            (1e-9, 1e-9),
+            (12., 12.),
+        ] {
+            assert_eq!(super::slider_decimal(value), expected);
+        }
+        let format = herogpui_core::NumberFormat::decimal().maximum_fraction_digits(12);
+        assert_eq!(
+            format_value_labels(&[0.4, 0.8], Some(&format)),
+            ["0.4", "0.8"]
+        );
+    }
 
     #[test]
     fn range_output_formats_every_thumb_and_joins_the_labels() {

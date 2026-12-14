@@ -103,6 +103,8 @@ fn locale_switching_reaches_the_field_and_picker_strings(cx: &mut TestAppContext
             "数量を縮小"
         );
         assert_eq!(i18n::ui_string(UiString::Year, cx), "年");
+        assert_eq!(i18n::ui_string(UiString::ClearSearch, cx), "検索をクリア");
+        assert_eq!(i18n::ui_string(UiString::ClearInput, cx), "入力をクリア");
         assert_eq!(i18n::ui_string(UiString::Calendar, cx), "カレンダー");
 
         i18n::set_locale("zh-CN", cx);

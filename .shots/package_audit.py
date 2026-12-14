@@ -19,7 +19,7 @@ PACKAGES = {
 # Crates whose own `license` replaces the inherited Apache-2.0 because they
 # package third-party assets under other licenses.
 OWN_LICENSES = {
-    "herogpui-gallery": "Apache-2.0 AND OFL-1.1",
+    "herogpui-gallery": "Apache-2.0 AND OFL-1.1 AND MIT",
     "herogpui-components": "Apache-2.0 AND ISC AND MIT",
 }
 
@@ -114,7 +114,7 @@ def main():
         if package.get("name") != name:
             errors.append(f"{directory}: package name is not {name}")
         # herogpui-components packages the Lucide SVGs (ISC, the Feather-derived
-        # icons MIT). The gallery packages OFL fonts.
+        # icons MIT). The gallery packages OFL fonts and MIT Gravity UI icons.
         own_license = OWN_LICENSES.get(name)
         if own_license is not None:
             if package.get("license") != own_license:
@@ -186,6 +186,14 @@ def main():
         errors.append("release workflow does not run the full CI workflow before publishing")
     if "LICENSE-lucide" not in release:
         errors.append("release workflow does not attach the Lucide license")
+    gravity = ROOT / "web/public/LICENSE-gravity-ui.txt"
+    if not gravity.is_file() or b"Copyright (c) 2022 YANDEX LLC" not in gravity.read_bytes():
+        errors.append("website is missing the Gravity UI license")
+    else:
+        for directory in (ROOT, PACKAGES["herogpui-gallery"]):
+            notice = directory / "NOTICE"
+            if not notice.is_file() or gravity.read_bytes().strip() not in notice.read_bytes():
+                errors.append(f"{directory}: NOTICE must include the Gravity UI license")
     fonts = PACKAGES["herogpui-gallery"] / "assets/fonts/OFL.txt"
     web_fonts = ROOT / "web/public/LICENSE-fonts.txt"
     if not fonts.is_file() or not web_fonts.is_file() or fonts.read_bytes() != web_fonts.read_bytes():
@@ -314,7 +322,7 @@ def main():
     print(f"facade features      : {' '.join(sorted(facade_features))}")
     print(f"msrv                 : {msrv} (toolchain pin {channel or 'missing'})")
     print("gallery install      : cargo install --path gallery --locked")
-    print("license contract     : Apache-2.0 + NOTICE (components + ISC AND MIT, gallery + OFL-1.1)")
+    print("license contract     : Apache-2.0 + NOTICE (components + ISC AND MIT, gallery + OFL-1.1 AND MIT)")
     print(f"PACKAGING ERRORS     : {len(errors)}")
     for error in errors:
         print(f"- {error}")

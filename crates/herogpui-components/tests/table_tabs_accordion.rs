@@ -16,7 +16,7 @@
 //!
 //! - Table rows are made exactly 105px tall (`tall_cell`: an `h(80)` filler
 //!   plus `py-3` twice and a 1px border), the header spans 30..46px (12px
-//!   text in a `py-2.5` cell), and the 44px checkbox column puts row *i*'s
+//!   text in a `py-2.5` cell), and the 40px checkbox column puts row *i*'s
 //!   checkbox centre at y = 52 + 105i below the header.
 //! - A sortable header is `py-2.5` around a 12px line; the 320px wrapper in
 //!   the sort test pins the two flexing headers to 156px each.
@@ -557,8 +557,8 @@ fn table_disabled_keys_skip_keyboard_and_pointer_selection(cx: &mut TestAppConte
         let recorded = for_view.clone();
         let held_view = held_for_view.clone();
         // Selection is controlled; rows report the whole next set and the
-        // caller feeds it back. The 204px wrapper fixes the table at the 44px
-        // selection column + a 160px data column.
+        // caller feeds it back. The 204px wrapper fixes the table at the 40px
+        // selection column + a 160px data column + 4px inset.
         let mut table = Table::new(vec![])
             .id("tbl-disabled-keys")
             .columns(vec![TableColumn::new("Name").default_width(px(160.))])
@@ -596,10 +596,10 @@ fn table_disabled_keys_skip_keyboard_and_pointer_selection(cx: &mut TestAppConte
         "the roving cursor must skip the disabled row"
     );
 
-    // The 44px selection column centres its checkbox at x = 22; Beta is the
+    // The 40px selection column centres its checkbox at x = 28; Beta is the
     // second 105px row below the ~37px header, centred near y = 195. A click
     // on that disabled checkbox must not report or mutate the controlled set.
-    click(cx, 22., 195.);
+    click(cx, 28., 195.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["alpha", "alpha,gamma"],
@@ -1124,11 +1124,19 @@ fn accordion_and_disclosure_panels_ease_open_and_closed(cx: &mut TestAppContext)
         }),
     ];
     for (name, build) in builds {
+        // A settled probe misses a full-height flash during the first
+        // measurement. Record every layout, including same-clock redraws.
+        let positions = Rc::new(RefCell::new(Vec::new()));
+        let observed = positions.clone();
         let cx = open_host(cx, move || {
+            let observed = observed.clone();
             gpui::div()
                 .flex()
                 .flex_col()
                 .w(px(400.))
+                .on_children_prepainted(move |bounds, _, _| {
+                    observed.borrow_mut().push(f32::from(bounds[1].origin.y));
+                })
                 .child(build())
                 .child(harness::probe("below"))
                 .into_any_element()
@@ -1144,10 +1152,20 @@ fn accordion_and_disclosure_panels_ease_open_and_closed(cx: &mut TestAppContext)
             )
         };
         let closed = below(cx);
+        positions.borrow_mut().clear();
         click(cx, 100., closed / 2.);
         let opening = below(cx);
+        assert!(
+            !positions.borrow().is_empty()
+                && positions.borrow().iter().all(|y| (*y - closed).abs() < 0.5),
+            "{name} moved before the clock advanced from {closed}: {:?}",
+            positions.borrow()
+        );
+        harness::wait_ms(cx, 50);
+        let partial = below(cx);
         harness::wait_ms(cx, 400);
         let open = below(cx);
+        assert!(opening < partial && partial < open, "{name} must ease open");
         assert!(
             open >= closed + 119.,
             "{name}: the open panel must take its 120px body ({closed} -> {open})"
@@ -1172,6 +1190,44 @@ fn accordion_and_disclosure_panels_ease_open_and_closed(cx: &mut TestAppContext)
     }
 }
 
+#[gpui::test]
+fn accordion_default_open_is_immediate_but_reopening_respects_motion(cx: &mut TestAppContext) {
+    for reduced in [false, true] {
+        if reduced {
+            harness::still();
+        }
+        let cx = open_host(cx, || {
+            gpui::div()
+                .flex()
+                .flex_col()
+                .w(px(400.))
+                .child(
+                    Accordion::new(vec![
+                        AccordionItem::new("one", "First").content(gpui::div().h(px(120.)))
+                    ])
+                    .id("default-open-motion")
+                    .default_expanded("one"),
+                )
+                .child(harness::probe("after-panel"))
+                .into_any_element()
+        });
+        let height = |cx: &mut VisualTestContext| {
+            harness::settle(cx);
+            cx.debug_bounds("after-panel").unwrap().origin.y
+        };
+        let open = height(cx);
+        assert_eq!(open, px(188.));
+        click(cx, 100., 26.);
+        harness::wait_ms(cx, 400);
+        let closed = height(cx);
+        assert_eq!(closed, px(52.));
+        click(cx, 100., 26.);
+        assert_eq!(height(cx), if reduced { open } else { closed });
+        harness::wait_ms(cx, 250);
+        assert_eq!(height(cx), open);
+    }
+}
+
 /// Remaining source-text check. The chevrons are `svg()` glyphs turned by a
 /// paint transformation: the test platform draws no svg and exposes no
 /// transforms, so the path and its 250ms rotation leave no trace.
@@ -1186,6 +1242,11 @@ fn accordion_and_disclosure_indicators_use_shared_rotating_chevrons() {
     assert!(disclosure.contains("crate::anim::rotating_indicator"));
     assert!(disclosure.contains(".path(crate::icons::CHEVRON_DOWN)"));
     assert!(animation.contains("INDICATOR_ROTATION_MS: u64 = 250"));
+    // A declared but unused 250ms constant previously hid a 200ms rotation.
+    assert!(animation.contains(
+        "rotating_indicator_with_duration(id, expanded, svg, INDICATOR_ROTATION_MS, window, cx)"
+    ));
+    assert!(animation.contains("Motion::DISCLOSURE_OPACITY,"));
     assert!(animation.contains("with_easing(tailwind_default_ease())"));
     assert!(animation.contains("rotation.target() * angle"));
     assert!(animation.contains("progress * angle"));

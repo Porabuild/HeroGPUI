@@ -11,6 +11,35 @@ use herogpui_core::element_id;
 use crate::calendar::{add_days, bump_month, days_from_civil, days_in_month, Date};
 use crate::date_constraints::Weekday;
 
+/// Single-panel demos put a flexible heading before both navigation buttons.
+/// Multiple months put the heading between two slots, with a spacer where
+/// the neighbouring month owns navigation. Keep visual and tab order together.
+pub(crate) fn panel_header(
+    heading: gpui::AnyElement,
+    previous: Option<gpui::AnyElement>,
+    next: Option<gpui::AnyElement>,
+) -> gpui::Div {
+    use gpui::{div, prelude::*, px};
+
+    let row = div()
+        .flex()
+        .items_center()
+        .justify_between()
+        .w_full()
+        .px(px(2.));
+    let spacer = || div().size(px(24.)).into_any_element();
+    match (previous, next) {
+        (Some(prev), Some(next)) => row
+            .child(div().flex().flex_1().min_w_0().child(heading))
+            .child(prev)
+            .child(next),
+        (prev, next) => row
+            .child(prev.unwrap_or_else(spacer))
+            .child(heading)
+            .child(next.unwrap_or_else(spacer)),
+    }
+}
+
 /// `visibleDuration` — how much time one calendar shows at once.
 ///
 /// React spells this `{months?: n, weeks?: n, days?: n}`; an enum makes the
@@ -405,14 +434,33 @@ pub fn linear_cells(duration: VisibleDuration, first_day: Weekday, anchor: Date)
     }
 }
 
-/// Day views retain the whole weekday grid. Leading dates are rendered disabled
-/// by the caller; trailing slots after the visible end stay empty.
+/// Pinned React Stately getDatesInWeek starts short windows directly
+/// on their first date. Seven days or more use the locale's week boundary.
+pub(crate) fn day_columns(
+    duration: VisibleDuration,
+    first: Weekday,
+    start: Date,
+) -> (Weekday, usize) {
+    match duration {
+        VisibleDuration::Days(n) if n < 7 => (
+            Weekday::ALL[crate::calendar::weekday_index(start)],
+            n.max(1),
+        ),
+        _ => (first, 7),
+    }
+}
+
+/// Preserve the seven fixed column slots, leaving unused slots empty.
 pub(crate) fn week_aligned_rows(
     start: Date,
     end: Date,
     first_day: Weekday,
 ) -> Vec<[Option<Date>; 7]> {
-    let first = week_start(start, first_day);
+    let first = if days_from_civil(&end) - days_from_civil(&start) < 6 {
+        start
+    } else {
+        week_start(start, first_day)
+    };
     let rows = (days_from_civil(&end) - days_from_civil(&first)) / 7 + 1;
     (0..rows)
         .map(|row| {
@@ -458,36 +506,41 @@ pub(crate) fn visible_range(
     }
 }
 
-/// The heading for a week or day view, e.g. `Aug 3 – Aug 9, 2026`.
+/// The heading for a week or day view, e.g. August 3 – 9, 2026.
 pub fn range_heading(cells: &[Date]) -> String {
+    use crate::calendar::month_name;
     match (cells.first(), cells.last()) {
-        (Some(a), Some(b)) if a == b => {
+        (Some(a), Some(b)) if a == b => format!("{} {}, {}", month_name(a.month), a.day, a.year),
+        (Some(a), Some(b)) if a.year == b.year && a.month == b.month => {
+            format!("{} {} – {}, {}", month_name(a.month), a.day, b.day, b.year)
+        }
+        (Some(a), Some(b)) if a.year == b.year => {
             format!(
-                "{} {}, {}",
-                crate::calendar::month_abbr(a.month),
+                "{} {} – {} {}, {}",
+                month_name(a.month),
                 a.day,
-                a.year
+                month_name(b.month),
+                b.day,
+                b.year
             )
         }
-        (Some(a), Some(b)) if a.year == b.year => format!(
-            "{} {} \u{2013} {} {}, {}",
-            crate::calendar::month_abbr(a.month),
-            a.day,
-            crate::calendar::month_abbr(b.month),
-            b.day,
-            b.year
-        ),
-        (Some(a), Some(b)) => format!(
-            "{} {}, {} \u{2013} {} {}, {}",
-            crate::calendar::month_abbr(a.month),
-            a.day,
-            a.year,
-            crate::calendar::month_abbr(b.month),
-            b.day,
-            b.year
-        ),
+        (Some(a), Some(b)) => {
+            format!(
+                "{} {}, {} – {} {}, {}",
+                month_name(a.month),
+                a.day,
+                a.year,
+                month_name(b.month),
+                b.day,
+                b.year
+            )
+        }
         _ => String::new(),
     }
+}
+
+pub(crate) fn spoken_range(cells: &[Date]) -> String {
+    range_heading(cells).replace(" – ", " to ")
 }
 
 /// The sliding year-picker window around `view_year`.
@@ -612,16 +665,36 @@ mod tests {
     use super::*;
 
     #[test]
-    fn day_rows_keep_leading_dates_and_pad_the_visible_end() {
+    fn day_columns_change_at_one_week() {
+        let start = d(2026, 12, 12);
+        for n in 1..=6 {
+            assert_eq!(
+                day_columns(VisibleDuration::Days(n), Weekday::Sun, start),
+                (Weekday::Sat, n)
+            );
+        }
+        for n in [7, 8, 10, 14, 21] {
+            assert_eq!(
+                day_columns(VisibleDuration::Days(n), Weekday::Sun, start),
+                (Weekday::Sun, 7)
+            );
+            let rows = week_aligned_rows(start, add_days(&start, n as i64 - 1), Weekday::Sun);
+            assert_eq!(rows[0][0], Some(d(2026, 12, 6)));
+            assert_eq!(rows.iter().flatten().flatten().count(), n + 6);
+        }
+    }
+
+    #[test]
+    fn day_rows_align_only_windows_of_at_least_one_week() {
         let rows = week_aligned_rows(d(2026, 9, 2), d(2026, 9, 4), Weekday::Mon);
         assert_eq!(
             rows,
             vec![[
-                Some(d(2026, 8, 31)),
-                Some(d(2026, 9, 1)),
                 Some(d(2026, 9, 2)),
                 Some(d(2026, 9, 3)),
                 Some(d(2026, 9, 4)),
+                None,
+                None,
                 None,
                 None
             ]]
@@ -924,12 +997,12 @@ mod tests {
     #[test]
     fn range_heading_collapses_and_spans() {
         let one = linear_cells(VisibleDuration::Days(1), Weekday::Mon, d(2026, 8, 3));
-        assert_eq!(range_heading(&one), "Aug 3, 2026");
+        assert_eq!(range_heading(&one), "August 3, 2026");
         let week = linear_cells(VisibleDuration::Weeks(1), Weekday::Mon, d(2026, 8, 5));
-        assert_eq!(range_heading(&week), "Aug 3 \u{2013} Aug 9, 2026");
+        assert_eq!(range_heading(&week), "August 3 – 9, 2026");
         let span = linear_cells(VisibleDuration::Days(3), Weekday::Mon, d(2026, 12, 31));
         assert_eq!(span, vec![d(2026, 12, 31), d(2027, 1, 1), d(2027, 1, 2)]);
-        assert_eq!(range_heading(&span), "Dec 31, 2026 \u{2013} Jan 2, 2027");
+        assert_eq!(range_heading(&span), "December 31, 2026 – January 2, 2027");
     }
 
     #[test]

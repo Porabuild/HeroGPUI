@@ -9,10 +9,10 @@ const COLOR_AREA_API: &[ApiDoc] = &[
     ApiDoc { owner: "ColorArea", prop: "defaultValue", ty: "string | Color", default: "—", description: "Seeds picker-owned color state once.", rust_owner: "ColorArea", rust: "default_value(PickerColor)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorArea", prop: "onChange", ty: "(color: Color) => void", default: "—", description: "Reports each changed pointer coordinate or keyboard step.", rust_owner: "ColorArea", rust: "on_change(callback)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorArea", prop: "onChangeEnd", ty: "(color: Color) => void", default: "—", description: "Reports once on pointer release and once for each completed keyboard change.", rust_owner: "ColorArea", rust: "on_change_end(callback)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ColorArea", prop: "xChannel", ty: "ColorChannel", default: "saturation", description: "Selects the horizontal channel and its pinned step/range.", rust_owner: "ColorArea", rust: "x_channel(ColorChannel)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "ColorArea", prop: "xChannel", ty: "ColorChannel", default: "saturation", description: "Selects the horizontal channel and its pinned step/range. The channel demo excludes the vertical channel and resets both axes when changing color space.", rust_owner: "ColorArea", rust: "x_channel(ColorChannel)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorArea", prop: "yChannel", ty: "ColorChannel", default: "brightness", description: "Selects the vertical channel, increasing toward the top.", rust_owner: "ColorArea", rust: "y_channel(ColorChannel)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorArea", prop: "colorSpace", ty: "ColorSpace", default: "—", description: "Selects HSB, HSL, or RGB channel interpretation and default axes. Sampled gradients share pixel-aligned strip edges. Opaque ramps interpolate channel values through alpha.", rust_owner: "ColorArea", rust: "color_space(ColorSpace)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ColorArea", prop: "isDisabled", ty: "boolean", default: "false", description: "Composites both color axes before dimming the gradient and removes focus, pointer, and keyboard interaction.", rust_owner: "ColorArea", rust: "is_disabled(bool)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "ColorArea", prop: "isDisabled", ty: "boolean", default: "false", description: "Dims the composed gradient with edge colors preserved and removes focus, pointer, and keyboard interaction.", rust_owner: "ColorArea", rust: "is_disabled(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorArea", prop: "showDots", ty: "boolean", default: "false", description: "Overlays white dots at 20% opacity on an eight-pixel grid.", rust_owner: "ColorArea", rust: "show_dots(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorArea", prop: "children", ty: "ReactNode | RenderFunction", default: "ColorArea.Thumb", description: "The monolithic area always owns the thumb; its child render state is exposed through the thumb builder.", rust_owner: "ColorArea", rust: "thumb(render)", status: ImplementationStatus::Partial },
     ApiDoc { owner: "ColorArea", prop: "className / render", ty: "string / DOMRenderFunction", default: "—", description: "Browser classes and DOM root substitution are unavailable; size provides the desktop geometry customization point.", rust_owner: "ColorArea", rust: "size(width, height)", status: ImplementationStatus::Partial },
@@ -37,7 +37,7 @@ const COLOR_AREA_STATES: &[StateDoc] = &[
 
 const COLOR_AREA_STYLING: &[StyleDoc] = &[
     StyleDoc { class_or_token: ".color-area", value: "relative w-full max-w-56 aspect-square shrink-0 rounded-2xl", description: "The default desktop area is the pinned 224px square with 16px corners; size can override both axes.", rust: "224x224 + size(width, height) + soft_radius", status: ImplementationStatus::Implemented },
-    StyleDoc { class_or_token: ".color-area inner shadow", value: "inset 0 0 0 1px rgba(0,0,0,.1)", description: "The pinned translucent inner edge is layered with the native border so sx border-color customization remains available.", rust: "color_inner_shadow() + border(theme/sx)", status: ImplementationStatus::Implemented },
+    StyleDoc { class_or_token: ".color-area inner shadow", value: "inset 0 0 0 1px rgba(0,0,0,.1)", description: "One translucent inside stroke reproduces the unblurred shadow. An explicit sx border color replaces it.", rust: "border(px(1.)) with black at 10% or the sx border color", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-area--show-dots::after", value: "1px white/.2 radial dots; background-size 8px 8px", description: "Two-pixel translucent dots are centered in an eight-pixel grid because GPUI has no repeating radial background.", rust: "show_dots 8px grid", status: ImplementationStatus::Partial },
     StyleDoc { class_or_token: ".color-area__thumb", value: "size-4 rounded-xl border-[3px] border-white", description: "Idle size, circular radius, white border, and current-color fill match.", rust: "16px + rounded(12) + border(3)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-area__thumb shadows", value: "outer and inset 1px rgba(0,0,0,.1)", description: "The thumb carries the pinned outer and inset depth hairlines beneath its white visibility ring.", rust: "color_thumb_shadows()", status: ImplementationStatus::Implemented },
@@ -79,7 +79,7 @@ const COLOR_SLIDER_API: &[ApiDoc] = &[
     ApiDoc { owner: "ColorSlider", prop: "orientation", ty: "horizontal | vertical", default: "horizontal", description: "Switches the value axis and vertical layout direction.", rust_owner: "ColorSlider", rust: "orientation(Orientation)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSlider", prop: "isDisabled", ty: "boolean", default: "false", description: "Removes focus, pointer, keyboard, and successful form submission while masking thumb interaction state.", rust_owner: "ColorSlider", rust: "is_disabled(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSlider", prop: "name", ty: "string", default: "—", description: "Registers the live channel number for FormData.", rust_owner: "ColorSlider", rust: "name(text) + form_field()", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ColorSlider", prop: "aria-label", ty: "string", default: "—", description: "GPUI exposes no accessibility-tree attribute surface.", rust_owner: "ColorSlider", rust: "—", status: ImplementationStatus::Unavailable },
+    ApiDoc { owner: "ColorSlider", prop: "aria-label", ty: "string", default: "—", description: "Names the interactive track independently of its visible channel caption.", rust_owner: "ColorSlider", rust: "aria_label(text)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSlider", prop: "children", ty: "ReactNode | RenderFunction", default: "—", description: "The monolithic Rust root composes built-in label, output, track, and thumb parts; root replacement is unavailable.", rust_owner: "ColorSlider", rust: "show_label / output / thumb", status: ImplementationStatus::Partial },
     ApiDoc { owner: "ColorSlider", prop: "className / render", ty: "string / DOMRenderFunction", default: "—", description: "Browser class customization and DOM root substitution are unavailable; length provides geometry customization.", rust_owner: "ColorSlider", rust: "length(Pixels)", status: ImplementationStatus::Partial },
     ApiDoc { owner: "ColorSliderRenderProps", prop: "color / orientation / isDisabled", ty: "Color / Orientation / boolean", default: "—", description: "The values are computed by the control but a root children render function is not exposed.", rust_owner: "ColorSlider", rust: "internal state", status: ImplementationStatus::Unavailable },
@@ -141,12 +141,12 @@ const COLOR_SLIDER_STATES: &[StateDoc] = &[
 
 const COLOR_SLIDER_STYLING: &[StyleDoc] = &[
     StyleDoc { class_or_token: ".color-slider", value: "grid w-full gap-1", description: "The four-pixel label/output-to-track gap matches; the port uses flex rows instead of CSS grid areas.", rust: "flex_col + gap(4)", status: ImplementationStatus::Partial },
-    StyleDoc { class_or_token: ".color-slider label / output", value: "text-sm font-medium tabular-nums", description: "Placement, 14px size, explicit 20px line height, medium weight, disabled label/output opacity split and tabular numeric output match.", rust: "14px/20px MEDIUM label/output row + tabular_font_features", status: ImplementationStatus::Implemented },
+    StyleDoc { class_or_token: ".color-slider label / output", value: "text-sm font-medium tabular-nums", description: "The label and tabular output share 14px medium foreground text on a 20px line. The disabled row dims once.", rust: "14px/20px MEDIUM label/output row + tabular_font_features", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-slider__track horizontal / vertical", value: "20px cross-axis; total length minus 20px with 10px edge caps", description: "Cross-axis thickness, rounded total footprint, endpoint inset, pointer travel, and separate min/max cap fills match in both orientations.", rust: "track_h=20 + COLOR_SLIDER_TRACK_INSET_PX end zones as gradient stop percentages", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-slider__track shadows", value: "orientation-specific 1px inset borders", description: "Horizontal tracks shade top/bottom and vertical tracks shade left/right with the pinned translucent inset edges; the native border remains for the platform surface.", rust: "color_track_shadows(vertical) + border", status: ImplementationStatus::Implemented },
-    StyleDoc { class_or_token: ".color-slider alpha checkerboard", value: "repeating-conic 16px checkerboard under gradient", description: "The alpha gradient is composited over the shared 8px checker tile in both orientations.", rust: "axis-aware transparency_checker(track_h, length) + alpha gradient", status: ImplementationStatus::Implemented },
+    StyleDoc { class_or_token: ".color-slider alpha checkerboard", value: "repeating-conic 16px checkerboard under gradient", description: "The alpha gradient covers a centered 16px checker tile. The two 10px caps center their own tiles in both orientations.", rust: "axis-aware transparency_checker(track_h, length) + alpha gradient", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-slider__thumb", value: "size-4 rounded-2xl border-3 border-white shadow-overlay", description: "Size, circular radius, border, current-color fill, disabled default fill, and the two-layer depth shadow match.", rust: "16px + rounded(16) + border(3) + color_thumb_shadows()", status: ImplementationStatus::Implemented },
-    StyleDoc { class_or_token: ".color-slider__thumb transitions", value: "transform 250ms ease-out; box-shadow 150ms ease-out; reduced-motion none", description: "Thumb position and focus-ring shadow opacity interpolate through the pinned 250ms and 150ms ease-out paths; reduced motion settles both directly.", rust: "color_slider_thumb_motion + color_focus_ring_motion", status: ImplementationStatus::Implemented },
+    StyleDoc { class_or_token: ".color-slider__thumb transitions", value: "transform 250ms ease-out; box-shadow 150ms ease-out; reduced-motion none", description: "The thumb follows the channel value immediately. The 250ms transform transition excludes left and top. The focus shadow eases over 150ms and settles immediately with reduced motion.", rust: "thumb_offset + color_focus_ring_motion", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-slider__thumb[data-dragging=true]", value: "cursor-grabbing", description: "The live dragging state switches the thumb from the open-hand grab cursor to closed-hand grabbing while the track keeps its interaction cursor.", rust: "CursorStyle::OpenHand / ClosedHand", status: ImplementationStatus::Implemented },
 ];
 
@@ -204,9 +204,9 @@ const COLOR_PICKER_API: &[ApiDoc] = &[
         prop: "children",
         ty: "ReactNode",
         default: "—",
-        description: "The Rust root renders a fixed trigger, area, hue slider, optional alpha slider, and readout rather than arbitrary compound children.",
+        description: "Choose the built-in controls or supply a controlled popover subtree. The trigger accepts a swatch and an optional label.",
         rust_owner: "ColorPicker",
-        rust: "label / show_alpha",
+        rust: "label / show_alpha / popover_child",
         status: ImplementationStatus::Partial,
     },
     ApiDoc {
@@ -224,9 +224,9 @@ const COLOR_PICKER_API: &[ApiDoc] = &[
         prop: "children",
         ty: "ReactNode | RenderFunction",
         default: "—",
-        description: "The trigger is the fixed swatch and hexadecimal value and does not delegate Button render state.",
+        description: "A label appears inside the trigger beside a large swatch. The compact fallback displays a small swatch and hex value. Button render props are unavailable.",
         rust_owner: "ColorPicker",
-        rust: "built-in trigger",
+        rust: "label(text)",
         status: ImplementationStatus::Partial,
     },
     ApiDoc {
@@ -264,9 +264,9 @@ const COLOR_PICKER_API: &[ApiDoc] = &[
         prop: "children",
         ty: "ReactNode",
         default: "—",
-        description: "The built-in area, sliders, and hexadecimal readout cannot be replaced independently.",
+        description: "Replace the built-in controls with a subtree bound to the same controlled color. Child value bindings are explicit.",
         rust_owner: "ColorPicker",
-        rust: "built-in popover content",
+        rust: "popover_child(element)",
         status: ImplementationStatus::Partial,
     },
     ApiDoc {
@@ -292,14 +292,14 @@ const COLOR_PICKER_PARTS: &[PartDoc] = &[
     PartDoc {
         name: "ColorPicker.Trigger",
         slot: "color-picker-trigger",
-        description: "Focusable swatch and hexadecimal-value trigger with fixed content.",
+        description: "Focusable swatch with an inline label or hexadecimal value.",
         rust_owner: "ColorPicker",
         status: ImplementationStatus::Partial,
     },
     PartDoc {
         name: "ColorPicker.Popover",
         slot: "color-picker-popover",
-        description: "Dismissible floating color controls with fixed built-in children.",
+        description: "Dismissible floating panel with built-in or caller-supplied controls.",
         rust_owner: "ColorPicker",
         status: ImplementationStatus::Partial,
     },
@@ -317,13 +317,13 @@ const COLOR_PICKER_STATES: &[StateDoc] = &[
 ];
 
 const COLOR_PICKER_STYLING: &[StyleDoc] = &[
-    StyleDoc { class_or_token: ".color-picker", value: "inline-flex", description: "The Rust root also establishes a relative column and optional eight-pixel label gap around its monolithic composition.", rust: "relative + flex_col + gap(8)", status: ImplementationStatus::Partial },
+    StyleDoc { class_or_token: ".color-picker", value: "inline-flex", description: "The trigger and its inline label form one anchor for the floating controls.", rust: "relative + flex_col + gap(8)", status: ImplementationStatus::Partial },
     StyleDoc { class_or_token: ".color-picker__trigger", value: "inline-flex items-center gap-3 rounded-sm text-sm", description: "Trigger alignment, 12px gap, 4px radius, and 14px/20px type match regardless of parent line height.", rust: "flex row + gap(12) + hairline_radius + 14px", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-picker__trigger cursor", value: "var(--cursor-interactive)", description: "Enabled triggers use the interactive pointer cursor.", rust: "cursor_pointer", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-picker__trigger transitions", value: "background 150ms ease-smooth; shadow 150ms ease-out", description: "The stylesheet declares no default trigger hover fill; the keyboard focus shadow now interpolates through the shared 150ms ease-out color motion and snaps under reduced motion.", rust: "color_focus_ring_motion + ring_if_focused endpoints", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-picker__trigger focus-visible", value: "status-focused", description: "Keyboard focus uses the theme status ring.", rust: "ring_if_focused", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-picker__trigger disabled", value: "status-disabled", description: "Disabled opacity and pointer suppression match.", rust: "disabled_opacity + no listeners", status: ImplementationStatus::Implemented },
-    StyleDoc { class_or_token: ".color-picker__popover", value: "min-w-62 px-2 pt-2 pb-3 gap-3 bg-overlay", description: "The 248px minimum, 8px horizontal/top inset, 12px bottom inset and gap, and overlay fill match.", rust: "min_w(248) + px/pt(8) + pb/gap(12)", status: ImplementationStatus::Implemented },
+    StyleDoc { class_or_token: ".color-picker__popover", value: "min-w-62 px-2 pt-2 pb-3 gap-3 bg-overlay", description: "The panel uses a 248px minimum width, 8px horizontal and top insets, a 12px bottom inset and gap, and a 16px line box for the hex readout.", rust: "min_w(248) + px/pt(8) + pb/gap(12)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-picker__popover overflow", value: "overflow-x-hidden overflow-y-auto overscroll-contain scrollbar-none", description: "The panel hides horizontal overflow and scrolls vertically within the available viewport height without shrinking its controls; Tab reveals each slider and boundary scrolling never moves the page, and scrollbars are not drawn.", rust: "scrollable_popover + max_h_full + overflow_y_scroll", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-picker__popover radius / shadow", value: "min(32px, radius * 2.5); shadow-overlay", description: "Theme-derived 2.5x radius and overlay shadow match, including the optional dark inset hairline.", rust: "layout.capped(radius_lg * 2.5) + overlay_shadow", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-picker__popover entering", value: "150ms ease-smooth fade-in zoom-in-95 slide 4px by resolved placement", description: "Duration, curve, fade, scale, and four-pixel translation animate together; the shared positioner feeds its resolved physical side back into the entry offset after flips and resizes.", rust: "resolved-placement handle + ZoomBox slide_x/slide_y + anim::entering_zoom(Motion::LIST_IN)", status: ImplementationStatus::Implemented },
@@ -369,7 +369,7 @@ const COLOR_FIELD_API: &[ApiDoc] = &[
     ApiDoc { owner: "ColorField", prop: "onChange", ty: "(Color | null) => void", default: "—", description: "Reports a parsed color or None while text is incomplete or invalid.", rust_owner: "ColorField", rust: "on_change(callback)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorField", prop: "onBlur", ty: "(FocusEvent) => void", default: "—", description: "Focus loss commits the field like React Aria's onBlur commit: unparseable text restores the formatted last-committed value while valid text and an emptied field are untouched. The hook fires ahead of that built-in revert, the way React Aria chains the caller's onBlur ahead of commit.", rust_owner: "ColorField", rust: "on_blur(callback)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorField", prop: "colorSpace", ty: "ColorSpace", default: "—", description: "Selects the channel interpretation when channel is present.", rust_owner: "ColorField", rust: "color_space(ColorSpace)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ColorField", prop: "channel", ty: "ColorChannel", default: "—", description: "Switches from hexadecimal editing to one numeric channel.", rust_owner: "ColorField", rust: "channel(ColorChannel)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "ColorField", prop: "channel", ty: "ColorChannel", default: "—", description: "Edit one numeric channel. Hue displays degrees. Page Up and Page Down step once, and Home and End jump to the bounds.", rust_owner: "ColorField", rust: "channel(ColorChannel)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorField", prop: "isRequired", ty: "boolean", default: "false", description: "Marks the label and form field required; an empty null value is treated as missing during native submission.", rust_owner: "ColorField", rust: "is_required(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorField", prop: "isInvalid", ty: "boolean", default: "—", description: "Forces invalid chrome and render state.", rust_owner: "ColorField", rust: "is_invalid(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorField", prop: "validate", ty: "(Color) => ValidationError | true | null", default: "—", description: "Custom validation contributes to field chrome, form validity, error text, and render state.", rust_owner: "ColorField", rust: "validate(callback)", status: ImplementationStatus::Implemented },
@@ -379,7 +379,7 @@ const COLOR_FIELD_API: &[ApiDoc] = &[
     ApiDoc { owner: "ColorField", prop: "isWheelDisabled", ty: "boolean", default: "false", description: "Suppresses focused wheel stepping for channel fields.", rust_owner: "ColorField", rust: "is_wheel_disabled(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorField", prop: "name", ty: "string", default: "—", description: "Registers the current hex text or channel number for FormData.", rust_owner: "ColorField", rust: "name(text) + form_field()", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorField", prop: "autoFocus", ty: "boolean", default: "false", description: "Focuses the editable input on its first render.", rust_owner: "ColorField", rust: "auto_focus(bool)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ColorField", prop: "aria-label", ty: "string", default: "—", description: "GPUI exposes no accessibility tree attribute surface.", rust_owner: "ColorField", rust: "—", status: ImplementationStatus::Unavailable },
+    ApiDoc { owner: "ColorField", prop: "aria-label", ty: "string", default: "—", description: "An explicit accessible name takes precedence over the visible label in editable and display fields.", rust_owner: "ColorField", rust: "aria_label(text)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorField", prop: "aria-labelledby", ty: "string", default: "—", description: "GPUI exposes no accessibility tree attribute surface.", rust_owner: "ColorField", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "ColorField", prop: "aria-describedby", ty: "string", default: "—", description: "GPUI exposes no accessibility tree attribute surface.", rust_owner: "ColorField", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "ColorField", prop: "aria-details", ty: "string", default: "—", description: "GPUI exposes no accessibility tree attribute surface.", rust_owner: "ColorField", rust: "—", status: ImplementationStatus::Unavailable },
@@ -390,7 +390,7 @@ const COLOR_FIELD_API: &[ApiDoc] = &[
     ApiDoc { owner: "ColorField.Input", prop: "className", ty: "string", default: "—", description: "Browser CSS classes are unavailable.", rust_owner: "ColorField", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "ColorField.Input", prop: "placeholder", ty: "string", default: "—", description: "Shows caller text, or the resolved current color when omitted.", rust_owner: "ColorField", rust: "placeholder(text)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorField.Prefix", prop: "className", ty: "string", default: "—", description: "Browser CSS classes are unavailable.", rust_owner: "ColorField", rust: "—", status: ImplementationStatus::Unavailable },
-    ApiDoc { owner: "ColorField.Prefix", prop: "children", ty: "ReactNode", default: "—", description: "The built-in ColorSwatch follows the current color and is omitted for the null empty state; arbitrary replacement remains unavailable.", rust_owner: "ColorField", rust: "built-in ColorSwatch", status: ImplementationStatus::Partial },
+    ApiDoc { owner: "ColorField.Prefix", prop: "children", ty: "ReactNode", default: "—", description: "Custom content replaces the automatic swatch even for empty values.", rust_owner: "ColorField", rust: "prefix(element), show_swatch(bool)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorField.Suffix", prop: "className", ty: "string", default: "—", description: "Browser CSS classes are unavailable.", rust_owner: "ColorField", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "ColorField.Suffix", prop: "children", ty: "ReactNode", default: "—", description: "Caller content remains present in editable and display compositions.", rust_owner: "ColorField", rust: "suffix(element)", status: ImplementationStatus::Implemented },
 ];
@@ -399,7 +399,7 @@ const COLOR_FIELD_PARTS: &[PartDoc] = &[
     PartDoc { name: "ColorField", slot: "color-field", description: "Value, validation, form, and complete render-state owner.", rust_owner: "ColorField", status: ImplementationStatus::Implemented },
     PartDoc { name: "Label", slot: "label", description: "Optional string label with required, disabled, and invalid state; composes field::Label.", rust_owner: "ColorField", status: ImplementationStatus::Partial },
     PartDoc { name: "ColorField.Group", slot: "color-input-group", description: "Field chrome drawn by ColorField surrounding prefix, input, and suffix; the input is a composed Input.", rust_owner: "ColorField", status: ImplementationStatus::Implemented },
-    PartDoc { name: "ColorField.Prefix", slot: "color-input-group-prefix", description: "Fixed current-color swatch; arbitrary replacement is unavailable.", rust_owner: "ColorSwatch", status: ImplementationStatus::Partial },
+    PartDoc { name: "ColorField.Prefix", slot: "color-input-group-prefix", description: "Optional custom content or automatic current-color swatch.", rust_owner: "ColorField", status: ImplementationStatus::Implemented },
     PartDoc { name: "ColorField.Input", slot: "color-input-group-input", description: "State-backed text input with parsing, channel keys, wheel editing, and focus. Each simultaneously rendered editable field needs its own input::InputState identity.", rust_owner: "ColorField", status: ImplementationStatus::Implemented },
     PartDoc { name: "ColorField.Suffix", slot: "color-input-group-suffix", description: "Caller-provided trailing content in placeholder color.", rust_owner: "ColorField", status: ImplementationStatus::Implemented },
     PartDoc { name: "Description", slot: "description", description: "Optional helper text replaced by resolved error content when invalid; composes field::Description.", rust_owner: "ColorField", status: ImplementationStatus::Partial },
@@ -428,7 +428,7 @@ const COLOR_FIELD_STYLING: &[StyleDoc] = &[
     StyleDoc { class_or_token: ".color-input-group invalid", value: "status-invalid-field bg-field-focus", description: "Danger outline/ring and the field-focus fill match both primary and secondary variants.", rust: "apply_field_chrome(invalid) + bg(field.focus/default)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-input-group disabled", value: "status-disabled", description: "Disabled opacity and listener suppression match.", rust: "Input::is_disabled", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-input-group__input", value: "h-full flex-1 cursor-text px-3 py-2 text-sm bg-transparent", description: "State-backed Input supplies the cursor, horizontal inset, transparent fill, and unified 36px/14px field metrics.", rust: "Input", status: ImplementationStatus::Implemented },
-    StyleDoc { class_or_token: ".color-input-group__prefix", value: "shrink-0 text-field-placeholder ms-3 me-0", description: "The fixed 16px swatch starts at the 12px field inset; text follows after the pinned eight-pixel prefix gap.", rust: "Input start_content(ColorSwatch)", status: ImplementationStatus::Implemented },
+    StyleDoc { class_or_token: ".color-input-group__prefix", value: "shrink-0 text-field-placeholder ms-3 me-0", description: "The optional 16px swatch starts at the 12px field inset; text follows after the pinned eight-pixel prefix gap.", rust: "Input start_content(ColorSwatch)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-input-group__suffix", value: "shrink-0 text-field-placeholder me-3", description: "Editable and display suffix content stays at the trailing 12px inset and uses a 20px line height.", rust: "suffix + Input::end_content", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-input-group--secondary", value: "shadow-none bg-default; hover default-hover", description: "Resting fill and shadow match, and the enabled unfocused group fades to the default-hover endpoint.", rust: "FieldVariant::Secondary + hover_fade_with_duration_and_easing", status: ImplementationStatus::Implemented },
 ];
@@ -456,10 +456,20 @@ const COLOR_SWATCH_PICKER_REQUIRED_PARTS: &[&str] = &[
 ];
 
 const COLOR_SWATCH_PICKER_API: &[ApiDoc] = &[
+    ApiDoc {
+        owner: "ColorSwatchPicker",
+        prop: "aria-label",
+        ty: "string",
+        default: "—",
+        description: "Names the palette independently of its swatches.",
+        rust_owner: "ColorSwatchPicker",
+        rust: "aria_label(text)",
+        status: ImplementationStatus::Implemented,
+    },
     ApiDoc { owner: "ColorSwatchPicker", prop: "value", ty: "string | Color", default: "—", description: "Controlled selection changes only when the owner supplies the reported color.", rust_owner: "ColorSwatchPicker", rust: "value(PickerColor)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ColorSwatchPicker", prop: "defaultValue", ty: "string | Color", default: "—", description: "Seeds picker-owned selection once.", rust_owner: "ColorSwatchPicker", rust: "default_value(PickerColor)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "ColorSwatchPicker", prop: "defaultValue", ty: "string | Color", default: "—", description: "Seeds picker-owned selection once. Without a seed the initial selection is empty. A controlled value takes precedence.", rust_owner: "ColorSwatchPicker", rust: "default_value(PickerColor)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSwatchPicker", prop: "onChange", ty: "(value: Color) => void", default: "—", description: "Reports pointer and keyboard selection changes.", rust_owner: "ColorSwatchPicker", rust: "on_change(callback)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ColorSwatchPicker", prop: "size", ty: "xs | sm | md | lg | xl", default: "md", description: "Drives item edge, border, radius, indicator, hit geometry, wrapping, and grid navigation stride.", rust_owner: "ColorSwatchPicker", rust: "size(SizeXl)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "ColorSwatchPicker", prop: "size", ty: "xs | sm | md | lg | xl", default: "md", description: "The Sizes example keeps each row independent. Size drives item edge, border, radius, indicator, hit geometry, wrapping, and grid navigation stride.", rust_owner: "ColorSwatchPicker", rust: "size(SizeXl)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSwatchPicker", prop: "variant", ty: "circle | square", default: "circle", description: "Selects the pinned per-size item and swatch radii.", rust_owner: "ColorSwatchPicker", rust: "shape(SwatchShape)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSwatchPicker", prop: "layout", ty: "grid | stack", default: "grid", description: "Grid wraps and uses geometric row navigation; stack is vertical and uses Up/Down.", rust_owner: "ColorSwatchPicker", rust: "layout(SwatchLayout)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSwatchPicker", prop: "className", ty: "string", default: "—", description: "Native group sx controls spacing, wrapping and width; browser class strings are unavailable.", rust_owner: "ColorSwatchPicker", rust: "sx(style)", status: ImplementationStatus::Partial },
@@ -509,21 +519,21 @@ const COLOR_SWATCH_PICKER_PARTS: &[PartDoc] = &[
 const COLOR_SWATCH_PICKER_STATES: &[StateDoc] = &[
     StateDoc { state: "Hovered", selector: ".color-swatch-picker__item[data-hovered=true]", description: "Enabled unselected swatches grow to 1.1 and item content receives hover.", rust: "interaction + item_content", status: ImplementationStatus::Implemented },
     StateDoc { state: "Pressed", selector: "ColorSwatchPickerItemRenderProps.isPressed", description: "Enabled item content receives live pointer and keyboard press state.", rust: "interaction + item_content", status: ImplementationStatus::Implemented },
-    StateDoc { state: "Selected", selector: ".color-swatch-picker__item[data-selected=true]", description: "The color border is revealed by a 0.77 inner swatch and item/indicator state updates.", rust: "resolved value + item_content / indicator", status: ImplementationStatus::Implemented },
+    StateDoc { state: "Selected", selector: ".color-swatch-picker__item[data-selected=true]", description: "The shadow sits behind the selected color. The color border is revealed by a 0.77 inner swatch and item/indicator state updates.", rust: "resolved value + item_content / indicator", status: ImplementationStatus::Implemented },
     StateDoc { state: "Focused", selector: "ColorSwatchPickerItemRenderProps.isFocused", description: "Exactly one enabled item owns the roving focus handle.", rust: "cursor + tab_stop_handle", status: ImplementationStatus::Implemented },
     StateDoc { state: "Focus visible", selector: ".color-swatch-picker__item[data-focus-visible=true]", description: "Keyboard-origin focus draws the shared ring and reaches item state.", rust: "with_focus_ring + item_content", status: ImplementationStatus::Implemented },
     StateDoc { state: "Disabled", selector: ".color-swatch-picker__item[data-disabled=true]", description: "Whole-picker and per-item disabling dim, suppress events, remove navigation stops, and mask state.", rust: "is_disabled / disabled_keys", status: ImplementationStatus::Implemented },
 ];
 
 const COLOR_SWATCH_PICKER_STYLING: &[StyleDoc] = &[
-    StyleDoc { class_or_token: ".color-swatch-picker", value: "flex flex-wrap items-center gap-2", description: "Grid alignment, eight-pixel gap, wrapping, and 280px desktop cap match.", rust: "flex + items_center + gap(8) + flex_wrap + max_w(280)", status: ImplementationStatus::Implemented },
+    StyleDoc { class_or_token: ".color-swatch-picker", value: "flex flex-wrap items-center gap-2", description: "The grid wraps at the available width with an eight-pixel gap.", rust: "flex + items_center + gap(8) + flex_wrap", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-swatch-picker--stack", value: "flex-col", description: "Stack layout is vertical and its keyboard direction follows the visual axis.", rust: "flex_col + Up/Down navigation", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-swatch-picker__item sizes", value: "16/24/32/36/40px; borders 1/2/2/3/3px", description: "Every size drives paint, hit testing, indicator size, wrapping, and grid stride.", rust: "SizeXl::swatch_px + border_width", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-swatch-picker circle / square radii", value: "per-size circle radii; square item 6/8/12/12/12px and swatch 6/8/8/8/8px", description: "Pinned item and inner-swatch radii match, including the selected small-square exception.", rust: "item_radius + inner radius", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-swatch-picker__item transitions", value: "border/shadow 100ms ease-out; reduced-motion none", description: "Selection border color and focus-ring shadow opacity interpolate through the pinned 100ms ease-out path; reduced motion settles both directly.", rust: "selection-border Tween + color_focus_ring_motion", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-swatch-picker__swatch transforms", value: "hover scale 1.1; selected scale .77; 100ms ease-out", description: "Built-in swatches interpolate hover and selected scale with selected taking precedence; caller-owned item content remains caller-owned.", rust: "swatch-scale Tween + swatch_visual_scale", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".color-swatch-picker__indicator", value: "absolute inset-0; child size one-third; light-aware black/white", description: "Position, size, and luminance contrast match; custom content uses the same centered owner.", rust: "indicator / CHECK", status: ImplementationStatus::Implemented },
-    StyleDoc { class_or_token: ".color-swatch-picker__indicator transition", value: "scale 0 to 1 over 150ms ease-out; reduced-motion none", description: "The built-in or caller indicator wrapper interpolates its selected scale over the pinned 150ms ease-out path.", rust: "indicator-scale Tween", status: ImplementationStatus::Implemented },
+    StyleDoc { class_or_token: ".color-swatch-picker__indicator transition", value: "scale 0 to 1 over 150ms ease-out; reduced-motion none", description: "The built-in or caller indicator wrapper interpolates its selected scale over 150ms with ease-out. A reversal uses the remaining distance from the displayed scale.", rust: "indicator-scale Tween", status: ImplementationStatus::Implemented },
 ];
 
 pub(super) const COLOR_SWATCH_PICKER: ReferenceMetadata = ReferenceMetadata {
@@ -545,13 +555,13 @@ const COLOR_SWATCH_REQUIRED_PARTS: &[&str] = &["ColorSwatch"];
 
 const COLOR_SWATCH_API: &[ApiDoc] = &[
     ApiDoc { owner: "ColorSwatch", prop: "color", ty: "string | Color", default: "—", description: "Color value displayed by the swatch.", rust_owner: "ColorSwatch", rust: "new(PickerColor) / color(PickerColor)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "ColorSwatch", prop: "id", ty: "string", default: "—", description: "Optional GPUI identity. A named swatch reports role=img, using color_name when supplied and hex otherwise; an unnamed preview produces no AccessKit node.", rust_owner: "ColorSwatch", rust: "id(ElementId)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "ColorSwatch", prop: "id", ty: "string", default: "—", description: "Optional GPUI identity. A named swatch reports role=img, using color_name when supplied and otherwise Transparent at zero opacity or the hex value; an unnamed preview produces no AccessKit node.", rust_owner: "ColorSwatch", rust: "id(ElementId)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSwatch", prop: "colorName", ty: "string", default: "—", description: "Overrides the generated accessible color name for a named swatch.", rust_owner: "ColorSwatch", rust: "color_name(text)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSwatch", prop: "className", ty: "string", default: "—", description: "Browser CSS classes are unavailable.", rust_owner: "ColorSwatch", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "ColorSwatch", prop: "shape", ty: "'circle' | 'square'", default: "'circle'", description: "Selects a circular or rounded-square swatch.", rust_owner: "ColorSwatch", rust: "shape(SwatchShape)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSwatch", prop: "size", ty: "'xs' | 'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: "Selects the 16, 24, 32, 36 or 40px swatch size.", rust_owner: "ColorSwatch", rust: "size(SizeXl)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "ColorSwatch", prop: "style", ty: "CSSProperties | render function", default: "—", description: "Browser inline styles and style render functions are unavailable.", rust_owner: "ColorSwatch", rust: "—", status: ImplementationStatus::Unavailable },
-    ApiDoc { owner: "ColorSwatch", prop: "aria-label", ty: "string", default: "—", description: "A named swatch reports role=img; color_name supplies the accessible name in this port.", rust_owner: "ColorSwatch", rust: "color_name(text) + id(ElementId)", status: ImplementationStatus::Partial },
+    ApiDoc { owner: "ColorSwatch", prop: "aria-label", ty: "string", default: "—", description: "An identified swatch announces its color name followed by the purpose label. Opaque colors without color_name fall back to a hex value.", rust_owner: "ColorSwatch", rust: "id(ElementId) + aria_label(text)", status: ImplementationStatus::Partial },
     ApiDoc { owner: "ColorSwatch", prop: "render", ty: "DOMRenderFunction", default: "—", description: "DOM root substitution has no GPUI equivalent.", rust_owner: "ColorSwatch", rust: "—", status: ImplementationStatus::Unavailable },
 ];
 
@@ -568,9 +578,9 @@ const COLOR_SWATCH_STATES: &[StateDoc] = &[];
 const COLOR_SWATCH_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: ".color-swatch",
-        value: "size-8 overflow-hidden rounded-3xl border border-default",
-        description: "The default swatch is a clipped 32px circle with the theme border and HeroUI's translucent inset edge.",
-        rust: "SizeXl::Md + overflow_hidden + border(layout.border_width) + color_inner_shadow()",
+        value: "size-8 shrink-0 rounded-2xl, inset 0 0 0 1px rgba(0,0,0,0.1)",
+        description: "The color fills the 32px circle beneath a one-pixel translucent inset edge.",
+        rust: "SizeXl::Md + full-size fill + absolute border_1 overlay",
         status: ImplementationStatus::Implemented,
     },
     StyleDoc {
@@ -583,8 +593,8 @@ const COLOR_SWATCH_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: "transparency checkerboard",
         value: "background-image checker pattern",
-        description: "The shared 8px checker tile sits under the translucent color layer at every swatch size.",
-        rust: "transparency_checker(edge, edge) + translucent PickerColor",
+        description: "The 16px tile with 8px checks is centered beneath the color at every size.",
+        rust: "transparency_checker_cells + translucent PickerColor",
         status: ImplementationStatus::Implemented,
     },
 ];

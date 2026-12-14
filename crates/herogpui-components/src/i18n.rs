@@ -120,11 +120,19 @@ pub enum UiString {
     Select,
     /// Table header select-all checkbox (`selectAll`, React Aria table).
     SelectAll,
+    /// SearchField's clear action (React Aria searchfield).
+    ClearSearch,
+    /// A clearable text input (HeroGPUI translations).
+    ClearInput,
+    /// The first group of segments in a date range (React Aria datepicker).
+    StartDate,
+    /// The second group of segments in a date range (React Aria datepicker).
+    EndDate,
 }
 
 impl UiString {
     /// The number of keys.
-    pub const COUNT: usize = 34;
+    pub const COUNT: usize = 38;
 
     /// Every key, in declaration order.
     pub const ALL: [UiString; UiString::COUNT] = [
@@ -162,6 +170,10 @@ impl UiString {
         UiString::ShowSuggestions,
         UiString::Select,
         UiString::SelectAll,
+        UiString::ClearSearch,
+        UiString::ClearInput,
+        UiString::StartDate,
+        UiString::EndDate,
     ];
 
     fn index(self) -> usize {
@@ -210,6 +222,10 @@ const EN: [&str; UiString::COUNT] = [
     "Show suggestions",      // ShowSuggestions
     "Select",                // Select
     "Select All",            // SelectAll
+    "Clear search",          // ClearSearch
+    "Clear input",           // ClearInput
+    "Start Date",            // StartDate
+    "End Date",              // EndDate
 ];
 
 const TABLE: [[&str; UiString::COUNT]; 12] = [
@@ -249,6 +265,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "Empfehlungen anzeigen",     // ShowSuggestions
         "Auswählen",                 // Select
         "Alles auswählen",           // SelectAll
+        "Suche zurücksetzen",        // ClearSearch
+        "Eingabe löschen",           // ClearInput
+        "Startdatum",                // StartDate
+        "Enddatum",                  // EndDate
     ],
     // es-ES
     [
@@ -286,6 +306,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "Mostrar sugerencias",          // ShowSuggestions
         "Seleccionar",                  // Select
         "Seleccionar todos",            // SelectAll
+        "Borrar búsqueda",              // ClearSearch
+        "Borrar entrada",               // ClearInput
+        "Fecha de inicio",              // StartDate
+        "Fecha final",                  // EndDate
     ],
     // fr-FR
     [
@@ -323,6 +347,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "Afficher les suggestions", // ShowSuggestions
         "Sélectionner",             // Select
         "Sélectionner tout",        // SelectAll
+        "Effacer la recherche",     // ClearSearch
+        "Effacer la saisie",        // ClearInput
+        "Date de début",            // StartDate
+        "Date de fin",              // EndDate
     ],
     // it-IT
     [
@@ -360,6 +388,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "Mostra suggerimenti",      // ShowSuggestions
         "Seleziona",                // Select
         "Seleziona tutto",          // SelectAll
+        "Cancella ricerca",         // ClearSearch
+        "Cancella il testo",        // ClearInput
+        "Data iniziale",            // StartDate
+        "Data finale",              // EndDate
     ],
     // nl-NL
     [
@@ -397,6 +429,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "Suggesties weergeven",     // ShowSuggestions
         "Selecteren",               // Select
         "Alles selecteren",         // SelectAll
+        "Zoekactie wissen",         // ClearSearch
+        "Invoer wissen",            // ClearInput
+        "Startdatum",               // StartDate
+        "Einddatum",                // EndDate
     ],
     // pl-PL
     [
@@ -434,6 +470,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "Wyświetlaj sugestie",            // ShowSuggestions
         "Zaznacz",                        // Select
         "Zaznacz wszystko",               // SelectAll
+        "Wyczyść zawartość wyszukiwania", // ClearSearch
+        "Wyczyść pole",                   // ClearInput
+        "Data początkowa",                // StartDate
+        "Data końcowa",                   // EndDate
     ],
     // pt-BR
     [
@@ -471,6 +511,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "Mostrar sugestões",           // ShowSuggestions
         "Selecionar",                  // Select
         "Selecionar tudo",             // SelectAll
+        "Limpar pesquisa",             // ClearSearch
+        "Limpar entrada",              // ClearInput
+        "Data inicial",                // StartDate
+        "Data final",                  // EndDate
     ],
     // sv-SE
     [
@@ -508,6 +552,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "Visa förslag",           // ShowSuggestions
         "Markera",                // Select
         "Markera allt",           // SelectAll
+        "Rensa sökning",          // ClearSearch
+        "Rensa inmatning",        // ClearInput
+        "Startdatum",             // StartDate
+        "Slutdatum",              // EndDate
     ],
     // ja-JP
     [
@@ -545,6 +593,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "候補を表示",           // ShowSuggestions
         "選択",                 // Select
         "すべて選択",           // SelectAll
+        "検索をクリア",         // ClearSearch
+        "入力をクリア",         // ClearInput
+        "開始日",               // StartDate
+        "終了日",               // EndDate
     ],
     // zh-CN
     [
@@ -582,6 +634,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "显示建议",          // ShowSuggestions
         "选择",              // Select
         "全选",              // SelectAll
+        "清除搜索",          // ClearSearch
+        "清除输入",          // ClearInput
+        "开始日期",          // StartDate
+        "结束日期",          // EndDate
     ],
     // ko-KR
     [
@@ -619,6 +675,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "제안 사항 표시",          // ShowSuggestions
         "선택",                    // Select
         "모두 선택",               // SelectAll
+        "검색 지우기",             // ClearSearch
+        "입력 지우기",             // ClearInput
+        "시작일",                  // StartDate
+        "종료일",                  // EndDate
     ],
     // ru-RU
     [
@@ -656,6 +716,10 @@ const TABLE: [[&str; UiString::COUNT]; 12] = [
         "Показать предложения",    // ShowSuggestions
         "Выбрать",                 // Select
         "Выбрать все",             // SelectAll
+        "Очистить поиск",          // ClearSearch
+        "Очистить поле",           // ClearInput
+        "Дата начала",             // StartDate
+        "Дата окончания",          // EndDate
     ],
 ];
 
@@ -833,6 +897,18 @@ mod tests {
                 assert!(!lookup(locale, key).is_empty(), "{locale} {key:?}");
             }
         }
+    }
+
+    #[test]
+    fn range_fields_have_distinct_localized_names() {
+        for tag in LOCALES {
+            assert_ne!(
+                lookup(tag, UiString::StartDate),
+                lookup(tag, UiString::EndDate)
+            );
+        }
+        assert_eq!(lookup("fr-CA", UiString::StartDate), "Date de début");
+        assert_eq!(lookup("ja", UiString::EndDate), "終了日");
     }
 
     #[test]

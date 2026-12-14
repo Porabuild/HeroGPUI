@@ -5,20 +5,293 @@ impl Gallery {
     pub fn page_sheet(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let profession_query = self.demo_text("sheet-profession-search", "", cx);
         let profession_filter = profession_query.read(cx).value().to_lowercase();
-        let professions: Vec<h::ListBoxItem> = [
-            "Engineer",
-            "Designer",
-            "Teacher",
-            "Doctor",
-            "Architect",
-            "Scientist",
-            "Writer",
-            "Musician",
-        ]
-        .into_iter()
-        .filter(|name| name.to_lowercase().contains(&profession_filter))
-        .map(|name| h::ListBoxItem::new(name, name))
-        .collect();
+        // Occupations from HeroUI v3.2.7's professions-picker example.
+        let professions: Vec<h::ListBoxItem> = if self.demo_overlay("sheet-professions") {
+            [
+                "Accountants and Auditors",
+                "Actors",
+                "Actuaries",
+                "Administrative Services Managers",
+                "Advertising and Promotions Managers",
+                "Advertising Sales Agents",
+                "Aerospace Engineers",
+                "Agricultural Engineers",
+                "Air Traffic Controllers",
+                "Aircraft Mechanics and Service Technicians",
+                "Ambulance Drivers and Attendants",
+                "Anesthesiologists",
+                "Animal Control Workers",
+                "Animators",
+                "Arbitrators, Mediators, and Conciliators",
+                "Architects, Except Landscape and Naval",
+                "Architectural and Engineering Managers",
+                "Archivists",
+                "Art Directors",
+                "Athletic Trainers",
+                "Atmospheric and Space Scientists",
+                "Audiologists",
+                "Automotive Body and Related Repairers",
+                "Automotive Service Technicians and Mechanics",
+                "Baggage Porters and Bellhops",
+                "Bakers",
+                "Barbers",
+                "Bartenders",
+                "Bicycle Repairers",
+                "Billing and Posting Clerks",
+                "Biochemists and Biophysicists",
+                "Biomedical Engineers",
+                "Bookkeeping, Accounting, and Auditing Clerks",
+                "Brickmasons and Blockmasons",
+                "Broadcast Technicians",
+                "Budget Analysts",
+                "Bus Drivers",
+                "Business Operations Specialists",
+                "Butchers and Meat Cutters",
+                "Cabinetmakers and Bench Carpenters",
+                "Camera Operators, Television, Video, and Film",
+                "Cardiovascular Technologists and Technicians",
+                "Cargo and Freight Agents",
+                "Carpenters",
+                "Cashiers",
+                "Cement Masons and Concrete Finishers",
+                "Chefs and Head Cooks",
+                "Chemical Engineers",
+                "Chemists",
+                "Chief Executives",
+                "Child, Family, and School Social Workers",
+                "Chiropractors",
+                "Civil Engineers",
+                "Claims Adjusters, Examiners, and Investigators",
+                "Clinical Laboratory Technologists and Technicians",
+                "Coaches and Scouts",
+                "Commercial Pilots",
+                "Community Health Workers",
+                "Compensation and Benefits Managers",
+                "Computer and Information Systems Managers",
+                "Computer Hardware Engineers",
+                "Computer Network Architects",
+                "Computer Programmers",
+                "Computer Systems Analysts",
+                "Conservation Scientists",
+                "Construction Laborers",
+                "Construction Managers",
+                "Correctional Officers and Jailers",
+                "Cost Estimators",
+                "Counselors",
+                "Court Reporters and Simultaneous Captioners",
+                "Credit Analysts",
+                "Curators",
+                "Customer Service Representatives",
+                "Cybersecurity Analysts",
+                "Data Scientists",
+                "Database Administrators",
+                "Dental Assistants",
+                "Dental Hygienists",
+                "Dentists",
+                "Detectives and Criminal Investigators",
+                "Diagnostic Medical Sonographers",
+                "Dietitians and Nutritionists",
+                "Directors, Religious Activities and Education",
+                "Disc Jockeys",
+                "Dispatchers",
+                "Economists",
+                "Editors",
+                "Education Administrators",
+                "Electrical Engineers",
+                "Electricians",
+                "Elementary School Teachers",
+                "Emergency Management Directors",
+                "Emergency Medical Technicians and Paramedics",
+                "Environmental Engineers",
+                "Environmental Scientists and Specialists",
+                "Epidemiologists",
+                "Event Planners",
+                "Exercise Physiologists",
+                "Fashion Designers",
+                "Film and Video Editors",
+                "Financial Analysts",
+                "Financial Examiners",
+                "Financial Managers",
+                "Fire Inspectors and Investigators",
+                "Firefighters",
+                "Fitness Trainers and Aerobics Instructors",
+                "Flight Attendants",
+                "Floral Designers",
+                "Food Scientists and Technologists",
+                "Forensic Science Technicians",
+                "Fundraisers",
+                "Funeral Attendants",
+                "General and Operations Managers",
+                "Genetic Counselors",
+                "Geographers",
+                "Geoscientists",
+                "Glaziers",
+                "Graphic Designers",
+                "Hairdressers, Hairstylists, and Cosmetologists",
+                "Health and Safety Engineers",
+                "Healthcare Social Workers",
+                "Heating, Air Conditioning, and Refrigeration Mechanics",
+                "High School Teachers",
+                "Historians",
+                "Home Health and Personal Care Aides",
+                "Human Resources Managers",
+                "Human Resources Specialists",
+                "Hydrologists",
+                "Industrial Designers",
+                "Industrial Engineers",
+                "Industrial Machinery Mechanics",
+                "Information Security Analysts",
+                "Insurance Appraisers",
+                "Insurance Sales Agents",
+                "Insurance Underwriters",
+                "Interior Designers",
+                "Interpreters and Translators",
+                "Janitors and Cleaners",
+                "Jewelers and Precious Stone Workers",
+                "Journalists",
+                "Judges and Magistrates",
+                "Kindergarten Teachers",
+                "Landscape Architects",
+                "Lawyers",
+                "Librarians and Media Collections Specialists",
+                "Licensed Practical Nurses",
+                "Loan Officers",
+                "Locksmiths and Safe Repairers",
+                "Logisticians",
+                "Machine Learning Engineers",
+                "Machinists",
+                "Maids and Housekeeping Cleaners",
+                "Management Analysts",
+                "Marine Engineers and Naval Architects",
+                "Market Research Analysts",
+                "Marketing Managers",
+                "Marriage and Family Therapists",
+                "Massage Therapists",
+                "Mathematicians",
+                "Mechanical Engineers",
+                "Medical Assistants",
+                "Medical Records Specialists",
+                "Medical Scientists",
+                "Microbiologists",
+                "Middle School Teachers",
+                "Millwrights",
+                "Mining and Geological Engineers",
+                "Music Directors and Composers",
+                "Musicians and Singers",
+                "Network and Computer Systems Administrators",
+                "Nuclear Engineers",
+                "Nurse Anesthetists",
+                "Nurse Practitioners",
+                "Nursing Assistants",
+                "Occupational Health and Safety Specialists",
+                "Occupational Therapists",
+                "Opticians, Dispensing",
+                "Optometrists",
+                "Orthodontists",
+                "Paralegals and Legal Assistants",
+                "Parking Enforcement Workers",
+                "Pathologists",
+                "Pediatricians",
+                "Personal Financial Advisors",
+                "Pest Control Workers",
+                "Pharmacists",
+                "Pharmacy Technicians",
+                "Phlebotomists",
+                "Photographers",
+                "Physical Therapist Assistants",
+                "Physical Therapists",
+                "Physician Assistants",
+                "Physicians and Surgeons",
+                "Physicists",
+                "Pipefitters and Steamfitters",
+                "Plumbers",
+                "Podiatrists",
+                "Police Officers",
+                "Political Scientists",
+                "Postal Service Mail Carriers",
+                "Postsecondary Teachers",
+                "Preschool Teachers",
+                "Private Detectives and Investigators",
+                "Probation Officers",
+                "Producers and Directors",
+                "Product Managers",
+                "Property Managers",
+                "Prosthodontists",
+                "Psychiatric Technicians",
+                "Psychiatrists",
+                "Psychologists",
+                "Public Relations Managers",
+                "Public Relations Specialists",
+                "Purchasing Managers",
+                "Radiation Therapists",
+                "Radiologic Technologists and Technicians",
+                "Real Estate Agents and Brokers",
+                "Receptionists and Information Clerks",
+                "Recreation Workers",
+                "Recreational Therapists",
+                "Registered Nurses",
+                "Rehabilitation Counselors",
+                "Reporters and Correspondents",
+                "Respiratory Therapists",
+                "Restaurant Cooks",
+                "Roofers",
+                "Sales Engineers",
+                "Sales Managers",
+                "School Bus Drivers",
+                "School Psychologists",
+                "Security Guards",
+                "Sheet Metal Workers",
+                "Sheriffs and Deputy Sheriffs",
+                "Skincare Specialists",
+                "Social and Community Service Managers",
+                "Social Workers",
+                "Software Developers",
+                "Software Quality Assurance Analysts",
+                "Sound Engineering Technicians",
+                "Special Education Teachers",
+                "Speech-Language Pathologists",
+                "Statisticians",
+                "Structural Iron and Steel Workers",
+                "Substance Abuse Counselors",
+                "Surgeons",
+                "Survey Researchers",
+                "Surveyors",
+                "Tax Examiners and Collectors",
+                "Tax Preparers",
+                "Taxi Drivers and Chauffeurs",
+                "Technical Writers",
+                "Telecommunications Equipment Installers",
+                "Tellers",
+                "Training and Development Managers",
+                "Training and Development Specialists",
+                "Travel Agents",
+                "Urban and Regional Planners",
+                "UX Designers",
+                "Veterinarians",
+                "Veterinary Technologists and Technicians",
+                "Waiters and Waitresses",
+                "Water Treatment Plant Operators",
+                "Web Developers",
+                "Welders, Cutters, Solderers, and Brazers",
+                "Writers and Authors",
+                "Zoologists and Wildlife Biologists",
+            ]
+            .into_iter()
+            .filter(|name| name.to_lowercase().contains(&profession_filter))
+            .map(|name| h::ListBoxItem::new(name, name))
+            .collect()
+        } else {
+            Vec::new()
+        };
+        let muted = cx.colors().muted;
+        let copy = |text: &'static str| {
+            gpui::div()
+                .text_size(px(14.))
+                .line_height(px(20.))
+                .text_color(muted)
+                .child(text)
+        };
+        let centered = |panel: gpui::Div| panel.max_w(px(420.)).right_0().mx(gpui::auto());
         let selected_profession = self.demo_text_value("sheet-profession");
         let controlled_open = self.demo_overlay("sheet-controlled");
         component_doc_page!(
@@ -54,85 +327,82 @@ impl Gallery {
                 ),
                 (
                     "Placements",
-                    col([
+                    gpui::div().flex().flex_wrap().max_w_full().gap(px(16.)).children([
                         (
                             "sheet-bottom",
-                            "sheet-bottom-open",
+                            "Bottom",
                             "sheet-bottom-close",
                             h::DrawerPlacement::Bottom
                         ),
                         (
                             "sheet-top",
-                            "sheet-top-open",
+                            "Top",
                             "sheet-top-close",
                             h::DrawerPlacement::Top
                         ),
                         (
                             "sheet-left",
-                            "sheet-left-open",
+                            "Left",
                             "sheet-left-close",
                             h::DrawerPlacement::Left
                         ),
                         (
                             "sheet-right",
-                            "sheet-right-open",
+                            "Right",
                             "sheet-right-close",
                             h::DrawerPlacement::Right
                         ),
                     ]
                     .into_iter()
-                    .map(|(key, trigger, close, placement)| h::Sheet::new(key)
-                        .title(format!("{placement:?} sheet"))
+                    .map(|(key, label, close, placement)| h::Sheet::new(key)
+                        .title(format!("{label} Sheet"))
                         .placement(placement)
+                        .backdrop(h::Backdrop::Blur)
                         .default_open(self.demo_overlay(key))
-                        .trigger(h::Button::new(trigger).label(format!("Open {placement:?}")))
+                        .trigger(h::Button::new(el_id(format!("{key}-open"))).label(label).variant(Variant::Secondary))
                         .close_trigger(h::CloseButton::new(close))
-                        .child("Drag the handle or use the close control.")
-                        .into_any_element())
-                    .collect())
+                        .child(gpui::div().text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted)
+                            .child(format!("This sheet slides in from the {} edge of the screen with a smooth spring-like animation.", label.to_lowercase())))
+                        .close_child(h::Button::new(el_id(format!("{key}-cancel"))).label("Cancel").variant(Variant::Secondary))
+                        .close_child(h::Button::new(el_id(format!("{key}-done"))).label("Done").variant(Variant::Secondary))
+                    )).into_any_element()
                 ),
                 (
                     "Snap Points",
-                    col(vec![h::Sheet::new("sheet-snap")
+                    h::Sheet::new("sheet-snap")
                         .title("Snap Points")
                         .default_open(self.demo_overlay("sheet-snap"))
-                        .trigger(h::Button::new("sheet-snap-trigger").label("Open sheet"))
-                        .close_trigger(h::CloseButton::new("sheet-snap-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-snap-done").label("Done"))
-                        .snap_points([160., 320.])
-                        .into_any_element()])
+                        .trigger(h::Button::new("sheet-snap-trigger").label("Snap Points").variant(Variant::Secondary))
+                        .snap_points([148., 355.])
+                        .child(gpui::div().flex().flex_col().gap(px(16.)).child(copy("This sheet opens at 148px and snaps again at 355px. Dragging past the last detent reveals the full sheet, and the backdrop fades in after that point."))
+                            .child(copy("Swipe up to reveal more content and fade the backdrop in."))
+                            .children((2..=6).map(|level| gpui::div().text_size(px(14.)).line_height(px(20.))
+                                .text_color(muted).child(format!("More content at this level ({level}).")))))
+                        .into_any_element()
                 ),
                 (
                     "Snap Points (Sequential)",
-                    col(vec![h::Sheet::new("sheet-sequential")
-                        .title("Snap Points (Sequential)")
+                    h::Sheet::new("sheet-sequential")
+                        .title("Snap points")
                         .default_open(self.demo_overlay("sheet-sequential"))
-                        .trigger(h::Button::new("sheet-sequential-trigger").label("Open sheet"))
-                        .close_trigger(h::CloseButton::new("sheet-sequential-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-sequential-done").label("Done"))
-                        .snap_points([140., 280., 420.])
-                        .into_any_element()])
+                        .trigger(h::Button::new("sheet-sequential-trigger").label("Sequential Snap Points").variant(Variant::Secondary))
+                        .snap_points([148., 355.])
+                        .child(copy("A swipe can move across several detents. Full height is the end of the gesture, so it is not listed as its own snap point."))
+                        .into_any_element()
                 ),
                 (
                     "Snap Points (Custom Fade)",
-                    col(vec![h::Sheet::new("sheet-fade")
-                        .title("Snap Points (Custom Fade)")
+                    h::Sheet::new("sheet-fade")
+                        .title("Backdrop fade")
                         .default_open(self.demo_overlay("sheet-fade"))
-                        .trigger(h::Button::new("sheet-fade-trigger").label("Open sheet"))
-                        .close_trigger(h::CloseButton::new("sheet-fade-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-fade-done").label("Done"))
-                        .snap_points([
-                            h::SheetSnapPoint::Fraction(0.25),
-                            h::SheetSnapPoint::Fraction(0.5)
-                        ])
-                        .into_any_element()])
+                        .trigger(h::Button::new("sheet-fade-trigger").label("Custom Fade Index").variant(Variant::Secondary))
+                        .snap_points([150., 300., 450.])
+                        .child(copy("The backdrop stays clear through the snap points and fades in only after the last detent, as the sheet opens to its full height."))
+                        .into_any_element()
                 ),
                 (
                     "Backdrop Variants",
-                    col([
+                    overlay_row([
                         (
                             "sheet-opaque",
                             "sheet-opaque-open",
@@ -154,167 +424,201 @@ impl Gallery {
                     ]
                     .into_iter()
                     .map(|(key, trigger, close, backdrop)| h::Sheet::new(key)
-                        .title(format!("{backdrop:?} backdrop"))
+                        .title(format!("Backdrop: {}", backdrop.label()))
                         .backdrop(backdrop)
                         .default_open(self.demo_overlay(key))
-                        .trigger(h::Button::new(trigger).label(format!("Open {backdrop:?}")))
+                        .trigger(h::Button::new(trigger).label(backdrop.label()).variant(Variant::Secondary))
                         .close_trigger(h::CloseButton::new(close))
-                        .child("Backdrop appearance.")
-                        .into_any_element())
-                    .collect())
+                        .child(h::a11y::static_text(el_id(format!("{key}-copy")),
+                            format!("This sheet uses the {} backdrop variant.", backdrop.label().to_ascii_lowercase()), cx)
+                            .text_size(px(14.)).text_color(cx.colors().muted).whitespace_normal())
+                        .close_child(h::Button::new(el_id(format!("{key}-done"))).label("Close").full_width(true))
+                        .into_any_element()))
                 ),
                 (
                     "Non-Dismissable",
-                    col(vec![h::Sheet::new("sheet-non-dismissable")
-                        .title("Non-Dismissable")
+                    h::Sheet::new("sheet-non-dismissable")
+                        .title("Confirm Action")
                         .default_open(self.demo_overlay("sheet-non-dismissable"))
-                        .trigger(
-                            h::Button::new("sheet-non-dismissable-trigger").label("Open sheet")
-                        )
-                        .close_trigger(h::CloseButton::new("sheet-non-dismissable-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-non-dismissable-done").label("Done"))
+                        .trigger(h::Button::new("sheet-non-dismissable-trigger").label("Important Action").variant(Variant::Secondary))
                         .is_dismissible(false)
-                        .into_any_element()])
+                        .sx(centered)
+                        .child(copy("This sheet cannot be dismissed by clicking outside or dragging. You must use one of the buttons below."))
+                        .close_child(h::Button::new("sheet-non-dismissable-cancel").label("Cancel").variant(Variant::Secondary))
+                        .close_child(h::Button::new("sheet-non-dismissable-done").label("Confirm").variant(Variant::Secondary))
+                        .into_any_element()
                 ),
                 (
                     "Scrollable Content",
-                    col(vec![h::Sheet::new("sheet-scroll")
-                        .title("Scrollable Content")
+                    h::Sheet::new("sheet-scroll")
+                        .title("Terms & Conditions")
                         .default_open(self.demo_overlay("sheet-scroll"))
-                        .trigger(h::Button::new("sheet-scroll-trigger").label("Open sheet"))
+                        .trigger(h::Button::new("sheet-scroll-trigger").label("Terms & Conditions").variant(Variant::Secondary))
                         .close_trigger(h::CloseButton::new("sheet-scroll-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-scroll-done").label("Done"))
-                        .snap_points([200.])
-                        .child(
-                            gpui::div().flex().flex_col().children(
-                                (0..40).map(|index| gpui::div()
-                                    .h(px(32.))
-                                    .child(format!("Row {index}")))
-                            )
-                        )
-                        .into_any_element()])
+                        .sx(centered)
+                        .child(gpui::div().flex().flex_col().gap(px(12.)).children((1..=20).map(|index|
+                            gpui::div().flex_shrink_0().text_size(px(14.)).line_height(px(20.)).text_color(muted)
+                                .child(format!("Paragraph {index}: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam pulvinar risus non risus hendrerit venenatis. Pellentesque sit amet hendrerit risus, sed porttitor quam. Donec nec vestibulum libero.")))))
+                        .close_child(h::Button::new("sheet-scroll-cancel").label("Decline").variant(Variant::Secondary))
+                        .close_child(h::Button::new("sheet-scroll-done").label("Accept").variant(Variant::Secondary))
+                        .into_any_element()
                 ),
                 (
                     "With Form",
-                    col(vec![h::Sheet::new("sheet-form")
-                        .title("With Form")
+                    h::Sheet::new("sheet-form")
+                        .title("Edit Profile")
                         .default_open(self.demo_overlay("sheet-form"))
-                        .trigger(h::Button::new("sheet-form-trigger").label("Open sheet"))
+                        .trigger(h::Button::new("sheet-form-trigger").label("Edit Profile").variant(Variant::Secondary))
                         .close_trigger(h::CloseButton::new("sheet-form-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-form-done").label("Done"))
-                        .child(
-                            h::TextField::new(self.demo_text("sheet-name", "", cx))
-                                .label("Name")
-                                .variant(FieldVariant::Secondary)
-                        )
-                        .into_any_element()])
+                        .placement(h::DrawerPlacement::Right)
+                        .sx(|panel| panel.w(px(400.)).max_w_full())
+                        .child(gpui::div().flex().flex_col().gap(px(16.))
+                            .child(h::TextField::new(self.demo_text("sheet-name", "", cx))
+                                .name("name").label("Name").placeholder("Enter your name")
+                                .variant(FieldVariant::Secondary).full_width())
+                            .child(h::TextField::new(self.demo_text("sheet-email", "", cx))
+                                .name("email").label("Email").placeholder("Enter your email")
+                                .input_type(h::InputType::Email).variant(FieldVariant::Secondary).full_width())
+                            .child(h::TextField::new(self.demo_text("sheet-bio", "", cx))
+                                .name("bio").label("Bio").placeholder("Tell us about yourself")
+                                .variant(FieldVariant::Secondary).full_width()))
+                        .close_child(h::Button::new("sheet-form-cancel").label("Cancel").variant(Variant::Secondary))
+                        .close_child(h::Button::new("sheet-form-done").label("Save Changes").variant(Variant::Secondary))
+                        .into_any_element()
                 ),
                 (
                     "Detached",
-                    col(vec![h::Sheet::new("sheet-detached")
-                        .title("Detached")
-                        .default_open(self.demo_overlay("sheet-detached"))
-                        .trigger(h::Button::new("sheet-detached-trigger").label("Open sheet"))
-                        .close_trigger(h::CloseButton::new("sheet-detached-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-detached-done").label("Done"))
-                        .is_detached(true)
-                        .into_any_element()])
+                    overlay_row([
+                        ("sheet-detached", "Bottom", h::DrawerPlacement::Bottom),
+                        ("sheet-detached-top", "Top", h::DrawerPlacement::Top),
+                        ("sheet-detached-left", "Left", h::DrawerPlacement::Left),
+                        ("sheet-detached-right", "Right", h::DrawerPlacement::Right),
+                    ].into_iter().map(|(key, label, placement)| {
+                        h::Sheet::new(key)
+                            .title(format!("Detached {}", label.to_lowercase()))
+                            .placement(placement).is_detached(true)
+                            .default_open(self.demo_overlay(key))
+                            .trigger(h::Button::new(el_id(format!("{key}-trigger"))).label(label).variant(Variant::Secondary))
+                            .sx(|panel| match placement {
+                                h::DrawerPlacement::Bottom | h::DrawerPlacement::Top =>
+                                    panel.max_w(px(420.)).right(px(8.)).mx(gpui::auto()),
+                                _ => panel.max_w(px(310.)),
+                            })
+                            .child(copy("The sheet floats away from the viewport edge with rounded corners on all sides."))
+                            .into_any_element()
+                    }))
                 ),
                 (
                     "Controlled State",
-                    col(vec![h::Sheet::new("sheet-controlled")
-                        .title("Controlled State")
-                        .default_open(self.demo_overlay("sheet-controlled"))
-                        .trigger(h::Button::new("sheet-controlled-trigger").label("Open sheet"))
-                        .close_trigger(h::CloseButton::new("sheet-controlled-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-controlled-done").label("Done"))
-                        .is_open(controlled_open)
-                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                            this.set_demo_flag("sheet-controlled", *open);
-                            cx.notify();
-                        }))
-                        .into_any_element()])
+                    gpui::div().flex().items_center().gap(px(12.))
+                        .child(h::Sheet::new("sheet-controlled")
+                            .title("Controlled Sheet")
+                            .trigger(h::Button::new("sheet-controlled-trigger").label("Open Sheet")
+                                .size(Size::Sm).variant(Variant::Secondary))
+                            .close_trigger(h::CloseButton::new("sheet-controlled-close"))
+                            .child(h::a11y::static_text("sheet-control-body",
+                                "This sheet is controlled via isOpen and onOpenChange props. The parent manages the state externally.", cx)
+                                .text_size(px(14.)).line_height(px(20.)).text_color(cx.colors().muted).whitespace_normal())
+                            .close_child(h::Button::new("sheet-controlled-done").label("Close"))
+                            .is_open(controlled_open)
+                            .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                                this.set_demo_flag("sheet-controlled", *open);
+                                cx.notify();
+                            })))
+                        .child(h::Button::new("sheet-controlled-toggle").label("Toggle")
+                            .size(Size::Sm).variant(Variant::Secondary)
+                            .on_press(cx.listener(move |this, _, _, cx| {
+                                this.set_demo_flag("sheet-controlled", !controlled_open);
+                                cx.notify();
+                            })))
+                        .child(overlay_status("sheet-controlled", controlled_open, cx))
+                        .into_any_element()
                 ),
                 (
                     "Handle Only",
-                    col(vec![h::Sheet::new("sheet-handle")
-                        .title("Handle Only")
+                    h::Sheet::new("sheet-handle")
+                        .title("Swipe the sheet")
                         .default_open(self.demo_overlay("sheet-handle"))
-                        .trigger(h::Button::new("sheet-handle-trigger").label("Open sheet"))
+                        .trigger(h::Button::new("sheet-handle-trigger").label("Handle Only").variant(Variant::Secondary))
                         .close_trigger(h::CloseButton::new("sheet-handle-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-handle-done").label("Done"))
-                        .snap_points([180.])
-                        .handle(
-                            gpui::div()
-                                .h(px(4.8))
-                                .w(px(32.))
-                                .rounded_full()
-                                .bg(cx.colors().muted)
-                        )
-                        .into_any_element()])
+                        .sx(centered)
+                        .child(copy("The handle is a visual grip. Swipe anywhere on the sheet until it is fully expanded. After that, the body scrolls instead of moving the sheet."))
+                        .close_child(h::Button::new("sheet-handle-done").label("Done").variant(Variant::Secondary))
+                        .into_any_element()
                 ),
                 (
                     "Nested Sheets",
-                    col(vec![h::Sheet::new("sheet-nested")
-                        .title("Nested Sheets")
+                    h::Sheet::new("sheet-nested")
+                        .title("Parent Sheet")
                         .default_open(self.demo_overlay("sheet-nested"))
-                        .trigger(h::Button::new("sheet-nested-trigger").label("Open sheet"))
+                        .trigger(h::Button::new("sheet-nested-trigger").label("Open Parent Sheet").variant(Variant::Secondary))
                         .close_trigger(h::CloseButton::new("sheet-nested-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-nested-done").label("Done"))
-                        .nested_child(
-                            h::Sheet::new("sheet-nested-child")
-                                .title("Nested sheet")
-                                .trigger(
-                                    h::Button::new("sheet-child-trigger")
-                                        .label("Open nested sheet")
-                                )
-                                .close_trigger(h::CloseButton::new("sheet-child-close"))
-                                .child("Focus returns to the parent when this sheet closes.")
-                        )
-                        .into_any_element()])
+                        .sx(|panel| centered(panel).h(px(320.)))
+                        .child(copy("This is the parent sheet. Open a nested sheet from here — the parent will scale down and the child slides on top.").mb(px(16.)))
+                        .nested_child(h::Sheet::new("sheet-nested-child")
+                            .title("Nested Sheet")
+                            .sx(|panel| centered(panel).h(px(320.)))
+                            .trigger(h::Button::new("sheet-child-trigger").label("Open Nested Sheet")
+                                .variant(Variant::Secondary).full_width(true))
+                            .close_trigger(h::CloseButton::new("sheet-child-close"))
+                            .child(copy("This is a nested sheet that sits on top of the parent. Drag it down to dismiss and return to the parent sheet.").mb(px(16.)))
+                            .close_child(h::Button::new("sheet-child-back").label("Back").variant(Variant::Secondary))
+                            .nested_child(h::Sheet::new("sheet-grandchild")
+                                .title("Third Level")
+                                .sx(|panel| centered(panel).h(px(320.)))
+                                .trigger(h::Button::new("sheet-deeper").label("Go Deeper")
+                                    .variant(Variant::Secondary).full_width(true))
+                                .close_trigger(h::CloseButton::new("sheet-grandchild-close"))
+                                .child(copy("Three levels deep! Each parent sheet scales down as the next one opens, creating a stacking effect."))
+                                .close_child(h::Button::new("sheet-grandchild-done").label("Close").full_width(true))))
+                        .into_any_element()
                 ),
                 (
                     "Professions Picker",
-                    col(vec![h::Sheet::new("sheet-professions")
-                        .title("Professions Picker")
-                        .default_open(self.demo_overlay("sheet-professions"))
-                        .trigger(h::Button::new("sheet-professions-trigger").label(
-                            if selected_profession.is_empty() {
-                                "Choose profession".to_owned()
+                    gpui::div().flex().flex_col().items_center().gap(px(12.))
+                        .child(h::Sheet::new("sheet-professions")
+                            .aria_label("Choose Occupation")
+                            .trigger(h::Button::new("sheet-professions-trigger")
+                                .label("Choose Occupation").variant(Variant::Secondary))
+                            .is_open(self.demo_overlay("sheet-professions"))
+                            .on_open_change(cx.listener(|this, open: &bool, _, cx| {
+                                this.set_demo_flag("sheet-professions", *open);
+                                if !open {
+                                    this.demo_text["sheet-profession-search"].update(cx, |field, cx| {
+                                        field.set_value("");
+                                        cx.notify();
+                                    });
+                                }
+                                cx.notify();
+                            }))
+                            .sx(centered)
+                            .snap_points([355.])
+                            .child(h::SearchField::new(profession_query)
+                                .placeholder("Search").variant(FieldVariant::Secondary).full_width()
+                                .on_change(cx.listener(|_, _: &str, _, cx| cx.notify())))
+                            .child(if professions.is_empty() {
+                                copy("No occupations found.").min_h(px(128.)).flex().items_center().justify_center().into_any_element()
                             } else {
-                                selected_profession.clone()
-                            }
-                        ))
-                        .is_open(self.demo_overlay("sheet-professions"))
-                        .on_open_change(cx.listener(|this, open: &bool, _, cx| {
-                            this.set_demo_flag("sheet-professions", *open);
-                            cx.notify();
-                        }))
-                        .close_trigger(h::CloseButton::new("sheet-professions-close"))
-                        .child("Drag the handle to expand, change snap position, or dismiss.")
-                        .close_child(h::Button::new("sheet-professions-done").label("Done"))
-                        .snap_points([355.])
-                        .child(
-                            h::SearchField::new(profession_query.clone())
-                                .placeholder("Search professions")
-                        )
-                        .child(
-                            h::ListBox::new("sheet-profession-list", professions.clone())
-                                .row_height(px(36.))
-                                .on_action(cx.listener(|this, key: &SharedString, _, cx| {
-                                    this.set_demo_text_value("sheet-profession", key.to_string());
-                                    this.set_demo_flag("sheet-professions", false);
-                                    cx.notify();
-                                }))
-                        )
-                        .into_any_element()])
+                                h::ListBox::new("sheet-profession-list", professions)
+                                    .aria_label("Occupations")
+                                    .row_height(px(36.))
+                                    .selection_mode(SelectionMode::Single)
+                                    .on_action(cx.listener(|this, key: &SharedString, _, cx| {
+                                        this.set_demo_text_value("sheet-profession", key.to_string());
+                                        this.set_demo_flag("sheet-professions", false);
+                                        this.demo_text["sheet-profession-search"].update(cx, |field, cx| {
+                                            field.set_value("");
+                                            cx.notify();
+                                        });
+                                        cx.notify();
+                                    })).into_any_element()
+                            }))
+                        .child(gpui::div().flex().gap(px(4.)).text_size(px(14.)).line_height(px(20.))
+                            .text_color(muted).child("Selected:")
+                            .when(!selected_profession.is_empty(), |row| row.child(gpui::div()
+                                .font_weight(gpui::FontWeight::MEDIUM).text_color(cx.colors().foreground)
+                                .child(selected_profession))))
+                        .into_any_element()
                 ),
             ],
             cx

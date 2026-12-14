@@ -224,6 +224,30 @@ fn combo_box_chevron_open_shows_all_items_for_an_input_trigger(cx: &mut TestAppC
 }
 
 #[gpui::test]
+fn combo_box_custom_trigger_reports_open_and_keeps_the_button(cx: &mut TestAppContext) {
+    let seen = Rc::new(RefCell::new(Vec::new()));
+    let states = seen.clone();
+    let state = combo_state(cx);
+    let cx = open_host(cx, move || {
+        let states = states.clone();
+        ComboBox::new(state.clone(), keyed(&["Cat", "Dog"]))
+            .menu_trigger(MenuTrigger::Manual)
+            .trigger_indicator(move |open| {
+                states.borrow_mut().push(open);
+                gpui::div()
+                    .child(if open { "−" } else { "+" })
+                    .into_any_element()
+            })
+            .into_any_element()
+    });
+    assert_eq!(seen.borrow().last(), Some(&false));
+    click(cx, 298., 18.);
+    assert_eq!(seen.borrow().last(), Some(&true));
+    press(cx, "escape");
+    assert_eq!(seen.borrow().last(), Some(&false));
+}
+
+#[gpui::test]
 fn combo_box_manual_trigger_ignores_typing(cx: &mut TestAppContext) {
     let changes = events();
     let recorded = changes.clone();

@@ -84,6 +84,31 @@ fn switch_read_only_ignores_pointer_press(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn switch_custom_track_swaps_thumb_icons_on_toggle(cx: &mut TestAppContext) {
+    let cx = open_host(cx, || {
+        Switch::new("custom-track")
+            .size(Size::Lg)
+            .default_selected(true)
+            .selected_bg(gpui::black().alpha(0.8))
+            .thumb_icons(
+                gpui::div()
+                    .size(px(12.))
+                    .debug_selector(|| "thumb-off".into()),
+                gpui::div()
+                    .size(px(12.))
+                    .debug_selector(|| "thumb-on".into()),
+            )
+            .into_any_element()
+    });
+    assert!(cx.debug_bounds("thumb-on").is_some());
+    assert!(cx.debug_bounds("thumb-off").is_none());
+    click(cx, 24., 12.);
+    flush_frame(cx);
+    assert!(cx.debug_bounds("thumb-off").is_some());
+    assert!(cx.debug_bounds("thumb-on").is_none());
+}
+
+#[gpui::test]
 fn switch_label_row_toggles_once(cx: &mut TestAppContext) {
     let changes = events();
     let recorded = changes.clone();
@@ -462,7 +487,7 @@ fn radio_indicator_receives_field_state_and_reacts_to_selection(cx: &mut TestApp
         .iter()
         .any(|state| { state == "Pro plan:selected=false:invalid=true:required=true" }));
 
-    click(cx, 48., 46.);
+    click(cx, 48., 62.);
     flush_frame(cx);
     assert!(recorded
         .borrow()
@@ -491,11 +516,11 @@ fn per_radio_field_error_is_outside_the_clickable_content(cx: &mut TestAppContex
 
     // The error is a sibling below Radio.Content and must not inherit its
     // click listener.
-    click(cx, 80., 31.);
+    click(cx, 80., 47.);
     assert!(recorded.borrow().is_empty());
 
     // Its 16px line plus the 4px radio gap moves the second option down.
-    click(cx, 48., 60.);
+    click(cx, 48., 76.);
     assert_eq!(recorded.borrow().as_slice(), ["pro"]);
 }
 
@@ -849,7 +874,7 @@ fn radio_group_read_only_pointer_moves_focus_without_selection(cx: &mut TestAppC
         .into_any_element()
     });
 
-    click(cx, 48., 46.);
+    click(cx, 48., 62.);
     flush_frame(cx);
     assert_eq!(
         selected_seen.borrow().as_str(),
@@ -936,7 +961,7 @@ fn radio_option_value_drives_callback_and_form_not_visible_label(cx: &mut TestAp
     });
 
     assert!(labels_seen.borrow().iter().any(|label| label == "Pro plan"));
-    click(cx, 48., 46.);
+    click(cx, 48., 62.);
     assert_eq!(changed.borrow().as_slice(), ["pro"]);
 }
 
@@ -961,7 +986,7 @@ fn radio_option_disabled_is_skipped_by_arrows_and_pointer(cx: &mut TestAppContex
 
     press(cx, "tab");
     press(cx, "down");
-    click(cx, 8., 46.);
+    click(cx, 8., 62.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["three"],
@@ -1897,7 +1922,8 @@ fn choice_content_keeps_twenty_pixel_lines(cx: &mut TestAppContext) {
                     .size
                     .height,
                 px(match kind {
-                    3 => 56.,
+                    1 => 16. + 40., // Vertical groups add 16px above their rows.
+                    3 => 16. + 56.,
                     _ => 40.,
                 }),
                 "pinned label/description lines; kind={kind}, host={leading:?}"

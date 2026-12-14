@@ -518,6 +518,36 @@ fn form_two_invalid_fields_report_both_then_valid_submit(cx: &mut TestAppContext
 }
 
 #[gpui::test]
+fn form_server_errors_delivery_leaves_no_trailing_gap(cx: &mut TestAppContext) {
+    let input = cx.new(|cx| InputState::with_value(cx, "Ada"));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                Form::new()
+                    .field(FormField::text(input.clone()))
+                    .child(Input::new(input.clone()).name("name"))
+                    .child(
+                        gpui::div()
+                            .size(px(20.))
+                            .debug_selector(|| "end-of-form".to_owned()),
+                    ),
+            )
+            .child(
+                gpui::div()
+                    .size(px(20.))
+                    .debug_selector(|| "after-form".to_owned()),
+            )
+            .into_any_element()
+    });
+    let last = cx.debug_bounds("end-of-form").expect("last child");
+    let after = cx.debug_bounds("after-form").expect("following sibling");
+    assert_eq!(last.origin.y, px(36. + 16.));
+    assert_eq!(after.origin.y, last.origin.y + last.size.height);
+}
+
+#[gpui::test]
 fn form_server_errors_route_by_name_and_block_native_submit(cx: &mut TestAppContext) {
     // v3: `validationErrors` is a `ValidationErrors` record — server-side
     // errors "mapped by field name. Displayed immediately and cleared when

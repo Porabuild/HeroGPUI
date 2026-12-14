@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "kind": "wasm-smoke",
+  "recorded_on": "2026-12-13",
+  "artifact": {
+    "inputsSha256": "c41c021381dcc1cea24a6eb1f43ae94d381dc96b439f772ff283a683f0a7bdc1",
+    "artifactSha256": "a72624d8af9568bf26a53fbd6c42b8a5417036cd42ff3d38b04126f5e9cb4896",
+    "glueSha256": "3e67999bb74f5ce5501d88490a8468890b3848dae00ef75671048547d2ed213f",
+    "commit": null,
+    "source": "local"
+  },
+  "browser": "Chrome/159.0.8154.59",
+  "requestedAngleBackend": "metal",
+  "platform": "darwin-arm64",
+  "stillMotion": "reduce",
+  "stage": "plain",
+  "timeFieldLocalTime": "12:00:00",
+  "viewport": "360x640@2",
+  "boot_ms": 270,
+  "checks": [
+    {
+      "name": "boot",
+      "result": "pass",
+      "detail": "270 ms"
+    },
+    {
+      "name": "blank-baseline",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "motion:button/Loading",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "pointer-exit:button/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "accessibility:live-controls",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:input/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:text-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:text-area/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:search-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "text-input:number-field/Usage",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:table-horizontal",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:scroll-shadow-horizontal",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:scroll-shadow-shift",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:table-shift",
+      "result": "pass",
+      "detail": null
+    },
+    {
+      "name": "wheel:page-vertical",
+      "result": "pass",
+      "detail": null
+    }
+  ],
+  "examples": [
+    {
+      "id": "gallery/tag-group/usage",
+      "story": "tag-group",
+      "section": "Usage",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "2c4c662b6b70c01a10e866899fba932e7eca1fd3ed2943c3664a673450144c74",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/sizes",
+      "story": "tag-group",
+      "section": "Sizes",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "3fc9a1f75853f637405882ffc5e4f89ee3802f34bbdcc3d629e02ac779dc5c1a",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/variants",
+      "story": "tag-group",
+      "section": "Variants",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "51fbfab5fe8702d6989c6eb247aabea12b07104b50084ae54b94df6703e19b78",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/disabled",
+      "story": "tag-group",
+      "section": "Disabled",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "58957c8823e5f839d9bd77557a181ab1775ee5f189c6174ef152843a18db0cc6",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/selection-modes",
+      "story": "tag-group",
+      "section": "Selection Modes",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "a353e9da56b40df5fd8e8db8dce60caab174e8896a2033b1b6a1c9bc917b6261",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/controlled",
+      "story": "tag-group",
+      "section": "Controlled",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "fe227a172ddc908ea1fa1e04a66133d67f1ec871b16c98f789dbff5b9eceb215",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/with-error-message",
+      "story": "tag-group",
+      "section": "With Error Message",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "f4faec18be1ddd42ddc1ddc530be231054fc00753e4558e4e30b3d8241e91ee5",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/with-list-data",
+      "story": "tag-group",
+      "section": "With List Data",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "cae2b978f22c5650d12d3fde92c58a48da815c8ac14b730ec9fe558b99086847",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/with-prefix",
+      "story": "tag-group",
+      "section": "With Prefix",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "02ca81921bc6caa71e53649109273ce1e432507b5266ed7e2864fd94138f1a5c",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/with-remove-button",
+      "story": "tag-group",
+      "section": "With Remove Button",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "e9a2ca80e7cdc512439418403582d3a83fe67658205f505ad34c33d0916088ff",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/hover-colour",
+      "story": "tag-group",
+      "section": "Hover Colour",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "dafbe9f27d5fe7de09615bf5cea89e1c5480b5b71c4a8197d7aeff67ddf9f3b8",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/transitions",
+      "story": "tag-group",
+      "section": "Transitions",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "189b5c11ba95b6d26574b39bc82b2b850caa65b9bd8d29f6e6c997d56b69a030",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/disallow-empty-selection",
+      "story": "tag-group",
+      "section": "Disallow Empty Selection",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "b88c2d7313426c72c7f8dde92c97eded30e73f3f7611d1255041fea6b36871cb",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/escape-key-behavior",
+      "story": "tag-group",
+      "section": "Escape Key Behavior",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "a62fbde3164e689f95a05c601cfab2e4db575202ef6108ce153340f3eac42775",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/removable",
+      "story": "tag-group",
+      "section": "Removable",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "bf4e3ee271685147925b14d416bf2ec5fb6339550721e0868ad47a35d8c99118",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/selectable",
+      "story": "tag-group",
+      "section": "Selectable",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "7197034662d175a9a4583210f5eecc651836997f173ae3945c5a5e632bfea582",
+      "detail": null
+    },
+    {
+      "id": "gallery/tag-group/styling-overrides",
+      "story": "tag-group",
+      "section": "Styling Overrides",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "1b6561684f82a1e801ba57289b5df98907edea5fa3b83892b8f52ee3ae14e17e",
+      "detail": null
+    },
+    {
+      "id": "gallery/color-picker/usage",
+      "story": "color-picker",
+      "section": "Usage",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "8d42a5759c6089c6acca5b97613d09aaf42c709e1bbb40126b8aaca29722279c",
+      "detail": null
+    },
+    {
+      "id": "gallery/color-picker/controlled",
+      "story": "color-picker",
+      "section": "Controlled",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "0404c3ecc20cd8d193e82676e73af68be6005ff9a059bb46433a471846e46b0d",
+      "detail": null
+    },
+    {
+      "id": "gallery/color-picker/with-swatches",
+      "story": "color-picker",
+      "section": "With Swatches",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "c0713fe9e79d3f5750422b6d22352ee2e6477d97b8812b8f41f079d2a67509c7",
+      "detail": null
+    },
+    {
+      "id": "gallery/color-picker/with-fields",
+      "story": "color-picker",
+      "section": "With Fields",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "6b21f099242259116d54e28eb75627b6dd9fe052446f118ff11692c743ce0bd1",
+      "detail": null
+    },
+    {
+      "id": "gallery/color-picker/with-sliders",
+      "story": "color-picker",
+      "section": "With Sliders",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "c28358e7ba887419f031bbf00e3ddf192d30d4a295e88aa43d1aaac863fd302f",
+      "detail": null
+    },
+    {
+      "id": "gallery/color-picker/open-placement",
+      "story": "color-picker",
+      "section": "Open / Placement",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "99f02401c7321729f401a69c0018a43dfa55bfc275e93bb317ce6dc9874c3df3",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/usage",
+      "story": "tabs",
+      "section": "Usage",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "0da7cd568bc2e47260ba1a19a23a9728304975175c8acfc2613338c5dc2c1502",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/vertical",
+      "story": "tabs",
+      "section": "Vertical",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "15c53d68b885de8a2735eeeb0abec36e5dcf68284127c088595ec8ae923e343e",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/overflow",
+      "story": "tabs",
+      "section": "Overflow",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "b708d996258eef95a295bab879fc5206826d5a8ce2d08bd6bd4334c75586b5ef",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/disabled-tab",
+      "story": "tabs",
+      "section": "Disabled Tab",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "8e25613f61c69174d158a1522d2c11923bc6b35c163b73715941fcf6850a8956",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/with-separator",
+      "story": "tabs",
+      "section": "With Separator",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "b4e0c78770bfc49d3985d0ce0436f4978f0e15c110df5e261d6a7c219e5b8db6",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/secondary-variant",
+      "story": "tabs",
+      "section": "Secondary Variant",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "713390696b257e3e71b0139ad3336895fe495bd41468d2c4d28e8fa54ea77944",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/secondary-variant-vertical",
+      "story": "tabs",
+      "section": "Secondary Variant Vertical",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "532bcb2725405df6a0a8cd8103321f154e4b772248d3338bd86c88996c260647",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/alignment",
+      "story": "tabs",
+      "section": "Alignment",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "04deff2954bb87ba24c142a859c07f7270dcd99a0f39732d1867fed5770d0083",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/label-size",
+      "story": "tabs",
+      "section": "Label Size",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "8ad6c62b9a859d6b77c5776b0d20ce9b819c6273f5ef0359ddeb96e6f5f9da30",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/sizes",
+      "story": "tabs",
+      "section": "Sizes",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "e7071ac84079a1c35a1840f6e05e758833d59e13c0216b1089add22e2a1cbf1c",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/vertical-tab-width",
+      "story": "tabs",
+      "section": "Vertical Tab Width",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "0f285c9034b972a3557cbc93858bfd084c266f2130bb752179b022321b11f95d",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/wrapping-labels",
+      "story": "tabs",
+      "section": "Wrapping Labels",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "dda7af438d1f273affb5b38029521726d24247e74df4a3526a38f15b0f25b4f2",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/full-width",
+      "story": "tabs",
+      "section": "Full Width",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "d26437c8ed7c64440c5582356195c5de23297b31efbaecb11e4d8704ce41b4bf",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/icon-only-segmented-control",
+      "story": "tabs",
+      "section": "Icon-Only Segmented Control",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "1bb2f474e6f9b517b89a6df6aeb59f056ea03740fcfa1683633e1d468b91abed",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/icon-only-toolbar-segments",
+      "story": "tabs",
+      "section": "Icon-Only Toolbar Segments",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "7ef50958d1ac02611466135eb1f1b2608977bd654a81071ff6288b94dcce153f",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/primary",
+      "story": "tabs",
+      "section": "Primary",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "782d987743e3230b448ad28cf4062a47e760444c400db35d5a8f81d1c6683c13",
+      "detail": null
+    },
+    {
+      "id": "gallery/tabs/sidebar",
+      "story": "tabs",
+      "section": "Sidebar",
+      "light": "pass",
+      "dark": "pass",
+      "screenshot_sha256": "413c372c5f1168df86010d6063540b92ce5f22166c7b888804314f600d304ffa",
+      "detail": null
+    }
+  ],
+  "allowlist": {},
+  "summary": {
+    "examples": 40,
+    "passed": 40,
+    "failed": 0,
+    "checks_failed": 0
+  }
+}

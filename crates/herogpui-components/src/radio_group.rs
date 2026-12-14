@@ -1,5 +1,6 @@
 //! RadioGroup — port of `@heroui/radio`.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use std::{cell::RefCell, rc::Rc};
 
 use gpui::{prelude::*, px, App, IntoElement, Pixels, RenderOnce, SharedString, Styled, Window};
@@ -147,6 +148,7 @@ pub struct RadioGroup {
     /// [`Self::form_field`].
     name: Option<SharedString>,
     id: gpui::ElementId,
+    aria_label: Option<SharedString>,
     options: Vec<RadioOption>,
     /// Mirrors the current value, validity, successful state, focus and reset
     /// behavior for a live [`crate::form::FormField`].
@@ -191,9 +193,44 @@ pub struct RadioGroup {
     full_width: bool,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
+    options_sx: Option<Box<gpui::StyleRefinement>>,
+    option_layout: Option<OptionLayout>,
+    control_size: Option<Pixels>,
 }
 
+type OptionLayout =
+    std::sync::Arc<dyn Fn(&SharedString, RadioOptionState, gpui::AnyElement) -> gpui::AnyElement>;
+
 impl RadioGroup {
+    /// Compose the clickable row from the option value, its live state
+    /// and the built-in control. Supply the visible label in the returned row.
+    /// The group retains its accessible name, keyboard handling and form value.
+    pub fn option_layout(
+        mut self,
+        render: impl Fn(&SharedString, RadioOptionState, gpui::AnyElement) -> gpui::AnyElement + 'static,
+    ) -> Self {
+        self.option_layout = Some(std::sync::Arc::new(render));
+        self
+    }
+
+    /// Style the options container independently of the group label and help.
+    pub fn options_sx(mut self, style: impl FnOnce(gpui::Div) -> gpui::Div) -> Self {
+        crate::util::refine_sx(&mut self.options_sx, style);
+        self
+    }
+
+    /// Override the control edge length without resizing the label or indicator.
+    pub fn control_size(mut self, size: impl Into<Pixels>) -> Self {
+        self.control_size = Some(size.into().max(px(1.)));
+        self
+    }
+
+    /// Names the radio group when it has no visible label.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
     /// Sets the field variant (v3 `variant`).
     pub fn variant(mut self, variant: FieldVariant) -> Self {
         self.variant = variant;
@@ -253,6 +290,7 @@ impl RadioGroup {
         Self {
             name: None,
             id: id.into(),
+            aria_label: None,
             options,
             form_state: Rc::new(RefCell::new(crate::form::LiveFormFieldState {
                 commit_validation: None,
@@ -284,6 +322,9 @@ impl RadioGroup {
             radius: None,
             full_width: false,
             sx: None,
+            options_sx: None,
+            option_layout: None,
+            control_size: None,
         }
     }
 
@@ -584,6 +625,7 @@ impl RenderOnce for RadioGroup {
         // control, which v3's own comment rounds to 6px. (8px is its *pressed*
         // size, `scale: 0.5714`.)
         let (circle, dot, text, gap) = self.size.metrics();
+        let circle = self.control_size.unwrap_or(circle);
         // The override reaches the option labels only; the control circle's
         // press box keeps the size step's metrics below.
         let label_text = self.text_size.unwrap_or(text);
@@ -592,7 +634,11 @@ impl RenderOnce for RadioGroup {
         // `gap-4` when horizontal — 16px either way.
         let mut group = match self.orientation {
             Orientation::Horizontal => gpui::div().flex().items_center().flex_wrap().gap(px(16.)),
-            Orientation::Vertical => gpui::div().flex().flex_col().gap(px(16.)),
+            Orientation::Vertical => gpui::div()
+                .flex()
+                .flex_col()
+                .gap(px(16.))
+                .when(!self.options.is_empty(), |group| group.mt(px(16.))),
         };
         // `.radio-group--secondary` is not a panel: it only repaints the
         // *control* with `--default` and drops its shadow. This used to wrap the
@@ -769,8 +815,24 @@ impl RenderOnce for RadioGroup {
             );
             let mut row = gpui::div()
                 .id(element_id::indexed(&id_prefix, "opt", i))
-                .a11y_named(a11y::Role::RadioButton, &option_name)
-                .a11y_checked(is_selected, false)
+                .map(|el| {
+                    a11y::observe(
+                        el,
+                        cx,
+                        (!row_disabled && i == cursor_index).then_some(&group_focus),
+                        |el| {
+                            el.a11y_named(a11y::Role::RadioButton, &option_name)
+                                .a11y_state(ControlState {
+                                    disabled: row_disabled,
+                                    invalid: option_invalid,
+                                    required: self.is_required,
+                                    read_only: self.is_read_only,
+                                    ..ControlState::default()
+                                })
+                                .a11y_checked(is_selected, false)
+                        },
+                    )
+                })
                 .when(!row_disabled && i == cursor_index, |r| {
                     r.track_focus(&group_focus)
                 })
@@ -785,10 +847,16 @@ impl RenderOnce for RadioGroup {
                     r.cursor(crate::util::interactive_cursor(cx))
                 })
                 .when(row_disabled, |r| r.opacity(layout.disabled_opacity))
-                .child(circle_el)
-                .child(match &self.option_content {
-                    Some(render) => render(&label, option_state),
-                    None => label.into_any_element(),
+                .map(|row| match &self.option_layout {
+                    Some(render) => row.w_full().child(render(
+                        &value,
+                        option_state,
+                        circle_el.into_any_element(),
+                    )),
+                    None => row.child(circle_el).child(match &self.option_content {
+                        Some(render) => render(&label, option_state),
+                        None => label.into_any_element(),
+                    }),
                 });
             if !row_disabled && !self.is_read_only {
                 if let Some(slot) = interaction.get(i) {
@@ -890,6 +958,9 @@ impl RenderOnce for RadioGroup {
                         gpui::div().flex().flex_col().gap(px(4.)).child(row).child(
                             gpui::div()
                                 .pl(circle + gap)
+                                .when(row_disabled, |el| {
+                                    el.opacity(layout.disabled_opacity * layout.disabled_opacity)
+                                })
                                 .child(crate::field::Description::new(text)),
                         ),
                     );
@@ -906,17 +977,27 @@ impl RenderOnce for RadioGroup {
         // always present (it defaults to `vertical`), named and described
         // through `useField`.
         let group_name = a11y::Name::field(
-            self.label.as_ref(),
+            self.label.as_ref().or(self.aria_label.as_ref()),
             self.description.as_ref(),
             &crate::validation::resolve(is_invalid, &[], None, self.error_message.clone()),
         );
         let mut root = gpui::div()
             .id(self.id.clone())
-            .a11y_named(a11y::Role::RadioGroup, &group_name)
-            .a11y_orientation(self.orientation)
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::RadioGroup, &group_name)
+                        .a11y_state(ControlState {
+                            disabled: self.is_disabled,
+                            invalid: is_invalid,
+                            required: self.is_required,
+                            read_only: self.is_read_only,
+                            ..ControlState::default()
+                        })
+                        .a11y_orientation(self.orientation)
+                })
+            })
             .flex()
-            .flex_col()
-            .gap(px(4.));
+            .flex_col();
         if self.full_width {
             root = root.w_full();
         }
@@ -935,7 +1016,7 @@ impl RenderOnce for RadioGroup {
         if let Some(description) = &self.description {
             root = root.child(crate::field::Description::new(description.clone()));
         }
-        root = root.child(group);
+        root = root.child(crate::util::apply_sx(group, &self.options_sx));
         let error = is_invalid.then(|| self.error_message.clone()).flatten();
         if let Some(error) = crate::anim::field_error_panel(&self.id, error, window, cx) {
             root = root.child(error);

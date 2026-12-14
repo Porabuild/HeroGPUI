@@ -10,7 +10,7 @@ use std::sync::OnceLock;
 use herogpui_core::element_id;
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::{self, A11y as _};
+use crate::a11y::{self, A11y as _, ControlA11y as _};
 use crate::calendar_keys;
 use crate::calendar_view::{self, PageBehavior, SelectionAlignment, VisibleDuration};
 use crate::date_constraints::{DateConstraints, Weekday};
@@ -203,6 +203,7 @@ pub(crate) fn date_heading_for_locale(locale: &str, date: Date) -> Option<String
     use icu_datetime::{fieldsets, input::Date as IcuDate, options::YearStyle, DateTimeFormatter};
     use icu_locale_core::Locale as IcuLocale;
 
+    let hindi = locale.split('-').next() == Some("hi");
     let locale = locale.parse::<IcuLocale>().ok()?;
     let formatter = DateTimeFormatter::try_new(
         locale.into(),
@@ -211,11 +212,91 @@ pub(crate) fn date_heading_for_locale(locale: &str, date: Date) -> Option<String
     .ok()?;
     let month = u8::try_from(date.month).ok()?;
     let day = u8::try_from(date.day).ok()?;
-    Some(
-        formatter
-            .format(&IcuDate::try_new_iso(date.year, month, day).ok()?)
-            .to_string(),
-    )
+    let heading = formatter
+        .format(&IcuDate::try_new_iso(date.year, month, day).ok()?)
+        .to_string();
+    // Intl's Hindi Saka month heading places era and year before
+    // the month. ICU4X's YM skeleton places both at the end.
+    if hindi {
+        if let Some((month, year)) = heading.strip_suffix(" शक").and_then(|s| s.rsplit_once(' '))
+        {
+            return Some(format!("शक {year} {month}"));
+        }
+    }
+    Some(heading)
+}
+
+/// Share one localized date formatter across the buttons in a grid.
+pub(crate) struct CellDates {
+    formatter: Option<icu_datetime::DateTimeFormatter<icu_datetime::fieldsets::YMDE>>,
+    hindi: bool,
+}
+
+impl CellDates {
+    pub(crate) fn new(system: &crate::calendar_system::CalendarSystem) -> Self {
+        use icu_datetime::{fieldsets, DateTimeFormatter};
+        let formatter = if system.is_gregorian() {
+            None
+        } else {
+            system
+                .locale()
+                .parse::<icu_locale_core::Locale>()
+                .ok()
+                .and_then(|locale| {
+                    DateTimeFormatter::try_new(locale.into(), fieldsets::YMDE::long()).ok()
+                })
+        };
+        Self {
+            formatter,
+            hindi: system.locale().split('-').next() == Some("hi"),
+        }
+    }
+
+    pub(crate) fn label(&self, date: Date, today: bool) -> String {
+        if let Some(fmt) = &self.formatter {
+            if let Ok(day) =
+                icu_datetime::input::Date::try_new_iso(date.year, date.month as u8, date.day as u8)
+            {
+                let text = fmt.format(&day).to_string();
+                if self.hindi {
+                    if let Some(rest) = text.strip_suffix(" शक") {
+                        // React Aria falls back to English chrome for Hindi.
+                        let prefix = if today { "Today, " } else { "" };
+                        return format!("{prefix}शक {rest}");
+                    }
+                }
+                return text;
+            }
+        }
+        format!("{} {}", date.day, month_year_heading(date.year, date.month))
+    }
+}
+
+/// Align the bundled Devanagari fallback with adjacent Inter text at 2x.
+/// CoreText lays out the 12px weekday one physical pixel low. The web
+/// fallback is high for both weekdays and the mixed-script 14px heading.
+pub(crate) fn calendar_text_offset(window: &Window, text: &str, weekday: bool) -> gpui::Pixels {
+    if cfg!(feature = "gallery-source")
+        && (window.scale_factor() - 2.).abs() < f32::EPSILON
+        && window.text_style().font_family.as_ref() == "Inter Variable"
+        && text.chars().any(|c| ('\u{0900}'..='\u{097f}').contains(&c))
+    {
+        if cfg!(target_family = "wasm") {
+            return px(1.);
+        }
+        if cfg!(target_os = "macos") && weekday {
+            return px(-0.5);
+        }
+    }
+    px(0.)
+}
+
+pub(crate) fn calendar_name(label: Option<&SharedString>, heading: String) -> String {
+    match label {
+        Some(label) if heading.is_empty() => label.to_string(),
+        Some(label) => format!("{label}, {heading}"),
+        None => heading,
+    }
 }
 
 /// The running locale's year-and-month heading locale, resolved once.
@@ -438,6 +519,7 @@ pub struct CalendarCellState {
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Calendar {
+    aria_label: Option<SharedString>,
     /// `value` — v3's controlled selection, stored for the first render only.
     /// The outer `Option` distinguishes an unset builder from `value(null)`,
     /// the explicitly controlled empty selection.
@@ -508,6 +590,13 @@ pub struct Calendar {
 }
 
 impl Calendar {
+    /// Name the calendar before the visible date range in its accessible name.
+    pub fn aria_label(mut self, text: impl Into<SharedString>) -> Self {
+        let text = text.into();
+        self.aria_label = (!text.is_empty()).then_some(text);
+        self
+    }
+
     /// The locale whose calendar system this grid is drawn in.
     ///
     /// v3 has no prop for this: it wraps the calendar in an `I18nProvider`
@@ -589,6 +678,7 @@ impl Calendar {
             is_read_only: false,
             autofocus_grid: false,
             calendar_system: None,
+            aria_label: None,
             cell_indicator: None,
             cell: None,
             nav_icons: None,
@@ -857,6 +947,7 @@ struct Frame<'a> {
     selected: Option<Date>,
     /// Every selected date, for the multiple mode.
     selected_dates: &'a [Date],
+    cell_dates: CellDates,
     today: Date,
     cursor: &'a Entity<Option<Date>>,
     base: &'a str,
@@ -930,11 +1021,9 @@ impl Calendar {
                 None => self.day_label(date).into_any_element(),
             });
 
-        let marker = if self.is_invalid {
-            colors.danger.color
-        } else {
-            accent.color
-        };
+        // Invalidity belongs to the accessible state and error message.
+        // The pinned cell stylesheet keeps the accent on selected dates.
+        let marker = accent.color;
 
         // `.calendar__cell[data-pressed]` fills with `bg-default` and scales
         // to 0.95 -- every cell, today included.
@@ -953,33 +1042,13 @@ impl Calendar {
         if outside_month {
             circle = circle.text_color(colors.muted);
         } else if is_sel {
-            circle = circle.bg(marker).text_color(if self.is_invalid {
-                colors.danger.foreground
-            } else {
-                accent.foreground
-            });
+            circle = circle.bg(marker).text_color(accent.foreground);
             if selectable {
                 // `.calendar__cell[data-pressed][data-selected]` fills
                 // `bg-accent-hover`, the one pressed recolour the pinned CSS
                 // nests under the scale.
-                let pressed_bg = if self.is_invalid {
-                    colors.danger.hover()
-                } else {
-                    accent.hover()
-                };
+                let pressed_bg = accent.hover();
                 circle = crate::anim::pressed_with_background(circle, press_box, pressed_bg, cx);
-            }
-        } else if disabled || unavailable {
-            // v3 dims both states and reserves the line-through for disabled
-            // in-month dates; unavailable dates remain focusable.
-            circle = circle
-                .text_color(colors.muted)
-                .cursor(gpui::CursorStyle::OperationNotAllowed)
-                // A calendar that is disabled as a whole already dims its
-                // root; avoid stacking the same opacity on every cell.
-                .when(!self.is_disabled, |cell| cell.opacity(cx.layout().disabled_opacity));
-            if disabled {
-                circle = circle.line_through();
             }
         } else if is_today {
             // `.calendar__cell[data-today]` fills `bg-accent-soft` with
@@ -1013,6 +1082,15 @@ impl Calendar {
             }
         }
 
+        // status-disabled dims the composed day, including today's soft
+        // fill. Weekdays and the heading keep their normal foreground.
+        if (disabled || unavailable) && !outside_month {
+            circle = circle
+                .cursor(gpui::CursorStyle::OperationNotAllowed)
+                .opacity(cx.layout().disabled_opacity)
+                .when(disabled, |cell| cell.line_through());
+        }
+
         // `.calendar__cell` takes `status-focused`, independently of selection,
         // so it shows on an unselected date too. A ring rather than a border:
         // a border shrinks the 36px circle as the cursor lands on it.
@@ -1041,16 +1119,24 @@ impl Calendar {
         // wrapper has no id and would produce no node even if it claimed one.
         // Named after the layout chain: `.shots/design_audit.py` reads sizes
         // out of builder chains with character-windowed regexes.
-        let mut circle = circle
-            .a11y_named(
-                a11y::Role::Button,
-                &a11y::Name::labelled(day_cell_name(
-                    format!("{} {}", date.day, month_year_heading(date.year, date.month)),
-                    is_sel,
-                    cx,
-                )),
-            )
-            .a11y_selected(is_sel);
+        let mut circle = circle.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                el.a11y_named(
+                    a11y::Role::Button,
+                    &a11y::Name::labelled(day_cell_name(
+                        frame.cell_dates.label(date, is_today),
+                        is_sel,
+                        cx,
+                    )),
+                )
+                .a11y_selected(is_sel)
+                .a11y_state(a11y::ControlState {
+                    disabled: disabled || unavailable || self.inert,
+                    invalid: self.is_invalid && is_sel,
+                    ..Default::default()
+                })
+            })
+        });
 
         if selectable {
             let cursor = frame.cursor.clone();
@@ -1121,19 +1207,21 @@ impl Calendar {
             .into_any_element()
     }
 
-    /// The seven column headers.
+    /// The visible weekday headers.
     /// `.calendar__grid-header` — the seven `.calendar__header-cell` columns.
-    fn weekday_header(&self, cx: &App) -> gpui::Div {
+    fn weekday_header(&self, start: Date, window: &Window, cx: &App) -> gpui::Div {
+        let (first, columns) =
+            calendar_view::day_columns(self.duration, self.constraints.first_day_of_week, start);
         let muted = cx.colors().muted;
         gpui::div().flex().children(
-            self.constraints
-                .first_day_of_week
-                .header_row()
+            first
+                .localized_header(self.calendar_system.as_ref().map(|system| system.locale()))
                 .into_iter()
+                .take(columns)
                 .enumerate()
                 .map(|(column, d)| {
                     gpui::div()
-                    .flex_1()
+                    .when(columns == 7, |el| el.flex_1()).when(columns < 7, |el| el.w(px(36.)))
                     .min_w(px(0.))
                     .overflow_hidden()
                     .text_ellipsis()
@@ -1141,6 +1229,8 @@ impl Calendar {
                         let key = format!("{:?}-weekday-{column}", self.id);
                         move || key
                     })
+                    .relative()
+                    .top(calendar_text_offset(window, &d, true))
                     .pb(px(8.))
                     .text_center()
                     // `.calendar__header-cell` is `text-xs`.
@@ -1148,7 +1238,7 @@ impl Calendar {
                     .line_height(px(16.))
                     .font_weight(gpui::FontWeight::MEDIUM)
                     .text_color(muted)
-                    .child(d.to_owned())
+                    .child(d)
                 }),
         )
     }
@@ -1260,7 +1350,13 @@ impl Calendar {
             }
             grid = grid.child(line);
         }
-        grid.a11y(a11y::Role::Grid).into_any_element()
+        grid.map(|el| {
+            a11y::observe(el, cx, None, |el| {
+                let name = calendar_name(self.aria_label.as_ref(), self.month_heading_text(y, m));
+                el.a11y_named(a11y::Role::Grid, &a11y::Name::labelled(name))
+            })
+        })
+        .into_any_element()
     }
 
     /// The year grid shown while the year picker is open.
@@ -1292,6 +1388,7 @@ impl Calendar {
             .flex()
             .flex_col()
             .gap(px(4.));
+        let year_label = self.system().year_labels();
         for chunk in view.years.chunks(3) {
             let mut row = gpui::div().flex().flex_shrink_0().gap(px(4.));
             for &year in chunk {
@@ -1376,15 +1473,24 @@ impl Calendar {
                         cx,
                     );
                 }
-                cell = cell
-                    .a11y_named(a11y::Role::Button, &a11y::Name::labelled(year.to_string()))
-                    .a11y_selected(is_active);
-                row = row.child(cell.child(year.to_string()));
+                let label = year_label(year);
+                cell = cell.map(|el| {
+                    a11y::observe(
+                        el,
+                        cx,
+                        (!self.is_disabled && !self.inert && is_active).then_some(year_focus),
+                        |el| {
+                            el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(label.clone()))
+                                .a11y_selected(is_active)
+                        },
+                    )
+                });
+                row = row.child(cell.child(label));
             }
             row = row.children((chunk.len()..3).map(|_| gpui::div().flex_1().px(px(10.))));
             grid = grid.child(row);
         }
-        grid = grid.a11y(a11y::Role::Grid);
+        grid = grid.map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::Grid)));
         gpui::div()
             .absolute()
             .inset_0()
@@ -1572,6 +1678,13 @@ impl RenderOnce for Calendar {
                 first_day,
                 sel,
             ),
+            (false, None) if !self.duration.is_month_view() => calendar_view::aligned_anchor_in(
+                self.system(),
+                self.duration,
+                self.selection_alignment,
+                first_day,
+                stored_anchor,
+            ),
             _ => stored_anchor,
         };
         let anchor = focused_value.map_or(anchor, |focused| {
@@ -1647,6 +1760,7 @@ impl RenderOnce for Calendar {
         let frame = Frame {
             selected,
             selected_dates: &selected_dates,
+            cell_dates: CellDates::new(self.system()),
             today: Date::today(),
             cursor: &cursor,
             base: &base,
@@ -1803,7 +1917,17 @@ impl RenderOnce for Calendar {
                     cx,
                 )
             };
-            button.a11y_named(a11y::Role::Button, &a11y::Name::labelled(nav_name))
+            button.map(|el| {
+                a11y::observe(
+                    el,
+                    cx,
+                    (!disabled && !inert && !year_picker_open).then_some(focus),
+                    |el| {
+                        el.a11y_named(a11y::Role::Button, &a11y::Name::labelled(nav_name))
+                            .a11y_state(a11y::ControlState::disabled(disabled || inert))
+                    },
+                )
+            })
         };
 
         // A heading is a plain label only when the picker is controlled without
@@ -1817,20 +1941,36 @@ impl RenderOnce for Calendar {
          -> gpui::AnyElement {
             let heading_name = text.clone();
             let label = gpui::div()
+                .relative()
+                .top(calendar_text_offset(window, &text, false))
                 .text_size(px(14.))
                 .line_height(px(20.))
                 .font_weight(gpui::FontWeight::MEDIUM)
                 .child(text);
             // Without the composed `YearPickerTrigger` the heading is a plain
             // label, whatever state or handler the picker props carry.
-            if !self.year_picker {
-                return label.into_any_element();
+            if !self.year_picker
+                || (self.on_year_picker_open_change.is_none() && year_picker_own.is_none())
+            {
+                return a11y::observe(
+                    label.id(gpui::ElementId::Name(key.into())),
+                    cx,
+                    None,
+                    |el| el.a11y(a11y::Role::Label).a11y_text(&heading_name, None),
+                )
+                .into_any_element();
             }
+            let heading_name = if crate::i18n::resolve_locale(self.system().locale()) == "en-US" {
+                format!("{heading_name}, year selector")
+            } else {
+                heading_name
+            };
+            let label = label.when(year_picker_open, |el| {
+                el.text_color(colors.accent.soft_foreground(colors.foreground))
+            });
             let indicator_id =
                 element_id::scoped(&self.id, format!("year-picker-indicator-{index}"));
             match &self.on_year_picker_open_change {
-                // No handler and no state of our own: a plain label.
-                None if year_picker_own.is_none() => label.into_any_element(),
                 None => {
                     let own = year_picker_own.clone();
                     let opener = year_trigger_index.clone();
@@ -1844,8 +1984,7 @@ impl RenderOnce for Calendar {
                         // and hovers nothing: only focus and the open state
                         // recolour it.
                         .gap(px(4.))
-                        .px(px(6.))
-                        .py(px(2.))
+                        .when(columns == 1, |trigger| trigger.flex_1().min_w_0())
                         .rounded(crate::util::key_radius(cx))
                         .when(!self.is_disabled && !self.inert, |trigger| {
                             trigger
@@ -1877,8 +2016,25 @@ impl RenderOnce for Calendar {
                         )
                     };
                     trigger
-                        .a11y_named(a11y::Role::Button, &a11y::Name::labelled(heading_name))
-                        .a11y_expanded(open)
+                        .map(|el| {
+                            a11y::observe(
+                                el,
+                                cx,
+                                (!self.is_disabled && !self.inert).then_some(focus),
+                                |el| {
+                                    el.a11y_named(
+                                        a11y::Role::Button,
+                                        &a11y::Name::labelled(heading_name),
+                                    )
+                                    .a11y_expanded(open)
+                                    .a11y_state(
+                                        a11y::ControlState::disabled(
+                                            self.is_disabled || self.inert,
+                                        ),
+                                    )
+                                },
+                            )
+                        })
                         .child(label)
                         .child(crate::anim::rotating_indicator_with_angle_ease_out(
                             &indicator_id,
@@ -1886,7 +2042,7 @@ impl RenderOnce for Calendar {
                             gpui::svg()
                                 .size(px(12.))
                                 .path(icons::CHEVRON_DOWN)
-                                .text_color(colors.muted),
+                                .text_color(colors.accent.soft_foreground(colors.foreground)),
                             crate::anim::YEAR_PICKER_INDICATOR_MS,
                             crate::anim::YEAR_PICKER_INDICATOR_ANGLE,
                             window,
@@ -1908,8 +2064,7 @@ impl RenderOnce for Calendar {
                         // and hovers nothing: only focus and the open state
                         // recolour it.
                         .gap(px(4.))
-                        .px(px(6.))
-                        .py(px(2.))
+                        .when(columns == 1, |trigger| trigger.flex_1().min_w_0())
                         .rounded(crate::util::key_radius(cx))
                         .when(!self.is_disabled && !self.inert, |trigger| {
                             trigger
@@ -1944,8 +2099,25 @@ impl RenderOnce for Calendar {
                         )
                     };
                     trigger
-                        .a11y_named(a11y::Role::Button, &a11y::Name::labelled(heading_name))
-                        .a11y_expanded(open)
+                        .map(|el| {
+                            a11y::observe(
+                                el,
+                                cx,
+                                (!self.is_disabled && !self.inert).then_some(focus),
+                                |el| {
+                                    el.a11y_named(
+                                        a11y::Role::Button,
+                                        &a11y::Name::labelled(heading_name),
+                                    )
+                                    .a11y_expanded(open)
+                                    .a11y_state(
+                                        a11y::ControlState::disabled(
+                                            self.is_disabled || self.inert,
+                                        ),
+                                    )
+                                },
+                            )
+                        })
                         .child(label)
                         .child(crate::anim::rotating_indicator_with_angle_ease_out(
                             &indicator_id,
@@ -1953,7 +2125,7 @@ impl RenderOnce for Calendar {
                             gpui::svg()
                                 .size(px(12.))
                                 .path(icons::CHEVRON_DOWN)
-                                .text_color(colors.muted),
+                                .text_color(colors.accent.soft_foreground(colors.foreground)),
                             crate::anim::YEAR_PICKER_INDICATOR_MS,
                             crate::anim::YEAR_PICKER_INDICATOR_ANGLE,
                             window,
@@ -2097,76 +2269,17 @@ impl RenderOnce for Calendar {
                 let first = i == 0;
                 let last = i + 1 == columns;
                 let mut col = gpui::div().w(column_width).flex().flex_col().gap(px(4.));
-                // Only the outer columns carry nav buttons; the others keep
-                // a same-size spacer so every heading lines up.
-                // The same box as a nav button, so every heading lines up.
-                let spacer = || gpui::div().size(px(24.)).into_any_element();
-                headings = headings.child(
-                    gpui::div().w(column_width).child(
-                        gpui::div()
-                        .flex()
-                        .items_center()
-                        .justify_between()
-                        // `.calendar__header` is `px-0.5`.
-                        .px(px(2.))
-                        .child(if first {
-                            nav_btn(
-                                prev_icon,
-                                nav_target(-1),
-                                format!("{base}-prev"),
-                                &prev_focus,
-                                previous_disabled,
-                                self.inert,
-                                window,
-                                cx,
-                            )
-                                .into_any_element()
-                        } else {
-                            spacer()
-                        })
-                        .child(heading(
-                            self.month_heading_text(y, m),
-                            format!("{base}-heading{i}"),
-                            &heading_focuses[i],
-                            i,
-                            window,
-                            cx,
-                        ))
-                        .child(if last {
-                            nav_btn(
-                                next_icon,
-                                nav_target(1),
-                                format!("{base}-next"),
-                                &next_focus,
-                                next_disabled,
-                                self.inert,
-                                window,
-                                cx,
-                            )
-                                .into_any_element()
-                        } else {
-                            spacer()
-                        }),
-                    ),
+                let title = heading(
+                    self.month_heading_text(y, m),
+                    format!("{base}-heading{i}"),
+                    &heading_focuses[i],
+                    i,
+                    window,
+                    cx,
                 );
-                col = col.child(self.weekday_header(cx));
-                col = col.child(self.month_grid(y, m, &frame, cx));
-                row = row.child(col);
-            }
-            root = root.child(headings);
-            body = body.child(row);
-        } else {
-            root = root.w(CALENDAR_WIDTH);
-            root = root.child(
-                gpui::div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    // `.calendar__header` is `px-0.5`.
-                    .px(px(2.))
-                    .pb(px(16.))
-                    .child(nav_btn(
-                        icons::CHEVRON_LEFT,
+                let previous = first.then(|| {
+                    nav_btn(
+                        prev_icon,
                         nav_target(-1),
                         format!("{base}-prev"),
                         &prev_focus,
@@ -2174,17 +2287,12 @@ impl RenderOnce for Calendar {
                         self.inert,
                         window,
                         cx,
-                    ))
-                    .child(heading(
-                        calendar_view::range_heading(&linear),
-                        format!("{base}-heading"),
-                        &heading_focuses[0],
-                        0,
-                        window,
-                        cx,
-                    ))
-                    .child(nav_btn(
-                        icons::CHEVRON_RIGHT,
+                    )
+                    .into_any_element()
+                });
+                let next = last.then(|| {
+                    nav_btn(
+                        next_icon,
                         nav_target(1),
                         format!("{base}-next"),
                         &next_focus,
@@ -2192,9 +2300,55 @@ impl RenderOnce for Calendar {
                         self.inert,
                         window,
                         cx,
-                    )),
+                    )
+                    .into_any_element()
+                });
+                headings = headings.child(
+                    gpui::div()
+                        .w(column_width)
+                        .child(calendar_view::panel_header(title, previous, next)),
+                );
+                col = col.child(self.weekday_header(visible_start, window, cx));
+                col = col.child(self.month_grid(y, m, &frame, cx));
+                row = row.child(col);
+            }
+            root = root.child(headings);
+            body = body.child(row);
+        } else {
+            root = root.w(CALENDAR_WIDTH);
+            let title = heading(
+                calendar_view::range_heading(&linear),
+                format!("{base}-heading"),
+                &heading_focuses[0],
+                0,
+                window,
+                cx,
             );
-            body = body.child(self.weekday_header(cx));
+            let previous = nav_btn(
+                prev_icon,
+                nav_target(-1),
+                format!("{base}-prev"),
+                &prev_focus,
+                previous_disabled,
+                self.inert,
+                window,
+                cx,
+            )
+            .into_any_element();
+            let next = nav_btn(
+                next_icon,
+                nav_target(1),
+                format!("{base}-next"),
+                &next_focus,
+                next_disabled,
+                self.inert,
+                window,
+                cx,
+            )
+            .into_any_element();
+            root = root
+                .child(calendar_view::panel_header(title, Some(previous), Some(next)).pb(px(16.)));
+            body = body.child(self.weekday_header(visible_start, window, cx));
             let mut grid = gpui::div()
                 .id(element_id::scoped(&self.id, "grid"))
                 .flex()
@@ -2215,7 +2369,15 @@ impl RenderOnce for Calendar {
                 }
                 grid = grid.child(line);
             }
-            body = body.child(grid.a11y(a11y::Role::Grid));
+            body = body.child(grid.map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    let name = calendar_name(
+                        self.aria_label.as_ref(),
+                        calendar_view::spoken_range(&linear),
+                    );
+                    el.a11y_named(a11y::Role::Grid, &a11y::Name::labelled(name))
+                })
+            }));
         }
 
         let mut viewport = gpui::div()
@@ -2239,19 +2401,31 @@ impl RenderOnce for Calendar {
         }
         root = root.child(viewport);
 
-        if self.is_disabled {
-            root = root.opacity(layout.disabled_opacity);
-        }
-
         root = crate::util::apply_sx(root, &self.sx);
         // `useCalendarBase` is `role: 'application'`, named by the visible
         // range description. Stated after the layout chain.
         let app_name = if let Some(&(year, month)) = months.first() {
             self.month_heading_text(year, month)
         } else {
-            calendar_view::range_heading(&linear)
+            calendar_view::spoken_range(&linear)
         };
-        root = root.a11y_named(a11y::Role::Application, &a11y::Name::labelled(app_name));
+        let app_name = calendar_name(self.aria_label.as_ref(), app_name);
+        root = root.map(|el| {
+            a11y::observe(
+                el,
+                cx,
+                (!self.is_disabled && !self.inert && !year_picker_open).then_some(&grid_focus),
+                |el| {
+                    el.a11y_named(a11y::Role::Application, &a11y::Name::labelled(app_name))
+                        .a11y_state(a11y::ControlState {
+                            disabled: self.is_disabled || self.inert,
+                            read_only: self.is_read_only,
+                            invalid: self.is_invalid,
+                            ..Default::default()
+                        })
+                },
+            )
+        });
         root = crate::util::record_focus_bounds(root, &grid_focus, window, cx);
 
         if columns > 1 {
@@ -2315,6 +2489,21 @@ impl RenderOnce for Calendar {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn hindi_calendar_names_the_month_and_day_in_the_same_era() {
+        let tag = "hi-IN-u-ca-indian";
+        let system = crate::calendar_system::CalendarSystem::for_locale(tag).unwrap();
+        let date = Date::new(2026, 12, 14);
+        let heading = date_heading_for_locale(tag, date).unwrap();
+        assert_eq!(
+            calendar_name(Some(&"Event date".into()), heading),
+            "Event date, शक 1948 अग्रहायण"
+        );
+        let dates = CellDates::new(&system);
+        assert_eq!(dates.label(date, false), "शक सोमवार, 23 अग्रहायण 1948");
+        assert_eq!(dates.label(date, true), "Today, शक सोमवार, 23 अग्रहायण 1948");
+    }
+
     #[test]
     fn calendar_heading_keeps_the_day_that_identifies_a_non_gregorian_month() {
         assert_eq!(

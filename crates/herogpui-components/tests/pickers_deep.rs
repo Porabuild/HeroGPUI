@@ -1057,7 +1057,7 @@ fn autocomplete_duplicate_labels_selected_together_render_each_once(cx: &mut Tes
     flush_frame(cx);
     assert_eq!(
         values.borrow().last().map(String::as_str),
-        Some("text:Rust, Rust keys:rust,rusty indices:0,1"),
+        Some("text:Rust and Rust keys:rust,rusty indices:0,1"),
         "both same-label selections must render, once each, in the \
          selection's own order — the keys prove they are two items, not one"
     );
@@ -1076,7 +1076,7 @@ fn autocomplete_duplicate_labels_selected_together_render_each_once(cx: &mut Tes
     flush_frame(cx);
     assert_eq!(
         values.borrow().last().map(String::as_str),
-        Some("text:Rust, Rust, Go keys:rust,rusty,go indices:0,1,2"),
+        Some("text:Rust, Rust, and Go keys:rust,rusty,go indices:0,1,2"),
         "the trigger text must stay in the selection's own order with one \
          render per selected key"
     );
@@ -1464,7 +1464,7 @@ fn autocomplete_controlled_value_keeps_the_owner_order(cx: &mut TestAppContext) 
     flush_frame(cx);
     assert_eq!(
         values.borrow().last().map(String::as_str),
-        Some("text:Two, One keys:k-mid,k-last indices:1,0"),
+        Some("text:Two and One keys:k-mid,k-last indices:1,0"),
         "the controlled render must follow the owner's listed order — keys, \
          resolved items and collection indices alike — not the collection's \
          or a sorted order"
@@ -1482,7 +1482,7 @@ fn autocomplete_controlled_value_keeps_the_owner_order(cx: &mut TestAppContext) 
     flush_frame(cx);
     assert_eq!(
         values.borrow().last().map(String::as_str),
-        Some("text:Two, One, Three keys:k-mid,k-last,k-first indices:1,0,2"),
+        Some("text:Two, One, and Three keys:k-mid,k-last,k-first indices:1,0,2"),
         "the trigger render props must agree with the reported slice"
     );
 }
@@ -1541,7 +1541,7 @@ fn autocomplete_default_order_persists_through_a_collection_reorder(cx: &mut Tes
     flush_frame(cx);
     assert_eq!(
         values.borrow().last().map(String::as_str),
-        Some("text:Rust, Rust keys:rusty,rust indices:1,0"),
+        Some("text:Rust and Rust keys:rusty,rust indices:1,0"),
         "the default's listed order must persist — a sorted set would have \
          reported rust,rusty"
     );
@@ -1556,7 +1556,7 @@ fn autocomplete_default_order_persists_through_a_collection_reorder(cx: &mut Tes
     flush_frame(cx);
     assert_eq!(
         values.borrow().last().map(String::as_str),
-        Some("text:Rust, Rust keys:rusty,rust indices:2,1"),
+        Some("text:Rust and Rust keys:rusty,rust indices:2,1"),
         "a collection reorder must not reorder the selected keys' history"
     );
 

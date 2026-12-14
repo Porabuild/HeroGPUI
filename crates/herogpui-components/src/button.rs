@@ -6,6 +6,7 @@
 //! v2's `startContent`/`endContent` slots are gone: icons are ordered
 //! [`ParentElement`] children around the label.
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     div, prelude::*, AnyElement, App, ClickEvent, Div, ElementId, InteractiveElement, IntoElement,
     ParentElement, Pixels, Refineable, RenderOnce, SharedString, Stateful, Styled, Window,
@@ -47,6 +48,10 @@ pub struct Button {
     /// `aria-label` — the explicit accessible name, which wins over the
     /// label-derived name exactly as the HTML name computation ranks it.
     aria_label: Option<SharedString>,
+    /// Owned triggers inject this state. Ordinary buttons omit it.
+    expanded: Option<bool>,
+    /// A composite widget can keep keyboard focus on its owning row.
+    row_trigger: bool,
     /// v3's `children`-as-a-function: handed `{isHovered, isPressed, isFocused,
     /// isFocusVisible, isDisabled, isPending}` and drawn in place of the label.
     content: Option<std::sync::Arc<dyn Fn(util::InteractiveState) -> AnyElement + 'static>>,
@@ -102,6 +107,8 @@ impl Button {
             id: id.into(),
             label: None,
             aria_label: None,
+            expanded: None,
+            row_trigger: false,
             content: None,
             variant: Variant::Primary,
             variant_is_set: false,
@@ -142,6 +149,16 @@ impl Button {
         render: impl Fn(util::InteractiveState) -> AnyElement + 'static,
     ) -> Self {
         self.content = Some(std::sync::Arc::new(render));
+        self
+    }
+
+    pub(crate) fn disclosure_expanded(mut self, expanded: bool) -> Self {
+        self.expanded = Some(expanded);
+        self
+    }
+
+    pub(crate) fn row_trigger(mut self) -> Self {
+        self.row_trigger = true;
         self
     }
 
@@ -406,6 +423,20 @@ impl Button {
 }
 
 impl Button {
+    // React Aria runs the close slot before the consumer's own handler.
+    pub(crate) fn before_press(
+        mut self,
+        callback: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        let consumer = self.on_press.take();
+        self.on_press(move |event, window, cx| {
+            callback(event, window, cx);
+            if let Some(consumer) = &consumer {
+                consumer(event, window, cx);
+            }
+        })
+    }
+
     pub(crate) fn then_press(
         mut self,
         callback: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
@@ -610,6 +641,60 @@ struct ButtonMetrics {
     line_height: Pixels,
     padding_x: Pixels,
     gap: Pixels,
+}
+
+/// GPUI rounds the intrinsic width of each text element up. In a row of
+/// buttons those fractions accumulate, even with gaps between controls.
+/// Measure after resolving the button's theme, size and weight.
+#[derive(IntoElement)]
+pub(crate) struct GroupLabel(pub(crate) SharedString);
+
+impl RenderOnce for GroupLabel {
+    fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
+        let style = window.text_style();
+        let size = style.font_size.to_pixels(window.rem_size());
+        let width = util::shape_multiline_max_width(&self.0, &style.font(), size, window);
+        div().w(width).whitespace_nowrap().child(self.0)
+    }
+}
+
+pub(crate) fn shape_group_labels(children: &mut [AnyElement]) {
+    for child in children {
+        if let Some(text) = child.downcast_mut::<SharedString>() {
+            *child = GroupLabel(text.clone()).into_any_element();
+        } else if let Some(text) = child.downcast_mut::<&'static str>() {
+            *child = GroupLabel((*text).into()).into_any_element();
+        }
+    }
+}
+
+/// GPUI 0.3.0 only paints a monochrome SVG with a color on the SVG
+/// itself. Apply the shared Button / ToggleButton defaults to direct
+/// children. Explicit dimensions opt out of the layout defaults.
+pub(crate) fn style_button_icons(
+    children: &mut [AnyElement],
+    size: Size,
+    foreground: gpui::Hsla,
+    window: &Window,
+) {
+    let narrow = window.viewport_size().width < gpui::px(640.);
+    let side = if narrow && size != Size::Sm { 20. } else { 16. };
+    for child in children {
+        let Some(svg) = child.downcast_mut::<gpui::Svg>() else {
+            continue;
+        };
+        let style = svg.style();
+        style.text.color.get_or_insert(foreground);
+        if style.size.width.is_none() && style.size.height.is_none() {
+            let mut defaults = gpui::svg()
+                .size(gpui::px(side))
+                .mx(gpui::px(-2.))
+                .my(gpui::px(if narrow { 2. } else { 4. }))
+                .flex_shrink_0();
+            defaults.style().refine(style);
+            *style = defaults.style().clone();
+        }
+    }
 }
 
 /// The text colour `variant` paints, for child svgs that cannot inherit
@@ -818,8 +903,8 @@ impl RenderOnce for Button {
         // Copied out: `hover_fade` below takes `&mut App`, and holding the
         // `layout` borrow across it would be a second borrow of `cx`.
         let disabled_opacity = layout.disabled_opacity;
-        let focusable = !self.is_disabled;
-        let interactive = focusable && !self.is_pending;
+        let focusable = !self.is_disabled && !self.row_trigger;
+        let interactive = !self.is_disabled && !self.is_pending;
         if !interactive {
             if let Some(slot) = &interaction {
                 if *slot.read(cx) != (false, false) {
@@ -881,7 +966,7 @@ impl RenderOnce for Button {
             resolved_style.size.width,
             Some(gpui::Length::Definite(gpui::DefiniteLength::Fraction(_)))
         );
-        let (skin_style, slot_style) = util::split_press_style(&resolved_style);
+        let (mut skin_style, slot_style) = util::split_press_style(&resolved_style);
         let sx_corners = util::sx_radius(&Some(resolved_style.clone()));
         // The resting box, the hover fade's fill and the press box all take
         // the same resolved corner, so it is resolved once.
@@ -913,7 +998,8 @@ impl RenderOnce for Button {
         };
         // The resolved resting height: an instance builder beats the size
         // ladder, and the matching `sx` height still refines the root last.
-        let height = self.height.unwrap_or_else(|| self.size.control_height());
+        let default_size = util::responsive_control_size(self.size.control_height(), window);
+        let height = self.height.unwrap_or(default_size);
         // RAC's `Button` renders a native `<button>`, so upstream's role is
         // implicit and its accessible name comes from the rendered children.
         // A gpui text child carries no id, so it contributes no node and no
@@ -939,7 +1025,7 @@ impl RenderOnce for Button {
             .h(height);
 
         el = if self.is_icon_only {
-            el.w(self.size.icon_control_size())
+            el.w(default_size)
         } else {
             el.px(metrics.padding_x).gap(metrics.gap)
         };
@@ -1002,6 +1088,10 @@ impl RenderOnce for Button {
             );
         }
 
+        // The fade already incorporates the solid sx background at rest.
+        if self.hover_bg.is_some() && fade.is_some() && sx_background.is_some() {
+            skin_style.background = None;
+        }
         el.style().refine(&skin_style);
         let (hovered, pressed) = interaction.as_ref().map_or_default(|slot| *slot.read(cx));
         let foreground = if !interactive {
@@ -1031,19 +1121,40 @@ impl RenderOnce for Button {
                 (false, false)
             };
             let focused = focusable && focus_handle.is_focused(window);
-            el = el.child(render(util::InteractiveState {
-                is_hovered,
-                is_pressed,
-                is_focused: focused,
-                is_focus_visible: focused && util::focus_visible(cx),
-                is_selected: false,
-                is_disabled: self.is_disabled,
-                is_pending: self.is_pending,
-                is_indeterminate: false,
-            }));
+            self.children.insert(
+                0,
+                render(util::InteractiveState {
+                    is_hovered,
+                    is_pressed,
+                    is_focused: focused,
+                    is_focus_visible: focused && util::focus_visible(cx),
+                    is_selected: false,
+                    is_disabled: self.is_disabled,
+                    is_pending: self.is_pending,
+                    is_indeterminate: false,
+                }),
+            );
         } else if let Some(label) = self.label {
-            el = el.child(label.to_string());
+            let label = if self.children.is_empty()
+                && !self.grow
+                && !self.is_icon_only
+                && resolved_style.size.width.is_none()
+            {
+                GroupLabel(label).into_any_element()
+            } else {
+                label.into_any_element()
+            };
+            self.children.insert(0, label);
         }
+        if self.group_edge.is_some() {
+            shape_group_labels(&mut self.children);
+        }
+        let icon_color = el
+            .style()
+            .text
+            .color
+            .unwrap_or_else(|| button_foreground(self.variant, cx));
+        style_button_icons(&mut self.children, self.size, icon_color, window);
         el = el.children(self.children);
 
         // v3's `[data-pressed]` press ramp. Applied last so the press geometry
@@ -1065,15 +1176,12 @@ impl RenderOnce for Button {
                 // An `sx` pixel size keeps the press footprint at the
                 // overridden box instead of snapping back to the ladder; an
                 // instance builder sits between the two.
-                height: sx_size
-                    .height
-                    .or(self.height)
-                    .unwrap_or_else(|| self.size.control_height()),
+                height: sx_size.height.unwrap_or(height),
                 padding_x: (!self.is_icon_only).then_some(metrics.padding_x),
                 width: sx_size
                     .width
                     .or(self.width)
-                    .or_else(|| self.is_icon_only.then(|| self.size.icon_control_size())),
+                    .or_else(|| self.is_icon_only.then_some(default_size)),
                 // v3's `.button` is `w-fit` with no minimum, so a press has
                 // no floor to scale; a caller's `min_width` rides on the skin
                 // itself, which the press refinement never strips.
@@ -1176,7 +1284,13 @@ impl RenderOnce for Button {
 
         el.style().refine(&slot_style);
         el = el
-            .a11y_named(a11y::Role::Button, &name)
+            .map(|el| {
+                a11y::observe(el, cx, (!self.row_trigger).then_some(&focus_handle), |el| {
+                    el.a11y_named(a11y::Role::Button, &name)
+                        .when_some(self.expanded, |el, expanded| el.a11y_expanded(expanded))
+                        .a11y_state(ControlState::disabled(self.is_disabled || self.is_pending))
+                })
+            })
             .key_context("Button");
         if focusable {
             el = util::record_focus_bounds(el, &focus_handle, window, cx);

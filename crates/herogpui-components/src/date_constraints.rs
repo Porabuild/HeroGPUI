@@ -150,6 +150,15 @@ impl Weekday {
         &system_weekday_labels()[self.monday_index()]
     }
 
+    pub(crate) fn localized_header(self, locale: Option<&str>) -> [String; 7] {
+        if let Some(mut labels) = locale.and_then(weekday_labels_for_locale) {
+            labels.rotate_left(self.monday_index());
+            labels
+        } else {
+            self.header_row().map(str::to_owned)
+        }
+    }
+
     /// The seven column headers, starting from this day.
     pub fn header_row(self) -> [&'static str; 7] {
         let start = self.monday_index();
@@ -426,6 +435,13 @@ mod tests {
         assert_eq!(german[0], "Mo");
         assert_eq!(german[1], "Di", "German Tuesday is Di, not Tu");
         assert!(weekday_labels_for_locale("not a locale").is_none());
+        let sunday = Weekday::Sun.localized_header(Some("de-DE"));
+        assert_eq!(sunday[0], german[6]);
+        assert_eq!(sunday[1], german[0]);
+        assert_ne!(
+            Weekday::Mon.localized_header(Some("hi-IN-u-ca-indian")),
+            english
+        );
     }
 
     #[test]

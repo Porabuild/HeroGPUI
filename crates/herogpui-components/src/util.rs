@@ -17,15 +17,158 @@ pub(crate) const MONO_FONT: &str = if cfg!(any(
     "Consolas"
 };
 
-/// The one height every v3 form field has: `.date-input-group` and
-/// `.color-input-group` are `h-9`, and `.input`'s `py-2` plus its line box comes
-/// to the same 36px. v3 removed `size` from the field
-/// components (Input, Select, ComboBox, DateField, ...), keeping it only on the
-/// nineteen where a scale is documented, so a field's metrics are constants
-/// rather than a [`herogpui_core::Size`] lookup.
+/// Button, ToggleButton and Pagination use one extra Tailwind spacing
+/// unit below `md` (48rem at the browser default of 16px). Measure the
+/// viewport in logical pixels, independently of the control's own width.
+pub(crate) fn responsive_control_size(desktop: Pixels, window: &gpui::Window) -> Pixels {
+    if window.viewport_size().width < gpui::px(768.) {
+        desktop + gpui::px(4.)
+    } else {
+        desktop
+    }
+}
+
+/// Apply the gallery's Inter metrics only to its regular-weight default
+/// field text. Leave application faces, explicit overrides and 1x layout
+/// alone. At 2x a 12px helper and a 16px value start one physical pixel
+/// below the pinned CSS baseline. 14px labels already agree.
+pub(crate) fn field_text_offset(window: &gpui::Window, size: Pixels) -> Pixels {
+    if cfg!(all(
+        feature = "gallery-source",
+        any(target_family = "wasm", target_os = "macos")
+    )) && (size == gpui::px(12.) || size == gpui::px(16.))
+        && (window.scale_factor() - 2.).abs() < f32::EPSILON
+        && window.text_style().font_family.as_ref() == "Inter Variable"
+        && window.text_style().font_weight == gpui::FontWeight::NORMAL
+    {
+        gpui::px(-0.5)
+    } else {
+        gpui::px(0.)
+    }
+}
+
+/// CoreText automatically chooses optical size 16. The gallery's web
+/// renderer needs the corresponding static instance for the same advances.
+pub(crate) fn field_value_family(
+    window: &gpui::Window,
+    size: Pixels,
+    explicit: &Option<gpui::SharedString>,
+) -> Option<gpui::SharedString> {
+    if cfg!(all(feature = "gallery-source", target_family = "wasm"))
+        && explicit.is_none()
+        && size == gpui::px(16.)
+        && window.text_style().font_family.as_ref() == "Inter Variable"
+        && window.text_style().font_weight == gpui::FontWeight::NORMAL
+    {
+        return Some("HeroGPUI Body".into());
+    }
+    explicit.clone()
+}
+
+/// Input and the value slots in Select and Autocomplete use
+/// `text-base sm:text-sm` with 8px above and below a single line.
+/// Return height, font size and line height in logical pixels.
+pub(crate) fn field_value_metrics(window: &gpui::Window) -> (Pixels, Pixels, Pixels) {
+    if window.viewport_size().width < gpui::px(640.) {
+        (gpui::px(40.), gpui::px(16.), gpui::px(24.))
+    } else {
+        (FIELD_HEIGHT, FIELD_TEXT, gpui::px(20.))
+    }
+}
+
+/// Only the inner date-input-group__input switches typography at sm.
+/// Keep the h-9 shell, adornments and range separator at their own sizes.
+pub(crate) fn date_segment_style(
+    window: &gpui::Window,
+    family: &Option<gpui::SharedString>,
+) -> Div {
+    let (_, size, line) = field_value_metrics(window);
+    gpui::div()
+        .text_size(size)
+        .line_height(line)
+        .when(family.is_none(), |el| {
+            el.relative().top(field_text_offset(window, size))
+        })
+        .when_some(field_value_family(window, size, family), |el, font| {
+            el.font_family(font)
+        })
+}
+
+/// GPUI rounds each intrinsic text width up to a whole logical pixel
+/// (gpui 0.3.0 elements/text.rs). Across a date range that adds up to
+/// visible drift. Retain the shaped advance for each built-in run. Custom
+/// segment renderers continue to measure their own content.
+pub(crate) fn date_segment_text(
+    window: &gpui::Window,
+    family: &Option<gpui::SharedString>,
+    text: impl Into<gpui::SharedString>,
+) -> Div {
+    let text = text.into();
+    let (_, size, _) = field_value_metrics(window);
+    let mut font = window.text_style().font();
+    if let Some(name) = field_value_family(window, size, family) {
+        font.family = name;
+    }
+    let width = shape_multiline_max_width(&text, &font, size, window);
+    gpui::div().w(width).whitespace_nowrap().child(text)
+}
+
+/// Keep a direct SVG proportional to its shrinking visual slot without
+/// replacing an existing SVG transformation. Leave relative sizes alone.
+pub(crate) fn fit_press_svg(
+    child: &mut gpui::AnyElement,
+    resolve: impl Fn(Pixels) -> gpui::Length,
+) {
+    if let Some(svg) = child.downcast_mut::<gpui::Svg>() {
+        let size = &mut svg.style().size;
+        for edge in [&mut size.width, &mut size.height] {
+            if let Some(gpui::Length::Definite(gpui::DefiniteLength::Absolute(
+                gpui::AbsoluteLength::Pixels(value),
+            ))) = *edge
+            {
+                *edge = Some(resolve(value));
+            }
+        }
+    }
+}
+
+/// The desktop single-line height and the fixed height of `h-9` controls.
 pub const FIELD_HEIGHT: Pixels = gpui::px(36.);
 /// Type size inside a form field.
 pub const FIELD_TEXT: Pixels = gpui::px(14.);
+
+/// HeroUI's date and time segments share placeholder, invalid and focus colors.
+/// A disabled group and each segment have distinct opacity rules.
+pub(crate) fn date_segment_chrome<T: Styled>(
+    mut segment: T,
+    placeholder: bool,
+    focused: bool,
+    invalid: bool,
+    disabled: bool,
+    cx: &App,
+) -> T {
+    let colors = cx.colors();
+    if disabled {
+        segment = segment.opacity(cx.layout().disabled_opacity);
+    }
+    if focused {
+        let selection = if invalid {
+            &colors.danger
+        } else {
+            &colors.accent
+        };
+        segment
+            .bg(selection.soft())
+            .text_color(selection.soft_foreground(colors.foreground))
+    } else if invalid {
+        segment.text_color(colors.danger.color)
+    } else if placeholder {
+        segment.text_color(colors.field.placeholder)
+    } else {
+        segment
+    }
+}
+
 /// Glyph size for an icon inside a form field.
 pub const FIELD_ICON: Pixels = gpui::px(16.);
 
@@ -47,12 +190,7 @@ pub(crate) fn tabular_font_features() -> gpui::FontFeatures {
 pub(crate) struct FieldBox {
     pub(crate) height: Option<Pixels>,
     pub(crate) padding_x: Option<Pixels>,
-    /// Vertical padding, in place of the family's unpadded `min-h` box.
-    ///
-    /// Only meaningful where the box's content can grow past one line — v3's
-    /// select trigger carries `py-2` for exactly that reason, and the rest of
-    /// the family holds a single-line editor whose height `height` already
-    /// names. `None` reproduces the stock unpadded box everywhere.
+    /// Optional vertical padding override for wrapping picker triggers.
     pub(crate) padding_y: Option<Pixels>,
     pub(crate) is_bare: bool,
     pub(crate) is_bare_is_set: bool,
@@ -66,6 +204,22 @@ impl FieldBox {
     /// The explicit single-line height, or the stock [`FIELD_HEIGHT`].
     pub(crate) fn resolved_height(&self) -> Pixels {
         self.height.unwrap_or(FIELD_HEIGHT)
+    }
+
+    /// HeroUI py-2 leaves breathing room on both edges of a wrapped value.
+    /// Preserve custom heights and bare layouts unless explicitly padded.
+    pub(crate) fn picker_padding_y(&self, invalid: bool, cx: &App) -> Option<Pixels> {
+        self.padding_y.or_else(|| {
+            (self.height.is_none() && !self.is_bare).then(|| {
+                // Keep the trigger height stable when chrome paints a border.
+                let border = if invalid {
+                    cx.layout().border_width.max(gpui::px(1.))
+                } else {
+                    cx.layout().field_border_width
+                };
+                (gpui::px(8.) - border).max(gpui::px(0.))
+            })
+        })
     }
 
     /// The explicit horizontal padding, or v3's `px-3`.
@@ -266,6 +420,51 @@ pub fn apply_field_chrome<T: Styled>(
     )
 }
 
+/// GPUI fades each primitive separately. An ordinary drop shadow would
+/// therefore darken the inside of a translucent disabled field. Paint the
+/// drop layers only in four disjoint exterior strips, keeping inset layers
+/// on the field. The rounded corner cutouts stay clear.
+pub(crate) fn exterior_field_shadow<T: Styled + ParentElement>(mut el: T, radius: Pixels) -> T {
+    let Some(layers) = el.style().box_shadow.take() else {
+        return el;
+    };
+    let (insets, drops): (Vec<_>, Vec<_>) = layers.into_iter().partition(|s| s.inset);
+    let el = el.shadow(insets);
+    if drops.is_empty() {
+        return el;
+    }
+    el.child(
+        gpui::canvas(
+            |_, _, _| (),
+            move |bounds, _, window, _| {
+                let clip = window.content_mask().bounds;
+                let radii = gpui::Corners::all(radius).clamp_radii_for_quad_size(bounds.size);
+                for (left, top, right, bottom) in [
+                    (clip.left(), clip.top(), clip.right(), bounds.top()),
+                    (clip.left(), bounds.bottom(), clip.right(), clip.bottom()),
+                    (clip.left(), bounds.top(), bounds.left(), bounds.bottom()),
+                    (bounds.right(), bounds.top(), clip.right(), bounds.bottom()),
+                ] {
+                    if left >= right || top >= bottom {
+                        continue;
+                    }
+                    let mask = gpui::ContentMask {
+                        bounds: gpui::Bounds::from_corners(
+                            gpui::point(left, top),
+                            gpui::point(right, bottom),
+                        ),
+                    };
+                    window.with_content_mask(Some(mask), |window| {
+                        window.paint_drop_shadows(bounds, radii, &drops);
+                    });
+                }
+            },
+        )
+        .absolute()
+        .inset_0(),
+    )
+}
+
 /// Applies the v3 field chrome with an explicit focus-ring switch.
 ///
 /// `show_focus_ring` changes only the focused visual treatment. The element
@@ -409,6 +608,16 @@ pub fn field_ring_color(
     } else {
         cx.colors().focus
     })
+}
+
+/// CSS outline-1 sits outside the control without consuming layout space.
+pub(crate) fn invalid_field_outline(radius: Pixels, color: Hsla) -> Div {
+    gpui::div()
+        .absolute()
+        .inset(-gpui::px(1.))
+        .rounded(radius + gpui::px(1.))
+        .border_1()
+        .border_color(color)
 }
 
 /// Hangs the ring [`field_ring_color`] resolved on an element, as an overlay
@@ -1366,8 +1575,7 @@ pub struct SelectionValue<'a> {
     /// items, so async-loaded or missing keys can make their lengths differ
     /// from `selected_keys`.
     pub selected_keys: Option<&'a [gpui::SharedString]>,
-    /// `selectedText` — the same items joined. Select approximates v3's en-US
-    /// list formatter; the other two use plain comma-space in this port.
+    /// `selectedText` joins resolved labels with the en-US list conjunction.
     pub selected_text: &'a str,
     /// `isPlaceholder` — nothing is chosen, so the placeholder shows.
     pub is_placeholder: bool,
@@ -1853,15 +2061,9 @@ pub fn focus_ring_shadows(offset: bool, cx: &App) -> Vec<gpui::BoxShadow> {
 ///    blur of zero paints nothing at all and the ring has to carry a one-pixel
 ///    blur. Tailwind's `ring-2` is a crisp `0 0 0 2px`.
 ///
-/// Borders have neither problem: gpui paints them through the same signed
-/// distance field as a background, crisply antialiased, and with the radius the
-/// element asks for. So the ring is painted as an absolutely positioned,
-/// *bordered* child instead. Taffy lays an absolute child out against its
-/// parent's box without the parent needing `.relative()`, and a negative
-/// `inset` pushes the child outside that box, which is what puts the ring in the
-/// margin where a shadow would have been. Concentric by construction: the outer
-/// div's border sits between radius `radius + gap + ring` and `radius + gap`,
-/// and the gap div's between `radius + gap` and `radius`.
+/// A hollow SVG stroke follows the outer radius and leaves the control's
+/// fill untouched. A separate border covers the optional gap. Both sit in
+/// an absolutely positioned child outside the control's layout box.
 ///
 /// The overlay takes neither pointer events nor focus: it has no id, no
 /// listeners, no `occlude()`, and no mouse cursor, which is exactly the set
@@ -1907,13 +2109,13 @@ pub(crate) fn ring_overlay_in(radius: Pixels, offset: bool, color: Hsla, cx: &Ap
     }
 }
 
-/// How far the ring's blur reaches past its outer edge, in logical pixels.
-const RING_BLUR_REACH: Pixels = gpui::px(3.);
+/// Keep the same canvas padding and scroll gutters as the shadow fallback.
+const RING_CANVAS_PADDING: Pixels = gpui::px(3.);
 
 /// Full outward reach of [`focus_ring_overlay`] past the control's edge:
-/// offset gap plus stroke width plus Gaussian blur reach.
+/// offset gap plus stroke width plus canvas padding.
 pub(crate) fn focus_ring_reach(cx: &App) -> Pixels {
-    cx.layout().ring_offset_width + RING_WIDTH + RING_BLUR_REACH
+    cx.layout().ring_offset_width + RING_WIDTH + RING_CANVAS_PADDING
 }
 
 /// Scroll-viewport gutter required to keep every edge of a row's focus ring
@@ -2002,16 +2204,8 @@ pub(crate) fn shape_multiline_max_width(
     }
     max_w
 }
-/// The Gaussian's standard deviation, in logical pixels, tuned against the
-/// fork build's ring profile read one device pixel at a time at 2x.
-const RING_BLUR_SIGMA: f32 = 0.7;
-/// How far the stroke extends *under* the mask, so the blur of its inner
-/// edge happens where the mask hides it and the ring meets the gap at full
-/// strength, as the fork's did.
-const RING_UNDERLAP: f32 = 1.5;
-
 fn ring_overlay_radius(width: f32, height: f32, radius: f32) -> f32 {
-    let inset = f32::from(RING_WIDTH + RING_BLUR_REACH);
+    let inset = f32::from(RING_WIDTH + RING_CANVAS_PADDING);
     // SVG clamps rx and ry independently. Resolve the shared circular radius
     // first, like CSS/GPUI, so a pill never acquires elliptical ring corners.
     radius
@@ -2019,63 +2213,42 @@ fn ring_overlay_radius(width: f32, height: f32, radius: f32) -> f32 {
         .min((height - 2. * inset).max(0.) / 2.)
 }
 
-/// The accent band: v3's `ring-2`, `gap` outside the control.
-///
-/// v3's ring is a crisp `0 0 0 2px` box shadow; the retired fork drew it with
-/// a one-pixel blur (the shader's minimum, see [`focus_ring_shadows`]) and
-/// that soft profile is the look this port keeps. Vanilla gpui cannot draw
-/// it as a shadow with the right corners (a spread shadow keeps the element's
-/// radius), and bordered bands stipple along the arc, so the band is an SVG:
-/// a `stroke-width: 2` rounded rectangle under `feGaussianBlur`, masked to
-/// the outside of the gap so the inner edge stays crisp against the control,
-/// rasterised by resvg at device resolution and tinted through gpui's
-/// monochrome sprite path (`Window::paint_svg`, the same alpha-mask route
-/// the checkerboard cells take). The document is built at paint time from
-/// the canvas bounds, so the ring fits any control size; the cache key
-/// carries size and radius, so distinct geometries never share a raster.
 fn ring_overlay_band(radius: Pixels, gap: Pixels, color: Hsla) -> Div {
-    let reach = RING_WIDTH + RING_BLUR_REACH;
+    ring_overlay_at(radius, gap, color, 1.)
+}
+
+/// Grow the stroke outwards, keeping its inner edge flush against the
+/// gap. Quantize only the SVG spread to bound sprite atlas entries during
+/// interrupted transitions. Color and opacity stay continuous.
+fn ring_stroke(progress: f32) -> (f32, f32) {
+    let width = f32::from(RING_WIDTH) * (progress.clamp(0., 1.) * 16.).round() / 16.;
+    let center = f32::from(RING_WIDTH + RING_CANVAS_PADDING) - width / 2.;
+    (width, center)
+}
+
+/// HeroUI's ring-2 is a zero-blur box shadow. A rounded SVG stroke has
+/// smooth corners without a shadow shader's minimum blur. GPUI caches
+/// the monochrome mask by geometry and tints it at draw time.
+pub(crate) fn ring_overlay_at(radius: Pixels, gap: Pixels, color: Hsla, progress: f32) -> Div {
+    let reach = RING_WIDTH + RING_CANVAS_PADDING;
     let corner = radius + gap;
     let canvas = gpui::canvas(
         |_, _, _| (),
         move |bounds, _, window, cx| {
             let w = f32::from(bounds.size.width);
             let h = f32::from(bounds.size.height);
-            if w <= 0. || h <= 0. {
+            let (width, center) = ring_stroke(progress);
+            let sw = w - 2. * center;
+            let sh = h - 2. * center;
+            if width <= 0. || sw <= 0. || sh <= 0. {
                 return;
             }
-            let ring = f32::from(RING_WIDTH);
-            let inner = f32::from(reach);
-            let rg = ring_overlay_radius(w, h, f32::from(corner));
-            let stroke_w = ring + RING_UNDERLAP;
-            let stroke_at = f32::from(RING_BLUR_REACH) + stroke_w / 2.;
+            let radius = ring_overlay_radius(w, h, f32::from(corner)) + width / 2.;
             let svg = format!(
-                concat!(
-                    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.2}\" height=\"{h:.2}\" ",
-                    "viewBox=\"0 0 {w:.2} {h:.2}\"><defs>",
-                    "<filter id=\"b\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">",
-                    "<feGaussianBlur stdDeviation=\"{sigma:.3}\"/></filter>",
-                    "<mask id=\"m\"><rect width=\"{w:.2}\" height=\"{h:.2}\" fill=\"#fff\"/>",
-                    "<rect x=\"{inner:.2}\" y=\"{inner:.2}\" width=\"{iw:.2}\" height=\"{ih:.2}\" rx=\"{rg:.2}\" fill=\"#000\"/>",
-                    "</mask></defs><g mask=\"url(#m)\">",
-                    "<rect x=\"{sx:.2}\" y=\"{sx:.2}\" width=\"{sw:.2}\" height=\"{sh:.2}\" rx=\"{srx:.2}\" ",
-                    "fill=\"none\" stroke=\"#000\" stroke-width=\"{ring:.2}\" filter=\"url(#b)\"/></g></svg>"
-                ),
-                w = w,
-                h = h,
-                sigma = RING_BLUR_SIGMA,
-                inner = inner,
-                iw = (w - 2. * inner).max(0.),
-                ih = (h - 2. * inner).max(0.),
-                rg = rg,
-                sx = stroke_at,
-                sw = (w - 2. * stroke_at).max(0.),
-                sh = (h - 2. * stroke_at).max(0.),
-                srx = (rg + ring - stroke_w / 2.).max(0.),
-                ring = stroke_w,
+                r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect x="{center}" y="{center}" width="{sw}" height="{sh}" rx="{radius}" fill="none" stroke="black" stroke-width="{width}"/></svg>"#
             );
             let key: gpui::SharedString =
-                format!("herogpui://focus-ring/{w:.1}x{h:.1}/r{rg:.1}").into();
+                format!("herogpui://focus-ring/{w}x{h}/r{radius}/w{width}").into();
             let _ = window.paint_svg(
                 bounds,
                 key,
@@ -2098,7 +2271,7 @@ fn ring_overlay_band(radius: Pixels, gap: Pixels, color: Hsla) -> Div {
 /// The `ring-offset` band, in the background colour, which is what separates
 /// the accent from the control: it fills the carrier's box, `gap` wide from
 /// the control's edge outward.
-fn ring_overlay_gap(radius: Pixels, gap: Pixels, background: Hsla) -> Div {
+pub(crate) fn ring_overlay_gap(radius: Pixels, gap: Pixels, background: Hsla) -> Div {
     gpui::div()
         .absolute()
         .inset(gpui::px(0.))
@@ -2873,8 +3046,23 @@ mod focus_ring_overlay_tests {
         assert!((ring_overlay_radius(214., 50., 10.) - 10.).abs() < f32::EPSILON);
     }
 
-    /// Without the offset the carrier is the control's own box: the blurred
-    /// band canvas inside it reaches `2 + blur` outward from that edge.
+    #[test]
+    fn ring_spread_keeps_the_inner_edge_fixed_and_caps_at_two_pixels() {
+        for (progress, expected) in [
+            (-1., 0.),
+            (0., 0.),
+            (0.25, 0.5),
+            (0.5, 1.),
+            (1., 2.),
+            (2., 2.),
+        ] {
+            let (width, center) = ring_stroke(progress);
+            assert_eq!(px(width), px(expected));
+            assert_eq!(px(center + width / 2.), RING_WIDTH + RING_CANVAS_PADDING);
+        }
+    }
+
+    /// Without the offset the carrier is the control's own box.
     #[test]
     fn unoffset_ring_carrier_is_the_control_box() {
         let mut carrier = ring_overlay_band(px(8.), px(0.), gpui::red());

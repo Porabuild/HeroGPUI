@@ -945,8 +945,11 @@ fn button_shapes_reconcile_sx_on_skin_fill_and_press(cx: &mut TestAppContext) {
             .rfind(|q| q.background.as_solid().is_some_and(|c| c.a > 0.))
             .expect("the pressed fade fill must be painting");
         assert!(
-            (pressed.corners(pressed_fill)[0] - TL).abs() < 0.05,
-            "{name}: the pressed fill must keep the sx corner {TL}, got {:?}",
+            (pressed.corners(pressed_fill)[0]
+                - TL * if name == "CloseButton" { 1.0 } else { 0.97 })
+            .abs()
+                < 0.05,
+            "{name}: the pressed fill must transform the sx corner {TL}, got {:?}",
             pressed.corners(pressed_fill)
         );
         vcx.simulate_mouse_up(skin.center(), MouseButton::Left, Modifiers::none());

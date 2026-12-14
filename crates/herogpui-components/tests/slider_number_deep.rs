@@ -345,6 +345,58 @@ fn slider_accepts_positive_exponent_steps(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn number_field_groups_defaults_and_commits_without_rewriting_edits(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| NumberState::new(cx, 1024.));
+    let field = state.clone();
+    let changes = events();
+    let recorded = changes.clone();
+    let cx = open_host(cx, move || {
+        let changes = changes.clone();
+        NumberField::new(field.clone())
+            .on_change(move |value, _, _| changes.borrow_mut().push(format!("{value}")))
+            .into_any_element()
+    });
+    let text = |cx: &mut VisualTestContext| {
+        state.read_with(cx, |s, cx| s.input.read(cx).value().to_owned())
+    };
+    assert_eq!(text(cx), "1,024");
+    click(cx, 200., 18.);
+    assert_eq!(text(cx), "1,025");
+    assert_eq!(recorded.borrow().as_slice(), ["1025"]);
+    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_input("2048.5");
+    assert_eq!(text(cx), "2048.5");
+    let edits = recorded.borrow().clone();
+    assert_eq!(edits.last().unwrap(), "2048.5");
+    press(cx, "enter");
+    assert_eq!(text(cx), "2,048.5");
+    assert_eq!(*recorded.borrow(), edits, "Enter only formats the text");
+    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_input("4096");
+    let edits = recorded.borrow().clone();
+    assert_eq!(edits.last().unwrap(), "4096");
+    cx.update(|window, cx| window.blur(cx));
+    cx.run_until_parked();
+    assert_eq!(text(cx), "4,096");
+    assert_eq!(*recorded.borrow(), edits, "blur only formats the text");
+}
+
+#[gpui::test]
+fn number_field_allows_ungrouped_values(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| NumberState::new(cx, -1024.5));
+    let field = state.clone();
+    let cx = open_host(cx, move || {
+        NumberField::new(field.clone())
+            .format_options(herogpui_core::NumberFormat::decimal().use_grouping(false))
+            .into_any_element()
+    });
+    assert_eq!(
+        state.read_with(cx, |s, cx| s.input.read(cx).value().to_owned()),
+        "-1024.5"
+    );
+}
+
+#[gpui::test]
 fn number_field_wheel_steps_only_while_focused(cx: &mut TestAppContext) {
     let recorded = events();
     let state = cx.new(|cx| NumberState::new(cx, 4.));
@@ -817,4 +869,48 @@ fn number_field_allow_validate_shows_live_at_rest(cx: &mut TestAppContext) {
         nf_height(cx, "nf") > px(36.).into(),
         "Allow must paint the live validation error at rest"
     );
+}
+
+#[gpui::test]
+fn number_field_percentage_and_empty_edits_round_trip(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| NumberState::new(cx, 0.5));
+    let field = state.clone();
+    let cx = open_host(cx, move || {
+        NumberField::new(field.clone())
+            .min_value(0.)
+            .max_value(1.)
+            .format_options(herogpui_core::NumberFormat::percent())
+            .into_any_element()
+    });
+    click(cx, 200., 18.);
+    assert_eq!(state.read_with(cx, |s, _| s.value()), 0.51);
+    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_input("42%");
+    press(cx, "enter");
+    assert_eq!(state.read_with(cx, |s, _| s.value()), 0.42);
+    cx.simulate_keystrokes("ctrl-a backspace");
+    assert!(state.read_with(cx, |s, _| s.value()).is_nan());
+    press(cx, "down");
+    assert_eq!(state.read_with(cx, |s, _| s.value()), 1.);
+    cx.simulate_keystrokes("ctrl-a backspace");
+    press(cx, "up");
+    assert_eq!(state.read_with(cx, |s, _| s.value()), 0.);
+}
+
+#[gpui::test]
+fn number_field_explicit_percent_step_and_empty_first_click(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| NumberState::new(cx, f64::NAN));
+    let field = state.clone();
+    let cx = open_host(cx, move || {
+        NumberField::new(field.clone())
+            .min_value(0.1)
+            .max_value(1.)
+            .step(0.1)
+            .format_options(herogpui_core::NumberFormat::percent())
+            .into_any_element()
+    });
+    click(cx, 200., 18.);
+    assert_eq!(state.read_with(cx, |s, _| s.value()), 0.1);
+    click(cx, 200., 18.);
+    assert_eq!(state.read_with(cx, |s, _| s.value()), 0.2);
 }

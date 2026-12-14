@@ -998,3 +998,129 @@ fn time_field_allow_validate_shows_live_at_rest(cx: &mut TestAppContext) {
         "Allow must paint the live validation error at rest"
     );
 }
+
+/// The segment focus background must follow invalidity independently of the
+/// field ring. The segment only has horizontal padding around its 20px line.
+fn assert_invalid_segment(cx: &mut VisualTestContext) {
+    use herogpui_theme::ActiveTheme;
+    let (danger, accent) =
+        cx.update(|_, cx| (cx.colors().danger.soft(), cx.colors().accent.soft()));
+    harness::settle(cx);
+    assert!(harness::painted(cx).filled(danger).is_empty());
+    press(cx, "tab");
+    refresh(cx);
+    let scene = harness::painted(cx);
+    let fills = scene.filled(danger);
+    assert_eq!(fills.len(), 1, "{}", scene.describe());
+    assert_eq!(scene.bounds(fills[0]).size.height, px(20.));
+    assert!(scene.filled(accent).is_empty());
+    let first = scene.bounds(fills[0]);
+    press(cx, "right");
+    refresh(cx);
+    let next = harness::painted(cx);
+    let selected = next.filled(danger);
+    assert_eq!(selected.len(), 1);
+    assert_ne!(first.origin, next.bounds(selected[0]).origin);
+}
+
+#[gpui::test]
+fn date_field_invalid_focus_follows_segment(cx: &mut TestAppContext) {
+    harness::still();
+    let state = cx.new(|cx| InputState::with_value(cx, "2025-02-03"));
+    let cx = open_host(cx, move || {
+        DateField::new(state.clone())
+            .is_invalid(true)
+            .into_any_element()
+    });
+    assert_invalid_segment(cx);
+}
+
+#[gpui::test]
+fn time_field_invalid_focus_follows_segment(cx: &mut TestAppContext) {
+    harness::still();
+    let state = cx.new(|cx| TimeState::with_value(cx, Time::new(8, 45)));
+    let cx = open_host(cx, move || {
+        TimeField::new(state.clone())
+            .is_invalid(true)
+            .into_any_element()
+    });
+    assert_invalid_segment(cx);
+}
+
+#[gpui::test]
+fn time_field_segment_only_keeps_keyboard_and_omits_pointer_buttons(cx: &mut TestAppContext) {
+    let state = cx.new(|cx| TimeState::with_value(cx, Time::new(9, 30)));
+    let view = state.clone();
+    let hidden = Rc::new(Cell::new(false));
+    let flag = hidden.clone();
+    let cx = open_host(cx, move || {
+        TimeField::new(view.clone())
+            .hour_cycle(HourCycle::H24)
+            .hide_steppers(flag.get())
+            .segment(|segment, text| {
+                if segment == TimeSegment::Minute {
+                    harness::probe("minute")
+                } else {
+                    gpui::div().child(text).into_any_element()
+                }
+            })
+            .into_any_element()
+    });
+    harness::settle(cx);
+    let minute = cx.debug_bounds("minute").unwrap();
+    // End padding, row gap, stepper margin, then half the button width.
+    let x = f32::from(minute.right()) + 2. + 1. + 8. + 9.;
+    let y = f32::from(minute.center().y) - 7.;
+    let hour = |cx: &mut VisualTestContext| cx.update(|_, cx| state.read(cx).value.unwrap().hour);
+    click(cx, x, y);
+    assert_eq!(hour(cx), 10, "the default increase button was hit");
+    hidden.set(true);
+    refresh(cx);
+    harness::settle(cx);
+    click(cx, x, y);
+    assert_eq!(hour(cx), 10, "hidden buttons have no hit target");
+    press(cx, "up");
+    assert_eq!(hour(cx), 11, "the segment remains keyboard editable");
+}
+
+#[gpui::test]
+fn date_and_time_segment_rows_follow_sm_without_growing_the_shell(cx: &mut TestAppContext) {
+    let date = cx.new(|cx| InputState::with_value(cx, "2025-02-03"));
+    let time = cx.new(|cx| TimeState::with_value(cx, Time::new(9, 30)));
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                gpui::div()
+                    .debug_selector(|| "date-shell".to_owned())
+                    .child(DateField::new(date.clone()).segment(|_, text| {
+                        gpui::div()
+                            .debug_selector(|| "date-text".to_owned())
+                            .child(text)
+                            .into_any_element()
+                    })),
+            )
+            .child(
+                gpui::div()
+                    .debug_selector(|| "time-shell".to_owned())
+                    .child(TimeField::new(time.clone()).segment(|_, text| {
+                        gpui::div()
+                            .debug_selector(|| "time-text".to_owned())
+                            .child(text)
+                            .into_any_element()
+                    })),
+            )
+            .into_any_element()
+    });
+    for (width, line) in [(639., 24.), (640., 20.), (360., 24.)] {
+        cx.simulate_resize(gpui::size(px(width), px(480.)));
+        harness::settle(cx);
+        for selector in ["date-text", "time-text"] {
+            assert_eq!(cx.debug_bounds(selector).unwrap().size.height, px(line));
+        }
+        for selector in ["date-shell", "time-shell"] {
+            assert_eq!(cx.debug_bounds(selector).unwrap().size.height, px(36.));
+        }
+    }
+}

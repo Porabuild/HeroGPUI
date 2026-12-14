@@ -13,7 +13,7 @@
 //!   a table is `w_full` and a sortable header flexes, so without the wrapper
 //!   the columns stretch to the host window. Resizable columns do not flex --
 //!   `default_width(px(160.))` pins each column at exactly 160px -- and the
-//!   selection tables get `w(204)` (44px checkbox column + 160px data) so the
+//!   selection tables get `w(204)` (40px checkbox column + 4px inset + 160px data) so the
 //!   checkbox geometry can never stretch either.
 //! - A table header cell is `py-2.5` (10px) around a 12px text line: about
 //!   37px tall. Every click at `y = 18` targets the header; the exact line
@@ -28,7 +28,7 @@
 //!   cell's `px-4`), column 0 after a 40px drag (content ends at 184).
 //! - Selection rows are made exactly 105px tall by putting an `h(80)` filler
 //!   in every data cell (80 + `py-3` 12px each side + 1px row border). The
-//!   44px checkbox column is `py-2.5` around a 16px (`size-4`) checkbox, so
+//!   40px checkbox column is `py-2.5` around a 16px (`size-4`) checkbox, so
 //!   each row's checkbox centre sits 52px below the row top: row i's centre
 //!   is y = 52 + 105i below the header, which the fixed click points 90/195/
 //!   300 hit for any header height in 30..46px.
@@ -255,7 +255,7 @@ fn table_row_selection_reports_keys(cx: &mut TestAppContext) {
     let cx = open_host(cx, move || {
         let recorded = for_view.clone();
         let held_view = held_for_view.clone();
-        // Selection column is 44px wide (`size-8` checkbox + `py-2.5`), data
+        // Selection column is 40px wide (16px start padding), data
         // column 160px: the whole table is 204px. The 80px filler makes each
         // row 105px tall, so row i's checkbox centre is y = 52 + 105i below
         // the ~37px header: 90, 195, 300.
@@ -276,8 +276,8 @@ fn table_row_selection_reports_keys(cx: &mut TestAppContext) {
             recorded.borrow_mut().push(joined);
             *held_view.borrow_mut() = keys.to_vec();
         });
-        // The 204px wrapper fixes the table at selection column (44) + data
-        // column (160), so the checkbox column can never flex to the host
+        // The 204px wrapper fixes the table at selection column (40) + data
+        // column (160) + 4px inset, so the checkbox column can never flex to the host
         // window width.
         gpui::div()
             .w(px(204.))
@@ -285,9 +285,8 @@ fn table_row_selection_reports_keys(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    // Row alpha at (22, 90) -- the 16px checkbox sits centred in the 44px
-    // column.
-    click(cx, 22., 90.);
+    // Row alpha at (28, 90) -- 4px inset + 16px padding + half the checkbox.
+    click(cx, 28., 90.);
     flush_frame(cx);
     assert_eq!(
         recorded.borrow().as_slice(),
@@ -296,7 +295,7 @@ fn table_row_selection_reports_keys(cx: &mut TestAppContext) {
     );
 
     // Row beta joins it, appended in click order (`selection::next_selection`).
-    click(cx, 22., 195.);
+    click(cx, 28., 195.);
     flush_frame(cx);
     assert_eq!(
         recorded.borrow().as_slice(),
@@ -306,7 +305,7 @@ fn table_row_selection_reports_keys(cx: &mut TestAppContext) {
 
     // Re-clicking alpha toggles it off -- only reachable if the reported set
     // was fed back and the row knew it was already selected.
-    click(cx, 22., 90.);
+    click(cx, 28., 90.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["alpha", "alpha,beta", "beta"],
@@ -341,8 +340,8 @@ fn table_select_all_checkbox_toggles_every_row(cx: &mut TestAppContext) {
             recorded.borrow_mut().push(joined);
             *held_view.borrow_mut() = keys.to_vec();
         });
-        // The 204px wrapper fixes the table at selection column (44) + data
-        // column (160), so the checkbox column can never flex to the host
+        // The 204px wrapper fixes the table at selection column (40) + data
+        // column (160) + 4px inset, so the checkbox column can never flex to the host
         // window width.
         gpui::div()
             .w(px(204.))
@@ -351,9 +350,9 @@ fn table_select_all_checkbox_toggles_every_row(cx: &mut TestAppContext) {
     });
 
     // The header checkbox is a 16px box centred in a `py-2.5` cell at the top
-    // of the 44px selection column: x 22, y 18. This was a real bug once -- a
+    // of the 40px selection column: x 28, y 18. This was a real bug once -- a
     // dead "select all" that never reported.
-    click(cx, 22., 18.);
+    click(cx, 28., 18.);
     flush_frame(cx);
     assert_eq!(
         recorded.borrow().as_slice(),
@@ -362,7 +361,7 @@ fn table_select_all_checkbox_toggles_every_row(cx: &mut TestAppContext) {
     );
 
     // Second click: with every row selected the same checkbox must clear all.
-    click(cx, 22., 18.);
+    click(cx, 28., 18.);
     assert_eq!(
         recorded.borrow().as_slice(),
         ["alpha,beta,gamma", ""],
@@ -1145,6 +1144,135 @@ fn table_column_resize_default_min_wins_over_a_smaller_max(cx: &mut TestAppConte
         ["cell-a"],
         "the 75px default minimum must beat a smaller maximum in the body"
     );
+}
+
+#[gpui::test]
+fn table_capped_rows_scroll_below_a_sticky_header(cx: &mut TestAppContext) {
+    let recorded = events();
+    let for_view = recorded.clone();
+    let cx = open_host(cx, move || {
+        let recorded = for_view.clone();
+        Table::new(vec![])
+            .id("table-capped")
+            .columns(vec![TableColumn::new("Name").default_width(px(160.))])
+            .row(vec![tall_cell("A")])
+            .row(vec![tall_cell("B")])
+            .row(vec![tall_cell("C")])
+            .max_h(px(160.))
+            .scroll_offset(0.)
+            .on_load_more(move |_, _| recorded.borrow_mut().push("load-more".into()))
+            .into_any_element()
+    });
+    flush_frame(cx);
+    let viewport = cx.debug_bounds("table-capped-scroll-x").unwrap();
+    assert_eq!(viewport.size.height, px(196.));
+    assert!(recorded.borrow().is_empty());
+    wheel_v(cx, 60., 20., -500.);
+    assert!(
+        recorded.borrow().is_empty(),
+        "header must stay outside the scrolling body"
+    );
+    wheel_v(cx, 60., 100., -500.);
+    flush_frame(cx);
+    assert_eq!(recorded.borrow().as_slice(), ["load-more"]);
+    assert_eq!(cx.debug_bounds("table-capped-scroll-x").unwrap(), viewport);
+    wheel_v(cx, 60., 100., 500.);
+    press(cx, "tab");
+    for _ in 0..3 {
+        press(cx, "down");
+    }
+    flush_frame(cx);
+    assert_eq!(
+        recorded.borrow().len(),
+        2,
+        "keyboard navigation reveals the last row"
+    );
+}
+
+#[gpui::test]
+fn table_capped_pending_content_scrolls_without_moving_the_header(cx: &mut TestAppContext) {
+    let pending = Rc::new(Cell::new(true));
+    let view = pending.clone();
+    let cx = open_host(cx, move || {
+        Table::new(vec![])
+            .id("table-capped-load")
+            .column("Name")
+            .row(vec![tall_cell("A")])
+            .row(vec![tall_cell("B")])
+            .max_h(px(160.))
+            .loader_height(px(64.))
+            .is_pending(view.get())
+            .load_more_content(
+                gpui::div()
+                    .size(px(24.))
+                    .debug_selector(|| "custom-loader".to_owned()),
+            )
+            .into_any_element()
+    });
+    flush_frame(cx);
+    let viewport = cx.debug_bounds("table-capped-load-scroll-x").unwrap();
+    assert_eq!(viewport.size.height, px(196.));
+    wheel_v(cx, 60., 100., -500.);
+    flush_frame(cx);
+    let loader = cx.debug_bounds("custom-loader").unwrap();
+    assert_eq!(loader.bottom(), viewport.bottom() - px(20.));
+    pending.set(false);
+    flush_frame(cx);
+    assert!(cx.debug_bounds("custom-loader").is_none());
+    assert_eq!(
+        cx.debug_bounds("table-capped-load-scroll-x").unwrap(),
+        viewport
+    );
+}
+
+#[gpui::test]
+fn table_measured_loader_scrolls_with_the_rows_and_preserves_the_viewport(cx: &mut TestAppContext) {
+    let pending = Rc::new(Cell::new(true));
+    let view = pending.clone();
+    let cx = open_host(cx, move || {
+        Table::new(vec!["Name".into()])
+            .id("measured-load")
+            .heading_height(px(36.))
+            .estimated_row_height(px(100.))
+            .max_h(px(160.))
+            .loader_height(px(44.))
+            .is_pending(view.get())
+            .load_more_content(
+                gpui::div()
+                    .size(px(20.))
+                    .debug_selector(|| "measured-loader".into()),
+            )
+            .virtual_rows(
+                8,
+                "workers",
+                |i| i.to_string().into(),
+                |i| TableRow::new(vec![tall_cell(format!("Worker {i}"))]),
+            )
+            .into_any_element()
+    });
+    flush_frame(cx);
+    let viewport = cx.debug_bounds("measured-load-scroll-x").unwrap();
+    assert_eq!(viewport.size.height, px(196.));
+    assert!(cx.debug_bounds("measured-loader").is_none());
+    wheel_v(cx, 60., 100., -2000.);
+    flush_frame(cx);
+    let loader = cx
+        .debug_bounds("measured-loader")
+        .expect("loader follows last row");
+    assert_eq!(loader.bottom(), viewport.bottom() - px(12.));
+    let last = "table-row-track-7-0";
+    assert_eq!(
+        cx.debug_bounds(last).unwrap().bottom(),
+        viewport.bottom() - px(44.)
+    );
+    pending.set(false);
+    flush_frame(cx);
+    assert!(cx.debug_bounds("measured-loader").is_none());
+    assert_eq!(cx.debug_bounds("measured-load-scroll-x").unwrap(), viewport);
+    assert_eq!(cx.debug_bounds(last).unwrap().bottom(), viewport.bottom());
+    wheel_v(cx, 60., 100., 2000.);
+    flush_frame(cx);
+    assert!(cx.debug_bounds("table-row-track-0-0").is_some());
 }
 
 #[gpui::test]

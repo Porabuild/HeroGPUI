@@ -1,0 +1,3351 @@
+{
+  "webInputsSha256": "be26e1d1653159a9ff1683459b197ad202e9b4c4de196af57b696ac5ef26c88d",
+  "webBinarySha256": "bf58345ca7803e454382972f919d329ce52a1458fddbad940389708b854f601f",
+  "status": "measured-gap",
+  "observations": [
+    {
+      "story": "button",
+      "section": "Usage",
+      "sha256": "2f233d93fa31286c422f394e5f63df2172a78e84c349ce253e39af1acf2b529c",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Click me"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "button-group",
+      "section": "Usage",
+      "sha256": "d2b80ebe710fd217d243d13d70ae84e163a4a2f12415d62252fe8062b5a5ebd3",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Merge pull request"
+        ],
+        [
+          "button",
+          "More options"
+        ],
+        [
+          "button",
+          "Fork 24"
+        ],
+        [
+          "button",
+          "More fork options"
+        ],
+        [
+          "button",
+          "Show QR code"
+        ],
+        [
+          "button",
+          "Scan to pay"
+        ],
+        [
+          "button",
+          "2.4K"
+        ],
+        [
+          "button",
+          "Dislike"
+        ],
+        [
+          "button",
+          "Star"
+        ],
+        [
+          "button",
+          "104"
+        ],
+        [
+          "button",
+          "Pinned"
+        ],
+        [
+          "button",
+          "More pin options"
+        ],
+        [
+          "button",
+          "Previous"
+        ],
+        [
+          "button",
+          "Next"
+        ],
+        [
+          "button",
+          "Photos"
+        ],
+        [
+          "button",
+          "Videos"
+        ],
+        [
+          "button",
+          "More options"
+        ],
+        [
+          "button",
+          "Left"
+        ],
+        [
+          "button",
+          "Center"
+        ],
+        [
+          "button",
+          "Right"
+        ],
+        [
+          "button",
+          "Align left"
+        ],
+        [
+          "button",
+          "Align center"
+        ],
+        [
+          "button",
+          "Align right"
+        ],
+        [
+          "button",
+          "Justify"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "close-button",
+      "section": "Usage",
+      "sha256": "c84b7a97c43007ac8ebc0247e4703b6478a01b488de0d873323f2289292175ec",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Close"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "toggle-button",
+      "section": "Usage",
+      "sha256": "852a1fa742bc537a2cccd98aba7bd51730e97e0842f69ca97c7778f884c60e8a",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Like"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "dropdown",
+      "section": "Usage",
+      "sha256": "a1c5f7aa760dcd3ab6cd0d16914d32c35a6dc08c82a6b03cb14fa08e6a8889f7",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Menu"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "list-box",
+      "section": "Usage",
+      "sha256": "c39a5739755d8319803deb6c7879e755b7d2940e0254159b8615fa69b81bbd25",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "listbox",
+          "Users"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "option",
+          "Bob"
+        ],
+        [
+          "option",
+          "Fred"
+        ],
+        [
+          "option",
+          "Martha"
+        ]
+      ]
+    },
+    {
+      "story": "tag-group",
+      "section": "Usage",
+      "sha256": "8b0b2b27f335cac54c94c8575bdc1a82d6039476269242e6f046b327a4595f4a",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "grid",
+          "Tags"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "row",
+          "News"
+        ],
+        [
+          "row",
+          "Travel"
+        ],
+        [
+          "row",
+          "Gaming"
+        ],
+        [
+          "row",
+          "Shopping"
+        ]
+      ]
+    },
+    {
+      "story": "color-area",
+      "section": "Usage",
+      "sha256": "4c1b93198f7deb2bf017775c04ab0dd9da0f75d359b0d0ae8daf7601f3ba31c5",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "group",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "slider",
+          "Red"
+        ],
+        [
+          "slider",
+          "Green"
+        ]
+      ]
+    },
+    {
+      "story": "color-field",
+      "section": "Usage",
+      "sha256": "1b047fd7f0427fda59302dae435b2714831ffcb4105cc355503a71161275a91b",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "textbox",
+          "Color"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "StaticText",
+          "#0485F7"
+        ],
+        [
+          "InlineTextBox",
+          "#0485F7"
+        ]
+      ]
+    },
+    {
+      "story": "color-picker",
+      "section": "Usage",
+      "sha256": "b1d1e4c1b4fb9e657eeb2212a007540c9b53de9802b5cf44d19066596ae6155f",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Pick a color"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "color-slider",
+      "section": "Usage",
+      "sha256": "8a56027d79745c236841c9b16ffb7ea165fd7554653b7b9462dabab8ec217734",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "slider",
+          "Hue"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "color-swatch",
+      "section": "Usage",
+      "sha256": "6b907fd15176bc923d90c092131e750f5126111e3d137a72aeddb401b48bfd0a",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "color-swatch-picker",
+      "section": "Usage",
+      "sha256": "f1118ce927e9cf50ffe8fd76f6b9077d082e11f03606fc3e68530083d6469171",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "radiogroup",
+          "Colors"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "radio",
+          "#F43F5E"
+        ],
+        [
+          "radio",
+          "#D946EF"
+        ],
+        [
+          "radio",
+          "#8B5CF6"
+        ],
+        [
+          "radio",
+          "#3B82F6"
+        ],
+        [
+          "radio",
+          "#06B6D4"
+        ],
+        [
+          "radio",
+          "#10B981"
+        ],
+        [
+          "radio",
+          "#84CC16"
+        ]
+      ]
+    },
+    {
+      "story": "slider",
+      "section": "Usage",
+      "sha256": "ed663e512ce80ca0ad0e09ce138d40778f6380bd6e6ea29b8002f3144b4f3c8e",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "group",
+          "Volume"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "slider",
+          "Volume"
+        ]
+      ]
+    },
+    {
+      "story": "switch",
+      "section": "Usage",
+      "sha256": "8aa4b2f634700484fc71ffd08f43e3101002a209208042a035eded86a680178e",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "switch",
+          "Enable notifications"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "badge",
+      "section": "Usage",
+      "sha256": "207f5c6414f0bdaa55d83184ff39a98dc16e8643cdf34c4e867f42c6fbbcb977",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "chip",
+      "section": "Usage",
+      "sha256": "0a3512d535c8a18509323c255131bc49a4a354966be26cfd3e0a0f2c2c993624",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "table",
+      "section": "Usage",
+      "sha256": "b69080fb14921b6f7f5129a1aaf2ecc58d51762b133cebf0fd2acd20cfd2f162",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "grid",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "row",
+          "Name Role Status Email"
+        ],
+        [
+          "rowgroup",
+          ""
+        ],
+        [
+          "columnheader",
+          "Name"
+        ],
+        [
+          "columnheader",
+          "Role"
+        ],
+        [
+          "columnheader",
+          "Status"
+        ],
+        [
+          "columnheader",
+          "Email"
+        ],
+        [
+          "row",
+          ""
+        ],
+        [
+          "row",
+          ""
+        ],
+        [
+          "row",
+          ""
+        ],
+        [
+          "row",
+          ""
+        ],
+        [
+          "rowheader",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "rowheader",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "rowheader",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "rowheader",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ],
+        [
+          "gridcell",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "calendar",
+      "section": "Usage",
+      "sha256": "ca4f6c7ff71a2682e0d347e36414b3c7b457c45abee0c290cdc5569e8a40ecc8",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "application",
+          "December 2026"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "button",
+          "Previous"
+        ],
+        [
+          "button",
+          "Next"
+        ],
+        [
+          "grid",
+          ""
+        ],
+        [
+          "button",
+          "29 November 2026"
+        ],
+        [
+          "button",
+          "30 November 2026"
+        ],
+        [
+          "button",
+          "1 December 2026"
+        ],
+        [
+          "button",
+          "2 December 2026"
+        ],
+        [
+          "button",
+          "3 December 2026"
+        ],
+        [
+          "button",
+          "4 December 2026"
+        ],
+        [
+          "button",
+          "5 December 2026"
+        ],
+        [
+          "button",
+          "6 December 2026"
+        ],
+        [
+          "button",
+          "7 December 2026"
+        ],
+        [
+          "button",
+          "8 December 2026"
+        ],
+        [
+          "button",
+          "9 December 2026"
+        ],
+        [
+          "button",
+          "10 December 2026"
+        ],
+        [
+          "button",
+          "11 December 2026"
+        ],
+        [
+          "button",
+          "12 December 2026"
+        ],
+        [
+          "button",
+          "13 December 2026"
+        ],
+        [
+          "button",
+          "14 December 2026"
+        ],
+        [
+          "button",
+          "15 December 2026"
+        ],
+        [
+          "button",
+          "16 December 2026"
+        ],
+        [
+          "button",
+          "17 December 2026"
+        ],
+        [
+          "button",
+          "18 December 2026"
+        ],
+        [
+          "button",
+          "19 December 2026"
+        ],
+        [
+          "button",
+          "20 December 2026"
+        ],
+        [
+          "button",
+          "21 December 2026"
+        ],
+        [
+          "button",
+          "22 December 2026"
+        ],
+        [
+          "button",
+          "23 December 2026"
+        ],
+        [
+          "button",
+          "24 December 2026"
+        ],
+        [
+          "button",
+          "25 December 2026"
+        ],
+        [
+          "button",
+          "26 December 2026"
+        ],
+        [
+          "button",
+          "27 December 2026"
+        ],
+        [
+          "button",
+          "28 December 2026"
+        ],
+        [
+          "button",
+          "29 December 2026"
+        ],
+        [
+          "button",
+          "30 December 2026"
+        ],
+        [
+          "button",
+          "31 December 2026"
+        ],
+        [
+          "button",
+          "1 January 2027"
+        ],
+        [
+          "button",
+          "2 January 2027"
+        ]
+      ]
+    },
+    {
+      "story": "date-field",
+      "section": "Usage",
+      "sha256": "039ce84cd5bcdef82e978f8f68f5e43b7141aa6d0d894dae203faec8aea6eb85",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "group",
+          "Date"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "textbox",
+          "month"
+        ],
+        [
+          "textbox",
+          "day"
+        ],
+        [
+          "textbox",
+          "year"
+        ],
+        [
+          "StaticText",
+          "mm"
+        ],
+        [
+          "StaticText",
+          "dd"
+        ],
+        [
+          "StaticText",
+          "yyyy"
+        ],
+        [
+          "InlineTextBox",
+          "mm"
+        ],
+        [
+          "InlineTextBox",
+          "dd"
+        ],
+        [
+          "InlineTextBox",
+          "yyyy"
+        ]
+      ]
+    },
+    {
+      "story": "date-picker",
+      "section": "Usage",
+      "sha256": "6b583e5dd41cabcdff702289f7bb5d51abd5df589e47878577ad69a1bbe066bf",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "group",
+          "Date"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "group",
+          ""
+        ],
+        [
+          "textbox",
+          "month"
+        ],
+        [
+          "textbox",
+          "day"
+        ],
+        [
+          "textbox",
+          "year"
+        ],
+        [
+          "button",
+          "Calendar"
+        ],
+        [
+          "StaticText",
+          "mm"
+        ],
+        [
+          "StaticText",
+          "dd"
+        ],
+        [
+          "StaticText",
+          "yyyy"
+        ],
+        [
+          "InlineTextBox",
+          "mm"
+        ],
+        [
+          "InlineTextBox",
+          "dd"
+        ],
+        [
+          "InlineTextBox",
+          "yyyy"
+        ]
+      ]
+    },
+    {
+      "story": "date-range-picker",
+      "section": "Usage",
+      "sha256": "5d2fcc590121c67a69a0c139e34ef2518d3863bef82bd04db9e21465918f5d6c",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "group",
+          "Trip dates"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "group",
+          ""
+        ],
+        [
+          "group",
+          ""
+        ],
+        [
+          "button",
+          "Calendar"
+        ],
+        [
+          "textbox",
+          "month"
+        ],
+        [
+          "textbox",
+          "day"
+        ],
+        [
+          "textbox",
+          "year"
+        ],
+        [
+          "textbox",
+          "month"
+        ],
+        [
+          "textbox",
+          "day"
+        ],
+        [
+          "textbox",
+          "year"
+        ],
+        [
+          "StaticText",
+          "mm"
+        ],
+        [
+          "StaticText",
+          "dd"
+        ],
+        [
+          "StaticText",
+          "yyyy"
+        ],
+        [
+          "StaticText",
+          "mm"
+        ],
+        [
+          "StaticText",
+          "dd"
+        ],
+        [
+          "StaticText",
+          "yyyy"
+        ],
+        [
+          "InlineTextBox",
+          "mm"
+        ],
+        [
+          "InlineTextBox",
+          "dd"
+        ],
+        [
+          "InlineTextBox",
+          "yyyy"
+        ],
+        [
+          "InlineTextBox",
+          "mm"
+        ],
+        [
+          "InlineTextBox",
+          "dd"
+        ],
+        [
+          "InlineTextBox",
+          "yyyy"
+        ]
+      ]
+    },
+    {
+      "story": "range-calendar",
+      "section": "Usage",
+      "sha256": "c9a43de3a9901038af8d1a27b1ee2bd314f2f4c895087053ff9daa902764b23d",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "application",
+          "December 2026"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "button",
+          "Previous"
+        ],
+        [
+          "button",
+          "Next"
+        ],
+        [
+          "grid",
+          ""
+        ],
+        [
+          "button",
+          "30 November 2026"
+        ],
+        [
+          "button",
+          "1 December 2026"
+        ],
+        [
+          "button",
+          "2 December 2026"
+        ],
+        [
+          "button",
+          "3 December 2026"
+        ],
+        [
+          "button",
+          "4 December 2026"
+        ],
+        [
+          "button",
+          "5 December 2026"
+        ],
+        [
+          "button",
+          "6 December 2026"
+        ],
+        [
+          "button",
+          "7 December 2026"
+        ],
+        [
+          "button",
+          "8 December 2026"
+        ],
+        [
+          "button",
+          "9 December 2026"
+        ],
+        [
+          "button",
+          "10 December 2026"
+        ],
+        [
+          "button",
+          "11 December 2026"
+        ],
+        [
+          "button",
+          "12 December 2026"
+        ],
+        [
+          "button",
+          "13 December 2026"
+        ],
+        [
+          "button",
+          "14 December 2026"
+        ],
+        [
+          "button",
+          "15 December 2026"
+        ],
+        [
+          "button",
+          "16 December 2026"
+        ],
+        [
+          "button",
+          "17 December 2026"
+        ],
+        [
+          "button",
+          "18 December 2026"
+        ],
+        [
+          "button",
+          "19 December 2026"
+        ],
+        [
+          "button",
+          "20 December 2026"
+        ],
+        [
+          "button",
+          "21 December 2026"
+        ],
+        [
+          "button",
+          "22 December 2026"
+        ],
+        [
+          "button",
+          "23 December 2026"
+        ],
+        [
+          "button",
+          "24 December 2026"
+        ],
+        [
+          "button",
+          "25 December 2026"
+        ],
+        [
+          "button",
+          "26 December 2026"
+        ],
+        [
+          "button",
+          "27 December 2026"
+        ],
+        [
+          "button",
+          "28 December 2026"
+        ],
+        [
+          "button",
+          "29 December 2026"
+        ],
+        [
+          "button",
+          "30 December 2026"
+        ],
+        [
+          "button",
+          "31 December 2026"
+        ],
+        [
+          "button",
+          "1 January 2027"
+        ],
+        [
+          "button",
+          "2 January 2027"
+        ],
+        [
+          "button",
+          "3 January 2027"
+        ]
+      ]
+    },
+    {
+      "story": "time-field",
+      "section": "Usage",
+      "sha256": "5c7f37bbf71ea7f157839e17d7f8e4f337c84ec75a463f48c59d2867886c2f11",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "group",
+          "Time"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "textbox",
+          "hour"
+        ],
+        [
+          "textbox",
+          "minute"
+        ],
+        [
+          "textbox",
+          "AM/PM"
+        ],
+        [
+          "StaticText",
+          "--"
+        ],
+        [
+          "StaticText",
+          "--"
+        ],
+        [
+          "StaticText",
+          "--"
+        ],
+        [
+          "InlineTextBox",
+          "--"
+        ],
+        [
+          "InlineTextBox",
+          "--"
+        ],
+        [
+          "InlineTextBox",
+          "--"
+        ]
+      ]
+    },
+    {
+      "story": "alert",
+      "section": "Usage",
+      "sha256": "f2638de74c4a899fb79204213429ccc1bcc0594f070d30d58b2814a742b55bc9",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Refresh"
+        ],
+        [
+          "button",
+          "Retry"
+        ],
+        [
+          "button",
+          "Close"
+        ],
+        [
+          "status",
+          "Loading"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "meter",
+      "section": "Usage",
+      "sha256": "c719d2a5f2c1585170b3ea1fb17e69d5f46757786d143b33c223eedc53e829f8",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "meter",
+          "Storage"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "progress-bar",
+      "section": "Usage",
+      "sha256": "b4cc3957b1f5032ebde321001ff93d8a439278bece0236a4f0344dade350ddc5",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "progressbar",
+          "Loading"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "progress-circle",
+      "section": "Usage",
+      "sha256": "e75174f773b3687b8026f49a31f155a308b18160d0f2fd76c7708e7b2256e5bc",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "progressbar",
+          "Loading"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "skeleton",
+      "section": "Usage",
+      "sha256": "91be65e61acc8acd13b2c0b1cea0d24f373347d94569b874db9b280687bdf790",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "spinner",
+      "section": "Usage",
+      "sha256": "1112658d2e33fa43a8184c257419a32fc2c38d2b4a7ef6d337aecd787f8bb922",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "status",
+          "Loading"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "checkbox",
+      "section": "Usage",
+      "sha256": "5459f45af69ba9816617dd2b24dfdcc8a213a948f58891bbe3bdcca3e3d4804e",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "checkbox",
+          "Accept terms and conditions"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "checkbox-group",
+      "section": "Usage",
+      "sha256": "22288d4c41000641a9b3b1e45c2a7ed3b73981a20bf5086b83240c8688e1d8f7",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "group",
+          "Select your interests"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "checkbox",
+          "Coding"
+        ],
+        [
+          "checkbox",
+          "Design"
+        ],
+        [
+          "checkbox",
+          "Writing"
+        ]
+      ]
+    },
+    {
+      "story": "fieldset",
+      "section": "Usage",
+      "sha256": "25ea69f011ebc24e49ffca01bbb0da964f5ad164d949265235e72d963b25febd",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "textbox",
+          "Name"
+        ],
+        [
+          "textbox",
+          "Email"
+        ],
+        [
+          "textbox",
+          "Bio"
+        ],
+        [
+          "button",
+          "Save changes"
+        ],
+        [
+          "button",
+          "Cancel"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "label-messages",
+      "section": "Usage",
+      "sha256": "2a3234dfd9f8465a2e0aa0341c44dfd86d41eb7647588790cf4e4786d44019a7",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "form",
+      "section": "Usage",
+      "sha256": "186704ee1ed3d3ac2bd737a7a40060312f40fe204563f6351a8fc328af62a668",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "textbox",
+          "Email"
+        ],
+        [
+          "textbox",
+          "Password"
+        ],
+        [
+          "button",
+          "Submit"
+        ],
+        [
+          "button",
+          "Reset"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "input",
+      "section": "Usage",
+      "sha256": "6457d9d0f99c0a870864107c632f7f44879889b5772a0990a3b73768ee55f684",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "textbox",
+          "Enter your name"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "input-group",
+      "section": "Usage",
+      "sha256": "4936b0235253a33db4656a810dfe85c01b7b678f3c50976bf9aa4fca4389a113",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "textbox",
+          "name@email.com"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "input-otp",
+      "section": "Usage",
+      "sha256": "3d8831e7aec6584aa30591753a99f165092f6dc31f5e65cbe94425e3a6c8aa09",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "textbox",
+          "Verify account"
+        ],
+        [
+          "link",
+          "Resend"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "number-field",
+      "section": "Usage",
+      "sha256": "a5a3319a0009cac620676d08394f0d4725c2ddba2348d48565f0e9a5eae44fa0",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "group",
+          "Width"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "button",
+          "Decrease Width"
+        ],
+        [
+          "textbox",
+          "Width"
+        ],
+        [
+          "button",
+          "Increase Width"
+        ],
+        [
+          "StaticText",
+          "1,024"
+        ],
+        [
+          "InlineTextBox",
+          "1,024"
+        ]
+      ]
+    },
+    {
+      "story": "radio-group",
+      "section": "Usage",
+      "sha256": "396eedd2b0e2e15171837ffaae053b5aa9efed6ef1e2f971b910290ea9a623ab",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "radiogroup",
+          "Plan selection"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "radio",
+          "Basic Plan"
+        ],
+        [
+          "radio",
+          "Premium Plan"
+        ],
+        [
+          "radio",
+          "Business Plan"
+        ]
+      ]
+    },
+    {
+      "story": "search-field",
+      "section": "Usage",
+      "sha256": "831d66a374d9ab5e435fe456967239613c92eef3fd69110a73695ba9b1a120d2",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "searchbox",
+          "Search"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "text-area",
+      "section": "Usage",
+      "sha256": "7ef03e1eff293410edfbc22ad0d3ede1bbed72ab2cdfaaa717c50aaed8779609",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "textbox",
+          "Quick project update"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "text-field",
+      "section": "Usage",
+      "sha256": "8eb9c784398bcb1d5c39cf0d609290310162249f9959351a76d6144967926020",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "textbox",
+          "Email"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "card",
+      "section": "Usage",
+      "sha256": "0a6f640247672894e041b31d0c91d64c0d6e67df9a6c5b5f85c3d54bb8b676d4",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "link",
+          "Creator Hub"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "separator",
+      "section": "Usage",
+      "sha256": "c4a53c039a6573ef0846cd1ff7ff9ea54e37d9342b352972e5e7286e5d30bf77",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "separator",
+          ""
+        ],
+        [
+          "separator",
+          ""
+        ],
+        [
+          "separator",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "surface",
+      "section": "Usage",
+      "sha256": "dcb5a8498166749399f92f2a9c7fb6aaaa062e9c91702836f7d44083f444cdda",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "toolbar",
+      "section": "Usage",
+      "sha256": "62c87d8c0debb956d4853ca50b59810743e7ffa82123433620b67cb7ae67b708",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "toolbar",
+          "Text formatting"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "toolbar",
+          "Text style"
+        ],
+        [
+          "button",
+          "Copy"
+        ],
+        [
+          "button",
+          "Cut"
+        ],
+        [
+          "button",
+          "Bold"
+        ],
+        [
+          "button",
+          "Italic"
+        ],
+        [
+          "button",
+          "Underline"
+        ]
+      ]
+    },
+    {
+      "story": "avatar",
+      "section": "Usage",
+      "sha256": "1fe4b2a6735e15f2eae8acf52e837df12d34b09cc51416c630a4c1c7eb063fc2",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "avatar-group",
+      "section": "Usage",
+      "sha256": "25db159b870e171ba46a13745e297f57b328eedea7fd5384b5f68dd3210cc4e1",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "accordion",
+      "section": "Usage",
+      "sha256": "0cced18916a9264ec98b94cbc71cdb45d864659d9ed8f2c13508b28e60527d50",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "How do I place an order?"
+        ],
+        [
+          "button",
+          "Can I modify or cancel my order?"
+        ],
+        [
+          "button",
+          "What payment methods do you accept?"
+        ],
+        [
+          "button",
+          "How much does shipping cost?"
+        ],
+        [
+          "button",
+          "Do you ship internationally?"
+        ],
+        [
+          "button",
+          "How do I request a refund?"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "breadcrumbs",
+      "section": "Usage",
+      "sha256": "605f3f112333a1559ababe45a9cc47ddc18526a4f7274cccf7136c8066366725",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "list",
+          "Breadcrumbs"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "listitem",
+          ""
+        ],
+        [
+          "listitem",
+          ""
+        ],
+        [
+          "listitem",
+          ""
+        ],
+        [
+          "listitem",
+          ""
+        ],
+        [
+          "link",
+          "Home"
+        ],
+        [
+          "link",
+          "Products"
+        ],
+        [
+          "link",
+          "Electronics"
+        ],
+        [
+          "link",
+          "Laptop"
+        ]
+      ]
+    },
+    {
+      "story": "disclosure",
+      "section": "Usage",
+      "sha256": "9b04ec9092abe4fb57ddfaf038dfd170deb132151610f189cc88c016fffb83b1",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Preview HeroUI Native"
+        ],
+        [
+          "group",
+          "Preview HeroUI Native"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "button",
+          "Download on App Store"
+        ]
+      ]
+    },
+    {
+      "story": "link",
+      "section": "Usage",
+      "sha256": "a6ffccd482e7f83ab06eae765bd9b84fe8a13766c935b4b84d40f0052f899472",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "link",
+          "Call to action"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "pagination",
+      "section": "Usage",
+      "sha256": "5ba05f0adda69fb0e5ec19e9740fcc89b72d76cb76523a5296a2726dbbd3123e",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "navigation",
+          "pagination"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "button",
+          "Previous"
+        ],
+        [
+          "button",
+          "1"
+        ],
+        [
+          "button",
+          "2"
+        ],
+        [
+          "button",
+          "3"
+        ],
+        [
+          "button",
+          "Next"
+        ]
+      ]
+    },
+    {
+      "story": "tabs",
+      "section": "Usage",
+      "sha256": "611d2fc3a7fb00e6a1cf76ff32bb05102033b13ff28a90252a7dc02a3873182e",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "tablist",
+          "Options"
+        ],
+        [
+          "tabpanel",
+          "Overview"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "tab",
+          "Overview"
+        ],
+        [
+          "tab",
+          "Analytics"
+        ],
+        [
+          "tab",
+          "Reports"
+        ]
+      ]
+    },
+    {
+      "story": "alert-dialog",
+      "section": "Usage",
+      "sha256": "c3ebcedbb25a7263b1aa46a230aa7385bde3780729be2671ae546c8cbf2e74fd",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Delete Project"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "drawer",
+      "section": "Usage",
+      "sha256": "af7b37145d1d5cf40db8d8cd9cb66a04f4f460b3e4dd3dfebe178c9d325db560",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Open Drawer"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "modal",
+      "section": "Usage",
+      "sha256": "7073dfe93d23a27378fd82a98c929b95621b6c39eb360730b243d3251b1acb09",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Open Modal"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "popover",
+      "section": "Usage",
+      "sha256": "2f233d93fa31286c422f394e5f63df2172a78e84c349ce253e39af1acf2b529c",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Click me"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "toast",
+      "section": "Usage",
+      "sha256": "f0791618548d9cfa528a7acdd2713570aa4bd3070e2e8ad3c62621d037da3519",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Show toast"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "tooltip",
+      "section": "Usage",
+      "sha256": "5027fa98808838655d553c047c350d34aabb7f2bd688c1134b0329c37532647d",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Hover me"
+        ],
+        [
+          "button",
+          "More information"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "autocomplete",
+      "section": "Usage",
+      "sha256": "5140abbd03c8498c667e19a3532e489f1be9942ce10bc73e09e003c0fd05b4b0",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "States to Visit"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "button",
+          "Clear selection"
+        ]
+      ]
+    },
+    {
+      "story": "combo-box",
+      "section": "Usage",
+      "sha256": "2797201b8c51470a36bc4ebf5e53c0bad8592170a193f4e74985a19d2ca44de9",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "group",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "textbox",
+          "Favorite Animal"
+        ],
+        [
+          "button",
+          "Show suggestions"
+        ]
+      ]
+    },
+    {
+      "story": "select",
+      "section": "Usage",
+      "sha256": "4bfdf1b63435f5af748207b85fd2e9dea39d249a70e3ff4ed01c629134e9840c",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "State"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "sheet",
+      "section": "Usage",
+      "sha256": "d4535f5958e64599a3882ad01c1d5e5bd394be9736d89fe64ded0be440ed8c11",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "button",
+          "Open Sheet"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "kbd",
+      "section": "Usage",
+      "sha256": "7919565dd5effe85f8278b36d8d5054408f2877102aed46e8826e77a17bcd775",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "typography",
+      "section": "Usage",
+      "sha256": "0581588e8ba68b3a2b17253882dfe8e001058ee0803ce79fbc1e3b87e9d4b2eb",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    },
+    {
+      "story": "scroll-shadow",
+      "section": "Usage",
+      "sha256": "74d66be391f09d6c346c4a20a84f361644841aad8b5a25d4b5e328beac2f7113",
+      "tree": [
+        [
+          "RootWebArea",
+          "HeroGPUI"
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "generic",
+          ""
+        ],
+        [
+          "Canvas",
+          ""
+        ],
+        [
+          "textbox",
+          "Gallery keyboard input"
+        ],
+        [
+          "generic",
+          ""
+        ]
+      ]
+    }
+  ]
+}

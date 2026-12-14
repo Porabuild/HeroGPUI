@@ -1,0 +1,1066 @@
+{
+  "status": "measured-gap",
+  "nativeBinarySha256": "0ddc2ba783d1b688ca4a90916e50ba96723b3721cf7229c4fc8adc6e08b24192",
+  "artifact": {
+    "inputsSha256": "be26e1d1653159a9ff1683459b197ad202e9b4c4de196af57b696ac5ef26c88d",
+    "artifactSha256": "bf58345ca7803e454382972f919d329ce52a1458fddbad940389708b854f601f",
+    "glueSha256": "df75da5754d6032d5807bddfa53117cf8084a5166b0a466b1b1b39e07f61d876",
+    "commit": null,
+    "source": "local"
+  },
+  "stage": "plain",
+  "screens": [
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 681,
+        "deviceScaleFactor": 2,
+        "mobile": false
+      },
+      "tagged": {
+        "manifestSha256": "5fa826d569a242153f25165ab2af1a71dadd1aa9eb1d075b9c99d4f031961ad1",
+        "comparisonSha256": "a8d75d88d7470b296b1008b596da065b1f7e555fcb9d0d6fa0fd3c59716a0d6f",
+        "imageObservations": {
+          "none": 1096,
+          "failed": 76
+        },
+        "imageReview": [
+          {
+            "section": "avatar-group/custom-styles",
+            "theme": "dark",
+            "demo": "avatar-group/custom-styles",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/custom-styles",
+            "theme": "light",
+            "demo": "avatar-group/custom-styles",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/grid",
+            "theme": "dark",
+            "demo": "avatar-group/grid",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/grid",
+            "theme": "light",
+            "demo": "avatar-group/grid",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/max",
+            "theme": "dark",
+            "demo": "avatar-group/max",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/max",
+            "theme": "light",
+            "demo": "avatar-group/max",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/overlap",
+            "theme": "dark",
+            "demo": "avatar-group/overlap",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/overlap",
+            "theme": "light",
+            "demo": "avatar-group/overlap",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/sizes",
+            "theme": "dark",
+            "demo": "avatar-group/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/sizes",
+            "theme": "light",
+            "demo": "avatar-group/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/usage",
+            "theme": "dark",
+            "demo": "avatar-group/basic",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/usage",
+            "theme": "light",
+            "demo": "avatar-group/basic",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/with-count",
+            "theme": "dark",
+            "demo": "avatar-group/count",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/with-count",
+            "theme": "light",
+            "demo": "avatar-group/count",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/custom-image-component",
+            "theme": "dark",
+            "demo": "avatar/custom-image-component",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/custom-image-component",
+            "theme": "light",
+            "demo": "avatar/custom-image-component",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/fallback-content",
+            "theme": "dark",
+            "demo": "avatar/fallback",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/fallback-content",
+            "theme": "light",
+            "demo": "avatar/fallback",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/sizes",
+            "theme": "dark",
+            "demo": "avatar/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/sizes",
+            "theme": "light",
+            "demo": "avatar/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/usage",
+            "theme": "dark",
+            "demo": "avatar/basic",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/usage",
+            "theme": "light",
+            "demo": "avatar/basic",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/variants",
+            "theme": "dark",
+            "demo": "avatar/variants",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/variants",
+            "theme": "light",
+            "demo": "avatar/variants",
+            "status": "failed"
+          },
+          {
+            "section": "badge/colors",
+            "theme": "dark",
+            "demo": "badge/colors",
+            "status": "failed"
+          },
+          {
+            "section": "badge/colors",
+            "theme": "light",
+            "demo": "badge/colors",
+            "status": "failed"
+          },
+          {
+            "section": "badge/dot-badge",
+            "theme": "dark",
+            "demo": "badge/dot",
+            "status": "failed"
+          },
+          {
+            "section": "badge/dot-badge",
+            "theme": "light",
+            "demo": "badge/dot",
+            "status": "failed"
+          },
+          {
+            "section": "badge/placements",
+            "theme": "dark",
+            "demo": "badge/placements",
+            "status": "failed"
+          },
+          {
+            "section": "badge/placements",
+            "theme": "light",
+            "demo": "badge/placements",
+            "status": "failed"
+          },
+          {
+            "section": "badge/sizes",
+            "theme": "dark",
+            "demo": "badge/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "badge/sizes",
+            "theme": "light",
+            "demo": "badge/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "badge/usage",
+            "theme": "dark",
+            "demo": "badge/basic",
+            "status": "failed"
+          },
+          {
+            "section": "badge/usage",
+            "theme": "light",
+            "demo": "badge/basic",
+            "status": "failed"
+          },
+          {
+            "section": "badge/variants",
+            "theme": "dark",
+            "demo": "badge/variants",
+            "status": "failed"
+          },
+          {
+            "section": "badge/variants",
+            "theme": "light",
+            "demo": "badge/variants",
+            "status": "failed"
+          },
+          {
+            "section": "badge/with-content",
+            "theme": "dark",
+            "demo": "badge/with-content",
+            "status": "failed"
+          },
+          {
+            "section": "badge/with-content",
+            "theme": "light",
+            "demo": "badge/with-content",
+            "status": "failed"
+          },
+          {
+            "section": "card/horizontal-layout",
+            "theme": "dark",
+            "demo": "card/horizontal",
+            "status": "failed"
+          },
+          {
+            "section": "card/horizontal-layout",
+            "theme": "light",
+            "demo": "card/horizontal",
+            "status": "failed"
+          },
+          {
+            "section": "card/with-avatar",
+            "theme": "dark",
+            "demo": "card/with-avatar",
+            "status": "failed"
+          },
+          {
+            "section": "card/with-avatar",
+            "theme": "light",
+            "demo": "card/with-avatar",
+            "status": "failed"
+          },
+          {
+            "section": "card/with-images",
+            "theme": "dark",
+            "demo": "card/with-images",
+            "status": "failed"
+          },
+          {
+            "section": "card/with-images",
+            "theme": "light",
+            "demo": "card/with-images",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/controlled",
+            "theme": "dark",
+            "demo": "disclosure-group/controlled",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/controlled",
+            "theme": "light",
+            "demo": "disclosure-group/controlled",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/render-function",
+            "theme": "dark",
+            "demo": "disclosure/render-function",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/render-function",
+            "theme": "light",
+            "demo": "disclosure/render-function",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/usage",
+            "theme": "dark",
+            "demo": "disclosure/basic",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/usage",
+            "theme": "light",
+            "demo": "disclosure/basic",
+            "status": "failed"
+          },
+          {
+            "section": "dropdown/custom-trigger",
+            "theme": "dark",
+            "demo": "dropdown/custom-trigger",
+            "status": "failed"
+          },
+          {
+            "section": "dropdown/custom-trigger",
+            "theme": "light",
+            "demo": "dropdown/custom-trigger",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/controlled",
+            "theme": "dark",
+            "demo": "list-box/controlled",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/controlled",
+            "theme": "light",
+            "demo": "list-box/controlled",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/custom-check-icon",
+            "theme": "dark",
+            "demo": "list-box/custom-check-icon",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/custom-check-icon",
+            "theme": "light",
+            "demo": "list-box/custom-check-icon",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/multi-select",
+            "theme": "dark",
+            "demo": "list-box/multi-select",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/multi-select",
+            "theme": "light",
+            "demo": "list-box/multi-select",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/usage",
+            "theme": "dark",
+            "demo": "list-box/default",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/usage",
+            "theme": "light",
+            "demo": "list-box/default",
+            "status": "failed"
+          },
+          {
+            "section": "popover/interactive-content",
+            "theme": "dark",
+            "demo": "popover/interactive",
+            "status": "failed"
+          },
+          {
+            "section": "popover/interactive-content",
+            "theme": "light",
+            "demo": "popover/interactive",
+            "status": "failed"
+          },
+          {
+            "section": "scroll-shadow/orientation",
+            "theme": "dark",
+            "demo": "scroll-shadow/orientation",
+            "status": "failed"
+          },
+          {
+            "section": "scroll-shadow/orientation",
+            "theme": "light",
+            "demo": "scroll-shadow/orientation",
+            "status": "failed"
+          },
+          {
+            "section": "scroll-shadow/visibility-change",
+            "theme": "dark",
+            "demo": "scroll-shadow/visibility-change",
+            "status": "failed"
+          },
+          {
+            "section": "scroll-shadow/visibility-change",
+            "theme": "light",
+            "demo": "scroll-shadow/visibility-change",
+            "status": "failed"
+          },
+          {
+            "section": "separator/with-content",
+            "theme": "dark",
+            "demo": "separator/with-content",
+            "status": "failed"
+          },
+          {
+            "section": "separator/with-content",
+            "theme": "light",
+            "demo": "separator/with-content",
+            "status": "failed"
+          },
+          {
+            "section": "table/custom-cells",
+            "theme": "dark",
+            "demo": "table/custom-cells",
+            "status": "failed"
+          },
+          {
+            "section": "table/custom-cells",
+            "theme": "light",
+            "demo": "table/custom-cells",
+            "status": "failed"
+          },
+          {
+            "section": "tag-group/with-list-data",
+            "theme": "dark",
+            "demo": "tag-group/with-list-data",
+            "status": "failed"
+          },
+          {
+            "section": "tag-group/with-list-data",
+            "theme": "light",
+            "demo": "tag-group/with-list-data",
+            "status": "failed"
+          },
+          {
+            "section": "tag-group/with-prefix",
+            "theme": "dark",
+            "demo": "tag-group/with-prefix",
+            "status": "failed"
+          },
+          {
+            "section": "tag-group/with-prefix",
+            "theme": "light",
+            "demo": "tag-group/with-prefix",
+            "status": "failed"
+          },
+          {
+            "section": "tooltip/custom-triggers",
+            "theme": "dark",
+            "demo": "tooltip/custom-trigger",
+            "status": "failed"
+          },
+          {
+            "section": "tooltip/custom-triggers",
+            "theme": "light",
+            "demo": "tooltip/custom-trigger",
+            "status": "failed"
+          }
+        ],
+        "nativeWeb": {
+          "frames": 1172,
+          "exact": 58,
+          "medianChangedPixels": 2715.0,
+          "sumAbsoluteError": 538216011,
+          "maxChannelError": 248
+        },
+        "nativeReference": {
+          "frames": 1172,
+          "exact": 6,
+          "medianChangedPixels": 27304.5,
+          "sumAbsoluteError": 10066148939,
+          "maxChannelError": 255
+        },
+        "webReference": {
+          "frames": 1172,
+          "exact": 6,
+          "medianChangedPixels": 27034.5,
+          "sumAbsoluteError": 9959179464,
+          "maxChannelError": 255
+        }
+      },
+      "supplemental": {
+        "manifestSha256": "0b2ae80f24d44e15fcca7046046168232d5ecfe9c34db0d4918f11895ba9e641",
+        "comparisonSha256": "8096e7af29fa7513ce071c761433ad7bdb56c8e32bc28063ede8bd5e8f25b233",
+        "imageObservations": {
+          "none": 456
+        },
+        "imageReview": [],
+        "nativeWeb": {
+          "frames": 456,
+          "exact": 8,
+          "medianChangedPixels": 2115.5,
+          "sumAbsoluteError": 188166336,
+          "maxChannelError": 248
+        },
+        "nativeReference": {
+          "frames": 456,
+          "exact": 2,
+          "medianChangedPixels": 7969.5,
+          "sumAbsoluteError": 1621595646,
+          "maxChannelError": 255
+        },
+        "webReference": {
+          "frames": 456,
+          "exact": 2,
+          "medianChangedPixels": 7855.0,
+          "sumAbsoluteError": 1621252602,
+          "maxChannelError": 255
+        },
+        "fixturesSha256": "a87331d984b388d22385911e0791c50258feb3725c15bfdcd755c9cad5f8a206"
+      },
+      "withoutEither": 1
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 640,
+        "deviceScaleFactor": 2,
+        "mobile": false
+      },
+      "tagged": {
+        "manifestSha256": "221cc438e79b27d04b2df98548fe0ad25bfca49d4115c03f1cfc721c5b9bee09",
+        "comparisonSha256": "25c50cd4aa51f59cb7839b0db3d9e373cc5ed1910ae785ee9331e3061d20ef16",
+        "imageObservations": {
+          "none": 1096,
+          "failed": 76
+        },
+        "imageReview": [
+          {
+            "section": "avatar-group/custom-styles",
+            "theme": "dark",
+            "demo": "avatar-group/custom-styles",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/custom-styles",
+            "theme": "light",
+            "demo": "avatar-group/custom-styles",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/grid",
+            "theme": "dark",
+            "demo": "avatar-group/grid",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/grid",
+            "theme": "light",
+            "demo": "avatar-group/grid",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/max",
+            "theme": "dark",
+            "demo": "avatar-group/max",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/max",
+            "theme": "light",
+            "demo": "avatar-group/max",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/overlap",
+            "theme": "dark",
+            "demo": "avatar-group/overlap",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/overlap",
+            "theme": "light",
+            "demo": "avatar-group/overlap",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/sizes",
+            "theme": "dark",
+            "demo": "avatar-group/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/sizes",
+            "theme": "light",
+            "demo": "avatar-group/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/usage",
+            "theme": "dark",
+            "demo": "avatar-group/basic",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/usage",
+            "theme": "light",
+            "demo": "avatar-group/basic",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/with-count",
+            "theme": "dark",
+            "demo": "avatar-group/count",
+            "status": "failed"
+          },
+          {
+            "section": "avatar-group/with-count",
+            "theme": "light",
+            "demo": "avatar-group/count",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/custom-image-component",
+            "theme": "dark",
+            "demo": "avatar/custom-image-component",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/custom-image-component",
+            "theme": "light",
+            "demo": "avatar/custom-image-component",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/fallback-content",
+            "theme": "dark",
+            "demo": "avatar/fallback",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/fallback-content",
+            "theme": "light",
+            "demo": "avatar/fallback",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/sizes",
+            "theme": "dark",
+            "demo": "avatar/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/sizes",
+            "theme": "light",
+            "demo": "avatar/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/usage",
+            "theme": "dark",
+            "demo": "avatar/basic",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/usage",
+            "theme": "light",
+            "demo": "avatar/basic",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/variants",
+            "theme": "dark",
+            "demo": "avatar/variants",
+            "status": "failed"
+          },
+          {
+            "section": "avatar/variants",
+            "theme": "light",
+            "demo": "avatar/variants",
+            "status": "failed"
+          },
+          {
+            "section": "badge/colors",
+            "theme": "dark",
+            "demo": "badge/colors",
+            "status": "failed"
+          },
+          {
+            "section": "badge/colors",
+            "theme": "light",
+            "demo": "badge/colors",
+            "status": "failed"
+          },
+          {
+            "section": "badge/dot-badge",
+            "theme": "dark",
+            "demo": "badge/dot",
+            "status": "failed"
+          },
+          {
+            "section": "badge/dot-badge",
+            "theme": "light",
+            "demo": "badge/dot",
+            "status": "failed"
+          },
+          {
+            "section": "badge/placements",
+            "theme": "dark",
+            "demo": "badge/placements",
+            "status": "failed"
+          },
+          {
+            "section": "badge/placements",
+            "theme": "light",
+            "demo": "badge/placements",
+            "status": "failed"
+          },
+          {
+            "section": "badge/sizes",
+            "theme": "dark",
+            "demo": "badge/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "badge/sizes",
+            "theme": "light",
+            "demo": "badge/sizes",
+            "status": "failed"
+          },
+          {
+            "section": "badge/usage",
+            "theme": "dark",
+            "demo": "badge/basic",
+            "status": "failed"
+          },
+          {
+            "section": "badge/usage",
+            "theme": "light",
+            "demo": "badge/basic",
+            "status": "failed"
+          },
+          {
+            "section": "badge/variants",
+            "theme": "dark",
+            "demo": "badge/variants",
+            "status": "failed"
+          },
+          {
+            "section": "badge/variants",
+            "theme": "light",
+            "demo": "badge/variants",
+            "status": "failed"
+          },
+          {
+            "section": "badge/with-content",
+            "theme": "dark",
+            "demo": "badge/with-content",
+            "status": "failed"
+          },
+          {
+            "section": "badge/with-content",
+            "theme": "light",
+            "demo": "badge/with-content",
+            "status": "failed"
+          },
+          {
+            "section": "card/horizontal-layout",
+            "theme": "dark",
+            "demo": "card/horizontal",
+            "status": "failed"
+          },
+          {
+            "section": "card/horizontal-layout",
+            "theme": "light",
+            "demo": "card/horizontal",
+            "status": "failed"
+          },
+          {
+            "section": "card/with-avatar",
+            "theme": "dark",
+            "demo": "card/with-avatar",
+            "status": "failed"
+          },
+          {
+            "section": "card/with-avatar",
+            "theme": "light",
+            "demo": "card/with-avatar",
+            "status": "failed"
+          },
+          {
+            "section": "card/with-images",
+            "theme": "dark",
+            "demo": "card/with-images",
+            "status": "failed"
+          },
+          {
+            "section": "card/with-images",
+            "theme": "light",
+            "demo": "card/with-images",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/controlled",
+            "theme": "dark",
+            "demo": "disclosure-group/controlled",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/controlled",
+            "theme": "light",
+            "demo": "disclosure-group/controlled",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/render-function",
+            "theme": "dark",
+            "demo": "disclosure/render-function",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/render-function",
+            "theme": "light",
+            "demo": "disclosure/render-function",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/usage",
+            "theme": "dark",
+            "demo": "disclosure/basic",
+            "status": "failed"
+          },
+          {
+            "section": "disclosure/usage",
+            "theme": "light",
+            "demo": "disclosure/basic",
+            "status": "failed"
+          },
+          {
+            "section": "dropdown/custom-trigger",
+            "theme": "dark",
+            "demo": "dropdown/custom-trigger",
+            "status": "failed"
+          },
+          {
+            "section": "dropdown/custom-trigger",
+            "theme": "light",
+            "demo": "dropdown/custom-trigger",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/controlled",
+            "theme": "dark",
+            "demo": "list-box/controlled",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/controlled",
+            "theme": "light",
+            "demo": "list-box/controlled",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/custom-check-icon",
+            "theme": "dark",
+            "demo": "list-box/custom-check-icon",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/custom-check-icon",
+            "theme": "light",
+            "demo": "list-box/custom-check-icon",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/multi-select",
+            "theme": "dark",
+            "demo": "list-box/multi-select",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/multi-select",
+            "theme": "light",
+            "demo": "list-box/multi-select",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/usage",
+            "theme": "dark",
+            "demo": "list-box/default",
+            "status": "failed"
+          },
+          {
+            "section": "list-box/usage",
+            "theme": "light",
+            "demo": "list-box/default",
+            "status": "failed"
+          },
+          {
+            "section": "popover/interactive-content",
+            "theme": "dark",
+            "demo": "popover/interactive",
+            "status": "failed"
+          },
+          {
+            "section": "popover/interactive-content",
+            "theme": "light",
+            "demo": "popover/interactive",
+            "status": "failed"
+          },
+          {
+            "section": "scroll-shadow/orientation",
+            "theme": "dark",
+            "demo": "scroll-shadow/orientation",
+            "status": "failed"
+          },
+          {
+            "section": "scroll-shadow/orientation",
+            "theme": "light",
+            "demo": "scroll-shadow/orientation",
+            "status": "failed"
+          },
+          {
+            "section": "scroll-shadow/visibility-change",
+            "theme": "dark",
+            "demo": "scroll-shadow/visibility-change",
+            "status": "failed"
+          },
+          {
+            "section": "scroll-shadow/visibility-change",
+            "theme": "light",
+            "demo": "scroll-shadow/visibility-change",
+            "status": "failed"
+          },
+          {
+            "section": "separator/with-content",
+            "theme": "dark",
+            "demo": "separator/with-content",
+            "status": "failed"
+          },
+          {
+            "section": "separator/with-content",
+            "theme": "light",
+            "demo": "separator/with-content",
+            "status": "failed"
+          },
+          {
+            "section": "table/custom-cells",
+            "theme": "dark",
+            "demo": "table/custom-cells",
+            "status": "failed"
+          },
+          {
+            "section": "table/custom-cells",
+            "theme": "light",
+            "demo": "table/custom-cells",
+            "status": "failed"
+          },
+          {
+            "section": "tag-group/with-list-data",
+            "theme": "dark",
+            "demo": "tag-group/with-list-data",
+            "status": "failed"
+          },
+          {
+            "section": "tag-group/with-list-data",
+            "theme": "light",
+            "demo": "tag-group/with-list-data",
+            "status": "failed"
+          },
+          {
+            "section": "tag-group/with-prefix",
+            "theme": "dark",
+            "demo": "tag-group/with-prefix",
+            "status": "failed"
+          },
+          {
+            "section": "tag-group/with-prefix",
+            "theme": "light",
+            "demo": "tag-group/with-prefix",
+            "status": "failed"
+          },
+          {
+            "section": "tooltip/custom-triggers",
+            "theme": "dark",
+            "demo": "tooltip/custom-trigger",
+            "status": "failed"
+          },
+          {
+            "section": "tooltip/custom-triggers",
+            "theme": "light",
+            "demo": "tooltip/custom-trigger",
+            "status": "failed"
+          }
+        ],
+        "nativeWeb": {
+          "frames": 1172,
+          "exact": 54,
+          "medianChangedPixels": 2823.5,
+          "sumAbsoluteError": 619543975,
+          "maxChannelError": 248
+        },
+        "nativeReference": {
+          "frames": 1172,
+          "exact": 6,
+          "medianChangedPixels": 28474.0,
+          "sumAbsoluteError": 9544912441,
+          "maxChannelError": 255
+        },
+        "webReference": {
+          "frames": 1172,
+          "exact": 6,
+          "medianChangedPixels": 28120.0,
+          "sumAbsoluteError": 9429048864,
+          "maxChannelError": 255
+        }
+      },
+      "supplemental": {
+        "manifestSha256": "ef8ae8644bca54123a376dfbb555a2148336868e07c767b5a717fe429c65f52c",
+        "comparisonSha256": "2075384d79e63582174be0951302a0e1106e7750842420a9024007a3e8296b54",
+        "imageObservations": {
+          "none": 456
+        },
+        "imageReview": [],
+        "nativeWeb": {
+          "frames": 456,
+          "exact": 8,
+          "medianChangedPixels": 2078.0,
+          "sumAbsoluteError": 243015053,
+          "maxChannelError": 248
+        },
+        "nativeReference": {
+          "frames": 456,
+          "exact": 2,
+          "medianChangedPixels": 8720.0,
+          "sumAbsoluteError": 1780254994,
+          "maxChannelError": 255
+        },
+        "webReference": {
+          "frames": 456,
+          "exact": 2,
+          "medianChangedPixels": 8795.0,
+          "sumAbsoluteError": 1783738113,
+          "maxChannelError": 255
+        },
+        "fixturesSha256": "a87331d984b388d22385911e0791c50258feb3725c15bfdcd755c9cad5f8a206"
+      },
+      "withoutEither": 1
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import {
   blankResult,
   chromeCandidates,
   exampleErrors,
+  nextFrames,
   pageWheelPoint,
   parseArgs,
   partitionExamples,
@@ -15,7 +16,11 @@ import {
 } from "./gallery-smoke.mjs";
 
 test("page wheel stays inside the visible content pane", () => {
-  for (const [width, height] of [[360, 640], [320, 280], [1024, 681]]) {
+  for (const [width, height] of [
+    [360, 640],
+    [320, 280],
+    [1024, 681],
+  ]) {
     const [x, y] = pageWheelPoint(width, height);
     assert.ok(x >= 232 && x < width);
     assert.ok(y > 80 && y < height);
@@ -192,9 +197,23 @@ test("pixel capture accepts an explicit viewport and an exhaustive dark pass", (
   const opts = parseArgs(["--all-dark", "--viewport", "1024x681@2", "--metal"]);
   assert.equal(opts.metal, true);
   assert.equal(opts.allDark, true);
+  assert.equal(opts.plainStage, false);
+  assert.equal(parseArgs(["--plain-stage"]).plainStage, true);
   assert.deepEqual(opts.viewport, { width: 1024, height: 681, deviceScaleFactor: 2 });
   assert.throws(() => parseArgs(["--skip-dark", "--all-dark"]), /conflicts/);
   for (const value of ["0x640@1", "480x0@2", "640x480", "640x480@3", "4097x480@2"]) {
     assert.throws(() => parseArgs(["--viewport", value]), /viewport/);
   }
+});
+
+test("frame waits report a hidden target instead of accepting stale state", async () => {
+  const cdp = {
+    async send(method, { expression, awaitPromise }) {
+      assert.equal(method, "Runtime.evaluate");
+      assert.equal(awaitPromise, true);
+      assert.match(expression, /document.hidden/);
+      return { exceptionDetails: { exception: { description: "hidden gallery page" } } };
+    },
+  };
+  await assert.rejects(nextFrames(cdp), /hidden gallery page/);
 });

@@ -3,6 +3,7 @@
 //! `InputState` is an entity holding the editable value; [`Input`] is the
 //! styled element bound to it (controlled like HeroUI's controlled inputs).
 
+use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     prelude::*, px, App, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent, Pixels,
     RenderOnce, SharedString, Styled, Window,
@@ -849,11 +850,11 @@ impl InputType {
 type TextCallback = std::sync::Arc<dyn Fn(&str, &mut Window, &mut App) + 'static>;
 type ClearCallback = std::sync::Arc<dyn Fn(&mut Window, &mut App) + 'static>;
 
-fn char_to_utf16(value: &str, offset: usize) -> usize {
+pub(crate) fn char_to_utf16(value: &str, offset: usize) -> usize {
     value.chars().take(offset).map(char::len_utf16).sum()
 }
 
-fn utf16_to_char(value: &str, offset: usize) -> usize {
+pub(crate) fn utf16_to_char(value: &str, offset: usize) -> usize {
     let mut units = 0;
     value
         .chars()
@@ -872,6 +873,9 @@ struct PlatformTextInput {
     multiline: bool,
     bounds: gpui::Bounds<Pixels>,
     font: gpui::Font,
+    text_left: Option<Pixels>,
+    font_size: Pixels,
+    line_height: Pixels,
     paragraphs: Entity<Vec<gpui::Bounds<Pixels>>>,
 }
 
@@ -979,7 +983,13 @@ impl gpui::InputHandler for PlatformTextInput {
         let value = &self.state.read(cx).value;
         let start = utf16_to_char(value, range.start);
         let end = utf16_to_char(value, range.end);
-        *actual = Some(char_to_utf16(value, start)..char_to_utf16(value, end));
+        let resolved = char_to_utf16(value, start)..char_to_utf16(value, end);
+        *actual = Some(resolved.clone());
+        if self.input_type.masks() {
+            // The browser IME mirror is a textarea. Do not expose secrets
+            // through it. Its selection offsets count UTF-16 code units.
+            return Some("•".repeat(resolved.len()));
+        }
         Some(
             value
                 .chars()
@@ -1067,10 +1077,14 @@ impl gpui::InputHandler for PlatformTextInput {
                 *self.paragraphs.read(cx).get(paragraph)?,
             )
         } else {
-            (shown.as_str(), start, self.bounds)
+            // The input element includes padding, icons and optional addons.
+            // Use the same measured text origin as pointer selection.
+            let mut bounds = self.bounds;
+            bounds.origin.x = self.text_left.unwrap_or(bounds.left());
+            (shown.as_str(), start, bounds)
         };
-        let size = crate::util::FIELD_TEXT;
-        let height = px(20.);
+        let size = self.font_size;
+        let height = self.line_height;
         let run = gpui::TextRun {
             len: line.len(),
             font: self.font.clone(),
@@ -1129,16 +1143,16 @@ impl gpui::InputHandler for PlatformTextInput {
                 point,
                 self.paragraphs.read(cx),
                 &self.font,
-                crate::util::FIELD_TEXT,
-                px(20.),
+                self.font_size,
+                self.line_height,
                 window,
             )?
         } else {
             char_at_x(
                 &shown,
-                point.x - self.bounds.left(),
+                point.x - self.text_left.unwrap_or(self.bounds.left()),
                 &self.font,
-                crate::util::FIELD_TEXT,
+                self.font_size,
                 window,
             )
         };
@@ -1311,10 +1325,10 @@ pub struct Input {
     pattern: Option<std::sync::Arc<dyn Fn(&str) -> bool + 'static>>,
     start_content: Option<gpui::AnyElement>,
     end_content: Option<gpui::AnyElement>,
-    /// Stretch beyond the 320px default demo width.
-    /// Multi-line only: the height `rows` asks for. `None` leaves v3's
-    /// `min-height: 38px`.
+    /// Multi-line height is either an explicit pixel floor or a row count.
+    /// Keep rows unresolved until the viewport's line height is known.
     min_h: Option<Pixels>,
+    rows: Option<u32>,
     /// [`Input::height`] — the single-line box height. `None` keeps
     /// `util::FIELD_HEIGHT`; the multi-line path ignores it (see the builder).
     height: Option<Pixels>,
@@ -1326,6 +1340,7 @@ pub struct Input {
     /// `NumberField::padding_x`). Crate-internal: it is not the public
     /// `Input::padding_x`, whose grouped behavior stays as documented.
     group_padding_x: Option<Pixels>,
+    tabular_numbers: bool,
     /// [`Input::is_bare`] — render the standalone box with no chrome at all,
     /// the way `InputGroup.Input` already does.
     is_bare: bool,
@@ -1390,6 +1405,7 @@ pub struct Input {
     sx: Option<Box<gpui::StyleRefinement>>,
     recipes: Vec<SharedString>,
     use_textarea_theme: bool,
+    pub(crate) textarea_resizable: bool,
 }
 
 impl Input {
@@ -1476,9 +1492,11 @@ impl Input {
             start_content: None,
             end_content: None,
             min_h: None,
+            rows: None,
             height: None,
             padding_x: None,
             group_padding_x: None,
+            tabular_numbers: false,
             is_bare: false,
             is_bare_is_set: false,
             focus_ring: None,
@@ -1508,6 +1526,7 @@ impl Input {
             sx: None,
             recipes: Vec::new(),
             use_textarea_theme: false,
+            textarea_resizable: true,
         }
     }
 
@@ -1530,9 +1549,39 @@ impl Input {
         self
     }
 
-    /// Multi-line only: the height `TextArea::rows` asks for.
+    pub(crate) fn rows(mut self, rows: u32) -> Self {
+        self.rows = Some(rows);
+        self.min_h = None;
+        self
+    }
+
     pub(crate) fn min_h(mut self, h: Pixels) -> Self {
+        self.rows = None;
         self.min_h = Some(h);
+        self
+    }
+
+    /// The group paints the field parts once, but the focused editor owns
+    /// their accessible semantics. Preserve explicit editor overrides.
+    pub(crate) fn group_context(
+        mut self,
+        label: Option<&SharedString>,
+        description: Option<&SharedString>,
+        error: Option<&SharedString>,
+        required: bool,
+        invalid: bool,
+    ) -> Self {
+        if self.label.is_none() && self.a11y_label.is_none() {
+            self.a11y_label = label.cloned();
+        }
+        if self.description.is_none() && error.is_none() {
+            self.description = description.cloned();
+        }
+        if self.error_message.is_none() {
+            self.error_message = error.cloned();
+        }
+        self.is_required |= required;
+        self.is_invalid |= invalid;
         self
     }
 
@@ -1550,8 +1599,8 @@ impl Input {
         self
     }
 
-    /// ComboBox popup anchor: records the 36px field row's bounds (not the
-    /// label-to-error wrapper) and tags that row with `selector` for headless
+    /// The ComboBox popup anchor records the field row's bounds
+    /// and tags that row with `selector` for headless
     /// probes — the way RAC's `triggerRef` reads `groupRef.current ||
     /// inputRef.current`.
     pub(crate) fn field_anchor(
@@ -1735,15 +1784,9 @@ impl Input {
         self
     }
 
-    /// The height of the single-line field box, replacing v3's 36px
-    /// (`util::FIELD_HEIGHT`).
-    ///
-    /// Only the row height changes: the text keeps its 14px size and 20px
-    /// line height and stays vertically centred, so a shorter box is a
-    /// tighter box rather than smaller type. The multi-line surface
-    /// (`TextArea`) ignores this — its height is content-driven with a
-    /// `rows`-derived floor, and a fixed height there would either clip the
-    /// text or fight `rows`; use `TextArea::rows` for that.
+    /// Overrides the single-line height without changing the text size.
+    /// The default is 40px below a 640px viewport and 36px at larger widths.
+    /// Multi-line fields use their own content and row count for sizing.
     pub fn height(mut self, h: impl Into<Pixels>) -> Self {
         self.height = Some(h.into());
         self
@@ -1757,6 +1800,12 @@ impl Input {
     /// there.
     pub fn padding_x(mut self, p: impl Into<Pixels>) -> Self {
         self.padding_x = Some(p.into());
+        self
+    }
+
+    /// NumberField uses tabular figures for both painting and hit testing.
+    pub(crate) fn tabular_numbers(mut self) -> Self {
+        self.tabular_numbers = true;
         self
     }
 
@@ -2093,6 +2142,13 @@ impl RenderOnce for Input {
             window.use_keyed_state(element_id::scoped(&base_id, "paragraphs"), cx, |_, _| {
                 Vec::<gpui::Bounds<Pixels>>::new()
             });
+        let resize = (self.use_textarea_theme && self.textarea_resizable).then(|| {
+            window.use_keyed_state(
+                element_id::scoped(&base_id, "textarea-resize"),
+                cx,
+                |_, _| crate::textarea::Resize::default(),
+            )
+        });
         // The font the field draws with, captured here: at event time the text
         // style stack is empty and the shaping would use the wrong face.
         // A `font_family` refinement on the box below is pushed onto the
@@ -2102,8 +2158,8 @@ impl RenderOnce for Input {
         // `text_style_stack`, pushed in `with_text_style`). So the family is
         // threaded into the captured font explicitly.
         let mut text_font = window.text_style().font();
-        if let Some(family) = &self.font_family {
-            text_font.family = family.clone();
+        if self.tabular_numbers {
+            text_font.features = crate::util::tabular_font_features();
         }
         let disabled_opacity = cx.layout().disabled_opacity;
         let focused = focus_handle.is_focused(window);
@@ -2220,16 +2276,16 @@ impl RenderOnce for Input {
             return render(field_focus);
         }
 
-        // Every v3 field is one box: `.input` is `px-3 py-2 text-sm`, which is
-        // 36px tall, and its siblings say so outright (`.input-group` and
-        // `.search-field__group` are `min-h-9`, `.number-field__group` is `h-9`).
-        // This was 40, so every field in the port stood 4px taller than v3's.
-        // `Input::height` replaces the row height and nothing else: the text
-        // keeps `FIELD_TEXT` and its 20px line, centred in whatever box the
-        // caller asked for.
-        let (h, text) = (crate::util::FIELD_HEIGHT, crate::util::FIELD_TEXT);
+        // HeroUI uses text-base below sm and text-sm from sm up. The
+        // single-line input adds 8px padding above and below the line.
+        // Fixed-height owners such as NumberField supply their own height.
+        let (h, text, line_height) = crate::util::field_value_metrics(window);
         let h = self.height.unwrap_or(h);
         let text = self.text_size.or(field_theme.text_size).unwrap_or(text);
+        let family = crate::util::field_value_family(window, text, &self.font_family);
+        if let Some(family) = &family {
+            text_font.family = family.clone();
+        }
 
         let is_invalid = display_validity.is_invalid;
         let show_focus_ring = self.focus_ring.unwrap_or(true);
@@ -2245,6 +2301,15 @@ impl RenderOnce for Input {
         // that floor. Without this the field ignored `rows`, so every
         // TextArea came out one line tall inside a taller wrapper.
         let multiline_h = self.min_h.unwrap_or(px(38.));
+        let multiline_h = resize
+            .as_ref()
+            .and_then(|state| state.read(cx).height)
+            .or_else(|| {
+                self.rows
+                    .map(|rows| crate::textarea::rows_height(rows, line_height))
+            })
+            .unwrap_or(multiline_h)
+            .max(multiline_h);
         // The field box is the `<input>` (or `<textarea>`) upstream renders:
         // its role follows `type`, except that a multi-line field is a
         // `<textarea>`, whose role is the multiline one. The name and the
@@ -2255,6 +2320,9 @@ impl RenderOnce for Input {
         } else {
             self.input_type.a11y_role()
         };
+        // The accessible value must match the painted text. Keep the raw
+        // value in the model for validation and change callbacks only.
+        let value = displayed_value(self.state.read(cx), self.input_type.masks());
         let a11y_name = crate::a11y::Name::field(
             self.a11y_label.as_ref().or(self.label.as_ref()),
             self.description.as_ref(),
@@ -2264,8 +2332,9 @@ impl RenderOnce for Input {
         let radius = self.radius.unwrap_or_else(|| crate::util::field_radius(cx));
         let mut field = gpui::div()
             .id(base_id.clone())
-            .a11y_named(a11y_role, &a11y_name)
-            .a11y_text(&value_now, self.placeholder.as_ref())
+            .map(|el| crate::a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y_role, &a11y_name)
+            .a11y_state(ControlState {disabled: self.is_disabled, invalid: is_invalid, required: self.is_required, read_only: self.is_read_only, ..ControlState::default()})
+            .a11y_text(&value, self.placeholder.as_ref())))
             .flex()
             // Multi-line: the text starts at the top, the box grows downward
             // with the content, and the width is fixed so lines can wrap.
@@ -2303,8 +2372,9 @@ impl RenderOnce for Input {
                 |f, padding_x| f.px(padding_x),
             )
             .text_size(text)
-            .line_height(px(20.))
-            .when_some(self.font_family.clone(), |f, family| f.font_family(family))
+            .line_height(line_height)
+            .when(self.tabular_numbers, |f| f.font_features(crate::util::tabular_font_features()))
+            .when_some(family, |f, family| f.font_family(family))
             // A grouped input is the transparent middle of the shared
             // `.input-group` shell. HeroUI's `.input-group__input` is
             // `rounded-none`; letting the inner field keep its field radius
@@ -2329,7 +2399,7 @@ impl RenderOnce for Input {
                         let multiline = self.multiline;
                         let paras = paragraph_bounds.clone();
                         // Hit testing follows the text row advance, not the caret glyph height.
-                        let line_h = px(20.);
+                        let line_h = line_height;
                         let size = text;
                         move |ev: &gpui::MouseDownEvent, window, cx| {
                             window.focus(&fh, cx);
@@ -2380,9 +2450,8 @@ impl RenderOnce for Input {
                         let masks = self.input_type.masks();
                         let multiline = self.multiline;
                         let paras = paragraph_bounds.clone();
-                        // The caret is drawn at 1.3x the font size; the rows a wrapped
-                        // paragraph is measured in are the same height.
-                        let line_h = text * 1.3;
+                        // Hit test wrapped rows at the same leading as the painted text.
+                        let line_h = line_height;
                         let size = text;
                         move |ev: &gpui::MouseMoveEvent, window, cx| {
                             if ev.pressed_button != Some(gpui::MouseButton::Left) {
@@ -2429,6 +2498,10 @@ impl RenderOnce for Input {
         // The multi-line field's ring, parked until its content is in place;
         // see the chrome call below.
         let mut carrier_ring = None;
+        // HeroUI's invalid-field-ring uses outline-1 outside the box until
+        // focus replaces it with the danger ring. A layout border would
+        // shift the text and increase a multi-line field's natural height.
+        let invalid_outline = || crate::util::invalid_field_outline(radius, colors.danger.color);
 
         // Inside an `InputGroup` the group is the field: v3's
         // `.input-group__input` is `rounded-none border-0 bg-transparent
@@ -2442,19 +2515,31 @@ impl RenderOnce for Input {
             // above) and would cut a child ring, so its ring hangs on the
             // non-clipping carrier added once the content is in place.
             let ring = crate::util::field_ring_color(is_invalid, focused, show_focus_ring, cx);
+            // Keep the invalid outline out of the layout border.
             field = crate::util::apply_field_chrome_ringless(
                 field,
                 self.variant,
-                is_invalid,
+                false,
                 focused,
                 show_focus_ring,
                 Some(radius),
                 cx,
             );
+            if self.is_disabled && !self.group_dim && !multiline && disabled_opacity < 1. {
+                field = crate::util::exterior_field_shadow(field, radius);
+            }
+            let transition = crate::anim::input_ring_transition(&base_id, ring, radius, window, cx);
+            // The tagged outline remains visible over the shadow while
+            // the focused field changes from valid to invalid.
+            let outlined = is_invalid && (ring.is_none() || transition.is_some());
+            // During a transition the animated layer owns the entire ring.
+            let ring = ring.filter(|_| transition.is_none());
             if multiline {
-                carrier_ring = Some(ring);
+                carrier_ring = Some((ring, outlined, transition));
             } else {
-                field = crate::util::with_field_ring_overlay(field, ring, radius, cx);
+                field = crate::util::with_field_ring_overlay(field, ring, radius, cx)
+                    .children(transition)
+                    .when(outlined, |el| el.child(invalid_outline()));
             }
 
             if !self.is_disabled && !is_invalid && !focused && theme_background.is_none() {
@@ -2495,13 +2580,6 @@ impl RenderOnce for Input {
 
         // -- text content -----------------------------------------------------
         let st = self.state.read(cx);
-        // `password` renders bullets while keeping the real value in state, so
-        // cursor and selection maths stay in char units either way.
-        let value = if self.input_type.masks() {
-            "\u{2022}".repeat(st.value.chars().count())
-        } else {
-            st.value.clone()
-        };
         let cursor = st.cursor;
         let is_empty = value.is_empty();
         // IME marked text lives inside `value`, so a composition already
@@ -2521,7 +2599,7 @@ impl RenderOnce for Input {
                 .min_w_0()
                 .flex_1()
         } else {
-            let origin = text_origin;
+            let origin = text_origin.clone();
             gpui::div()
                 .flex()
                 .items_center()
@@ -2722,6 +2800,19 @@ impl RenderOnce for Input {
         let platform_max = self.max_length;
         let platform_multiline = self.multiline;
         let platform_disabled = self.is_disabled;
+        if !multiline {
+            let mut offset = if self.font_family.is_none() {
+                crate::util::field_text_offset(window, text)
+            } else {
+                px(0.)
+            };
+            // NumberField uses a grid. Its 40px mobile editor starts at
+            // the top of the 36px clipped track, unlike a centred flex row.
+            if self.tabular_numbers && h == px(36.) && line_height == px(24.) && text == px(16.) {
+                offset += px(2.);
+            }
+            row = row.top(offset);
+        }
         row = row.relative().child(
             gpui::canvas(
                 |_, _, _| {},
@@ -2737,6 +2828,9 @@ impl RenderOnce for Input {
                                 multiline: platform_multiline,
                                 bounds,
                                 font: platform_font.clone(),
+                                text_left: *text_origin.read(cx),
+                                font_size: text,
+                                line_height,
                                 paragraphs: platform_paragraphs.clone(),
                             },
                             cx,
@@ -2777,8 +2871,19 @@ impl RenderOnce for Input {
             let clear_selector = format!("input-clear-{}", self.state.entity_id().as_u64());
             let input_focus_after_clear = focus_handle.clone();
             let input_focus_handle = focus_handle.clone();
+            let clear_key = if matches!(self.input_type, InputType::Search) {
+                crate::i18n::UiString::ClearSearch
+            } else {
+                crate::i18n::UiString::ClearInput
+            };
+            let clear_name = crate::a11y::Name::labelled(crate::i18n::ui_string(clear_key, cx));
             let mut clear = gpui::div()
                 .id(element_id::scoped(&base_id, "clear"))
+                .map(|el| {
+                    crate::a11y::observe(el, cx, Some(&clear_focus_handle), |el| {
+                        el.a11y_named(crate::a11y::Role::Button, &clear_name)
+                    })
+                })
                 .debug_selector(move || clear_selector)
                 .flex()
                 .items_center()
@@ -2872,6 +2977,11 @@ impl RenderOnce for Input {
             field = field.child(clear);
         }
         field = field.children(self.end_content);
+        if let Some(resize) = resize.filter(|_| !self.is_disabled) {
+            field = field
+                .relative()
+                .child(crate::textarea::resize_grip(resize, colors.muted));
+        }
 
         // -- editing ----------------------------------------------------------
         let state_entity = self.state.clone();
@@ -3117,8 +3227,7 @@ impl RenderOnce for Input {
             crate::util::record_focus_bounds(field, &focus_handle, window, cx)
         };
 
-        // The anchor is the 36px field row itself — not the
-        // label-to-error wrapper below — the way RAC's `triggerRef` reads
+        // The anchor follows the field row, as RAC's `triggerRef` reads
         // `groupRef.current || inputRef.current`. Wrapping here keeps the
         // label, description, error and value rows outside the measured
         // bounds while preserving their existing rendering order.
@@ -3137,8 +3246,11 @@ impl RenderOnce for Input {
         // `util::field_ring_carrier`. The measured anchor bounds stay on the
         // field row inside it.
         let field_element: gpui::AnyElement = match carrier_ring {
-            Some(ring) => {
-                crate::util::field_ring_carrier(field_element, ring, radius, cx).into_any_element()
+            Some((ring, outlined, transition)) => {
+                crate::util::field_ring_carrier(field_element, ring, radius, cx)
+                    .children(transition)
+                    .when(outlined, |el| el.child(invalid_outline()))
+                    .into_any_element()
             }
             None => field_element,
         };
@@ -3159,34 +3271,21 @@ impl RenderOnce for Input {
             el = el.max_w(px(320.));
         }
         if let Some(label) = self.label {
-            let mut label_row = gpui::div()
-                .flex()
-                .items_center()
-                .gap(px(4.))
-                .text_size(px(14.))
-                .line_height(px(20.))
-                .font_weight(gpui::FontWeight::MEDIUM)
-                .text_color(colors.foreground)
-                .child(label.to_string());
-            if self.is_required {
-                label_row = label_row.child(
-                    gpui::div()
-                        .text_color(colors.danger.color)
-                        .child("*".to_owned()),
-                );
-            }
-            el = el.child(label_row);
+            el = el.child(
+                crate::field::Label::new(label)
+                    .is_required(self.is_required)
+                    .is_invalid(is_invalid)
+                    .is_disabled(self.is_disabled)
+                    .label_for(element_id::scoped(&base_id, "label"), focus_handle),
+            );
         }
         el = el.child(field_element);
-        // Every message, space-joined in upstream order — React Aria's
-        // `FieldError` default — not just the first. The shared helper keeps
-        // the last message mounted while the invalid row animates out, so a
-        // description cannot replace it halfway through the height tween.
+        // A conditional Description/FieldError swap unmounts the old
+        // component. Only a persistent error slot animates closed. Keeping
+        // its empty panel during a swap would displace the description.
         let error =
             (!display_validity.messages.is_empty()).then(|| display_validity.joined().into());
-        if let Some(error) = crate::anim::field_error_panel(&base_id, error, window, cx) {
-            el = el.child(error);
-        } else if let Some(desc) = self.description {
+        if let Some(desc) = self.description.filter(|_| error.is_none()) {
             el = el.child(
                 gpui::div()
                     .text_size(px(12.))
@@ -3194,6 +3293,8 @@ impl RenderOnce for Input {
                     .text_color(colors.muted)
                     .child(desc.to_string()),
             );
+        } else if let Some(error) = crate::anim::field_error_panel(&base_id, error, window, cx) {
+            el = el.child(error);
         }
 
         el = crate::util::apply_sx(el, &self.sx);
@@ -3658,7 +3759,7 @@ impl SearchField {
         self
     }
 
-    /// Replaces the 36px box height of the inner field.
+    /// Overrides the responsive height of the inner field.
     pub fn height(mut self, h: impl Into<Pixels>) -> Self {
         self.field.height = Some(h.into());
         self
@@ -3810,6 +3911,8 @@ impl RenderOnce for SearchField {
         // input is `<input type="search">` and its role is the search one.
         let mut input = Input::new(self.state)
             .input_type(InputType::Search)
+            // The search group is h-9 even when its input uses text-base.
+            .height(self.field.resolved_height())
             .when_some(self.content, |i, render| {
                 i.field_content(move |state| {
                     let is_empty = state.value.is_empty();
@@ -3908,6 +4011,28 @@ impl RenderOnce for SearchField {
 mod tests {
     use super::*;
 
+    #[gpui::test]
+    fn input_group_context_preserves_editor_overrides(cx: &mut gpui::TestAppContext) {
+        let state = cx.new(|cx| InputState::new(cx));
+        let label = SharedString::from("Price");
+        let hint = SharedString::from("In dollars");
+        let error = SharedString::from("Negative amount");
+        let grouped =
+            Input::new(&state).group_context(Some(&label), Some(&hint), Some(&error), true, true);
+        assert_eq!(grouped.a11y_label.as_ref(), Some(&label));
+        assert!(grouped.description.is_none());
+        assert_eq!(grouped.error_message.as_ref(), Some(&error));
+        assert!(grouped.is_required && grouped.is_invalid);
+
+        let named = Input::new(&state)
+            .aria_label("Wholesale price")
+            .is_required(true)
+            .group_context(Some(&label), Some(&hint), None, false, false);
+        assert_eq!(named.a11y_label.as_deref(), Some("Wholesale price"));
+        assert_eq!(named.description.as_ref(), Some(&hint));
+        assert!(named.is_required && !named.is_invalid);
+    }
+
     /// Backspace, Delete and the arrow keys step by extended grapheme
     /// cluster: an emoji with a skin-tone modifier, a ZWJ family, a flag and
     /// a decomposed accent are each one caret stop and one deletion.
@@ -3964,6 +4089,9 @@ mod tests {
                 multiline: false,
                 bounds: gpui::Bounds::default(),
                 font: window.text_style().font(),
+                text_left: None,
+                font_size: crate::util::FIELD_TEXT,
+                line_height: px(20.),
                 paragraphs: cx.new(|_| Vec::new()),
             };
             handler.replace_text_in_range(None, "Go", window, cx);
@@ -3992,6 +4120,9 @@ mod tests {
                 multiline: false,
                 bounds: gpui::Bounds::default(),
                 font: window.text_style().font(),
+                text_left: None,
+                font_size: crate::util::FIELD_TEXT,
+                line_height: px(20.),
                 paragraphs: cx.new(|_| Vec::new()),
             };
             handler.set_selected_text_range(1..3, window, cx);
@@ -4049,6 +4180,9 @@ mod tests {
                 multiline: false,
                 bounds: gpui::Bounds::default(),
                 font: window.text_style().font(),
+                text_left: None,
+                font_size: crate::util::FIELD_TEXT,
+                line_height: px(20.),
                 paragraphs: cx.new(|_| Vec::new()),
             };
             handler.set_selected_text_range(0..2, window, cx);
@@ -4090,10 +4224,22 @@ mod tests {
                 multiline: false,
                 bounds,
                 font: window.text_style().font(),
+                text_left: Some(origin.x + px(12.)),
+                font_size: crate::util::FIELD_TEXT,
+                line_height: px(20.),
                 paragraphs: cx.new(|_| vec![bounds]),
             };
+            let mut actual = None;
+            assert_eq!(
+                handler
+                    .text_for_range(0..8, &mut actual, window, cx)
+                    .as_deref(),
+                Some("••••••••")
+            );
+            assert_eq!(actual, Some(0..8));
+            assert_eq!(state.read(cx).value(), "😀secret");
             let caret = handler.bounds_for_range(2..2, window, cx).unwrap();
-            assert!(caret.left() > origin.x);
+            assert!(caret.left() > origin.x + px(12.));
             assert_eq!(caret.top(), origin.y);
             assert_eq!(
                 handler.character_index_for_point(caret.origin, window, cx),
@@ -4102,13 +4248,15 @@ mod tests {
             state.update(cx, |state, _| state.set_value(""));
             assert_eq!(
                 handler.bounds_for_range(0..0, window, cx).unwrap().origin,
-                origin
+                gpui::point(origin.x + px(12.), origin.y)
             );
             state.update(cx, |state, _| {
                 state.set_value("one two three four five six seven eight nine ten");
             });
             handler.input_type = InputType::Text;
             handler.multiline = true;
+            handler.font_size = px(16.);
+            handler.line_height = px(24.);
             let text = state.read(cx).value.clone();
             let run = gpui::TextRun {
                 len: text.len(),
@@ -4122,7 +4270,7 @@ mod tests {
                 .text_system()
                 .shape_text(
                     text.clone().into(),
-                    crate::util::FIELD_TEXT,
+                    px(16.),
                     &[run],
                     Some(bounds.size.width),
                     None,
@@ -4131,15 +4279,15 @@ mod tests {
             let third_row = (0..text.len())
                 .find(|&index| {
                     shaped[0]
-                        .position_for_index(index, px(20.))
-                        .is_some_and(|point| point.y == px(40.))
+                        .position_for_index(index, px(24.))
+                        .is_some_and(|point| point.y == px(48.))
                 })
                 .expect("fixture must wrap into at least three rows");
             let caret = handler
                 .bounds_for_range(third_row..third_row, window, cx)
                 .unwrap();
-            assert_eq!(caret.top(), origin.y + px(40.));
-            assert_eq!(caret.size.height, px(20.));
+            assert_eq!(caret.top(), origin.y + px(48.));
+            assert_eq!(caret.size.height, px(24.));
         });
     }
 

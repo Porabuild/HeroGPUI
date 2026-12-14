@@ -39,6 +39,7 @@ const defaultDir = resolve(webRoot, "public/gallery");
 const REQUIRED_FILES = ["index.html", "herogpui_web.js", "herogpui_web_bg.wasm"];
 const MIME = {
   ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
   ".wasm": "application/wasm",
@@ -115,6 +116,7 @@ export function parseArgs(argv) {
     only: null,
     skipDark: false,
     allDark: false,
+    plainStage: false,
     metal: false,
     viewport: null,
     workers: 1,
@@ -127,6 +129,10 @@ export function parseArgs(argv) {
     }
     if (arg === "--metal") {
       opts.metal = true;
+      continue;
+    }
+    if (arg === "--plain-stage") {
+      opts.plainStage = true;
       continue;
     }
     if (arg === "--all-dark") {
@@ -287,6 +293,9 @@ async function artifactInfo(dir) {
   }
 }
 
+// Shared by the offline HeroUI reference capture.
+export { serveGallery, launchChrome, evaluate, nextFrames, screenshot };
+
 /** Serve `dir` at `/` on an ephemeral loopback port. */
 async function serveGallery(dir) {
   const server = createServer(async (req, res) => {
@@ -323,7 +332,7 @@ function abortError(signal) {
 }
 
 /** Launch headless Chrome and connect to its page target over CDP. */
-async function launchChrome(chromePath, signal, { viewport, metal }) {
+async function launchChrome(chromePath, signal, { viewport, metal, emulateFocus = true }) {
   if (signal?.aborted) throw abortError(signal);
   const profile = await mkdtemp(join(tmpdir(), "herogpui-smoke-"));
   const args = [
@@ -394,6 +403,10 @@ async function launchChrome(chromePath, signal, { viewport, metal }) {
     const page = targets.find((target) => target.type === "page");
     if (!page) throw new Error("Chrome opened no page target");
     const cdp = await Cdp.connect(page.webSocketDebuggerUrl);
+    // Headless macOS tabs can become hidden mid-run. Timers keep firing
+    // but requestAnimationFrame stops, leaving WASM and its AX tree stale.
+    // This affects only the test page. Window-blur tests must opt out.
+    if (emulateFocus) await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true });
     signal?.removeEventListener("abort", onAbort);
     return { proc, cdp, profile };
   } catch (error) {
@@ -467,11 +480,20 @@ export class Cdp {
 
 /** Two animation frames, awaited inside the page. */
 async function nextFrames(cdp) {
-  await cdp.send("Runtime.evaluate", {
-    expression:
-      "new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
+  const { exceptionDetails } = await cdp.send("Runtime.evaluate", {
+    expression: `new Promise((resolve, reject) => {
+      if (document.hidden) return reject(new Error("hidden gallery page"));
+      const timer = setTimeout(() => reject(new Error("gallery frames stalled")), 5000);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        clearTimeout(timer);
+        resolve();
+      }));
+    })`,
     awaitPromise: true,
   });
+  if (exceptionDetails) {
+    throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+  }
 }
 
 /** A PNG screenshot as a Buffer. */
@@ -743,6 +765,7 @@ async function runWorker({
     await cdp.send("Runtime.enable");
     await cdp.send("Page.enable");
     await cdp.send("Log.enable");
+    await emulateMotion(cdp, true);
     if (opts.viewport) {
       await cdp.send("Emulation.setDeviceMetricsOverride", { ...opts.viewport, mobile: false });
     }
@@ -769,7 +792,7 @@ async function runWorker({
     setStep("blank");
     const blankMark = errors.length;
     await cdp.send("Page.navigate", {
-      url: `${base}/index.html?preview=component&story=button&section=__smoke_blank__`,
+      url: `${base}/index.html?preview=component&referenceTime=1&story=button&section=__smoke_blank__${opts.plainStage ? "&stage=plain" : ""}`,
     });
     const blankReady = await waitReady(cdp);
     const blankErrors = failIfErrors(blankMark);
@@ -781,6 +804,14 @@ async function runWorker({
       });
     }
     const blankLight = await settleShot(cdp);
+    if (runBootCheck) {
+      const label = await evaluate(cdp, `document.querySelector('body > textarea')?.getAttribute('aria-label')`);
+      checks.push({
+        name: "accessibility:empty-preview-input",
+        result: label === "Gallery keyboard input" ? "pass" : "fail",
+        detail: label ?? "missing keyboard input label on first render",
+      });
+    }
     if (opts.viewport) {
       const { width, height, deviceScaleFactor } = opts.viewport;
       const size = await evaluate(
@@ -897,6 +928,9 @@ async function runWorker({
     // Phase 5: the browser IME text-input path.
     if (runInputCheck) {
       if (signal?.aborted) throw abortError(signal);
+      await checkMotion(cdp, checks, ctx, blankLight);
+      await checkPointerExit(cdp, checks, ctx, blankLight);
+      await checkAccessibility(cdp, checks, ctx, blankLight, opts.viewport);
       await runTextInput(cdp, checks, ctx, blankLight);
     }
     // Phase 6: wheel delivery — page vertical, table horizontal, the two
@@ -904,6 +938,20 @@ async function runWorker({
     if (runWheelCheck) {
       if (signal?.aborted) throw abortError(signal);
       await runWheelScroll(cdp, checks, ctx, blankLight);
+    }
+    // This navigates away from the preview, so run it after the wheel checks.
+    if (runInputCheck) {
+      if (signal?.aborted) throw abortError(signal);
+      const name = "modal:open-url";
+      ctx.setStep(name);
+      const mark = ctx.errors.length;
+      try {
+        await checkModalLink(cdp, base);
+        const detail = ctx.failIfErrors(mark);
+        checks.push({ name, result: detail ? "fail" : "pass", detail: detail ?? null });
+      } catch (error) {
+        checks.push({ name, result: "fail", detail: error.message });
+      }
     }
   } finally {
     signal?.removeEventListener("abort", onAbort);
@@ -951,6 +999,9 @@ async function run(opts) {
     browser: null,
     ...(opts.metal ? { requestedAngleBackend: "metal" } : {}),
     platform: `${process.platform}-${process.arch}`,
+    stillMotion: "reduce",
+    stage: opts.plainStage ? "plain" : "dotted",
+    timeFieldLocalTime: "12:00:00",
     viewport: opts.viewport
       ? `${opts.viewport.width}x${opts.viewport.height}@${opts.viewport.deviceScaleFactor}`
       : "1024x768@1",
@@ -1013,6 +1064,598 @@ async function run(opts) {
   }
   summarize(record);
   return record;
+}
+
+async function emulateMotion(cdp, reduce) {
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: reduce ? "reduce" : "no-preference" }],
+  });
+}
+
+// Loading keeps the same pending state until unmounted. A spinner that
+// never starts must fail just as a spinner that ignores reduced motion does.
+async function checkMotion(cdp, checks, ctx, blank) {
+  const name = "motion:button/Loading";
+  ctx.setStep(name);
+  const mark = ctx.errors.length;
+  await postGallery(cdp, { type: "herogpui:preview-section", story: "button", section: "Loading" });
+  await settleSwitch(cdp, blank);
+  const changes = async () => {
+    await nextFrames(cdp);
+    await sleep(200);
+    const first = await screenshot(cdp);
+    if (first.equals(blank)) throw Error("loading button missing");
+    for (const ms of [86, 147, 213]) {
+      await sleep(ms);
+      if (!(await screenshot(cdp)).equals(first)) return true;
+    }
+    return false;
+  };
+  const initiallyMoving = await changes();
+  await emulateMotion(cdp, false);
+  const running = await changes();
+  await emulateMotion(cdp, true);
+  const stillMoving = await changes();
+  const detail =
+    ctx.errors[mark]?.text ??
+    (initiallyMoving
+      ? "ignored reduced motion on startup"
+      : !running
+        ? "spinner did not start after enabling motion"
+        : stillMoving
+          ? "spinner did not stop after reducing motion"
+          : null);
+  checks.push({ name, result: detail ? "fail" : "pass", detail });
+}
+
+// A direct exit from the button through the canvas boundary sends a
+// pointerleave without a final pointermove. Moving to a corner first would
+// hide a stale GPUI hit test. Verify the hover actually started, too.
+async function checkPointerExit(cdp, checks, ctx, blank) {
+  const name = "pointer-exit:button/Usage";
+  ctx.setStep(name);
+  const mark = ctx.errors.length;
+  await postGallery(cdp, { type: "herogpui:preview-section", story: "button", section: "Usage" });
+  await mouseMove(cdp, 8, 8);
+  const rest = await settleSwitch(cdp, blank);
+  const [width, height] = await evaluate(cdp, "[innerWidth, innerHeight]");
+  await mouseMove(cdp, Math.round(width / 2), Math.round(height / 2));
+  await sleep(250);
+  const hover = await settleShot(cdp);
+  await mouseMove(cdp, -1, -1);
+  await sleep(250);
+  const exit = await settleShot(cdp);
+  const detail =
+    ctx.errors[mark]?.text ??
+    (rest.equals(blank)
+      ? "missing button"
+      : rest.equals(hover)
+        ? "button did not enter hover"
+        : !rest.equals(exit)
+          ? "button did not return to rest after leaving canvas"
+          : null);
+  checks.push({ name, result: detail ? "fail" : "pass", detail });
+}
+
+async function expectAccessibleNode(cdp, role, label, expected = {}) {
+  const deadline = Date.now() + 3000;
+  let actual;
+  do {
+    await nextFrames(cdp);
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+    const node = nodes.find(
+      (item) => !item.ignored && item.role?.value === role && item.name?.value === label,
+    );
+    actual =
+      node && Object.fromEntries(node.properties.map(({ name, value }) => [name, value.value]));
+    if (actual && Object.entries(expected).every(([key, value]) => actual[key] === value)) return;
+    await sleep(50);
+  } while (Date.now() < deadline);
+  throw Error(
+    `${role} "${label}" expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}`,
+  );
+}
+
+/** Exercise focus and selection separately, including recycled options. */
+export async function checkListBoxNavigation(cdp, show) {
+  await show("list-box", "Multi Select");
+  await expectAccessibleNode(cdp, "listbox", "Users", { multiselectable: true });
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await expectAccessibleNode(cdp, "option", "Bob", { focused: true, selected: false });
+  await pressKey(cdp, " ", "Space", 32);
+  await expectAccessibleNode(cdp, "option", "Bob", { selected: true });
+  await pressKey(cdp, "ArrowDown", "ArrowDown", 40);
+  await expectAccessibleNode(cdp, "option", "Fred", { focused: true, selected: false });
+  await pressKey(cdp, " ", "Space", 32);
+  await expectAccessibleNode(cdp, "option", "Fred", { focused: true, selected: true });
+  await expectAccessibleNode(cdp, "option", "Bob", { selected: true });
+  await expectAccessibleNode(cdp, "option", "Martha", { selected: false });
+
+  await show("list-box", "Virtualization");
+  await expectAccessibleNode(cdp, "listbox", "Virtualized list with 1000 items");
+  for (const [key, code, label, position] of [
+    ["Tab", 9, "Emma Smith", 1],
+    ["End", 35, "Benjamin Martinez", 1000],
+    ["Home", 36, "Emma Smith", 1],
+  ]) {
+    await pressKey(cdp, key, key, code);
+    await expectAccessibleNode(cdp, "option", label, { focused: true });
+    const actual = await evaluate(
+      cdp,
+      `[document.activeElement.ariaPosInSet, document.activeElement.ariaSetSize]`,
+    );
+    if (actual[0] !== String(position) || actual[1] !== "1000") {
+      throw Error(`List Box ${key} expected ${position} of 1000, received ${actual.join(" of ")}`);
+    }
+  }
+}
+
+/** Match the tagged initial states and exercise the live controls. */
+export async function checkNavigationExamples(cdp, show) {
+  await show("accordion", "Controlled");
+  await expectAccessibleNode(cdp, "button", "Previous item", { disabled: true });
+  await expectAccessibleNode(cdp, "button", "Getting Started", { expanded: true });
+  for (const [button, panel] of [
+    ["Next item", "Core Concepts"],
+    ["Next item", "Advanced Usage"],
+    ["Previous item", "Core Concepts"],
+  ]) {
+    await evaluate(cdp, `document.querySelector('[role=button][aria-label="${button}"]').click()`);
+    await expectAccessibleNode(cdp, "button", panel, { expanded: true });
+    await expectAccessibleNode(cdp, "button", "Getting Started", { expanded: false });
+    if (panel === "Advanced Usage")
+      await expectAccessibleNode(cdp, "button", "Next item", { disabled: true });
+  }
+
+  await show("tabs", "Disabled Tab");
+  await expectAccessibleNode(cdp, "tab", "Active", { selected: true });
+  await expectAccessibleNode(cdp, "tab", "Disabled", { disabled: true });
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await pressKey(cdp, "ArrowRight", "ArrowRight", 39);
+  await expectAccessibleNode(cdp, "tab", "Available", { selected: true });
+
+  await show("card", "With Form");
+  await expectAccessibleNode(cdp, "textbox", "Email");
+  await expectAccessibleNode(cdp, "textbox", "Password");
+  await expectAccessibleNode(cdp, "link", "Forgot password?");
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await expectAccessibleNode(cdp, "textbox", "Password", { focused: true });
+  await cdp.send("Input.insertText", { text: "sample123" });
+  await settleShot(cdp);
+  const masked = await evaluate(cdp, 'document.querySelector("textarea").value');
+  if (masked !== "•".repeat(9)) throw Error("Card password must expose only masked characters");
+  await pressKey(cdp, "Enter", "Enter", 13);
+  await expectAccessibleNode(cdp, "alertdialog", "Form submitted successfully!");
+}
+
+/** Exercise the two independent dismissal settings, including the opposite action. */
+export async function checkDismissalExamples(cdp, show) {
+  await show("modal", "Dismiss Behavior");
+  for (const [index, title] of ["isDismissable = false", "isKeyboardDismissDisabled = true"].entries()) {
+    await evaluate(
+      cdp,
+      `document.querySelectorAll('[role=button][aria-label="Open Modal"]')[${index}].click()`,
+    );
+    await expectAccessibleNode(cdp, "dialog", title);
+    const escape = () => pressKey(cdp, "Escape", "Escape", 27);
+    const backdrop = () => clickAt(cdp, 4, 4);
+    await (index === 0 ? backdrop() : escape());
+    await settleShot(cdp);
+    await expectAccessibleNode(cdp, "dialog", title);
+    await (index === 0 ? escape() : backdrop());
+    await settleShot(cdp);
+    if (await evaluate(cdp, '!!document.querySelector("[role=dialog]")'))
+      throw Error(`Modal stayed open after allowed dismissal for ${title}`);
+  }
+  await show("modal", "Close Methods");
+  for (const [index, label] of ["Cancel", "Confirm"].entries()) {
+    await evaluate(
+      cdp,
+      `document.querySelectorAll('[role=button][aria-label="Open Modal"]')[${index}].click()`,
+    );
+    await expectAccessibleNode(cdp, "dialog", index ? "Using Dialog render props" : 'Using slot="close"');
+    await evaluate(cdp, `document.querySelector('[role=button][aria-label="${label}"]').click()`);
+    await settleShot(cdp);
+    if (await evaluate(cdp, '!!document.querySelector("[role=dialog]")'))
+      throw Error(`Modal stayed open after ${label}`);
+  }
+}
+
+export async function checkModalLink(cdp, base) {
+  const url = new URL("/index.html", base);
+  url.search = new URLSearchParams({
+    preview: "component", story: "modal", section: "Sizes", specimen: "md-size-md", overlays: "1",
+  });
+  await cdp.send("Page.navigate", { url: url.href });
+  if (!(await waitReady(cdp))) throw Error("Modal preview failed to load");
+  const dialog = () => expectAccessibleNode(cdp, "dialog", "Size: Md", { focused: true });
+  const dismiss = async () => {
+    await pressKey(cdp, "Escape", "Escape", 27);
+    await settleShot(cdp);
+    if (await evaluate(cdp, '!!document.querySelector("[role=dialog]")'))
+      throw Error("Modal stayed open after Escape");
+  };
+  await dialog();
+  await dismiss();
+  // The initial URL has no opener. Reopen from the keyboard to test restoration.
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await expectAccessibleNode(cdp, "button", "Md", { focused: true });
+  await pressKey(cdp, "Enter", "Enter", 13);
+  await dialog();
+  await dismiss();
+  await expectAccessibleNode(cdp, "button", "Md", { focused: true });
+}
+
+export async function checkToggleExamples(cdp, show) {
+  await show("toggle-button", "Icon Only");
+  for (const label of ["Like", "Bookmark"]) {
+    await expectAccessibleNode(cdp, "button", label, { pressed: "false" });
+  }
+  await show("toggle-button", "Controlled");
+  await pressKey(cdp, "Tab", "Tab", 9);
+  await expectAccessibleNode(cdp, "button", "Like", { pressed: "false", focused: true });
+  await pressKey(cdp, " ", "Space", 32);
+  await expectAccessibleNode(cdp, "button", "Liked", { pressed: "true", focused: true });
+  await pressKey(cdp, "Enter", "Enter", 13);
+  await expectAccessibleNode(cdp, "button", "Like", { pressed: "false", focused: true });
+  await show("toggle-button", "Disabled");
+  await expectAccessibleNode(cdp, "button", "Like", { disabled: true });
+  const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+  const states = nodes.filter((node) => !node.ignored && node.role?.value === "button" &&
+    node.name?.value === "Like" && node.properties.some((p) => p.name === "disabled" && p.value.value))
+    .map((node) => node.properties.find((p) => p.name === "pressed")?.value.value);
+  if (states.join(",") !== "false,true")
+    throw Error(`Expected an unpressed and a pressed disabled Like, received ${states}`);
+}
+
+export async function checkDateExamples(cdp, show) {
+  for (const [story, action, count] of [
+    ["date-picker", "Set today", 1],
+    ["date-range-picker", "Set week", 2],
+  ]) {
+    await show(story, "Disabled");
+    await expectAccessibleNode(cdp, "button", "Calendar", { disabled: true, expanded: false });
+    await show(story, "Controlled");
+    for (const label of ["Clear", action]) {
+      await evaluate(cdp, `document.querySelector('[role=button][aria-label="${label}"]').click()`);
+      await settleShot(cdp);
+      const months = await evaluate(
+        cdp,
+        `Array.from(document.querySelectorAll('[role=textbox][aria-label="month"]'), el => el.textContent)`,
+      );
+      const expected = label === "Clear" ? /^mm$/ : /^\d{1,2}$/;
+      if (months.length !== count || !months.every((month) => expected.test(month)))
+        throw Error(`${story} after ${label} expected ${count} months matching ${expected}, got ${months}`);
+    }
+    await show(story, "Form Example");
+    await expectAccessibleNode(cdp, "button", "Submit", { disabled: true });
+  }
+}
+
+/** Read Chrome's accessibility tree, including focused and mixed states. */
+async function checkAccessibility(cdp, checks, ctx, blank, viewport) {
+  const name = "accessibility:live-controls";
+  ctx.setStep(name);
+  const mark = ctx.errors.length;
+  const show = async (story, section = "Usage") => {
+    await postGallery(cdp, { type: "herogpui:preview-section", story, section });
+    await settleSwitch(cdp, blank);
+  };
+  const expectNode = (role, label, expected) => expectAccessibleNode(cdp, role, label, expected);
+  try {
+    await cdp.send("Accessibility.enable");
+    await show("button");
+    await expectNode("button", "Click me");
+    await show("checkbox");
+    const label = "Accept terms and conditions";
+    await expectNode("checkbox", label, { checked: "false" });
+    await evaluate(cdp, 'document.querySelector("[role=checkbox]").focus()');
+    await expectNode("checkbox", label, { focused: true });
+    await pressKey(cdp, " ", "Space", 32);
+    await expectNode("checkbox", label, { checked: "true", focused: true });
+    await evaluate(cdp, 'document.querySelector("[role=checkbox]").click()');
+    await expectNode("checkbox", label, { checked: "false" });
+    await show("checkbox", "Indeterminate");
+    await expectNode("checkbox", "Select all", { checked: "mixed" });
+    await show("checkbox", "Disabled");
+    const disabled = { checked: "false", disabled: true };
+    await expectNode("checkbox", "Premium Feature", disabled);
+    await evaluate(cdp, 'document.querySelector("[role=checkbox]").click()');
+    await expectNode("checkbox", "Premium Feature", disabled);
+    await checkDismissalExamples(cdp, show);
+    await checkDateExamples(cdp, show);
+    await checkToggleExamples(cdp, show);
+    await checkNavigationExamples(cdp, show);
+    await checkListBoxNavigation(cdp, show);
+    await show("select");
+    await expectNode("button", "State", { expanded: false });
+    await evaluate(cdp, 'document.querySelector("[role=button]").focus()');
+    await pressKey(cdp, " ", "Space", 32);
+    await expectNode("button", "State", { expanded: true });
+    await expectNode("listbox", "State");
+    await evaluate(cdp, 'document.querySelector("[role=button]").click()');
+    await expectNode("button", "State", { expanded: false });
+    for (const [section, expected] of [
+      ["Usage", ["horizontal", "vertical", "vertical"]],
+      ["Vertical", ["vertical", "vertical"]],
+      ["With Surface", Array(4).fill("horizontal")],
+      ["Decorative", []],
+    ]) {
+      await show("separator", section);
+      const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+      const axes = nodes
+        .filter((n) => !n.ignored && n.role?.value === "separator")
+        .map((n) => n.properties.find((p) => p.name === "orientation")?.value.value)
+        .sort();
+      if (JSON.stringify(axes) !== JSON.stringify(expected))
+        throw Error(`Separator ${section} orientations ${JSON.stringify(axes)}`);
+    }
+    await show("table");
+    await expectNode("grid", "Team members");
+    await expectNode("rowheader", "Kate Moore");
+    await expectNode("gridcell", "kate@acme.com");
+    await show("table", "Narrow Width");
+    // The last track starts beyond this example's 320px viewport.
+    await expectNode("columnheader", "Department");
+    await expectNode("gridcell", "Engineering");
+    await show("table", "Virtualization");
+    await expectNode("grid", "Virtualized table with 1000 rows");
+    const hasPositions = await evaluate(
+      cdp,
+      `(() => {
+        const grid = document.querySelector('[role="grid"][aria-rowcount="1001"][aria-colcount="3"]');
+        const heading = grid?.querySelector('[role="row"][aria-rowindex="1"]');
+        const first = grid?.querySelector('[role="row"][aria-rowindex="2"]');
+        return heading?.querySelectorAll('[role="columnheader"]').length === 3
+          && first?.querySelector('[role="rowheader"][aria-colindex="1"]')?.ariaLabel === 'Emma Smith'
+          && first.querySelector('[role="gridcell"][aria-colindex="2"]')?.ariaLabel === 'Software Engineer'
+          && first.querySelector('[role="gridcell"][aria-colindex="3"]')?.ariaLabel === 'emma.smith@acme.com';
+      })()`,
+    );
+    if (!hasPositions) throw Error("Virtual table lost its collection size or cell positions");
+    // Measure before sending any input. A wheel event also repaints the
+    // table and would conceal a missing frame after the viewport changes.
+    try {
+      for (const [width, expected] of [
+        [1024, 339],
+        [360, 230],
+        [1024, 339],
+      ]) {
+        await cdp.send("Emulation.setDeviceMetricsOverride", {
+          width,
+          height: 681,
+          // Match the backing store scale selected when Chrome launched.
+          deviceScaleFactor: viewport?.deviceScaleFactor ?? 1,
+          mobile: false,
+        });
+        await settleShot(cdp);
+        const actual = await evaluate(
+          cdp,
+          'document.querySelector("[role=columnheader]").getBoundingClientRect().width',
+        );
+        if (actual !== expected)
+          throw Error(
+            `Virtual table at ${width}px expected a ${expected}px first track, got ${actual}px`,
+          );
+      }
+    } finally {
+      if (viewport) {
+        await cdp.send("Emulation.setDeviceMetricsOverride", { ...viewport, mobile: false });
+      } else {
+        await cdp.send("Emulation.clearDeviceMetricsOverride");
+      }
+      await settleShot(cdp);
+    }
+    await show("table", "Variable Row Heights");
+    await expectNode("grid", "Users");
+    await expectNode("rowheader", "Emma Smith, Signed up this week");
+    const [measuredX, measuredY] = await evaluate(
+      cdp,
+      `(() => {
+        const grid = document.querySelector('[role="grid"][aria-rowcount="1001"][aria-colcount="2"]');
+        const rect = grid.getBoundingClientRect();
+        return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      })()`,
+    );
+    await wheel(cdp, measuredX, measuredY, 0, 100000);
+    await expectNode("rowheader", "Benjamin Martinez, Signed up this week");
+    await wheel(cdp, measuredX, measuredY, 0, -100000);
+    await expectNode("rowheader", "Emma Smith, Signed up this week");
+    await show("table", "Async Loading");
+    await expectNode("grid", "Async loading table");
+    const loadedRows = () =>
+      evaluate(cdp, 'document.querySelectorAll("[role=grid] [role=rowheader]").length');
+    if ((await loadedRows()) !== 6) throw Error("Async table must start with six rows");
+    const [bodyX, bodyY] = await evaluate(
+      cdp,
+      `(() => {
+        const rect = document.querySelector('[role=grid]').getBoundingClientRect();
+        return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      })()`,
+    );
+    for (const [count, last] of [
+      [12, "Emma Johnson"],
+      [18, "William Wilson"],
+    ]) {
+      await wheel(cdp, bodyX, bodyY, 0, 700);
+      await expectNode("rowheader", last);
+      await expectNode("rowheader", "Kate Moore");
+      if ((await loadedRows()) !== count) throw Error(`Expected ${count} loaded table rows`);
+    }
+    await show("table", "Sorting");
+    const sortState = () =>
+      evaluate(
+        cdp,
+        `Array.from(document.querySelectorAll('[role="columnheader"]'),el=>el.getAttribute("aria-sort")).join(",")`,
+      );
+    if ((await sortState()) !== "ascending,none,none,none")
+      throw Error("Sortable headers lost their initial directions");
+    await evaluate(cdp, 'document.querySelector("[role=columnheader]").focus()');
+    await expectNode("columnheader", "Name", { focused: true });
+    await pressKey(cdp, "Enter", "Enter", 13);
+    await nextFrames(cdp);
+    if ((await sortState()) !== "descending,none,none,none")
+      throw Error("Enter did not update the accessible sort direction");
+    await pressKey(cdp, "ArrowDown", "ArrowDown", 40);
+    await expectNode("row", "Sara Johnson", { focused: true });
+    await pressKey(cdp, "PageUp", "PageUp", 33);
+    await expectNode("columnheader", "Name", { focused: true });
+    await show("table", "Selection");
+    const member = "Select Kate Moore";
+    const widths = () =>
+      evaluate(
+        cdp,
+        `[...document.querySelectorAll('[role="columnheader"]')].map(el=>el.getBoundingClientRect().width)`,
+      );
+    await expectNode("checkbox", member, { checked: "false" });
+    const before = await widths();
+    for (const checked of ["true", "false"]) {
+      await evaluate(
+        cdp,
+        `document.querySelector('[role="checkbox"][aria-label="${member}"]').click()`,
+      );
+      await expectNode("checkbox", member, { checked });
+      await expectNode("checkbox", "Select All", {
+        checked: checked === "true" ? "mixed" : "false",
+      });
+      if (JSON.stringify(await widths()) !== JSON.stringify(before))
+        throw Error("Selecting a row changed the table column widths");
+    }
+    await show("disclosure");
+    const disclosure = "Preview HeroUI Native";
+    const expectTriggerFirst = async () => {
+      const buttons = await evaluate(
+        cdp,
+        `[...document.querySelectorAll('[id^="control-"][role="button"]')].map(el=>el.ariaLabel)`,
+      );
+      if (buttons[0] !== disclosure || buttons[1] !== "Download on App Store") {
+        throw Error("Disclosure trigger must precede the panel action");
+      }
+    };
+    await expectNode("button", disclosure, { expanded: true });
+    await expectTriggerFirst();
+    await evaluate(cdp, 'document.querySelector("[role=button]").focus()');
+    await expectNode("button", disclosure, { focused: true });
+    await pressKey(cdp, "Enter", "Enter", 13);
+    await expectNode("button", disclosure, { expanded: false, focused: true });
+    await pressKey(cdp, "Enter", "Enter", 13);
+    await expectNode("button", disclosure, { expanded: true, focused: true });
+    await expectTriggerFirst();
+    await show("skeleton", "Animation Types");
+    for (const caption of ["Shimmer", "Pulse", "None"]) {
+      await expectNode("StaticText", caption);
+    }
+    await show("progress-circle");
+    await expectNode("progressbar", "Loading");
+    for (const [section, expected] of [
+      ["Usage", [60]],
+      ["Sizes", [40, 60, 80]],
+      ["Indeterminate", [null]],
+    ]) {
+      await show("progress-circle", section);
+      const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+      const values = nodes
+        .filter((n) => !n.ignored && n.role?.value === "progressbar" && n.name?.value === "Loading")
+        .map((n) => n.value?.value ?? null);
+      if (JSON.stringify(values) !== JSON.stringify(expected))
+        throw Error(`ProgressCircle ${section} values ${JSON.stringify(values)}`);
+    }
+    await show("progress-circle", "Custom SVG Props");
+    for (const label of ["Thin circle", "Default circle", "Thick circle"]) {
+      await expectNode("progressbar", label);
+    }
+    const openTrigger = async (story, section, label) => {
+      await show(story, section);
+      await expectNode("button", label);
+      await evaluate(cdp, 'document.querySelector("[role=button]").focus()');
+      await expectNode("button", label, { focused: true });
+      await pressKey(cdp, "Enter", "Enter", 13);
+    };
+    for (const [story, label, role, title] of [
+      [
+        "alert-dialog",
+        "Delete Item Permanently remove this item",
+        "alertdialog",
+        "Delete this item?",
+      ],
+      ["modal", "Settings Manage your preferences", "dialog", "Settings"],
+      ["popover", "User profile", "dialog", "Sarah Johnson"],
+      ["dropdown", "Jane Doe", "menu", ""],
+    ]) {
+      await openTrigger(
+        story,
+        story === "popover" ? "Interactive Content" : "Custom Trigger",
+        label,
+      );
+      await expectNode(role, title, { focused: true });
+      await pressKey(cdp, "Escape", "Escape", 27);
+      if (story === "alert-dialog") {
+        // The tagged alert dialog disables keyboard dismissal by default.
+        await settleShot(cdp);
+        await expectNode(role, title, { focused: true });
+        await evaluate(
+          cdp,
+          `document.querySelector('[role="button"][aria-label="Cancel"]').click()`,
+        );
+      }
+      await expectNode("button", label, { focused: true });
+    }
+    await openTrigger("dropdown", "With Multiple Selection", "Columns");
+    await expectNode("menuitemcheckbox", "Status", { disabled: true, checked: "false" });
+    await expectNode("menuitemcheckbox", "Name", { checked: "false" });
+    await pressKey(cdp, " ", "Space", 32);
+    await expectNode("menuitemcheckbox", "Name", { checked: "true" });
+    await pressKey(cdp, "Escape", "Escape", 27);
+    await expectNode("button", "Columns", { focused: true });
+    await openTrigger("dropdown", "With Single Selection", "Sort by");
+    await expectNode("menuitemradio", "Date", { checked: "true" });
+    await pressKey(cdp, "ArrowDown", "ArrowDown", 40);
+    await pressKey(cdp, " ", "Space", 32);
+    await expectNode("menuitemradio", "Size", { checked: "true" });
+    await pressKey(cdp, "Enter", "Enter", 13);
+    await expectNode("button", "Sort by", { focused: true });
+    await show("search-field");
+    await expectNode("searchbox", "Search");
+    await evaluate(cdp, 'document.querySelector("[role=searchbox]").click()');
+    await settleShot(cdp);
+    // The typing probe revisits this same stateful preview. Clear twice to
+    // check that the next edit starts empty and leave it empty for that probe.
+    for (const text of ["Find me", "New"]) {
+      await cdp.send("Input.insertText", { text });
+      await expectNode("button", "Clear search");
+      if ((await focusedValue(cdp)) !== text) throw Error("Stale search input");
+      await evaluate(
+        cdp,
+        `document.querySelector('[role="button"][aria-label="Clear search"]').click()`,
+      );
+      await settleShot(cdp);
+      if ((await focusedValue(cdp)) !== "")
+        throw Error("Clear search must empty and refocus the field");
+      const cleared = await cdp.send("Accessibility.getFullAXTree");
+      if (cleared.nodes.some((n) => !n.ignored && n.name?.value === "Clear search")) {
+        throw Error("Clear search remained accessible in an empty field");
+      }
+    }
+    await show("label-messages", "Basic Validation");
+    await evaluate(cdp, 'document.querySelector("[role=textbox]").click()');
+    await expectNode("textbox", "Password", { focused: true });
+    await cdp.send("Input.insertText", { text: "AxTest12" });
+    await settleShot(cdp);
+    const mirror = await evaluate(cdp, 'document.querySelector("textarea").value');
+    if (mirror !== "•".repeat(8)) throw Error("password IME mirror was not masked");
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+    if (JSON.stringify(nodes).includes("AxTest12"))
+      throw Error("plaintext in browser accessibility tree");
+    if (nodes.some((node) => !node.ignored && node.role?.value === "listbox"))
+      throw Error("stale Select popup");
+    const detail = ctx.errors[mark]?.text ?? null;
+    checks.push({ name, result: detail ? "fail" : "pass", detail });
+  } catch (error) {
+    checks.push({ name, result: "fail", detail: error.message });
+  } finally {
+    await cdp.send("Accessibility.disable");
+  }
 }
 
 /** Type into each text field through insertText, Backspace and IME compose. */
@@ -1110,10 +1753,7 @@ async function runTextInput(cdp, checks, ctx, blank) {
 // the content pane even when the viewport is narrower than the old probe.
 export function pageWheelPoint(width, height) {
   const contentLeft = Math.min(232, width - 1);
-  return [
-    Math.floor((width + contentLeft) / 2),
-    Math.floor(height * 0.65),
-  ];
+  return [Math.floor((width + contentLeft) / 2), Math.floor(height * 0.65)];
 }
 
 /**
@@ -1206,7 +1846,7 @@ async function runWheelScroll(cdp, checks, ctx, blank) {
     const origin = await evaluate(cdp, "location.origin");
     await cdp.send("Page.navigate", { url: `${origin}/index.html?story=button` });
     await waitReady(cdp);
-    const [x, y] = pageWheelPoint(...await evaluate(cdp, "[innerWidth, innerHeight]"));
+    const [x, y] = pageWheelPoint(...(await evaluate(cdp, "[innerWidth, innerHeight]")));
     await mouseMove(cdp, x, y);
     const before = await settleShot(cdp);
     for (let i = 0; i < 3; i++) {

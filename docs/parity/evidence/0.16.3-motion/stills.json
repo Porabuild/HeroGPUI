@@ -1,0 +1,133 @@
+{
+  "status": "unreviewed",
+  "nativeBinarySha256": "0ddc2ba783d1b688ca4a90916e50ba96723b3721cf7229c4fc8adc6e08b24192",
+  "artifact": {
+    "inputsSha256": "be26e1d1653159a9ff1683459b197ad202e9b4c4de196af57b696ac5ef26c88d",
+    "artifactSha256": "bf58345ca7803e454382972f919d329ce52a1458fddbad940389708b854f601f",
+    "glueSha256": "df75da5754d6032d5807bddfa53117cf8084a5166b0a466b1b1b39e07f61d876",
+    "commit": null,
+    "source": "local"
+  },
+  "reference": "HeroUI 3.2.7",
+  "browser": "Chrome/159.0.8154.59",
+  "motion": "reduce",
+  "stage": "plain",
+  "screens": [
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 681,
+        "deviceScaleFactor": 2,
+        "mobile": false
+      },
+      "referenceUTC": "2026-12-13T12:00:00.000Z",
+      "referenceFrames": 1414,
+      "comparisonSha256": "c161a6fbfcb9d0de7916b39b8775eaba679f16b10f5f9c36f7be9e1ae389dbd2",
+      "sectionsWithoutDirectCandidate": 229,
+      "unmappedSources": 123,
+      "nativeWeb": {
+        "frames": 1630,
+        "exact": 66,
+        "medianChangedPixels": 2609.0,
+        "sumAbsoluteError": 742693187,
+        "maxChannelError": 248
+      },
+      "nativeReference": {
+        "frames": 1172,
+        "exact": 6,
+        "medianChangedPixels": 27304.5,
+        "sumAbsoluteError": 10066148939,
+        "maxChannelError": 255
+      },
+      "webReference": {
+        "frames": 1172,
+        "exact": 6,
+        "medianChangedPixels": 27034.5,
+        "sumAbsoluteError": 9959179464,
+        "maxChannelError": 255
+      },
+      "productionStage": {
+        "comparisonSha256": "6553e28b88bfe7727f8714bb29a24323d64d82572d2e2be75d5be1c556b09401",
+        "nativeWeb": {
+          "frames": 1630,
+          "exact": 66,
+          "medianChangedPixels": 2609.0,
+          "sumAbsoluteError": 773227068,
+          "maxChannelError": 248
+        },
+        "nativeReference": {
+          "frames": 1172,
+          "exact": 0,
+          "medianChangedPixels": 94202.0,
+          "sumAbsoluteError": 15780116762,
+          "maxChannelError": 255
+        },
+        "webReference": {
+          "frames": 1172,
+          "exact": 0,
+          "medianChangedPixels": 94021.5,
+          "sumAbsoluteError": 15657494734,
+          "maxChannelError": 255
+        }
+      }
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 640,
+        "deviceScaleFactor": 2,
+        "mobile": false
+      },
+      "referenceUTC": "2026-12-13T12:00:00.000Z",
+      "referenceFrames": 1414,
+      "comparisonSha256": "5dfd4be2e232a27eb7670f0b2b928f1ecc346a6b46bd3e4d43c4edfa7fda8564",
+      "sectionsWithoutDirectCandidate": 229,
+      "unmappedSources": 123,
+      "nativeWeb": {
+        "frames": 1630,
+        "exact": 62,
+        "medianChangedPixels": 2646.5,
+        "sumAbsoluteError": 876095700,
+        "maxChannelError": 248
+      },
+      "nativeReference": {
+        "frames": 1172,
+        "exact": 6,
+        "medianChangedPixels": 28474.0,
+        "sumAbsoluteError": 9544912441,
+        "maxChannelError": 255
+      },
+      "webReference": {
+        "frames": 1172,
+        "exact": 6,
+        "medianChangedPixels": 28120.0,
+        "sumAbsoluteError": 9429048864,
+        "maxChannelError": 255
+      },
+      "productionStage": {
+        "comparisonSha256": "6fd865fb8253cd9770bec5df5482dd2669b0261d5ce04c6ee55c5a758ab9bb52",
+        "nativeWeb": {
+          "frames": 1630,
+          "exact": 62,
+          "medianChangedPixels": 2646.5,
+          "sumAbsoluteError": 874636452,
+          "maxChannelError": 248
+        },
+        "nativeReference": {
+          "frames": 1172,
+          "exact": 0,
+          "medianChangedPixels": 49335.0,
+          "sumAbsoluteError": 11312117472,
+          "maxChannelError": 255
+        },
+        "webReference": {
+          "frames": 1172,
+          "exact": 0,
+          "medianChangedPixels": 49146.5,
+          "sumAbsoluteError": 11196146281,
+          "maxChannelError": 255
+        }
+      }
+    }
+  ]
+}

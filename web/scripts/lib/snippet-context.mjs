@@ -192,15 +192,21 @@ export function helperItems(src) {
       if (!items.has(name[1])) items.set(name[1], text);
     }
   }
-  // Gallery-private types a helper relies on (`struct X(usize);`), with every
-  // `impl Trait for X` block attached to the struct's own definition.
+  // Keep both inherent and trait implementations with their local type.
+  // A render implementation can call an inherent method through Self.
   const structs = new Map();
-  for (const m of src.matchAll(/^(?:pub(?:\([a-z]+\))? )?struct\s+([A-Za-z_][A-Za-z0-9_]*)/gm)) {
-    const end = statementEnd(src, m.index, src.length, true);
-    if (end !== -1) structs.set(m[1], src.slice(m.index, end).replace(/^pub(?:\([a-z]+\))? /, ""));
+  // A RenderOnce helper can derive IntoElement. The derive belongs to the
+  // exported snippet too, while gallery-only visibility does not.
+  const structItem = /^((?:#\[derive\([^()]*\)\]\s*)*)(?:pub(?:\([a-z]+\))? )?struct\s+([A-Za-z_][A-Za-z0-9_]*)/gm;
+  for (const m of src.matchAll(structItem)) {
+    const start = m.index + m[1].length;
+    const end = statementEnd(src, start, src.length, true);
+    if (end !== -1) {
+      structs.set(m[2], m[1] + src.slice(start, end).replace(/^pub(?:\([a-z]+\))? /, ""));
+    }
   }
   for (const m of src.matchAll(
-    /^impl(?:<[^>]*>)?\s+[A-Za-z_][\w:]*(?:<[^>]*>)?\s+for\s+([A-Za-z_][A-Za-z0-9_]*)[^{;]*\{/gm,
+    /^impl(?:<[^>]*>)?\s+(?:[A-Za-z_][\w:]*(?:<[^>]*>)?\s+for\s+)?([A-Za-z_][A-Za-z0-9_]*)\b(?:<[^;{]*>)?\s*(?:where\s+[^{;]+)?\{/gm,
   )) {
     if (!structs.has(m[1])) continue;
     const end = statementEnd(src, m.index, src.length, true);

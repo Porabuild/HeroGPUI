@@ -11,10 +11,11 @@ import {
   namedCalls,
   parseInvocation,
   privateReference,
+  removeSpecimenHelpers,
   replaceLayoutHelpers,
   separateExampleDescription,
 } from "./extract-rust-examples.mjs";
-import { neededBindings, pageBindings, referencedNames } from "./lib/snippet-context.mjs";
+import { helperItems, neededBindings, pageBindings, referencedNames } from "./lib/snippet-context.mjs";
 import {
   MANIFEST_VERSION,
   buildManifest,
@@ -22,6 +23,47 @@ import {
   parseExampleSource,
 } from "./extract-wasm-sections.mjs";
 import { readGalleryComponentSource } from "./lib/gallery-source.mjs";
+
+test("render helpers keep their derives when extracted into Rust snippets", () => {
+  const items = helperItems([
+    "#[derive(gpui::IntoElement)]",
+    "pub(crate) struct Grid(Vec<AnyElement>);",
+    "struct Cell(usize);",
+    "impl RenderOnce for Grid {}",
+  ].join("\n"));
+  assert.equal(items.get("Grid"), [
+    "#[derive(gpui::IntoElement)]",
+    "struct Grid(Vec<AnyElement>);",
+    "impl RenderOnce for Grid {}",
+  ].join("\n"));
+  assert.equal(items.get("Cell"), "struct Cell(usize);");
+});
+
+test("render helpers include inherent methods used by their trait implementation", () => {
+  const blocks = [
+    "struct AlertRow { width: usize }",
+    "impl AlertRow { fn stacked(&self) -> bool { self.width < 640 } }",
+    "impl RenderOnce for AlertRow { fn render(self) -> bool { self.stacked() } }",
+  ];
+  const items = helperItems([...blocks, "impl Unrelated { fn unused() {} }"].join("\n"));
+  assert.equal(items.get("AlertRow"), blocks.join("\n"));
+});
+
+test("dark-mode presets import ActiveTheme without another theme lookup", () => {
+  const code = "let dark = cx.is_dark_theme();";
+  assert.match(addImports("", code, []), /use herogpui::prelude::ActiveTheme;/);
+  assert.doesNotMatch(addImports("use herogpui::prelude::*;", code, []), /ActiveTheme/);
+});
+
+test("labels bound to field focus handles import the GPUI Focusable trait", () => {
+  const imports = addImports(
+    "use herogpui::prelude::Label;",
+    'Label::new("Notes").label_for("notes", state.read(cx).focus_handle(cx))',
+    [],
+  );
+  assert.match(imports, /use herogpui::gpui::Focusable;/);
+  assert.doesNotMatch(addImports("", "state.clear_focus_handle()", []), /Focusable/);
+});
 
 test("corner styling in sx brings the GPUI Styled trait into generated snippets", () => {
   for (const corner of ["tl", "tr", "bl", "br"]) {
@@ -161,6 +203,19 @@ test("the manifest hashes example code past formatting but not past edits", () =
   assert.equal(baseline.artifactSha256, undefined);
 });
 
+test("raw SVG byte strings keep quotes, URLs and commas inside one example", () => {
+  const svg = 'br##"<svg xmlns="http://www.w3.org/2000/svg" d="M0,0">row(a)</svg>"##';
+  const code = `gpui::svg().data(${svg})`;
+  const source = `component_doc_page!("Icon", "Draw.", "use gpui;", vec![
+    ("Usage", ${code}),
+    ("Next", gpui::div()),
+  ], cx)`;
+  const page = parseInvocation(source, 0);
+  assert.deepEqual(page.sections.map((s) => s.code), [code, "gpui::div()"]);
+  assert.equal(namedCalls(code, new Set(["row"])).length, 0);
+  assert.ok(referencedNames("brush + bristle").has("brush"));
+});
+
 test("parseInvocation reads explicit section descriptions", () => {
   const source = `component_doc_page!(
     "Date Field",
@@ -209,7 +264,10 @@ test("humanizeGalleryIds preserves multiline constructor indentation", () => {
 });
 
 test("humanizeGalleryIds preserves collection keys and their selected values", () => {
-  for (const item of ["ListBoxItem", "MenuItem"]) {
+  for (const item of [
+    "AccordionItem", "CheckboxOption", "CommandItem", "ListBoxItem", "MenuBarMenu",
+    "MenuItem", "PickerItem", "SidebarGroup", "SidebarItem", "TabItem", "Tag", "TreeItem",
+  ]) {
     const source = `${item}::new("new-file", "New file");
 h::${item}::new("edit-file", "Edit file");
 ${item}::new(
@@ -221,6 +279,16 @@ list.selected_keys(["new-file", "edit-file"]);`;
       changed: false,
     });
   }
+});
+
+test("tree item keys keep matching expanded keys while the tree id is rewritten", () => {
+  const source = `TreeView::new("lb-tree-large", (0..50).map(|group| {
+    TreeItem::new(format!("group-{group}"), format!("Folder {group}"))
+}).collect()).default_expanded_keys((0..50).map(|group| format!("group-{group}").into()))`;
+  assert.equal(
+    humanizeGalleryIds(source, "list-box").code,
+    source.replace("lb-tree-large", "list-box-tree-large"),
+  );
 });
 
 test("separateExampleDescription lifts direct static gallery copy", () => {
@@ -298,6 +366,13 @@ test("page bindings a snippet reads are lifted, transitively and in order", () =
     lifted.map((binding) => binding.names),
     [["helper"], ["base"], ["clicks"]],
   );
+});
+
+test("unfiltered comparison examples keep both choices and remove specimen selectors", () => {
+  const source = `let inside = crate::control::specimen_wanted("inside", cx);
+let outside = crate::control::specimen_wanted("outside", cx);
+crate::control::specimen_wanted(key, cx).then(|| item)`;
+  assert.equal(removeSpecimenHelpers(source), "let inside = true;\nlet outside = true;\nSome(item)");
 });
 
 test("shown code may not name gallery-only items", () => {

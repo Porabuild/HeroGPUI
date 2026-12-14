@@ -4,7 +4,7 @@ description = "HeroGPUI component gallery and documentation showcase"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license = "Apache-2.0 AND OFL-1.1"
+license = "Apache-2.0 AND OFL-1.1 AND MIT"
 readme.workspace = true
 repository.workspace = true
 keywords.workspace = true
@@ -30,6 +30,8 @@ native-capture = ["gpui_platform/test-support", "dep:image"]
 image = { workspace = true, optional = true, features = ["png"] }
 
 [dependencies]
+jiff.workspace = true
+icu_locale.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
 prettyplease.workspace = true
@@ -37,7 +39,6 @@ syn.workspace = true
 herogpui-core.workspace = true
 herogpui-theme = { workspace = true, features = ["serde"] }
 herogpui-components = { workspace = true, features = ["gallery-source"] }
-herogpui.workspace = true
 
 # Theme hot reload for `HEROGPUI_THEME_DIR` (see `src/main.rs`), native only:
 # the web build links this crate's library and has no file system to poll.
@@ -49,6 +50,8 @@ herogpui-theme = { workspace = true, features = ["serde", "watch"] }
 serde_json = "1"
 
 [dev-dependencies]
+# Only the generated snippet tests import the public facade.
+herogpui.workspace = true
 gpui = { workspace = true, features = ["test-support"] }
 
 [lints]

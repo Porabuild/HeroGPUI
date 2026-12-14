@@ -147,31 +147,30 @@ impl NumberFormat {
         self
     }
 
-    /// The fraction-digit range `Intl` would use: currency defaults to 2, every
-    /// other style to 0–3.
+    /// Intl lowers the implicit minimum if an explicit maximum requires it.
     fn fraction_range(&self) -> (u8, u8) {
         let (default_min, default_max) = match self.style {
+            NumberStyle::Percent => (0, 0),
+            NumberStyle::Currency if self.currency == Some("JPY") => (0, 0),
             NumberStyle::Currency => (2, 2),
             _ => (0, 3),
         };
-        let min = self.minimum_fraction_digits.unwrap_or(default_min);
+        let min = self.minimum_fraction_digits.unwrap_or_else(|| {
+            default_min.min(self.maximum_fraction_digits.unwrap_or(default_min))
+        });
         // An explicit minimum raises the maximum with it, as `Intl` does.
         let max = self.maximum_fraction_digits.unwrap_or(default_max.max(min));
         (min, max.max(min))
     }
 
     /// Formats `value`, applying the style's own scaling (`percent` × 100).
-    // `scaled.abs() == 1.0` picks the singular unit name. Intl's plural rules
+    // `value.abs() == 1.0` picks the singular unit name. Intl's plural rules
     // are exact too — 0.999 is "inches", not "inch" — so a tolerance here would
     // be a behaviour change, not a fix.
     #[allow(clippy::float_cmp)]
     pub fn format(&self, value: f64) -> String {
-        let scaled = match self.style {
-            NumberStyle::Percent => value * 100.0,
-            _ => value,
-        };
-        let negative = scaled < 0.0 || (scaled == 0.0 && scaled.is_sign_negative());
-        let digits = self.digits(scaled.abs());
+        let negative = value.is_sign_negative() && !value.is_nan();
+        let digits = self.digits(value.abs());
 
         let body = match self.style {
             NumberStyle::Percent => format!("{digits}%"),
@@ -181,7 +180,7 @@ impl NumberFormat {
                     // English pluralises on *exactly* one: 1.5 kilograms is
                     // plural, so a tolerance would read the grammar wrong.
                     #[allow(clippy::float_cmp)]
-                    let singular = scaled.abs() == 1.0;
+                    let singular = value.abs() == 1.0;
                     format!("{digits} {}", long_unit(u, singular))
                 }
                 (Some(u), UnitDisplay::Narrow) => format!("{digits}{}", short_unit(u)),
@@ -201,18 +200,44 @@ impl NumberFormat {
     /// The digit run: rounded to the fraction range, then grouped.
     fn digits(&self, magnitude: f64) -> String {
         let (min, max) = self.fraction_range();
-        let mut text = format!("{:.*}", max as usize, magnitude);
-        if max > min {
-            // Trim only what the minimum does not require.
-            if text.contains('.') {
-                let keep = text.len() - text.trim_end_matches('0').len();
-                let removable = (max - min) as usize;
-                text.truncate(text.len() - keep.min(removable));
-                if text.ends_with('.') {
-                    text.pop();
-                }
+        if !magnitude.is_finite() {
+            return magnitude.to_string();
+        }
+        // Shift and round the shortest decimal representation. Multiplying
+        // in binary first can put 0.145 just below the 14.5% tie.
+        let raw = magnitude.to_string();
+        let mut point = raw.find('.').unwrap_or(raw.len());
+        let mut digits = raw.into_bytes();
+        if point < digits.len() {
+            digits.remove(point);
+        }
+        if self.style == NumberStyle::Percent {
+            point += 2;
+        }
+        let end = point + usize::from(max);
+        let round_up = digits.get(end).is_some_and(|&d| d >= b'5');
+        digits.resize(end, b'0');
+        if round_up {
+            if let Some(i) = digits.iter().rposition(|&d| d != b'9') {
+                digits[i] += 1;
+                digits[i + 1..].fill(b'0');
+            } else {
+                digits.fill(b'0');
+                digits.insert(0, b'1');
+                point += 1;
             }
         }
+        while digits.len() > point + usize::from(min) && digits.last() == Some(&b'0') {
+            digits.pop();
+        }
+        if digits.len() > point {
+            digits.insert(point, b'.');
+        }
+        let start = digits[..point]
+            .iter()
+            .position(|&d| d != b'0')
+            .unwrap_or(point - 1);
+        let text = String::from_utf8(digits[start..].to_vec()).expect("decimal digits are ASCII");
         let (int, frac) = match text.split_once('.') {
             Some((i, f)) => (i.to_owned(), Some(f.to_owned())),
             None => (text, None),
@@ -308,6 +333,30 @@ mod tests {
         assert_eq!(NumberFormat::percent().format(0.42), "42%");
         // v3's ProgressBar hands a 0..1 fraction, so 1.0 must read as 100%.
         assert_eq!(NumberFormat::percent().format(1.0), "100%");
+    }
+
+    #[test]
+    fn intl_fraction_defaults_and_half_expand() {
+        let percent = NumberFormat::percent();
+        for (n, label) in [
+            (0.751, "75%"),
+            (0.125, "13%"),
+            (0.145, "15%"),
+            (-0.005, "-1%"),
+            (0.995, "100%"),
+            (0.004, "0%"),
+        ] {
+            assert_eq!(percent.format(n), label);
+        }
+        assert_eq!(percent.maximum_fraction_digits(1).format(0.7515), "75.2%");
+        assert_eq!(NumberFormat::currency("USD").format(1.005), "$1.01");
+        assert_eq!(
+            NumberFormat::currency("USD")
+                .maximum_fraction_digits(0)
+                .format(9.5),
+            "$10"
+        );
+        assert_eq!(NumberFormat::currency("JPY").format(1.5), "¥2");
     }
 
     #[test]

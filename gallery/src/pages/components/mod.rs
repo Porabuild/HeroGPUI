@@ -63,7 +63,10 @@ pub(super) fn preview_wrapper(body: impl IntoElement, cx: &gpui::App) -> AnyElem
         .justify_center()
         .size_full()
         .bg(stage)
-        .child(crate::pages::stage_dot_grid(dot))
+        .when(
+            cx.try_global::<crate::control::PlainStage>().is_none(),
+            |stage| stage.child(crate::pages::stage_dot_grid(dot)),
+        )
         .child(body)
         .into_any_element()
 }
@@ -288,22 +291,24 @@ pub(super) fn spec(label: &str, el: impl IntoElement, cx: &gpui::App) -> AnyElem
         .into_any_element()
 }
 
-/// A labelled specimen that fills its row, for a block-level component.
-pub(super) fn spec_block(label: &str, el: impl IntoElement, cx: &gpui::App) -> AnyElement {
-    let muted = cx.colors().muted;
-    gpui::div()
-        .flex()
-        .flex_col()
-        .w_full()
-        .gap(px(6.))
-        .child(
-            gpui::div()
-                .text_size(px(11.))
-                .text_color(muted)
-                .child(label.to_owned()),
-        )
-        .child(el)
-        .into_any_element()
+/// Regular 16/24 Inter paragraphs. At 2x the pinned macOS and WASM
+/// line boxes place the baseline one physical pixel below the CSS text.
+/// Offset the text block without changing its flow or the scroll viewport.
+#[derive(gpui::IntoElement)]
+struct BodyCopy(gpui::Div);
+
+impl RenderOnce for BodyCopy {
+    fn render(self, window: &mut gpui::Window, _cx: &mut gpui::App) -> impl IntoElement {
+        self.0
+            .font_family(crate::app::BODY_FONT)
+            .text_size(px(16.))
+            .line_height(px(24.))
+            .when(
+                cfg!(any(target_os = "macos", target_arch = "wasm32"))
+                    && (window.scale_factor() - 2.).abs() < f32::EPSILON,
+                |el| el.relative().top(px(-0.5)),
+            )
+    }
 }
 
 /// Keeps one gallery example addressable without adding a driver-only prop to
@@ -527,7 +532,7 @@ Toast::new("Saved")
     .push(Some(Duration::from_secs(4)), cx);"#;
 
 #[cfg(test)]
-pub(super) fn toast_setup_block() -> &'static str {
+pub(crate) fn toast_setup_block() -> &'static str {
     TOAST_SETUP
 }
 
@@ -544,6 +549,40 @@ pub(super) fn set_popover_open(
     }
 }
 
+/// Shared status line for the caller-controlled overlays.
+pub(super) fn overlay_status(key: &'static str, open: bool, cx: &gpui::App) -> impl IntoElement {
+    gpui::div()
+        .flex()
+        .items_center()
+        .gap(px(3.))
+        .text_size(px(12.))
+        .line_height(px(16.))
+        .child(
+            h::a11y::static_text(el_id(format!("{key}-status")), "Status:", cx)
+                .text_color(cx.colors().muted),
+        )
+        .child(
+            h::a11y::static_text(
+                el_id(format!("{key}-value")),
+                if open { "open" } else { "closed" },
+                cx,
+            )
+            .font_family(crate::app::MONO_FONT)
+            .font_weight(gpui::FontWeight::MEDIUM),
+        )
+}
+
+/// Backdrop and placement examples share a wrapping trigger strip.
+fn overlay_row(children: impl IntoIterator<Item = AnyElement>) -> AnyElement {
+    gpui::div()
+        .flex()
+        .flex_wrap()
+        .max_w_full()
+        .gap(px(16.))
+        .children(children)
+        .into_any_element()
+}
+
 /// One overlay demo: the trigger, and the panel it opens.
 ///
 /// Every caller's panel is a window overlay — Modal, Drawer and AlertDialog
@@ -558,6 +597,16 @@ pub(super) fn overlay_demo(
     panel: AnyElement,
     cx: &mut Context<'_, Gallery>,
 ) -> AnyElement {
+    overlay_frame(key, label, panel, true, cx)
+}
+
+fn overlay_frame(
+    key: &'static str,
+    label: &str,
+    panel: AnyElement,
+    stretch: bool,
+    cx: &mut Context<'_, Gallery>,
+) -> AnyElement {
     if !crate::control::specimen_wanted(key, cx) {
         return gpui::div().into_any_element();
     }
@@ -566,7 +615,7 @@ pub(super) fn overlay_demo(
         .flex()
         .flex_col()
         .items_center()
-        .w_full()
+        .when(stretch, |frame| frame.w_full())
         .child(
             h::Button::new(el_id(format!("{key}-open")))
                 .label(label.to_owned())
@@ -663,12 +712,6 @@ pub(super) fn languages() -> Vec<SharedString> {
         "Swift".into(),
         "Kotlin".into(),
     ]
-}
-
-pub(super) fn toggle_key(set: &mut HashSet<SharedString>, key: &SharedString) {
-    if !set.remove(key) {
-        set.insert(key.clone());
-    }
 }
 
 pub(super) fn title_case(s: &str) -> String {
@@ -790,6 +833,9 @@ mod example_quality {
     #[test]
     fn disclosure_render_function_uses_live_component_state() {
         let page = page_fn(SRC, "disclosure");
+        let usage = section_body(page, "Usage");
+        assert!(usage.contains(".max_w(px(448.))"));
+        assert!(usage.contains(".sx(|el| el.w_full().min_w(px(0.)).text_center())"));
         assert_eq!(
             &section_titles(page)[..3],
             &["Usage", "Controlled", "Render Function"]
@@ -853,15 +899,51 @@ mod example_quality {
     fn range_calendar_unavailable_dates_uses_explicit_pinned_ranges() {
         let page = page_fn(SRC, "range_calendar");
         let unavailable = section_body(page, "Unavailable Dates");
-        for offset in [2, 5, 6, 9, 12, 13] {
-            assert!(
-                unavailable.contains(&format!("h::add_days(&today, {offset})")),
-                "missing pinned relative date offset {offset}"
+        for (title, start) in [
+            ("Unavailable Dates", 6),
+            ("Allows Non-Contiguous Ranges", 1),
+        ] {
+            let example = section_body(page, title);
+            assert!(example.contains("h::days_from_civil(&date) - h::days_from_civil(&today)"));
+            assert!(example.contains("matches!(offset, 2..=5 | 12..=13)"));
+            assert!(example.contains(&format!("h::add_days(&today, {start})")));
+            assert!(example.contains("h::add_days(&today, 9)"));
+            assert_eq!(
+                example.contains(".allows_non_contiguous_ranges(true)"),
+                start == 1
             );
         }
         assert!(unavailable.contains(".first_day_of_week(h::Weekday::Mon)"));
         assert!(unavailable.contains("Some days are unavailable"));
         assert!(!unavailable.contains("weekday_index"));
+    }
+
+    #[test]
+    fn calendar_examples_match_the_pinned_dates_and_anchor_limit() {
+        let single = page_fn(SRC, "calendar");
+        let range = page_fn(SRC, "range_calendar");
+        assert!(section_body(single, "Default Value").contains("h::Date::new(2025, 2, 14)"));
+        let default = section_body(range, "Default Value");
+        assert!(default.contains("h::Date::new(2025, 2, 3)"));
+        assert!(default.contains("h::Date::new(2025, 2, 12)"));
+        assert!(default.contains(".first_day_of_week(h::Weekday::Mon)"));
+        let anchor = section_body(range, "Anchor-Based Unavailable Dates");
+        assert!(anchor.contains(".min_value(today)"));
+        assert!(
+            anchor.contains("(h::days_from_civil(&date) - h::days_from_civil(&start)).abs() > 7")
+        );
+        for page in [single, range] {
+            assert!(section_body(page, "Week View").contains("VisibleDuration::Weeks(1)"));
+            assert!(section_body(page, "Day View").contains("VisibleDuration::Days(5)"));
+            for heading in ["Week View", "Day View"] {
+                let view = section_body(page, heading);
+                assert!(view.contains("duration_view("));
+                assert!(view.contains(".visible_duration(duration)"));
+                assert!(!view.contains("PageBehavior::Single"));
+            }
+            assert!(section_body(page, "Min and Max Dates")
+                .contains("add_months(today.year, today.month, 3)"));
+        }
     }
 
     #[test]
@@ -884,8 +966,8 @@ mod example_quality {
             ("popover", 6),
             ("number_field", 18),
             ("text_area", 6),
-            ("date_range_picker", 10),
-            ("list_box", 18),
+            ("date_range_picker", 11),
+            ("list_box", 20),
             ("tag_group", 17),
             ("meter", 6),
             ("progress_bar", 7),
@@ -893,7 +975,7 @@ mod example_quality {
             assert_eq!(
                 section_titles(page_fn(SRC, name)).len(),
                 count,
-                "page_{name} lost a gallery section"
+                "page_{name} section count changed"
             );
         }
     }
@@ -1000,6 +1082,13 @@ mod example_quality {
             for title in section_titles(page) {
                 let body = section_body(page, &title);
                 let compact = body.split_whitespace().collect::<String>();
+                if name == "progress_bar" && title == "Custom Value Scale" {
+                    assert!(compact.contains("ProgressScale{bar,options}"));
+                    assert!(compact.contains(".w(px(208.))"));
+                    assert_eq!(compact.matches("NumberField::new(").count(), 3);
+                    assert!(compact.contains("Select::new("));
+                    continue;
+                }
                 assert!(
                     compact.contains("fixed_demo(256.") || compact.contains(".w(px(256.))"),
                     "{name} {title} should stay at the pinned 256px width"
@@ -1017,12 +1106,8 @@ mod example_quality {
             ("slider", "Form Example", "fixed_demo("),
             ("calendar", "Cell Indicators", "h::Calendar::new"),
             ("calendar", "Constraints", "h::Calendar::new"),
-            ("date_field", "Granularity", "spec_row("),
-            (
-                "date_range_picker",
-                "Format Options",
-                "h::DateRangePicker::new",
-            ),
+            ("date_field", "Granularity", "h::Granularity::Day"),
+            ("date_range_picker", "Format Options", "specimen_body("),
             (
                 "date_range_picker",
                 "Custom Indicator",
@@ -1031,20 +1116,22 @@ mod example_quality {
             ("list_box", "Disallow Empty Selection", "gpui::div()"),
             ("list_box", "Escape Key Behavior", "gpui::div()"),
             ("list_box", "Virtualization", "gpui::div()"),
-            ("list_box", "Custom Check Icon", "gpui::div()"),
+            ("list_box", "Custom Check Icon", "list_panel("),
             ("tag_group", "Escape Key Behavior", "h::TagGroup::new"),
-            ("autocomplete", "Virtualization", "demo_field("),
-            ("autocomplete", "Asynchronous Filtering", "row(vec!["),
+            ("autocomplete", "Virtualization", "gpui::div()"),
+            ("autocomplete", "Asynchronous Filtering", "field_col(vec!["),
             ("autocomplete", "Custom Value", "h::Autocomplete::new"),
             ("combo_box", "Virtualization", "demo_field("),
-            ("combo_box", "Asynchronous Loading", "row(vec!["),
+            ("combo_box", "Asynchronous Loading", "field_col(vec!["),
             ("combo_box", "Custom Filtering", "h::ComboBox::new"),
             ("select", "Virtualization", "demo_field("),
-            ("select", "Asynchronous Loading", "row(vec!["),
+            ("select", "Asynchronous Loading", "field_col(vec!["),
         ] {
             let section = section_body(page_fn(SRC, name), title);
             let after_heading = &section[section.find("\",").unwrap() + 2..];
-            let marker = after_heading.find(marker).unwrap();
+            let marker = after_heading
+                .find(marker)
+                .unwrap_or_else(|| panic!("{name} {title} missing {marker}"));
             assert!(
                 after_heading.trim_start().starts_with('"'),
                 "{name} {title} should declare explanatory copy as section metadata"
@@ -1057,10 +1144,30 @@ mod example_quality {
     }
 
     #[test]
+    fn textarea_examples_match_tagged_widths_and_keep_labels_clickable() {
+        let page = page_fn(SRC, "text_area");
+        for (section, width) in [
+            ("Variants", 280),
+            ("Full Width", 400),
+            ("Controlled", 384),
+            ("Rows and Resizing", 384),
+        ] {
+            let body = section_body(page, section);
+            assert!(
+                body.contains(&format!(".w(px({width}.)).max_w_full()")),
+                "{section}"
+            );
+        }
+        let rows = section_body(page, "Rows and Resizing");
+        assert_eq!(rows.matches(".label_for(").count(), 2);
+        assert!(rows.contains(".rows(3)") && rows.contains(".rows(6)"));
+        assert!(section_body(page, "In Surface").contains(".w_full()"));
+    }
+
+    #[test]
     fn field_examples_use_demo_width_column() {
         for name in [
             "input",
-            "text_area",
             "text_field",
             "search_field",
             "input_group",
@@ -1077,6 +1184,56 @@ mod example_quality {
                 "page_{name} should group field examples at DEMO_FIELD_W"
             );
         }
+    }
+
+    #[test]
+    fn color_controls_use_distinct_axes_and_independent_palettes() {
+        let area = section_body(page_fn(SRC, "color_area"), "Color Space & Channels");
+        for control in ["ca-space", "ca-x", "ca-y", "ca-plane"] {
+            assert!(area.contains(control));
+        }
+        assert!(area.contains("**ch != other"));
+        assert!(area.contains("this.area_color = *next"));
+        let picker = page_fn(SRC, "color_swatch_picker");
+        let sizes = section_body(picker, "Sizes");
+        assert!(sizes.contains("SizeXl::ALL"));
+        assert!(sizes.contains("csp-{sz:?}"));
+        assert!(!sizes.contains(".value("));
+        assert!(section_body(picker, "Controlled").contains(".value(controlled)"));
+    }
+
+    #[test]
+    fn scroll_shadow_examples_show_the_pinned_size_and_both_axes() {
+        let page = page_fn(SRC, "scroll_shadow");
+        assert!(section_body(page, "Shadow Size").contains(".size(px(80.))"));
+        assert!(section_body(page, "With Card").contains(".max_h(px(300.))"));
+        let status = section_body(page, "Visibility Change");
+        assert!(status.contains(".on_visibility_change("));
+        for axis in ["Vertical", "Horizontal"] {
+            assert!(status.contains(axis));
+        }
+        assert!(section_body(page, "Custom Styles").contains(".size(px(48.))"));
+    }
+
+    #[test]
+    fn chip_matrix_includes_every_size_and_keeps_narrow_cells_reachable() {
+        let chip = page_fn(SRC, "chip");
+        let matrix = section_body(chip, "Variants");
+        for size in ["Size::Lg", "Size::Md", "Size::Sm"] {
+            assert!(matrix.contains(size));
+        }
+        for color in ["Accent", "Default", "Success", "Warning", "Danger"] {
+            assert!(matrix.contains(&format!("Color::{color}")));
+        }
+        assert!(matrix.contains("ChipVariant::ALL"));
+        assert!(matrix.contains(".overflow_scroll()"));
+        assert!(matrix.contains(".max_w_full()"));
+        let palette = section_body(chip, "Vibrant Palette");
+        assert!(palette.contains("with_vibrant_palette(vibrant)"));
+        assert!(palette.contains("ChipVariant::ALL"));
+        assert!(palette.contains(".overflow_scroll()"));
+        assert!(section_body(chip, "Statuses").contains("Deprecated"));
+        assert!(section_body(chip, "With Icons").contains("ChevronDown"));
     }
 
     #[test]
@@ -1115,7 +1272,12 @@ mod example_quality {
             let full_width = section_body(page, "Full Width");
             assert!(full_width.contains(".full_width"));
             assert!(
-                full_width.contains(".w(px(400.))")
+                (name == "autocomplete"
+                    && full_width
+                        .split_whitespace()
+                        .collect::<String>()
+                        .contains("picker_surface(380.,"))
+                    || full_width.contains(".w(px(400.))")
                     || full_width
                         .split_whitespace()
                         .collect::<String>()
@@ -1141,21 +1303,21 @@ mod example_quality {
         assert!(area.contains("placeholder(\"Share a quick project update...\")"));
 
         let select = page_fn(SRC, "select");
-        assert!(select.contains("placeholder(\"Choose one\")"));
-        assert!(select.contains("placeholder(\"Pick several\")"));
-        assert!(select.contains(".default_value(Some(SharedString::from(\"rust\")))"));
-
+        assert!(section_body(select, "With Clear Button")
+            .contains(".default_value(Some(\"california\".into()))"));
+        assert!(
+            section_body(select, "Multiple Select").contains(".placeholder(\"Select countries\")")
+        );
         let combo = page_fn(SRC, "combo_box");
-        assert!(combo.contains("placeholder(\"Select a user\")"));
-        assert!(combo.contains("placeholder(\"Pick or type\")"));
-        assert!(combo.contains("demo_text(\"cb-default-key\", \"TypeScript\""));
-        assert!(combo.contains(".default_value([\"typescript\"])"));
-        assert!(combo.contains("placeholder(\"Search languages...\")"));
-
+        let default = section_body(combo, "Default Selected Key");
+        assert!(default.contains("demo_text(\"cb-default-key\", \"Cat\""));
+        assert!(default.contains(".default_value([\"cat\"])"));
+        assert!(section_body(combo, "Form Value").contains("ComboBoxFormValue::Text"));
+        assert!(section_body(combo, "Form Value").contains("picker_form(form, \"cb-form-submit\")"));
         let ac = page_fn(SRC, "autocomplete");
-        assert!(ac.contains("placeholder(\"Select a user\")"));
-        assert!(ac.contains("placeholder(\"Select a language\")"));
-        assert!(ac.contains("default_value([\"rust\"])"));
+        assert!(section_body(ac, "Virtualization").contains("placeholder(\"Select a user\")"));
+        assert!(section_body(ac, "Virtualization").contains(".row_height(px(50.))"));
+        assert!(section_body(ac, "Custom Value").contains("default_value([\"usd\"])"));
 
         let search = page_fn(SRC, "search_field");
         assert!(search.contains("placeholder(\"Search...\")"));
@@ -1165,11 +1327,14 @@ mod example_quality {
     }
 
     #[test]
-    fn controlled_empty_examples_remain_empty() {
+    fn picker_examples_keep_controlled_and_uncontrolled_values_separate() {
         let autocomplete = page_fn(SRC, "autocomplete");
         assert!(autocomplete.contains("demo_text(\"ac-controlled\", \"\", cx)"));
         let combo_box = page_fn(SRC, "combo_box");
-        assert!(combo_box.contains("demo_text(\"cb-controlled\", \"\", cx)"));
+        assert!(section_body(combo_box, "Controlled").contains(".selected_key(cb_picked.clone())"));
+        assert!(!section_body(combo_box, "Controlled").contains(".input_value("));
+        assert!(section_body(combo_box, "Controlled Input Value")
+            .contains(".input_value(cb_typed.clone())"));
         let select = page_fn(SRC, "select");
         assert!(select.contains("h::Select::new(\"sel-main\", state_items())"));
         assert!(!section_body(select, "Usage").contains("default_value("));
@@ -1178,6 +1343,21 @@ mod example_quality {
     #[test]
     fn list_box_selection_modes_match_pinned_examples() {
         let page = page_fn(SRC, "list_box");
+        let fixed = section_body(page, "Virtualization");
+        assert!(fixed.contains(".row_height(px(50.))"));
+        assert!(!fixed.contains("estimated_row_height"));
+        assert!(
+            section_body(page, "Variable Row Heights").contains(".estimated_row_height(px(44.))")
+        );
+        assert!(section_body(page, "Controlled").contains(".indicator(custom_check)"));
+        assert!(section_body(page, "Custom Check Icon").contains(".indicator(custom_check)"));
+        let modes = section_body(page, "Scrollbar Modes");
+        for name in ["HeroUI thin", "Browser default", "Hidden", "Zebra"] {
+            assert!(modes.contains(name));
+        }
+        assert!(modes.contains(".overflow_y_scroll()"));
+        assert!(modes.contains(".track_scroll(handle)"));
+        assert!(modes.contains(".max_h(px(208.))"));
         assert!(section_body(page, "With Disabled Items")
             .contains(".selection_mode(SelectionMode::None)"));
         assert!(
@@ -1188,12 +1368,116 @@ mod example_quality {
     }
 
     #[test]
+    fn button_group_examples_show_the_inherited_and_overridden_states() {
+        let page = page_fn(SRC, "button_group");
+        for heading in ["Variants", "Sizes", "Danger Soft", "Without Separator"] {
+            let section = section_body(page, heading);
+            for label in ["First", "Second", "Third"] {
+                assert!(
+                    section.contains(&format!(r#".label("{label}")"#)),
+                    "{heading}"
+                );
+            }
+            assert_eq!(
+                section.contains(".separators(true)"),
+                heading != "Without Separator"
+            );
+        }
+        let disabled = section_body(page, "Disabled State");
+        assert!(disabled.contains(".is_disabled(true)"));
+        let compact = disabled.split_whitespace().collect::<String>();
+        assert!(compact.contains(r#"third.is_disabled(false).label("Third(enabled)")"#));
+        assert!(disabled.contains(r#""Third (enabled)""#));
+        assert!(disabled.contains(r#"third.label("Third")"#));
+    }
+
+    #[test]
+    fn card_variants_show_all_four_prominence_levels_in_order() {
+        let variants = section_body(page_fn(SRC, "card"), "Variants");
+        let mut remaining = variants;
+        for variant in ["Transparent", "Default", "Secondary", "Tertiary"] {
+            remaining = remaining
+                .split_once(&format!("h::CardVariant::{variant}"))
+                .unwrap()
+                .1;
+        }
+        assert!(variants.contains(".w(px(320.))"));
+        assert!(variants.contains(".gap(px(16.))"));
+        assert!(!variants.contains(".radius("));
+        assert!(!variants.contains("CardFooter"));
+    }
+
+    #[test]
+    fn faq_layout_keeps_each_category_independent() {
+        let faq = section_body(page_fn(SRC, "accordion"), "FAQ Layout");
+        assert_eq!(faq.matches("h::AccordionItem::new(").count(), 5);
+        assert_eq!(
+            faq.matches(".variant(h::AccordionVariant::Surface)")
+                .count(),
+            3
+        );
+        for id in ["acc-faq-general", "acc-faq-licensing", "acc-faq-support"] {
+            assert_eq!(faq.matches(&format!(r#".id("{id}")"#)).count(), 1);
+        }
+    }
+
+    #[test]
+    fn surface_examples_own_their_spacing_and_transparent_border() {
+        let page = page_fn(SRC, "surface");
+        for heading in ["Usage", "Variants"] {
+            let body = section_body(page, heading);
+            for token in [
+                ".padding(px(24.))",
+                ".gap(px(12.))",
+                ".rounded(px(24.))",
+                ".line_height(px(20.))",
+                ".line_height(px(24.))",
+            ] {
+                assert!(body.contains(token), "{heading} needs {token}");
+            }
+        }
+        let variants = section_body(page, "Variants");
+        for name in ["Default", "Secondary", "Tertiary", "Transparent"] {
+            assert!(variants.contains(&format!(r#"("{name}", h::SurfaceVariant::{name}"#)));
+        }
+        assert!(variants.contains("variant == h::SurfaceVariant::Transparent"));
+        assert_eq!(variants.matches(".border_1()").count(), 1);
+    }
+
+    #[test]
+    fn tag_group_demos_use_keys_from_their_own_collections() {
+        let page = page_fn(SRC, "tag_group");
+        let disabled = section_body(page, "Disabled");
+        assert_eq!(disabled.matches(".is_disabled(true)").count(), 2);
+        assert!(disabled.contains(r#".disabled_keys([SharedString::from("travel")])"#));
+        assert!(section_body(page, "Transitions").contains(r#"SharedString::from("design")"#));
+        for (heading, id) in [
+            ("Controlled", "tg-controlled"),
+            ("With Error Message", "tg-error"),
+        ] {
+            let body = section_body(page, heading);
+            assert!(body.contains(".selected_keys("));
+            assert!(body.contains(&format!(r#"set_demo_selection("{id}","#)));
+        }
+        assert!(section_body(page, "With Error Message").contains(".when(amenities.is_empty()"));
+    }
+
+    #[test]
     fn tag_group_remove_example_includes_default_and_custom_content() {
         let body = section_body(page_fn(SRC, "tag_group"), "With Remove Button");
-        assert!(body.contains("Default remove button"));
-        assert!(body.contains("Custom remove button"));
+        assert!(body.contains("Default Remove Button"));
+        assert!(body.contains("Custom Remove Button"));
         assert!(body.contains(".remove_content("));
         assert_eq!(body.matches(".on_remove(").count(), 2);
+        assert!(body.contains("tg-removed-categories"));
+        assert!(body.contains("tg-removed-frameworks"));
+        assert!(!body.contains("this.tags.retain"));
+        let page = page_fn(SRC, "tag_group");
+        let members = section_body(page, "With List Data");
+        assert!(members.contains(".on_remove(") && members.contains(".on_selection_change("));
+        assert!(members.contains("!keys.contains(*key)"));
+        assert!(!section_body(page, "Selection Modes").contains(".default_selected_keys("));
+        assert!(section_body(page, "With Error Message").contains(".error_message("));
     }
 
     #[test]
@@ -1255,6 +1539,22 @@ mod example_quality {
             !col.contains(".items_center()"),
             "col must not recentre narrower children on their own axis"
         );
+    }
+
+    #[test]
+    fn backdrop_examples_wrap_intrinsic_triggers_in_pinned_order() {
+        for name in ["alert_dialog", "drawer", "modal"] {
+            let section = section_body(page_fn(SRC, name), "Backdrop Variants");
+            assert!(section.contains("overlay_row("), "{name}");
+            assert!(section.contains("Backdrop::ALL"), "{name}");
+            assert!(section.contains("overlay_frame("), "{name}");
+        }
+        let sheet = section_body(include_str!("sheet.rs"), "Backdrop Variants");
+        assert!(sheet.contains("overlay_row("));
+        assert!(sheet.contains(".variant(Variant::Secondary)"));
+        assert!(sheet.contains(".close_child("));
+        assert!(sheet.find("sheet-opaque").unwrap() < sheet.find("sheet-blur").unwrap());
+        assert!(sheet.find("sheet-blur").unwrap() < sheet.find("sheet-transparent").unwrap());
     }
 
     #[test]
@@ -1359,7 +1659,9 @@ mod example_quality {
             );
         }
         assert!(
-            page.contains("map(|granularity|") && page.contains("specimen_body(key,"),
+            page.contains("specimen_wanted(key, cx)")
+                && page.contains("specimen_body(key,")
+                && page.contains("set_demo_text_value(\"df-unit\""),
             "granularity preview must wrap each requested key"
         );
         assert!(
@@ -1372,9 +1674,24 @@ mod example_quality {
     }
 
     #[test]
+    fn international_calendars_follow_the_hindi_single_month_examples() {
+        for (route, label) in [("calendar", "Event date"), ("range_calendar", "Trip dates")] {
+            let body = section_body(page_fn(SRC, route), "International Calendars");
+            assert_eq!(body.matches("specimen_body(").count(), 1);
+            assert!(body.contains(&format!(r#".aria_label("{label}")"#)));
+            assert!(body.contains(r#".locale("hi-IN-u-ca-indian")"#));
+            assert!(body.contains(".year_picker(true)"));
+            assert!(body.contains(".first_day_of_week(h::Weekday::Sun)"));
+            assert!(!body.contains(".visible_duration("));
+            assert_eq!(body.contains(".default_value(today)"), route == "calendar");
+        }
+    }
+
+    #[test]
     fn calendar_specimens_are_addressable_without_rendering_siblings() {
         let page = page_fn(SRC, "calendar");
         for key in [
+            "cal-hindi",
             "cal-indian",
             "cal-hebrew",
             "cal-usage",
@@ -1405,7 +1722,7 @@ mod example_quality {
             );
         }
         assert_eq!(
-            section_body(page, "International Calendars")
+            section_body(page, "Calendar Systems")
                 .matches("specimen_body(")
                 .count(),
             2,
@@ -1418,6 +1735,26 @@ mod example_quality {
             2,
             "heading offset preview must filter each heading variant"
         );
+    }
+
+    #[test]
+    fn picker_render_examples_keep_the_field_and_calendar() {
+        for name in ["date_picker", "date_range_picker"] {
+            let page = page_fn(SRC, name);
+            let (_, examples) = page.split_once("\"Render Function\"").unwrap();
+            let (render, international) =
+                examples.split_once("\"International Calendar\"").unwrap();
+            assert!(render.contains("root.debug_selector"));
+            assert!(!render.contains(".content(") && !render.contains(".is_open("));
+            assert!(international.contains("hi-IN-u-ca-indian"));
+            for binding in if name == "date_picker" {
+                &[".name(\"date\")"][..]
+            } else {
+                &[".start_name(\"startDate\")", ".end_name(\"endDate\")"][..]
+            } {
+                assert!(render.contains(binding), "{name} missing {binding}");
+            }
+        }
     }
 
     #[test]
@@ -1442,6 +1779,7 @@ mod example_quality {
 
         let date_range_picker = page_fn(SRC, "date_range_picker");
         for key in [
+            "drp-input-container",
             "drp-indian",
             "drp-disabled",
             "drp-controlled",
@@ -1460,6 +1798,7 @@ mod example_quality {
 
         let range_calendar = page_fn(SRC, "range_calendar");
         for key in [
+            "rc-hindi",
             "rc-indian",
             "rc-disabled",
             "rc-dots",
@@ -1613,7 +1952,7 @@ mod example_quality {
 
         let custom = section_body(popover, "Custom Styles");
         for builder in [
-            ".panel_width(px(256.))",
+            ".panel_width(px(166.))",
             ".padding(px(0.))",
             ".radius(px(12.))",
             ".aria_label(\"Details\")",
@@ -1636,6 +1975,23 @@ mod example_quality {
     #[test]
     fn popover_controls_have_unique_ids_and_stable_triggers() {
         let popover = page_fn(SRC, "popover");
+        for title in ["Render Function", "Custom Styles"] {
+            let demo = section_body(popover, title);
+            assert!(
+                !demo.contains(".pr("),
+                "extra padding moves the {title} anchor"
+            );
+        }
+        let placement = section_body(popover, "Placement");
+        assert!(placement.contains(".grid_cols(3)"));
+        assert!(placement.contains("Click buttons"));
+        assert!(placement.contains(".panel_width(px(width))"));
+        assert!(placement.contains(".whitespace_nowrap()"));
+        assert!(placement.contains(".child(h::PopoverArrow::new())"));
+        let arrows = section_body(popover, "With Arrow");
+        assert!(arrows.contains(".aria_label(\"More options\")"));
+        assert!(arrows.contains(".offset(px(10.))"));
+        assert!(!arrows.contains(".mt("), "the panel owns the heading gap");
         let owner_ids = [
             "po-arrow",
             "po-arrow-custom",

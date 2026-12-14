@@ -21,6 +21,9 @@
 //! - **The `wasm-bindgen`/GPUI web platform wiring** `gpui_web` needs
 //!   (`gpui_platform::web_init`), which does not exist -- and is not
 //!   needed -- on the native target.
+//! - **Reduced motion.** The browser preference seeds GPUI before the first
+//!   frame and updates on media query changes. The in-app toggle remains
+//!   available independently between changes.
 //! - **App lifetime.** The web platform has no blocking run loop, so the
 //!   application is started with [`gpui::Application::run_embedded`] and the
 //!   returned handle is kept in [`APPLICATION`] -- see that documentation
@@ -37,6 +40,8 @@
 //! Modelled on `longbridge/gpui-component`'s `crates/story-web` (a working,
 //! deployed consumer of a GPUI web platform), cross-checked against
 //! `gpui_web`'s own `examples/hello_web`.
+
+mod accessibility;
 
 use std::cell::{Cell, RefCell};
 
@@ -76,6 +81,37 @@ fn query_param(key: &str) -> Option<String> {
     web_sys::UrlSearchParams::new_with_str(&search)
         .ok()?
         .get(key)
+}
+
+/// Apply the browser preference to the same GPUI setting used by the
+/// gallery toggle. A listener attached to the live media query remains
+/// active for the lifetime of this embedded application.
+fn follow_reduced_motion(cx: &mut App) {
+    let Some(media) = web_sys::window()
+        .and_then(|window| window.match_media("(prefers-reduced-motion: reduce)").ok())
+        .flatten()
+    else {
+        return;
+    };
+    herogpui_theme::set_reduce_motion(media.matches(), cx);
+    let changed = Closure::<dyn Fn(web_sys::MediaQueryListEvent)>::new(
+        |event: web_sys::MediaQueryListEvent| {
+            APPLICATION.with_borrow(|app| {
+                if let Some(app) = app {
+                    app.update(|cx| {
+                        herogpui_theme::set_reduce_motion(event.matches(), cx);
+                        // Wake an idle gallery as well as any running animation.
+                        WINDOW.with_borrow(|window| {
+                            if let Some(window) = window {
+                                let _ = window.update(cx, |_, _, cx| cx.notify());
+                            }
+                        });
+                    });
+                }
+            });
+        },
+    );
+    media.set_onchange(Some(changed.into_js_value().unchecked_ref()));
 }
 
 /// The page selected by this page's own query string.
@@ -193,12 +229,27 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
                         .as_slice(),
                 ),
                 std::borrow::Cow::Borrowed(
+                    include_bytes!("../../../gallery/assets/fonts/NotoSansDevanagari-Regular.ttf")
+                        .as_slice(),
+                ),
+                std::borrow::Cow::Borrowed(
                     include_bytes!("../../../gallery/assets/fonts/NotoEmoji-Regular.ttf")
                         .as_slice(),
                 ),
             ])
             .expect("bundled gallery fonts must load");
         ThemeProvider::init_with(theme, cx);
+        // Match the grayscale coverage used on Apple displays. Subpixel text
+        // leaves colored fringes when the WebGPU surface is composited or scaled.
+        cx.set_text_rendering_mode(gpui::TextRenderingMode::Grayscale);
+        follow_reduced_motion(cx);
+        accessibility::install(cx);
+        if preview_only && query_param("referenceTime").as_deref() == Some("1") {
+            control::use_reference_time(cx);
+        }
+        if preview_only && query_param("stage").as_deref() == Some("plain") {
+            control::use_plain_stage(cx);
+        }
         control::init_section_filter(cx);
         control::set_section_filter(&section, cx);
         control::set_specimen_filter(specimen.as_deref(), cx);
@@ -337,8 +388,12 @@ fn set_preview(page: Option<Page>, section: String) {
             handle.update(|cx| {
                 WINDOW.with(|window| {
                     if let Some(window) = window.borrow().as_ref() {
-                        let _ = window.update(cx, |gallery, _, cx| {
-                            control::switch_preview(gallery, page, &section, cx);
+                        let _ = window.update(cx, |gallery, window, cx| {
+                            if control::switch_preview(gallery, page, &section, cx) {
+                                // A retained input entity can still own the previous
+                                // preview's focus and swallow the first Tab.
+                                window.blur(cx);
+                            }
                             cx.notify();
                         });
                     }

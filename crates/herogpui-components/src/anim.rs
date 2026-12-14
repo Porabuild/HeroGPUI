@@ -254,6 +254,11 @@ impl Motion {
         curve: Curve::OutQuad,
     };
 
+    const DISCLOSURE_OPACITY: Motion = Motion {
+        curve: Curve::Out,
+        ..Self::DISCLOSURE
+    };
+
     /// `field-error.css` expands the error row over 350ms with the smooth
     /// curve, independently of its shorter 150ms opacity transition.
     pub const FIELD_ERROR_HEIGHT: Motion = Motion {
@@ -352,7 +357,6 @@ pub(crate) fn tailwind_default_ease() -> impl Fn(f32) -> f32 {
 /// resumes from the frame that was actually painted. The bare Tailwind
 /// `transition` utility uses the pinned default curve, rather than the named
 /// `ease-smooth` token used by several other HeroUI transitions.
-#[allow(dead_code)]
 pub(crate) const INDICATOR_ROTATION_MS: u64 = 250;
 
 /// HeroUI's calendar year-picker indicator uses the same transition timing
@@ -375,10 +379,7 @@ pub(crate) fn rotating_indicator(
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
-    // Keep the chevron duration tied to the disclosure motion token so an
-    // application theme can audit one source of truth for both the panel and
-    // its indicator (the stock value is `Motion::DISCLOSURE.ms` = 250ms).
-    rotating_indicator_with_duration(id, expanded, svg, Motion::DISCLOSURE.ms, window, cx)
+    rotating_indicator_with_duration(id, expanded, svg, INDICATOR_ROTATION_MS, window, cx)
 }
 
 /// Render a rotating SVG indicator with an owner-specific transition length.
@@ -495,7 +496,7 @@ fn rotating_indicator_with_angle_easing(
     let from = rotation.from();
     let to = rotation.target();
     let value = rotation.value();
-    let animation = gpui::Animation::new(Duration::from_millis(duration_ms));
+    let animation = gpui::Animation::new(rotation.binary_duration(duration_ms, 1.));
     let animation = match easing {
         IndicatorEasing::TailwindDefault => animation.with_easing(tailwind_default_ease()),
         IndicatorEasing::EaseOut => animation.with_easing(ease_out()),
@@ -527,6 +528,24 @@ pub(crate) struct Tween<T: Copy + PartialEq + 'static> {
     generation: usize,
     from: T,
     value: Rc<Cell<T>>,
+}
+
+impl Tween<f32> {
+    /// CSS reversing shortening for a scalar alternating between two fixed
+    /// endpoints. The eased distance back to the target already includes any
+    /// earlier reversal. Keep it fixed for the generation, independent of
+    /// subsequent frames. A positive transition delay is added separately.
+    pub(crate) fn binary_duration(&self, ms: u64, span: f32) -> Duration {
+        let full = Duration::from_millis(ms);
+        let distance = (self.target - self.from).abs();
+        if span <= 0. || distance >= span {
+            return full;
+        }
+        // A sibling track can still be in flight when this one is constant.
+        // Avoid a zero denominator in GPUI's first frame.
+        full.mul_f64(f64::from(distance / span))
+            .max(Duration::from_nanos(1))
+    }
 }
 
 impl<T: Copy + PartialEq + 'static> Tween<T> {
@@ -1107,7 +1126,8 @@ pub(crate) fn pressed_with_background_ramp(
         // `with_animation` keeps its own frames coming until it settles, and
         // every painted value is written back into the tween, which is where
         // a later generation resumes from.
-        let transform_ms = timing.transform_ms;
+        let transform_duration =
+            scale_tween.binary_duration(timing.transform_ms, (1. - b.scale).abs());
         let transform = timing.transform;
         let scale_from = scale_tween.from();
         let scale_to = scale_tween.target();
@@ -1144,7 +1164,7 @@ pub(crate) fn pressed_with_background_ramp(
                     )
                     .with_animation(
                         transform_id,
-                        transform_animation(transform_ms, transform),
+                        transform_animation(transform_duration, transform),
                         move |el, delta| {
                             let s = geometry(delta);
                             el.map_element(|skin| skin_at_scale(skin, s, &b, &resting_corners))
@@ -1155,7 +1175,7 @@ pub(crate) fn pressed_with_background_ramp(
             None => {
                 let animated = el.with_animation(
                     transform_id,
-                    transform_animation(transform_ms, transform),
+                    transform_animation(transform_duration, transform),
                     move |skin, delta| {
                         let s = geometry(delta);
                         skin_at_scale(skin, s, &b, &resting_corners)
@@ -1197,8 +1217,8 @@ pub(crate) fn pressed_with_background_ramp(
 }
 
 /// The `transform` track's pinned duration and curve, as an [`gpui::Animation`].
-fn transform_animation(ms: u64, curve: Curve) -> gpui::Animation {
-    gpui::Animation::new(Duration::from_millis(ms)).with_easing(move |t| curve.at(t))
+fn transform_animation(duration: Duration, curve: Curve) -> gpui::Animation {
+    gpui::Animation::new(duration).with_easing(move |t| curve.at(t))
 }
 
 /// `[data-exiting]` duration. Every overlay in v3 leaves in `duration-100`.
@@ -1760,6 +1780,27 @@ pub(crate) fn hover_fade_with_duration_and_easing_suppressed(
     // the painted colour — the way CSS reverses a transition — instead of
     // snapping to the far endpoint a from/to pair derived from the hovered
     // bit would pick.
+    // A press rekeys the parent transform even if hover and press have
+    // identical fills. An AnimationElement inside it would restart at t=0
+    // on release. Keep the independent CSS colour clock above that subtree.
+    if pressed.is_some() {
+        let now = cx.background_executor().now();
+        let fade = current
+            .press_fill
+            .get_or_insert_with(|| PressFill::new(target, now));
+        let duration = duration.filter(|_| !cx.reduce_motion());
+        let color = fade.sample(now, target, duration, easing);
+        let active = fade.from != fade.target;
+        state.update(cx, |stored, _| stored.press_fill = current.press_fill);
+        if !active {
+            return el.bg(target);
+        }
+        window.request_animation_frame();
+        return el
+            .bg(gpui::transparent_black())
+            .child(round_corners(gpui::div().absolute().inset_0()).bg(color));
+    }
+
     let mut tween = Tween::keyed(&id, "fade-color", target, window, cx);
 
     // First render: the resting colour on the element IS the state, and
@@ -1852,12 +1893,70 @@ fn hover_fade_duration_with_override(
     (ms > 0).then(|| Duration::from_millis(ms))
 }
 
-/// The hover flag [`hover_fade`] keeps per element. The fill's restart
-/// generation lives in the colour tween's own keyed state, so a press or a
-/// reversal bumps that instead.
 #[derive(Clone, Copy, Debug, Default)]
 struct HoverFade {
     hovered: bool,
+    press_fill: Option<PressFill>,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct PressFill {
+    from: gpui::Hsla,
+    target: gpui::Hsla,
+    reverse: gpui::Hsla,
+    factor: f32,
+    started: Instant,
+}
+
+impl PressFill {
+    fn new(color: gpui::Hsla, now: Instant) -> Self {
+        Self {
+            from: color,
+            target: color,
+            reverse: color,
+            factor: 1.,
+            started: now,
+        }
+    }
+
+    fn sample(
+        &mut self,
+        now: Instant,
+        target: gpui::Hsla,
+        duration: Option<Duration>,
+        easing: HoverFadeEasing,
+    ) -> gpui::Hsla {
+        let Some(full) = duration else {
+            *self = Self::new(target, now);
+            return target;
+        };
+        let mut color = self.target;
+        let mut progress = 1.;
+        if self.from != self.target {
+            let elapsed = (now - self.started).as_secs_f32();
+            let seconds = full.as_secs_f32() * self.factor;
+            if elapsed < seconds {
+                progress = easing.at(elapsed / seconds);
+                color = herogpui_core::mix_oklab(self.from, self.target, progress);
+            } else {
+                self.from = color;
+            }
+        }
+        if self.target != target {
+            // CSS Transitions §3.1. Reversing shortens the remaining
+            // distance. Switching to a third fill starts a full transition.
+            self.factor = if self.reverse == target {
+                (1. - self.factor * (1. - progress)).clamp(0., 1.)
+            } else {
+                1.
+            };
+            self.reverse = self.target;
+            self.target = target;
+            self.from = color;
+            self.started = now;
+        }
+        color
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1874,6 +1973,51 @@ pub(crate) const FIELD_CHROME_COLOR_MS: u64 = 150;
 pub(crate) const FIELD_CHROME_COLOR_CURVE: Curve = Curve::Smooth;
 pub(crate) const FIELD_CHROME_SHADOW_MS: u64 = 150;
 pub(crate) const FIELD_CHROME_SHADOW_CURVE: Curve = Curve::Out;
+
+/// Interpolate the text editor's flush ring without replacing the editor
+/// or its focus handle. An interrupted change starts at the last painted
+/// tint and spread. Track spread separately from custom theme opacity.
+pub(crate) fn input_ring_transition(
+    id: &ElementId,
+    color: Option<gpui::Hsla>,
+    radius: gpui::Pixels,
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<AnyElement> {
+    let target = match color {
+        Some(color) => (color, 1.0_f32),
+        None => (gpui::hsla(0., 0., 0., 0.), 0.),
+    };
+    let mut tween = Tween::keyed(id, "input-ring", target, window, cx);
+    let reduce = ActiveTheme::reduce_motion(cx);
+    tween.snap_if_reduced(reduce);
+    if !tween.animates(reduce) {
+        return None;
+    }
+    let from = tween.from();
+    let value = tween.value();
+    Some(
+        gpui::div()
+            .with_animation(
+                element_id::indexed(id, "input-ring-animation", tween.generation()),
+                gpui::Animation::new(Duration::from_millis(FIELD_CHROME_SHADOW_MS))
+                    .with_easing(|t| FIELD_CHROME_SHADOW_CURVE.at(t)),
+                move |_, delta| {
+                    let next = if delta >= 1. {
+                        target
+                    } else {
+                        (
+                            herogpui_core::mix_oklab(from.0, target.0, delta),
+                            from.1 + (target.1 - from.1) * delta,
+                        )
+                    };
+                    value.set(next);
+                    crate::util::ring_overlay_at(radius, px(0.), next.0, next.1)
+                },
+            )
+            .into_any_element(),
+    )
+}
 
 /// A state ring as the two shadows [`focus_ring_shadows`] paint: the ring
 /// itself and — for a theme with a `ring-offset` width — the
@@ -2374,7 +2518,7 @@ pub(crate) fn collapsible_panel(
         panel,
         body,
         Motion::DISCLOSURE,
-        Motion::DISCLOSURE,
+        Motion::DISCLOSURE_OPACITY,
         window,
         cx,
     )
@@ -2414,6 +2558,8 @@ pub(crate) fn field_error_panel(
         .line_height(px(16.))
         .text_color(cx.colors().danger.color);
     let body = gpui::div()
+        .relative()
+        .top(crate::util::field_text_offset(window, px(12.)))
         .flex_shrink_0()
         .child(message.to_string())
         .into_any_element();
@@ -2441,22 +2587,13 @@ fn collapsible_panel_with_timings(
     cx: &mut App,
 ) -> Option<AnyElement> {
     let reduce_motion = ActiveTheme::reduce_motion(cx);
-    // Remember whether this panel has ever been visited. A default-open panel
-    // has no opening transition in React Aria (its initial effect sets the
-    // height to `auto`), while a panel opened after starting closed animates
-    // from zero. This state is created even while the panel is closed so the
-    // first later open is distinguishable from a default-open render.
-    let lifecycle = window.use_keyed_state(element_id::scoped(id, "lifecycle"), cx, |_, _| {
-        CollapsibleLifecycle::default()
-    });
-    let lifecycle_snapshot = *lifecycle.read(cx);
-    let default_open = lifecycle_snapshot.default_open;
-    if !lifecycle_snapshot.seen {
-        lifecycle.update(cx, |state, _| {
-            state.seen = true;
-            state.default_open = is_open;
-        });
+    // Only the initial, default-open mount uses intrinsic height. After
+    // the first close even a default-open panel must animate on re-entry.
+    let initial = window.use_keyed_state(element_id::scoped(id, "lifecycle"), cx, |_, _| is_open);
+    if !is_open && *initial.read(cx) {
+        initial.update(cx, |default_open, _| *default_open = false);
     }
+    let opening = is_open && !*initial.read(cx);
 
     let exit_ms = height_motion.ms.max(opacity_motion.ms);
     let phase = crate::util::panel_phase(
@@ -2489,11 +2626,10 @@ fn collapsible_panel_with_timings(
         .child(body);
 
     let natural_height = measured.read(cx).get();
-    // The first open frame must remain intrinsically sized so content is
-    // immediately usable and its natural extent can be measured. Skipping
-    // the height tween until that measurement exists also prevents an
-    // initial default-open panel from animating from an invented zero height.
-    if natural_height.is_none() {
+    // A toggled panel measures its non-shrinking body inside a zero-height
+    // clip. Painting its intrinsic height for even one frame would move
+    // siblings all the way down and back before the transition starts.
+    if natural_height.is_none() && (reduce_motion || !opening) {
         let panel = panel.flex_shrink_0().child(body);
         return Some(
             panel
@@ -2506,12 +2642,11 @@ fn collapsible_panel_with_timings(
     } else {
         px(0.)
     };
-    let initial_open = is_open && !default_open && natural_height.is_some();
     let mut height = Tween::keyed_with_initial(
         id,
         "panel-height",
         target_height,
-        initial_open.then_some(px(0.)),
+        opening.then_some(px(0.)),
         window,
         cx,
     );
@@ -2519,7 +2654,7 @@ fn collapsible_panel_with_timings(
         id,
         "panel-opacity",
         if is_open { 1.0 } else { 0.0 },
-        initial_open.then_some(0.0),
+        opening.then_some(0.0),
         window,
         cx,
     );
@@ -2550,21 +2685,36 @@ fn collapsible_panel_with_timings(
         id,
         format!(
             "panel-motion-{}-{}",
-            height.generation(),
+            // While measuring, the height is still settled at zero
+            // (generation 0). Use the first target's clock immediately,
+            // so the following measured frame continues the same animation.
+            height.generation().max(1),
             opacity.generation()
         ),
     );
-    let duration_ms = height_motion.ms.max(opacity_motion.ms).max(1);
+    // A reversal covers only the remaining eased distance. The opacity
+    // and height curves reach different progress at the same instant.
+    // Initial measurement and resizing an already visible body keep the
+    // full height duration. Only shorten the return to either endpoint.
+    let height_ms = match natural_height {
+        Some(extent) if extent > px(0.) && (height_to == px(0.) || opacity_from < 1.) => {
+            let fraction = (f32::from(height_to - height_from) / f32::from(extent)).abs();
+            height_motion.ms as f32 * fraction.min(1.)
+        }
+        _ => height_motion.ms as f32,
+    };
+    let opacity_ms = opacity.binary_duration(opacity_motion.ms, 1.).as_secs_f32() * 1000.;
+    let duration_ms = height_ms.max(opacity_ms).max(1.);
     let panel = panel.with_animation(
         animation_id,
-        gpui::Animation::new(Duration::from_millis(duration_ms)),
+        gpui::Animation::new(Duration::from_secs_f32(duration_ms / 1000.)),
         move |panel, delta| {
             let height_delta = height_motion
                 .curve
-                .at((delta * duration_ms as f32 / height_motion.ms.max(1) as f32).min(1.0));
+                .at((delta * duration_ms / height_ms.max(1.)).min(1.0));
             let opacity_delta = opacity_motion
                 .curve
-                .at((delta * duration_ms as f32 / opacity_motion.ms.max(1) as f32).min(1.0));
+                .at((delta * duration_ms / opacity_ms.max(1.)).min(1.0));
             let next_height = height_from + (height_to - height_from) * height_delta;
             let next_opacity = opacity_from + (opacity_to - opacity_from) * opacity_delta;
             height_value.set(next_height);
@@ -2573,12 +2723,6 @@ fn collapsible_panel_with_timings(
         },
     );
     Some(panel.into_any_element())
-}
-
-#[derive(Clone, Copy, Debug, Default)]
-struct CollapsibleLifecycle {
-    seen: bool,
-    default_open: bool,
 }
 
 /// Like [`entering`] but for content that also slides in — used by `Drawer`,
@@ -2671,6 +2815,54 @@ mod tests {
     use super::*;
     use gpui::px;
     use herogpui_theme::{set_reduce_motion, set_theme, Theme, ThemeProvider};
+
+    #[test]
+    fn disclosure_separates_panel_tracks_from_indicator_rotation() {
+        assert_eq!(Motion::DISCLOSURE.ms, 200);
+        assert_eq!(Motion::DISCLOSURE.curve, Curve::OutQuad);
+        assert_eq!(Motion::DISCLOSURE_OPACITY.ms, 200);
+        assert_eq!(Motion::DISCLOSURE_OPACITY.curve, Curve::Out);
+        assert_eq!(INDICATOR_ROTATION_MS, 250);
+    }
+
+    #[test]
+    fn press_fill_keeps_hover_time_across_release_and_shortens_exit() {
+        let idle = gpui::rgb(0x0485f7).into();
+        let hover = gpui::rgb(0x3492f9).into();
+        let now = Instant::now();
+        let mut fade = PressFill::new(idle, now);
+        let duration = Some(Duration::from_millis(100));
+        let ease = HoverFadeEasing::EaseOut;
+        let at = |ms| now + Duration::from_millis(ms);
+        assert_eq!(fade.sample(now, hover, duration, ease), idle);
+        let released = fade.sample(at(40), hover, duration, ease);
+        assert_eq!(
+            released,
+            herogpui_core::mix_oklab(idle, hover, ease.at(0.04_f32 / 0.1))
+        );
+        assert_eq!(fade.sample(at(40), idle, duration, ease), released);
+        assert_ne!(fade.sample(at(50), idle, duration, ease), idle);
+        assert_eq!(fade.sample(at(130), idle, duration, ease), idle);
+        assert_eq!(fade.sample(at(131), hover, None, ease), hover);
+    }
+
+    #[test]
+    fn binary_duration_shortens_only_the_remaining_eased_span() {
+        let mut fade = Tween::settled(0.0_f32);
+        fade.target = 1.;
+        assert_eq!(fade.binary_duration(200, 1.), Duration::from_millis(200));
+        fade.from = 0.25;
+        fade.value.set(0.75);
+        assert_eq!(fade.binary_duration(200, 1.), Duration::from_millis(150));
+        fade.from = 0.75;
+        fade.target = 0.;
+        assert_eq!(fade.binary_duration(200, 1.), Duration::from_millis(150));
+        fade.from = 0.875;
+        fade.target = 1.;
+        assert_eq!(fade.binary_duration(100, 0.25), Duration::from_millis(50));
+        fade.from = 1.;
+        assert!(!fade.binary_duration(100, 0.25).is_zero());
+    }
 
     #[test]
     fn press_scales_resolved_corners_without_erasing_partial_overrides() {

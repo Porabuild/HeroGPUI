@@ -929,7 +929,7 @@ fn combo_box_custom_enter_preserves_multiple_selection(cx: &mut TestAppContext) 
     );
     assert_eq!(
         values.borrow().last().map(String::as_str),
-        Some("Alpha, Beta"),
+        Some("Alpha and Beta"),
         "custom text must not replace the existing multiple selection"
     );
     assert_eq!(
@@ -1707,7 +1707,7 @@ fn combo_box_virtual_rows_stay_distinct_under_duplicate_labels(cx: &mut TestAppC
 }
 
 /// The selection keeps the owner's key order, the way pinned react-stately
-/// 3.49.0's `Set` iterates: `ComboBox.Value` reports `Gamma, Alpha` exactly as
+/// 3.49.0's `Set` iterates: `ComboBox.Value` reports `Gamma and Alpha` exactly as
 /// listed, not sorted.
 #[gpui::test]
 fn combo_box_multiple_keeps_the_owner_s_key_order(cx: &mut TestAppContext) {
@@ -1731,7 +1731,7 @@ fn combo_box_multiple_keeps_the_owner_s_key_order(cx: &mut TestAppContext) {
 
     assert_eq!(
         seen.borrow().last().map(String::as_str),
-        Some("Gamma, Alpha"),
+        Some("Gamma and Alpha"),
         "the default selection must keep the owner's key order everywhere it is read"
     );
 }
@@ -2189,4 +2189,46 @@ fn autocomplete_removing_the_highlighted_row_repairs_to_the_next(cx: &mut TestAp
         Some("delta"),
         "removing the highlighted row must repair the cursor to the next row"
     );
+}
+
+#[gpui::test]
+fn picker_values_follow_the_viewport_breakpoint_and_keep_explicit_height(cx: &mut TestAppContext) {
+    use herogpui_components::Select;
+    let state = search_state(cx);
+    let selector: &'static str = Box::leak(
+        format!(
+            "autocomplete-{}-trigger-suppressed-false",
+            state.entity_id().as_u64()
+        )
+        .into_boxed_str(),
+    );
+    let cx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .w(px(256.))
+            .child(Select::new("dynamic", keyed(&["Texas"])).placeholder("Select one"))
+            .child(Autocomplete::new(state.clone(), keyed(&["Texas"])).default_value(["Texas"]))
+            .child(Select::new("fixed", keyed(&["Texas"])).height(px(32.)))
+            .into_any_element()
+    });
+    for (width, expected) in [(640., 36.), (639., 40.), (360., 40.), (800., 36.)] {
+        cx.simulate_resize(gpui::size(px(width), px(480.)));
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        for probe in [selector, "select-trigger-Name(\"dynamic\")"] {
+            assert_eq!(
+                cx.debug_bounds(probe).unwrap().size.height,
+                px(expected),
+                "{probe} at {width}"
+            );
+        }
+        assert_eq!(
+            cx.debug_bounds("select-trigger-Name(\"fixed\")")
+                .unwrap()
+                .size
+                .height,
+            px(32.)
+        );
+    }
 }

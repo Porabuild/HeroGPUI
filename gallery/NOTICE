@@ -18,3 +18,91 @@ crates/herogpui-components/assets/lucide/LICENSE.
 
 The gallery bundles Inter, JetBrains Mono and Noto font subsets under the
 SIL Open Font License 1.1. See assets/fonts/OFL.txt for attribution and terms.
+
+The gallery includes Eye, EyeSlash, Copy, SquareArticle, Rocket, CircleXmarkFill, Globe, Plus, Envelope, TrashBin, Gear, Ellipsis,
+ShoppingBag, Receipt, CreditCard, Box, PlanetEarth, ArrowsRotateLeft,
+CircleChevronDown, ChevronsDown, ChevronDown, ChevronUp, Minus,
+Heart, HeartFill, Bookmark, Bell, Person, Bold, Italic, Underline, Strikethrough,
+TextAlignLeft, TextAlignCenter, TextAlignRight, TextAlignJustify,
+CodeFork, QrCode, Star, Pin, ThumbsUp, ThumbsDown, Picture, Video,
+ChevronLeft, ChevronRight, ArrowLeft, ArrowRight, Check, Paperclip, At, ArrowUp, Microphone and PlugConnection
+plus the Switch demo icons Power, Check, Moon, Sun, Microphone,
+MicrophoneSlash, BellSlash, BellFill, VolumeFill and VolumeSlashFill
+from @gravity-ui/icons 2.24.1 (https://github.com/gravity-ui/icons).
+The worker Tray, Copy, Eye and Pencil icons in the gallery use Gravity UI Icons
+2.24.0 via @iconify-json/gravity-ui.
+The following license applies to those SVG files.
+
+The MIT License (MIT)
+
+Copyright (c) 2022 YANDEX LLC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+google from @iconify-json/devicon 1.2.90 by konpa
+MIT (https://github.com/devicons/devicon/blob/master/LICENSE)
+
+The MIT License (MIT)
+
+Copyright (c) 2015 konpa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+logo-apple from @iconify-json/ion 1.2.8 by Ben Sperry
+MIT (https://github.com/ionic-team/ionicons/blob/main/LICENSE)
+
+The MIT License (MIT)
+
+Copyright (c) 2015-present Ionic (http://ionic.io/)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+github from @iconify-json/mdi 1.2.3 by Pictogrammers
+Apache 2.0 (https://github.com/Templarian/MaterialDesign/blob/master/LICENSE)

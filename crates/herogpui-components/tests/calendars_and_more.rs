@@ -18,17 +18,15 @@
 //!   component. Only the weekday line height is a text metric, and the click
 //!   tolerates it the same way `date_picker_close.rs` does.
 //! - Nav buttons live in the header row: `.calendar__header` is `px-0.5`, the
-//!   buttons are `size-6`, so previous centres at (14, 12) and next at
+//!   buttons are `size-6`, so previous centres at (214, 12) and next at
 //!   (238, 12) inside the 252px-wide column.
 //! - Bare RangeCalendar: cells are 38px with no column gaps (row `flex_row`
 //!   with no gap), so column *c* centres at `19 + 38c`. The first row centres
 //!   at y = 75 (the same header stack as the Calendar, half of a 38px cell)
 //!   and rows step 40px (38 cell + 2 gap).
 //! - Select: the trigger is the 36px field at the origin (centre (60, 18));
-//!   the popover hangs from `placed_field_panel(BottomStart, 6px)` at top 42
-//!   with `py(6)`, so option row *i* centres at `66 + 36i`. A `section_before`
-//!   heading is drawn *above* its option inside the same slot: the header
-//!   occupies the top ~24px and the option the bottom 36px.
+//!   natural rows are separated by a 4px gap. The section test reads the
+//!   rendered option bounds to distinguish a heading from its option.
 //! - ColorPicker: the trigger is the swatch + hex label row, 24px tall
 //!   (`SizeXl::Sm` swatch), so the panel hangs at top 30 and the `ColorArea`
 //!   (240x160) spans x 8..248, y 38..198 after its 8px top/inline inset.
@@ -169,6 +167,52 @@ fn flush_frame(cx: &mut VisualTestContext) {
 // ---------------------------------------------------------------------------
 // Calendar & RangeCalendar
 // ---------------------------------------------------------------------------
+
+#[cfg(feature = "gallery-source")]
+#[gpui::test]
+fn calendar_observer_follows_keyboard_focus_into_the_header(cx: &mut TestAppContext) {
+    use herogpui_components::a11y::{
+        observer::{self, Observer},
+        Role,
+    };
+    thread_local! {
+        static FOCUSED: RefCell<Vec<Role>> = const {RefCell::new(Vec::new())};
+    }
+    for range in [false, true] {
+        let single = cx.new(|cx| CalendarState::new(cx));
+        let pair = cx.new(|cx| DateRangeState::new(cx));
+        let cx = open_host(cx, move || {
+            if range {
+                RangeCalendar::new(pair.clone()).into_any_element()
+            } else {
+                Calendar::new(single.clone()).into_any_element()
+            }
+        });
+        for expected in [Role::Application, Role::Button, Role::Button] {
+            press(cx, "tab");
+            cx.update(|window, cx| {
+                cx.set_global(Observer(|controls, window| {
+                    FOCUSED.set(
+                        controls
+                            .into_iter()
+                            .filter(|control| {
+                                control
+                                    .focus
+                                    .as_ref()
+                                    .and_then(|f| f.upgrade())
+                                    .is_some_and(|f| f.is_focused(window))
+                            })
+                            .map(|control| control.node.role())
+                            .collect(),
+                    );
+                }));
+                observer::begin_frame(window, cx);
+                window.draw(cx).clear(cx);
+            });
+            assert_eq!(FOCUSED.take(), vec![expected], "range={range}");
+        }
+    }
+}
 
 #[gpui::test]
 fn calendar_selection_keys_consume_browser_defaults_and_ignore_repeats(cx: &mut TestAppContext) {
@@ -354,7 +398,7 @@ fn calendar_indian_locale_bounds_disable_both_month_controls(cx: &mut TestAppCon
             .max_value(Date::new(2026, 1, 20))
             .into_any_element()
     });
-    click(cx, 14., 12.);
+    click(cx, 214., 12.);
     assert_eq!(
         cx.update(|_, cx| state.read(cx).anchor()),
         Date::new(2026, 1, 15)
@@ -568,9 +612,9 @@ fn calendar_page_keys_change_month(cx: &mut TestAppContext) {
         "End must jump to the last day of the month"
     );
 
-    // The nav buttons move the visible month directly: previous at (14, 12)
+    // The nav buttons move the visible month directly: previous at (214, 12)
     // and next at (238, 12) inside the 252px header row.
-    click(cx, 14., 12.);
+    click(cx, 214., 12.);
     {
         let (year, month) =
             cx.update(|_, cx| (state.read(cx).view_year, state.read(cx).view_month));
@@ -1515,9 +1559,17 @@ fn select_row_pick_reports_the_close_once(cx: &mut TestAppContext) {
     click(cx, 60., 18.);
     assert_eq!(opened.borrow().as_slice(), ["open:true"]);
 
-    // Rows 0..2 occupy y 48..156; the row-3 slot (156..216) holds the
-    // `pt-6 pb-2` heading across its top ~24px and the option's 36px below.
-    click(cx, 60., 165.);
+    // Probe the heading between Cherry and Durian, excluding the 4px
+    // sibling gap. The heading has 6px + 16px line height + 4px padding.
+    let cherry = cx
+        .debug_bounds(r#"select-list-Name("sel-sections")-opt-2"#)
+        .unwrap();
+    let durian = cx
+        .debug_bounds(r#"select-list-Name("sel-sections")-opt-3"#)
+        .unwrap();
+    let heading_top = cherry.bottom() + px(4.);
+    assert_eq!(durian.top() - heading_top, px(26.));
+    click(cx, 60., f32::from(heading_top + px(13.)));
     assert!(
         picked.borrow().is_empty(),
         "a section heading must not be selectable"
@@ -1531,7 +1583,7 @@ fn select_row_pick_reports_the_close_once(cx: &mut TestAppContext) {
     // The option under the heading is a normal pick: the selection is
     // reported, and the close is reported exactly once — the caller's flag
     // flips to false, so the next render keeps the panel shut.
-    click(cx, 60., 195.);
+    click(cx, 60., f32::from(durian.center().y));
     assert_eq!(
         picked.borrow().as_slice(),
         ["Some(\"Durian\")"],

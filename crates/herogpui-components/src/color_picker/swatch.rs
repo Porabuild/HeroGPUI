@@ -18,6 +18,7 @@ pub struct ColorSwatch {
     /// swatch reports the color's canonical hex string, matching the
     /// primitive's generated description.
     color_name: Option<SharedString>,
+    aria_label: Option<SharedString>,
     /// `ColorSwatchPicker.Item.isDisabled` — the item's own flag, drawn on
     /// the swatch it wraps.
     is_disabled: bool,
@@ -42,6 +43,7 @@ impl ColorSwatch {
             size: SizeXl::Md,
             shape: SwatchShape::Circle,
             color_name: None,
+            aria_label: None,
             is_disabled: false,
             id: None,
             sx: None,
@@ -76,6 +78,30 @@ impl ColorSwatch {
         self
     }
 
+    /// Append a purpose to the color name of an identified swatch.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
+    fn accessible_name(&self) -> SharedString {
+        let color = self
+            .color_name
+            .clone()
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| {
+                if self.color.alpha == 0. {
+                    "Transparent".into()
+                } else {
+                    SharedString::from(self.color.to_hex())
+                }
+            });
+        match self.aria_label.as_ref().filter(|label| !label.is_empty()) {
+            Some(label) => format!("{color}, {label}").into(),
+            None => color,
+        }
+    }
+
     /// The one slot for caller-owned low-level styling: GPUI's styling methods
     /// (`bg`, `text_color`, `w`, `h`, `p`, `rounded`, `border_color`, …)
     /// applied to the swatch's root element after every value the size, the
@@ -100,7 +126,6 @@ impl ColorSwatch {
 
 impl RenderOnce for ColorSwatch {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let colors = cx.colors();
         let layout = cx.layout();
         let edge = self.size.swatch_px();
         // `.color-swatch--circle` names a radius per size -- `rounded-lg` at 16px
@@ -112,14 +137,8 @@ impl RenderOnce for ColorSwatch {
             SwatchShape::Square => cx.layout().radius_md(),
         };
 
-        // The fill stack sits inside the border, so it is `border_width`
-        // smaller on every side than `edge`: a silhouette sized to `edge`
-        // would overhang the corner by the border width. Every layer keeps
-        // the swatch's own radius, as CSS paints the background under the
-        // border with the outer curve, so the layers' curves coincide and no
-        // corner sliver of one shows past another.
-        let border = layout.border_width;
-        let inner = px((f32::from(edge) - 2.0 * f32::from(border)).max(0.0));
+        // CSS paints the checker and color through the full border box.
+        // Paint the 1px translucent inset over them without taking layout space.
         // `.color-swatch` always has the checker background in CSS, and its
         // light base stays here too: the colour fill's antialiased edge
         // blends over it exactly as the CSS layers do. The dark-cell
@@ -137,8 +156,6 @@ impl RenderOnce for ColorSwatch {
             .rounded(radius)
             .flex_shrink_0()
             .overflow_hidden()
-            .border(border)
-            .border_color(colors.border)
             .when(self.is_disabled, |el| el.opacity(layout.disabled_opacity))
             .child(
                 div()
@@ -154,10 +171,11 @@ impl RenderOnce for ColorSwatch {
                     .bg(gpui::rgb(CHECKER_LIGHT))
                     .when(translucent, |base| {
                         base.child(transparency_checker_cells(
-                            inner,
-                            inner,
+                            edge,
+                            edge,
                             radius,
                             checker_opacity,
+                            (0., 0.),
                         ))
                     })
                     .child(
@@ -172,24 +190,52 @@ impl RenderOnce for ColorSwatch {
                             .absolute()
                             .inset_0()
                             .rounded(radius)
-                            .shadow(vec![color_inner_shadow()]),
+                            .border_1()
+                            .border_color(gpui::black().alpha(0.1)),
                     ),
             );
         let el = util::apply_sx(el, &self.sx);
-        match self.id {
-            Some(id) => {
-                let accessible_name = self
-                    .color_name
-                    .unwrap_or_else(|| SharedString::from(self.color.to_hex()));
-                el.id(id)
-                    .a11y_named(a11y::Role::Image, &a11y::Name::labelled(accessible_name))
-                    .into_any_element()
-            }
-            None => el.into_any_element(),
-        }
+        let Some(id) = self.id.as_ref() else {
+            return el.into_any_element();
+        };
+        let accessible_name = self.accessible_name();
+        a11y::observe(el.id(id.clone()), cx, None, |el| {
+            el.a11y_named(a11y::Role::Image, &a11y::Name::labelled(accessible_name))
+        })
+        .into_any_element()
     }
 }
 
 // ---------------------------------------------------------------------------
 
 crate::util::impl_component_styled!(ColorSwatch);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn color_swatch_names_color_before_purpose() {
+        let color = PickerColor::from_hex("#0485F7").unwrap();
+        let swatch = ColorSwatch::new(color)
+            .color_name("Ocean Blue")
+            .aria_label("Primary brand color");
+        assert_eq!(
+            swatch.accessible_name().as_ref(),
+            "Ocean Blue, Primary brand color"
+        );
+        assert_eq!(
+            ColorSwatch::new(color)
+                .aria_label("")
+                .accessible_name()
+                .as_ref(),
+            color.to_hex()
+        );
+        assert_eq!(
+            ColorSwatch::new(color.with_alpha(0.))
+                .accessible_name()
+                .as_ref(),
+            "Transparent"
+        );
+    }
+}

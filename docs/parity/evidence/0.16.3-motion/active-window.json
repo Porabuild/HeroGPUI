@@ -1,0 +1,589 @@
+{
+  "status": "measured-gap",
+  "nativeBinarySha256": "bff6510f8a5324e522922d30e5860f04f4c49a64136f5c38728755ff6c7d9dfb",
+  "theme": "light",
+  "motion": "reduce",
+  "viewport": "800x620@2",
+  "results": [
+    {
+      "page": "Tag Group",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXRow",
+          "News",
+          null,
+          null
+        ]
+      ],
+      "image": "dd52bf4a16279ff984dfcb728b8b2e2cc8084557908735802a72c12817122e15",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Tag Group",
+      "section": "Usage",
+      "input": "key:right key:space",
+      "focused": [
+        [
+          "AXRow",
+          "Travel",
+          null,
+          null
+        ]
+      ],
+      "image": "b5eb01bb0ac05a9c5968b70a0aea54a69f7a7c0887c9718d0d3bb68ef5e590d3",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Tag Group",
+      "section": "Usage",
+      "input": "key:right key:enter",
+      "focused": [
+        [
+          "AXRow",
+          "Gaming",
+          null,
+          null
+        ]
+      ],
+      "image": "827ae9306048dfd5a4940b40bf4723811561e613989964b3fb5457ef9830a11a",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "List Box",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXStaticText",
+          "Bob",
+          null,
+          null
+        ]
+      ],
+      "image": "6b0fb6bc637922263f40304eb1491a41fb6efae3dca888ae787aae3f81cdea78",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "List Box",
+      "section": "Usage",
+      "input": "key:down key:space",
+      "focused": [
+        [
+          "AXStaticText",
+          "Fred",
+          null,
+          null
+        ]
+      ],
+      "image": "f5bf75ed9bf32800e06783adb44e891e3ef4d72f14aa329d174a1924a1a471c8",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "List Box",
+      "section": "Usage",
+      "input": "key:down key:enter",
+      "focused": [
+        [
+          "AXStaticText",
+          "Martha",
+          null,
+          null
+        ]
+      ],
+      "image": "de1a21fb0d49344c8515aeb15396887f5231e21ec00c6c2e913f5f8335c0e05d",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Area",
+      "section": "Rows and Resizing",
+      "input": "click:252,178 type:Notes",
+      "focused": [
+        [
+          "AXTextArea",
+          "Short feedback",
+          "Notes",
+          null
+        ]
+      ],
+      "image": "bdd04c894d69b1d7ef5c2b19feab13b5524900bf395125a7d91259dec8ddb57b",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Area",
+      "section": "Rows and Resizing",
+      "input": "key:tab type:Details",
+      "focused": [
+        [
+          "AXTextArea",
+          "Detailed notes",
+          "Details",
+          null
+        ]
+      ],
+      "image": "c3186c7e1ec30bf971cdbd0d745e02b4488bf662dfb591c8618aff71e627e728",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Area",
+      "section": "Full Width",
+      "input": "move:594,332 down:594,332 drag:594,382 up:594,382",
+      "focused": [],
+      "image": "e2e8639a22e69eb1b24172053a124629e703f81e1e6f84cee095197381ecd590",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Area",
+      "section": "Full Width",
+      "input": "click:400,310 type:Resize",
+      "focused": [
+        [
+          "AXTextArea",
+          "Full width textarea",
+          "Resize",
+          null
+        ]
+      ],
+      "image": "1976857ef7febebe64657d6bb452870350918f3c2626166002ce8dfb3832c04c",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Disclosure",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Preview HeroUI Native",
+          null,
+          null
+        ]
+      ],
+      "image": "2502c83443fccab9fc44b7225fe9a62cd24b0464e4a72daee80e039013e0eca2",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Disclosure",
+      "section": "Usage",
+      "input": "key:space",
+      "focused": [
+        [
+          "AXButton",
+          "Preview HeroUI Native",
+          null,
+          null
+        ]
+      ],
+      "image": "d3500f8606441a7c35e2d61407e782a020ba1eaa06d3dba8b498830bc40e9188",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Disclosure",
+      "section": "Usage",
+      "input": "key:enter",
+      "focused": [
+        [
+          "AXButton",
+          "Preview HeroUI Native",
+          null,
+          null
+        ]
+      ],
+      "image": "2502c83443fccab9fc44b7225fe9a62cd24b0464e4a72daee80e039013e0eca2",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Sheet",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXButton",
+          "Open Sheet",
+          null,
+          null
+        ]
+      ],
+      "image": "3c890fbb68e189768e4f058d346bbeef3ba46f2ca8ddac19e0b15a95dab56e0d",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Sheet",
+      "section": "Usage",
+      "input": "key:enter",
+      "focused": [
+        [
+          "AXWindow",
+          "Sheet Title",
+          null,
+          null
+        ]
+      ],
+      "image": "7fa86aacdcef784795745b06f4124c5feb9d98276f81ae3ab9394e65100a663b",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Sheet",
+      "section": "Usage",
+      "input": "key:escape",
+      "focused": [
+        [
+          "AXButton",
+          "Open Sheet",
+          null,
+          null
+        ]
+      ],
+      "image": "3c890fbb68e189768e4f058d346bbeef3ba46f2ca8ddac19e0b15a95dab56e0d",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Date Range Picker",
+      "section": "Usage",
+      "input": "move:400,320 down:400,320 up:400,320",
+      "focused": [
+        [
+          "AXGroup",
+          "",
+          null,
+          null
+        ]
+      ],
+      "image": "2629e995a26bfa7372a52ede7b717d8d0e328604d667e99c3d2c4cde62d0f027",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Card",
+      "section": "Usage",
+      "input": "move:400,310 down:400,310 up:400,310",
+      "focused": [],
+      "image": "f6149ae2e056f41f46815f00d574518d1cc507eadbf94ab28c0c126f3a533922",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Validation",
+      "input": "click:300,222 type:ab",
+      "focused": [
+        [
+          "AXTextField",
+          "Username",
+          "ab",
+          null
+        ]
+      ],
+      "image": "00ac155217b23c5ecb13fb53fe12c4227214cf459684d0c80067808ed84955ea",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Validation",
+      "input": "type:c",
+      "focused": [
+        [
+          "AXTextField",
+          "Username",
+          "abc",
+          null
+        ]
+      ],
+      "image": "779e0c9f2b9cd789837b84ab5baf25b632db04c880612079ba90a43bbc057216",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Validation",
+      "input": "key:tab type:abc",
+      "focused": [
+        [
+          "AXTextArea",
+          "Bio",
+          "abc",
+          null
+        ]
+      ],
+      "image": "bd569c47fec7837edb187c48ffbdef14a1500e2bbe215193ebe77eb845bf0aed",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Validation",
+      "input": "type:defghijklmnopqrst",
+      "focused": [
+        [
+          "AXTextArea",
+          "Bio",
+          "abcdefghijklmnopqrst",
+          null
+        ]
+      ],
+      "image": "540a4d3d00c0ff087497adb2a7baa4b2bc52560625adf3644cb74fa6d986f2c2",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Controlled",
+      "input": "click:300,222 type:anna",
+      "focused": [
+        [
+          "AXTextField",
+          "Display name",
+          "anna",
+          null
+        ]
+      ],
+      "image": "236d94f6afd2a6530b383d07a674aa73c9243ac2f9852ed9e921c7913265b4a7",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Controlled",
+      "input": "key:tab type:hi_there",
+      "focused": [
+        [
+          "AXTextArea",
+          "Bio",
+          "hi there",
+          null
+        ]
+      ],
+      "image": "53bd368ddcb898251067a7296dcfa35e7d3456ac7264a14a32aec6540264e57b",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Input Types",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXTextField",
+          "Password",
+          "",
+          null
+        ]
+      ],
+      "image": "2fbc3247a2d01f98ceaad9deeb9a55b16959ae2f2564a7ccb41f3e0c2a753ac5",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Input Types",
+      "input": "key:tab type:21",
+      "focused": [
+        [
+          "AXTextField",
+          "Age",
+          "21",
+          null
+        ]
+      ],
+      "image": "187ccb6357c6491819a00923795f33436a3fcc5eae35e40a7f157f4737aa68d3",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Input Types",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXTextField",
+          "Email",
+          "",
+          null
+        ]
+      ],
+      "image": "9318ad18df05f94b33c6d243cb48284eaad5cb2d9b40969d89f89286dd91d4cc",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Input Types",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXTextField",
+          "Website",
+          "",
+          null
+        ]
+      ],
+      "image": "33e5d476af2b54911925f4af03ec1440fcb84d416b7aff8220baf09afda6ab9c",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Text Field",
+      "section": "Input Types",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXTextField",
+          "Phone",
+          "",
+          null
+        ]
+      ],
+      "image": "d3e32548fd5c4c3f72cedb5d22ef13667f1b4084ca2107a8e45d01be7c5bb719",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Tabs",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXRadioButton",
+          "Overview",
+          true,
+          null
+        ]
+      ],
+      "image": "4805940e86c6ba18d78ed94dfa3e4de26a29a72a14282a9742d1d7a3b484eeb9",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Tabs",
+      "section": "Usage",
+      "input": "key:right",
+      "focused": [
+        [
+          "AXRadioButton",
+          "Analytics",
+          true,
+          null
+        ]
+      ],
+      "image": "bc459ec496988ce775d9dcdb0ddccd47392df974c358a44a22f2cea423691858",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Tabs",
+      "section": "Usage",
+      "input": "key:left",
+      "focused": [
+        [
+          "AXRadioButton",
+          "Overview",
+          true,
+          null
+        ]
+      ],
+      "image": "4805940e86c6ba18d78ed94dfa3e4de26a29a72a14282a9742d1d7a3b484eeb9",
+      "size": [
+        1600,
+        1304
+      ]
+    },
+    {
+      "page": "Tabs",
+      "section": "Usage",
+      "input": "key:tab",
+      "focused": [
+        [
+          "AXGroup",
+          "Overview",
+          null,
+          null
+        ]
+      ],
+      "image": "480d67ab9eb1de8f74de3bc7958e7e37b94406de926f423e27af6222c7397308",
+      "size": [
+        1600,
+        1304
+      ]
+    }
+  ]
+}

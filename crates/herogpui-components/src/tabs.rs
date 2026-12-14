@@ -9,7 +9,7 @@ use gpui::{
 use herogpui_core::{element_id, Orientation};
 use herogpui_theme::ActiveTheme;
 
-use crate::a11y::{self, A11y as _};
+use crate::a11y::{self, A11y as _, ControlA11y as _};
 
 /// Tab bar style (`variant`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -132,6 +132,55 @@ impl IndicatorMotionFrame {
             )
             .into_any_element()
     }
+}
+
+/// The tab's focus shadow has its own 150ms ease-out transition.
+/// Key it by tab so the former and new stops can fade simultaneously.
+fn tab_focus_ring(
+    id: gpui::ElementId,
+    visible: bool,
+    radius: gpui::Pixels,
+    window: &mut Window,
+    cx: &mut App,
+) -> Option<AnyElement> {
+    let target = if visible { 1.0_f32 } else { 0.0 };
+    let mut tween = crate::anim::Tween::keyed(&id, "tab-focus", target, window, cx);
+    let reduced = ActiveTheme::reduce_motion(cx);
+    tween.snap_if_reduced(reduced);
+    if !tween.animates(reduced) {
+        return visible
+            .then(|| crate::util::focus_ring_overlay(radius, true, cx).into_any_element());
+    }
+
+    let gap = cx.layout().ring_offset_width;
+    let color = cx.colors().focus;
+    let background = cx.colors().background;
+    let from = tween.from();
+    let value = tween.value();
+    Some(
+        gpui::div()
+            .with_animation(
+                element_id::indexed(&id, "tab-focus-motion", tween.generation()),
+                Animation::new(tween.binary_duration(150, 1.)).with_easing(crate::anim::ease_out()),
+                move |_, delta| {
+                    let progress = if delta >= 1. {
+                        target
+                    } else {
+                        from + (target - from) * delta
+                    };
+                    value.set(progress);
+                    // Match ring_stroke's 16 steps to bound the SVG atlas.
+                    let offset = gap * ((progress * 16.).round() / 16.);
+                    let ring = crate::util::ring_overlay_at(radius, offset, color, progress);
+                    ring.debug_selector(|| "tab-focus-transition".into())
+                        .opacity(progress)
+                        .when(offset > px(0.), |el| {
+                            el.child(crate::util::ring_overlay_gap(radius, offset, background))
+                        })
+                },
+            )
+            .into_any_element(),
+    )
 }
 
 fn place_indicator(indicator: gpui::Div, rect: IndicatorRect) -> gpui::Div {
@@ -562,6 +611,8 @@ pub struct Tabs {
     /// The tab labels' font size, in place of the size step's.
     text_size: Option<gpui::Pixels>,
     full_width: bool,
+    aria_label: Option<SharedString>,
+    panel_sx: Option<Box<gpui::StyleRefinement>>,
     orientation: Orientation,
     keyboard_activation: KeyboardActivation,
     on_selection_change: Option<OnChange>,
@@ -641,6 +692,8 @@ impl Tabs {
             align: TabsAlign::default(),
             is_disabled: false,
             full_width: false,
+            aria_label: None,
+            panel_sx: None,
             size: TabsSize::default(),
             text_size: None,
             orientation: Orientation::Horizontal,
@@ -809,7 +862,20 @@ impl Tabs {
         self
     }
 
-    /// The one slot for caller-owned low-level styling: GPUI's styling methods
+    /// Accessible name for the tab list, independent of the active tab and panel.
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(label.into());
+        self
+    }
+
+    /// Refine the active panel's style after its orientation and padding defaults.
+    /// The same refinements follow the selection without affecting the tab list.
+    pub fn panel_sx(mut self, style: impl FnOnce(gpui::Div) -> gpui::Div) -> Self {
+        crate::util::refine_sx(&mut self.panel_sx, style);
+        self
+    }
+
+    /// Caller-owned low-level styling: GPUI's styling methods
     /// (`bg`, `text_color`, `w`, `h`, `p`, `rounded`, `border_color`, …)
     /// applied to the tabs' root element after every value the variant and the
     /// active theme chose, so they win.
@@ -1072,8 +1138,8 @@ impl RenderOnce for Tabs {
         // with no `GlobalElementId` produces no node at all.
         let mut list = gpui::div()
             .id(element_id::scoped(&base, "tablist"))
-            .a11y(a11y::Role::TabList)
-            .a11y_orientation(self.orientation)
+            .map(|el| a11y::observe(el, cx, None, |el| el.a11y_named(a11y::Role::TabList, &a11y::Name::maybe(self.aria_label))
+            .a11y_orientation(self.orientation)))
             .relative()
             .flex()
             .flex_shrink_0()
@@ -1203,8 +1269,8 @@ impl RenderOnce for Tabs {
                         // have, and `aria-disabled` has no builder; both are
                         // recorded omissions in `crate::a11y`. A gpui text
                         // child carries no name, so the label is restated.
-                        .a11y_named(a11y::Role::Tab, &a11y::Name::labelled(item.label.clone()))
-                        .a11y_selected(active)
+                        .map(|el| a11y::observe(el, cx, (!disabled && focused).then_some(&list_focus), |el| el.a11y_named(a11y::Role::Tab, &a11y::Name::labelled(item.label.clone()))
+                        .a11y_selected(active).a11y_state(a11y::ControlState::disabled(disabled))))
                         .relative()
                         .when(!disabled && focused, |t| t.track_focus(&list_focus))
                         // `.tabs__tab` is `h-8 px-4 rounded-3xl text-sm
@@ -1366,17 +1432,14 @@ impl RenderOnce for Tabs {
                     // focus, and `anim::hover_fade` below refines that same
                     // element rather than wrapping it, so the overlay rides
                     // along untouched.
-                    let mut tab = crate::util::with_focus_ring_overlay(
-                        tab,
-                        focused
-                            && list_focus.is_focused(window)
-                            && crate::util::focus_visible(cx)
-                            && !disabled,
-                        true,
+                    let ring = tab_focus_ring(
+                        element_id::scoped(&base, item.key.clone()),
+                        focused && keyboard_focus && !disabled,
                         crate::util::control_radius(cx),
-                        Vec::new(),
+                        window,
                         cx,
                     );
+                    let mut tab = tab.children(ring);
                     if !active && !disabled {
                         if hover_fill {
                             let radius = crate::util::control_radius(cx);
@@ -1460,8 +1523,8 @@ impl RenderOnce for Tabs {
                         // have, and `aria-disabled` has no builder; both are
                         // recorded omissions in `crate::a11y`. A gpui text
                         // child carries no name, so the label is restated.
-                        .a11y_named(a11y::Role::Tab, &a11y::Name::labelled(item.label.clone()))
-                        .a11y_selected(active)
+                        .map(|el| a11y::observe(el, cx, (!disabled && focused).then_some(&list_focus), |el| el.a11y_named(a11y::Role::Tab, &a11y::Name::labelled(item.label.clone()))
+                        .a11y_selected(active).a11y_state(a11y::ControlState::disabled(disabled))))
                         .relative()
                         .when(!disabled && focused, |t| t.track_focus(&list_focus))
                         // The same fixed `h-8 px-4 text-sm` box,
@@ -1613,17 +1676,14 @@ impl RenderOnce for Tabs {
                     // the primary branch the tab carries both the rounding and
                     // the list's focus, and `anim::hover_fade` refines it in
                     // place rather than wrapping it.
-                    let mut tab = crate::util::with_focus_ring_overlay(
-                        tab,
-                        focused
-                            && list_focus.is_focused(window)
-                            && crate::util::focus_visible(cx)
-                            && !disabled,
-                        true,
+                    let ring = tab_focus_ring(
+                        element_id::scoped(&base, item.key.clone()),
+                        focused && keyboard_focus && !disabled,
                         px(0.),
-                        Vec::new(),
+                        window,
                         cx,
                     );
+                    let mut tab = tab.children(ring);
                     if !active && !disabled {
                         if hover_fill {
                             let radius = crate::util::control_radius(cx);
@@ -1911,6 +1971,7 @@ impl RenderOnce for Tabs {
                         .when(vertical, |panel| panel.flex_auto().min_w(px(0.)))
                         .when(vertical, |panel| panel.ml(px(16.)))
                         .when(!vertical, |panel| panel.mt(px(16.)))
+                        .map(|panel| crate::util::apply_sx(panel, &self.panel_sx))
                         .track_focus(&panel_focus)
                         .on_key_down(move |event, window, cx| {
                             if event.keystroke.key != "tab" {
@@ -1974,7 +2035,7 @@ impl RenderOnce for Tabs {
                         // on the comment above the box, and an id plus a role
                         // pushed the `.p(..)` out of that window.
                         .id(element_id::scoped(&base, "tabpanel"))
-                        .a11y_named(a11y::Role::TabPanel, &panel_name),
+                        .map(|el| a11y::observe(el, cx, Some(&panel_focus), |el| el.a11y_named(a11y::Role::TabPanel, &panel_name))),
                 );
             }
         }

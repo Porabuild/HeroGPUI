@@ -514,8 +514,8 @@ impl RenderOnce for Drawer {
             // `Modal`/`ModalOverlay` around a `Dialog`, so
             // `react-aria/.../dialog/useDialog.js` gives it the same
             // `role="dialog"` named by the composed `Heading`.
-            .id(element_id::scoped(&self.id, "dialog"))
-            .a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))
+            .id(element_id::scoped(&self.id, "dialog")).track_focus(&focus_handle)
+            .map(|el| a11y::observe(el, cx, Some(&focus_handle), |el| el.a11y_named(a11y::Role::Dialog, &a11y::Name::maybe(self.title.clone()))))
             .relative()
             .flex()
             .flex_col()
@@ -595,24 +595,25 @@ impl RenderOnce for Drawer {
             // while a plain `Div` has no hitbox. Mark only that stateful div
             // shape as an interactive footer descendant; ordinary full-width
             // content remains on the drawer drag surface.
-            let footer_content = gpui::div().flex().items_center().gap(px(8.)).children(
-                self.footer.into_iter().map(|(child, interactive)| {
-                    if interactive {
-                        gpui::div()
-                            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
-                                cx.stop_propagation();
-                            })
-                            .child(child)
-                            .into_any_element()
-                    } else {
-                        gpui::div().child(child).into_any_element()
-                    }
-                }),
-            );
+            // A shrink-to-fit wrapper resolves a full-width button against its
+            // label. Let ordinary actions size against the footer itself.
+            let footer_content = self.footer.into_iter().map(|(child, interactive)| {
+                if interactive {
+                    gpui::div()
+                        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| {
+                            cx.stop_propagation();
+                        })
+                        .child(child)
+                        .into_any_element()
+                } else {
+                    child
+                }
+            });
             let mut footer = gpui::div()
                 .flex()
                 .items_center()
                 .justify_end()
+                .gap(px(8.))
                 .when(has_header || has_body, |f| f.mt(px(20.)));
             if self.is_dismissible {
                 let axis = self.placement;
@@ -638,7 +639,7 @@ impl RenderOnce for Drawer {
                     },
                 );
             }
-            panel = panel.child(footer.child(footer_content));
+            panel = panel.child(footer.children(footer_content));
         }
 
         // For Top the composed handles follow the footer — v3's `--top`
@@ -738,10 +739,7 @@ impl RenderOnce for Drawer {
         };
 
         // `Tab` cycles the drawer's own controls; see `util::trap_tab`.
-        let mut overlay = crate::util::trap_tab(
-            gpui::div().absolute().inset_0().track_focus(&focus_handle),
-            &focus_handle,
-        );
+        let mut overlay = crate::util::trap_tab(gpui::div().absolute().inset_0(), &focus_handle);
         if let Some(on_escape) = keyboard_dismiss {
             overlay = crate::util::dismiss_on_escape_with_token(
                 overlay,

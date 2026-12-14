@@ -3,31 +3,35 @@
 
 use super::*;
 
+fn separator_links(id: &'static str) -> gpui::Div {
+    gpui::div()
+        .flex()
+        .items_center()
+        .gap(px(16.))
+        .h(px(20.))
+        .font_family(crate::app::BODY_FONT)
+        .text_size(px(16.))
+        .line_height(px(24.))
+        .child(BodyCopy(gpui::div().child("Blog")))
+        .child(
+            h::Separator::new()
+                .id((id, 0usize))
+                .orientation(Orientation::Vertical),
+        )
+        .child(BodyCopy(gpui::div().child("Docs")))
+        .child(
+            h::Separator::new()
+                .id((id, 1usize))
+                .orientation(Orientation::Vertical),
+        )
+        .child(BodyCopy(gpui::div().child("Source")))
+}
+
 impl Gallery {
     // Layout
     // -----------------------------------------------------------------------
 
     pub fn page_card(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let card = |variant: h::CardVariant| {
-            h::Card::new()
-                .variant(variant)
-                .w(px(260.))
-                .radius(px(4.))
-                .child(
-                    h::CardHeader::new()
-                        .child(h::CardTitle::new().child("Daily report"))
-                        .child(h::CardDescription::new().child("Traffic summary for the week")),
-                )
-                .child(h::CardContent::new().child("Sessions are up 12% week over week."))
-                .child(
-                    h::CardFooter::new().child(
-                        h::Button::new(el_id(format!("card-{variant:?}-cta")))
-                            .label("View")
-                            .size(Size::Sm)
-                            .variant(Variant::Tertiary),
-                    ),
-                )
-        };
         component_doc_page!(
             "Card",
             crate::pages::Page::Card.description(),
@@ -79,7 +83,62 @@ impl Gallery {
                     "Variants",
                     specimen_body(
                         "card-variants",
-                        row(h::CardVariant::ALL.iter().map(|v| card(*v)).els()),
+                        gpui::div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(16.))
+                            .children(
+                                [
+                                    (
+                                        h::CardVariant::Transparent,
+                                        "Minimal prominence with transparent background",
+                                        "Use for less important content or nested cards"
+                                    ),
+                                    (
+                                        h::CardVariant::Default,
+                                        "Standard card appearance (bg-surface)",
+                                        "The default card variant for most use cases"
+                                    ),
+                                    (
+                                        h::CardVariant::Secondary,
+                                        "Medium prominence (bg-surface-secondary)",
+                                        "Use to draw moderate attention"
+                                    ),
+                                    (
+                                        h::CardVariant::Tertiary,
+                                        "Higher prominence (bg-surface-tertiary)",
+                                        "Use for primary or featured content"
+                                    ),
+                                ]
+                                .into_iter()
+                                .map(
+                                    |(variant, description, content)| {
+                                        h::Card::new()
+                                            .variant(variant)
+                                            .w(px(320.))
+                                            .child(
+                                                h::CardHeader::new()
+                                                    .child(
+                                                        h::CardTitle::new().child(variant.label()),
+                                                    )
+                                                    .child(
+                                                        h::CardDescription::new()
+                                                            .child(description),
+                                                    ),
+                                            )
+                                            .child(
+                                                h::CardContent::new().child(
+                                                    gpui::div()
+                                                        .text_size(px(16.))
+                                                        .line_height(px(24.))
+                                                        .font_family(crate::app::BODY_FONT)
+                                                        .child(content),
+                                                ),
+                                            )
+                                    }
+                                )
+                            )
+                            .into_any_element(),
                         cx
                     ),
                 ),
@@ -173,38 +232,74 @@ impl Gallery {
                     "With Form",
                     specimen_body(
                         "card-form",
-                        row(vec![h::Card::new()
-                            .w(px(320.))
-                            .child(h::CardHeader::new().child(h::CardTitle::new().child("Sign in")))
-                            .child(
-                                h::CardContent::new().child(
-                                    gpui::div()
-                                        .flex()
-                                        .flex_col()
-                                        .gap(px(12.))
-                                        .child(
-                                            h::TextField::new(self.demo_text("card-email", "", cx))
-                                                .label("Email")
-                                                .input_type(h::InputType::Email)
-                                                .full_width(),
-                                        )
-                                        .child(
-                                            h::TextField::new(self.demo_text(
-                                                "card-password",
-                                                "",
-                                                cx
-                                            ))
-                                            .label("Password")
-                                            .input_type(h::InputType::Password)
-                                            .full_width(),
+                        {
+                            let email = self.demo_text("card-email", "", cx);
+                            let password = self.demo_text("card-password", "", cx);
+                            let form = h::Form::new()
+                                .field(h::FormField::text(email.clone()).name("email"))
+                                .field(h::FormField::text(password.clone()).name("password"))
+                                .on_submit(|_, _, cx| {
+                                    h::Toast::new("Form submitted successfully!")
+                                        .push(Some(std::time::Duration::from_secs(4)), cx);
+                                });
+                            let submit = form.submit_handler();
+                            h::Card::new()
+                                .w(px(448.))
+                                .max_w_full()
+                                .child(
+                                    h::CardHeader::new()
+                                        .child(h::CardTitle::new().child("Login"))
+                                        .child(h::CardDescription::new().child(
+                                            "Enter your credentials to access your account",
+                                        )),
+                                )
+                                .child(
+                                    form.child(
+                                        h::CardContent::new().child(
+                                            gpui::div()
+                                                .flex()
+                                                .flex_col()
+                                                .gap(px(16.))
+                                                .child(
+                                                    h::TextField::new(email)
+                                                        .name("email")
+                                                        .label("Email")
+                                                        .placeholder("email@example.com")
+                                                        .variant(FieldVariant::Secondary)
+                                                        .input_type(h::InputType::Email)
+                                                        .full_width(),
+                                                )
+                                                .child(
+                                                    h::TextField::new(password)
+                                                        .name("password")
+                                                        .label("Password")
+                                                        .placeholder("••••••••")
+                                                        .variant(FieldVariant::Secondary)
+                                                        .input_type(h::InputType::Password)
+                                                        .full_width(),
+                                                ),
                                         ),
-                                ),
-                            )
-                            .child(
-                                h::CardFooter::new()
-                                    .child(h::Button::new("card-signin").label("Sign in")),
-                            )
-                            .into_any_element()]),
+                                    )
+                                    .child(
+                                        h::CardFooter::new()
+                                            .sx(|el| el.flex_col().gap(px(8.)))
+                                            .child(
+                                                h::Button::new("card-signin")
+                                                    .label("Sign In")
+                                                    .full_width(true)
+                                                    .on_press(move |_, w, cx| submit(w, cx)),
+                                            )
+                                            .child(
+                                                h::Link::new("card-forgot")
+                                                    .label("Forgot password?")
+                                                    .sx(|el| {
+                                                        el.text_size(px(14.)).line_height(px(20.))
+                                                    }),
+                                            ),
+                                    ),
+                                )
+                                .into_any_element()
+                        },
                         cx
                     ),
                 ),
@@ -224,82 +319,52 @@ impl Gallery {
                     // v3's basic separator sits in a `max-w-md` column between
                     // a heading block and a `Blog | Docs | Source` row.
                     gpui::div()
-                        .max_w(px(448.))
-                        .flex()
-                        .flex_col()
-                        .child(
-                            gpui::div()
-                                .flex()
-                                .flex_col()
-                                .gap(px(4.))
-                                .child(
-                                    gpui::div()
-                                        .text_size(px(16.))
-                                        .font_weight(gpui::FontWeight::MEDIUM)
-                                        .child("HeroUI v3 Components"),
-                                )
-                                .child(
-                                    gpui::div()
-                                        .text_size(px(14.))
-                                        .text_color(cx.colors().muted)
-                                        .child("Beautiful, fast and modern React UI library."),
-                                ),
-                        )
-                        .child(h::Separator::new().my(px(16.)))
-                        .child(
-                            gpui::div()
-                                .flex()
-                                .items_center()
-                                .gap(px(16.))
-                                .h(px(20.))
-                                .text_size(px(14.))
-                                .child("Blog")
-                                .child(h::Separator::new().orientation(Orientation::Vertical))
-                                .child("Docs")
-                                .child(h::Separator::new().orientation(Orientation::Vertical))
-                                .child("Source"),
-                        )
+                        .max_w(px(448.)).flex().flex_col()
+                        .font_family(crate::app::FONT_FAMILY).text_size(px(16.)).line_height(px(24.))
+                        .child(gpui::div().flex().flex_col().gap(px(4.))
+                            .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
+                                .child("HeroUI v3 Components"))
+                            .child(BodyCopy(gpui::div().child("Beautiful, fast and modern React UI library."))))
+                        .child(h::Separator::new().id("separator-intro").my(px(16.)))
+                        .child(separator_links("separator-links"))
                         .into_any_element(),
                 ),
                 (
                     "Variants",
-                    col(h::SeparatorVariant::ALL
-                        .iter()
-                        .flat_map(|v| {
-                            vec![
-                                gpui::div()
-                                    .text_size(px(12.))
-                                    .text_color(cx.colors().muted)
-                                    .child(v.label())
-                                    .into_any_element(),
-                                h::Separator::new().variant(*v).into_any_element(),
-                            ]
-                        })
-                        .collect()),
+                    gpui::div().flex().flex_col().items_center().gap(px(12.))
+                        .max_w(px(448.)).font_family(crate::app::BODY_FONT).text_size(px(16.)).line_height(px(24.))
+                        .children(h::SeparatorVariant::ALL.iter().enumerate().flat_map(|(index, v)| [
+                            BodyCopy(gpui::div().child(format!("{} Variant", v.label()))).into_any_element(),
+                            h::Separator::new().id(("separator-variant", index)).variant(*v).into_any_element(),
+                        ])).into_any_element(),
                 ),
                 (
                     "With Surface",
-                    col(vec![h::Surface::new()
-                        .padding(px(20.))
-                        .gap(px(12.))
-                        .child(gpui::div().child("Notifications"))
-                        .child(h::Separator::new())
-                        .child(gpui::div().child("Privacy"))
-                        .into_any_element()]),
+                    gpui::div().id("separator-surfaces").flex().flex_col().gap(px(32.))
+                        .w(px(320.)).max_w_full().max_h_full().overflow_y_scroll()
+                        .children([
+                            ("Default Surface", h::SurfaceVariant::Default, h::SeparatorVariant::Default),
+                            ("Secondary Surface", h::SurfaceVariant::Secondary, h::SeparatorVariant::Secondary),
+                            ("Tertiary Surface", h::SurfaceVariant::Tertiary, h::SeparatorVariant::Tertiary),
+                            ("Transparent Surface", h::SurfaceVariant::Transparent, h::SeparatorVariant::Default),
+                        ].into_iter().enumerate().map(|(index, (label, variant, rule))| {
+                            let border = cx.colors().border;
+                            h::Surface::new().variant(variant).padding(px(24.)).gap(px(12.))
+                                .sx(move |el| el.w_full().flex_shrink_0().rounded(px(24.))
+                                    .when(variant == h::SurfaceVariant::Transparent, |el| {
+                                        el.border_1().border_color(border)
+                                    }))
+                                .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                                    .text_color(cx.colors().foreground).child(label))
+                                .child(h::Separator::new().id(("separator-surface", index)).variant(rule))
+                                .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                    .text_color(cx.colors().muted).child("Surface Content"))
+                        })).into_any_element(),
                 ),
                 (
                     "Vertical",
-                    row(vec![gpui::div()
-                        .flex()
-                        .items_center()
-                        .gap(px(12.))
-                        .h(px(24.))
-                        .child("Docs")
-                        .child(h::Separator::new().orientation(Orientation::Vertical))
-                        .child("Blog")
-                        .child(h::Separator::new().orientation(Orientation::Vertical))
-                        .child("Support")
-                        .into_any_element()]),
+                    separator_links("separator-vertical").into_any_element(),
                 ),
                 (
                     "With Content",
@@ -337,12 +402,12 @@ impl Gallery {
                                                     .child(subtitle),
                                             ),
                                     )
-                                    .when(index < 2, |el| el.child(h::Separator::new().my(px(16.))))
+                                    .when(index < 2, |el| el.child(h::Separator::new().id(("separator-content", index)).my(px(16.))))
                             }),
                         )
                         .into_any_element()]),
                 ),
-                ("Decorative", "Native separators are visual only: the pinned AccessKit version has no separator role.", col(vec![gpui::div()
+                ("Decorative", "Omitting the id keeps this rule decorative in the web gallery. Native AccessKit has no separator role.", col(vec![gpui::div()
                     .w(px(320.))
                     .child(h::Separator::new())
                     .into_any_element()])),
@@ -442,26 +507,6 @@ impl Gallery {
     }
 
     pub fn page_surface(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
-        let panel = |variant: h::SurfaceVariant| {
-            h::Surface::new()
-                .variant(variant)
-                // The upstream examples dress their skeletons through
-                // className (`p-6`, `gap-3`, plus `rounded-3xl`/borders).
-                // className customization stays unavailable, so the demo's
-                // paddings/gaps only exercise the layout knobs this port's
-                // Surface builders expose.
-                .padding(px(24.))
-                .gap(px(12.))
-                .child(h::Typography::heading(6, "Surface content").into_any_element())
-                .child(
-                    h::Typography::paragraph(
-                        h::ParagraphSize::Sm,
-                        "Nested content inherits the surface foreground.",
-                    )
-                    .color(h::TextColor::Muted)
-                    .into_any_element(),
-                )
-        };
         component_doc_page!(
             "Surface",
             crate::pages::Page::Surface.description(),
@@ -469,61 +514,77 @@ impl Gallery {
             vec![
                 (
                     "Usage",
-                    // v3: `flex min-w-[320px] flex-col gap-3 rounded-3xl p-6`
-                    // on the default variant, an `h3` and a muted `p` inside.
-                    col(vec![h::Surface::new()
+                    h::Surface::new()
                         .padding(px(24.))
                         .gap(px(12.))
-                        .sx(|el| el.min_w(px(320.)).rounded(px(24.)))
-                        .child(
-                            gpui::div()
-                                .text_size(px(16.))
-                                .font_weight(gpui::FontWeight::SEMIBOLD)
-                                .text_color(cx.colors().foreground)
-                                .child("Surface Content"),
-                        )
-                        .child(
-                            gpui::div()
-                                .text_size(px(14.))
-                                .text_color(cx.colors().muted)
-                                .child(
-                                    "This is a default surface variant. It uses bg-surface \
-                                     styling.",
-                                ),
-                        )
-                        .into_any_element()]),
+                        .sx(|el| el.min_w(px(320.)).max_w_full().rounded(px(24.)))
+                        .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                            .font_weight(gpui::FontWeight::SEMIBOLD)
+                            .text_color(cx.colors().foreground)
+                            .child("Surface Content"))
+                        .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                            .text_color(cx.colors().muted)
+                            .child("This is a default surface variant. It uses bg-surface styling."))
+                        .into_any_element(),
                 ),
                 (
                     "Variants",
-                    col(vec![
-                        panel(h::SurfaceVariant::Default).into_any_element(),
-                        panel(h::SurfaceVariant::Secondary).into_any_element(),
-                        panel(h::SurfaceVariant::Tertiary).into_any_element(),
-                        panel(h::SurfaceVariant::Transparent).into_any_element(),
-                    ]),
+                    gpui::div().id("surface-variants").flex().flex_col().gap(px(16.))
+                        .max_w_full().max_h_full().overflow_y_scroll()
+                        .children([
+                            ("Default", h::SurfaceVariant::Default,
+                                "This is a default surface variant. It uses bg-surface styling."),
+                            ("Secondary", h::SurfaceVariant::Secondary,
+                                "This is a secondary surface variant. It uses bg-surface-secondary styling."),
+                            ("Tertiary", h::SurfaceVariant::Tertiary,
+                                "This is a tertiary surface variant. It uses bg-surface-tertiary styling."),
+                            ("Transparent", h::SurfaceVariant::Transparent,
+                                "This is a transparent surface variant. It has no background, suitable for overlays and cards with custom backgrounds."),
+                        ].into_iter().map(|(label, variant, description)| {
+                            let border = cx.colors().border;
+                            gpui::div().flex().flex_col().flex_shrink_0().gap(px(8.))
+                                .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                    .font_weight(gpui::FontWeight::MEDIUM)
+                                    .text_color(cx.colors().muted)
+                                    .child(label))
+                                .child(h::Surface::new()
+                                    .variant(variant)
+                                    .padding(px(24.))
+                                    .gap(px(12.))
+                                    .sx(move |el| el.min_w(px(320.)).rounded(px(24.))
+                                        .when(variant == h::SurfaceVariant::Transparent, |el| {
+                                            el.border_1().border_color(border)
+                                        }))
+                                    .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                                        .font_weight(gpui::FontWeight::SEMIBOLD)
+                                        .text_color(cx.colors().foreground)
+                                        .child("Surface Content"))
+                                    .child(gpui::div().text_size(px(14.)).line_height(px(20.))
+                                        .text_color(cx.colors().muted).child(description)))
+                        }))
+                        .into_any_element(),
                 ),
                 (
                     "With Form Components",
-                    field_col(vec![h::Surface::new()
-                        // Same as the variants panel: upstream adds its
-                        // `p-6` + `gap-4` through className; these explicit
-                        // paddings/gaps exercise the port's own layout
-                        // knobs, and no radius/border is re-added here.
+                    h::Surface::new()
+                        .sx(|el| el.w(px(320.)).max_w_full().rounded(px(24.)))
                         .padding(px(24.))
                         .gap(px(16.))
                         .child(
                             h::Input::new(self.input_name.clone())
-                                .placeholder("Secondary input")
-                                .variant(FieldVariant::Secondary),
+                                .aria_label("Input with secondary variant")
+                                .placeholder("Input with secondary variant")
+                                .variant(FieldVariant::Secondary)
+                                .full_width(),
                         )
                         .child(
                             h::TextArea::new(self.input_bio.clone())
-                                .placeholder("Secondary text area")
+                                .aria_label("TextArea with secondary variant")
+                                .placeholder("TextArea with secondary variant")
                                 .variant(FieldVariant::Secondary)
-                                .full_width()
-                                .rows(3),
+                                .full_width(),
                         )
-                        .into_any_element()]),
+                        .into_any_element(),
                 ),
             ],
             cx,
@@ -536,10 +597,12 @@ impl Gallery {
                 // Names the instance: the toolbar's keyed focus state is per
                 // id, and three toolbars share this page.
                 .id(el_id(format!("toolbar-{key}")))
+                .label("Text formatting")
                 .is_attached(attached)
                 .orientation(orientation)
                 .child(
                     h::ToggleButtonGroup::new(el_id(format!("toolbar-toggle-{key}")))
+                        .aria_label("Text style")
                         .selection_mode(SelectionMode::Multiple)
                         .separators(true)
                         .child_toggle(
@@ -576,6 +639,7 @@ impl Gallery {
                         .label("Text formatting")
                         .child(
                             h::ToggleButtonGroup::new("tb-usage-styles")
+                                .aria_label("Text style")
                                 .selection_mode(SelectionMode::Multiple)
                                 .separators(true)
                                 .child_toggle(
@@ -644,6 +708,7 @@ impl Gallery {
                     "With ButtonGroup",
                     col(vec![h::Toolbar::new()
                         .id("tb-button-group")
+                        .label("Text alignment")
                         .child(
                             h::ButtonGroup::new()
                                 .variant(Variant::Secondary)

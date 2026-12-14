@@ -408,7 +408,11 @@ impl RenderOnce for HoverCard {
         let card_opener = opener;
         let card = div()
             .id(element_id::scoped(&base, "card"))
-            .a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+            .map(|el| {
+                a11y::observe(el, cx, None, |el| {
+                    el.a11y_named(a11y::Role::Group, &a11y::Name::maybe(self.label.clone()))
+                })
+            })
             .relative()
             .flex()
             .flex_col()

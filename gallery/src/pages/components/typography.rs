@@ -30,6 +30,15 @@ impl Gallery {
                 .child(h::KbdContent::new().child(letter))
                 .into_any_element()
         };
+        let spaced_rows = |rows: Vec<AnyElement>| {
+            gpui::div()
+                .flex()
+                .flex_col()
+                .items_start()
+                .gap(px(16.))
+                .children(rows)
+                .into_any_element()
+        };
         // v3's inline `{" "}` joins have no inline flow in gpui, so each prose
         // line is a wrapping items-center row with the word-space gap.
         let prose = |children: Vec<AnyElement>| {
@@ -37,7 +46,7 @@ impl Gallery {
                 .flex()
                 .flex_wrap()
                 .items_center()
-                .gap(px(4.))
+                .gap_x(px(3.))
                 .text_size(px(14.))
                 .children(children)
                 .into_any_element()
@@ -64,7 +73,7 @@ impl Gallery {
                 ),
                 (
                     "Variants",
-                    col(vec![
+                    spaced_rows(vec![
                         gpui::div()
                             .flex()
                             .items_center()
@@ -120,7 +129,7 @@ impl Gallery {
                 ),
                 (
                     "Navigation Keys",
-                    col(vec![
+                    spaced_rows(vec![
                         gpui::div()
                             .flex()
                             .items_center()
@@ -155,7 +164,7 @@ impl Gallery {
                 ),
                 (
                     "Inline Usage",
-                    col(vec![
+                    spaced_rows(vec![
                         prose(vec![
                             word("Press"),
                             content("Esc"),
@@ -329,6 +338,24 @@ impl Gallery {
             ),
         ];
         let muted = cx.colors().muted;
+        // Like the scale samples, allow the space at a line break to hang
+        // outside the column. The final space keeps the last word subject
+        // to the same width limit as every other word.
+        let text = cx.text_system();
+        let body_space = text.layout_width(
+            text.resolve_font(&gpui::font(crate::app::BODY_FONT)),
+            h::TypographyType::Body.metrics().0,
+            ' ',
+        );
+        let paragraph = |copy: &'static str| {
+            BodyCopy(
+                gpui::div().flex().flex_col().child(
+                    h::Typography::paragraph(h::ParagraphSize::Base, format!("{copy} "))
+                        .font_family(crate::app::BODY_FONT)
+                        .sx(|el| el.mr(-body_space)),
+                ),
+            )
+        };
         component_doc_page!(
             "Typography",
             crate::pages::Page::Typography.description(),
@@ -349,11 +376,9 @@ impl Gallery {
                         h::Typography::new("Small heading")
                             .kind(h::TypographyType::H4).font_family(crate::app::HEADING_FONT)
                             .into_any_element(),
-                        h::Typography::new(
-                            "HeroUI Typography uses React Aria Components Text as the \
+                        paragraph("HeroUI Typography uses React Aria Components Text as the \
                              primitive, with semantic typography types and render-prop \
-                             polymorphism.",
-                        ).font_family(crate::app::BODY_FONT)
+                             polymorphism.")
                         .into_any_element(),
                         h::Typography::new("Smaller muted body copy for secondary descriptions.")
                             .kind(h::TypographyType::BodySm)
@@ -368,7 +393,7 @@ impl Gallery {
                     "Scale",
                     gpui::div()
                         .id("typography-scale")
-                        .flex().flex_col().w_full().min_h_0().overflow_y_scroll()
+                        .flex().flex_col().w_full().min_h_0().overflow_scroll()
                         .children(scale.iter().enumerate().map(|(i, (kind, name, meta, sample))| {
                             let family = match kind {
                                 h::TypographyType::Code => crate::app::MONO_FONT,
@@ -376,23 +401,36 @@ impl Gallery {
                                 h::TypographyType::BodySm | h::TypographyType::BodyXs => crate::app::FONT_FAMILY,
                                 _ => crate::app::HEADING_FONT,
                             };
-                            gpui::div().flex().flex_wrap().flex_shrink_0()
-                                .items_center().gap_x(px(32.)).gap_y(px(8.)).py(px(20.))
+                            // GPUI counts the space after a word before deciding
+                            // to wrap it. CSS discards that space at the break.
+                            // Reserve one measured space beyond the column, and
+                            // give the last word the same fit test as the others.
+                            let (sample, hanging_space) = if matches!(kind, h::TypographyType::H1 | h::TypographyType::H2 | h::TypographyType::H3 | h::TypographyType::H4 | h::TypographyType::H5 | h::TypographyType::H6) {
+                                let mut font = gpui::font(family);
+                                font.weight = gpui::FontWeight::SEMIBOLD;
+                                let text = cx.text_system();
+                                let space = text.layout_width(text.resolve_font(&font), kind.metrics().0, ' ');
+                                (format!("{sample} "), space)
+                            } else {
+                                (sample.to_string(), px(0.))
+                            };
+                            // The tagged grid keeps the 160px metadata column even
+                            // on phones. Only the sample wraps, after the 32px gap.
+                            gpui::div().flex().flex_shrink_0().min_w(px(360.))
+                                .items_center().gap_x(px(32.)).py(px(20.))
                                 .when(i > 0, |row| row.border_t_1().border_color(cx.colors().border))
                                 .child(gpui::div().w(px(160.)).flex_shrink_0().flex().flex_col().gap(px(2.))
                                     .child(gpui::div().text_size(px(14.)).line_height(px(20.)).font_weight(gpui::FontWeight::SEMIBOLD).child(*name))
                                     .child(gpui::div().text_size(px(12.)).line_height(px(16.)).whitespace_nowrap().text_color(muted).child(*meta)))
-                                .child(h::Typography::new(*sample).kind(*kind).font_family(family)
-                                    .sx(|el| el.flex_1().flex_basis(px(240.)).min_w_0()))
+                                .child(h::Typography::new(sample).kind(*kind).font_family(family)
+                                    .sx(|el| el.flex_1().min_w_0().mr(-hanging_space)))
                         })).into_any_element(),
                 ),
                 (
                     "Primitives",
                     wide_col(vec![
                         h::Typography::heading(1, "Dashboard").font_family(crate::app::HEADING_FONT).into_any_element(),
-                        h::Typography::paragraph(h::ParagraphSize::Base,
-                            "Convenience primitives are thin wrappers over Typography, so you can choose explicit composition without learning a second styling system.")
-                            .font_family(crate::app::BODY_FONT).into_any_element(),
+                        paragraph("Convenience primitives are thin wrappers over Typography, so you can choose explicit composition without learning a second styling system.").into_any_element(),
                         h::Typography::paragraph(h::ParagraphSize::Sm,
                             "Paragraph supports base, sm, and xs sizes.")
                             .color(h::TextColor::Muted).into_any_element(),
@@ -404,20 +442,18 @@ impl Gallery {
                     h::Prose::new()
                         .sx(|el| el.w_full().max_w(px(576.)).flex().flex_col().gap(px(12.)))
                         .child(h::Typography::heading(1, "Prose title").font_family(crate::app::HEADING_FONT))
-                        .child(h::Typography::paragraph(h::ParagraphSize::Base,
-                            "Prose is for authored content where the markup is already semantic and HeroUI applies the default typography rhythm.")
-                            .font_family(crate::app::BODY_FONT))
+                        .child(paragraph("Prose is for authored content where the markup is already semantic and HeroUI applies the default typography rhythm."))
                         .child(h::Typography::heading(2, "Section title").font_family(crate::app::HEADING_FONT))
                         .child(
-                            gpui::div().flex().flex_wrap().items_center().gap_x(px(4.))
+                            BodyCopy(gpui::div().flex().flex_wrap().items_center().gap_x(px(4.))
                                 .children("Inline code like render receives the same code treatment as the Typography primitive."
                                     .split_whitespace().map(|word| {
                                         if word == "render" {
-                                            h::Typography::code(word)
+                                            h::Typography::code(word).sx(|el| el.py_0().relative().top(px(1.)))
                                         } else {
                                             h::Typography::new(word).font_family(crate::app::BODY_FONT)
                                         }
-                                    })),
+                                    }))),
                         )
                         .into_any_element(),
                 ),
@@ -425,8 +461,7 @@ impl Gallery {
                     "Render Props", "In GPUI the parent supplies semantics separately from the visual type.",
                     wide_col(vec![
                         h::Typography::heading(1, "H1 visual style, h2 semantic element").font_family(crate::app::HEADING_FONT).into_any_element(),
-                        h::Typography::new("The render prop can swap the underlying element while preserving HeroUI props and styles.")
-                            .font_family(crate::app::BODY_FONT).into_any_element(),
+                        paragraph("The render prop can swap the underlying element while preserving HeroUI props and styles.").into_any_element(),
                     ]),
                 ),
                 (
