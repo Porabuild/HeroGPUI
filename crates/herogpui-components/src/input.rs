@@ -3612,6 +3612,10 @@ pub struct SearchField {
     /// `validationBehavior` — forwarded to the inner `Input`.
     validation_behavior: Option<crate::form::ValidationBehavior>,
     label: Option<SharedString>,
+    /// `aria-label` — the explicit accessible name, forwarded to the inner
+    /// `Input` so a label-less search field (v3's professions picker) still
+    /// announces what it searches for.
+    aria_label: Option<SharedString>,
     placeholder: SharedString,
     /// Whether `placeholder` came from the caller; otherwise render uses
     /// the localized default (`i18n::UiString::Search`).
@@ -3673,6 +3677,7 @@ impl SearchField {
             value: None,
             validation_behavior: None,
             label: None,
+            aria_label: None,
             placeholder: "Search".into(),
             placeholder_is_set: false,
             description: None,
@@ -3704,6 +3709,13 @@ impl SearchField {
     /// Sets the visible label.
     pub fn label(mut self, text: impl Into<SharedString>) -> Self {
         self.label = Some(text.into());
+        self
+    }
+
+    /// `aria-label` — see [`Input::aria_label`]. Wins over the label-derived
+    /// accessible name without drawing a visible label.
+    pub fn aria_label(mut self, text: impl Into<SharedString>) -> Self {
+        self.aria_label = Some(text.into());
         self
     }
 
@@ -3981,6 +3993,9 @@ impl RenderOnce for SearchField {
         }
         if let Some(label) = self.label {
             input = input.label(label);
+        }
+        if let Some(label) = self.aria_label {
+            input = input.aria_label(label);
         }
         if let Some(description) = self.description {
             input = input.description(description);

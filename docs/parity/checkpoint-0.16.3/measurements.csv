@@ -143,3 +143,4 @@ batch,before,after,example,viewport,theme,hero_mac_before,hero_mac_after,hero_we
 190,725a708e,9b98585d,sheet/professions-picker,360x640,light,258373,256149,386366,384142,176795,176795
 190,725a708e,9b98585d,sheet/snap-points-sequential,360x640,dark,97857,97857,207038,207038,138123,138123
 190,725a708e,9b98585d,sheet/snap-points-sequential,360x640,light,98909,98909,208623,208623,140744,140744
+191,9b98585d,21d4d4cd,sheet/professions-picker,1024x681,light,255945,255945,383938,383938,176795,176795
