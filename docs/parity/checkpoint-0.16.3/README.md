@@ -127,3 +127,7 @@ Two VMs are available on this Mac via SwiftVM (`swiftvm list`): `Poracode Window
 
 - **Linux (arm64):** Rust 1.100.1 toolchain present; GPUI 0.3.0 in the offline registry cache. `cargo test -p herogpui-components --offline` passes all suites (12 binaries). Full-workspace/gallery builds are blocked in this VM: `yeslogic-fontconfig-sys` needs `libfontconfig1-dev`, which is not installed and cannot be fetched (VM has no external network). Copying the tree via macOS `tar` also drops `._*` AppleDouble files that trip `icon::every_asset_file_has_a_variant` — remove them after unpack (`find . -name '._*' -delete`).
 - **Windows:** VM is at a logged-out screen; `swiftvm exec` requires a logged-in session ("Nobody is logged in at the screen"), so Windows verification is blocked until someone logs in at the guest screen. No credentials were guessed.
+
+### SwiftVM follow-up (2026-12-14, later)
+
+Linux VM unblocked by installing host-downloaded dev packages (fontconfig/freetype2/zlib/libpng/libbrotli/libexpat/libxcb-xkb/libxkbcommon-x11): `cargo test --workspace --offline` on Rust 1.100.1 arm64 passes every binary, including the gallery lib tests. Windows VM remains at a logged-out screen; no credentials were available, so Windows verification is still pending a guest login.
