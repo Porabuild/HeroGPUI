@@ -30285,7 +30285,7 @@
     "sha256": "4b475ba6eb4ef240e23709da69206bac5e75a2f9112296d27533da103fe67cf0"
   },
   "source_snapshot": {
-    "sha256": "f188c81ea657503383c499cf3fb209fdb48839b5f9e8e51f76b1528ce2d693e8",
+    "sha256": "2b339ad5bc51bfc480c8e0df0540926037a2998d7f015a2b419898e4b626320d",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -30995,9 +30995,10 @@
       "gallery/assets/herogpui/icons/worker-copy.svg": "3ed79ccf208743138eb06deec0d92ea0fb3beefb3d464decb2856929922b5e60",
       "gallery/assets/herogpui/icons/worker-eye.svg": "f2904cc10d714258cc27ef9f02c8f413a099e88a14aee23e76b4f1d0a15d0868",
       "gallery/assets/herogpui/icons/worker-pencil.svg": "7e985477186ebbe1a3aec9171703ce06f2985e75bd69a01af8d6fe42d004e7fc",
+      "gallery/assets/herogpui/qr-code-native.png": "4b5f6e9f007d19d8c00dd42389505309ae3619e4756d669340d91cf6eb5f4448",
       "gallery/assets/herogpui/sample.png": "da6e1a7c304f5dcfb62ddf211e1a1b56df50399aa6c9b47c940e2d3b92788a32",
       "gallery/src/app.rs": "86121efca9b12ae08fda041704bfc3089f13191bcb1aa0d5665fea2312c9e1c6",
-      "gallery/src/assets.rs": "81be07ec4f8bce87a61f22d0f37842e401b233e3dd98e7a404fbc618f463bdaf",
+      "gallery/src/assets.rs": "80574bfe3266d203dde7be189746802a20bbd23537712389e613e2ef871a3734",
       "gallery/src/control/fixed_clock.rs": "9096c2139e9510c5121a6cb8027f8be6c543815bb9429614770c52e1d39a0ca6",
       "gallery/src/control.rs": "da6654114216c65e0209825e283ac4482e23658f54d7812dbffb4340eccebd4c",
       "gallery/src/highlight.rs": "5a82b332c8dc67b0278f38b4fa7330a28be7fd21c64088edc2afbee7cfc5102b",
@@ -31016,7 +31017,7 @@
       "gallery/src/pages/components/layout.rs": "20177a68b22e2ccb5f6fd9d79ed0308ba872edc9b2ee0a4e0dd2c7acf5280098",
       "gallery/src/pages/components/media.rs": "c50471f0233e33a0b54363b46bf186c190cc54c5815e1e00d7f56331e518ba88",
       "gallery/src/pages/components/mod.rs": "23c5ae8c94f818dcf1273605ca5b03fe4bb9d208723422321176c48efc464968",
-      "gallery/src/pages/components/navigation.rs": "230c4ad45b10412880722143aa0e6c639c2cf0d0da6da77487967dd4970926d3",
+      "gallery/src/pages/components/navigation.rs": "8b4dbd6ca602e8becb410bd8cdbc590b96feaa371ce2622727c89e8a4e918c7e",
       "gallery/src/pages/components/overlays.rs": "0c97b7f68e82bc133736d47a272ab8c606a8589b35090c5c75ba329be12da743",
       "gallery/src/pages/components/pickers.rs": "a0097222992883faa97c16f21cfea3c225828e67ec35cf968a4a536fbaf12d52",
       "gallery/src/pages/components/sheet.rs": "a272813a134540bc830c7bcc3f583ca518119a1939553c81de65cb7988c62d4e",
@@ -31937,7 +31938,7 @@
       "id": "alert-dialog/usage/pointer-full-60",
       "component": "Alert Dialog",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/alert-dialog/default.tsx",
@@ -32021,13 +32022,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "button/usage/pointer-cancel-full-60",
       "component": "Button",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/button/basic.tsx",
@@ -32113,13 +32115,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "button/usage/pointer-full-120",
       "component": "Button",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/button/basic.tsx",
@@ -32203,13 +32206,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "button/usage/pointer-full-60",
       "component": "Button",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/button/basic.tsx",
@@ -32293,13 +32297,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "button/usage/pointer-reduce-60",
       "component": "Button",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/button/basic.tsx",
@@ -32383,13 +32388,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "checkbox/usage/pointer-full-120",
       "component": "Checkbox",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/checkbox/basic.tsx",
@@ -32473,13 +32479,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "checkbox/usage/pointer-full-60",
       "component": "Checkbox",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/checkbox/basic.tsx",
@@ -32563,13 +32570,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "checkbox/usage/pointer-rapid-full-60",
       "component": "Checkbox",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/checkbox/basic.tsx",
@@ -32657,13 +32665,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "checkbox/usage/pointer-reduce-60",
       "component": "Checkbox",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/checkbox/basic.tsx",
@@ -32747,13 +32756,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "close-button/usage/pointer-full-60",
       "component": "Close Button",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/close-button/default.tsx",
@@ -32837,13 +32847,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "color-slider/usage/pointer-full-60",
       "component": "Color Slider",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-slider/basic.tsx",
@@ -32929,13 +32940,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "disclosure/usage/pointer-full-60",
       "component": "Disclosure",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/disclosure/basic.tsx",
@@ -33019,13 +33031,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "drawer/usage/pointer-full-60",
       "component": "Drawer",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/drawer/basic.tsx",
@@ -33109,13 +33122,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "drawer/usage/pointer-reduce-60",
       "component": "Drawer",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/drawer/basic.tsx",
@@ -33199,13 +33213,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "dropdown/usage/pointer-full-60",
       "component": "Dropdown",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/dropdown/default.tsx",
@@ -33289,13 +33304,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "input/usage/pointer-full-60",
       "component": "Input",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/input/basic.tsx",
@@ -33379,13 +33395,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "link/usage/pointer-full-60",
       "component": "Link",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/link/basic.tsx",
@@ -33469,13 +33486,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "modal/usage/pointer-dismiss-full-60",
       "component": "Modal",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/modal/default.tsx",
@@ -33564,13 +33582,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "modal/usage/pointer-full-60",
       "component": "Modal",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/modal/default.tsx",
@@ -33654,13 +33673,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "modal/usage/pointer-reduce-60",
       "component": "Modal",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/modal/default.tsx",
@@ -33744,13 +33764,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/usage/pointer-dismiss-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/basic.tsx",
@@ -33839,13 +33860,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/usage/pointer-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/basic.tsx",
@@ -33929,13 +33951,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "select/usage/pointer-dark-full-60",
       "component": "Select",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/select/default.tsx",
@@ -34019,13 +34042,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "select/usage/pointer-light-full-60",
       "component": "Select",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/select/default.tsx",
@@ -34109,13 +34133,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "sheet/usage/pointer-full-60",
       "component": "Sheet",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/sheet/basic.tsx",
@@ -34199,13 +34224,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "slider/usage/pointer-full-60",
       "component": "Slider",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/slider/default.tsx",
@@ -34291,13 +34317,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "switch/usage/pointer-full-120",
       "component": "Switch",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/switch/basic.tsx",
@@ -34381,13 +34408,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "switch/usage/pointer-full-60",
       "component": "Switch",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/switch/basic.tsx",
@@ -34471,13 +34499,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "switch/usage/pointer-rapid-full-60",
       "component": "Switch",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/switch/basic.tsx",
@@ -34565,13 +34594,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "switch/usage/pointer-reduce-60",
       "component": "Switch",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/switch/basic.tsx",
@@ -34655,13 +34685,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "toggle-button/usage/pointer-full-60",
       "component": "Toggle Button",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/toggle-button/basic.tsx",
@@ -34745,13 +34776,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "toggle-button/usage/pointer-rapid-full-60",
       "component": "Toggle Button",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/toggle-button/basic.tsx",
@@ -34839,13 +34871,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "toggle-button/usage/pointer-reduce-60",
       "component": "Toggle Button",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/toggle-button/basic.tsx",
@@ -34929,13 +34962,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "tooltip/usage/pointer-full-60",
       "component": "Tooltip",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tooltip/basic.tsx",
@@ -35019,13 +35053,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "date-range-picker/usage/pointer-dark-full-60",
       "component": "Date Range Picker",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/date-range-picker/basic.tsx",
@@ -35109,13 +35144,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "date-range-picker/usage/pointer-full-60",
       "component": "Date Range Picker",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/date-range-picker/basic.tsx",
@@ -35199,13 +35235,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "list-box/usage/pointer-dark-full-60",
       "component": "List Box",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/list-box/default.tsx",
@@ -35289,13 +35326,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "list-box/usage/pointer-full-60",
       "component": "List Box",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/list-box/default.tsx",
@@ -35379,13 +35417,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "tag-group/usage/pointer-dark-full-60",
       "component": "Tag Group",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tag-group/basic.tsx",
@@ -35469,13 +35508,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "tag-group/usage/pointer-full-60",
       "component": "Tag Group",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tag-group/basic.tsx",
@@ -35559,13 +35599,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/usage/pointer-full-60",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/basic.tsx",
@@ -35649,13 +35690,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "button-group/usage/pointer-full-60",
       "component": "Button Group",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/button-group/basic.tsx",
@@ -35739,13 +35781,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "color-area/usage/pointer-full-60",
       "component": "Color Area",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-area/basic.tsx",
@@ -35831,13 +35874,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "color-field/usage/pointer-full-60",
       "component": "Color Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-field/basic.tsx",
@@ -35921,13 +35965,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "color-picker/usage/pointer-full-60",
       "component": "Color Picker",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-picker/basic.tsx",
@@ -36011,13 +36056,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "color-swatch-picker/usage/pointer-full-60",
       "component": "Color Swatch Picker",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-swatch-picker/basic.tsx",
@@ -36101,13 +36147,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "combo-box/usage/pointer-full-60",
       "component": "Combo Box",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/combo-box/default.tsx",
@@ -36191,13 +36238,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "date-picker/usage/pointer-full-60",
       "component": "Date Picker",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/date-picker/basic.tsx",
@@ -36281,13 +36329,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "number-field/usage/pointer-full-60",
       "component": "Number Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/number-field/basic.tsx",
@@ -36371,13 +36420,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-circle/indeterminate/loop-full-60",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -36456,13 +36506,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "radio-group/usage/pointer-full-60",
       "component": "Radio Group",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/radio-group/basic.tsx",
@@ -36546,13 +36597,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "search-field/usage/pointer-full-60",
       "component": "Search Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/search-field/basic.tsx",
@@ -36636,13 +36688,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -36749,13 +36802,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "spinner/usage/loop-full-60",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -36834,13 +36888,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "tabs/usage/pointer-full-60",
       "component": "Tabs",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tabs/basic.tsx",
@@ -36924,13 +36979,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "text-field/usage/pointer-full-60",
       "component": "Text Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textfield/basic.tsx",
@@ -37014,13 +37070,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "number-field/usage/pointer-hold-full-60",
       "component": "Number Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/number-field/basic.tsx",
@@ -37104,13 +37161,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "text-area/full-width/pointer-resize-full-60",
       "component": "Text Area",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textarea/full-width.tsx",
@@ -37199,13 +37257,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "tabs/usage/pointer-analytics-full-60",
       "component": "Tabs",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tabs/basic.tsx",
@@ -37295,13 +37354,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "tabs/usage/pointer-analytics-reduce-60",
       "component": "Tabs",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/tabs/basic.tsx",
@@ -37391,13 +37451,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "text-field/controlled/edit-controlled-full-60",
       "component": "Text Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textfield/controlled.tsx",
@@ -37481,13 +37542,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "text-field/controlled/edit-controlled-reduce-60",
       "component": "Text Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textfield/controlled.tsx",
@@ -37571,13 +37633,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "text-field/validation/edit-validation-full-60",
       "component": "Text Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textfield/validation.tsx",
@@ -37665,13 +37728,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "text-field/validation/edit-validation-reduce-60",
       "component": "Text Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/textfield/validation.tsx",
@@ -37759,13 +37823,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "input-otp/usage/edit-usage-full-60",
       "component": "Input OTP",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/input-otp/basic.tsx",
@@ -37847,13 +37912,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "input-otp/usage/edit-usage-reduce-60",
       "component": "Input OTP",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/input-otp/basic.tsx",
@@ -37935,13 +38001,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "alert/usage/pointer-full-60",
       "component": "Alert",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/alert/basic.tsx",
@@ -38025,13 +38092,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "autocomplete/usage/pointer-full-60",
       "component": "Autocomplete",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/autocomplete/default.tsx",
@@ -38115,13 +38183,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "avatar-group/usage/pointer-full-60",
       "component": "AvatarGroup",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/avatar-group/basic.tsx",
@@ -38205,13 +38274,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "avatar/usage/pointer-full-60",
       "component": "Avatar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/avatar/basic.tsx",
@@ -38295,13 +38365,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "badge/usage/pointer-full-60",
       "component": "Badge",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/badge/basic.tsx",
@@ -38385,13 +38456,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "breadcrumbs/usage/pointer-full-60",
       "component": "Breadcrumbs",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/breadcrumbs/basic.tsx",
@@ -38475,13 +38547,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "calendar/usage/pointer-full-60",
       "component": "Calendar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/calendar/basic.tsx",
@@ -38565,13 +38638,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "card/usage/pointer-full-60",
       "component": "Card",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/card/default.tsx",
@@ -38655,13 +38729,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "checkbox-group/usage/pointer-full-60",
       "component": "Checkbox Group",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/checkbox-group/basic.tsx",
@@ -38745,13 +38820,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "chip/usage/pointer-full-60",
       "component": "Chip",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/chip/basic.tsx",
@@ -38835,13 +38911,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "color-swatch/usage/pointer-full-60",
       "component": "Color Swatch",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/color-swatch/basic.tsx",
@@ -38925,13 +39002,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "date-field/usage/pointer-full-60",
       "component": "Date Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/date-field/basic.tsx",
@@ -39015,13 +39093,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "fieldset/usage/pointer-full-60",
       "component": "Fieldset",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/fieldset/basic.tsx",
@@ -39105,13 +39184,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "form/usage/pointer-full-60",
       "component": "Form",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/form/basic.tsx",
@@ -39195,13 +39275,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "input-group/usage/pointer-full-60",
       "component": "Input Group",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/input-group/default.tsx",
@@ -39285,13 +39366,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "kbd/usage/pointer-full-60",
       "component": "Kbd",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/kbd/basic.tsx",
@@ -39375,13 +39457,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "label-messages/usage/pointer-full-60",
       "component": "Label & Messages",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/label/basic.tsx",
@@ -39465,13 +39548,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "meter/usage/pointer-full-60",
       "component": "Meter",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/meter/basic.tsx",
@@ -39555,13 +39639,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "pagination/usage/pointer-full-60",
       "component": "Pagination",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/pagination/basic.tsx",
@@ -39645,13 +39730,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-bar/indeterminate/loop-full-60",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -39730,13 +39816,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "range-calendar/usage/pointer-full-60",
       "component": "Range Calendar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/range-calendar/basic.tsx",
@@ -39820,13 +39907,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "scroll-shadow/usage/pointer-full-60",
       "component": "Scroll Shadow",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/scroll-shadow/default.tsx",
@@ -39910,13 +39998,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "separator/usage/pointer-full-60",
       "component": "Separator",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/separator/basic.tsx",
@@ -40000,13 +40089,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "surface/usage/pointer-full-60",
       "component": "Surface",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/basic.tsx",
@@ -40090,13 +40180,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/usage/pointer-full-60",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/basic.tsx",
@@ -40180,13 +40271,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "time-field/usage/pointer-full-60",
       "component": "Time Field",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/time-field/basic.tsx",
@@ -40270,13 +40362,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "toast/usage/pointer-full-60",
       "component": "Toast",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/toast/default.tsx",
@@ -40360,13 +40453,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "toolbar/usage/pointer-full-60",
       "component": "Toolbar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/toolbar/basic.tsx",
@@ -40450,13 +40544,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "typography/usage/pointer-full-60",
       "component": "Typography",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/typography/default.tsx",
@@ -40540,13 +40635,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-bar/indeterminate/loop-420x240-dark-full-120",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -40625,13 +40721,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-bar/indeterminate/loop-420x240-dark-full-60",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -40710,13 +40807,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-bar/indeterminate/loop-420x240-dark-reduce-60",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -40795,13 +40893,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-bar/indeterminate/loop-420x240-light-full-120",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -40880,13 +40979,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-bar/indeterminate/loop-420x240-light-full-60",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -40965,13 +41065,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-bar/indeterminate/loop-420x240-light-reduce-60",
       "component": "Progress Bar",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-bar/indeterminate.tsx",
@@ -41050,13 +41151,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-circle/indeterminate/loop-420x240-dark-full-120",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -41135,13 +41237,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-circle/indeterminate/loop-420x240-dark-full-60",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -41220,13 +41323,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-circle/indeterminate/loop-420x240-dark-reduce-60",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -41305,13 +41409,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-circle/indeterminate/loop-420x240-light-full-120",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -41390,13 +41495,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-circle/indeterminate/loop-420x240-light-full-60",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -41475,13 +41581,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "progress-circle/indeterminate/loop-420x240-light-reduce-60",
       "component": "Progress Circle",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/progress-circle/indeterminate.tsx",
@@ -41560,13 +41667,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-420x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -41645,13 +41753,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-420x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -41730,13 +41839,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-420x240-dark-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -41815,13 +41925,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-420x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -41900,13 +42011,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-420x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -41985,13 +42097,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-420x240-light-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -42070,13 +42183,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "spinner/usage/loop-420x240-dark-full-120",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -42155,13 +42269,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "spinner/usage/loop-420x240-dark-full-60",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -42240,13 +42355,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "spinner/usage/loop-420x240-dark-reduce-60",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -42325,13 +42441,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "spinner/usage/loop-420x240-light-full-120",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -42410,13 +42527,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "spinner/usage/loop-420x240-light-full-60",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -42495,13 +42613,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "spinner/usage/loop-420x240-light-reduce-60",
       "component": "Spinner",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/spinner/basic.tsx",
@@ -42580,13 +42699,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/with-arrow/pointer-arrow-default-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/with-arrow.tsx",
@@ -42675,13 +42795,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/with-arrow/pointer-arrow-offset-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/with-arrow.tsx",
@@ -42770,13 +42891,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/custom-styles/pointer-custom-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/custom-styles.tsx",
@@ -42865,13 +42987,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/interactive-content/pointer-interactive-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/interactive.tsx",
@@ -42960,13 +43083,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/placement/pointer-place-bottom-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/placement.tsx",
@@ -43055,13 +43179,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/placement/pointer-place-left-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/placement.tsx",
@@ -43150,13 +43275,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/placement/pointer-place-right-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/placement.tsx",
@@ -43245,13 +43371,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/placement/pointer-place-top-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/placement.tsx",
@@ -43340,13 +43467,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "popover/render-function/pointer-render-full-60",
       "component": "Popover",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/popover/render-function.tsx",
@@ -43435,13 +43563,14 @@
             "sha256": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/faq-layout/rest-light-1024x681",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -43518,13 +43647,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/faq-layout/rest-dark-1024x681",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -43601,13 +43731,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "surface/usage/rest-light-1024x681",
       "component": "Surface",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/basic.tsx",
@@ -43680,13 +43811,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "surface/usage/rest-dark-1024x681",
       "component": "Surface",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/basic.tsx",
@@ -43759,13 +43891,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "surface/variants/rest-light-1024x681",
       "component": "Surface",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/variants.tsx",
@@ -43838,13 +43971,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "surface/variants/rest-dark-1024x681",
       "component": "Surface",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/variants.tsx",
@@ -43917,13 +44051,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/faq-layout/rest-light-360x640",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -44000,13 +44135,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/faq-layout/rest-dark-360x640",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -44083,13 +44219,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "surface/usage/rest-light-360x640",
       "component": "Surface",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/basic.tsx",
@@ -44162,13 +44299,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "surface/usage/rest-dark-360x640",
       "component": "Surface",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/basic.tsx",
@@ -44241,13 +44379,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "surface/variants/rest-light-360x640",
       "component": "Surface",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/variants.tsx",
@@ -44320,13 +44459,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "surface/variants/rest-dark-360x640",
       "component": "Surface",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/surface/variants.tsx",
@@ -44399,13 +44539,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/faq-layout/faq-dark-full-120",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -44511,13 +44652,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/faq-layout/faq-dark-full-60",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -44623,13 +44765,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/faq-layout/faq-dark-reduce-60",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -44735,13 +44878,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/faq-layout/faq-light-full-120",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -44847,13 +44991,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/faq-layout/faq-light-full-60",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -44959,13 +45104,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "accordion/faq-layout/faq-light-reduce-60",
       "component": "Accordion",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/accordion/faq.tsx",
@@ -45071,13 +45217,14 @@
           }
         ]
       },
-      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6"
+      "measured_snapshot": "55b0d077b06aa6d9d608e801da31091fef097f7539523ea6b3325011887a27f6",
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/expandable-rows/project-dark-full-120",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -45160,13 +45307,14 @@
             "sha256": "f9bbd3c014a34e6947005652c8ef1849f05e33b1d4a32674fc1596c7b648dfb2"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/expandable-rows/project-dark-full-60",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -45249,13 +45397,14 @@
             "sha256": "f9bbd3c014a34e6947005652c8ef1849f05e33b1d4a32674fc1596c7b648dfb2"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/expandable-rows/project-dark-reduce-60",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -45338,13 +45487,14 @@
             "sha256": "f9bbd3c014a34e6947005652c8ef1849f05e33b1d4a32674fc1596c7b648dfb2"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/expandable-rows/project-light-full-120",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -45427,13 +45577,14 @@
             "sha256": "f9bbd3c014a34e6947005652c8ef1849f05e33b1d4a32674fc1596c7b648dfb2"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/expandable-rows/project-light-full-60",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -45516,13 +45667,14 @@
             "sha256": "f9bbd3c014a34e6947005652c8ef1849f05e33b1d4a32674fc1596c7b648dfb2"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/expandable-rows/project-light-reduce-60",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/expandable-rows.tsx",
@@ -45605,13 +45757,14 @@
             "sha256": "f9bbd3c014a34e6947005652c8ef1849f05e33b1d4a32674fc1596c7b648dfb2"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/custom-cells/selection-and-sort",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/custom-cells.tsx",
@@ -45686,13 +45839,14 @@
             "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/virtualization/scroll-360",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/virtualization.tsx",
@@ -45764,13 +45918,14 @@
             "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/variable-row-heights/scroll-360",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": ".shots/reference/supplemental/table/variable-row-heights.tsx",
@@ -45847,13 +46002,14 @@
             "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/virtualization/scroll-1024",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/table/virtualization.tsx",
@@ -45925,13 +46081,14 @@
             "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "table/variable-row-heights/scroll-1024",
       "component": "Table",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": ".shots/reference/supplemental/table/variable-row-heights.tsx",
@@ -46008,13 +46165,14 @@
             "sha256": "d5906035fe9fae9e7c140b6f97b3b0f8daa041a5cc82374ea6628fac6a14ceb7"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/animation-types/loop-180x640-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -46081,13 +46239,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/animation-types/loop-180x640-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -46154,13 +46313,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/animation-types/loop-180x640-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -46227,13 +46387,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/animation-types/loop-180x640-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -46300,13 +46461,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/animation-types/loop-180x640-dark-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -46373,13 +46535,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/animation-types/loop-180x640-light-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/animation-types.tsx",
@@ -46446,13 +46609,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/grid/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
@@ -46519,13 +46683,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/grid/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
@@ -46592,13 +46757,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/grid/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
@@ -46665,13 +46831,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/grid/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/grid.tsx",
@@ -46738,13 +46905,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/list/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/list.tsx",
@@ -46811,13 +46979,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/list/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/list.tsx",
@@ -46884,13 +47053,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/list/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/list.tsx",
@@ -46957,13 +47127,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/list/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/list.tsx",
@@ -47030,13 +47201,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/single-shimmer/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -47103,13 +47275,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/single-shimmer/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -47176,13 +47349,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/single-shimmer/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -47249,13 +47423,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/single-shimmer/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -47322,13 +47497,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/single-shimmer/loop-360x240-dark-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -47395,13 +47571,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/single-shimmer/loop-360x240-light-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/single-shimmer.tsx",
@@ -47468,13 +47645,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/text-content/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
@@ -47541,13 +47719,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/text-content/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
@@ -47614,7 +47793,8 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/text-content/initial-layout-dark",
@@ -47857,7 +48037,7 @@
       "id": "skeleton/text-content/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
@@ -47924,13 +48104,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/text-content/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
@@ -47997,7 +48178,8 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/text-content/initial-layout-light",
@@ -48240,7 +48422,7 @@
       "id": "skeleton/usage/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -48312,13 +48494,14 @@
             "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -48390,13 +48573,14 @@
             "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -48468,13 +48652,14 @@
             "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -48546,13 +48731,14 @@
             "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-360x240-dark-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -48619,13 +48805,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-360x240-light-reduce-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -48692,13 +48879,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/user-profile/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
@@ -48765,13 +48953,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/user-profile/loop-360x240-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
@@ -48838,13 +49027,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/user-profile/loop-360x240-light-full-120",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
@@ -48911,13 +49101,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/user-profile/loop-360x240-light-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/user-profile.tsx",
@@ -48984,13 +49175,14 @@
             "sha256": "e850be4f896b1d72368973c18bf233e2588a729ddc344bb003a0a4a4ee77623d"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "skeleton/usage/loop-512x360-dark-full-60",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "measured-gap",
+      "status": "platform-limited",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/basic.tsx",
@@ -49062,7 +49254,8 @@
             "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
           }
         ]
-      }
+      },
+      "verified_snapshot": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc"
     },
     {
       "id": "gallery/accordion/usage",
@@ -202318,7 +202511,7 @@
       ]
     }
   ],
-  "verification_sha256": "fea5a7b647335af6ebaf96ddbf11afef712509122ebc618b57fd9bc54268496f",
+  "verification_sha256": "9ed67058403e9b139c87eb67148a86b75309ab69dab419d4541f104b429bb3fc",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
