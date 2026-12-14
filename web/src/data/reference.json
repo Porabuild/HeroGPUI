@@ -5393,7 +5393,7 @@
         "prop": "children",
         "type": "ReactNode | (values: ButtonRenderProps) => ReactNode",
         "default": "—",
-        "description": "Text, arbitrary children and state-driven content are supported through separate builders.",
+        "description": "An auto-sized text-only label preserves fractional advances. Arbitrary children and state-driven content use separate builders.",
         "rustOwner": "Button",
         "rust": "label(value) / child(element) / content(render)",
         "status": "partial"

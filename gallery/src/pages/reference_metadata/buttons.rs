@@ -83,7 +83,7 @@ const BUTTON_API: &[ApiDoc] = &[
         prop: "children",
         ty: "ReactNode | (values: ButtonRenderProps) => ReactNode",
         default: "—",
-        description: "Text, arbitrary children and state-driven content are supported through separate builders.",
+        description: "An auto-sized text-only label preserves fractional advances. Arbitrary children and state-driven content use separate builders.",
         rust_owner: "Button",
         rust: "label(value) / child(element) / content(render)",
         status: ImplementationStatus::Partial,

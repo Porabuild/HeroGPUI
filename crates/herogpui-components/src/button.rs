@@ -644,8 +644,8 @@ struct ButtonMetrics {
 }
 
 /// GPUI rounds the intrinsic width of each text element up. In a row of
-/// joined controls those fractions accumulate. Measure inside the button so
-/// the font includes the resolved theme, size and weight of this member.
+/// buttons those fractions accumulate, even with gaps between controls.
+/// Measure after resolving the button's theme, size and weight.
 #[derive(IntoElement)]
 pub(crate) struct GroupLabel(pub(crate) SharedString);
 
@@ -1131,7 +1131,16 @@ impl RenderOnce for Button {
                 }),
             );
         } else if let Some(label) = self.label {
-            self.children.insert(0, label.into_any_element());
+            let label = if self.children.is_empty()
+                && !self.grow
+                && !self.is_icon_only
+                && resolved_style.size.width.is_none()
+            {
+                GroupLabel(label).into_any_element()
+            } else {
+                label.into_any_element()
+            };
+            self.children.insert(0, label);
         }
         if self.group_edge.is_some() {
             shape_group_labels(&mut self.children);

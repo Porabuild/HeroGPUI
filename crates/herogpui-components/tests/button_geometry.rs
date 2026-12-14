@@ -145,7 +145,8 @@ fn grouped_labels_keep_fractional_advances(cx: &mut TestAppContext) {
 
     let buttons = sink();
     let toggles = sink();
-    let (b, t) = (buttons.clone(), toggles.clone());
+    let standalone = sink();
+    let (b, t, s) = (buttons.clone(), toggles.clone(), standalone.clone());
     let cx = open_host_geometry(cx, move || {
         let mut group = ButtonGroup::new();
         let mut toggle_group = ToggleButtonGroup::new("fractional-toggles");
@@ -160,6 +161,12 @@ fn grouped_labels_keep_fractional_advances(cx: &mut TestAppContext) {
         gpui::div()
             .flex()
             .flex_col()
+            .child(
+                gpui::div()
+                    .flex()
+                    .children((0_usize..5).map(|i| Button::new(("standalone", i)).label("Search")))
+                    .child(marker(&s)),
+            )
             .child(gpui::div().flex().child(group).child(marker(&b)))
             .child(gpui::div().flex().child(toggle_group).child(marker(&t)))
             .into_any_element()
@@ -168,7 +175,11 @@ fn grouped_labels_keep_fractional_advances(cx: &mut TestAppContext) {
     let expected = cx.update(|window, _| {
         5. * (MD_PADDING_X + text_width(window.text_system(), "Search", 14., FontWeight::MEDIUM))
     });
-    for actual in [origin_x(&buttons), origin_x(&toggles)] {
+    for actual in [
+        origin_x(&buttons),
+        origin_x(&toggles),
+        origin_x(&standalone),
+    ] {
         assert!(close(actual, expected), "expected {expected}, got {actual}");
     }
 }
