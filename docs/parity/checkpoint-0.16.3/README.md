@@ -1,0 +1,47 @@
+# HeroGPUI stabilization checkpoint • 14 December 2026
+
+[Continuation prompt](CONTINUE.md) · [Release plan](../../release-0.16.3.md) · [PR #59](https://github.com/Porabuild/HeroGPUI/pull/59) · [Measurements](measurements.csv)
+
+This is an implementation checkpoint for integration into master. The last code commit on the PR branch is `9b98585d149b6c8f4a18d50be919de419bf8a384`. The base is `7e26c2bc` (v0.16.2). The PR contains 93 commits before this documentation update. Check GitHub for the actual merge and CI outcome. A squash will give master a new commit ID. No release candidate has been frozen, no exceptions have been accepted and version numbers remain at 0.16.2. A master push can update the website and its WASM artifact independently of package releases.
+
+## Milestone ledger
+
+| Milestone | Work recorded | Remaining exit criteria |
+| --- | --- | --- |
+| 1. Coverage and capture | Added read-only triage, separate tagged and supplemental references, capture provenance, focus checks, fixed-clock Metal capture and WASM accessibility observation. See [stills](../evidence/0.16.3-stills/README.md) and [motion](../evidence/0.16.3-motion/README.md). | Reconcile both directions against the final tree. Validate conflicts, reference assets, overflow, changes in source and missing states. The historical estimate of 231 supplemental examples plus Toast Setup needs recounting. |
+| 2. Shared rendering and examples | Corrected Inter baselines, paragraph wrapping, button measurements, disabled fills, focus, responsive sizing, table layout and scrolling, date and number fields, selection, overlay composition, provider queues, icons and accessibility. | Finish remaining layout, state, API and accessibility differences across all supported options. Investigate independent native/web regressions. |
+| 3. Interactions and motion | Added pointer and keyboard replays, fixed interruption and timing issues, exercised selected gestures, keyboard paths, validation and nested overlays. | Prove each action reaches its expected state. Compare every required transition frame, including reversed, interrupted and reduced motion. Historical samples cannot establish full coverage. |
+| 4. Qualification and release | Plan and gates documented. | Freeze a candidate only after implementation is stable. Run the complete matrix and packaging checks once, resolve every finding, obtain independent review and explicit exception acceptance, then follow the release plan. |
+
+## Recent measured progress
+
+Each batch used the same HeroUI 3.2.7 reference on both sides of a change. Values are percentage reductions in summed absolute RGB channel differences across whole images. Negative numbers mean **more** difference. These are local development samples at 2×, light and dark, 360 × 640 and 1024 × 681 logical pixels. They measure resting states. No number here represents a percentage of the release completed.
+
+| Batch | Examples and change | Cases | HeroUI vs macOS | HeroUI vs web | macOS vs web |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 183 | Slider captions, marks, vertical geometry and decimal values | 44 | 84.43% | 79.99% | −0.22% |
+| 185 | Typography Usage, Prose, Primitives and Render Props | 16 | 70.61% | 35.07% | 0.08% |
+| 187 | Ten Sheet demos, four placements, form, occupation picker, nested sheets | 40 | 97.09% | 95.75% | −54.05% |
+| 189 | Modal sizes and scrolling, AlertDialog sizes, Drawer placement | 16 | 89.72% | 88.89% | −48.02% |
+| 190 | Fractional widths for standalone auto-sized Button labels | 28 | 53.63% | 42.50% | 0.00% |
+
+The CSV records 144 observations, with overlap between batches. Batch 190 reuses three Sheet baselines from 187 and four overlay baselines from 189. The earlier data includes different text and control counts. For each pair compute 100 × (1 − sum(after) / sum(before)). Do not add percentages or combine these rows into coverage. Batch 187's direct difference is concentrated in text rows. Batch 189's increase comes from Scroll Behavior, where a radio group replaced two buttons. Batch 190 did not change the direct error. Compare unchanged content and inspect glyphs and boxes separately. The CSV and sheets preserve observations, not raw evidence sufficient for release.
+
+### Labeled comparisons
+
+[Slider marks](marks-labeled.png) · [Vertical Slider](vertical-steps-and-marks.png) · [Prose](prose.png) · [Detached Sheet](detached.png) · [Occupation picker](professions-picker.png) · [Modal sizes](modal-sizes.png) · [Drawer placement](drawer-placement.png)
+
+The last two sheets span batches 189 and 190. Other sheets show their original batch. The images are crops for inspection. The measurements use the original full frames.
+
+### Verification scope
+
+- Slider had 34 focused checks across the geometry, indicator, gallery, numeric and accessibility filters. Browser observations included keyboard steps, range clamping, controlled and disabled values.
+- Typography and Sheet preview routing and snippet compilation passed. The web checks opened ten Sheets, filtered and reopened the occupation picker, tested non-dismissable behavior and backed out of three nested dialogs one level at a time.
+- Overlay routing and snippet tests passed. Web checks covered all six Modal sizes, both scroll modes, four Drawer placements and one medium AlertDialog. Wheel input produced visible changes. The scroll explanation currently lives in the body, so check its position during scrolling against the tagged header. Size descriptions do not yet reproduce inline code styling.
+- The final Button change passed 11 geometry tests, formatting of touched Rust files and website extraction checks. The comparison covered seven examples. Earlier interaction checks predate that change. The full release gates have not been run on this tree.
+
+For future work append a dated row per batch. Keep stable IDs, revisions, capture inputs, checks, three-way error totals, regressions, remaining work and evidence paths together. Preserve historical rows.
+
+| Date | Revision and scope | Inputs and evidence | Checks and three-way result | Remaining work |
+| --- | --- | --- | --- | --- |
+| 2026-12-14 | 9b98585d, batches 183–190 | [CSV](measurements.csv), linked sheets above | See per-batch results | Reconcile references, reproduce residuals, qualify candidate |

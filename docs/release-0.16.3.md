@@ -1,5 +1,7 @@
 # HeroGPUI 0.16.3 release plan
 
+[Implementation checkpoint and progress](parity/checkpoint-0.16.3/README.md) · [Next agent prompt](parity/checkpoint-0.16.3/CONTINUE.md)
+
 Proposed 2026-12-13. Start from [v0.16.2](https://github.com/Porabuild/HeroGPUI/releases/tag/v0.16.2).
 Make 0.16.3 the last planned 0.16.x release. Keep 0.16.2 in production
 until the candidate passes. Fix any known in-scope defect in the candidate
