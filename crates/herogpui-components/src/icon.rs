@@ -341,6 +341,7 @@ lucide_icons! {
     Power => "power",
     Printer => "printer",
     Puzzle => "puzzle",
+    QrCode => "qr-code",
     Quote => "quote",
     Redo2 => "redo-2",
     RefreshCw => "refresh-cw",

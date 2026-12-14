@@ -844,6 +844,46 @@ fn disclosure_uncontrolled_press_opens_and_closes_its_body(cx: &mut TestAppConte
 /// transition finishes, then applies `hidden`. The GPUI port must preserve
 /// that lifetime so an in-flight close does not tear down measured content or
 /// leave the keyed animation without a child tree.
+/// A composed heading trigger (`Disclosure::trigger_child`, v3's
+/// `<Button slot="trigger">`) still toggles through the disclosure's own
+/// press handling: the child's clicks bubble to the heading wrapper.
+#[gpui::test]
+fn disclosure_composed_trigger_toggles_its_body(cx: &mut TestAppContext) {
+    let pressed = events();
+    let probes = pressed.clone();
+    let cx = open_host(cx, move || {
+        let pressed = pressed.clone();
+        Disclosure::new("nav-composed-disclosure", "Details")
+            .trigger_child(
+                Button::new("nav-composed-trigger")
+                    .label("Details")
+                    .variant(herogpui_core::Variant::Secondary),
+            )
+            .child(probe("nvd-composed-body", "body", pressed))
+            .into_any_element()
+    });
+
+    click(cx, 60., 18.);
+    flush_frame(cx);
+    settle_collapsible(cx);
+    click(cx, 60., 62.);
+    assert_eq!(
+        probes.borrow().as_slice(),
+        ["body"],
+        "the composed trigger's press must open the body"
+    );
+
+    click(cx, 60., 18.);
+    flush_frame(cx);
+    settle_collapsible(cx);
+    click(cx, 60., 62.);
+    assert_eq!(
+        probes.borrow().as_slice(),
+        ["body"],
+        "the composed trigger's second press must close the body again"
+    );
+}
+
 #[gpui::test]
 fn disclosure_panel_retains_body_until_exit_motion_finishes(cx: &mut TestAppContext) {
     let cx = open_host(cx, || {

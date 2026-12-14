@@ -736,12 +736,12 @@ impl Gallery {
             vec![
                 // v3's Usage is a controlled Disclosure (`isExpanded` +
                 // `onExpandedChange`) titled "Preview HeroUI Native" whose
-                // trigger is a secondary Button and whose body carries two
-                // muted paragraphs and a primary App Store button. Ours
-                // keeps the title-text trigger — AccordionItem-style
-                // trigger composition does not exist — and has no QR or
-                // Apple glyph asset, so the body ports v3's text and
-                // button without the image.
+                // trigger is a secondary Button (QrCode glyph, label,
+                // Disclosure indicator) and whose body carries a QR image,
+                // two muted paragraphs and a primary App Store button. The
+                // trigger composes through Disclosure::trigger_child; the
+                // remote QR image has no local asset, so the body ports
+                // v3's text and button without the image.
                 (
                     "Usage",
                     "The trigger reports its expanded state immediately. The panel animates height and opacity over 200ms and stays mounted until it finishes closing.",
@@ -755,6 +755,22 @@ impl Gallery {
                             .child(h::Disclosure::new(
                                 "disclosure-usage",
                                 "Preview HeroUI Native",
+                            )
+                            .trigger_child(
+                                h::Button::new("disclosure-usage-trigger")
+                                    .variant(h::Variant::Secondary)
+                                    .child(h::Icon::new(h::IconName::QrCode).size(px(16.))
+                                        .color(cx.colors().role(h::Color::Accent).soft_foreground(cx.colors().foreground)))
+                                    .child(gpui::div().child("Preview HeroUI Native"))
+                                    .child(if self.disclosure_usage_expanded {
+                                        gpui::svg()
+                                            .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6' transform='rotate(180 12 12)'/></svg>")
+                                            .size(px(16.)).flex_shrink_0().text_color(cx.colors().role(h::Color::Accent).soft_foreground(cx.colors().foreground)).into_any_element()
+                                    } else {
+                                        gpui::svg()
+                                            .path(h::icons::CHEVRON_DOWN)
+                                            .size(px(16.)).flex_shrink_0().text_color(cx.colors().role(h::Color::Accent).soft_foreground(cx.colors().foreground)).into_any_element()
+                                    }),
                             )
                             .sx(|el| el.w_full().min_w(px(0.)).text_center())
                             .is_expanded(self.disclosure_usage_expanded)

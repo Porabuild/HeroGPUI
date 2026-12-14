@@ -183,6 +183,7 @@ plus
 power
 printer
 puzzle
+qr-code
 quote
 redo-2
 refresh-cw
