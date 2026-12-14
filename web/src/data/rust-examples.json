@@ -2842,9 +2842,9 @@
   "label-messages": [
     {
       "heading": "Usage",
-      "imports": "use herogpui::prelude::{Description, ErrorMessage, FieldError, Label};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
-      "context": "app",
-      "code": "gpui::div()\n    .flex()\n    .flex_col()\n    .items_start()\n    .justify_center()\n    .gap(px(12.))\n    .children(vec![\n        Label::new(\"Email\").into_any_element(),\n        Description::new(\"We will never share your address.\").into_any_element(),\n        ErrorMessage::new(\"Enter a valid email address.\").into_any_element(),\n    ])"
+      "imports": "use herogpui::prelude::{Description, ErrorMessage, FieldError, Input, Label};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
+      "context": "view",
+      "code": "gpui::div().flex().flex_col().gap(px(4.)).child(\n    Label::new(\"Name\").into_any_element(),\n).child(\n    gpui::div().w(px(256.)).child(\n        Input::new(self.demo_text(\"fs-usage\", \"\", cx))\n            .aria_label(\"Name\")\n            .placeholder(\"Enter your name\")\n            .into_any_element(),\n    ),\n)"
     },
     {
       "heading": "With Form Fields",

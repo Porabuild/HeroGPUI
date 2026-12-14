@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "83bf603fc2c7638d774cc84e54b5a847783560193994c0163a79748f2a6dc299"
+    "sha256": "ef721e888e5d9e26bfbdb2b9c05176e7a2d662f7a82e06e8f71b9de2fa4195ff"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -14231,8 +14231,8 @@
     "label-messages": [
       {
         "heading": "Usage",
-        "code_sha256": "674e6617673c0fa469f4c80d8aa0b8f836a0f331fdce359e4fc5b1470e789974",
-        "content_sha256": "8fc7588bcef02563525ca5b3263e16456e2a442fba2a040a3d07871ec916f2d0",
+        "code_sha256": "193e70daec23694d5a2fac8d3750f9e68a027ad6e4fd7979a494eff5892c91b4",
+        "content_sha256": "a53d94e9ee62bffec67be65a061abd4fda718d8539bbc91a0a7349663d437b40",
         "status": "unreviewed",
         "history": [
           {
@@ -14244,6 +14244,12 @@
             "heading": "Usage",
             "code_sha256": "6a4a403aee052bd95679bd4ae80792c8c0dc20f6cd92d77c1bf6ea3894c174cb",
             "content_sha256": "6b0e03cab45bcd3fcb862ee04f9b70802832f462e77602711bc2eeae4b061908",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Usage",
+            "code_sha256": "674e6617673c0fa469f4c80d8aa0b8f836a0f331fdce359e4fc5b1470e789974",
+            "content_sha256": "8fc7588bcef02563525ca5b3263e16456e2a442fba2a040a3d07871ec916f2d0",
             "status": "unreviewed"
           }
         ]
@@ -30267,7 +30273,7 @@
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "755c82555c077abb8399f920e2aa9dbe0f1259612d983d9a4138012ab273e7a7",
+    "sha256": "349ccacc7e64be5b13131c162ef95abd8fec8d70b5962baaf8a296d08c1509b1",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -30994,7 +31000,7 @@
       "gallery/src/pages/components/data_display.rs": "f7899128cd78eeeafdc5d70af60519d1e289e3c4a7b1bef4f6bc75d4fcfa4213",
       "gallery/src/pages/components/date_and_time.rs": "1df1f1b798bbde4c09a99674a77f378fb44a0875dd9217e3777558cd1783c419",
       "gallery/src/pages/components/feedback.rs": "b993769f337dfa6cbc8bfae65474b28290735cada732d2a6a369a84462157206",
-      "gallery/src/pages/components/forms.rs": "fca1c81f82cdae2b37a868945e8fe263fdaad0b139d30e09b6de65c562b23573",
+      "gallery/src/pages/components/forms.rs": "88aae3dcc1cec4b8625a0c0108609df3273d2b2f941b8975e8b8cec53d4e7c02",
       "gallery/src/pages/components/layout.rs": "20177a68b22e2ccb5f6fd9d79ed0308ba872edc9b2ee0a4e0dd2c7acf5280098",
       "gallery/src/pages/components/media.rs": "c50471f0233e33a0b54363b46bf186c190cc54c5815e1e00d7f56331e518ba88",
       "gallery/src/pages/components/mod.rs": "23c5ae8c94f818dcf1273605ca5b03fe4bb9d208723422321176c48efc464968",
@@ -31139,8 +31145,8 @@
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
       "web/src/data/reference.json": "c034da2771b5adf3df2cc7a8a30b7a65ded804b8dd162fa96ea624499867961e",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "83bf603fc2c7638d774cc84e54b5a847783560193994c0163a79748f2a6dc299",
-      "web/src/data/wasm-parity.json": "850f625502051e515337cb80e92aa50ed8f8d2f40aabc070d604ad7397946597",
+      "web/src/data/rust-examples.json": "ef721e888e5d9e26bfbdb2b9c05176e7a2d662f7a82e06e8f71b9de2fa4195ff",
+      "web/src/data/wasm-parity.json": "213a3437f5eddb781fc12649ccb0744ac9a5810b752bdf5e494f8dd5647de1cc",
       "web/src/data/wasm-sections.json": "33e4331f2c80dd41a43432483e4be0ab3ff66569ce5abfb62bebff80bd7e1ede",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -124115,8 +124121,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "674e6617673c0fa469f4c80d8aa0b8f836a0f331fdce359e4fc5b1470e789974",
-        "contentSha256": "8fc7588bcef02563525ca5b3263e16456e2a442fba2a040a3d07871ec916f2d0",
+        "codeSha256": "193e70daec23694d5a2fac8d3750f9e68a027ad6e4fd7979a494eff5892c91b4",
+        "contentSha256": "a53d94e9ee62bffec67be65a061abd4fda718d8539bbc91a0a7349663d437b40",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/label.mdx + https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/description.mdx + https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/error-message.mdx + https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/field-error.mdx"
       },
       "history": [
@@ -124229,6 +124235,43 @@
             "codeSha256": "674e6617673c0fa469f4c80d8aa0b8f836a0f331fdce359e4fc5b1470e789974",
             "contentSha256": "8fc7588bcef02563525ca5b3263e16456e2a442fba2a040a3d07871ec916f2d0",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(forms)/label.mdx + https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(forms)/description.mdx + https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(forms)/error-message.mdx + https://github.com/heroui-inc/heroui/blob/v3.2.6/apps/docs/content/docs/en/react/components/(forms)/field-error.mdx"
+          }
+        },
+        {
+          "id": "gallery/label-messages/usage",
+          "component": "Label & Messages",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Usage"
+          },
+          "port": {
+            "module": "label-messages",
+            "galleryPage": "Label & Messages",
+            "gallerySection": "Usage",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "674e6617673c0fa469f4c80d8aa0b8f836a0f331fdce359e4fc5b1470e789974",
+            "contentSha256": "8fc7588bcef02563525ca5b3263e16456e2a442fba2a040a3d07871ec916f2d0",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/label.mdx + https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/description.mdx + https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/error-message.mdx + https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(forms)/field-error.mdx"
           }
         }
       ]
@@ -202189,7 +202232,7 @@
       ]
     }
   ],
-  "verification_sha256": "8f6f9631d4dbef9f1e245b3598dc6d3c2a55abc090b3e5000126e2933ad12188",
+  "verification_sha256": "687b5802cd6376663d9a5b83e3f42e263433d3de8903e88f243a53939a3b8e74",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
