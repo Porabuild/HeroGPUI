@@ -61,8 +61,8 @@ use gpui::{
 use harness::{click, events, open_host, press, tooltip_open_probe};
 use herogpui_components::{
     dismiss_toast, extend, toast_store, AlertDialog, AlertDialogCloseTrigger, AlertDialogSize,
-    Button, Drawer, DrawerHandle, DrawerPlacement, Modal, ModalCloseTrigger, Popover, Toast,
-    Tooltip, TooltipTrigger, Variant,
+    Button, Drawer, DrawerHandle, DrawerPlacement, Modal, ModalCloseTrigger, ModalScroll, Popover,
+    Toast, Tooltip, TooltipTrigger, Variant,
 };
 
 /// Pins the layout by enabling reduced motion **before** the first frame.
@@ -210,6 +210,64 @@ fn alert_dialog_custom_backdrop_and_header_use_separate_bounds(cx: &mut TestAppC
     let body = cx.debug_bounds("custom-body").unwrap();
     assert_eq!(body.origin.x, header.origin.x);
     assert_eq!(body.size.width, header.size.width);
+}
+
+/// `Modal::header_child` composes inside the header column (v3's
+/// `Modal.Header` children): under `Inside` scrolling it stays pinned
+/// with the heading while the body scrolls beneath it — the regression
+/// the scroll-behavior gallery example reproduced when the explanation
+/// paragraph lived in the body and scrolled away.
+#[gpui::test]
+fn modal_header_child_stays_pinned_while_body_scrolls(cx: &mut TestAppContext) {
+    still();
+    let cx = open_host(cx, || {
+        Modal::new()
+            .id("ovl-modal-header-note")
+            .is_open(true)
+            .title("Scroll: Inside")
+            .panel_width(px(360.))
+            .scroll(ModalScroll::Inside)
+            .header_child(
+                gpui::div()
+                    .w_full()
+                    .h(px(40.))
+                    .debug_selector(|| "ovl-header-note".into()),
+            )
+            .child(
+                gpui::div()
+                    .w_full()
+                    .h(px(900.))
+                    .flex_shrink_0()
+                    .debug_selector(|| "ovl-body-tall".into()),
+            )
+            .into_any_element()
+    });
+    // Shrink the window so the 900px body overflows its capped panel and
+    // the Inside scroller has somewhere to go (the 1920x1080 harness
+    // window would fit the body whole).
+    cx.simulate_resize(size(px(800.), px(600.)));
+    cx.update(|window, _| window.refresh());
+    let note_before = cx.debug_bounds("ovl-header-note").unwrap();
+    let body_before = cx.debug_bounds("ovl-body-tall").unwrap();
+    assert_eq!(note_before.size.width, px(360. - 48.));
+    assert_eq!(note_before.size.height, px(40.));
+    assert!(
+        note_before.origin.y < body_before.origin.y,
+        "the header note sits above the body: {note_before:?} vs {body_before:?}"
+    );
+    for _ in 0..3 {
+        wheel(cx, 400., 300., -600.);
+    }
+    let note_after = cx.debug_bounds("ovl-header-note").unwrap();
+    let body_after = cx.debug_bounds("ovl-body-tall").unwrap();
+    assert_eq!(
+        note_after.origin, note_before.origin,
+        "the header note must not move when the body scrolls"
+    );
+    assert!(
+        body_after.origin.y < body_before.origin.y,
+        "the body itself must have scrolled up: {body_before:?} -> {body_after:?}"
+    );
 }
 
 #[gpui::test]

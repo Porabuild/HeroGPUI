@@ -476,6 +476,7 @@ EXTRA_OK_SCOPED = {
     # Native composition points for JSX slots, style overrides and provider identity.
     'AlertDialog.backdrop_child': 'custom-backdrop-content',
     'AlertDialog.header_child': 'custom-header-content',
+    'Modal.header_child': 'custom-header-content',
     'Slider.vertical_track_height': 'vertical-track-layout',
     'Switch.selected_bg': 'selected-track-color',
     'Toast.push_to': 'address-a-provider-queue',

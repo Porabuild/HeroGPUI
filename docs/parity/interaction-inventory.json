@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "56fabc9f64051977a5f278c2971c3ec303d6465e1bc3849d53ee2c4e26ecb7a9"
+    "sha256": "1088b87b64e804b64550d17f696fd36403ed1b0deaca4d5e8e39b4d1ed03a246"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -15438,8 +15438,8 @@
       },
       {
         "heading": "Scroll Behavior",
-        "code_sha256": "8443ad4e4fd83aa3b36c194d8a9c52770b01bac3d6dc3650800b5ea90dc62e35",
-        "content_sha256": "33ad46ce95bdce148f8a6d387eff6a8bedd31f44334c629bb397ed6abf486269",
+        "code_sha256": "1e90ab32412986f475ae247cb48f84e3ec4c77c438c2f74496082d2f09f7bc63",
+        "content_sha256": "bc7aea6c5e9fd1863583b46e4dbf8446907224e6857ab560ea5cd1b24d31bc38",
         "status": "unreviewed",
         "history": [
           {
@@ -15463,6 +15463,12 @@
             "heading": "Scroll Behavior",
             "code_sha256": "9a66861170dc129b2e4db163d47dd2feada437415e33526908f4e1277801c9fa",
             "content_sha256": "90713dafe40044c72a1a6fdd523dcc3807927ab76d4fef58ec7f1113eb9da7b8",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "Scroll Behavior",
+            "code_sha256": "8443ad4e4fd83aa3b36c194d8a9c52770b01bac3d6dc3650800b5ea90dc62e35",
+            "content_sha256": "33ad46ce95bdce148f8a6d387eff6a8bedd31f44334c629bb397ed6abf486269",
             "status": "unreviewed"
           }
         ]
@@ -30219,7 +30225,7 @@
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "676fdaf182f5cc6780ce90ae4511c81d44d75470d8a45d6b4c6bb944b8b09dfd",
+    "sha256": "0d1ad7a5b383bdf76f30de50ffc678f5b70b224012589d82e9d41733950f4048",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -30245,7 +30251,7 @@
       ".shots/element_id_audit.py": "dc4664952d4dcfc583a04f6fe902b1b46631f37c381cceb015043db7d58f8111",
       ".shots/example_audit.py": "27f60311b48a505a6ee9c7b0f3151849e7d05c564db66bad916c979aaf1d1f8d",
       ".shots/example_src.py": "b062b6c717f8202c4dbb88eabf57498439065369367fcc62061df7666464107b",
-      ".shots/extra_audit.py": "ed6fca53967a35ef5588a6d8b8948dfb9cabb1c1a7eea1a67b082e8602cda82d",
+      ".shots/extra_audit.py": "da12708a5ab9fdb3ebfa656be78133511040c4a00e3a37f5eb63eac1d2e550a4",
       ".shots/fence_audit.py": "bf01e886f892cdd796702af80e1cbf239e7068f279a2e48722892c5cd8c465af",
       ".shots/gallery_pages.py": "ef8a6ed2b106aa8176ffc71a95dc3b70416ec65df2bc5bf85284764aafc3c2e9",
       ".shots/gap_context.py": "9f53ecd80ee6ef5a50443e565ce934658f19c0d046d4f8cbe499eed39ef18f9a",
@@ -30604,7 +30610,7 @@
       "crates/herogpui-components/src/matches.rs": "89a2d028aa846d3f7fe4a24a567e16e08a6816f9b558e6d1d88e6d44e992c83d",
       "crates/herogpui-components/src/menu_bar.rs": "04aa9161ceab208d7299919f471df5417319dd0a7da942f5e828a6ef586a597c",
       "crates/herogpui-components/src/meter.rs": "39642246bb9700a0d015493e33aaa1fa50e2dfac8161f2957785b6b9e8b806d4",
-      "crates/herogpui-components/src/modal.rs": "b0e11afe606ff7ad5a8addc9e1d11d8381e4991d7222cdc3356c6315bd687a5f",
+      "crates/herogpui-components/src/modal.rs": "6b5e30cc9987761315cf478974a80ee367d9756c8fb289a0a0f3387d78ed71f0",
       "crates/herogpui-components/src/number_field.rs": "f771e1079e220d4e86ac5c18dac88de4830a5ba92f2a06f68cbd7ec95908213a",
       "crates/herogpui-components/src/pagination.rs": "32b5fbb6afa1433bb51e33b808e415767cc4cc31c1acc90c8eabe703168eb026",
       "crates/herogpui-components/src/picker_item.rs": "c9ba3e9f9ecf8305432c1498680233a6690682bd7445607e129c8d549a8b4834",
@@ -30717,7 +30723,7 @@
       "crates/herogpui-components/tests/overlay_stack_dialogs_deep.rs": "6c9a2224c5d8796aca28b0da65b33fa4f4966e1cbd35fdd4e315a066b800c552",
       "crates/herogpui-components/tests/overlay_stack_menus_deep.rs": "7261f0adb39c90b5eae63d41edebe922600f09814c9dfd3b6fc7a611fdab5f52",
       "crates/herogpui-components/tests/overlay_stack_pickers_deep.rs": "7fe18efda4d5023e183c59eddfe4f5d8fde1961a73e22aa459c2e358a8229108",
-      "crates/herogpui-components/tests/overlays.rs": "85b0f077d5b587dce730bc437b2999c274974120bf2d6c1a8871ff1c8367899b",
+      "crates/herogpui-components/tests/overlays.rs": "2a3c643a7bcd5510b77192b8ae633cd8b73ab1d1213aeb9b1bb8d30194f406e0",
       "crates/herogpui-components/tests/panel_padding.rs": "bd36bc0e245ab2a6b8064e402a11f38ca17d95ebaee7e5a9833a37e1ee3b6032",
       "crates/herogpui-components/tests/parts_pagination.rs": "c7e0d7a63ee24765bfab4c38939814b31201a496af0ca6326b39615253eb4a10",
       "crates/herogpui-components/tests/parts_thumbs.rs": "d6a9f1b4378409381bb92476f85a75f6670b25cca73e25fbe33ac1e7ff8ded7c",
@@ -30951,7 +30957,7 @@
       "gallery/src/pages/components/media.rs": "c50471f0233e33a0b54363b46bf186c190cc54c5815e1e00d7f56331e518ba88",
       "gallery/src/pages/components/mod.rs": "23c5ae8c94f818dcf1273605ca5b03fe4bb9d208723422321176c48efc464968",
       "gallery/src/pages/components/navigation.rs": "31c9a6f09986bbc2ea674bfce57e18b15c5478b8dd50c8db3c92163e567d29b1",
-      "gallery/src/pages/components/overlays.rs": "ea8d5d53c04a136c9977164f88771e9eb3cc8c8311586d701846d6222a98778d",
+      "gallery/src/pages/components/overlays.rs": "a697fd6b1f0144bf975bb3a47e4127806504ad17fa787cfbdd1017531ef27a46",
       "gallery/src/pages/components/pickers.rs": "a0097222992883faa97c16f21cfea3c225828e67ec35cf968a4a536fbaf12d52",
       "gallery/src/pages/components/sheet.rs": "60588578fb063aa8b4df3cfccee8b1c0af8f663011aa963b2e7bd4d6713b590d",
       "gallery/src/pages/components/typography.rs": "abe2b72b9ff325568ec739a4c4403f5cd18f28f18607fa05e33a5b94368ca8f0",
@@ -31091,8 +31097,8 @@
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
       "web/src/data/reference.json": "c034da2771b5adf3df2cc7a8a30b7a65ded804b8dd162fa96ea624499867961e",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "56fabc9f64051977a5f278c2971c3ec303d6465e1bc3849d53ee2c4e26ecb7a9",
-      "web/src/data/wasm-parity.json": "3e9336b20487f4e9bba08b13c37f50cc193eca1cddf1aa4261ad6602e8ab11a3",
+      "web/src/data/rust-examples.json": "1088b87b64e804b64550d17f696fd36403ed1b0deaca4d5e8e39b4d1ed03a246",
+      "web/src/data/wasm-parity.json": "bcc1891256bad9911a12b56993603e32286fcc875a143e64d4246b1545fdff8f",
       "web/src/data/wasm-sections.json": "33e4331f2c80dd41a43432483e4be0ab3ff66569ce5abfb62bebff80bd7e1ede",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -131927,8 +131933,8 @@
       "source": {
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
-        "codeSha256": "8443ad4e4fd83aa3b36c194d8a9c52770b01bac3d6dc3650800b5ea90dc62e35",
-        "contentSha256": "33ad46ce95bdce148f8a6d387eff6a8bedd31f44334c629bb397ed6abf486269",
+        "codeSha256": "1e90ab32412986f475ae247cb48f84e3ec4c77c438c2f74496082d2f09f7bc63",
+        "contentSha256": "bc7aea6c5e9fd1863583b46e4dbf8446907224e6857ab560ea5cd1b24d31bc38",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(overlays)/modal.mdx"
       },
       "history": [
@@ -132114,6 +132120,43 @@
             "reference": "web/src/data/reference.json",
             "codeSha256": "9a66861170dc129b2e4db163d47dd2feada437415e33526908f4e1277801c9fa",
             "contentSha256": "90713dafe40044c72a1a6fdd523dcc3807927ab76d4fef58ec7f1113eb9da7b8",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(overlays)/modal.mdx"
+          }
+        },
+        {
+          "id": "gallery/modal/scroll-behavior",
+          "component": "Modal",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Scroll Behavior"
+          },
+          "port": {
+            "module": "modal",
+            "galleryPage": "Modal",
+            "gallerySection": "Scroll Behavior",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "8443ad4e4fd83aa3b36c194d8a9c52770b01bac3d6dc3650800b5ea90dc62e35",
+            "contentSha256": "33ad46ce95bdce148f8a6d387eff6a8bedd31f44334c629bb397ed6abf486269",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(overlays)/modal.mdx"
           }
         }
@@ -201845,7 +201888,7 @@
       ]
     }
   ],
-  "verification_sha256": "cafa39f361bb7b0b081dd6dccfc5cb88e4c6539036d213f0c69de1e4637ace95",
+  "verification_sha256": "38c390b9ccc6ffc1ed0b9a4e517f0c320b022058447feab250a40b912461ba03",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",

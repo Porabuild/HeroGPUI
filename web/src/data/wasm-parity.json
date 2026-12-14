@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "1a87c0e35137d7979adefa49c12b3f44f3696249cd48971dfc8b0b734b72513d",
+  "inputsSha256": "6ebe2a411e6b279e1a28251e1cc78f6f9799bae47c4db7b2d925bd52d777d367",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -1843,7 +1843,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "modal/Scroll Behavior": {
-      "codeSha256": "860003f7380a028c6715060ae8977b46f4d64de162f3ecc54adb948988b750f0",
+      "codeSha256": "0f40ca1fba477dd9cbf34d202537ff0c2f943b37ec8ee746be6879389a62deae",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "modal/Sizes": {
