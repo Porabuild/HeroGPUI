@@ -11,6 +11,7 @@ import {
   namedCalls,
   parseInvocation,
   privateReference,
+  removeSpecimenHelpers,
   replaceLayoutHelpers,
   separateExampleDescription,
 } from "./extract-rust-examples.mjs";
@@ -365,6 +366,13 @@ test("page bindings a snippet reads are lifted, transitively and in order", () =
     lifted.map((binding) => binding.names),
     [["helper"], ["base"], ["clicks"]],
   );
+});
+
+test("unfiltered comparison examples keep both choices and remove specimen selectors", () => {
+  const source = `let inside = crate::control::specimen_wanted("inside", cx);
+let outside = crate::control::specimen_wanted("outside", cx);
+crate::control::specimen_wanted(key, cx).then(|| item)`;
+  assert.equal(removeSpecimenHelpers(source), "let inside = true;\nlet outside = true;\nSome(item)");
 });
 
 test("shown code may not name gallery-only items", () => {

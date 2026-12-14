@@ -1306,6 +1306,8 @@ mod tests {
             ("Modal", "Placement", "md-place-top", true),
             ("Modal", "Placement", "md-place-bottom", true),
             ("Modal", "Scroll Behavior", "md-scroll-inside", true),
+            ("Modal", "Scroll Behavior", "md-scroll-outside", true),
+            ("Modal", "Scroll Behavior", "md-scroll-unknown", false),
             ("Modal", "Controlled State", "md-controlled", true),
             ("Modal", "Controlled State", "md-overlay-state", true),
             ("Modal", "Controlled State", "md-does-not-exist", false),

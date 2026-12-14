@@ -679,7 +679,7 @@ function replaceIconHelpers(code) {
 /// let the capture harness address one example; the reader's code is the body
 /// alone. `specimen_wanted(&key, cx).then(|| body)` becomes `Some(body)`, which
 /// keeps the surrounding `filter_map` well typed.
-function removeSpecimenHelpers(code) {
+export function removeSpecimenHelpers(code) {
   code = replaceCalls(code, new Set(["specimen_body"]), (_call, src, args) =>
     args.length === 3
       ? normalizeIndent(
@@ -705,6 +705,12 @@ function removeSpecimenHelpers(code) {
     const group = scanGroup(code, open);
     if (!group) break;
     const then = skipTrivia(code, group.end);
+    // An unfiltered example includes both options in a comparison.
+    // Keep the bindings so later expressions can use the same conditions.
+    if (code[then] === ";" && /\blet\s+\w+\s*=\s*$/.test(code.slice(0, at))) {
+      code = code.slice(0, at) + "true" + code.slice(group.end);
+      continue;
+    }
     if (!code.startsWith(".then(", then)) break;
     const thenGroup = scanGroup(code, then + ".then".length);
     if (!thenGroup) break;

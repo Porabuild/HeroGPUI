@@ -440,6 +440,20 @@ fn close_examples(gallery: &Gallery, alert: bool, cx: &mut Context<'_, Gallery>)
     column.into_any_element()
 }
 
+fn size_description(label: &str, alert: bool) -> String {
+    let kind = if alert { "alert dialog" } else { "modal" };
+    let size = label.to_ascii_lowercase();
+    let details = match size.as_str() {
+        "cover" => {
+            let purpose = if alert { "critical confirmations that need" } else { "cover-style content that needs" };
+            return format!("This {kind} uses the cover size variant. It spans the full screen with margins: 16px on mobile and 40px on desktop. Maintains rounded corners and standard padding. Perfect for {purpose} maximum width while preserving {kind} aesthetics.");
+        }
+        "full" => "It occupies the entire viewport without any margins, rounded corners, or shadows, creating a true fullscreen experience. Ideal for immersive content or full-page interactions.",
+        _ => "On mobile devices, all sizes adapt to near full-width for optimal viewing. On desktop, each size provides a different maximum width to suit various content needs.",
+    };
+    format!("This {kind} uses the {size} size variant. {details}")
+}
+
 fn placement_examples(gallery: &Gallery, alert: bool, cx: &mut Context<'_, Gallery>) -> AnyElement {
     use h::ModalPlacement::{Auto, Bottom, Center, Top};
     let keys = if alert {
@@ -707,35 +721,52 @@ impl Gallery {
                 ),
                 (
                     "Sizes",
-                    stretch_col([
-                        ("ad-size-xs", "Xs", h::AlertDialogSize::Xs),
-                        ("ad-size-sm", "Sm", h::AlertDialogSize::Sm),
-                        ("ad-size-md", "Md", h::AlertDialogSize::Md),
-                        ("ad-size-lg", "Lg", h::AlertDialogSize::Lg),
-                        ("ad-size-cover", "Cover", h::AlertDialogSize::Cover),
-                    ]
-                    .into_iter()
-                    .map(|(key, label, size)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::AlertDialog::new(format!("Size: {label}")).id(key)
-                                .description("Every size shares one panel style.")
-                                .is_open(open)
-                                .size(size)
-                                .child(h::AlertDialogCloseTrigger::new())
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                    {
+                        let mut first_visible = true;
+                        overlay_row([
+                            ("ad-size-xs", "Xs", h::AlertDialogSize::Xs),
+                            ("ad-size-sm", "Sm", h::AlertDialogSize::Sm),
+                            ("ad-size-md", "Md", h::AlertDialogSize::Md),
+                            ("ad-size-lg", "Lg", h::AlertDialogSize::Lg),
+                            ("ad-size-cover", "Cover", h::AlertDialogSize::Cover),
+                        ]
+                        .into_iter()
+                        .filter_map(|(key, label, size)| {
+                            if !crate::control::specimen_wanted(key, cx) {
+                                return None;
+                            }
+                            let open = self.demo_flag(key, first_visible && self.overlays_open);
+                            first_visible = false;
+                            Some(overlay_frame(
+                                key,
+                                label,
+                                h::AlertDialog::new(format!("Size: {label}")).id(key)
+                                    .header_child(gpui::div().flex().flex_col().gap(px(12.))
+                                        .child(gpui::div().flex().items_center().justify_center()
+                                            .size(px(40.)).rounded(cx.layout().capped(cx.layout().radius_3xl()))
+                                            .bg(cx.colors().default.color)
+                                            .child(h::Icon::new(h::IconName::Rocket).size(px(20.)).color(cx.colors().foreground)))
+                                        .child(gpui::div().text_size(px(16.)).line_height(px(24.))
+                                            .font_weight(gpui::FontWeight::MEDIUM).child(format!("Size: {label}"))))
+                                    .description(size_description(label, true))
+                                    .is_open(open)
+                                    .size(size)
+                                    .child(h::AlertDialogCloseTrigger::new())
+                                    .close_child(h::Button::new(el_id(format!("{key}-cancel")))
+                                        .label("Cancel").variant(Variant::Tertiary))
+                                    .close_child(h::Button::new(el_id(format!("{key}-confirm"))).label("Confirm"))
+                                    .on_open_change(cx.listener(
+                                        move |this, v: &bool, _, cx| {
+                                            this.set_demo_flag(key, *v);
+                                            cx.notify();
+                                        },
+                                    ))
+                                    .into_any_element(),
+                                false,
+                                cx,
+                            ))
+                        }))
+                    },
                 ),
                 (
                     "Controlled State",
@@ -1013,49 +1044,67 @@ impl Gallery {
                 ),
                 (
                     "Placement",
-                    stretch_col(
-                        [
-                            ("dr-left", "Left", h::DrawerPlacement::Left),
-                            ("dr-right", "Right", h::DrawerPlacement::Right),
-                            ("dr-top", "Top", h::DrawerPlacement::Top),
-                            ("dr-bottom", "Bottom", h::DrawerPlacement::Bottom),
-                        ]
-                        .into_iter()
-                        .map(|(key, label, placement)| {
-                            let open = self.demo_overlay(key);
-                            let drawer = h::Drawer::new()
-                                .id(key)
-                                .is_open(open)
-                                .placement(placement)
-                                .title(format!("From the {label}"))
-                                .is_dismissible(true)
-                                .child(h::DrawerCloseTrigger::new())
-                                .child(gpui::div().child("The panel slides in along its edge."));
-                            // v3 composes the drag handle only on the vertical
-                            // sheets: Bottom before the header, Top after the
-                            // footer at the moving edge.
-                            let drawer = if matches!(
-                                placement,
-                                h::DrawerPlacement::Bottom | h::DrawerPlacement::Top
-                            ) {
-                                drawer.child(h::DrawerHandle::new())
-                            } else {
-                                drawer
-                            };
-                            overlay_demo(
-                                key,
-                                label,
-                                drawer
-                                    .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    }))
-                                    .into_any_element(),
-                                cx,
-                            )
-                        })
-                        .collect()
-                    ),
+                    {
+                        let mut first_visible = true;
+                        overlay_row(
+                            [
+                                ("dr-bottom", "Bottom", h::DrawerPlacement::Bottom),
+                                ("dr-top", "Top", h::DrawerPlacement::Top),
+                                ("dr-left", "Left", h::DrawerPlacement::Left),
+                                ("dr-right", "Right", h::DrawerPlacement::Right),
+                            ]
+                            .into_iter()
+                            .filter_map(|(key, label, placement)| {
+                                if !crate::control::specimen_wanted(key, cx) {
+                                    return None;
+                                }
+                                let open = self.demo_flag(key, first_visible && self.overlays_open);
+                                first_visible = false;
+                                let drawer = h::Drawer::new()
+                                    .id(key)
+                                    .is_open(open)
+                                    .placement(placement)
+                                    .title(format!("{label} Drawer"))
+                                    .is_dismissible(true)
+                                    .child(h::DrawerCloseTrigger::new())
+                                    .child(h::a11y::static_text(el_id(format!("{key}-copy")),
+                                        format!("This drawer slides in from the {} edge of the screen.", label.to_lowercase()), cx).whitespace_normal())
+                                    .footer_child(h::Button::new(el_id(format!("{key}-cancel"))).label("Cancel")
+                                        .variant(Variant::Secondary).on_press(cx.listener(move |this, _, _, cx| {
+                                            this.set_demo_flag(key, false);
+                                            cx.notify();
+                                        })))
+                                    .footer_child(h::Button::new(el_id(format!("{key}-done"))).label("Done")
+                                        .on_press(cx.listener(move |this, _, _, cx| {
+                                            this.set_demo_flag(key, false);
+                                            cx.notify();
+                                        })));
+                                // v3 composes the drag handle only on the vertical
+                                // sheets: Bottom before the header, Top after the
+                                // footer at the moving edge.
+                                let drawer = if matches!(
+                                    placement,
+                                    h::DrawerPlacement::Bottom | h::DrawerPlacement::Top
+                                ) {
+                                    drawer.child(h::DrawerHandle::new())
+                                } else {
+                                    drawer
+                                };
+                                Some(overlay_frame(
+                                    key,
+                                    label,
+                                    drawer
+                                        .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
+                                            this.set_demo_flag(key, *v);
+                                            cx.notify();
+                                        }))
+                                        .into_any_element(),
+                                    false,
+                                    cx,
+                                ))
+                            })
+                        )
+                    },
                 ),
                 (
                     "Non-Dismissable",
@@ -1295,39 +1344,51 @@ impl Gallery {
                 ),
                 (
                     "Sizes",
-                    stretch_col([
-                        ("md-size-xs", "Xs", h::ModalSize::Xs),
-                        ("md-size-sm", "Sm", h::ModalSize::Sm),
-                        ("md-size-md", "Md", h::ModalSize::Md),
-                        ("md-size-lg", "Lg", h::ModalSize::Lg),
-                        ("md-size-cover", "Cover", h::ModalSize::Cover),
-                        ("md-size-full", "Full", h::ModalSize::Full),
-                    ]
-                    .into_iter()
-                    .map(|(key, label, size)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::Modal::new()
-                                .id(key)
-                                .is_open(open)
-                                .size(size)
-                                .title(format!("Size: {label}"))
-                                .is_dismissible(true)
-                                .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().child("Every size shares one panel style."))
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
-                                        this.set_demo_flag(key, *v);
-                                        cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                    {
+                        let mut first_visible = true;
+                        overlay_row([
+                            ("md-size-xs", "Xs", h::ModalSize::Xs),
+                            ("md-size-sm", "Sm", h::ModalSize::Sm),
+                            ("md-size-md", "Md", h::ModalSize::Md),
+                            ("md-size-lg", "Lg", h::ModalSize::Lg),
+                            ("md-size-cover", "Cover", h::ModalSize::Cover),
+                            ("md-size-full", "Full", h::ModalSize::Full),
+                        ]
+                        .into_iter()
+                        .filter_map(|(key, label, size)| {
+                            if !crate::control::specimen_wanted(key, cx) {
+                                return None;
+                            }
+                            let open = self.demo_flag(key, first_visible && self.overlays_open);
+                            first_visible = false;
+                            Some(overlay_frame(
+                                key,
+                                label,
+                                h::Modal::new()
+                                    .id(key)
+                                    .is_open(open)
+                                    .size(size)
+                                    .title(format!("Size: {label}"))
+                                    .is_dismissible(true)
+                                    .child(h::ModalCloseTrigger::new())
+                                    .icon(h::IconName::Rocket.path())
+                                    .child(h::a11y::static_text(el_id(format!("{key}-copy")),
+                                        size_description(label, false), cx).whitespace_normal())
+                                    .close_child(h::Button::new(el_id(format!("{key}-cancel")))
+                                        .label("Cancel").variant(Variant::Secondary))
+                                    .close_child(h::Button::new(el_id(format!("{key}-confirm"))).label("Confirm"))
+                                    .on_open_change(cx.listener(
+                                        move |this, v: &bool, _, cx| {
+                                            this.set_demo_flag(key, *v);
+                                            cx.notify();
+                                        },
+                                    ))
+                                    .into_any_element(),
+                                false,
+                                cx,
+                            ))
+                        }))
+                    },
                 ),
                 (
                     "Placement",
@@ -1335,39 +1396,43 @@ impl Gallery {
                 ),
                 (
                     "Scroll Behavior",
-                    stretch_col([
-                        ("md-scroll-inside", "Inside", h::ModalScroll::Inside),
-                        ("md-scroll-outside", "Outside", h::ModalScroll::Outside),
-                    ]
-                    .into_iter()
-                    .map(|(key, label, scroll)| {
-                        let open = self.demo_overlay(key);
-                        overlay_demo(
-                            key,
-                            label,
-                            h::Modal::new()
-                                .id(key)
-                                .is_open(open)
-                                .scroll(scroll)
-                                .title(format!("Scroll: {label}"))
-                                .is_dismissible(true)
-                                .child(h::ModalCloseTrigger::new())
-                                .child(gpui::div().flex().flex_col().gap(px(8.)).children(
-                                    (1..=12).map(|n| {
-                                        gpui::div().child(format!("Paragraph {n} of twelve."))
-                                    }),
-                                ))
-                                .on_open_change(cx.listener(
-                                    move |this, v: &bool, _, cx| {
+                    {
+                        let inside = crate::control::specimen_wanted("md-scroll-inside", cx);
+                        let outside = crate::control::specimen_wanted("md-scroll-outside", cx);
+                        let use_outside = outside && (!inside || self.demo_flag("md-scroll-mode", false));
+                        let (key, label, scroll) = if use_outside {
+                            ("md-scroll-outside", "Outside", h::ModalScroll::Outside)
+                        } else {
+                            ("md-scroll-inside", "Inside", h::ModalScroll::Inside)
+                        };
+                        gpui::div().flex().flex_col().gap(px(16.))
+                            .when(inside && outside, |column| column.child(
+                                h::RadioGroup::new("md-scroll-mode", vec![
+                                    h::RadioOption::new("Inside").value("inside"),
+                                    h::RadioOption::new("Outside").value("outside"),
+                                ]).aria_label("Scroll behavior").orientation(Orientation::Horizontal)
+                                    .value(if use_outside { "outside" } else { "inside" })
+                                    .on_change(cx.listener(|this, value: &SharedString, _, cx| {
+                                        this.set_demo_flag("md-scroll-mode", value.as_ref() == "outside");
+                                        cx.notify();
+                                    }))
+                            ))
+                            .child(overlay_demo(key, &format!("Open Modal ({label})"),
+                                h::Modal::new().id(key).is_open(self.demo_overlay(key))
+                                    .scroll(scroll).panel_width(px(360.)).title(format!("Scroll: {label}"))
+                                    .child(h::ModalCloseTrigger::new())
+                                    .child(gpui::div().flex().flex_col().gap(px(12.))
+                                        .child("Compare scroll behaviors - inside keeps content scrollable within the modal, outside allows page scrolling")
+                                        .children((1..=30).map(|n| gpui::div().flex_shrink_0()
+                                            .child(format!("Paragraph {n}: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam pulvinar risus non risus hendrerit venenatis. Pellentesque sit amet hendrerit risus, sed porttitor quam.")))))
+                                    .close_child(h::Button::new("md-scroll-cancel").label("Cancel").variant(Variant::Secondary))
+                                    .close_child(h::Button::new("md-scroll-confirm").label("Confirm"))
+                                    .on_open_change(cx.listener(move |this, v: &bool, _, cx| {
                                         this.set_demo_flag(key, *v);
                                         cx.notify();
-                                    },
-                                ))
-                                .into_any_element(),
-                            cx,
-                        )
-                    })
-                    .collect()),
+                                    })).into_any_element(), cx))
+                            .into_any_element()
+                    },
                 ),
                 (
                     "Controlled State",
