@@ -29,7 +29,7 @@
 //!   rendered option bounds to distinguish a heading from its option.
 //! - ColorPicker: the trigger is the swatch + hex label row, 24px tall
 //!   (`SizeXl::Sm` swatch), so the panel hangs at top 30 and the `ColorArea`
-//!   (240x160) spans x 8..248, y 38..198 after its 8px top/inline inset.
+//!   (224x224) spans x 20..244, y 40..264 after its insets.
 //! - Disclosure / DisclosureGroup: each trigger is a 36px Button.
 //! - Toolbar: driven entirely through the keyboard (Tab, arrows, Enter), so
 //!   no geometry is needed — the window's tab order is what moves.
@@ -1100,7 +1100,7 @@ fn color_picker_trigger_opens_and_area_reports(cx: &mut TestAppContext) {
     // The component's recorded border-box turns this panel-relative point into
     // the pinned local-coordinate colour. The direct offset tests derive the
     // fractions independently; this integration keeps the resulting hex.
-    let expected_hex = "#6490BD";
+    let expected_hex = "#679BCF";
 
     let cx = open_host(cx, move || {
         let colors = colors.clone();
@@ -1129,8 +1129,8 @@ fn color_picker_trigger_opens_and_area_reports(cx: &mut TestAppContext) {
         "the trigger must open the popover"
     );
 
-    // The area: panel top (24 trigger + 8) + pt-2 (8) puts the 160px-tall
-    // area at y 40..200; the 12px viewport inset plus px-2 puts it at x 20..260. The press reports its
+    // The area: panel top (24 trigger + 8) + pt-2 (8) puts the 224px-tall
+    // area at y 40..264; the 12px viewport inset plus px-2 puts it at x 20..244. The press reports its
     // local fractions within those bounds.
     click(cx, 132., 82.);
     assert_eq!(
@@ -1175,7 +1175,7 @@ fn color_picker_default_trigger_owns_open_state_without_callback(cx: &mut TestAp
     click(cx, 132., 82.);
     assert_eq!(
         colors.borrow().as_slice(),
-        ["#6490BD"],
+        ["#679BCF"],
         "the default trigger must open its own popover and expose the color controls"
     );
 
@@ -1184,7 +1184,7 @@ fn color_picker_default_trigger_owns_open_state_without_callback(cx: &mut TestAp
     click(cx, 132., 82.);
     assert_eq!(
         colors.borrow().as_slice(),
-        ["#6490BD"],
+        ["#679BCF"],
         "Escape must close the uncontrolled popover without an owner callback"
     );
 }

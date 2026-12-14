@@ -436,8 +436,11 @@ impl RenderOnce for ColorPicker {
                 .child(content);
             px(248.)
         } else {
+            // `.color-area` is `w-full max-w-56` at a 1/1 aspect ratio and
+            // the popover is `min-w-62` with `px-2`: a 224px square area in
+            // a 248px panel, like the Basic demo composes.
             let mut area = ColorArea::new(element_id::scoped(&self.id, "area"), self.value)
-                .size(px(240.), px(160.));
+                .size(px(224.), px(224.));
             {
                 let cb = self.on_change.clone();
                 let own = own.clone();
@@ -465,7 +468,7 @@ impl RenderOnce for ColorPicker {
                 self.value,
                 ColorChannel::Hue,
             )
-            .length(px(240.))
+            .length(px(224.))
             .show_label(false);
             {
                 let cb = self.on_change.clone();
@@ -499,7 +502,7 @@ impl RenderOnce for ColorPicker {
                     self.value,
                     ColorChannel::Alpha,
                 )
-                .length(px(240.))
+                .length(px(224.))
                 .show_label(false);
                 {
                     let cb = self.on_change.clone();
@@ -541,7 +544,7 @@ impl RenderOnce for ColorPicker {
                 .child(self.value.to_hex()),
             );
 
-            px(256.)
+            px(248.)
         };
 
         let panel =

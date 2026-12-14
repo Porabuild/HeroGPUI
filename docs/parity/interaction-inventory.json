@@ -10,7 +10,7 @@
   },
   "gallery_source": {
     "path": "web/src/data/rust-examples.json",
-    "sha256": "2bb95807c3e529ce33842ecc2c991f9002d4c2705b4f436d890ea3f142470565"
+    "sha256": "83bf603fc2c7638d774cc84e54b5a847783560193994c0163a79748f2a6dc299"
   },
   "scope_note": "Inventory only, not parity evidence. Expand each demo into its individual rendered variants and state paths before verification. Include upstream stories, documented props, CSS modifiers and inherited React Aria semantics; demos alone are not exhaustive. Gallery and upstream keys are separate inventories, not an asserted one-to-one mapping.",
   "source_changes": [
@@ -8082,7 +8082,7 @@
       {
         "heading": "Usage",
         "code_sha256": "519b4bd93693c31fe4fc454eda6a24b12cc329fbc625413ddfd5f86193f5bcd1",
-        "content_sha256": "8eb7c86338acc571023b598d4a4f81afda2a1c372d9aa58659de0a66c984a5ed",
+        "content_sha256": "2aba0b46d8990863a21d5e34e58a91a09637da7c677b1e72a611ef3021310836",
         "status": "unreviewed",
         "history": [
           {
@@ -8113,13 +8113,19 @@
             "code_sha256": "ddb2d2f95db7aba9a721ade146cf23a544ad03b0cf858d834cbdef9f86e2a487",
             "content_sha256": "3b2155886fa9a47fb9739a6ab3b52ee1cc2326d440dd20ba49683d3aeddd4b31",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Usage",
+            "code_sha256": "519b4bd93693c31fe4fc454eda6a24b12cc329fbc625413ddfd5f86193f5bcd1",
+            "content_sha256": "8eb7c86338acc571023b598d4a4f81afda2a1c372d9aa58659de0a66c984a5ed",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "Controlled",
         "code_sha256": "77c428f3bcf51fcd212906a6c74418850a546f0a2e09b1d5c9c5526ad46805f6",
-        "content_sha256": "1eff631a538ba53fa5021ffc93297dd9e4856d21766c0d81620ff81bf2d91b1a",
+        "content_sha256": "23d890a3b8af650d800d8b36616cc046586c8e0469853b1ae6ebde9547425541",
         "status": "unreviewed",
         "history": [
           {
@@ -8144,13 +8150,19 @@
             "code_sha256": "667076c0aada4cefe32743ac219abd1aa5e022011967997f3e4544153c4899a4",
             "content_sha256": "fdefe81a1f0051cc8bc30e5094be206551f2b00eacb2a978f58d77c63b284e34",
             "status": "unreviewed"
+          },
+          {
+            "heading": "Controlled",
+            "code_sha256": "77c428f3bcf51fcd212906a6c74418850a546f0a2e09b1d5c9c5526ad46805f6",
+            "content_sha256": "1eff631a538ba53fa5021ffc93297dd9e4856d21766c0d81620ff81bf2d91b1a",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "With Swatches",
         "code_sha256": "ef4c1fee432664444479e074462f72b64d34cc6ce87ca3b672a9e626dc00a3ba",
-        "content_sha256": "b6c1f80dff24467ff4808421cd931bcc40daf31a4daa9741ba387a0b7c4c0a50",
+        "content_sha256": "c4608e5f01e5d43405a1215d61b12d219f97b4f794961f8b2088ed335e5b17fb",
         "status": "unreviewed",
         "history": [
           {
@@ -8181,13 +8193,19 @@
             "code_sha256": "c0979ee8f8ee314de9c35a8db710962ef1d4f9c279d4ea7e24d0c88c0a04a90f",
             "content_sha256": "c8643a27531ee16d056d6d1df196c807d7ea8a5ed2ae9db70cf712200b462404",
             "status": "unreviewed"
+          },
+          {
+            "heading": "With Swatches",
+            "code_sha256": "ef4c1fee432664444479e074462f72b64d34cc6ce87ca3b672a9e626dc00a3ba",
+            "content_sha256": "b6c1f80dff24467ff4808421cd931bcc40daf31a4daa9741ba387a0b7c4c0a50",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "With Fields",
         "code_sha256": "a8009ab030f9b07aa5d6e17111f9d854f327c17384dbd66dc7f84f67f5833a8f",
-        "content_sha256": "0202330f3665636512968682f33c450752f42a812c21b215ae77572e633c2220",
+        "content_sha256": "8d2df20535c20d782e4b8ed0b1f0857258753f79b3d30717d7750a1b2f22bb7b",
         "status": "unreviewed",
         "history": [
           {
@@ -8212,13 +8230,19 @@
             "code_sha256": "a6f2d78360337825e7ac40b41e2bbdfc3cb8edcee946401d41a3884afbb7c2fb",
             "content_sha256": "03970d609ae2bb667c18bf3faa23f1a89eaf109dd57525bf2c50923416c75ffc",
             "status": "unreviewed"
+          },
+          {
+            "heading": "With Fields",
+            "code_sha256": "a8009ab030f9b07aa5d6e17111f9d854f327c17384dbd66dc7f84f67f5833a8f",
+            "content_sha256": "0202330f3665636512968682f33c450752f42a812c21b215ae77572e633c2220",
+            "status": "unreviewed"
           }
         ]
       },
       {
         "heading": "With Sliders",
         "code_sha256": "7937103371977ecc958858712da7707e5fa46f9bede754a7cd27b7158908a496",
-        "content_sha256": "d845c7e806e10e44b3f03b7ac621a59625ee7abde20aee321b28ac5778926fba",
+        "content_sha256": "a7afb69ef89b1838110f36267ac112519c3b907b873227ca6bffc88a4cbdc4cc",
         "status": "unreviewed",
         "history": [
           {
@@ -8242,6 +8266,12 @@
             "heading": "With Sliders",
             "code_sha256": "bc1ebba5be8bb22746a9351d4588343b613d3844d03033873c3089e68bf71a8f",
             "content_sha256": "f7f0fdd94d8cf7b4992927034f74fc1f83545efa4e0eb4f9e2f9b1d41b4ded4a",
+            "status": "unreviewed"
+          },
+          {
+            "heading": "With Sliders",
+            "code_sha256": "7937103371977ecc958858712da7707e5fa46f9bede754a7cd27b7158908a496",
+            "content_sha256": "d845c7e806e10e44b3f03b7ac621a59625ee7abde20aee321b28ac5778926fba",
             "status": "unreviewed"
           }
         ]
@@ -30237,7 +30267,7 @@
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "cba9b4eee5e241ccfbb7839059f8a04033a298785b070a6ce64ebd80fd12a74d",
+    "sha256": "755c82555c077abb8399f920e2aa9dbe0f1259612d983d9a4138012ab273e7a7",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -30587,7 +30617,7 @@
       "crates/herogpui-components/src/color_picker/area.rs": "0f4f9c34ed4b85195a20cad43ca6e18baf885e045d8ca1838a1382b2d14448b2",
       "crates/herogpui-components/src/color_picker/field.rs": "20aa5fc44e862d52dc9941e2d0c36b341d3686a1c62714037570ac72caa15967",
       "crates/herogpui-components/src/color_picker/mod.rs": "0c096d3919f22005cff88d10d04fdd1832966d7f26a6d0c59767d04dac614bca",
-      "crates/herogpui-components/src/color_picker/picker.rs": "8928811d2c2fd505f5c36370c4017731f19977d6a6c16d385a92bee619426c64",
+      "crates/herogpui-components/src/color_picker/picker.rs": "8e73ecc51d316a5d58589d48002144a383fa76ba011fa6a74a3a35119f1f3adf",
       "crates/herogpui-components/src/color_picker/slider.rs": "cd0d9b6f848481f40a364f5a8232e5090f963326cea0b9534a3d9ad695080d80",
       "crates/herogpui-components/src/color_picker/swatch.rs": "7caae736da2de059c28ff478610a5c0a56765023a7acca863f672e2dd7ced1cb",
       "crates/herogpui-components/src/color_picker/swatch_picker.rs": "910ad4e0a143a475d154eb30a58dc3ef04385b8f696875c1a4027b665bcbe5b9",
@@ -30673,7 +30703,7 @@
       "crates/herogpui-components/tests/badge_parts.rs": "de8f941a44db760defe3dd540371e7dc0769d5ed240fecd4b700257c488b25a1",
       "crates/herogpui-components/tests/button_geometry.rs": "71de5f492efdb26b21f8dc01773918aae3c1da8c9edeeb368c942e02daf012d4",
       "crates/herogpui-components/tests/buttons.rs": "529d481a44712397622a1ae3256c8393995f54f4457c6dd207ee6e89565f08e4",
-      "crates/herogpui-components/tests/calendars_and_more.rs": "41d29a0eafcc753a2b0827990e433b1e9024c9e76b06cc2736a7ae645d12f563",
+      "crates/herogpui-components/tests/calendars_and_more.rs": "93a3963ffed17ea3e8f5961467d98d8f1f36ada715d85c44cc1c60210c1d5958",
       "crates/herogpui-components/tests/calendars_deep.rs": "d06b2694111fca3f609e0788ee6e692a336e1f655e59e559801899d59ec2c27f",
       "crates/herogpui-components/tests/capability_hooks_deep.rs": "2f2b1883699be4135caa4fe934968cc772536f20f0371fa3500b1a3c49907359",
       "crates/herogpui-components/tests/card_deep.rs": "9b3e73eac19dc12a2cce17aada02fb25d70f3174a84d69374d350db4ab6a6add",
@@ -30959,7 +30989,7 @@
       "gallery/src/main.rs": "7fb4ac292ffe7733d0f9777b6fd4106a8cf35233de624171503acb0234bf87b0",
       "gallery/src/pages/components/buttons.rs": "bf40138790f8611c0a5428815d5cf2341fb5c17ffc9944aa6dc5e23ba30efce5",
       "gallery/src/pages/components/collections.rs": "af50f5e2e451e625661a5b9c2ef3c6971a66e9b4abdc08107c839c5554cb197a",
-      "gallery/src/pages/components/colors.rs": "82a6628f1fcffc99397f4e58eaf3bd1a3ac973252804dc818a36fe6988834aaa",
+      "gallery/src/pages/components/colors.rs": "bc2d4c555a02cfce37c834b2190412590e439c3423e7e52b7bf6bd4494beae7f",
       "gallery/src/pages/components/controls.rs": "f024a4a721ccd4d393ae379c9da1b9b0a004a1c18cfc822cd7f3b61a6839dd9e",
       "gallery/src/pages/components/data_display.rs": "f7899128cd78eeeafdc5d70af60519d1e289e3c4a7b1bef4f6bc75d4fcfa4213",
       "gallery/src/pages/components/date_and_time.rs": "1df1f1b798bbde4c09a99674a77f378fb44a0875dd9217e3777558cd1783c419",
@@ -31109,8 +31139,8 @@
       "web/src/data/migrations.json": "3dc87563c739447089ee7abd34159ebcffdefd1cf1e8ab1562690b8415115570",
       "web/src/data/reference.json": "c034da2771b5adf3df2cc7a8a30b7a65ded804b8dd162fa96ea624499867961e",
       "web/src/data/releases.json": "65274596da10c217719b2874e8604d65046f2ec488c98e624b99a45747aa223f",
-      "web/src/data/rust-examples.json": "2bb95807c3e529ce33842ecc2c991f9002d4c2705b4f436d890ea3f142470565",
-      "web/src/data/wasm-parity.json": "56ca7bf7e4758216303092d60c9f7638cbd5c2e896cd28c8fa9f9ddeb13a8b14",
+      "web/src/data/rust-examples.json": "83bf603fc2c7638d774cc84e54b5a847783560193994c0163a79748f2a6dc299",
+      "web/src/data/wasm-parity.json": "850f625502051e515337cb80e92aa50ed8f8d2f40aabc070d604ad7397946597",
       "web/src/data/wasm-sections.json": "33e4331f2c80dd41a43432483e4be0ab3ff66569ce5abfb62bebff80bd7e1ede",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -85732,7 +85762,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "519b4bd93693c31fe4fc454eda6a24b12cc329fbc625413ddfd5f86193f5bcd1",
-        "contentSha256": "8eb7c86338acc571023b598d4a4f81afda2a1c372d9aa58659de0a66c984a5ed",
+        "contentSha256": "2aba0b46d8990863a21d5e34e58a91a09637da7c677b1e72a611ef3021310836",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
       },
       "history": [
@@ -85920,6 +85950,43 @@
             "contentSha256": "3b2155886fa9a47fb9739a6ab3b52ee1cc2326d440dd20ba49683d3aeddd4b31",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-picker/usage",
+          "component": "Color Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Usage"
+          },
+          "port": {
+            "module": "color-picker",
+            "galleryPage": "Color Picker",
+            "gallerySection": "Usage",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "519b4bd93693c31fe4fc454eda6a24b12cc329fbc625413ddfd5f86193f5bcd1",
+            "contentSha256": "8eb7c86338acc571023b598d4a4f81afda2a1c372d9aa58659de0a66c984a5ed",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
+          }
         }
       ]
     },
@@ -85956,7 +86023,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "77c428f3bcf51fcd212906a6c74418850a546f0a2e09b1d5c9c5526ad46805f6",
-        "contentSha256": "1eff631a538ba53fa5021ffc93297dd9e4856d21766c0d81620ff81bf2d91b1a",
+        "contentSha256": "23d890a3b8af650d800d8b36616cc046586c8e0469853b1ae6ebde9547425541",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
       },
       "history": [
@@ -86107,6 +86174,43 @@
             "contentSha256": "fdefe81a1f0051cc8bc30e5094be206551f2b00eacb2a978f58d77c63b284e34",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-picker/controlled",
+          "component": "Color Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "Controlled"
+          },
+          "port": {
+            "module": "color-picker",
+            "galleryPage": "Color Picker",
+            "gallerySection": "Controlled",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "77c428f3bcf51fcd212906a6c74418850a546f0a2e09b1d5c9c5526ad46805f6",
+            "contentSha256": "1eff631a538ba53fa5021ffc93297dd9e4856d21766c0d81620ff81bf2d91b1a",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
+          }
         }
       ]
     },
@@ -86143,7 +86247,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "ef4c1fee432664444479e074462f72b64d34cc6ce87ca3b672a9e626dc00a3ba",
-        "contentSha256": "b6c1f80dff24467ff4808421cd931bcc40daf31a4daa9741ba387a0b7c4c0a50",
+        "contentSha256": "c4608e5f01e5d43405a1215d61b12d219f97b4f794961f8b2088ed335e5b17fb",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
       },
       "history": [
@@ -86331,6 +86435,43 @@
             "contentSha256": "c8643a27531ee16d056d6d1df196c807d7ea8a5ed2ae9db70cf712200b462404",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-picker/with-swatches",
+          "component": "Color Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "With Swatches"
+          },
+          "port": {
+            "module": "color-picker",
+            "galleryPage": "Color Picker",
+            "gallerySection": "With Swatches",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "ef4c1fee432664444479e074462f72b64d34cc6ce87ca3b672a9e626dc00a3ba",
+            "contentSha256": "b6c1f80dff24467ff4808421cd931bcc40daf31a4daa9741ba387a0b7c4c0a50",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
+          }
         }
       ]
     },
@@ -86367,7 +86508,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "a8009ab030f9b07aa5d6e17111f9d854f327c17384dbd66dc7f84f67f5833a8f",
-        "contentSha256": "0202330f3665636512968682f33c450752f42a812c21b215ae77572e633c2220",
+        "contentSha256": "8d2df20535c20d782e4b8ed0b1f0857258753f79b3d30717d7750a1b2f22bb7b",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
       },
       "history": [
@@ -86518,6 +86659,43 @@
             "contentSha256": "03970d609ae2bb667c18bf3faa23f1a89eaf109dd57525bf2c50923416c75ffc",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
           }
+        },
+        {
+          "id": "gallery/color-picker/with-fields",
+          "component": "Color Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "With Fields"
+          },
+          "port": {
+            "module": "color-picker",
+            "galleryPage": "Color Picker",
+            "gallerySection": "With Fields",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "a8009ab030f9b07aa5d6e17111f9d854f327c17384dbd66dc7f84f67f5833a8f",
+            "contentSha256": "0202330f3665636512968682f33c450752f42a812c21b215ae77572e633c2220",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
+          }
         }
       ]
     },
@@ -86554,7 +86732,7 @@
         "gallery": "web/src/data/rust-examples.json",
         "reference": "web/src/data/reference.json",
         "codeSha256": "7937103371977ecc958858712da7707e5fa46f9bede754a7cd27b7158908a496",
-        "contentSha256": "d845c7e806e10e44b3f03b7ac621a59625ee7abde20aee321b28ac5778926fba",
+        "contentSha256": "a7afb69ef89b1838110f36267ac112519c3b907b873227ca6bffc88a4cbdc4cc",
         "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
       },
       "history": [
@@ -86703,6 +86881,43 @@
             "reference": "web/src/data/reference.json",
             "codeSha256": "bc1ebba5be8bb22746a9351d4588343b613d3844d03033873c3089e68bf71a8f",
             "contentSha256": "f7f0fdd94d8cf7b4992927034f74fc1f83545efa4e0eb4f9e2f9b1d41b4ded4a",
+            "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
+          }
+        },
+        {
+          "id": "gallery/color-picker/with-sliders",
+          "component": "Color Picker",
+          "scope": "gallery-section",
+          "status": "unreviewed",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": null,
+            "selector": null,
+            "demoSection": "With Sliders"
+          },
+          "port": {
+            "module": "color-picker",
+            "galleryPage": "Color Picker",
+            "gallerySection": "With Sliders",
+            "specimenKey": null
+          },
+          "configuration": {},
+          "state": "section-seed",
+          "setup": [],
+          "assertions": [
+            "Expand this section into concrete variant/state specimens before verification."
+          ],
+          "evidence": {
+            "upstream": [],
+            "native": [],
+            "wasm": [],
+            "tests": []
+          },
+          "source": {
+            "gallery": "web/src/data/rust-examples.json",
+            "reference": "web/src/data/reference.json",
+            "codeSha256": "7937103371977ecc958858712da7707e5fa46f9bede754a7cd27b7158908a496",
+            "contentSha256": "d845c7e806e10e44b3f03b7ac621a59625ee7abde20aee321b28ac5778926fba",
             "docsSource": "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(colors)/color-picker.mdx"
           }
         }
@@ -201974,7 +202189,7 @@
       ]
     }
   ],
-  "verification_sha256": "a71438b642ce29e1499b7eeb1de4dd302e0255963d2bed5f307cee4a8a452283",
+  "verification_sha256": "8f6f9631d4dbef9f1e245b3598dc6d3c2a55abc090b3e5000126e2933ad12188",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
