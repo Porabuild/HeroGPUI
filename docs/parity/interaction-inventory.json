@@ -30207,7 +30207,7 @@
     "sha256": "fc6cdcda40d7fa762c9ba103d40bbabcdecfbd8341f6c3f5e08e3410d719cf96"
   },
   "source_snapshot": {
-    "sha256": "75be9316c833f0e51f7a9e7f07ab4c94cd8098bb2a90e324734efca10cf38836",
+    "sha256": "9f97f73a462a95aa3077bd16dd53557ab90877a2d7565183df12be93264fea43",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "c5036d2cf7a620c91aa185e34e29f19140dc90565d3126e826d136122ac3d731",
@@ -30524,7 +30524,7 @@
       ".shots/test_parity_triage.py": "d351ce890391739766adfce0227b41d8dd882762ff1681b9cb7d0e44a0415446",
       ".shots/theme_serde_audit.py": "392a1968af4a65218e63ba8f06405684182bfcb1497d772489a0e14dd581b08f",
       ".shots/token_audit.py": "31756481a9ebd5bff76e143681b23f091ab5db5a8ca5c1732d8112e9d19e2309",
-      ".shots/visual_regression.py": "f8eb8172faed440f03d77f8ba9a61104f6358aeea638fca34ddc2b71c5c03e0d",
+      ".shots/visual_regression.py": "ac637c59b52d45c3963c1fbbc4cbc9d8de47e524f19f5fc909d13ac279a7e34e",
       ".shots/write_only.py": "ebfacd961c597d8fd625fb9a29f24efaff245dfad9b1032649537fca25f8954a",
       "Cargo.lock": "7365d64dabef4a840e4d42aaf766bf7e1b26085c171a0ef1f3cb4acf5dcd3cf7",
       "Cargo.toml": "57f232407cb2ca811384e3825f0e9863a4771bce31ab9c51fc58dd552ff227cb",
@@ -201759,7 +201759,7 @@
       ]
     }
   ],
-  "verification_sha256": "c725aef95c33a4745f403b05cb1dbb49ea140e61aa3ef86c1c9da726960aea29",
+  "verification_sha256": "ffd5d5ff8651aaa78278cf630507659936c73bd7b8e7b22eee4bdbe55cb701d1",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
