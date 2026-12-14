@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "5a47044dd9fb949a2d8382f35b4a77f68573997cddabfdecc36427d5de641ebb",
+  "inputsSha256": "1a87c0e35137d7979adefa49c12b3f44f3696249cd48971dfc8b0b734b72513d",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -679,7 +679,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "chip/Variants": {
-      "codeSha256": "3f6182786cd0bed03ff4d6c88984187548e2513de7b6908617f09435bccd3ca2",
+      "codeSha256": "fd3589051af35edbb1dc5b5bbc583e13a17048b4776cacd00e0814d50805a9e4",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "chip/Vibrant Palette": {

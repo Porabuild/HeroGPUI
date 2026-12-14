@@ -774,8 +774,11 @@ impl Gallery {
                         let roles = [Color::Accent, Color::Default, Color::Success, Color::Warning, Color::Danger];
                         let cell = || gpui::div().w(px(130.)).flex_none().flex().items_center().justify_center();
                         let label = || gpui::div().w(px(96.)).flex_none().text_color(muted).text_size(px(14.)).line_height(px(20.));
+                        // The upstream demo's gravity-ui CircleDashed, verbatim:
+                        // a filled 16x16 path (outer r=7), not a stroked circle —
+                        // the stroke approximation drew thinner, longer dashes.
                         let ring = |ink| gpui::svg()
-                            .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6.25' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-dasharray='1.75 3.159' transform='rotate(-8 8 8)'/></svg>")
+                            .data(b"<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 16 16'><path fill='black' fill-rule='evenodd' d='M6.906 1.085a7 7 0 0 1 2.188 0 .75.75 0 0 1-.232 1.482 5.6 5.6 0 0 0-1.724 0 .75.75 0 0 1-.232-1.482M4.933 2.502a.75.75 0 0 1-.166 1.048c-.466.34-.878.75-1.217 1.217a.75.75 0 0 1-1.213-.882 7 7 0 0 1 1.548-1.548.75.75 0 0 1 1.048.165m6.135 0a.75.75 0 0 1 1.047-.165 7 7 0 0 1 1.548 1.548.75.75 0 0 1-1.213.882 5.5 5.5 0 0 0-1.217-1.217.75.75 0 0 1-.165-1.048M1.943 6.28a.75.75 0 0 1 .624.857 5.6 5.6 0 0 0 0 1.724.75.75 0 0 1-1.482.232 7 7 0 0 1 0-2.188.75.75 0 0 1 .858-.625m12.115 0a.75.75 0 0 1 .857.625 7 7 0 0 1 0 2.188.75.75 0 1 1-1.482-.232 5.5 5.5 0 0 0 0-1.724.75.75 0 0 1 .624-.857M2.502 11.068a.75.75 0 0 1 1.048.165c.34.466.75.878 1.217 1.217a.75.75 0 0 1-.882 1.213 7 7 0 0 1-1.548-1.548.75.75 0 0 1 .165-1.047m10.996 0a.75.75 0 0 1 .165 1.047 7 7 0 0 1-1.548 1.548.75.75 0 0 1-.883-1.213 5.5 5.5 0 0 0 1.218-1.217.75.75 0 0 1 1.048-.165m-7.217 2.99a.75.75 0 0 1 .857-.625 5.5 5.5 0 0 0 1.724 0 .75.75 0 0 1 .232 1.482 7 7 0 0 1-2.188 0 .75.75 0 0 1-.625-.857' clip-rule='evenodd'/></svg>")
                             .size(px(16.)).text_color(ink);
                         gpui::div().id("chip-variant-matrix")
                             .flex().flex_col().min_h_0().max_w_full().w(px(806.)).overflow_scroll()
