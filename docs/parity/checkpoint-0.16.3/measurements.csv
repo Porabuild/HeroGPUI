@@ -152,3 +152,5 @@ batch,before,after,example,viewport,theme,hero_mac_before,hero_mac_after,hero_we
 196,final46,36575c70,slider/marks,1024x681,light,1024929,521967,1054119,642267,147858,223560
 197,36575c70,567db319,color-area/disabled,1024x681,light,215631,190508,215631,190508,0,0
 197,36575c70,567db319,color-area/disabled,1024x681,dark,309558,288052,309558,288052,0,0
+199,final46,ccaab6b5,color-slider/channels,1024x681,light,0,1321931,0,1639165,0,579752
+199,final46,ccaab6b5,color-slider/vertical,1024x681,light,0,183146,0,183146,0,0
