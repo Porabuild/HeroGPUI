@@ -2729,104 +2729,52 @@ impl AutoRows {
 }
 
 // The pinned `.autocomplete--secondary` hover fill is
-// `--autocomplete-trigger-bg-hover: var(--default-hover)` and the popup rows
-// fill with the full `bg-default`. The two accessors differ by one word and
-// the wrong one still looks plausible on screen, so the check is mechanical.
+// `--autocomplete-trigger-bg-hover: var(--default-hover)`. The two accessors
+// differ by one word and the wrong one still looks plausible on screen, so the
+// rendered trigger's hover fade is observed rather than its source read.
+//
+// Retired source pins and where their claims live now:
+// - popup rows hover the full `bg-default`: the
+//   `tests/hover_overrides.rs` inventory entry for `autocomplete.rs`
+//   `row_hover_bg` (resolve + painted consumer in one function);
+// - the clear button hovers `bg-default-hover`:
+//   `tests/autocomplete_hover_deep.rs::the_clear_button_hovers_the_role_hover_token`;
+// - the trigger hover defers to a hovered clear button:
+//   `tests/autocomplete_hover_deep.rs::hovering_the_clear_button_suppresses_*`.
 #[cfg(test)]
 mod hover_tokens {
-    #[test]
-    fn secondary_trigger_and_menu_rows_use_the_pinned_hover_tokens() {
-        // Scan the implementation only.
-        let source = include_str!("autocomplete.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("FieldVariant::Secondary => colors.default.hover()"),
-            "the secondary trigger hover must read `colors.default.hover()` \
-             (pinned `--autocomplete-trigger-bg-hover: var(--default-hover)`)"
-        );
-        assert!(
-            source
-                .contains("let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);"),
-            "the popup rows must hover the full `bg-default` \
-             (pinned `.list-box-item:hover`)"
-        );
+    use super::*;
+
+    #[gpui::test]
+    fn trigger_hover_uses_the_pinned_tokens_and_smooth_transition(cx: &mut gpui::TestAppContext) {
+        for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
+            let state = cx.new(|cx| InputState::new(cx));
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                Autocomplete::new(state.clone(), vec![PickerItem::new("a", "A")])
+                    .variant(variant)
+                    .into_any_element()
+            });
+            let colors = cx.update(|cx| cx.colors().clone());
+            let fade = rendered.fade("trigger-hover-fade");
+            let (idle, hovered) = match variant {
+                FieldVariant::Primary => (colors.field.background, colors.field.hover()),
+                FieldVariant::Secondary => (colors.default.color, colors.default.hover()),
+            };
+            assert_eq!((fade.idle, fade.hovered), (idle, hovered), "{variant:?}");
+            assert_eq!(fade.duration_ms, Some(150));
+            assert_eq!(fade.easing, crate::anim::HoverFadeEasing::EaseSmooth);
+            assert_eq!(
+                fade.hover_border,
+                Some(colors.field.border_hover()),
+                "the border endpoint is kept while the clear button is not hovered"
+            );
+            assert!(!fade.suppressed);
+        }
     }
 
     #[test]
-    fn the_clear_button_hovers_the_role_hover_token() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = include_str!("autocomplete.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source
-                .contains("let hover_bg = self.clear_hover_bg.unwrap_or(colors.default.hover());"),
-            "the clear button must hover `bg-default-hover` \
-             (pinned `.autocomplete__clear-button:hover`)"
-        );
-        assert!(
-            !source.contains("colors.default.soft_hover()"),
-            "the clear button must not hover the lighter soft-hover wash"
-        );
-    }
-
-    #[test]
-    fn the_trigger_hover_defers_to_a_hovered_clear_button() {
-        // Painted-only claim, so it is pinned by source shape: headless tests
-        // prove the wiring (real coordinates flip the keyed flag) but cannot
-        // read the painted quad. The refinement must leave the trigger's
-        // resting style untouched while the clear button is hovered, which is
-        // what `:not(:has(.autocomplete__clear-button:hover))` does upstream.
-        let source = include_str!("autocomplete.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("crate::anim::hover_fade(")
-                && source.contains(".suppressed(clear_hovered)"),
-            "the trigger hover must be suppressed while the clear button is hovered \
-             (pinned `.autocomplete__trigger:hover:not(\
-             :has(.autocomplete__clear-button:hover))`)"
-        );
-    }
-
-    #[test]
-    fn trigger_hover_uses_the_pinned_smooth_transition() {
-        let source = include_str!("autocomplete.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(".duration_ms(150)")
-                && source.contains("HoverFadeEasing::EaseSmooth")
-                && source.contains("colors.field.border_hover()"),
-            "the trigger hover must animate its background while retaining the border endpoint"
-        );
-    }
-
-    #[test]
-    fn clear_button_visibility_fades_in_on_a_listener_free_visual_child() {
-        let source = include_str!("autocomplete.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("const CLEAR_OPACITY_TRANSITION_MS: u64 = 150;"),
-            "the clear button must retain HeroUI's 150ms visibility duration"
-        );
-        assert!(
-            source.contains("\"clear-opacity\"")
-                && source.contains("clear_opacity.animates(reduce_motion)"),
-            "clear visibility must use keyed reduced-motion-aware state"
-        );
-        assert!(
-            source.contains("clear_opacity.settle();") && source.contains(".with_animation("),
-            "clearing must hide immediately while appearance animates on the visual child"
-        );
+    fn clear_button_visibility_keeps_heroui_150ms_duration() {
+        assert_eq!(CLEAR_OPACITY_TRANSITION_MS, 150);
     }
 }
 

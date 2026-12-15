@@ -4602,49 +4602,65 @@ two";
     }
 }
 
-// The pinned `.search-field__clear-button` composes `.close-button`, whose
-// hover fills `bg-default-hover`; a hand-mixed wash looks plausible on
-// screen, so the check is mechanical.
+// The field's hover fill is the pinned 150ms ease-smooth transition; the
+// pinned `.search-field__clear-button` hover (`bg-default-hover`) and its
+// override wiring stay in the `tests/hover_overrides.rs` inventory entry for
+// `input.rs` `clear_hover_bg`.
 #[cfg(test)]
 mod hover_tokens {
-    #[test]
-    fn the_field_uses_the_pinned_hover_transition() {
-        let source = include_str!("input.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("colors.field.hover()")
-                && source.contains("colors.default.hover()")
-                && source.contains("colors.field.border_hover()")
-        );
-        assert!(
-            source.contains("crate::anim::hover_fade(")
-                && source.contains("HoverFadeEasing::EaseSmooth")
-                && source.contains(".duration_ms(150)")
-        );
-    }
+    use super::*;
 
-    #[test]
-    fn the_clear_button_hovers_the_role_hover_token() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = include_str!("input.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(".hover(move |s| s.bg(clear_hover_bg))")
-                && source.contains(
-                    "let clear_hover_bg = self.clear_hover_bg.unwrap_or(colors.default.hover());"
-                ),
-            "the clear button must hover `bg-default-hover` \
-             (pinned `.close-button:hover`)"
-        );
-        assert!(
-            !source.contains("with_alpha(0.15)"),
-            "the clear button must not hover a hand-mixed wash"
-        );
+    #[gpui::test]
+    fn the_field_uses_the_pinned_hover_transition(cx: &mut gpui::TestAppContext) {
+        use herogpui_theme::ActiveTheme as _;
+        for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
+            let state = cx.new(|cx| InputState::with_value(cx, ""));
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                Input::new(state.clone())
+                    .variant(variant)
+                    .into_any_element()
+            });
+            let colors = cx.update(|cx| cx.colors().clone());
+            let fade = rendered.fade("hover-fade");
+            let (idle, hovered) = match variant {
+                FieldVariant::Primary => (colors.field.background, colors.field.hover()),
+                FieldVariant::Secondary => (colors.default.color, colors.default.hover()),
+            };
+            assert_eq!((fade.idle, fade.hovered), (idle, hovered), "{variant:?}");
+            assert_eq!(fade.hover_border, Some(colors.field.border_hover()));
+            assert_eq!(fade.duration_ms, Some(150));
+            assert_eq!(fade.easing, crate::anim::HoverFadeEasing::EaseSmooth);
+        }
+    }
+}
+
+#[cfg(test)]
+mod dim_tests {
+    use super::*;
+    use crate::test_probe::{painted_quads, paints_fill, render_in};
+
+    /// A disabled field dims its own coat; one inside a dimmed group is told
+    /// (`group_dim`) that the group already dims the box, so it must not dim
+    /// again.
+    #[gpui::test]
+    fn a_group_dimmed_field_skips_its_own_coat(cx: &mut gpui::TestAppContext) {
+        for group_dim in [false, true] {
+            let state = cx.new(|cx| InputState::with_value(cx, ""));
+            let (_, window) = render_in(cx, move |_, _| {
+                Input::new(state.clone())
+                    .is_disabled(true)
+                    .group_dim(group_dim)
+                    .into_any_element()
+            });
+            let (background, dim) =
+                window.update(|_, cx| (cx.colors().field.background, cx.layout().disabled_opacity));
+            let quads = painted_quads(window);
+            assert_eq!(
+                paints_fill(&quads, background.opacity(dim)),
+                !group_dim,
+                "group_dim={group_dim}"
+            );
+        }
     }
 }
 

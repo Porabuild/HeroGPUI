@@ -3818,68 +3818,55 @@ mod tests {
     }
 
     // The pinned `.select--secondary` hover fill is
-    // `--select-trigger-bg-hover: var(--default-hover)` and the popup rows
-    // fill with the full `bg-default`. The two accessors differ by one word
-    // and the wrong one still looks plausible on screen, so the check is
-    // mechanical.
-    #[test]
-    fn secondary_trigger_and_menu_rows_use_the_pinned_hover_tokens() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessors.
-        let source = include_str!("select.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("FieldVariant::Secondary => colors.default.hover()"),
-            "the secondary trigger hover must read `colors.default.hover()` \
-             (pinned `--select-trigger-bg-hover: var(--default-hover)`)"
-        );
-        assert!(
-            source
-                .contains("let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);"),
-            "the popup rows must hover the full `bg-default` \
-             (pinned `.list-box-item:hover`)"
-        );
-        assert!(
-            !source.contains("soft_hover()") && !source.contains("default.soft()"),
-            "no select surface may hover a soft token"
-        );
+    // `--select-trigger-bg-hover: var(--default-hover)`. The accessors differ
+    // by one word and the wrong one still looks plausible on screen, so the
+    // rendered trigger's hover fade is observed. (Popup rows hover the full
+    // `bg-default`: the `tests/hover_overrides.rs` inventory entry for
+    // `select.rs` `row_hover_bg`.) The trigger eases over the pinned 150ms
+    // smooth transition; an invalid trigger keeps ownership of its chrome.
+    #[gpui::test]
+    fn trigger_hover_uses_the_pinned_tokens_and_smooth_transition(cx: &mut gpui::TestAppContext) {
+        use herogpui_theme::ActiveTheme as _;
+        for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                Select::new("hover-select", vec![PickerItem::new("a", "A")])
+                    .variant(variant)
+                    .into_any_element()
+            });
+            let colors = cx.update(|cx| cx.colors().clone());
+            let fade = rendered.fade("hover-fade");
+            let (idle, hovered) = match variant {
+                FieldVariant::Primary => (colors.field.background, colors.field.hover()),
+                FieldVariant::Secondary => (colors.default.color, colors.default.hover()),
+            };
+            assert_eq!((fade.idle, fade.hovered), (idle, hovered), "{variant:?}");
+            assert_ne!(fade.hovered, colors.default.soft_hover());
+            assert_eq!(fade.duration_ms, Some(150));
+            assert_eq!(fade.easing, crate::anim::HoverFadeEasing::EaseSmooth);
+        }
+        let invalid = crate::test_probe::render(cx, |_, _| {
+            Select::new("invalid-select", vec![PickerItem::new("a", "A")])
+                .is_invalid(true)
+                .into_any_element()
+        });
+        assert!(!invalid.has_fade("hover-fade"));
     }
 
-    #[test]
-    fn trigger_hover_uses_the_pinned_smooth_transition() {
-        let source = include_str!("select.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("crate::anim::hover_fade(")
-                && source.contains(".duration_ms(150)")
-                && source.contains("HoverFadeEasing::EaseSmooth")
-                && source.contains("|fill| fill.rounded(trigger_radius)"),
-            "Select trigger hover must animate with the pinned 150ms smooth \
-             transition and preserve the trigger radius"
-        );
-        assert!(
-            source.contains("!field_box.is_bare && !self.is_invalid && !trigger_focused"),
-            "invalid and focused triggers must keep ownership of their chrome"
-        );
-    }
-
-    #[test]
-    fn option_rows_use_the_pinned_subtle_press_transition() {
-        let source = include_str!("select.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("crate::anim::pressed_with_background_ramp(")
-                && source.contains("crate::anim::LIST_ITEM_PRESS")
-                && source.contains("PRESSED_SCALE_SUBTLE")
-                && source.contains("radius: util::soft_radius(cx)"),
-            "Select options must use the shared 98% quart press ramp and keep their row radius"
-        );
+    #[gpui::test]
+    fn option_rows_use_the_pinned_subtle_press_transition(cx: &mut gpui::TestAppContext) {
+        let rendered = crate::test_probe::render(cx, |_, _| {
+            Select::new("press-select", vec![PickerItem::new("a", "A")])
+                .is_open(true)
+                .into_any_element()
+        });
+        let ramp = rendered
+            .presses
+            .iter()
+            .rfind(|p| p.ramp)
+            .expect("an open Select presses its option rows through the shared ramp");
+        assert_eq!(ramp.scale, crate::anim::PRESSED_SCALE_SUBTLE);
+        assert_eq!(ramp.scale, 0.98, "the shared 98% press");
+        assert!(ramp.radius > px(0.), "rows keep their own radius");
     }
 
     #[gpui::test]

@@ -630,79 +630,105 @@ impl RenderOnce for InputGroup {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use crate::input::{Input, InputState};
+    use crate::test_probe::{painted_quads, paints_fill, render, render_in};
+    use gpui::{AppContext as _, Entity};
+
+    fn group(
+        variant: FieldVariant,
+        disabled: bool,
+        invalid: bool,
+        state: &Entity<InputState>,
+    ) -> AnyElement {
+        InputGroup::new()
+            .variant(variant)
+            .is_disabled(disabled)
+            .is_invalid(invalid)
+            .input(Input::new(state.clone()))
+            .into_any_element()
+    }
+
     // The pinned `.input-group--secondary:hover` fill is
     // `--input-group-bg-hover: var(--default-hover)`, which
     // `RoleColor::hover()` computes; `soft_hover()` is a different, lighter
-    // token. The two accessors differ by one word and the wrong one still
-    // looks plausible on screen, so the check is mechanical: the source must
-    // name the pinned accessor, and the wrong one must not appear at all.
-    #[test]
-    fn secondary_hover_uses_the_pinned_default_hover_token() {
-        // Scan the implementation only; this test module's own text mentions
-        // the wrong accessor to forbid it.
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    // token. Group hover eases over HeroUI's 150ms ease-smooth transition and
+    // keeps the immediate border endpoint. v3's `status-disabled` is
+    // `pointer-events: none` before it is an opacity, so a disabled (or
+    // invalid) group owns no hover transition at all.
+    #[gpui::test]
+    fn group_hover_uses_the_pinned_tokens_and_smooth_transition(cx: &mut gpui::TestAppContext) {
+        for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
+            let state = cx.new(|cx| InputState::new(cx));
+            let rendered = render(cx, move |_, _| group(variant, false, false, &state));
+            let colors = cx.update(|cx| cx.colors().clone());
+            let fade = rendered.fade("hover-fade");
+            let (idle, hovered) = match variant {
+                FieldVariant::Primary => (colors.field.background, colors.field.hover()),
+                FieldVariant::Secondary => (colors.default.color, colors.default.hover()),
+            };
+            assert_eq!((fade.idle, fade.hovered), (idle, hovered), "{variant:?}");
+            assert_ne!(fade.hovered, colors.default.soft_hover());
+            assert_eq!(fade.hover_border, Some(colors.field.border_hover()));
+            assert_eq!(fade.duration_ms, Some(150));
+            assert_eq!(fade.easing, crate::anim::HoverFadeEasing::EaseSmooth);
+        }
+        for (disabled, invalid) in [(true, false), (false, true)] {
+            let state = cx.new(|cx| InputState::new(cx));
+            let rendered = render(cx, move |_, _| {
+                group(FieldVariant::Primary, disabled, invalid, &state)
+            });
+            assert!(
+                !rendered.has_fade("hover-fade"),
+                "disabled={disabled} invalid={invalid} must not hover"
+            );
+        }
+    }
+
+    // Focus-within and invalid group states paint the HeroUI field-focus
+    // endpoint as the group's own fill.
+    #[gpui::test]
+    fn an_invalid_group_paints_the_pinned_field_focus_fill(cx: &mut gpui::TestAppContext) {
+        let state = cx.new(|cx| InputState::new(cx));
+        let (_, window) = render_in(cx, move |_, _| {
+            group(FieldVariant::Primary, false, true, &state)
+        });
+        let focus = window.update(|_, cx| cx.colors().field.focus());
+        assert!(paints_fill(&painted_quads(window), focus));
+        let state = cx.new(|cx| InputState::new(cx));
+        let (_, window) = render_in(cx, move |_, _| {
+            group(FieldVariant::Primary, false, false, &state)
+        });
+        let focus = window.update(|_, cx| cx.colors().field.focus());
         assert!(
-            source.contains("FieldVariant::Secondary => colors.default.hover()"),
-            "the secondary group hover must read `colors.default.hover()` \
-             (pinned `--input-group-bg-hover: var(--default-hover)`)"
-        );
-        assert!(
-            !source.contains("soft_hover()"),
-            "`soft_hover()` is not the pinned hover token for the group and \
-             must not come back"
+            !paints_fill(&painted_quads(window), focus),
+            "a valid, unfocused group rests on the field background"
         );
     }
 
-    // v3's `status-disabled` is `pointer-events: none` before it is an
-    // opacity, so a disabled group paints the hover refinement never.
-    #[test]
-    fn the_disabled_group_paints_no_hover() {
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    // The group carries the whole `status-disabled` opacity on its box. (That
+    // the propagated field skips its own coat is observed at the field:
+    // `input::dim_tests::a_group_dimmed_field_skips_its_own_coat`.)
+    #[gpui::test]
+    fn the_disabled_group_dims_its_box(cx: &mut gpui::TestAppContext) {
+        let state = cx.new(|cx| InputState::new(cx));
+        let (_, window) = render_in(cx, move |_, _| {
+            group(FieldVariant::Primary, true, false, &state)
+        });
+        let (background, dim) =
+            window.update(|_, cx| (cx.colors().field.background, cx.layout().disabled_opacity));
+        let quads = painted_quads(window);
+        assert!(dim < 1. && dim > 0.);
         assert!(
-            source.contains(
-                "if !field_box.is_bare && !focus_within && !is_invalid && !is_disabled {"
-            ),
-            "the hover refinement must be gated off while the group is \
-             disabled, not only while the focus is inside"
+            paints_fill(&quads, background.opacity(dim)),
+            "the group box carries the disabled opacity"
         );
     }
 
-    #[test]
-    fn focus_and_invalid_use_the_pinned_field_focus_fill() {
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("if focus_within || is_invalid")
-                && source.contains("FieldVariant::Primary => colors.field.focus()")
-                && source.contains("FieldVariant::Secondary => colors.default.color"),
-            "focus-within and invalid group states must paint the HeroUI field-focus \
-             endpoint for both variants"
-        );
-    }
-
-    #[test]
-    fn group_hover_uses_the_pinned_smooth_transition() {
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("crate::anim::hover_fade(")
-                && source.contains(".duration_ms(150)")
-                && source.contains("HoverFadeEasing::EaseSmooth"),
-            "InputGroup hover must animate with HeroUI's 150ms ease-smooth \
-             transition"
-        );
-    }
-
+    // Category (b), kept as a ratcheted source pin: the seams are border
+    // widths that the stock theme zeroes, and the painted quad of a one-sided
+    // border is split into strips that only the integration harness
+    // reassembles, so there is no in-crate observation of it.
     #[test]
     fn addon_slots_keep_the_pinned_side_seams() {
         let source = include_str!("input_group.rs")
@@ -713,27 +739,6 @@ mod tests {
             source.contains("slot.border_r(layout.field_border_width)")
                 && source.contains("slot.border_l(layout.field_border_width)"),
             "prefix and suffix slots must own their respective field-border seams"
-        );
-    }
-
-    // One dim per box: the group carries the whole `status-disabled` opacity
-    // and the propagated field skips its own coat, so the opacity must not
-    // nest (`group_dim`), and the dim must sit on the group box so composed
-    // children dim with it.
-    #[test]
-    fn the_disabled_dim_covers_the_box_once() {
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("input.is_disabled(true).group_dim(true)"),
-            "the propagated field must be told the group already dims the box"
-        );
-        assert!(
-            source.contains("group = group.opacity(layout.disabled_opacity)"),
-            "the one dim must sit on the group box so composed children dim \
-             with it"
         );
     }
 }

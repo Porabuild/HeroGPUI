@@ -174,6 +174,8 @@ jobs:
           python .shots/encoding_audit.py --self-test
           python .shots/workflow_audit.py --self-test
           python .shots/demo_audit.py --self-test
+          python .shots/source_pin_audit.py --self-test
+          python .shots/test_evidence.py --self-test
 
       - name: Workflow consistency
         run: python .shots/workflow_audit.py

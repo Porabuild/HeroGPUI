@@ -865,6 +865,13 @@ fn pressed_with_optional_background(
     background: Option<gpui::Hsla>,
     cx: &App,
 ) -> gpui::Stateful<gpui::Div> {
+    #[cfg(test)]
+    crate::test_probe::record_press(crate::test_probe::PressCall {
+        scale: b.scale,
+        background,
+        radius: b.radius,
+        ramp: false,
+    });
     if ActiveTheme::reduce_motion(cx) {
         return match background {
             Some(background) => el.active(move |style| style.bg(background)),
@@ -1075,6 +1082,13 @@ pub(crate) fn pressed_with_background_ramp(
     window: &mut Window,
     cx: &mut App,
 ) -> gpui::Stateful<gpui::Div> {
+    #[cfg(test)]
+    crate::test_probe::record_press(crate::test_probe::PressCall {
+        scale: b.scale,
+        background: endpoints.map(|(_, pressed)| pressed),
+        radius: b.radius,
+        ramp: true,
+    });
     // A full-width control has a stable slot and a painted skin with the same
     // inline extent. Without this, the slot centers the skin at its intrinsic
     // min-content width: list rows become narrow, long labels never wrap, and
@@ -1600,6 +1614,17 @@ pub fn hover_fade(
     } = spec;
     let (idle, hovered) = colors;
     let id = id.into();
+    #[cfg(test)]
+    crate::test_probe::record_hover_fade(crate::test_probe::HoverFadeCall {
+        id: id.to_string(),
+        idle,
+        hovered,
+        hover_border,
+        pressed,
+        suppressed,
+        duration_ms: duration_override_ms,
+        easing,
+    });
     let duration = match duration_override_ms {
         None => hover_fade_duration(cx),
         Some(ms) => hover_fade_duration_with_override(cx, Some(ms)),
@@ -1828,7 +1853,7 @@ impl<'a> HoverFadeSpec<'a> {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum HoverFadeEasing {
     EaseOut,
     EaseSmooth,

@@ -39,6 +39,7 @@ COMPONENTS = ('https://raw.githubusercontent.com/heroui-inc/heroui/v3.2.7'
 # every run measures the same v3.2.7 tag. `--fetch` still refreshes upstream.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from component_source import list_modules, read_module, read_path
+from test_evidence import TestEvidence, problems as test_evidence_problems
 from bundle import css_cache as unpack
 
 # v3's own scales, from themes/shared/theme.css and themes/default/variables.css.
@@ -3586,16 +3587,13 @@ def check_toggle_button_style_contract():
         ('selected hover', 'colors.accent.soft_hover()' in render),
         ('default hover', 'colors.default.hover()' in render),
         # The press colour is v3's `:active` fill, the colour `:hover` paints.
-        # A mounted hover fade owns it: `HoverFadeSpec::pressed` eases to the
-        # fade's own hover endpoint (`colors.1`) while the press bit is set.
-        # A grouped toggle keeps the `.active` fill only where no fade is
-        # mounted, so the press is never painted twice.
-        ('pressed fill', bool(re.search(
-            r'crate::anim::hover_fade\([^;]*?HoverFadeSpec::new\(colors\)\s*'
-            r'(?://[^\n]*\n\s*)*\.pressed\(colors\.1\)', render)) and
-         bool(re.search(
-            r'\.when\(fade\.is_none\(\),\s*\|e\|\s*\{\s*'
-            r'e\.active\(move \|style\| style\.bg\(hover_bg\)\)', render))),
+        # Observed, not read: the pattern over the fade call's shape broke on
+        # a parameter-struct refactor. The test renders every variant and
+        # asserts the fade's pressed endpoint equals its hover endpoint
+        # (including a `hover_bg` override), so the audit only verifies it
+        # still exists.
+        ('pressed fill', not test_evidence_problems(TestEvidence(
+            'src/toggle_button.rs', ['the_pressed_fill_is_the_hover_endpoint']))),
         ('group focus offset', 'ring_if_focused(' in render and '!is_grouped,' in render),
     ]
     print()
@@ -4912,6 +4910,13 @@ def self_test():
            'Popover padding reader must fail if .px(panel_padding_x) is dropped')
     expect(re.search(pop_p_pat, pop_fixture.replace('.py(panel_padding_y)', '.py(px(0.))')) is None,
            'Popover padding reader must fail if .py(panel_padding_y) is dropped')
+
+    expect(not test_evidence_problems(TestEvidence(
+        'src/toggle_button.rs', ['the_pressed_fill_is_the_hover_endpoint'])),
+        'the toggle pressed-fill test evidence must resolve in the repository')
+    expect(test_evidence_problems(TestEvidence(
+        'src/toggle_button.rs', ['the_pressed_fill_test_that_was_deleted'])),
+        'the toggle pressed-fill evidence must fail when the test is gone')
 
     if failures:
         for failure in failures:

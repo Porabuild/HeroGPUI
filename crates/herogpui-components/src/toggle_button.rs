@@ -1131,6 +1131,53 @@ mod tests {
                 .separators
         );
     }
+
+    /// v3's `:active` fill on a toggle is the colour `:hover` paints: the
+    /// mounted hover fade eases to its own hover endpoint while the press bit
+    /// is set -- including a `hover_bg` override, which presses the colour
+    /// hover actually paints. A disabled toggle mounts no fade.
+    #[gpui::test]
+    fn the_pressed_fill_is_the_hover_endpoint(cx: &mut gpui::TestAppContext) {
+        use herogpui_theme::ActiveTheme as _;
+        let custom = gpui::hsla(0.3, 0.6, 0.5, 1.);
+        for (selected, variant, over) in [
+            (false, ToggleVariant::Default, None),
+            (true, ToggleVariant::Default, None),
+            (false, ToggleVariant::Ghost, None),
+            (false, ToggleVariant::Default, Some(custom)),
+        ] {
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                let mut toggle = ToggleButton::new("pressed")
+                    .variant(variant)
+                    .is_selected(selected);
+                if let Some(color) = over {
+                    toggle = toggle.hover_bg(color);
+                }
+                toggle.into_any_element()
+            });
+            let colors = cx.update(|cx| cx.colors().clone());
+            let fade = rendered.fade("fade");
+            let (idle, hovered) = match (selected, variant) {
+                (true, _) => (colors.accent.soft(), colors.accent.soft_hover()),
+                (false, ToggleVariant::Default) => (colors.default.color, colors.default.hover()),
+                (false, ToggleVariant::Ghost) => (gpui::transparent_black(), colors.default.color),
+            };
+            let hovered = over.unwrap_or(hovered);
+            assert_eq!(fade.idle, idle, "{selected} {variant:?} idle");
+            assert_eq!(fade.hovered, hovered, "{selected} {variant:?} hovered");
+            assert_eq!(
+                fade.pressed,
+                Some(hovered),
+                "the press paints what hover paints"
+            );
+        }
+        let disabled = crate::test_probe::render(cx, |_, _| {
+            ToggleButton::new("off")
+                .is_disabled(true)
+                .into_any_element()
+        });
+        assert!(!disabled.has_fade("fade"));
+    }
 }
 
 crate::util::impl_component_styled!(ToggleButton, ToggleButtonGroup);

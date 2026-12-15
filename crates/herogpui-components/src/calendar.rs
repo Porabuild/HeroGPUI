@@ -2664,93 +2664,153 @@ mod tests {
         );
     }
 
-    // The pinned `.calendar__cell:hover` (not selected) fills with
-    // `bg-default`, the full token -- the same fill as the pressed state.
-    // `soft_hover()` is a lighter, wrong wash, so the check is mechanical.
-    #[test]
-    fn the_day_cell_hovers_the_full_default() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = include_str!("calendar.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(
-                "let hover_bg = self.day_hover_bg.unwrap_or(colors.default.color);\n                let pressed_bg = hover_bg;"
-            ),
-            "the day cell must default to the full `bg-default` and honor \
-             the named override (pinned \
-             `.calendar__cell:hover:not([data-selected])`)"
+    /// A calendar showing today's month, with `selected` chosen (a day that is
+    /// not today), under a probe. Returns the settled render, the window, the
+    /// cell selector prefix and the entity-scoped base.
+    fn open_month(
+        cx: &mut gpui::TestAppContext,
+    ) -> (
+        crate::test_probe::Rendered,
+        &mut gpui::VisualTestContext,
+        String,
+        Date,
+        Date,
+    ) {
+        let today = Date::today();
+        let selected = Date::new(
+            today.year,
+            today.month,
+            if today.day == 10 { 11 } else { 10 },
         );
-        assert!(
-            !source.contains("colors.default.soft()"),
-            "the day cell must not hover a soft token"
-        );
+        let state = cx.new(|cx| CalendarState::with_selected(cx, selected));
+        let base = format!("cal-{}", state.entity_id().as_u64());
+        let (rendered, window) = crate::test_probe::render_in(cx, move |_, _| {
+            Calendar::new(state.clone()).into_any_element()
+        });
+        (rendered, window, base, today, selected)
     }
 
-    // The pinned `[data-today]` cell fills `bg-accent-soft` with
-    // `text-accent-soft-foreground` and hovers `bg-accent-soft-hover`; the old
-    // port invented an accent border instead.
-    #[test]
-    fn the_today_cell_uses_the_accent_soft_tokens() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = include_str!("calendar.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(".bg(accent.soft())")
-                && source.contains(".text_color(accent.soft_foreground(colors.foreground))"),
-            "the today cell must fill `bg-accent-soft` with \
-             `text-accent-soft-foreground` (pinned `.calendar__cell[data-today]`)"
+    fn cell_center(
+        window: &mut gpui::VisualTestContext,
+        base: &str,
+        date: Date,
+    ) -> gpui::Point<gpui::Pixels> {
+        let key: &'static str = Box::leak(
+            format!("{base}-{}-{}-d{}", date.year, date.month, date.day).into_boxed_str(),
         );
-        assert!(
-            source.contains("let hover_bg = accent.soft_hover();"),
-            "the today cell must hover `bg-accent-soft-hover` \
-             (pinned `.calendar__cell[data-today]:hover`)"
+        window
+            .debug_bounds(key)
+            .unwrap_or_else(|| panic!("the day cell {key} must be laid out"))
+            .center()
+    }
+
+    /// Whether moving the pointer onto `at` paints `color`, where the resting
+    /// frame does not.
+    fn hover_adds_fill(
+        window: &mut gpui::VisualTestContext,
+        at: gpui::Point<gpui::Pixels>,
+        color: gpui::Hsla,
+    ) -> bool {
+        use crate::test_probe::{painted_quads, paints_fill};
+        window.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
         );
+        let rest = paints_fill(&painted_quads(window), color);
+        window.simulate_mouse_move(at, None, gpui::Modifiers::none());
+        !rest && paints_fill(&painted_quads(window), color)
+    }
+
+    // The pinned `.calendar__cell:hover` (not selected) fills with
+    // `bg-default`, the full token -- the same fill as the pressed state --
+    // and `[data-today]` fills `bg-accent-soft`, hovering
+    // `bg-accent-soft-hover`; the old port invented an accent border instead.
+    #[gpui::test]
+    fn the_day_and_today_cells_use_the_pinned_tokens(cx: &mut gpui::TestAppContext) {
+        use crate::test_probe::{painted_quads, paints_fill};
+        use herogpui_theme::ActiveTheme as _;
+        // Pinned to a day that is neither today nor the selection, in
+        // today's month, so the calendar need not be taken at its word about
+        // which month it opens on.
+        let (_, window, base, today, selected) = open_month(cx);
+        let colors = window.update(|_, cx| cx.colors().clone());
         assert!(
-            !source.contains("circle.border_1()"),
-            "the today cell must not invent an accent border"
+            paints_fill(&painted_quads(window), colors.accent.soft()),
+            "the today cell fills `bg-accent-soft`"
+        );
+        let plain = (1..=28)
+            .map(|d| Date::new(today.year, today.month, d))
+            .find(|d| *d != today && *d != selected)
+            .expect("a plain day exists");
+        let plain_at = cell_center(window, &base, plain);
+        assert!(
+            hover_adds_fill(window, plain_at, colors.default.color),
+            "a plain day hovers the full `bg-default`"
+        );
+        let today_at = cell_center(window, &base, today);
+        assert!(
+            hover_adds_fill(window, today_at, colors.accent.soft_hover()),
+            "today hovers `bg-accent-soft-hover`"
         );
     }
 
     // gpui's `active` refinement overwrites the previous one, so chaining
-    // `.active` after `anim::pressed` would drop the 0.95 press scale. The
-    // pressed background must merge with the geometry in one refinement,
-    // which is what `pressed_with_background` exists for.
-    #[test]
-    fn the_day_cell_press_merges_background_with_the_scale() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden chaining.
-        let source = include_str!("calendar.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert_eq!(
-            source
-                .matches("crate::anim::pressed_with_background(")
-                .count(),
-            3,
-            "every pressable day branch must merge the pressed background \
-             with the press geometry in one refinement"
+    // `.active` after `anim::pressed` would drop the press scale. Every
+    // pressable day merges its pressed background with the 0.95 scale in one
+    // refinement; the nav buttons carry the backgroundless press (the pinned
+    // `[data-pressed]` only scales) over a 100ms `bg-default` hover fade.
+    #[gpui::test]
+    fn day_cells_merge_press_background_and_scale_and_nav_buttons_only_scale(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use herogpui_theme::ActiveTheme as _;
+        let (rendered, window, _, _, _) = open_month(cx);
+        let colors = window.update(|_, cx| cx.colors().clone());
+        let backgrounds: Vec<_> = rendered
+            .presses
+            .iter()
+            .filter(|p| p.scale == crate::anim::PRESSED_SCALE_DEEP)
+            .collect();
+        let with_bg = |bg: gpui::Hsla| backgrounds.iter().any(|p| p.background == Some(bg));
+        assert!(
+            with_bg(colors.default.color),
+            "plain and today cells press to `bg-default`"
         );
         assert!(
-            !source.contains(".active("),
-            "a chained `.active` after `anim::pressed` replaces the pressed \
-             scale (gpui overwrites the active refinement)"
+            with_bg(colors.accent.hover()),
+            "the selected cell presses to `bg-accent-hover`"
         );
+        assert!(
+            backgrounds.iter().any(|p| p.background.is_none()),
+            "the nav buttons press with the scale alone"
+        );
+        let frame_presses = rendered.presses.len();
+        assert!(
+            frame_presses >= 28,
+            "every pressable day presses ({frame_presses})"
+        );
+        for side in ["prev", "next"] {
+            let fade = rendered
+                .hover_fades
+                .iter()
+                .rfind(|f| f.id.contains(side) && f.id.contains("hover-fade"))
+                .unwrap_or_else(|| panic!("the {side} nav button fades its hover"));
+            assert_eq!(fade.hovered, colors.default.color);
+            assert_eq!(
+                fade.idle,
+                herogpui_core::with_alpha(colors.default.color, 0.0)
+            );
+            assert_eq!(fade.duration_ms, Some(100));
+        }
     }
 
-    // The pinned `.calendar-year-picker__trigger` has no hover rule at all:
-    // only focus and the open state recolour it. A soft wash looks plausible
-    // on screen, so the check is mechanical.
+    // Category (b), kept as a ratcheted source pin: the year-picker trigger
+    // carries no debug selector and no hover rule, so neither "hovers nothing"
+    // nor "one rotated asset" has an observable handle short of adding test
+    // hooks to the paint path.
     #[test]
-    fn the_year_picker_trigger_hovers_nothing() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
+    fn the_year_picker_trigger_hovers_nothing_and_rotates_one_down_chevron() {
         let source = include_str!("calendar.rs")
             .split("#[cfg(test)]")
             .next()
@@ -2758,28 +2818,6 @@ mod tests {
         assert!(
             !source.contains("colors.default.soft_hover()"),
             "the year-picker trigger must not invent a hover background"
-        );
-    }
-
-    #[test]
-    fn the_year_picker_indicator_rotates_one_down_chevron() {
-        let source = include_str!("calendar.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert_eq!(
-            source
-                .matches("crate::anim::rotating_indicator_with_angle_ease_out(")
-                .count(),
-            2,
-            "both heading render paths must share the animated indicator"
-        );
-        assert_eq!(
-            source
-                .matches("crate::anim::YEAR_PICKER_INDICATOR_ANGLE")
-                .count(),
-            2,
-            "the year picker must use the pinned 90-degree angle"
         );
         assert_eq!(
             source.matches(".path(icons::CHEVRON_DOWN)").count(),
@@ -2789,41 +2827,6 @@ mod tests {
         assert!(
             !source.contains("icons::CHEVRON_UP"),
             "the year picker must rotate one asset instead of swapping glyphs"
-        );
-    }
-
-    // The pinned `.calendar__nav-button:active` is a bare `transform:
-    // scale(0.95)` with no background change -- the hover fill stays a separate
-    // refinement, so the nav button uses the backgroundless `anim::pressed`
-    // while the day cells keep their `pressed_with_background` merges.
-    #[test]
-    fn the_nav_button_presses_the_deep_scale_over_its_hover() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden chaining.
-        let source = include_str!("calendar.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert_eq!(
-            source.matches("crate::anim::pressed(").count(),
-            1,
-            "the nav button must carry the backgroundless press (the pinned \
-             `[data-pressed]` only scales), and the day cells keep \
-             `pressed_with_background`"
-        );
-        assert!(
-            source.contains("scale: crate::anim::PRESSED_SCALE_DEEP,"),
-            "the nav button must press to v3's 0.95 scale"
-        );
-        assert_eq!(
-            source.matches(".hover(move |s| s.bg(hover_bg))").count(),
-            2,
-            "the two day-cell branches keep their immediate hover endpoints"
-        );
-        assert!(
-            source.contains("crate::anim::hover_fade(") && source.contains(".duration_ms(100)"),
-            "the nav button must interpolate its `bg-default` hover fill over \
-             the pinned 100ms ease-out transition"
         );
     }
 }

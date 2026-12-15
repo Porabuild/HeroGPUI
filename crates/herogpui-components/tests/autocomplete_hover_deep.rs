@@ -552,3 +552,27 @@ fn suppression_is_instance_scoped(cx: &mut TestAppContext) {
         "A must only paint its suppressed decision while hovered"
     );
 }
+
+#[gpui::test]
+fn the_clear_button_hovers_the_role_hover_token(cx: &mut TestAppContext) {
+    // `.autocomplete__clear-button:hover` fills `bg-default-hover`, the
+    // role-hover mix -- not the lighter soft-hover wash.
+    let (cx, base) = open_autocomplete(cx, FieldVariant::Primary);
+    let (hover, soft_hover) = cx.update(|_window, cx| {
+        (
+            herogpui_theme::ActiveTheme::colors(cx).default.hover(),
+            herogpui_theme::ActiveTheme::colors(cx).default.soft_hover(),
+        )
+    });
+    flush_frame(cx);
+    let clear = cx
+        .debug_bounds(probe(format!("{base}-clear-visual")))
+        .expect("a selected Autocomplete renders its clear button")
+        .center();
+    let rest = harness::painted(cx).solids();
+    assert!(!harness::has_color(&rest, hover), "nothing hovers at rest");
+    cx.simulate_mouse_move(clear, None::<MouseButton>, Modifiers::none());
+    let hovered = harness::painted(cx).solids();
+    assert!(harness::has_color(&hovered, hover));
+    assert!(!harness::has_color(&hovered, soft_hover));
+}

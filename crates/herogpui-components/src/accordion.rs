@@ -737,35 +737,37 @@ mod tests {
     // The pinned default trigger hover is
     // `color-mix(in oklab, var(--foreground) 3%, transparent 90%)` -- whose
     // weights normalise to 3/93 -- and `.accordion--surface` overrides it
-    // with the full `bg-default`. `soft()` is a lighter, wrong token, so the
-    // check is mechanical.
-    #[test]
-    fn the_trigger_hover_uses_the_exact_pinned_tokens() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = include_str!("accordion.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("herogpui_core::soft_mix(colors.foreground, 3.0 / 93.0)"),
-            "the default trigger must hover the 3/93 foreground wash \
-             (pinned `color-mix(in oklab, var(--foreground) 3%, transparent 90%)`)"
-        );
-        assert!(
-            source.contains("AccordionVariant::Surface => colors.default.color"),
-            "the surface trigger must hover the full `bg-default` \
-             (pinned `.accordion--surface .accordion__trigger:hover`)"
-        );
-        assert!(
-            !source.contains("colors.default.soft()"),
-            "no accordion trigger may hover a soft token"
-        );
-        assert!(
-            source.contains("crate::anim::hover_fade(")
-                && source.contains("ACCORDION_TRIGGER_HOVER_MS"),
-            "the trigger wash must use the shared 150ms hover transition"
-        );
+    // with the full `bg-default`. Both wash over the same 150ms ease the
+    // trigger's stylesheet declares. Observed through the fade the rendered
+    // trigger actually requests.
+    #[gpui::test]
+    fn the_trigger_hover_uses_the_exact_pinned_tokens(cx: &mut gpui::TestAppContext) {
+        use herogpui_theme::ActiveTheme as _;
+
+        for variant in [AccordionVariant::Default, AccordionVariant::Surface] {
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                Accordion::new(vec![AccordionItem::new("a", "Closed row")])
+                    .variant(variant)
+                    .into_any_element()
+            });
+            let fade = rendered.fade("hover-fade");
+            let colors = cx.update(|cx| cx.colors().clone());
+            let expected = match variant {
+                AccordionVariant::Default => herogpui_core::soft_mix(colors.foreground, 3.0 / 93.0),
+                AccordionVariant::Surface => colors.default.color,
+            };
+            assert_eq!(fade.hovered, expected, "{variant:?} hover wash");
+            assert_ne!(
+                fade.hovered,
+                colors.default.soft(),
+                "no accordion trigger may hover a soft token"
+            );
+            assert_eq!(
+                fade.duration_ms,
+                Some(crate::anim::ACCORDION_TRIGGER_HOVER_MS),
+                "the trigger wash uses the shared 150ms hover transition"
+            );
+        }
     }
 }
 

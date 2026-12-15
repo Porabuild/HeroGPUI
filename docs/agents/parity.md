@@ -55,6 +55,7 @@ Do not reintroduce v2 concepts:
 | `python .shots/reference_audit.py` | Checked-in reference metadata resolves to real routes, owners, methods, and pinned source links |
 | `python .shots/package_audit.py` | Crate packaging and gallery CLI metadata are coherent |
 | `python .shots/a11y_audit.py` | Every component whose React Aria hook reports a role states one, with the components a later wave will reach recorded as pending |
+| `python .shots/source_pin_audit.py` | No file gains a test that matches Rust source text; counts may only fall below `docs/parity/source-pins.json` (`--write-baseline` accepts a reduction or a reviewed pin) |
 | `python .shots/theme_serde_audit.py` | `ThemeDocument` JSON keys match `ThemeBuilder` methods, and `serde` stays a non-default feature |
 
 ### Runtime accessibility tree (macOS)

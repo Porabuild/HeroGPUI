@@ -201,30 +201,47 @@ impl RenderOnce for Skeleton {
             // cycle — not the old 1.6s sine between .3 and .8.
             SkeletonAnimation::Pulse => base
                 .with_animation(self.id, cycle(), |el, delta| {
-                    let (from, to, t) = if delta < 0.5 {
-                        (1.0, 0.5, delta * 2.0)
-                    } else {
-                        (0.5, 1.0, (delta - 0.5) * 2.0)
-                    };
-                    let eased = crate::anim::cubic_bezier(0.4, 0.0, 0.6, 1.0, t);
-                    el.opacity(from + (to - from) * eased)
+                    el.opacity(pulse_opacity(delta))
                 })
                 .into_any_element(),
             SkeletonAnimation::Shimmer => {
-                let surface = colors.surface_tertiary;
+                let (transparent, surface) = sheen_colors(colors);
                 let sheen = div().absolute().inset_0().with_animation(
                     self.id,
                     cycle(),
                     move |el, delta| {
-                        el.child(band(corners, surface.alpha(0.), surface, move || {
-                            (None, delta)
-                        }))
+                        el.child(band(corners, transparent, surface, move || (None, delta)))
                     },
                 );
                 base.child(sheen).into_any_element()
             }
         }
     }
+}
+
+/// Tailwind's `animate-pulse` opacity at `delta` of the 2s cycle: 1 → .5 at
+/// the midpoint → 1, each half eased by `cubic-bezier(0.4, 0, 0.6, 1)`.
+fn pulse_opacity(delta: f32) -> f32 {
+    let (from, to, t) = if delta < 0.5 {
+        (1.0, 0.5, delta * 2.0)
+    } else {
+        (0.5, 1.0, (delta - 0.5) * 2.0)
+    };
+    let eased = crate::anim::cubic_bezier(0.4, 0.0, 0.6, 1.0, t);
+    from + (to - from) * eased
+}
+
+/// v3's shimmer band is `transparent → surface-tertiary → transparent`.
+/// Returns the transparent end and the peak.
+fn sheen_colors(colors: &herogpui_theme::ThemeColors) -> (gpui::Hsla, gpui::Hsla) {
+    let surface = colors.surface_tertiary;
+    (surface.alpha(0.), surface)
+}
+
+/// Where the centre of the full-width band sits, as a fraction of the parent's
+/// width, at `delta` of the cycle: -50% → +150%.
+fn sheen_peak(delta: f32) -> f32 {
+    -0.5 + 2.0 * delta
 }
 
 fn cycle() -> Animation {
@@ -383,7 +400,7 @@ fn paint_shimmer(
     if bounds.is_empty() || parent.is_empty() {
         return;
     }
-    let peak = -0.5 + 2.0 * delta;
+    let peak = sheen_peak(delta);
     let center = parent.left() + parent.size.width * peak;
     let position = (center - bounds.left()) / bounds.size.width;
     let half = parent.size.width / bounds.size.width * 0.5;
@@ -435,49 +452,61 @@ fn paint_shimmer(
 
 #[cfg(test)]
 mod tests {
-    fn implementation() -> String {
-        let source = include_str!("skeleton.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        source.split_whitespace().collect()
-    }
+    use super::*;
+    use gpui::px;
 
-    #[test]
-    fn composed_skeletons_keep_children_visible_for_a_parent_shimmer() {
-        let source = include_str!("skeleton.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(source.contains("self.h.or_else(|| (!has_children).then(|| px(24.)))"));
-        assert!(source.contains(".children(self.children)"));
+    /// A childless skeleton is a 24px placeholder; a composed one takes its
+    /// children's height and keeps them in the tree for a parent shimmer.
+    #[gpui::test]
+    fn composed_skeletons_keep_children_visible_for_a_parent_shimmer(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        let (_, cx) = crate::test_probe::render_in(cx, |_, _| {
+            div()
+                .child(
+                    div()
+                        .debug_selector(|| "bare".into())
+                        .child(Skeleton::new().w(px(80.)).id("bare")),
+                )
+                .child(
+                    div().debug_selector(|| "composed".into()).child(
+                        Skeleton::new().w(px(80.)).id("composed").child(
+                            div()
+                                .h(px(10.))
+                                .w(px(20.))
+                                .debug_selector(|| "inner".into()),
+                        ),
+                    ),
+                )
+                .into_any_element()
+        });
+        assert_eq!(cx.debug_bounds("bare").unwrap().size.height, px(24.));
+        assert_eq!(cx.debug_bounds("composed").unwrap().size.height, px(10.));
         assert!(
-            !source.contains("div().opacity(0.).children(self.children)"),
-            "composed Skeleton children must remain visible beneath the parent shimmer"
+            cx.debug_bounds("inner").is_some(),
+            "composed Skeleton children stay laid out beneath the parent shimmer"
         );
     }
 
     /// v3's shimmer `::after` is a full-box band, `transparent →
     /// surface-tertiary → transparent`, travelling two box widths over 2s.
-    #[test]
-    fn the_shimmer_band_matches_v3s_sheen() {
-        let compact = implementation();
-        assert!(
-            compact.contains("letsurface=colors.surface_tertiary;"),
-            "the sheen must be surface-tertiary, not the page background"
-        );
-
-        assert!(
-            compact.contains("Animation::new(Duration::from_millis(2000)).repeat()")
-                && compact.contains("letpeak=-0.5+2.0*delta;"),
-            "the center of the full-width band must travel -50% to +150% over 2s"
-        );
+    #[gpui::test]
+    fn the_shimmer_band_matches_v3s_sheen(cx: &mut gpui::TestAppContext) {
+        cx.update(herogpui_theme::ThemeProvider::init);
+        let colors = cx.update(|cx| cx.colors().clone());
+        let (transparent, peak) = sheen_colors(&colors);
+        assert_eq!(peak, colors.surface_tertiary, "not the page background");
+        assert_eq!(transparent.a, 0.);
+        assert_eq!(sheen_peak(0.), -0.5);
+        assert_eq!(sheen_peak(1.), 1.5);
+        assert_eq!(cycle().duration, Duration::from_millis(2000));
+        assert!(!cycle().oneshot, "the sheen repeats");
     }
 
     #[test]
     fn grouped_shimmer_uses_half_white_overlay_in_both_themes() {
         for (backdrop, expected) in [(0xededee, 0xffffff), (0x1c1c1e, 0x38383c)] {
-            let actual = super::group_highlight(gpui::rgb(backdrop).into()).to_rgb();
+            let actual = group_highlight(gpui::rgb(backdrop).into()).to_rgb();
             let expected = gpui::rgb(expected).alpha(0.5);
             for (got, want) in [
                 (actual.r, expected.r),
@@ -496,11 +525,11 @@ mod tests {
             let backdrop = gpui::Hsla::from(gpui::rgb(background));
             let fill = gpui::Hsla::from(gpui::rgb(foreground)).alpha(0.7);
             let composed = backdrop.blend(fill);
-            let expected = composed.blend(super::group_highlight(composed)).to_rgb();
+            let expected = composed.blend(group_highlight(composed)).to_rgb();
             let actual = backdrop
-                .blend(super::group_highlight(backdrop))
+                .blend(group_highlight(backdrop))
                 .blend(fill)
-                .blend(super::child_highlight(backdrop, fill))
+                .blend(child_highlight(backdrop, fill))
                 .to_rgb();
             for (got, want) in [
                 (actual.r, expected.r),
@@ -513,27 +542,19 @@ mod tests {
     }
 
     /// Tailwind `animate-pulse`: 2s `cubic-bezier(0.4,0,0.6,1)`, opacity
-    /// 1 → .5 at the midpoint → 1 — not a sine between other extremes.
+    /// 1 → .5 at the midpoint → 1 -- not a sine between other extremes.
     #[test]
     fn the_pulse_matches_tailwinds_animate_pulse() {
-        let compact = implementation();
-        assert!(
-            compact.contains("crate::anim::cubic_bezier(0.4,0.0,0.6,1.0,t)"),
-            "the pulse easing must be Tailwind's cubic-bezier(0.4,0,0.6,1)"
-        );
-        assert!(
-            compact.contains("(1.0,0.5,delta*2.0)")
-                && compact.contains("(0.5,1.0,(delta-0.5)*2.0)"),
-            "opacity must go 1 → .5 → 1 across the 2s cycle"
-        );
-        assert!(
-            compact.contains("Animation::new(Duration::from_millis(2000)).repeat()"),
-            "animate-pulse runs on a 2s cycle"
-        );
-        assert!(
-            !compact.contains("0.55+0.25*t"),
-            "the old 1.6s sine pulse must be gone"
-        );
+        assert_eq!(pulse_opacity(0.), 1.);
+        assert!((pulse_opacity(0.5) - 0.5).abs() < 1e-4);
+        assert!((pulse_opacity(1.) - 1.).abs() < 1e-4);
+        // The curve is symmetric about its midpoint, so a quarter of the
+        // cycle sits halfway down the ramp, and the cycle is mirror-symmetric.
+        assert!((pulse_opacity(0.25) - 0.75).abs() < 1e-3);
+        assert!((pulse_opacity(0.25) - pulse_opacity(0.75)).abs() < 1e-3);
+        // Eased, not linear: an ease-in-out is slower than linear near the ends.
+        assert!(pulse_opacity(0.1) > 1.0 - 0.5 * 0.2);
+        assert_eq!(cycle().duration, Duration::from_millis(2000));
     }
 }
 

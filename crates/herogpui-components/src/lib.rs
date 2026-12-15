@@ -104,6 +104,8 @@ mod system_locale;
 pub mod table;
 pub mod tabs;
 pub mod tag_group;
+#[cfg(test)]
+mod test_probe;
 pub mod textarea;
 pub mod time_field;
 pub mod title_bar;
