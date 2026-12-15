@@ -73,7 +73,7 @@ jobs:
           # dependency graph, the toolchain pin, the cargo config, the CI
           # profile override in rust-env, and the test-verdict wrapper.
           emit build_config '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|\.cargo/config\.toml|\.github/actions/rust-env/action\.yml|\.shots/run-tests\.sh)$'
-          emit rust '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|rustfmt\.toml|deny\.toml|clippy\.toml|\.cargo/|crates/|gallery/|examples/|\.shots/(lint|run-tests)\.sh$|\.shots/(test-control|control|batch|smoke)\.ps1$|\.github/(workflows/|actions/)|web/src/data/rust-examples\.json$)'
+          emit rust '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|rustfmt\.toml|deny\.toml|clippy\.toml|\.cargo/|crates/|gallery/|examples/|\.shots/(lint|run-tests)\.sh$|\.shots/(test-control|control|batch|smoke)\.ps1$|\.github/(workflows/|actions/)|web/src/data/rust-examples\.json$|web/(package\.json|pnpm-lock\.yaml)$|web/scripts/|\.shots/package_audit\.py$|(^|/)NOTICE$|\.gitattributes$)'
           emit rust_libs '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|\.cargo/|crates/herogpui(-core|-theme|-components)?/|\.github/(workflows/ci\.yml|actions/rust-env/))'
           emit wasm '^(\.shots/visual_regression\.py$|Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|\.cargo/|crates/|gallery/|\.shots/build-wasm\.sh$|web/scripts/gallery-smoke(\.test)?\.mjs$|web/scripts/gallery-artifact\.mjs$|web/scripts/extract-wasm-sections\.mjs$|web/scripts/extract-rust-examples\.mjs$|web/scripts/lib/|web/public/gallery/index\.html$|web/src/data/rust-examples\.json$|\.github/workflows/ci\.yml$)'
           emit web_site '^(web/|crates/|gallery/|examples/|Cargo\.toml$|Cargo\.lock$|rust-toolchain\.toml$|\.cargo/config\.toml$|CHANGELOG\.md$|docs/migration-[^/]+\.md$|llms\.txt$|\.shots/(build-wasm|regen)\.sh$|\.shots/[^/]+-tile(-dark)?-v3\.png$|\.github/(workflows/ci\.yml|actions/))'
@@ -175,6 +175,7 @@ jobs:
           python .shots/test_inert.py
           python .shots/test_native_capture.py
           python .shots/stale_docs_audit.py --self-test
+          python .shots/agent_docs_audit.py --self-test
           python .shots/demo_audit.py --self-test
 
       - name: Interaction inventory freshness
@@ -357,6 +358,40 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: .shots/test-control.ps1
+
+      # Windows is the maintainer's primary OS, and path-separator or CRLF bugs
+      # in the node and python gates pass on Linux while failing locally. These
+      # steps run the same unit tests and the packaging audit on a Windows
+      # checkout (CRLF working tree, backslash paths); neither needs a build or
+      # the network.
+      - name: Windows script gates (packaging audit)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python .shots/package_audit.py --self-test
+          python .shots/package_audit.py
+
+      - name: Install pnpm (Windows script gates)
+        if: runner.os == 'Windows'
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: web/package.json
+
+      - name: Install Node (Windows script gates)
+        if: runner.os == 'Windows'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Windows script gates (web unit tests)
+        if: runner.os == 'Windows'
+        working-directory: web
+        shell: bash
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run extract:test
 
       # The workspace run above uses default features. `serde` is off by
       # default on purpose, so its unit tests would otherwise never run.

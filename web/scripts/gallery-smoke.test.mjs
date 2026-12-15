@@ -67,7 +67,7 @@ test("parseArgs reads every flag and rejects bad input", () => {
   assert.equal(defaults.skipDark, false);
   assert.equal(defaults.only, null);
   assert.equal(defaults.workers, 1);
-  assert.ok(defaults.dir.endsWith("public/gallery"));
+  assert.deepEqual(defaults.dir.split(/[\\/]/).slice(-2), ["public", "gallery"]);
 
   assert.throws(() => parseArgs(["--bogus"]), /unknown argument/);
   assert.throws(() => parseArgs(["--dir"]), /requires a value/);
@@ -155,6 +155,25 @@ test("chromeCandidates orders flag, env, macOS bundles, then PATH", () => {
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
     "/usr/bin/google-chrome",
   ]);
+});
+
+test("chromeCandidates honors Windows conventions regardless of the host", () => {
+  const exists = (path) => path === "C:\\tools\\chrome.exe";
+  const candidates = chromeCandidates({
+    env: {
+      Path: "C:\\Windows;C:\\tools",
+      PROGRAMFILES: "C:\\Program Files",
+      LOCALAPPDATA: "C:\\Users\\u\\AppData\\Local",
+    },
+    platform: "win32",
+    exists,
+  });
+  assert.deepEqual(candidates, [
+    "C:\\tools\\chrome.exe",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Users\\u\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe",
+  ]);
+  assert.equal(resolveChrome({ env: { Path: "C:\\tools" }, platform: "win32", exists }), "C:\\tools\\chrome.exe");
 });
 
 test("resolveChrome returns the first existing candidate or null", () => {
