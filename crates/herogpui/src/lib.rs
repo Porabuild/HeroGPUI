@@ -249,11 +249,11 @@ pub mod web {
 /// ```
 /// use herogpui::actions;
 ///
-/// actions!(my_app, [Save, Quit]);
+/// actions!(editor, [Save, Quit]);
 ///
 /// # fn main() {
 /// use herogpui::Action as _;
-/// assert_eq!(Save.name(), "my_app::Save");
+/// assert_eq!(Save.name(), "editor::Save");
 /// # }
 /// ```
 #[macro_export]
