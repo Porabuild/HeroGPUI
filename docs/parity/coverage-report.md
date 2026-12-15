@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-15`
-Inventory verification: `fef0166b487f3da6733b26ed33c0821040d197b989bbf6020723ef41bd3215b1`
+Inventory verification: `d4f1e5d7a6f987c362d53fc106ec9c39f0cd227e0381e1200f3ceae81eda221e`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -46,7 +46,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Run | Kind | Recorded | Current | Pass | Fail | Sections passing |
 | --- | --- | --- | --- | --- | --- | --- |
-| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-14 | stale | 825 | 0 | 825 |
+| `docs/parity/runs/interaction-sweep.json` | interaction-sweep | 2026-12-15 | yes | 825 | 0 | 825 |
 | `docs/parity/runs/native-a11y.json` | native-a11y | 2026-12-14 | stale | 825 | 0 | 825 |
 | `docs/parity/runs/native-alert-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
 | `docs/parity/runs/native-button-group-card-routes.json` | native-route-smoke | 2026-12-13 | stale | 0 | 0 | 0 |
@@ -69,7 +69,7 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | `docs/parity/runs/wasm-tag-group-narrow.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 | `docs/parity/runs/wasm-tag-group-wide.json` | wasm-smoke | 2026-12-13 | stale | 40 | 0 | 40 |
 
-Gallery sections with a current passing run: **0** of 825. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
+Gallery sections with a current passing run: **825** of 825. A run is current while the sources or artifact it recorded are unchanged; it is regression evidence for those inputs, never a parity verdict.
 
 ## Component queue
 

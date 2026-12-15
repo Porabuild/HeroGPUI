@@ -30345,7 +30345,7 @@
     "sha256": "4b475ba6eb4ef240e23709da69206bac5e75a2f9112296d27533da103fe67cf0"
   },
   "source_snapshot": {
-    "sha256": "7ca84448c508981d4f7f0b1dc34a16fe905a34b28fec628a10f39ed38b8c12b7",
+    "sha256": "15f42c523dfcd7e729e0d6b2a581ac6dea9ffb8608dc4b466f8766a2d5afe7b8",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "9f655a62e0481ce2ce6b4cb7d1232cdd7c3780b684c456dbf1a7e6e35eff2fc3",
@@ -30591,18 +30591,18 @@
       "crates/herogpui-components/src/a11y/observer.rs": "54c5767bf56088b79224bb027973e5673fcdfadeda11c21af4a1aad0482ebb72",
       "crates/herogpui-components/src/a11y.rs": "0ba9d3f47e9baff53c875730d1831ecd16a78b67fefccb96cef2bd8eaebfbb44",
       "crates/herogpui-components/src/accordion.rs": "d8568c906fb4dd10f3828a048350b9b0b10ed19da166150e121e8189adce3436",
-      "crates/herogpui-components/src/alert.rs": "7aa4779e4c3b436ac9089f4d7893879bf6ef27273bf204d8c3f7c44822b7e126",
+      "crates/herogpui-components/src/alert.rs": "fc163102b2f03b01dbfbd51d3ad3006a4fefc796f7ee9a6ad238e969cd16fe6a",
       "crates/herogpui-components/src/alert_dialog.rs": "07bace6b6554d7ff493c6b905560752aa961ed82a95b10547b9c368a43e2cbfe",
       "crates/herogpui-components/src/anim.rs": "924ab8fc53640a4c7a3759edfb6cf93c5cf03dd9f4260706a385cd4243db1dff",
       "crates/herogpui-components/src/assets.rs": "1770e764987916cf2661a5282c2c4916c48389b729b17cd5a8f92b29a7bc60ef",
       "crates/herogpui-components/src/autocomplete.rs": "8b0ac8cb7a16ed6f00cd428a522989d4949c792d85bf52e44c51a7da832502ae",
-      "crates/herogpui-components/src/avatar.rs": "286cc1878c51a39393c6035e896714ca313415fa24b96d3567c9d35a28edf811",
+      "crates/herogpui-components/src/avatar.rs": "aa1b0ad8681febc73704ab0908177b1829deb2ef0504eeed68a0bcc075813174",
       "crates/herogpui-components/src/avatar_group.rs": "3a4a7fc2acb5dfb5258562d86e9e497f93f310e77875e485c0610b7f028e74a9",
       "crates/herogpui-components/src/badge.rs": "50e29384625b1f1c203bd8774c78b577db484a7b5827fbf35c4d06daed6aa13d",
       "crates/herogpui-components/src/breadcrumbs.rs": "094023b0639aed12de6d13bcf2de1250bb14576c3b4cac74f636ec826fb30acf",
       "crates/herogpui-components/src/button.rs": "40a01b4026ce8c23c839a76764cd9d8459260b5f96e64a6b0a6c89a119003241",
       "crates/herogpui-components/src/button_group.rs": "d94f71e3f6ae38e08c8e17d9b6c5852eb5227d910dd2eba3a51df5678405b543",
-      "crates/herogpui-components/src/calendar.rs": "068c0e41bf6915c75b38f83ad56057a46f0c43596d2f4f437b42bd03752eedd9",
+      "crates/herogpui-components/src/calendar.rs": "1918a6734f277d73eef6e204f22ef4ea0a8c92bd2624dd1b7c4464576a586f3d",
       "crates/herogpui-components/src/calendar_keys.rs": "f43d86fe94e172dcd1bb680a8be7dfb7c9f608fe2aa5b4dec3ceb373206fc6ea",
       "crates/herogpui-components/src/calendar_system.rs": "0429524cd211b6f06b2201283ab27f978bbdbf1ae8bb6a8b4c4ae4f2e99d2178",
       "crates/herogpui-components/src/calendar_view.rs": "39262c15b110d4ea283891d633e948d790f4272c9691b7de5f08009fe7ae68bf",
@@ -30612,12 +30612,12 @@
       "crates/herogpui-components/src/close_button.rs": "b039b86573cb74eca7328f73cd2cfc9cb2b672492bbe39f6db6573ef6b19356e",
       "crates/herogpui-components/src/color_picker/area.rs": "cdc9d90ba4696d569f6c0b3e64e991b0f15f9593b364689d3d5559ede08783e1",
       "crates/herogpui-components/src/color_picker/field.rs": "5e3846db5fabed69d95de3675da9d076d6d3938c59351530dd8c34cce4be3564",
-      "crates/herogpui-components/src/color_picker/mod.rs": "5375ad8fad4ef3fec233be01d04aa56e9222218d5d2267f5a7e2f7252b8821fc",
-      "crates/herogpui-components/src/color_picker/picker.rs": "be51983fe660e726c5c5e0c7bacd24e8c688278b754771442076e3fd518ad770",
+      "crates/herogpui-components/src/color_picker/mod.rs": "046c13fe97799f33cde62335f6cae3b5cf509c1e7a59a92ed4018d37ec16a8dd",
+      "crates/herogpui-components/src/color_picker/picker.rs": "7fbad25f3d4c4d11ac2cab1156a3a947607cbee210d7a0eaf1aa734ceea76453",
       "crates/herogpui-components/src/color_picker/slider.rs": "0fb9d9229235987a813067eb4979c652b93e2be54d167e388c9bb53b4738b901",
       "crates/herogpui-components/src/color_picker/swatch.rs": "7caae736da2de059c28ff478610a5c0a56765023a7acca863f672e2dd7ced1cb",
       "crates/herogpui-components/src/color_picker/swatch_picker.rs": "2cb95a8d3c0d0297afe0af514ca14b3e318957293b97a881cb0b3485382ec39c",
-      "crates/herogpui-components/src/combo_box.rs": "4fea72368ae037435f88c00287266b1d050eb73792a15f464d65eea82b8afdbb",
+      "crates/herogpui-components/src/combo_box.rs": "2b66387b6552293a3b8617fac105c08aabfdc021fcaf5527d704cfd4338e4825",
       "crates/herogpui-components/src/command_palette.rs": "49d322e4a047b3c7bb758dcb1a088e68244803c7e54fbb18b27afbc0753435dc",
       "crates/herogpui-components/src/context_menu.rs": "89720adf44e980a82b21b0e389cebbf590cf803b2f6845a1f362b9b8e85bf663",
       "crates/herogpui-components/src/date_constraints.rs": "a612c298e70372e34e5e1d6a07e6640848a46be8ca5f3d970a33c625efdbe629",
@@ -30627,7 +30627,7 @@
       "crates/herogpui-components/src/date_picker/range.rs": "6d625b793ab3af7efb3eb6c0134b1c7674aea7fed1b5f9ca4b170f1e6d99ccd4",
       "crates/herogpui-components/src/disclosure.rs": "4a1b370e2177778489492a61f7e5290ff9a21370bd4b710c388c23e1f3758124",
       "crates/herogpui-components/src/drawer.rs": "6ecd936b2c070103653fd2b937d2ed37b3de1448040e749d05d4102d14f6fd7c",
-      "crates/herogpui-components/src/dropdown.rs": "b2522edad9d3850abee6ce0e09eb4c6d445c17f43857dc42181077feb8b7c3f0",
+      "crates/herogpui-components/src/dropdown.rs": "36b42dd6dd5807e8feb67b6c642af98b3ebd480381c81de5b912e8b698abc249",
       "crates/herogpui-components/src/field.rs": "ad89547e4cbaab3d7258a8d85b9aff334775af30849830597de18634a6fd016c",
       "crates/herogpui-components/src/filter.rs": "384f1f46bc12de229b8e2f2fd7fc9206b01302e5fa1cf31178ebdd20ef3465bb",
       "crates/herogpui-components/src/form.rs": "7c2f58ba3fc5a8954cc9d7dc82ef2ebe8d793b4594d9427a75126d4b8adc657c",
@@ -30637,25 +30637,25 @@
       "crates/herogpui-components/src/icon.rs": "b13ba9ee949675ed5a34e48979ba3791025ff20bd5fbf111daef5b29b5269238",
       "crates/herogpui-components/src/icons.rs": "d7ad9d4aa8d1504b5ec3a4b3dcd9afd8a52bfc5f4a1a05761037795aadf5bf13",
       "crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
-      "crates/herogpui-components/src/input_group.rs": "610581115cbf21b7fe50203513b5174e52712e2148cb9aeaf5550cd708b7a5cc",
-      "crates/herogpui-components/src/input_otp.rs": "b85c052c9c03d7b012168d8e6329eaaa656e7aa0e6ec0d62eed2b5119a69f12e",
+      "crates/herogpui-components/src/input_group.rs": "335bb2bb819f6f9d064b5d4a1950c943f3def66a62e30a573ce13f5adb7877ce",
+      "crates/herogpui-components/src/input_otp.rs": "9926340279d5dc182753392826879553f2cf18836f1b900ec4419aa8835a56cc",
       "crates/herogpui-components/src/kbd.rs": "3f815e8ea7e5fdc3152efef82a59b7e9d801f026308296ede90db0a2947fe66e",
       "crates/herogpui-components/src/lib.rs": "014d23e38ecd2b09a77477633397cf33609902840638e0f65bfffd5beb9ce607",
       "crates/herogpui-components/src/link.rs": "c0a8d3ab0721e49ed91a5a80347e040aa073619247007cb679a0caeae97ae1ca",
-      "crates/herogpui-components/src/list_box.rs": "96e9873f4716e121b746030a49182f61e7d472b742331a58bbb1e63d4af8be55",
+      "crates/herogpui-components/src/list_box.rs": "eb69b48b63251c5c121eb4bfdf8a3a4ac71edc7cad2372dc6b46e5a6505478db",
       "crates/herogpui-components/src/list_core.rs": "874b44686ed5af14c107b1104e59d4595d90bae10158f53a5b018b03dacef1dc",
       "crates/herogpui-components/src/list_nav.rs": "3456babb5ab09141538fed44f974d1980709f587c1fd69712f766a9294279ba5",
       "crates/herogpui-components/src/matches.rs": "89a2d028aa846d3f7fe4a24a567e16e08a6816f9b558e6d1d88e6d44e992c83d",
       "crates/herogpui-components/src/menu_bar.rs": "28c8ad03596039ee6a755e1674b53f3e7b084a76a849b0b7ebe917f03dc691a3",
       "crates/herogpui-components/src/meter.rs": "39642246bb9700a0d015493e33aaa1fa50e2dfac8161f2957785b6b9e8b806d4",
       "crates/herogpui-components/src/modal.rs": "15e67568871ee7f106548d0e210e29c39ebeca5812dc8df150b3ac5c1c24f178",
-      "crates/herogpui-components/src/number_field.rs": "2ede9ec5b0522888f734e1d36dc645276ac29bee95911fb077fbb3c8594263fd",
-      "crates/herogpui-components/src/pagination.rs": "f61ce0b2b486d5f9882dbac5ff34b43d206006eb2ccd4046eea29562f7d59605",
+      "crates/herogpui-components/src/number_field.rs": "4ede3131db1948ebe61519d377018435c4ad03f4be04c5d85fabbb99618602d0",
+      "crates/herogpui-components/src/pagination.rs": "844594bf29adccb0007c42ff057dd28e4ba865a47d4009031ee6f103e4f99545",
       "crates/herogpui-components/src/picker_item.rs": "c9ba3e9f9ecf8305432c1498680233a6690682bd7445607e129c8d549a8b4834",
       "crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
       "crates/herogpui-components/src/progress.rs": "c852e7b40c64dafe04cdf535521c56a7663530142f2c72ad3624188d7459c81d",
-      "crates/herogpui-components/src/radio_group.rs": "662f1b203292e1e05c49fef54cdf6e5180cffd31270f0c11101e5883aef51077",
-      "crates/herogpui-components/src/range_calendar.rs": "ae4a7dd61e118ef2e8cd788740d03fd779664a41872e133d14539cfb4692e0a5",
+      "crates/herogpui-components/src/radio_group.rs": "f00dc241027897fae755705faaa57177010181ff43f84726395be0e50a8f46cc",
+      "crates/herogpui-components/src/range_calendar.rs": "81351de8ecbd5037440b6f75b9f43633dd70c8af3fba12c59726efac9e14cea7",
       "crates/herogpui-components/src/resizable.rs": "5ab33c4d6af0401c367c587e7ea364e36b4fb1a819d560208acdc228723bd6d8",
       "crates/herogpui-components/src/scroll_shadow.rs": "ebeabf7bd874e99de27aa6040f37a8610d56c0019378d3102a0bc5278e85ce48",
       "crates/herogpui-components/src/scrollbar.rs": "b8bbf32a18f6a9e543ad22f77ab9aeb764584ee89a1c023070bffb00ff6f4bd8",
@@ -30665,7 +30665,7 @@
       "crates/herogpui-components/src/sheet.rs": "355caa0b7002dfbf3cbda570efa43ef9ed3ed3b23cd4e92884a43416c64449bb",
       "crates/herogpui-components/src/sidebar.rs": "0cee740051645c8c220a60b8b573dea65bdac47e0f9ff253062e765b2b75560f",
       "crates/herogpui-components/src/skeleton.rs": "6dc5929b1a582b97c5a6da05f87486dca5d17d88df1c010f51a6125e13501bcf",
-      "crates/herogpui-components/src/slider.rs": "234487f93d1760fe259fcbd07e8de90fc91d784fe0df8134c0c52073dac725e6",
+      "crates/herogpui-components/src/slider.rs": "7f508b5e2fa5cbe91d379701b1ea890010330c20cad42f44ac5ef655828901bc",
       "crates/herogpui-components/src/spinner.rs": "c8d1595e0cb912cca9eab0ccc989cef0c3737565cf36151980d7292bdc17211e",
       "crates/herogpui-components/src/surface.rs": "8c1834486c06712ac18bfcfb32e40626df9e4026f1bd3aa554057e7995cc55a2",
       "crates/herogpui-components/src/switch.rs": "f5e1ddaf8f669c03e74bd87ba86d6d905b5daae2788f13ca918dd77fde53e70c",
@@ -30713,11 +30713,11 @@
       "crates/herogpui-components/tests/collections.rs": "f6f4b4bb46273eb3acf748ec032e5413bafe77e125214b810b7c7426b448aa04",
       "crates/herogpui-components/tests/collections_deep.rs": "fe667751c296baad6fa094eb3e4a3cb459e4345ff54134876da2bdbad10ef0d8",
       "crates/herogpui-components/tests/color_field_blur.rs": "0849d08825dfcb2d6f7952cf7559d85185e3fc7d0fd9103b67c66ab84578b070",
-      "crates/herogpui-components/tests/color_geometry_deep.rs": "3f4d4305d2a36140e849b1dd98b17966f8929baf24fbad752b1f24bdb75f8bcf",
+      "crates/herogpui-components/tests/color_geometry_deep.rs": "40cdca01244d43f9cfd89b72ddcfd0d32a441727ed7355a61239136089396c15",
       "crates/herogpui-components/tests/combo_box_open.rs": "11a0498db10abf14435eb6c83bf187425ee32fd381d76111fd20fa3cdb21d12b",
       "crates/herogpui-components/tests/combo_box_selection.rs": "2246da64a08e0075b1073a5b77ea029fbe0644b1a76f6ce6e220713aedabf1d5",
       "crates/herogpui-components/tests/command_palette.rs": "8a47dabcd4291f0bd029bfaf6e8962151e54506e18ae9276d6148028c63b1665",
-      "crates/herogpui-components/tests/component_themes.rs": "5995fbb6a00504b9a9f9e07d25c2bd7793578f1cbb42bf065b8d4dcd14565b4c",
+      "crates/herogpui-components/tests/component_themes.rs": "08e9807983a3d0f5bd271d908b321fef951206c2b9ece5bf880dafebd96dd073",
       "crates/herogpui-components/tests/context_menu.rs": "610dab8f9bd299916a45015a579f13d49851c0b128cd2270a8045fdb4163b16f",
       "crates/herogpui-components/tests/control_slots.rs": "6b6d14c1d7129a260a4775d04971d7a903d2fe1211d6d2731c22053fa3098c5e",
       "crates/herogpui-components/tests/cursor_token.rs": "73699d71f1e81a27a1ee9cda0ead80a312337d7c6b4cdc762df1c0b304a19786",
@@ -30751,7 +30751,7 @@
       "crates/herogpui-components/tests/i18n.rs": "85cc3ced019fa11d81c015a06d52dc7892cb2775b730239ac34b5eabe15101a7",
       "crates/herogpui-components/tests/icon.rs": "2526c714b5d66b0c9392882b9041197e3cfe47556c91de22818341baabc3597f",
       "crates/herogpui-components/tests/interaction.rs": "18cfd4533d8b884346122a8414b53f49a2c220407b9db9f85f11636177a91a9e",
-      "crates/herogpui-components/tests/kbd_deep.rs": "f68242c5f991a3ef1face9139f70cf18e2b3d293f76dcaf2199b90634bcaba4f",
+      "crates/herogpui-components/tests/kbd_deep.rs": "a93ab63163bfc1489d3b1b93355622acf4d3349c14318f29ec7608bc0008e4cd",
       "crates/herogpui-components/tests/link_deep.rs": "ae11459007d3eb164451a22435a8eb761b4e92f5b0a0d60af45c32de5ec6f804",
       "crates/herogpui-components/tests/menu_bar.rs": "c6aa9ae295ad513104ec21bb9149ad6bb3084be46053a18f90343bf4432f6d7e",
       "crates/herogpui-components/tests/migration_extensions.rs": "44a0f951b2e0140ebbcc2b68b6ac6cde81b2e8a17309451aa324f77dc749409d",
@@ -30767,7 +30767,7 @@
       "crates/herogpui-components/tests/parts_pagination.rs": "c7e0d7a63ee24765bfab4c38939814b31201a496af0ca6326b39615253eb4a10",
       "crates/herogpui-components/tests/parts_thumbs.rs": "d6a9f1b4378409381bb92476f85a75f6670b25cca73e25fbe33ac1e7ff8ded7c",
       "crates/herogpui-components/tests/pickers.rs": "07a208eaf239a08d9403ffb87c4d77c85f4c9805b511b41ef5b5657496504f1d",
-      "crates/herogpui-components/tests/pickers_deep.rs": "82a1618120644ef5860450ed2184e9b841c21e365ef7d09e2e57a9285c0403e0",
+      "crates/herogpui-components/tests/pickers_deep.rs": "7b8915d084bf3d7673c69bdc86b22bef032c27aea3c69a20d5811859dbdc4273",
       "crates/herogpui-components/tests/placement.rs": "3f733f8f7db26f6b2afabb1885b2e171ef0f4d8d22b9f661b2ca8a74a99651b6",
       "crates/herogpui-components/tests/placement_extra.rs": "5406d028ff18cf59cab970d6236261faf403abef922bcdcb49003f53afc8c36d",
       "crates/herogpui-components/tests/popover_stack_deep.rs": "30d65b7380280894cc4d9778590277508ecfa6b858665c4d828afe49bd3b820c",
@@ -30805,7 +30805,7 @@
       "crates/herogpui-components/tests/table_extras.rs": "f9bbd3c014a34e6947005652c8ef1849f05e33b1d4a32674fc1596c7b648dfb2",
       "crates/herogpui-components/tests/table_observed.rs": "3287cdbf185510b896111ed46a5bbad631a243164adcd98b961657fb63418540",
       "crates/herogpui-components/tests/table_tabs_accordion.rs": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a",
-      "crates/herogpui-components/tests/tabs_deep.rs": "2c0ac163f9e1d20c0190088363e99dac44f789e8e5c5e9bf21139e2085567dd3",
+      "crates/herogpui-components/tests/tabs_deep.rs": "68d28a32ddcad5a499071b14b5fb499d0a30b40dda068d2d499ae3a8f9476938",
       "crates/herogpui-components/tests/tag_geometry_deep.rs": "c1ae160076a57254ff82d5d48baa72c797800de8e3d371809f6bf4f0d05b6ee6",
       "crates/herogpui-components/tests/text_fields.rs": "c2615e49d2cbf48e74b309ff8687f76134cb5bdeb9c59c378995165d52b6711f",
       "crates/herogpui-components/tests/text_size_knobs.rs": "9f7b32901e9a5a10d304d39579389f31aea9fd3b9d7a1c5ff0e7c467780892a8",
@@ -31239,7 +31239,7 @@
           },
           {
             "path": "crates/herogpui-components/tests/component_themes.rs",
-            "sha256": "5995fbb6a00504b9a9f9e07d25c2bd7793578f1cbb42bf065b8d4dcd14565b4c",
+            "sha256": "08e9807983a3d0f5bd271d908b321fef951206c2b9ece5bf880dafebd96dd073",
             "command": [
               "cargo",
               "test",
@@ -31326,6 +31326,29 @@
               "output_sha256": "6b1adb405ab9d89463d2c3464ffa071442bf0e7499cebf98b76eeed168d9350a",
               "previous_sha256": "4835a0a324e26d3943aeceb258e7e91732f9091b86d1c393dcc2fb2a4cf2fb47",
               "sha256": "765d5ce244fd91db50d9231f149dabe081da9cf3022a44ac7ea00659fa202e5d"
+            }
+          ]
+        },
+        {
+          "event": "evidence-refresh",
+          "refreshed_on": "2026-12-15",
+          "items": [
+            {
+              "path": "crates/herogpui-components/tests/component_themes.rs",
+              "command": [
+                "cargo",
+                "test",
+                "-p",
+                "herogpui-components",
+                "--test",
+                "suite_styling",
+                "--",
+                "component_themes::"
+              ],
+              "exit_code": 0,
+              "output_sha256": "520b2cc904471b365c6c581f76db2897b5b17d78a63bea8acb2c1ea45d4858dd",
+              "previous_sha256": "5995fbb6a00504b9a9f9e07d25c2bd7793578f1cbb42bf065b8d4dcd14565b4c",
+              "sha256": "08e9807983a3d0f5bd271d908b321fef951206c2b9ece5bf880dafebd96dd073"
             }
           ]
         }
@@ -31566,7 +31589,7 @@
         "tests": [
           {
             "path": "crates/herogpui-components/tests/tabs_deep.rs",
-            "sha256": "2c0ac163f9e1d20c0190088363e99dac44f789e8e5c5e9bf21139e2085567dd3",
+            "sha256": "68d28a32ddcad5a499071b14b5fb499d0a30b40dda068d2d499ae3a8f9476938",
             "tests": [
               "tabs_vertical_labels_wrap_inside_the_pinned_fixed_height"
             ],
@@ -31583,7 +31606,7 @@
           },
           {
             "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
-            "sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+            "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a",
             "tests": [
               "tabs_vertical_overflow_chevrons_scroll_the_list"
             ],
@@ -31603,7 +31626,49 @@
       "source": {
         "plan": "docs/parity/ui-design-plan.md",
         "notes": "Implementation regression is covered; the pinned fixed 32px tab box is matched. Overflow wrap lines paint past the pill and stay pointer-inert in the port."
-      }
+      },
+      "review_history": [
+        {
+          "event": "evidence-refresh",
+          "refreshed_on": "2026-12-15",
+          "items": [
+            {
+              "path": "crates/herogpui-components/tests/tabs_deep.rs",
+              "command": [
+                "cargo",
+                "test",
+                "-p",
+                "herogpui-components",
+                "--test",
+                "suite_collections",
+                "--",
+                "tabs_deep::"
+              ],
+              "exit_code": 0,
+              "output_sha256": "59096d252e27a1d1b9460592433e3ad3defd631c12fdbc726217fb20c7117504",
+              "previous_sha256": "2c0ac163f9e1d20c0190088363e99dac44f789e8e5c5e9bf21139e2085567dd3",
+              "sha256": "68d28a32ddcad5a499071b14b5fb499d0a30b40dda068d2d499ae3a8f9476938"
+            },
+            {
+              "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+              "command": [
+                "cargo",
+                "test",
+                "-p",
+                "herogpui-components",
+                "--test",
+                "suite_tables_layout",
+                "--",
+                "table_tabs_accordion::"
+              ],
+              "exit_code": 0,
+              "output_sha256": "bd3c976d3bd6a3ed7381561de4a428cd5b07445b2cde34f3edb69938b9d75e19",
+              "previous_sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+              "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "select/clear/custom-child-scaling",
@@ -76842,7 +76907,7 @@
           },
           {
             "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
-            "sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+            "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a",
             "command": [
               "cargo",
               "test",
@@ -77196,6 +77261,29 @@
               "sha256": "c23d39ee04c1f2c47fdddd99a50084e02e679611b018f35abedeeb5fe0110542"
             }
           ]
+        },
+        {
+          "event": "evidence-refresh",
+          "refreshed_on": "2026-12-15",
+          "items": [
+            {
+              "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+              "command": [
+                "cargo",
+                "test",
+                "-p",
+                "herogpui-components",
+                "--test",
+                "suite_tables_layout",
+                "--",
+                "table_tabs_accordion::"
+              ],
+              "exit_code": 0,
+              "output_sha256": "bd3c976d3bd6a3ed7381561de4a428cd5b07445b2cde34f3edb69938b9d75e19",
+              "previous_sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+              "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a"
+            }
+          ]
         }
       ],
       "invalidation": {
@@ -77349,7 +77437,7 @@
           },
           {
             "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
-            "sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+            "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a",
             "command": [
               "cargo",
               "test",
@@ -77703,6 +77791,29 @@
               "sha256": "c23d39ee04c1f2c47fdddd99a50084e02e679611b018f35abedeeb5fe0110542"
             }
           ]
+        },
+        {
+          "event": "evidence-refresh",
+          "refreshed_on": "2026-12-15",
+          "items": [
+            {
+              "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+              "command": [
+                "cargo",
+                "test",
+                "-p",
+                "herogpui-components",
+                "--test",
+                "suite_tables_layout",
+                "--",
+                "table_tabs_accordion::"
+              ],
+              "exit_code": 0,
+              "output_sha256": "bd3c976d3bd6a3ed7381561de4a428cd5b07445b2cde34f3edb69938b9d75e19",
+              "previous_sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+              "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a"
+            }
+          ]
         }
       ],
       "invalidation": {
@@ -77856,7 +77967,7 @@
           },
           {
             "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
-            "sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+            "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a",
             "command": [
               "cargo",
               "test",
@@ -78210,6 +78321,29 @@
               "sha256": "c23d39ee04c1f2c47fdddd99a50084e02e679611b018f35abedeeb5fe0110542"
             }
           ]
+        },
+        {
+          "event": "evidence-refresh",
+          "refreshed_on": "2026-12-15",
+          "items": [
+            {
+              "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+              "command": [
+                "cargo",
+                "test",
+                "-p",
+                "herogpui-components",
+                "--test",
+                "suite_tables_layout",
+                "--",
+                "table_tabs_accordion::"
+              ],
+              "exit_code": 0,
+              "output_sha256": "bd3c976d3bd6a3ed7381561de4a428cd5b07445b2cde34f3edb69938b9d75e19",
+              "previous_sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+              "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a"
+            }
+          ]
         }
       ],
       "invalidation": {
@@ -78363,7 +78497,7 @@
           },
           {
             "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
-            "sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+            "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a",
             "command": [
               "cargo",
               "test",
@@ -78717,6 +78851,29 @@
               "sha256": "c23d39ee04c1f2c47fdddd99a50084e02e679611b018f35abedeeb5fe0110542"
             }
           ]
+        },
+        {
+          "event": "evidence-refresh",
+          "refreshed_on": "2026-12-15",
+          "items": [
+            {
+              "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+              "command": [
+                "cargo",
+                "test",
+                "-p",
+                "herogpui-components",
+                "--test",
+                "suite_tables_layout",
+                "--",
+                "table_tabs_accordion::"
+              ],
+              "exit_code": 0,
+              "output_sha256": "bd3c976d3bd6a3ed7381561de4a428cd5b07445b2cde34f3edb69938b9d75e19",
+              "previous_sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+              "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a"
+            }
+          ]
         }
       ],
       "invalidation": {
@@ -78870,7 +79027,7 @@
           },
           {
             "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
-            "sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+            "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a",
             "command": [
               "cargo",
               "test",
@@ -79224,6 +79381,29 @@
               "sha256": "c23d39ee04c1f2c47fdddd99a50084e02e679611b018f35abedeeb5fe0110542"
             }
           ]
+        },
+        {
+          "event": "evidence-refresh",
+          "refreshed_on": "2026-12-15",
+          "items": [
+            {
+              "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+              "command": [
+                "cargo",
+                "test",
+                "-p",
+                "herogpui-components",
+                "--test",
+                "suite_tables_layout",
+                "--",
+                "table_tabs_accordion::"
+              ],
+              "exit_code": 0,
+              "output_sha256": "bd3c976d3bd6a3ed7381561de4a428cd5b07445b2cde34f3edb69938b9d75e19",
+              "previous_sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+              "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a"
+            }
+          ]
         }
       ],
       "invalidation": {
@@ -79377,7 +79557,7 @@
           },
           {
             "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
-            "sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+            "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a",
             "command": [
               "cargo",
               "test",
@@ -79729,6 +79909,29 @@
               "output_sha256": "37bf07344d590d427237f7ac756e9ce403ecfb35ba21a9eec74c8c874e27b876",
               "previous_sha256": "475ace02da44ec50e80fad7ffc50bc194d075326f691e16279715a7ed64e00ae",
               "sha256": "c23d39ee04c1f2c47fdddd99a50084e02e679611b018f35abedeeb5fe0110542"
+            }
+          ]
+        },
+        {
+          "event": "evidence-refresh",
+          "refreshed_on": "2026-12-15",
+          "items": [
+            {
+              "path": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+              "command": [
+                "cargo",
+                "test",
+                "-p",
+                "herogpui-components",
+                "--test",
+                "suite_tables_layout",
+                "--",
+                "table_tabs_accordion::"
+              ],
+              "exit_code": 0,
+              "output_sha256": "bd3c976d3bd6a3ed7381561de4a428cd5b07445b2cde34f3edb69938b9d75e19",
+              "previous_sha256": "21d2fff0e24f3fb59612476a9f8004b3707f26eedd29f2749c0c97eeae95f03e",
+              "sha256": "5902055122c4d3e48126ab6f4c6c2e91d4f2a237678c34c68f52a06a527a531a"
             }
           ]
         }
@@ -247269,7 +247472,7 @@
       ]
     }
   ],
-  "verification_sha256": "fef0166b487f3da6733b26ed33c0821040d197b989bbf6020723ef41bd3215b1",
+  "verification_sha256": "d4f1e5d7a6f987c362d53fc106ec9c39f0cd227e0381e1200f3ceae81eda221e",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -249057,13 +249260,13 @@
   "scripted_runs": [
     {
       "path": "docs/parity/runs/interaction-sweep.json",
-      "sha256": "217e8c38aa7431e2a0d2da20873c92d467a52e6f05ce01b5bf468dc0cd52af9c",
+      "sha256": "f4516c97f14ed15cd308b27453a4dde22d23eacacec7473052d7583b44b911a9",
       "kind": "interaction-sweep",
-      "recorded_on": "2026-12-14",
+      "recorded_on": "2026-12-15",
       "identity": {
-        "source_sha256": "6bb15e4d4bb020ed3e33b610db0e9e9ae80210c14330e2478227d7b1bb6a28f1"
+        "source_sha256": "15f42c523dfcd7e729e0d6b2a581ac6dea9ffb8608dc4b466f8766a2d5afe7b8"
       },
-      "current": false,
+      "current": true,
       "counts": {
         "pass": 825,
         "fail": 0,
@@ -252177,8 +252380,9 @@
         "upstream:changes": "bf761540f263142051f125e7b02b6b083e9a8e499205492bf05ba1e13ad2b842"
       },
       "alert": {
-        "file:crates/herogpui-components/src/alert.rs": "7aa4779e4c3b436ac9089f4d7893879bf6ef27273bf204d8c3f7c44822b7e126",
+        "file:crates/herogpui-components/src/alert.rs": "fc163102b2f03b01dbfbd51d3ad3006a4fefc796f7ee9a6ad238e969cd16fe6a",
         "file:crates/herogpui-components/src/icons.rs": "d7ad9d4aa8d1504b5ec3a4b3dcd9afd8a52bfc5f4a1a05761037795aadf5bf13",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/tests/alert_deep.rs": "f171d3a994a8ffbf8564fee3fcd955c8e0d6e42dce810c997fb894188509ff48",
         "data:reference": "3d7caec93413bec7ddee15b50f6a9a16f068ef49ce5d18985f354d59ed6f5e80",
         "upstream:demos": "f3cb2f62da09fa954589f2f1b19d134ee69b3451a7843ff9a479a7a9f71bfa8b",
@@ -252193,7 +252397,7 @@
       },
       "autocomplete": {
         "file:crates/herogpui-components/src/autocomplete.rs": "8b0ac8cb7a16ed6f00cd428a522989d4949c792d85bf52e44c51a7da832502ae",
-        "file:crates/herogpui-components/src/combo_box.rs": "4fea72368ae037435f88c00287266b1d050eb73792a15f464d65eea82b8afdbb",
+        "file:crates/herogpui-components/src/combo_box.rs": "2b66387b6552293a3b8617fac105c08aabfdc021fcaf5527d704cfd4338e4825",
         "file:crates/herogpui-components/src/field.rs": "ad89547e4cbaab3d7258a8d85b9aff334775af30849830597de18634a6fd016c",
         "file:crates/herogpui-components/src/form.rs": "7c2f58ba3fc5a8954cc9d7dc82ef2ebe8d793b4594d9427a75126d4b8adc657c",
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
@@ -252215,8 +252419,9 @@
         "upstream:changes": "655d6bf2c1dbf2efb63a5f53a534829bf28986e0449e2a20a1b4218581b4c0fd"
       },
       "avatar": {
-        "file:crates/herogpui-components/src/avatar.rs": "286cc1878c51a39393c6035e896714ca313415fa24b96d3567c9d35a28edf811",
+        "file:crates/herogpui-components/src/avatar.rs": "aa1b0ad8681febc73704ab0908177b1829deb2ef0504eeed68a0bcc075813174",
         "file:crates/herogpui-components/src/avatar_group.rs": "3a4a7fc2acb5dfb5258562d86e9e497f93f310e77875e485c0610b7f028e74a9",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/tests/avatar_deep.rs": "a114a38a3a1cedd3b138e466e9e780e4c606de4c87899c27c594a12b18af489a",
         "file:crates/herogpui-components/tests/avatar_group_deep.rs": "0ad55ea8dcd422dfe153673ca77ad53c0ff09439d58adda999480b901eca8523",
         "data:reference": "4406dffe53374a5518fb1a54006bf3b876748161660b0bbab0efc687edb96be7",
@@ -252224,7 +252429,7 @@
         "upstream:changes": "6f9fccd417df38be37ba3f07fc778e351d33c590348e1098d27f6efeb80628f0"
       },
       "avatar-group": {
-        "file:crates/herogpui-components/src/avatar.rs": "286cc1878c51a39393c6035e896714ca313415fa24b96d3567c9d35a28edf811",
+        "file:crates/herogpui-components/src/avatar.rs": "aa1b0ad8681febc73704ab0908177b1829deb2ef0504eeed68a0bcc075813174",
         "file:crates/herogpui-components/src/avatar_group.rs": "3a4a7fc2acb5dfb5258562d86e9e497f93f310e77875e485c0610b7f028e74a9",
         "file:crates/herogpui-components/tests/avatar_deep.rs": "a114a38a3a1cedd3b138e466e9e780e4c606de4c87899c27c594a12b18af489a",
         "file:crates/herogpui-components/tests/avatar_group_deep.rs": "0ad55ea8dcd422dfe153673ca77ad53c0ff09439d58adda999480b901eca8523",
@@ -252266,7 +252471,7 @@
         "upstream:changes": "805238500ba64d1cdaeea80a76b8f7aba7e13c8d5f0c02b8068b04b7c030531e"
       },
       "calendar": {
-        "file:crates/herogpui-components/src/calendar.rs": "068c0e41bf6915c75b38f83ad56057a46f0c43596d2f4f437b42bd03752eedd9",
+        "file:crates/herogpui-components/src/calendar.rs": "1918a6734f277d73eef6e204f22ef4ea0a8c92bd2624dd1b7c4464576a586f3d",
         "file:crates/herogpui-components/src/calendar_keys.rs": "f43d86fe94e172dcd1bb680a8be7dfb7c9f608fe2aa5b4dec3ceb373206fc6ea",
         "file:crates/herogpui-components/src/calendar_system.rs": "0429524cd211b6f06b2201283ab27f978bbdbf1ae8bb6a8b4c4ae4f2e99d2178",
         "file:crates/herogpui-components/src/calendar_view.rs": "39262c15b110d4ea283891d633e948d790f4272c9691b7de5f08009fe7ae68bf",
@@ -252334,8 +252539,8 @@
       "color-area": {
         "file:crates/herogpui-components/src/color_picker/area.rs": "cdc9d90ba4696d569f6c0b3e64e991b0f15f9593b364689d3d5559ede08783e1",
         "file:crates/herogpui-components/src/color_picker/field.rs": "5e3846db5fabed69d95de3675da9d076d6d3938c59351530dd8c34cce4be3564",
-        "file:crates/herogpui-components/src/color_picker/mod.rs": "5375ad8fad4ef3fec233be01d04aa56e9222218d5d2267f5a7e2f7252b8821fc",
-        "file:crates/herogpui-components/src/color_picker/picker.rs": "be51983fe660e726c5c5e0c7bacd24e8c688278b754771442076e3fd518ad770",
+        "file:crates/herogpui-components/src/color_picker/mod.rs": "046c13fe97799f33cde62335f6cae3b5cf509c1e7a59a92ed4018d37ec16a8dd",
+        "file:crates/herogpui-components/src/color_picker/picker.rs": "7fbad25f3d4c4d11ac2cab1156a3a947607cbee210d7a0eaf1aa734ceea76453",
         "file:crates/herogpui-components/src/color_picker/slider.rs": "0fb9d9229235987a813067eb4979c652b93e2be54d167e388c9bb53b4738b901",
         "file:crates/herogpui-components/src/color_picker/swatch.rs": "7caae736da2de059c28ff478610a5c0a56765023a7acca863f672e2dd7ced1cb",
         "file:crates/herogpui-components/src/color_picker/swatch_picker.rs": "2cb95a8d3c0d0297afe0af514ca14b3e318957293b97a881cb0b3485382ec39c",
@@ -252346,6 +252551,7 @@
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
         "file:crates/herogpui-components/src/list_nav.rs": "3456babb5ab09141538fed44f974d1980709f587c1fd69712f766a9294279ba5",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/field_keyboard_contracts.rs": "c022c614ea8a65d906138e7dc15b587f7fd9370836a404b9e76cbfc69f8c99b7",
         "file:crates/herogpui-components/tests/field_slots_deep.rs": "9aa6419968494b87eb368a09ec68f5b2057c380f38d7b16bdb2ca4d5b67471f3",
@@ -252359,8 +252565,8 @@
       "color-field": {
         "file:crates/herogpui-components/src/color_picker/area.rs": "cdc9d90ba4696d569f6c0b3e64e991b0f15f9593b364689d3d5559ede08783e1",
         "file:crates/herogpui-components/src/color_picker/field.rs": "5e3846db5fabed69d95de3675da9d076d6d3938c59351530dd8c34cce4be3564",
-        "file:crates/herogpui-components/src/color_picker/mod.rs": "5375ad8fad4ef3fec233be01d04aa56e9222218d5d2267f5a7e2f7252b8821fc",
-        "file:crates/herogpui-components/src/color_picker/picker.rs": "be51983fe660e726c5c5e0c7bacd24e8c688278b754771442076e3fd518ad770",
+        "file:crates/herogpui-components/src/color_picker/mod.rs": "046c13fe97799f33cde62335f6cae3b5cf509c1e7a59a92ed4018d37ec16a8dd",
+        "file:crates/herogpui-components/src/color_picker/picker.rs": "7fbad25f3d4c4d11ac2cab1156a3a947607cbee210d7a0eaf1aa734ceea76453",
         "file:crates/herogpui-components/src/color_picker/slider.rs": "0fb9d9229235987a813067eb4979c652b93e2be54d167e388c9bb53b4738b901",
         "file:crates/herogpui-components/src/color_picker/swatch.rs": "7caae736da2de059c28ff478610a5c0a56765023a7acca863f672e2dd7ced1cb",
         "file:crates/herogpui-components/src/color_picker/swatch_picker.rs": "2cb95a8d3c0d0297afe0af514ca14b3e318957293b97a881cb0b3485382ec39c",
@@ -252371,6 +252577,7 @@
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
         "file:crates/herogpui-components/src/list_nav.rs": "3456babb5ab09141538fed44f974d1980709f587c1fd69712f766a9294279ba5",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/field_keyboard_contracts.rs": "c022c614ea8a65d906138e7dc15b587f7fd9370836a404b9e76cbfc69f8c99b7",
         "file:crates/herogpui-components/tests/field_slots_deep.rs": "9aa6419968494b87eb368a09ec68f5b2057c380f38d7b16bdb2ca4d5b67471f3",
@@ -252384,8 +252591,8 @@
       "color-picker": {
         "file:crates/herogpui-components/src/color_picker/area.rs": "cdc9d90ba4696d569f6c0b3e64e991b0f15f9593b364689d3d5559ede08783e1",
         "file:crates/herogpui-components/src/color_picker/field.rs": "5e3846db5fabed69d95de3675da9d076d6d3938c59351530dd8c34cce4be3564",
-        "file:crates/herogpui-components/src/color_picker/mod.rs": "5375ad8fad4ef3fec233be01d04aa56e9222218d5d2267f5a7e2f7252b8821fc",
-        "file:crates/herogpui-components/src/color_picker/picker.rs": "be51983fe660e726c5c5e0c7bacd24e8c688278b754771442076e3fd518ad770",
+        "file:crates/herogpui-components/src/color_picker/mod.rs": "046c13fe97799f33cde62335f6cae3b5cf509c1e7a59a92ed4018d37ec16a8dd",
+        "file:crates/herogpui-components/src/color_picker/picker.rs": "7fbad25f3d4c4d11ac2cab1156a3a947607cbee210d7a0eaf1aa734ceea76453",
         "file:crates/herogpui-components/src/color_picker/slider.rs": "0fb9d9229235987a813067eb4979c652b93e2be54d167e388c9bb53b4738b901",
         "file:crates/herogpui-components/src/color_picker/swatch.rs": "7caae736da2de059c28ff478610a5c0a56765023a7acca863f672e2dd7ced1cb",
         "file:crates/herogpui-components/src/color_picker/swatch_picker.rs": "2cb95a8d3c0d0297afe0af514ca14b3e318957293b97a881cb0b3485382ec39c",
@@ -252396,6 +252603,7 @@
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
         "file:crates/herogpui-components/src/list_nav.rs": "3456babb5ab09141538fed44f974d1980709f587c1fd69712f766a9294279ba5",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/field_keyboard_contracts.rs": "c022c614ea8a65d906138e7dc15b587f7fd9370836a404b9e76cbfc69f8c99b7",
         "file:crates/herogpui-components/tests/field_slots_deep.rs": "9aa6419968494b87eb368a09ec68f5b2057c380f38d7b16bdb2ca4d5b67471f3",
@@ -252409,8 +252617,8 @@
       "color-slider": {
         "file:crates/herogpui-components/src/color_picker/area.rs": "cdc9d90ba4696d569f6c0b3e64e991b0f15f9593b364689d3d5559ede08783e1",
         "file:crates/herogpui-components/src/color_picker/field.rs": "5e3846db5fabed69d95de3675da9d076d6d3938c59351530dd8c34cce4be3564",
-        "file:crates/herogpui-components/src/color_picker/mod.rs": "5375ad8fad4ef3fec233be01d04aa56e9222218d5d2267f5a7e2f7252b8821fc",
-        "file:crates/herogpui-components/src/color_picker/picker.rs": "be51983fe660e726c5c5e0c7bacd24e8c688278b754771442076e3fd518ad770",
+        "file:crates/herogpui-components/src/color_picker/mod.rs": "046c13fe97799f33cde62335f6cae3b5cf509c1e7a59a92ed4018d37ec16a8dd",
+        "file:crates/herogpui-components/src/color_picker/picker.rs": "7fbad25f3d4c4d11ac2cab1156a3a947607cbee210d7a0eaf1aa734ceea76453",
         "file:crates/herogpui-components/src/color_picker/slider.rs": "0fb9d9229235987a813067eb4979c652b93e2be54d167e388c9bb53b4738b901",
         "file:crates/herogpui-components/src/color_picker/swatch.rs": "7caae736da2de059c28ff478610a5c0a56765023a7acca863f672e2dd7ced1cb",
         "file:crates/herogpui-components/src/color_picker/swatch_picker.rs": "2cb95a8d3c0d0297afe0af514ca14b3e318957293b97a881cb0b3485382ec39c",
@@ -252421,6 +252629,7 @@
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
         "file:crates/herogpui-components/src/list_nav.rs": "3456babb5ab09141538fed44f974d1980709f587c1fd69712f766a9294279ba5",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/field_keyboard_contracts.rs": "c022c614ea8a65d906138e7dc15b587f7fd9370836a404b9e76cbfc69f8c99b7",
         "file:crates/herogpui-components/tests/field_slots_deep.rs": "9aa6419968494b87eb368a09ec68f5b2057c380f38d7b16bdb2ca4d5b67471f3",
@@ -252434,8 +252643,8 @@
       "color-swatch": {
         "file:crates/herogpui-components/src/color_picker/area.rs": "cdc9d90ba4696d569f6c0b3e64e991b0f15f9593b364689d3d5559ede08783e1",
         "file:crates/herogpui-components/src/color_picker/field.rs": "5e3846db5fabed69d95de3675da9d076d6d3938c59351530dd8c34cce4be3564",
-        "file:crates/herogpui-components/src/color_picker/mod.rs": "5375ad8fad4ef3fec233be01d04aa56e9222218d5d2267f5a7e2f7252b8821fc",
-        "file:crates/herogpui-components/src/color_picker/picker.rs": "be51983fe660e726c5c5e0c7bacd24e8c688278b754771442076e3fd518ad770",
+        "file:crates/herogpui-components/src/color_picker/mod.rs": "046c13fe97799f33cde62335f6cae3b5cf509c1e7a59a92ed4018d37ec16a8dd",
+        "file:crates/herogpui-components/src/color_picker/picker.rs": "7fbad25f3d4c4d11ac2cab1156a3a947607cbee210d7a0eaf1aa734ceea76453",
         "file:crates/herogpui-components/src/color_picker/slider.rs": "0fb9d9229235987a813067eb4979c652b93e2be54d167e388c9bb53b4738b901",
         "file:crates/herogpui-components/src/color_picker/swatch.rs": "7caae736da2de059c28ff478610a5c0a56765023a7acca863f672e2dd7ced1cb",
         "file:crates/herogpui-components/src/color_picker/swatch_picker.rs": "2cb95a8d3c0d0297afe0af514ca14b3e318957293b97a881cb0b3485382ec39c",
@@ -252446,6 +252655,7 @@
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
         "file:crates/herogpui-components/src/list_nav.rs": "3456babb5ab09141538fed44f974d1980709f587c1fd69712f766a9294279ba5",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/field_keyboard_contracts.rs": "c022c614ea8a65d906138e7dc15b587f7fd9370836a404b9e76cbfc69f8c99b7",
         "file:crates/herogpui-components/tests/field_slots_deep.rs": "9aa6419968494b87eb368a09ec68f5b2057c380f38d7b16bdb2ca4d5b67471f3",
@@ -252459,8 +252669,8 @@
       "color-swatch-picker": {
         "file:crates/herogpui-components/src/color_picker/area.rs": "cdc9d90ba4696d569f6c0b3e64e991b0f15f9593b364689d3d5559ede08783e1",
         "file:crates/herogpui-components/src/color_picker/field.rs": "5e3846db5fabed69d95de3675da9d076d6d3938c59351530dd8c34cce4be3564",
-        "file:crates/herogpui-components/src/color_picker/mod.rs": "5375ad8fad4ef3fec233be01d04aa56e9222218d5d2267f5a7e2f7252b8821fc",
-        "file:crates/herogpui-components/src/color_picker/picker.rs": "be51983fe660e726c5c5e0c7bacd24e8c688278b754771442076e3fd518ad770",
+        "file:crates/herogpui-components/src/color_picker/mod.rs": "046c13fe97799f33cde62335f6cae3b5cf509c1e7a59a92ed4018d37ec16a8dd",
+        "file:crates/herogpui-components/src/color_picker/picker.rs": "7fbad25f3d4c4d11ac2cab1156a3a947607cbee210d7a0eaf1aa734ceea76453",
         "file:crates/herogpui-components/src/color_picker/slider.rs": "0fb9d9229235987a813067eb4979c652b93e2be54d167e388c9bb53b4738b901",
         "file:crates/herogpui-components/src/color_picker/swatch.rs": "7caae736da2de059c28ff478610a5c0a56765023a7acca863f672e2dd7ced1cb",
         "file:crates/herogpui-components/src/color_picker/swatch_picker.rs": "2cb95a8d3c0d0297afe0af514ca14b3e318957293b97a881cb0b3485382ec39c",
@@ -252471,6 +252681,7 @@
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
         "file:crates/herogpui-components/src/list_nav.rs": "3456babb5ab09141538fed44f974d1980709f587c1fd69712f766a9294279ba5",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/field_keyboard_contracts.rs": "c022c614ea8a65d906138e7dc15b587f7fd9370836a404b9e76cbfc69f8c99b7",
         "file:crates/herogpui-components/tests/field_slots_deep.rs": "9aa6419968494b87eb368a09ec68f5b2057c380f38d7b16bdb2ca4d5b67471f3",
@@ -252483,7 +252694,7 @@
       },
       "combo-box": {
         "file:crates/herogpui-components/src/autocomplete.rs": "8b0ac8cb7a16ed6f00cd428a522989d4949c792d85bf52e44c51a7da832502ae",
-        "file:crates/herogpui-components/src/combo_box.rs": "4fea72368ae037435f88c00287266b1d050eb73792a15f464d65eea82b8afdbb",
+        "file:crates/herogpui-components/src/combo_box.rs": "2b66387b6552293a3b8617fac105c08aabfdc021fcaf5527d704cfd4338e4825",
         "file:crates/herogpui-components/src/form.rs": "7c2f58ba3fc5a8954cc9d7dc82ef2ebe8d793b4594d9427a75126d4b8adc657c",
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
@@ -252491,6 +252702,7 @@
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
         "file:crates/herogpui-components/src/select.rs": "01436ca9564fcf4b121bd634c06d49b7550669d96c56322b8a257fe386d25915",
         "file:crates/herogpui-components/src/selection.rs": "82c40e63b8c2c7a996a241c39bcfc4f04dc92ddf2c8fad253e92bb4bd7a4d5b0",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/autocomplete_hover_deep.rs": "85713275d5f2aec0291504cdc6023303832d87e1fb3a9f04de86f2e6dcd94178",
         "file:crates/herogpui-components/tests/combo_box_open.rs": "11a0498db10abf14435eb6c83bf187425ee32fd381d76111fd20fa3cdb21d12b",
@@ -252504,7 +252716,7 @@
         "upstream:changes": "66c586c9dbfb6b0c305b64b22d9bb8404adc153b49e1d2664cb10119ccfadc0f"
       },
       "date-field": {
-        "file:crates/herogpui-components/src/calendar.rs": "068c0e41bf6915c75b38f83ad56057a46f0c43596d2f4f437b42bd03752eedd9",
+        "file:crates/herogpui-components/src/calendar.rs": "1918a6734f277d73eef6e204f22ef4ea0a8c92bd2624dd1b7c4464576a586f3d",
         "file:crates/herogpui-components/src/calendar_system.rs": "0429524cd211b6f06b2201283ab27f978bbdbf1ae8bb6a8b4c4ae4f2e99d2178",
         "file:crates/herogpui-components/src/date_constraints.rs": "a612c298e70372e34e5e1d6a07e6640848a46be8ca5f3d970a33c625efdbe629",
         "file:crates/herogpui-components/src/date_picker/field.rs": "7fb28969e067339dc9f4a41f92e2aeea0d6bab0916cc35511792c2bc7cb0a8c1",
@@ -252516,7 +252728,7 @@
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
-        "file:crates/herogpui-components/src/range_calendar.rs": "ae4a7dd61e118ef2e8cd788740d03fd779664a41872e133d14539cfb4692e0a5",
+        "file:crates/herogpui-components/src/range_calendar.rs": "81351de8ecbd5037440b6f75b9f43633dd70c8af3fba12c59726efac9e14cea7",
         "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/time_field.rs": "436ae9c56ed6dc8129fa5f21f452134f1fa02a55ef8104719c0eacf7156ffd69",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
@@ -252532,7 +252744,7 @@
         "upstream:changes": "c9c5721588d439269cfdd19d3c533d726b859fc2f80c976644611c9e34cd5c27"
       },
       "date-picker": {
-        "file:crates/herogpui-components/src/calendar.rs": "068c0e41bf6915c75b38f83ad56057a46f0c43596d2f4f437b42bd03752eedd9",
+        "file:crates/herogpui-components/src/calendar.rs": "1918a6734f277d73eef6e204f22ef4ea0a8c92bd2624dd1b7c4464576a586f3d",
         "file:crates/herogpui-components/src/calendar_system.rs": "0429524cd211b6f06b2201283ab27f978bbdbf1ae8bb6a8b4c4ae4f2e99d2178",
         "file:crates/herogpui-components/src/date_constraints.rs": "a612c298e70372e34e5e1d6a07e6640848a46be8ca5f3d970a33c625efdbe629",
         "file:crates/herogpui-components/src/date_picker/field.rs": "7fb28969e067339dc9f4a41f92e2aeea0d6bab0916cc35511792c2bc7cb0a8c1",
@@ -252544,7 +252756,7 @@
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
-        "file:crates/herogpui-components/src/range_calendar.rs": "ae4a7dd61e118ef2e8cd788740d03fd779664a41872e133d14539cfb4692e0a5",
+        "file:crates/herogpui-components/src/range_calendar.rs": "81351de8ecbd5037440b6f75b9f43633dd70c8af3fba12c59726efac9e14cea7",
         "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/time_field.rs": "436ae9c56ed6dc8129fa5f21f452134f1fa02a55ef8104719c0eacf7156ffd69",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
@@ -252560,7 +252772,7 @@
         "upstream:changes": "e930ecb6af8e553892e5a3d9fa552f09c472476e32f3c9ae5bd53019d1bcd038"
       },
       "date-range-picker": {
-        "file:crates/herogpui-components/src/calendar.rs": "068c0e41bf6915c75b38f83ad56057a46f0c43596d2f4f437b42bd03752eedd9",
+        "file:crates/herogpui-components/src/calendar.rs": "1918a6734f277d73eef6e204f22ef4ea0a8c92bd2624dd1b7c4464576a586f3d",
         "file:crates/herogpui-components/src/calendar_system.rs": "0429524cd211b6f06b2201283ab27f978bbdbf1ae8bb6a8b4c4ae4f2e99d2178",
         "file:crates/herogpui-components/src/date_constraints.rs": "a612c298e70372e34e5e1d6a07e6640848a46be8ca5f3d970a33c625efdbe629",
         "file:crates/herogpui-components/src/date_picker/field.rs": "7fb28969e067339dc9f4a41f92e2aeea0d6bab0916cc35511792c2bc7cb0a8c1",
@@ -252572,7 +252784,7 @@
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
-        "file:crates/herogpui-components/src/range_calendar.rs": "ae4a7dd61e118ef2e8cd788740d03fd779664a41872e133d14539cfb4692e0a5",
+        "file:crates/herogpui-components/src/range_calendar.rs": "81351de8ecbd5037440b6f75b9f43633dd70c8af3fba12c59726efac9e14cea7",
         "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/time_field.rs": "436ae9c56ed6dc8129fa5f21f452134f1fa02a55ef8104719c0eacf7156ffd69",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
@@ -252607,19 +252819,20 @@
         "upstream:changes": "87af10adebf93f678552f2c611a4a1bea6a7920166bfab0ec54917482016f0c6"
       },
       "dropdown": {
-        "file:crates/herogpui-components/src/dropdown.rs": "b2522edad9d3850abee6ce0e09eb4c6d445c17f43857dc42181077feb8b7c3f0",
+        "file:crates/herogpui-components/src/dropdown.rs": "36b42dd6dd5807e8feb67b6c642af98b3ebd480381c81de5b912e8b698abc249",
         "file:crates/herogpui-components/src/icons.rs": "d7ad9d4aa8d1504b5ec3a4b3dcd9afd8a52bfc5f4a1a05761037795aadf5bf13",
         "file:crates/herogpui-components/src/kbd.rs": "3f815e8ea7e5fdc3152efef82a59b7e9d801f026308296ede90db0a2947fe66e",
         "file:crates/herogpui-components/src/list_core.rs": "874b44686ed5af14c107b1104e59d4595d90bae10158f53a5b018b03dacef1dc",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
         "file:crates/herogpui-components/src/select.rs": "01436ca9564fcf4b121bd634c06d49b7550669d96c56322b8a257fe386d25915",
         "file:crates/herogpui-components/src/selection.rs": "82c40e63b8c2c7a996a241c39bcfc4f04dc92ddf2c8fad253e92bb4bd7a4d5b0",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/tests/dropdown_anatomy_deep.rs": "5ca1e80700c48a242d4183ce7d815c56083d4ec3ef260aa778fbbbc50daa44d4",
         "file:crates/herogpui-components/tests/dropdown_close.rs": "fcf88ed0acdfe47832b839bc0ce0886f757167a01afa467c87f06c911c595e11",
         "file:crates/herogpui-components/tests/dropdown_motion.rs": "e6337c0a44fbf62bc4f617132ab8ddfe7df5b1cc3dfa8839509a0e865af01c3e",
         "file:crates/herogpui-components/tests/dropdown_seed_deep.rs": "0d45fca17d387f7c2f0a5618f6192c31faf8e498db1ae1c255d261cd062e187b",
         "file:crates/herogpui-components/tests/dropdown_viewport_deep.rs": "d8299f00a51786f01d538e1a1446239b3647e8744db75bd322fe4f05835d66cb",
-        "file:crates/herogpui-components/tests/kbd_deep.rs": "f68242c5f991a3ef1face9139f70cf18e2b3d293f76dcaf2199b90634bcaba4f",
+        "file:crates/herogpui-components/tests/kbd_deep.rs": "a93ab63163bfc1489d3b1b93355622acf4d3349c14318f29ec7608bc0008e4cd",
         "file:crates/herogpui-components/tests/popover_stack_deep.rs": "30d65b7380280894cc4d9778590277508ecfa6b858665c4d828afe49bd3b820c",
         "file:crates/herogpui-components/tests/select_clear_deep.rs": "840440477aa16794334dce49d3b234a5cc7a58ba67be128d0a7b12c5e31ed357",
         "data:reference": "ad30ddbf0a0120bc48870865ed01673ad7e2fc9b8442211d5f366575257d2ddf",
@@ -252637,8 +252850,8 @@
       "form": {
         "file:crates/herogpui-components/src/form.rs": "7c2f58ba3fc5a8954cc9d7dc82ef2ebe8d793b4594d9427a75126d4b8adc657c",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
-        "file:crates/herogpui-components/src/input_otp.rs": "b85c052c9c03d7b012168d8e6329eaaa656e7aa0e6ec0d62eed2b5119a69f12e",
-        "file:crates/herogpui-components/src/number_field.rs": "2ede9ec5b0522888f734e1d36dc645276ac29bee95911fb077fbb3c8594263fd",
+        "file:crates/herogpui-components/src/input_otp.rs": "9926340279d5dc182753392826879553f2cf18836f1b900ec4419aa8835a56cc",
+        "file:crates/herogpui-components/src/number_field.rs": "4ede3131db1948ebe61519d377018435c4ad03f4be04c5d85fabbb99618602d0",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/form_state_lifecycle.rs": "19305dfb50f863e70bf21f78d9e6a4cf14cedcb25a2af82283804f99c7ad39d0",
         "data:reference": "f8943926aa38727fc0a9f89dc3bb20a27ea4fffdee998de6ee948d7fcedf1f8d",
@@ -252651,7 +252864,7 @@
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
         "file:crates/herogpui-components/src/icons.rs": "d7ad9d4aa8d1504b5ec3a4b3dcd9afd8a52bfc5f4a1a05761037795aadf5bf13",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
-        "file:crates/herogpui-components/src/input_group.rs": "610581115cbf21b7fe50203513b5174e52712e2148cb9aeaf5550cd708b7a5cc",
+        "file:crates/herogpui-components/src/input_group.rs": "335bb2bb819f6f9d064b5d4a1950c943f3def66a62e30a573ce13f5adb7877ce",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
         "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/textarea.rs": "3ef37810d14980f19662a31ddd145b52ccbce24167cb91e9bf5e9312073936b6",
@@ -252668,7 +252881,7 @@
       "input-group": {
         "file:crates/herogpui-components/src/field.rs": "ad89547e4cbaab3d7258a8d85b9aff334775af30849830597de18634a6fd016c",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
-        "file:crates/herogpui-components/src/input_group.rs": "610581115cbf21b7fe50203513b5174e52712e2148cb9aeaf5550cd708b7a5cc",
+        "file:crates/herogpui-components/src/input_group.rs": "335bb2bb819f6f9d064b5d4a1950c943f3def66a62e30a573ce13f5adb7877ce",
         "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/textarea.rs": "3ef37810d14980f19662a31ddd145b52ccbce24167cb91e9bf5e9312073936b6",
         "file:crates/herogpui-components/tests/field_keyboard_contracts.rs": "c022c614ea8a65d906138e7dc15b587f7fd9370836a404b9e76cbfc69f8c99b7",
@@ -252680,7 +252893,8 @@
       "input-otp": {
         "file:crates/herogpui-components/src/form.rs": "7c2f58ba3fc5a8954cc9d7dc82ef2ebe8d793b4594d9427a75126d4b8adc657c",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
-        "file:crates/herogpui-components/src/input_otp.rs": "b85c052c9c03d7b012168d8e6329eaaa656e7aa0e6ec0d62eed2b5119a69f12e",
+        "file:crates/herogpui-components/src/input_otp.rs": "9926340279d5dc182753392826879553f2cf18836f1b900ec4419aa8835a56cc",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/form_state_lifecycle.rs": "19305dfb50f863e70bf21f78d9e6a4cf14cedcb25a2af82283804f99c7ad39d0",
         "data:reference": "9f4c4af150858a03dc1a1e1cad13a5658b9fd1653b7cf781683a573cbf295792",
@@ -252689,7 +252903,7 @@
       },
       "kbd": {
         "file:crates/herogpui-components/src/kbd.rs": "3f815e8ea7e5fdc3152efef82a59b7e9d801f026308296ede90db0a2947fe66e",
-        "file:crates/herogpui-components/tests/kbd_deep.rs": "f68242c5f991a3ef1face9139f70cf18e2b3d293f76dcaf2199b90634bcaba4f",
+        "file:crates/herogpui-components/tests/kbd_deep.rs": "a93ab63163bfc1489d3b1b93355622acf4d3349c14318f29ec7608bc0008e4cd",
         "data:reference": "9179e81f18eb5de2d5e8ec42f59161d269bed8f5d2be626df10c69ec6a76d5ee",
         "upstream:demos": "9c513067b9ce3ba8e11f673b609361aaf2abcb26a2ca6f4bdf90946c0d738a03",
         "upstream:changes": "af116c9c46a5613e38b225c95bd3b162ba4c907428942f9bbe52ff5f14d116b1"
@@ -252711,10 +252925,11 @@
       },
       "list-box": {
         "file:crates/herogpui-components/src/kbd.rs": "3f815e8ea7e5fdc3152efef82a59b7e9d801f026308296ede90db0a2947fe66e",
-        "file:crates/herogpui-components/src/list_box.rs": "96e9873f4716e121b746030a49182f61e7d472b742331a58bbb1e63d4af8be55",
+        "file:crates/herogpui-components/src/list_box.rs": "eb69b48b63251c5c121eb4bfdf8a3a4ac71edc7cad2372dc6b46e5a6505478db",
         "file:crates/herogpui-components/src/list_nav.rs": "3456babb5ab09141538fed44f974d1980709f587c1fd69712f766a9294279ba5",
         "file:crates/herogpui-components/src/selection.rs": "82c40e63b8c2c7a996a241c39bcfc4f04dc92ddf2c8fad253e92bb4bd7a4d5b0",
-        "file:crates/herogpui-components/tests/kbd_deep.rs": "f68242c5f991a3ef1face9139f70cf18e2b3d293f76dcaf2199b90634bcaba4f",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
+        "file:crates/herogpui-components/tests/kbd_deep.rs": "a93ab63163bfc1489d3b1b93355622acf4d3349c14318f29ec7608bc0008e4cd",
         "data:reference": "e76ae4860020bad4b8666531d05d3f2d7a19a05201361858d5799719fdda5ad5",
         "upstream:demos": "3c2f9b02c5ceffa521a03f26f4b9dbe089a84b202b40eaf352284981c7f0567b",
         "upstream:changes": "587bce6a0f10d7245e85f1b6e27da898ff2ced5d428adc4ed1e6e53955c9d23d"
@@ -252741,7 +252956,8 @@
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
         "file:crates/herogpui-components/src/icons.rs": "d7ad9d4aa8d1504b5ec3a4b3dcd9afd8a52bfc5f4a1a05761037795aadf5bf13",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
-        "file:crates/herogpui-components/src/number_field.rs": "2ede9ec5b0522888f734e1d36dc645276ac29bee95911fb077fbb3c8594263fd",
+        "file:crates/herogpui-components/src/number_field.rs": "4ede3131db1948ebe61519d377018435c4ad03f4be04c5d85fabbb99618602d0",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/field_keyboard_contracts.rs": "c022c614ea8a65d906138e7dc15b587f7fd9370836a404b9e76cbfc69f8c99b7",
         "file:crates/herogpui-components/tests/field_slots_deep.rs": "9aa6419968494b87eb368a09ec68f5b2057c380f38d7b16bdb2ca4d5b67471f3",
@@ -252754,7 +252970,8 @@
       "pagination": {
         "file:crates/herogpui-components/src/button.rs": "40a01b4026ce8c23c839a76764cd9d8459260b5f96e64a6b0a6c89a119003241",
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
-        "file:crates/herogpui-components/src/pagination.rs": "f61ce0b2b486d5f9882dbac5ff34b43d206006eb2ccd4046eea29562f7d59605",
+        "file:crates/herogpui-components/src/pagination.rs": "844594bf29adccb0007c42ff057dd28e4ba865a47d4009031ee6f103e4f99545",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/tests/button_geometry.rs": "71de5f492efdb26b21f8dc01773918aae3c1da8c9edeeb368c942e02daf012d4",
         "file:crates/herogpui-components/tests/i18n.rs": "85cc3ced019fa11d81c015a06d52dc7892cb2775b730239ac34b5eabe15101a7",
         "data:reference": "bed23381c685bdbc45a44bccd3acd617842bb5dd8a63ef4b52fe1dabeafe31c1",
@@ -252791,7 +253008,8 @@
         "file:crates/herogpui-components/src/field.rs": "ad89547e4cbaab3d7258a8d85b9aff334775af30849830597de18634a6fd016c",
         "file:crates/herogpui-components/src/form.rs": "7c2f58ba3fc5a8954cc9d7dc82ef2ebe8d793b4594d9427a75126d4b8adc657c",
         "file:crates/herogpui-components/src/list_nav.rs": "3456babb5ab09141538fed44f974d1980709f587c1fd69712f766a9294279ba5",
-        "file:crates/herogpui-components/src/radio_group.rs": "662f1b203292e1e05c49fef54cdf6e5180cffd31270f0c11101e5883aef51077",
+        "file:crates/herogpui-components/src/radio_group.rs": "f00dc241027897fae755705faaa57177010181ff43f84726395be0e50a8f46cc",
+        "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/validation.rs": "07e28c6f53b5bbe1ed3abe7a67c0c6ca8d246c68475a8a8c9421b02eea4e4892",
         "file:crates/herogpui-components/tests/field_keyboard_contracts.rs": "c022c614ea8a65d906138e7dc15b587f7fd9370836a404b9e76cbfc69f8c99b7",
         "file:crates/herogpui-components/tests/field_slots_deep.rs": "9aa6419968494b87eb368a09ec68f5b2057c380f38d7b16bdb2ca4d5b67471f3",
@@ -252801,10 +253019,10 @@
         "upstream:changes": "c3504da615c98977cafa9d1c3dd870a5bef7265bdb7f185fad72fb209a709fe2"
       },
       "range-calendar": {
-        "file:crates/herogpui-components/src/calendar.rs": "068c0e41bf6915c75b38f83ad56057a46f0c43596d2f4f437b42bd03752eedd9",
+        "file:crates/herogpui-components/src/calendar.rs": "1918a6734f277d73eef6e204f22ef4ea0a8c92bd2624dd1b7c4464576a586f3d",
         "file:crates/herogpui-components/src/calendar_system.rs": "0429524cd211b6f06b2201283ab27f978bbdbf1ae8bb6a8b4c4ae4f2e99d2178",
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
-        "file:crates/herogpui-components/src/range_calendar.rs": "ae4a7dd61e118ef2e8cd788740d03fd779664a41872e133d14539cfb4692e0a5",
+        "file:crates/herogpui-components/src/range_calendar.rs": "81351de8ecbd5037440b6f75b9f43633dd70c8af3fba12c59726efac9e14cea7",
         "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/tests/i18n.rs": "85cc3ced019fa11d81c015a06d52dc7892cb2775b730239ac34b5eabe15101a7",
         "data:reference": "66363103ed7b2aa0d1826fd3615274af123b2a84706c215efd0a4bf926775da4",
@@ -252826,7 +253044,7 @@
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
         "file:crates/herogpui-components/src/icons.rs": "d7ad9d4aa8d1504b5ec3a4b3dcd9afd8a52bfc5f4a1a05761037795aadf5bf13",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
-        "file:crates/herogpui-components/src/input_group.rs": "610581115cbf21b7fe50203513b5174e52712e2148cb9aeaf5550cd708b7a5cc",
+        "file:crates/herogpui-components/src/input_group.rs": "335bb2bb819f6f9d064b5d4a1950c943f3def66a62e30a573ce13f5adb7877ce",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
         "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/textarea.rs": "3ef37810d14980f19662a31ddd145b52ccbce24167cb91e9bf5e9312073936b6",
@@ -252890,7 +253108,7 @@
       "slider": {
         "file:crates/herogpui-components/src/form.rs": "7c2f58ba3fc5a8954cc9d7dc82ef2ebe8d793b4594d9427a75126d4b8adc657c",
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
-        "file:crates/herogpui-components/src/slider.rs": "234487f93d1760fe259fcbd07e8de90fc91d784fe0df8134c0c52073dac725e6",
+        "file:crates/herogpui-components/src/slider.rs": "7f508b5e2fa5cbe91d379701b1ea890010330c20cad42f44ac5ef655828901bc",
         "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/tests/form_state_lifecycle.rs": "19305dfb50f863e70bf21f78d9e6a4cf14cedcb25a2af82283804f99c7ad39d0",
         "file:crates/herogpui-components/tests/i18n.rs": "85cc3ced019fa11d81c015a06d52dc7892cb2775b730239ac34b5eabe15101a7",
@@ -252959,7 +253177,7 @@
         "file:crates/herogpui-components/src/scroll_shadow.rs": "ebeabf7bd874e99de27aa6040f37a8610d56c0019378d3102a0bc5278e85ce48",
         "file:crates/herogpui-components/src/tabs.rs": "24163eafacda4ddbac530a8be1a9c4454df9714a0cd44efc591edfcae650a629",
         "file:crates/herogpui-components/tests/scroll_shadow_deep.rs": "95ca2557829629913a94cb7df17ae6c6dbe8fcdb6d062f7854d90654a08ca125",
-        "file:crates/herogpui-components/tests/tabs_deep.rs": "2c0ac163f9e1d20c0190088363e99dac44f789e8e5c5e9bf21139e2085567dd3",
+        "file:crates/herogpui-components/tests/tabs_deep.rs": "68d28a32ddcad5a499071b14b5fb499d0a30b40dda068d2d499ae3a8f9476938",
         "data:reference": "0d565e75115e2355405586668c6ecb2dbfd7f6c1c57eeec11e0964eea7b68554",
         "upstream:demos": "0cb253d84ef8569f8851c6cd257a4a04733e965ed4ea4e1c63610e665414bfa6",
         "upstream:changes": "473a29876d85ee0634083c43c34da04390e2dd3a802084d04136cc71a94712a6"
@@ -252977,7 +253195,7 @@
       "text-area": {
         "file:crates/herogpui-components/src/form.rs": "7c2f58ba3fc5a8954cc9d7dc82ef2ebe8d793b4594d9427a75126d4b8adc657c",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
-        "file:crates/herogpui-components/src/input_group.rs": "610581115cbf21b7fe50203513b5174e52712e2148cb9aeaf5550cd708b7a5cc",
+        "file:crates/herogpui-components/src/input_group.rs": "335bb2bb819f6f9d064b5d4a1950c943f3def66a62e30a573ce13f5adb7877ce",
         "file:crates/herogpui-components/src/textarea.rs": "3ef37810d14980f19662a31ddd145b52ccbce24167cb91e9bf5e9312073936b6",
         "file:crates/herogpui-components/tests/form_state_lifecycle.rs": "19305dfb50f863e70bf21f78d9e6a4cf14cedcb25a2af82283804f99c7ad39d0",
         "data:reference": "b74694987bad52b0bade49e79850d6156182591cb5433be50ab2022bb2734e21",
@@ -252990,7 +253208,7 @@
         "file:crates/herogpui-components/src/i18n.rs": "cf086da121fe8b087f7c0b281303693fd6277c89521b56a695e3396db071f2d1",
         "file:crates/herogpui-components/src/icons.rs": "d7ad9d4aa8d1504b5ec3a4b3dcd9afd8a52bfc5f4a1a05761037795aadf5bf13",
         "file:crates/herogpui-components/src/input.rs": "a2f4fd139d6ff62f68af9ba4aa6fd0c14b4c80e7739986afafebf935b5c4183a",
-        "file:crates/herogpui-components/src/input_group.rs": "610581115cbf21b7fe50203513b5174e52712e2148cb9aeaf5550cd708b7a5cc",
+        "file:crates/herogpui-components/src/input_group.rs": "335bb2bb819f6f9d064b5d4a1950c943f3def66a62e30a573ce13f5adb7877ce",
         "file:crates/herogpui-components/src/popover.rs": "f9f29081492a478f206cab58e59b8ec273d6747eb446fc74755f9acdc0a3c71c",
         "file:crates/herogpui-components/src/test_probe.rs": "e699ee0f381ff6682d1afc126b8d7b3f5532c8669a6f571b0f553fbd94bf9375",
         "file:crates/herogpui-components/src/textarea.rs": "3ef37810d14980f19662a31ddd145b52ccbce24167cb91e9bf5e9312073936b6",

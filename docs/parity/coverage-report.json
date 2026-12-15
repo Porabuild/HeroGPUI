@@ -3,8 +3,8 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-15",
-  "inventory_verification_sha256": "fef0166b487f3da6733b26ed33c0821040d197b989bbf6020723ef41bd3215b1",
-  "source_snapshot_sha256": "7ca84448c508981d4f7f0b1dc34a16fe905a34b28fec628a10f39ed38b8c12b7",
+  "inventory_verification_sha256": "d4f1e5d7a6f987c362d53fc106ec9c39f0cd227e0381e1200f3ceae81eda221e",
+  "source_snapshot_sha256": "15f42c523dfcd7e729e0d6b2a581ac6dea9ffb8608dc4b466f8766a2d5afe7b8",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
@@ -9503,8 +9503,8 @@
     {
       "path": "docs/parity/runs/interaction-sweep.json",
       "kind": "interaction-sweep",
-      "recorded_on": "2026-12-14",
-      "current": false,
+      "recorded_on": "2026-12-15",
+      "current": true,
       "counts": {
         "pass": 825,
         "fail": 0,
@@ -9787,7 +9787,7 @@
       "failing_ids": []
     }
   ],
-  "sections_with_current_passing_run": 0,
+  "sections_with_current_passing_run": 825,
   "notes": [
     "This report summarizes the inventory; it does not establish visual or interaction parity.",
     "Gallery-section seeds must be expanded into concrete variant/state specimens before verification.",
