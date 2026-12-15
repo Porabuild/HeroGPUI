@@ -3,7 +3,7 @@
 
 Target: `v3.2.7` (`7cb1642606c6f96f424dad78a961ccf45436be72`)
 Inventory date: `2026-12-15`
-Inventory verification: `3bf4b48c7f6c3da31672c803726725dba23c5598cd3a41f8785dccd7a94e6985`
+Inventory verification: `bb9ab49f0f591a1c9de5438d5c8d5ce13fc1f12731dfd817553115bc04c1ef67`
 Last evidence commit: `(none recorded)`
 
 This is a maintainer work-queue summary. It does not turn gallery section headings, static audits, or successful builds into parity evidence.
@@ -13,9 +13,9 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 | Metric | Count |
 | --- | --- |
 | Specimens | 1026 |
-| Verified | 0 |
-| Outstanding | 1026 |
-| Unobserved/unreviewed | 1026 |
+| Verified | 2 |
+| Outstanding | 1024 |
+| Unobserved/unreviewed | 1024 |
 | Components | 69 |
 | Gallery sections | 825 |
 
@@ -23,14 +23,14 @@ This is a maintainer work-queue summary. It does not turn gallery section headin
 
 | Status | Specimens |
 | --- | --- |
-| implemented-unverified | 201 |
+| implemented-unverified | 199 |
 | intentional-deviation | 0 |
 | measured-gap | 0 |
 | not-applicable | 0 |
 | platform-limited | 0 |
 | specified | 0 |
 | unreviewed | 825 |
-| verified | 0 |
+| verified | 2 |
 
 ## Evidence surfaces
 
@@ -128,7 +128,7 @@ Gallery sections with a current passing run: **0** of 825. A run is current whil
 | Separator | 9 | 0 | 9 |
 | Shared focus modality | 1 | 0 | 1 |
 | Sheet | 15 | 0 | 15 |
-| Skeleton | 52 | 0 | 52 |
+| Skeleton | 52 | 2 | 50 |
 | Slider | 23 | 0 | 23 |
 | Spinner | 13 | 0 | 13 |
 | Surface | 12 | 0 | 12 |
@@ -150,6 +150,6 @@ Gallery sections with a current passing run: **0** of 825. A run is current whil
 - Measured gaps: **0**
 - Intentional deviations: **0**
 - Platform limits: **0**
-- Unresolved specimen records: **1026**
+- Unresolved specimen records: **1024**
 
 The JSON file contains the complete unresolved id list and per-component detail. Add a concrete evidence record before changing a specimen to `verified`; record intentional deviations and platform limits with user-facing notes.

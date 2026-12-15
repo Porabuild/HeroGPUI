@@ -174,8 +174,12 @@ component module. The whole-tree `verification_sha256` is only a freshness
 stamp. An invalidated review returns when its inputs return to the recorded
 value, and `review_history` collapses consecutive duplicates. A `verified`
 specimen needs existing, hashed upstream/native/WASM/test evidence and a
-`verified_snapshot` equal to its `inputs.sha256`; print it with
-`python .shots/interaction_inventory.py --check --fingerprint SPECIMEN_ID`.
+`verified_snapshot` equal to its `inputs.sha256`. Never hand-edit a review:
+`python .shots/interaction_inventory.py --record-review SPECIMEN_ID --status
+verified [--note TEXT]` re-hashes the listed evidence, refuses stale, missing or
+one-sided evidence, pins the current fingerprint and appends `review_history`;
+run it only after reading the evidence (`--check --fingerprint SPECIMEN_ID`
+prints the value).
 An empty specimen list or a current gallery-section inventory is not completed
 state coverage. See [the implementation plan](../parity/ui-design-plan.md) for
 the required expansion and [execution progress](../parity/ui-design-progress.md)

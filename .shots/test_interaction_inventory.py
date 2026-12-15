@@ -323,6 +323,79 @@ class InventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stale'):
             inventory.validate_specimens(current, self.root)
 
+    def recordable(self, surfaces=('upstream', 'native', 'wasm', 'tests')):
+        """A refreshed inventory whose one specimen lists evidence for `surfaces`."""
+        evidence_file = self.root / 'capture.png'
+        evidence_file.write_bytes(b'fixture evidence')
+        record = {'path': 'capture.png', 'sha256': inventory.digest(b'fixture evidence')}
+        current = self.current()
+        current['specimens'] = [{
+            'id': 'button/light', 'status': 'implemented-unverified', 'scope': 'component-state',
+            'port': {'module': 'button', 'gallerySection': 'Usage'},
+            'evidence': {name: [dict(record)] for name in surfaces}}]
+        return self.refresh(current), evidence_file
+
+    def test_record_review_verifies_with_current_evidence_and_passes_refresh(self):
+        current, _ = self.recordable()
+        done = inventory.record_review(current, self.root, 'button/light', 'verified', 'matched')
+        row = done['specimens'][0]
+        fingerprint = inventory.specimen_fingerprint(done, row)
+        self.assertEqual((row['status'], row['verified_snapshot'], row['inputs']['sha256']),
+                         ('verified', fingerprint, fingerprint))
+        self.assertEqual(row['review']['note'], 'matched')
+        self.assertEqual([h['status'] for h in row['review_history']], ['implemented-unverified'])
+        self.assertEqual(current['specimens'][0]['status'], 'implemented-unverified')
+        inventory.validate_specimens(done, self.root)
+        self.assertEqual(self.refresh(done), done)
+
+    def test_record_review_is_idempotent(self):
+        current, _ = self.recordable()
+        done = inventory.record_review(current, self.root, 'button/light', 'verified', 'ok')
+        self.assertIs(inventory.record_review(done, self.root, 'button/light', 'verified', 'ok'), done)
+        again = inventory.record_review(done, self.root, 'button/light', 'verified', 'reworded')
+        self.assertEqual(again['specimens'][0]['review']['note'], 'reworded')
+        self.assertEqual(self.refresh(again), again)
+
+    def test_record_review_refuses_stale_or_missing_evidence_and_unknown_input(self):
+        current, evidence_file = self.recordable()
+        evidence_file.write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'stale'):
+            inventory.record_review(current, self.root, 'button/light', 'verified')
+        evidence_file.unlink()
+        with self.assertRaisesRegex(ValueError, 'repository file'):
+            inventory.record_review(current, self.root, 'button/light', 'verified')
+        current['specimens'][0]['evidence']['tests'][0]['path'] = '../outside.png'
+        with self.assertRaisesRegex(ValueError, 'repository file'):
+            inventory.record_review(current, self.root, 'button/light', 'verified')
+        with self.assertRaisesRegex(ValueError, 'unknown specimen'):
+            inventory.record_review(current, self.root, 'nope', 'verified')
+        with self.assertRaisesRegex(ValueError, 'cannot record'):
+            inventory.record_review(current, self.root, 'button/light', 'unreviewed')
+
+    def test_record_review_verified_needs_all_four_surfaces(self):
+        current, _ = self.recordable(surfaces=('upstream', 'native', 'tests'))
+        with self.assertRaisesRegex(ValueError, 'missing wasm evidence'):
+            inventory.record_review(current, self.root, 'button/light', 'verified')
+        self.assertEqual(current['specimens'][0]['status'], 'implemented-unverified')
+
+    def test_record_review_is_invalidated_by_a_later_input_change(self):
+        current, _ = self.recordable()
+        done = inventory.record_review(current, self.root, 'button/light', 'verified')
+        self.snapshot['files']['crates/herogpui-components/src/button.rs'] = 'button-2'
+        refreshed = self.refresh(done)
+        row = refreshed['specimens'][0]
+        self.assertEqual(row['status'], 'implemented-unverified')
+        self.assertEqual(row['review_history'][-1]['status'], 'verified')
+
+    def test_record_review_demotion_clears_the_pinned_review(self):
+        current, _ = self.recordable()
+        done = inventory.record_review(current, self.root, 'button/light', 'verified')
+        demoted = inventory.record_review(done, self.root, 'button/light', 'implemented-unverified')
+        row = demoted['specimens'][0]
+        self.assertEqual(row['status'], 'implemented-unverified')
+        self.assertFalse({'inputs', 'verified_snapshot', 'review'} & row.keys())
+        self.assertEqual(self.refresh(demoted), demoted)
+
     def test_verified_run_must_resolve_and_match_the_requested_state(self):
         current = self.current()
         path = self.root / 'recording.json'

@@ -3,6 +3,7 @@
     python .shots/interaction_inventory.py --refresh
     python .shots/interaction_inventory.py --check
     python .shots/interaction_inventory.py --check --fingerprint SPECIMEN_ID
+    python .shots/interaction_inventory.py --record-review SPECIMEN_ID --status verified [--note TEXT]
 
 Each specimen is invalidated only by its own scoped inputs (see "Scoped
 (per-specimen) verification inputs" below); `--fingerprint` prints the value a
@@ -791,6 +792,40 @@ def run_conflicts(specimen, run):
     return issues
 
 
+SURFACES = ('upstream', 'native', 'wasm', 'tests')
+
+
+def check_evidence(specimen, root, hashes, recordings, require_all):
+    """Every listed evidence file must be a current, hashed repository file.
+
+    `require_all` additionally demands at least one item on every surface, which
+    is what `verified` means. `hashes`/`recordings` memoize reads across calls.
+    """
+    sid = specimen['id']
+    for surface in SURFACES:
+        evidence = specimen.get('evidence', {}).get(surface, [])
+        if require_all and not evidence:
+            raise ValueError(f'{sid}: missing {surface} evidence')
+        for item in evidence:
+            if not isinstance(item, dict) or not item.get('path') or not item.get('sha256'):
+                raise ValueError(f'{sid}: unhashed {surface} evidence')
+            path = (root / item['path']).resolve()
+            if not path.is_relative_to(root.resolve()) or not path.is_file():
+                raise ValueError(f'{sid}: evidence must be a repository file')
+            if path not in hashes or ('run' in item and path not in recordings):
+                data = path.read_bytes()
+                hashes[path] = digest(data)
+                if 'run' in item:
+                    recordings[path] = json.loads(data, object_pairs_hook=unique)
+            if hashes[path] != item['sha256']:
+                raise ValueError(f'{sid}: stale {surface} evidence: {item["path"]}')
+            if 'run' in item:
+                run = evidence_run(recordings[path], item['run'])
+                issues = run_conflicts(specimen, run)
+                if issues:
+                    raise ValueError(f'{sid}: {surface} run {item["run"]!r}: {sorted(issues)}')
+
+
 def validate_specimens(inventory, root):
     if inventory.get('verification_sha256') != verification_fingerprint(inventory):
         raise ValueError('inventory verification fingerprint does not match its inputs')
@@ -811,28 +846,54 @@ def validate_specimens(inventory, root):
             raise ValueError(f'{sid}: verified evidence has no matching source snapshot')
         if 'scoped_inputs' in inventory and recorded != specimen_fingerprint(inventory, specimen):
             raise ValueError(f'{sid}: verified evidence predates its current scoped inputs')
-        for surface in ('upstream', 'native', 'wasm', 'tests'):
-            evidence = specimen.get('evidence', {}).get(surface, [])
-            if not evidence:
-                raise ValueError(f'{sid}: missing {surface} evidence')
-            for item in evidence:
-                if not isinstance(item, dict) or not item.get('path') or not item.get('sha256'):
-                    raise ValueError(f'{sid}: unhashed {surface} evidence')
-                path = (root / item['path']).resolve()
-                if not path.is_relative_to(root.resolve()) or not path.is_file():
-                    raise ValueError(f'{sid}: evidence must be a repository file')
-                if path not in hashes or ('run' in item and path not in recordings):
-                    data = path.read_bytes()
-                    hashes[path] = digest(data)
-                    if 'run' in item:
-                        recordings[path] = json.loads(data, object_pairs_hook=unique)
-                if hashes[path] != item['sha256']:
-                    raise ValueError(f'{sid}: stale {surface} evidence: {item["path"]}')
-                if 'run' in item:
-                    run = evidence_run(recordings[path], item['run'])
-                    issues = run_conflicts(specimen, run)
-                    if issues:
-                        raise ValueError(f'{sid}: {surface} run {item["run"]!r}: {sorted(issues)}')
+        check_evidence(specimen, root, hashes, recordings, require_all=True)
+
+
+RECORDABLE = (*REVIEWED_STATUSES, 'implemented-unverified')
+
+
+def record_review(inventory, root, sid, status, note=None):
+    """Record a review of one specimen against its current scoped inputs.
+
+    `inventory` must already be refreshed (no pending invalidations). Returns the
+    new inventory, or the same object when the identical review is on record.
+    A reviewed status pins `inputs` to the current fingerprint; `verified` also
+    sets `verified_snapshot` and needs hashed evidence on all four surfaces.
+    The superseded state is kept in `review_history`.
+    """
+    if status not in RECORDABLE:
+        raise ValueError(f'cannot record status {status!r}; use one of {", ".join(RECORDABLE)}')
+    rows = [row for row in inventory['specimens'] if row['id'] == sid]
+    if len(rows) != 1:
+        raise ValueError(f'unknown specimen id: {sid}')
+    current = rows[0]
+    reviewed = status in REVIEWED_STATUSES
+    fingerprint = specimen_fingerprint(inventory, current)
+    note = note or None
+    if reviewed:
+        same = (current.get('status') == status and (current.get('inputs') or {}).get('sha256') == fingerprint
+                and (current.get('review') or {}).get('note') == note)
+        if same and (status != 'verified' or current.get('verified_snapshot') == fingerprint):
+            return inventory
+        check_evidence({**current, 'id': sid}, root, {}, {}, require_all=status == 'verified')
+    elif current.get('status') == status:
+        return inventory
+    output = deepcopy(inventory)
+    specimen = next(row for row in output['specimens'] if row['id'] == sid)
+    previous = {k: v for k, v in current.items() if k not in ('review_history', 'invalidation')}
+    specimen.setdefault('review_history', []).append(deepcopy(previous))
+    for key in ('invalidation', 'inputs', 'verified_snapshot', 'review'):
+        specimen.pop(key, None)
+    specimen['status'] = status
+    if reviewed:
+        specimen['inputs'] = {'sha256': fingerprint, 'scope': specimen_component(specimen) or 'unscoped'}
+        specimen['review'] = {'recorded_on': date.today().isoformat(), **({'note': note} if note else {})}
+        if status == 'verified':
+            specimen['verified_snapshot'] = fingerprint
+    compact_history(specimen)
+    output['recorded_on'] = date.today().isoformat()
+    validate_specimens(output, root)
+    return output
 
 
 def main():
@@ -842,6 +903,10 @@ def main():
     mode.add_argument('--refresh', action='store_true')
     parser.add_argument('--fingerprint', metavar='SPECIMEN_ID',
                         help='print the scoped inputs fingerprint a reviewer records as verified_snapshot')
+    mode.add_argument('--record-review', metavar='SPECIMEN_ID',
+                      help='record a review of one specimen against its current inputs and evidence')
+    parser.add_argument('--status', choices=RECORDABLE, help='status to record with --record-review')
+    parser.add_argument('--note', help='reviewer note stored with --record-review')
     parser.add_argument('--upstream', type=Path)
     parser.add_argument('--baseline', type=Path)
     args = parser.parse_args()
@@ -859,6 +924,17 @@ def main():
             if len(rows) != 1:
                 raise ValueError(f'unknown specimen id: {args.fingerprint}')
             print(specimen_fingerprint(current, rows[0]))
+            return 0
+        if args.record_review:
+            if not args.status:
+                raise ValueError('--record-review requires --status')
+            if current != old:
+                print('STALE: run --refresh before recording a review', file=sys.stderr)
+                return 1
+            updated = record_review(current, ROOT, args.record_review, args.status, args.note)
+            if updated is not current:
+                write_json_atomic(ROOT / INVENTORY, updated)
+            print(f'{args.record_review}: {args.status}' + ('' if updated is not current else ' (already recorded)'))
             return 0
         validate_specimens(current, ROOT)
         if args.check and current != old:

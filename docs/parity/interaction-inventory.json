@@ -30345,7 +30345,7 @@
     "sha256": "4b475ba6eb4ef240e23709da69206bac5e75a2f9112296d27533da103fe67cf0"
   },
   "source_snapshot": {
-    "sha256": "126fc5114440d04fe6b4ca1ccc73a7da9bfe20e5a9c96c3c8d1c601dd640431f",
+    "sha256": "2f1ea01e599f6c2d252290c17475417c81f19699f0b3a365e3c130c93b79cb61",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "9f655a62e0481ce2ce6b4cb7d1232cdd7c3780b684c456dbf1a7e6e35eff2fc3",
@@ -30355,7 +30355,7 @@
       ".shots/anim_audit.py": "090152877b56672703147ce72f6e833e3c0615058ca6aaa02146bd32424c6d8c",
       ".shots/api_audit.py": "84115b1f6d46cce5f72d4ee534c92f0e396ca6a2abae276f34b02e352d82dc5d",
       ".shots/ax_dump.swift": "338d7baca0c8fb9143141790a7fa9e78963adc8c4120aee47502f092bfdb35a0",
-      ".shots/ax_tree.py": "d651ad6c9917ce5a537449065d9ee6fb8e381a17ede69bb6460efd6a51372438",
+      ".shots/ax_tree.py": "e7f9b02ff48194a0735fe668ca126122814315f431034b15eb8cac06a8c83e3b",
       ".shots/batch.ps1": "6933fc0e52e17917e80283759509f8aab4fb638eb2c104a554da90b5f49dbd7c",
       ".shots/behaviour_audit.py": "76d83ef3849eda8dcc249c6bf2529feef86a1dfba970a2d0033a48c77cc876be",
       ".shots/build-wasm.sh": "bd7c5e8bf4fba2144bfcfa8473e8048c9de6bdcf92d4baa707171b24d61baa87",
@@ -30370,7 +30370,6 @@
       ".shots/design_audit.py": "b217e2c79bd7ba10ff1b6c90a0a6b53f6f78fd5c9e066d3c93fc99604b848b3a",
       ".shots/drive.ps1": "970d6e901efebe17b3ceb6798ae8ba1696ad8ce79f01436cb284a67691f1009f",
       ".shots/element_id_audit.py": "781797e4e86c4ed882aba98b3174fca6a4b0b86b16f2116d46db51335dc07bd7",
-      ".shots/encoding_audit.py": "1e09cc7cae4d9152609314ab6c79b5e37f05c63a998e54c80da512aa0c409697",
       ".shots/example_audit.py": "27f60311b48a505a6ee9c7b0f3151849e7d05c564db66bad916c979aaf1d1f8d",
       ".shots/example_src.py": "b062b6c717f8202c4dbb88eabf57498439065369367fcc62061df7666464107b",
       ".shots/extra_audit.py": "7a0a6522e3f439b582829a770a1375603ada1fc665dd05a7913bb28bdb5c2ccc",
@@ -30383,13 +30382,13 @@
       ".shots/heroui-css-v3.2.7.tar.gz": "24754a0754c9256ca3503d686191a98c5f88de2a3d1663472751e38037cd443d",
       ".shots/heroui-demos-v3.2.7.tar.gz": "8a61490d2aee40f1433216003a2f5cedba1e975f2534675a4cd6f5973826931c",
       ".shots/inert_audit.py": "58f8ce6ff216cb6510aad0b859b6feeed64ae12f6a0b7a09916b21957ceab28f",
-      ".shots/interaction_inventory.py": "b9c8d0b1aa2090d7a11d2417d536d47cbc7c45870f5a872405d49960eabaa162",
+      ".shots/interaction_inventory.py": "51333b60023f1db9d220613a8f819722969c7d06037db38e943f7ce6be6087c4",
       ".shots/lint.ps1": "ad66ad63e65e871a52c10e1ca0d12d6fda7d9eff436ed82f14cad6cd1c14930a",
       ".shots/lint.sh": "f848af4e9648669efb9052ef6e99f9925c79d9907743b550893ff81e366e5fae",
-      ".shots/native_capture.py": "475ace02da44ec50e80fad7ffc50bc194d075326f691e16279715a7ed64e00ae",
+      ".shots/native_capture.py": "e248e787b9463f655f48a3dc8fda02058bc12f0e9416a9be98e9a4606e1c1fd2",
       ".shots/package_audit.py": "8be907df766b36504ea335ee9fd5d78dc55e4562b93780a2ddefb2e5e4478292",
-      ".shots/parity_report.py": "71f74107978676b122958a14c2b844b8c90730091358efb3861399eb3ba74c42",
-      ".shots/parity_triage.py": "3b6487cf437d5af71752769be3cbec174f60c0c6263251cd66360e14877d63ca",
+      ".shots/parity_report.py": "24c9078529ae69e805c772cf9e632a97400f55f9d101b7d2c2b91bd91990686c",
+      ".shots/parity_triage.py": "69dd9ad32fd5d4c02035160a1b0415f34418f79e7c0c954edfb1263f9c0c9bc2",
       ".shots/part_audit.py": "5e1809e6e323e827809536b91d9e4843a741ef0f94c49b315d25f717d2d8a8ac",
       ".shots/publish-gallery.sh": "96619cb6b47bb860f90758930598826144f333398b1a33f6396cfb41fa648b35",
       ".shots/reason_audit.py": "b2768bbf6be11bcb94f34fbb5a59026910e0338d01573626990e87f1b883d1d2",
@@ -30398,10 +30397,10 @@
       ".shots/reference/build.mjs": "3ad73a20d37cc629d881278e3e671e4a5aec3c0849119345f91a3edea8494d54",
       ".shots/reference/candidates.json": "9718dbb0e929687a30c7e394ab1b8ed97ea820e638bc93b5251f657014bf0beb",
       ".shots/reference/capture.mjs": "aeee1327ab15d1687636106ef1c4b02ecc53c715c2e78143308344618f1b8924",
-      ".shots/reference/check_button_motion.py": "674b5bc16f1c07aa232ef7239413f8e9bb9b2496b7e02002725931a84e1da910",
-      ".shots/reference/check_skeleton_motion.py": "e30be8ea3777c79a8fd50dbc4444982bbb1a1379d931726f004208ddeef28f62",
-      ".shots/reference/check_tag_removal.py": "ee8d6fd3a6e07dfb8de7067557373d76e1f2c5eda5ecf82da86ee4b2b46c6ea7",
-      ".shots/reference/check_tree_motion.py": "340f99e6efd4d3a15bd24d423fc185d60d8a75afc9613d09b2f00349d9680628",
+      ".shots/reference/check_button_motion.py": "37fe58086189a4cc9a8d70a3f8605e91d79bfe303720edc8fe61440143ca33ba",
+      ".shots/reference/check_skeleton_motion.py": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309",
+      ".shots/reference/check_tag_removal.py": "6681b69edb51522a9e386d3bb589776741e844e1041529738d073b6f87913841",
+      ".shots/reference/check_tree_motion.py": "9839fcb7f09a6d67a2cbe367988027693800e4191e7da4177dfc9fc1a1950845",
       ".shots/reference/compare.py": "1cf750d7f9b99779c21b2d38b0dbbaa3b04e6902f12ea1a5630a7412fb7d14a4",
       ".shots/reference/comparison_sheet.mjs": "14f7e2508ba999c045cc2ef7b3c55dfa712f7c6ac3fcaf58b5ddf1a647de44f0",
       ".shots/reference/package-lock.json": "9e7c9883218a0d6f929cc829fabe92297dbb62c92fe5937254a43cc2e448415d",
@@ -30409,7 +30408,7 @@
       ".shots/reference/replay-timers.mjs": "1ac7b5ca21b2b8e47f70e464e0a964e91768223cf6d151a2b24f761a9a190888",
       ".shots/reference/replay-timers.test.mjs": "59363fdb0f7e75b1ad0717d653ce855cd1390d642a1e3a504f7b1f41b9a16b4e",
       ".shots/reference/replay.mjs": "baa22d07064969b86b7067b25d00a4ddd9ffcc36b9525d1829c7d6cb128cc828",
-      ".shots/reference/replay.py": "33c6457810f2703fbe40fce226964973a63d99fa612dea8531dc7722fc46e4a4",
+      ".shots/reference/replay.py": "ca8ded92a2564c5d85fd6c1ee62abcb1a414636eaf46c75ab7acaca7d386158c",
       ".shots/reference/sources.py": "f4df2fe3e234c875be0f66bf6a63b526c4db15f80bc067dc5aa97a3a32d65ab8",
       ".shots/reference/supplemental/accordion/default.tsx": "560f675675dbd8b1acb01a7777987017c7fc67f17d134ccba3cc50a421c6509c",
       ".shots/reference/supplemental/accordion/hidden-separator.tsx": "36d3bae1e45df4871d84578e2b5772aecc11375ce5f87f00cf89da9507a5e42a",
@@ -30643,7 +30642,7 @@
       ".shots/reference/test_compare.py": "3d8482bde4296773c46a7df402a4ceea98497b587e0f68d399928ecb9d04b438",
       ".shots/reference/test_replay.py": "6ab1ba596fbe8b7b3e4645897ce4e0a0598d39979d01478533fbdac1d775b25e",
       ".shots/reference/test_skeleton_motion.py": "1957ae22f04ce11dd93779ca028f2a4ef453d8a1ac0e1e57c5b801472f3f7021",
-      ".shots/reference/test_sources.py": "c2139ea1fe8eb3a3184f106840eaac68c01d2a55ee35a6a805deb6c3dc7057cc",
+      ".shots/reference/test_sources.py": "6c950aadc4e94872a9f971004646bca465365ac7948c0d3911706471822981a6",
       ".shots/reference_audit.py": "4e755420f450b824fe75dd6a81b6124402e84345465df2431558f9cf748d616a",
       ".shots/refresh.ps1": "fbfe2c645c512a88441f3de5e5fa9564728159a1eb292f0c71c61e5219e562a7",
       ".shots/regen.sh": "10b282873890467247429c1b92d0c1bd3393580cab42ea4eaa7051be4eeaaec9",
@@ -30654,17 +30653,17 @@
       ".shots/stale_docs_audit.py": "739b283613378808b405070f743e82d107973d652dd94c5c4b6c5c6965e186fb",
       ".shots/state_audit.py": "2def978e5abf18e6c02dc69b04defd278ac107c46b586c8ef0b2a4fa49a1884d",
       ".shots/strip_size.py": "f3996d1457902f3ff718d0f6d6d0d7e826c4d4435bbc659d01d2569c0141aab3",
-      ".shots/subset-fonts.py": "5ab1bf7ccb4ef7482325f8ebbe57ee2fc6250f68ee8d8e3ca150b7361e88984f",
+      ".shots/subset-fonts.py": "e51b0b8568d88aedf7db39f6efee569aa6b0d0ac0c4e0034380a47c799c272f7",
       ".shots/sync-lucide.py": "cbf0b0ac389846cd6c1e89092977f743eb5c7d96cfe6c96c4880bbfebe66cd9c",
       ".shots/test-control.ps1": "b6e881229929da21178fa02a73baf80d3b4121db857447c610ebef8c949f03f8",
       ".shots/test_ax_tree.py": "a26e1b2d88ec396d3a103f0a55c0a1612396f9f826849abe6b4be05a6f19beea",
-      ".shots/test_bundle.py": "eafb5417a5b2b0fd5524ab628c1df0b139fd596170bce02edf6a26ba6af5f580",
-      ".shots/test_coverage_report.py": "f6ab62b45015599e5a6f192c065e235af8c6fe830cf49c365bb3e0c3de4ec538",
+      ".shots/test_bundle.py": "4ca12fc27d363ed6510267d39cd0a7a216fe603dffb9c131a8b1b40ccc764fea",
+      ".shots/test_coverage_report.py": "6810bcd0056dce38cc565dbfd4cd232542d9c05c311db7c28c47a19112e42883",
       ".shots/test_inert.py": "931174dd8a73944fe6d70fc4856c59b90dfd408bb1624f5956e56e92b96e97f9",
-      ".shots/test_interaction_inventory.py": "1f85337c83ed955c42c3cd5f3c2bc4218eaa5bc7a0bdd14bdc3b0089251557f7",
-      ".shots/test_native_capture.py": "26e7bd2166fd215ad1d7a894ebdc102ddf63b96bedaec7566e4a4f6ca2af46bc",
-      ".shots/test_parity_report.py": "63eea55acda17ba83c3c1ef6602e8ed1e09c70f8f4fba0ec0bff7350edef8782",
-      ".shots/test_parity_triage.py": "94f1de228ef0c5b584dc70f948396944c99507d1eea1aed708d1389a801aa424",
+      ".shots/test_interaction_inventory.py": "659f91caca3d90c174baa83650b34c16e1ee318bb5ee39bbadf39d0a6c278b92",
+      ".shots/test_native_capture.py": "45035d3ffdb66825d6ceeb8dfa3aac86b3eb0c0e68ca5c1b9cde6e25a72ba0c3",
+      ".shots/test_parity_report.py": "28f4d44532bbecdf32438815fcbd3622bc918511fbe2cfcaf70707509664e511",
+      ".shots/test_parity_triage.py": "d351ce890391739766adfce0227b41d8dd882762ff1681b9cb7d0e44a0415446",
       ".shots/theme_serde_audit.py": "392a1968af4a65218e63ba8f06405684182bfcb1497d772489a0e14dd581b08f",
       ".shots/token_audit.py": "31756481a9ebd5bff76e143681b23f091ab5db5a8ca5c1732d8112e9d19e2309",
       ".shots/visual_regression.py": "ac637c59b52d45c3963c1fbbc4cbc9d8de47e524f19f5fc909d13ac279a7e34e",
@@ -31224,7 +31223,7 @@
       "web/src/data/reference.json": "c034da2771b5adf3df2cc7a8a30b7a65ded804b8dd162fa96ea624499867961e",
       "web/src/data/releases.json": "cc3bb5c7b95025869b40c1f519e2802b726691ae6888c9a8bd2999e13bbaa6da",
       "web/src/data/rust-examples.json": "601e9e443e8de6310bd12bb3816eb2117fb7239c493b207ad2e7d2b131f77275",
-      "web/src/data/wasm-parity.json": "7edb8834ac2ef9c0b9b61798aba601e08214758e5d54b864012cba2788c2d096",
+      "web/src/data/wasm-parity.json": "79663e37d8bbd8b2b6e09165ccf8f4eebc3f28e0949638376411c6741832525f",
       "web/src/data/wasm-sections.json": "33e4331f2c80dd41a43432483e4be0ab3ff66569ce5abfb62bebff80bd7e1ede",
       "web/src/lib/catalog.ts": "79681a0e1e0e12c9352ddc9eec0d6fe428906ceca07bfefb89623639396f81cf",
       "web/src/lib/docs-nav.ts": "d956b93f37338b22f6313f5b208f5aaa551f271a020768e8502dd12dd80bac32",
@@ -66214,7 +66213,7 @@
       "id": "skeleton/text-content/initial-layout-dark",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "verified",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
@@ -66442,15 +66441,133 @@
             ]
           },
           "verified_snapshot": "f0c0d0c4cbc3346a5a7aa622c1d4a44a5231b09afeb898d34b3ca5a8f3973c0c"
+        },
+        {
+          "id": "skeleton/text-content/initial-layout-dark",
+          "component": "Skeleton",
+          "scope": "component-state",
+          "status": "implemented-unverified",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+            "selector": "#stage",
+            "demoSection": "Text Content"
+          },
+          "port": {
+            "module": "skeleton",
+            "galleryPage": "Skeleton",
+            "gallerySection": "Text Content",
+            "specimenKey": null
+          },
+          "configuration": {
+            "stage": "plain",
+            "theme": "dark",
+            "initialFrames": [
+              "1024x681-dark-still",
+              "360x640-dark-still",
+              "360x240-dark-60",
+              "360x240-dark-120"
+            ],
+            "deviceScaleFactor": 2
+          },
+          "state": "initial-layout",
+          "setup": [
+            "Mount the plain preview at 2x.",
+            "Freeze the synchronized loop at zero and compare the two reduced-motion stills independently."
+          ],
+          "assertions": [
+            "Compare every RGB channel with the pinned Text Content demo at the initial frame only.",
+            "Check the centered column, five line widths in sixths (6, 5, 4, 6, 3), 16-point heights, 12-point gaps and theme colors."
+          ],
+          "evidence": {
+            "native": [
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.1024x681-dark-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x640-dark-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-dark-60"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-dark-120"
+              }
+            ],
+            "wasm": [
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.1024x681-dark-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x640-dark-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-dark-60"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-dark-120"
+              }
+            ],
+            "upstream": [
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.1024x681-dark-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x640-dark-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-dark-60"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-dark-120"
+              }
+            ],
+            "tests": [
+              {
+                "path": ".shots/reference/check_skeleton_motion.py",
+                "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
+              },
+              {
+                "path": ".shots/reference/test_skeleton_motion.py",
+                "sha256": "1957ae22f04ce11dd93779ca028f2a4ef453d8a1ac0e1e57c5b801472f3f7021"
+              }
+            ]
+          }
         }
       ],
-      "invalidation": {
-        "reason": "upstream, implementation, artifact or documentation inputs changed",
-        "changed_inputs": [
-          "unrecorded (pre-scoped rule)"
-        ],
-        "changed_inputs_total": 1
-      }
+      "inputs": {
+        "sha256": "55de234f36f92087bfc9b434556fc58f5322465f99fe4bf3648b6efc7213640f",
+        "scope": "skeleton"
+      },
+      "review": {
+        "recorded_on": "2026-12-15",
+        "note": "Pixel-exact three-way RGB match of the Text Content initial frame (native, web, tagged demo) at 1024x681, 360x640 and 360x240 at 60 and 120 Hz; enforced by .shots/reference/check_skeleton_motion.py --text-content-initial; recorded in docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json"
+      },
+      "verified_snapshot": "55de234f36f92087bfc9b434556fc58f5322465f99fe4bf3648b6efc7213640f"
     },
     {
       "id": "skeleton/text-content/loop-360x240-light-full-120",
@@ -66780,7 +66897,7 @@
       "id": "skeleton/text-content/initial-layout-light",
       "component": "Skeleton",
       "scope": "component-state",
-      "status": "implemented-unverified",
+      "status": "verified",
       "upstream": {
         "tag": "v3.2.7",
         "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
@@ -67008,15 +67125,133 @@
             ]
           },
           "verified_snapshot": "f0c0d0c4cbc3346a5a7aa622c1d4a44a5231b09afeb898d34b3ca5a8f3973c0c"
+        },
+        {
+          "id": "skeleton/text-content/initial-layout-light",
+          "component": "Skeleton",
+          "scope": "component-state",
+          "status": "implemented-unverified",
+          "upstream": {
+            "tag": "v3.2.7",
+            "source": "apps/docs/src/demos/en/skeleton/text-content.tsx",
+            "selector": "#stage",
+            "demoSection": "Text Content"
+          },
+          "port": {
+            "module": "skeleton",
+            "galleryPage": "Skeleton",
+            "gallerySection": "Text Content",
+            "specimenKey": null
+          },
+          "configuration": {
+            "stage": "plain",
+            "theme": "light",
+            "initialFrames": [
+              "1024x681-light-still",
+              "360x640-light-still",
+              "360x240-light-60",
+              "360x240-light-120"
+            ],
+            "deviceScaleFactor": 2
+          },
+          "state": "initial-layout",
+          "setup": [
+            "Mount the plain preview at 2x.",
+            "Freeze the synchronized loop at zero and compare the two reduced-motion stills independently."
+          ],
+          "assertions": [
+            "Compare every RGB channel with the pinned Text Content demo at the initial frame only.",
+            "Check the centered column, five line widths in sixths (6, 5, 4, 6, 3), 16-point heights, 12-point gaps and theme colors."
+          ],
+          "evidence": {
+            "native": [
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.1024x681-light-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x640-light-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-light-60"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-light-120"
+              }
+            ],
+            "wasm": [
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.1024x681-light-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x640-light-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-light-60"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-light-120"
+              }
+            ],
+            "upstream": [
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.1024x681-light-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x640-light-still"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-light-60"
+              },
+              {
+                "path": "docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json",
+                "sha256": "d39d84307e7856127bf3fd7836dd195755357f4861c2379075be8e586dec471b",
+                "run": "textContentInitial.360x240-light-120"
+              }
+            ],
+            "tests": [
+              {
+                "path": ".shots/reference/check_skeleton_motion.py",
+                "sha256": "492e8fb8144e0ecfb5aea5ce27300e49e6d9930e10f46fa5b94df4a5fff04309"
+              },
+              {
+                "path": ".shots/reference/test_skeleton_motion.py",
+                "sha256": "1957ae22f04ce11dd93779ca028f2a4ef453d8a1ac0e1e57c5b801472f3f7021"
+              }
+            ]
+          }
         }
       ],
-      "invalidation": {
-        "reason": "upstream, implementation, artifact or documentation inputs changed",
-        "changed_inputs": [
-          "unrecorded (pre-scoped rule)"
-        ],
-        "changed_inputs_total": 1
-      }
+      "inputs": {
+        "sha256": "55de234f36f92087bfc9b434556fc58f5322465f99fe4bf3648b6efc7213640f",
+        "scope": "skeleton"
+      },
+      "review": {
+        "recorded_on": "2026-12-15",
+        "note": "Pixel-exact three-way RGB match of the Text Content initial frame (native, web, tagged demo) at 1024x681, 360x640 and 360x240 at 60 and 120 Hz; enforced by .shots/reference/check_skeleton_motion.py --text-content-initial; recorded in docs/parity/evidence/0.16.3-motion/skeleton-shimmer.json"
+      },
+      "verified_snapshot": "55de234f36f92087bfc9b434556fc58f5322465f99fe4bf3648b6efc7213640f"
     },
     {
       "id": "skeleton/usage/loop-360x240-dark-full-120",
@@ -222474,7 +222709,7 @@
       ]
     }
   ],
-  "verification_sha256": "3bf4b48c7f6c3da31672c803726725dba23c5598cd3a41f8785dccd7a94e6985",
+  "verification_sha256": "bb9ab49f0f591a1c9de5438d5c8d5ce13fc1f12731dfd817553115bc04c1ef67",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
