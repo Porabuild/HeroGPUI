@@ -40,7 +40,7 @@ def build_identity():
     script = ('import {inputsHash} from "./web/scripts/extract-wasm-sections.mjs";'
               'console.log(inputsHash(process.cwd()))')
     inputs = subprocess.check_output(['node', '--input-type=module', '-e', script],
-                                     cwd=ROOT, text=True).strip()
+                                     cwd=ROOT, text=True, encoding='utf-8').strip()
     public = ROOT / 'web/public/gallery'
     info = public / 'build-info.json'
     web = read(info) if info.exists() else {}

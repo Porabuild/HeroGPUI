@@ -35,7 +35,7 @@ class InventoryTests(unittest.TestCase):
     def write_json(self, path, data):
         path = self.root / path
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data))
+        path.write_text(json.dumps(data), encoding='utf-8')
 
     def current(self):
         return inventory.refresh_gallery(self.old, self.root)
@@ -194,7 +194,7 @@ class InventoryTests(unittest.TestCase):
         self.add_badge()
         source = self.root / 'crates/herogpui-components/src/button.rs'
         source.parent.mkdir(parents=True, exist_ok=True)
-        source.write_text('use crate::chip::Chip;\nuse crate::util::x;\n')
+        source.write_text('use crate::chip::Chip;\nuse crate::util::x;\n', encoding='utf-8')
         self.snapshot['files']['crates/herogpui-components/src/chip.rs'] = 'chip-1'
         self.snapshot['files']['crates/herogpui-components/tests/button_geometry.rs'] = 'test-1'
         old = self.reviewed('button')
@@ -334,7 +334,7 @@ class InventoryTests(unittest.TestCase):
             evidence={k: [ref] for k in ('upstream', 'native', 'wasm', 'tests')}))
 
         def validate(run):
-            path.write_text(json.dumps({'runs': {'button/usage/press': run}}))
+            path.write_text(json.dumps({'runs': {'button/usage/press': run}}), encoding='utf-8')
             ref['sha256'] = inventory.digest(path.read_bytes())
             inventory.validate_specimens(current, self.root)
 
@@ -382,10 +382,10 @@ class InventoryTests(unittest.TestCase):
         for name in paths:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text('original')
+            path.write_text('original', encoding='utf-8')
         previous = SOURCE_SNAPSHOT(self.root)
         for name in paths:
-            (self.root / name).write_text('modified')
+            (self.root / name).write_text('modified', encoding='utf-8')
             current = SOURCE_SNAPSHOT(self.root)
             self.assertNotEqual(current['sha256'], previous['sha256'], name)
             previous = current
@@ -394,18 +394,18 @@ class InventoryTests(unittest.TestCase):
         self.write_input_files()
         source = self.root / 'crates/herogpui-components/src/button.rs'
         source.parent.mkdir(parents=True, exist_ok=True)
-        source.write_text('source')
+        source.write_text('source', encoding='utf-8')
         previous = SOURCE_SNAPSHOT(self.root)
         artifact = self.root / 'crates/herogpui-components/target/debug/build/out/generated.rs'
         artifact.parent.mkdir(parents=True, exist_ok=True)
-        artifact.write_text('generated')
+        artifact.write_text('generated', encoding='utf-8')
         self.assertEqual(SOURCE_SNAPSHOT(self.root), previous)
 
     def write_input_files(self):
         for name in inventory.INPUT_FILES:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text('fixture')
+            path.write_text('fixture', encoding='utf-8')
 
     def test_write_failure_preserves_original_inventory(self):
         path = self.root / 'evidence.json'
@@ -423,14 +423,14 @@ class InventoryTests(unittest.TestCase):
         for directory, version in zip(directories, ('3.2.7', '3.2.5')):
             package = directory / 'packages/react/package.json'
             package.parent.mkdir(parents=True)
-            package.write_text(json.dumps({'version': version}))
+            package.write_text(json.dumps({'version': version}), encoding='utf-8')
             source = directory / 'packages/react/src/button.tsx'
             source.parent.mkdir(parents=True)
-            source.write_text(version)
+            source.write_text(version, encoding='utf-8')
         target, baseline = directories
         demo = target / 'apps/docs/src/demos/en/button/basic.tsx'
         demo.parent.mkdir(parents=True)
-        demo.write_text('default example')
+        demo.write_text('default example', encoding='utf-8')
         current = self.current()
         current['upstream']['baseline_tag'] = 'v3.2.5'
         current['source_change_roots'] = ['packages/react/src']
@@ -443,7 +443,7 @@ class InventoryTests(unittest.TestCase):
         current['specimens'] = []
         self.verified(current, {'id': 'button/light', 'port': {'module': 'button'}})
         original = current['verification_sha256']
-        (target / 'packages/react/src/button.tsx').write_text('changed upstream')
+        (target / 'packages/react/src/button.tsx').write_text('changed upstream', encoding='utf-8')
         changed = inventory.refresh_upstream(current, target, baseline)
         self.assertNotEqual(changed['verification_sha256'], original)
         self.assertEqual(changed['specimens'][0]['status'], 'implemented-unverified')
@@ -454,9 +454,9 @@ class InventoryTests(unittest.TestCase):
         current, target, baseline = self.upstream_fixture()
         current['source_changes'][0]['evidence'] = 'source review'
         current['upstream_demos']['button'][0]['evidence'] = 'demo review'
-        (target / 'packages/react/src/button.tsx').write_text('3.2.5')
+        (target / 'packages/react/src/button.tsx').write_text('3.2.5', encoding='utf-8')
         (target / 'apps/docs/src/demos/en/button/basic.tsx').unlink()
-        (target / 'apps/docs/src/demos/en/button/replacement.tsx').write_text('replacement')
+        (target / 'apps/docs/src/demos/en/button/replacement.tsx').write_text('replacement', encoding='utf-8')
         changed = inventory.refresh_upstream(current, target, baseline)
         self.assertEqual(changed['retired_source_changes'][0]['evidence'], 'source review')
         self.assertEqual(changed['retired_upstream_demos']['button'][0]['evidence'], 'demo review')

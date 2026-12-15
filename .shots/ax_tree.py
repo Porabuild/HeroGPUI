@@ -286,15 +286,15 @@ def compile_helper():
     """swiftc -O the helper into target/ax, rebuilt when the source hash moves."""
     digest = hashlib.sha256(HELPER_SRC.read_bytes()).hexdigest()[:16]
     stamp = HELPER_BIN.with_suffix(".sha")
-    if HELPER_BIN.is_file() and stamp.is_file() and stamp.read_text().strip() == digest:
+    if HELPER_BIN.is_file() and stamp.is_file() and stamp.read_text(encoding='utf-8').strip() == digest:
         return HELPER_BIN
     HELPER_BIN.parent.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(
         ["swiftc", "-O", str(HELPER_SRC), "-o", str(HELPER_BIN)],
-        capture_output=True, text=True)
+        capture_output=True, text=True, encoding='utf-8')
     if result.returncode != 0:
         raise RuntimeError(f"swiftc failed: {result.stderr.strip()}")
-    stamp.write_text(digest + "\n")
+    stamp.write_text(digest + "\n", encoding='utf-8')
     return HELPER_BIN
 
 
@@ -305,7 +305,7 @@ def gallery_binary():
 
 
 def page_titles():
-    data = json.loads(CATALOG.read_text())
+    data = json.loads(CATALOG.read_text(encoding='utf-8'))
     titles = [c["title"] for c in data["components"].values()]
     return titles
 
@@ -331,7 +331,7 @@ def launch(binary, page):
 
 def ax_json(helper, *args):
     result = subprocess.run([str(helper), *map(str, args)],
-                            capture_output=True, text=True, timeout=120)
+                            capture_output=True, text=True, timeout=120, encoding='utf-8')
     if result.returncode == 3:
         print("ax_tree: Accessibility permission not granted "
               "(grant it to the terminal in System Settings > Privacy & "
@@ -445,7 +445,7 @@ def audit_page(helper, binary, page, dump_dir, settle_ms=8000):
         if dump_dir:
             dump_dir.mkdir(parents=True, exist_ok=True)
             safe = page.lower().replace(" ", "-")
-            (dump_dir / f"{safe}.json").write_text(json.dumps(nodes, indent=1))
+            (dump_dir / f"{safe}.json").write_text(json.dumps(nodes, indent=1), encoding='utf-8')
 
         # R4 focus (report-only): up to 10 example-interactive nodes.
         candidates = [(n, path) for n, path in interactive if n.get("enabled") is not False]
@@ -568,7 +568,7 @@ def main(argv=None):
     }
     if args.record:
         Path(args.record).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.record).write_text(json.dumps(record, indent=1))
+        Path(args.record).write_text(json.dumps(record, indent=1), encoding='utf-8')
     print(f"ax-tree: {len(record['pages']) - len(failed)}/{len(record['pages'])} "
           f"pages clean, {len(failed)} failed, "
           f"{record['summary']['unnamed']} unnamed, "

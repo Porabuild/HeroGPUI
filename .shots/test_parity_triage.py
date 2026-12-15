@@ -16,12 +16,12 @@ class TriageTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'capture report'):
                     triage.check_output(source, root, [batch])
             other = root / 'evidence.json'
-            other.write_text('{"status":"measured-gap"}')
+            other.write_text('{"status":"measured-gap"}', encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'not a triage report'):
                 triage.check_output(other, root, [])
             report = root / 'triage.json'
             triage.check_output(report, root, [])
-            report.write_text(json.dumps(dict(purpose=triage.PURPOSE)))
+            report.write_text(json.dumps(dict(purpose=triage.PURPOSE)), encoding='utf-8')
             triage.check_output(report, root, [])
 
     def test_layout_is_bound_to_viewport_and_reference_digest(self):
@@ -34,13 +34,13 @@ class TriageTests(unittest.TestCase):
                        results=[dict(theme='light', id='button/full-width', sha256='abc',
                                      stable=True, scrollWidth=400, boxes=[])])
             path = directory / 'manifest.json'
-            path.write_text(json.dumps(doc))
+            path.write_text(json.dumps(doc), encoding='utf-8')
             layouts = triage.reference_layouts(root)
             key = ('tagged', '360x640', 'light', 'button/full-width')
             self.assertTrue(layouts[(*key, 'abc')]['horizontalOverflow'])
             self.assertNotIn((*key, 'other'), layouts)
             doc['viewport']['width'] = 640
-            path.write_text(json.dumps(doc))
+            path.write_text(json.dumps(doc), encoding='utf-8')
             triage.read.cache_clear()
             with self.assertRaisesRegex(ValueError, 'incompatible reference layout'):
                 triage.reference_layouts(root)
@@ -54,12 +54,12 @@ class TriageTests(unittest.TestCase):
         rows = list(triage.batches(path))
         self.assertTrue(rows)
         self.assertTrue(all(row['corpus'] == 'supplemental' for *_, row in rows))
-        doc = json.loads(path.read_text())
+        doc = json.loads(path.read_text(encoding='utf-8'))
         first = next(iter(doc['cases'].values()))
         first['sourceSHA256'] = '0' * 64
         with tempfile.TemporaryDirectory() as directory:
             bad = Path(directory) / 'bad.json'
-            bad.write_text(json.dumps(doc))
+            bad.write_text(json.dumps(doc), encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'mismatched supplemental'):
                 list(triage.batches(bad))
 
@@ -95,7 +95,7 @@ class TriageTests(unittest.TestCase):
     def test_stale_file_and_conflicting_run(self):
         with tempfile.TemporaryDirectory() as directory:
             file = Path(directory) / 'test.json'
-            file.write_text('{"runs":{"select/usage/press":{"theme":"dark"}}}')
+            file.write_text('{"runs":{"select/usage/press":{"theme":"dark"}}}', encoding='utf-8')
             ref = dict(path=str(file), run='select/usage/press', sha256=triage.sha(file))
             row = dict(port=dict(module='select', gallerySection='Usage'),
                        id=ref['run'], state='press', status='measured-gap',

@@ -47,6 +47,7 @@ CONTRACTS = {
     'state_audit.py': (('states claimed',), ('MISSING', 'UNMAPPED')),
     'stale_docs_audit.py': (('files scanned', 'phrases guarded'), ('STALE PHRASES',)),
     'agent_docs_audit.py': (('files checked', 'budgeted files'), ('PROBLEMS',)),
+    'encoding_audit.py': (('files checked',), ('PROBLEMS',)),
     'theme_serde_audit.py': (('builder methods read', 'document fields read'), ('failures',)),
     'token_audit.py': (('variables declared', 'values compared'), ('MISSING', 'WRONG VALUES')),
     'write_only.py': ((), ()),
@@ -179,7 +180,7 @@ def main():
         for name in names:
             try:
                 process = subprocess.run([sys.executable, str(ROOT / '.shots' / name)],
-                                         cwd=ROOT, capture_output=True, text=True, timeout=180)
+                                         cwd=ROOT, capture_output=True, text=True, timeout=180, encoding='utf-8')
                 output = process.stdout + process.stderr
                 row = analyze(name, output, process.returncode)
             except subprocess.TimeoutExpired as error:

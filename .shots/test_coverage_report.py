@@ -116,7 +116,7 @@ class CoverageReportTests(unittest.TestCase):
             rows = []
             for name, current, passing in (("sweep.json", True, ["select/usage"]),
                                            ("old.json", False, ["select/usage"])):
-                (runs / name).write_text(name)
+                (runs / name).write_text(name, encoding='utf-8')
                 rows.append({
                     "path": (inventory.RUNS / name).as_posix(),
                     "sha256": inventory.digest((runs / name).read_bytes()),
@@ -135,7 +135,7 @@ class CoverageReportTests(unittest.TestCase):
             markdown = report.render_markdown(built)
             self.assertIn("## Scripted runs", markdown)
             self.assertIn("| stale |", markdown)
-            (runs / "sweep.json").write_text("tampered")
+            (runs / "sweep.json").write_text("tampered", encoding='utf-8')
             with self.assertRaisesRegex(ValueError, "stale scripted run"):
                 report.build_report(value, root)
 

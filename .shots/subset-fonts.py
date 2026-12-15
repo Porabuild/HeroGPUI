@@ -253,6 +253,7 @@ def subset(command, source, output, text_file):
         env=_child_env(),
         capture_output=True,
         text=True,
+        encoding='utf-8',
     )
     if result.returncode:
         sys.stderr.write(result.stdout + result.stderr)
@@ -291,7 +292,7 @@ def cmaps(paths):
     if not paths:
         return {}
     result = subprocess.run(_fonttools_python() + ['-c', _CMAP_PROBE] + paths,
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, encoding='utf-8')
     if result.returncode:
         sys.stderr.write(result.stdout + result.stderr)
         _fail('could not read font cmaps')

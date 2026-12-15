@@ -116,7 +116,7 @@ class MetalTests(unittest.TestCase):
             output.write_bytes(b"last")
             index = source / "frames.csv"
             header = "frame,step,elapsed_us\n0000.png,0,5\n"
-            index.write_text(header + "0001.png,1,10\n")
+            index.write_text(header + "0001.png,1,10\n", encoding='utf-8')
             (source / "0000.png").write_bytes(b"first")
             with self.assertRaisesRegex(driver.CaptureError, "invalid frame"):
                 driver.collect_frames(control, output)
@@ -124,10 +124,10 @@ class MetalTests(unittest.TestCase):
             with self.assertRaisesRegex(driver.CaptureError, "differs"):
                 driver.collect_frames(control, output)
             (source / "0001.png").write_bytes(b"last")
-            index.write_text(header + "0001.png,1,4\n")
+            index.write_text(header + "0001.png,1,4\n", encoding='utf-8')
             with self.assertRaisesRegex(driver.CaptureError, "invalid frame"):
                 driver.collect_frames(control, output)
-            index.write_text(header + "0001.png,1,10\n")
+            index.write_text(header + "0001.png,1,10\n", encoding='utf-8')
             self.assertEqual(driver.collect_frames(control, output),
                              {"directory": "result.frames", "count": 2, "elapsed_us": 10})
             self.assertTrue((output.with_suffix(".frames") / "frames.csv").is_file())
@@ -143,17 +143,17 @@ class MetalTests(unittest.TestCase):
             row = bytes([30, 40, 50, 255]) * 4
             with self.assertRaises(driver.CaptureError):
                 driver.capture_metal(control, dest, 17)
-            scale.write_text("2")
+            scale.write_text("2", encoding='utf-8')
             write_png(png, 4, 2, [row, row])
             with self.assertRaisesRegex(driver.CaptureError, "blank"):
                 driver.capture_metal(control, dest, 17)
             write_png(png, 4, 2, [row, bytes(16)])
             for invalid in ("0", "-1", "nan", "inf", "bad"):
-                scale.write_text(invalid)
+                scale.write_text(invalid, encoding='utf-8')
                 with self.assertRaises(driver.CaptureError):
                     driver.capture_metal(control, dest, 17)
             self.assertFalse(dest.exists())
-            scale.write_text("2")
+            scale.write_text("2", encoding='utf-8')
             window, frame = driver.capture_metal(control, dest, 17)
             self.assertEqual(dest.read_bytes(), png.read_bytes())
             self.assertEqual(frame["logical"], {"width": 2, "height": 1})

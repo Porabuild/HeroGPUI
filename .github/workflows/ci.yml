@@ -176,6 +176,7 @@ jobs:
           python .shots/test_native_capture.py
           python .shots/stale_docs_audit.py --self-test
           python .shots/agent_docs_audit.py --self-test
+          python .shots/encoding_audit.py --self-test
           python .shots/demo_audit.py --self-test
 
       - name: Feature map freshness

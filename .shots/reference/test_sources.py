@@ -37,11 +37,11 @@ class DemoSourceTests(unittest.TestCase):
                 live_sections({'button': rows})
 
     def test_repository(self):
-        inventory = json.loads((ROOT / 'docs/parity/interaction-inventory.json').read_text())
+        inventory = json.loads((ROOT / 'docs/parity/interaction-inventory.json').read_text(encoding='utf-8'))
         demos = collect(inventory, ROOT / '.shots' / f'heroui-demos-{TAG}.tar.gz')
         self.assertEqual(len(demos), sum(map(len, inventory['upstream_demos'].values())))
         here = Path(__file__).resolve().parent
-        candidates = json.loads((here / 'candidates.json').read_text())
+        candidates = json.loads((here / 'candidates.json').read_text(encoding='utf-8'))
         headings = live_sections()
         gallery = set(headings)
         self.assertLessEqual(set(candidates), gallery)

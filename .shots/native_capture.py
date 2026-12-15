@@ -119,7 +119,9 @@ def write_control(path, lines):
     try:
         # UTF-8 without a BOM: the reader is byte-exact, and a BOM would
         # become part of the first key.
-        temporary.write_text("\n".join(lines), encoding="utf-8")
+        # Bytes, not write_text: text mode would turn each \n into \r\n on
+        # Windows, and the reader is byte-exact.
+        temporary.write_bytes("\n".join(lines).encode("utf-8"))
         ack.unlink(missing_ok=True)
         error.unlink(missing_ok=True)
         temporary.replace(path)
@@ -174,7 +176,7 @@ def gallery_bin_name(manifest=GALLERY_MANIFEST):
 def cargo_target_dir(repo=ROOT):
     result = subprocess.run(
         ["cargo", "metadata", "--no-deps", "--format-version", "1"],
-        cwd=repo, capture_output=True, text=True,
+        cwd=repo, capture_output=True, text=True, encoding='utf-8',
     )
     if result.returncode != 0:
         raise DriverError(f"cargo metadata failed: {result.stderr.strip()}")
@@ -479,6 +481,8 @@ def capture_window(window, out_path):
     result = subprocess.run(
         ["screencapture", "-x", "-o", f"-l{window['id']}", str(out_path)],
         capture_output=True, text=True,
+        # screencapture's stderr is diagnostic only; never fail on a stray byte.
+        encoding='utf-8', errors='replace',
     )
     if result.returncode != 0 or not out_path.is_file():
         detail = (result.stderr or result.stdout).strip() or "no output"
@@ -515,7 +519,7 @@ def capture_window(window, out_path):
 def git_state(repo=ROOT):
     def git(*arguments):
         result = subprocess.run(
-            ["git", *arguments], cwd=repo, capture_output=True, text=True)
+            ["git", *arguments], cwd=repo, capture_output=True, text=True, encoding='utf-8')
         return result.stdout.strip() if result.returncode == 0 else None
 
     commit = git("rev-parse", "HEAD")
