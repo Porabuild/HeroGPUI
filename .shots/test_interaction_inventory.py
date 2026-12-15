@@ -574,10 +574,8 @@ class InventoryTests(unittest.TestCase):
         paths = ('crates/herogpui-components/src/button.rs',
                  'web/src/components/preview/gallery-frame.tsx',
                  'gallery/assets/icon.svg', 'crates/herogpui-web/fonts/font.ttf',
-                 'gallery/Cargo.toml', '.shots/control.ps1', '.shots/run-tests.sh',
-                 '.shots/parity_report.py', '.shots/ax_dump.swift', '.shots/reference/capture.mjs',
-                 '.shots/reference/supplemental/button/press-handler.tsx',
-                 '.shots/reference/candidates.json', '.shots/reference/sources.py')
+                 'gallery/Cargo.toml', '.shots/reference/supplemental/button/press-handler.tsx',
+                 '.shots/reference/candidates.json')
         for name in paths:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -588,6 +586,48 @@ class InventoryTests(unittest.TestCase):
             current = SOURCE_SNAPSHOT(self.root)
             self.assertNotEqual(current['sha256'], previous['sha256'], name)
             previous = current
+
+    def test_snapshot_ignores_tooling_and_generated_files(self):
+        self.write_input_files()
+        source = self.root / 'crates/herogpui-components/src/button.rs'
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text('source', encoding='utf-8')
+        ignored = ('.shots/stale_docs_audit.py', '.shots/control.ps1', '.shots/run-tests.sh',
+                   '.shots/ax_dump.swift', '.shots/reference/capture.mjs', '.shots/reference/sources.py',
+                   'web/scripts/gallery-smoke.mjs', *sorted(inventory.generated_outputs(self.root)))
+        previous = SOURCE_SNAPSHOT(self.root)
+        for name in ignored:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('edited', encoding='utf-8')
+            self.assertEqual(SOURCE_SNAPSHOT(self.root), previous, name)
+        self.assertNotIn('web/src/data/wasm-parity.json', previous['files'])
+
+    def test_tooling_edit_keeps_reviews_but_a_component_edit_invalidates_them(self):
+        self.write_input_files()
+        source = self.root / 'crates/herogpui-components/src/button.rs'
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text('pub struct Button;', encoding='utf-8')
+        tool = self.root / '.shots/stale_docs_audit.py'
+        tool.write_text('# audit', encoding='utf-8')
+        self.mock.stop()
+        self.addCleanup(self.mock.start)
+        inv = self.reviewed('button')
+        self.assertEqual(self.specimen(inv, 'button/state')['status'], 'platform-limited')
+        tool.write_text('# audit\n# comment', encoding='utf-8')
+        self.assertEqual(self.refresh(inv), inv)
+        source.write_text('pub struct Button; // changed', encoding='utf-8')
+        current = self.refresh(inv)
+        self.assertEqual(self.specimen(current, 'button/state')['status'], 'implemented-unverified')
+
+    def test_generated_outputs_are_read_from_regen_script(self):
+        self.write_input_files()
+        outputs = inventory.generated_outputs(self.root)
+        self.assertIn('web/src/data/rust-examples.json', outputs)
+        self.assertIn('web/src/data/wasm-parity.json', outputs)
+        (self.root / inventory.REGEN_SCRIPT).write_text('echo "outputs: nothing"', encoding='utf-8')
+        with self.assertRaises(ValueError):
+            inventory.generated_outputs(self.root)
 
     def test_snapshot_ignores_build_output_directories(self):
         self.write_input_files()
@@ -601,6 +641,9 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(SOURCE_SNAPSHOT(self.root), previous)
 
     def write_input_files(self):
+        regen = self.root / inventory.REGEN_SCRIPT
+        regen.parent.mkdir(parents=True, exist_ok=True)
+        regen.write_bytes((Path(__file__).resolve().parents[1] / inventory.REGEN_SCRIPT).read_bytes())
         for name in inventory.INPUT_FILES:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)

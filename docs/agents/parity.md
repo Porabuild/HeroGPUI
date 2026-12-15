@@ -141,10 +141,10 @@ failed job even though there is no report artifact to upload.
 
 ### Inventory freshness and reader regressions
 
-The inventory and coverage report hash every source, font and generated web
-file, so they are the last generators in the chain. Regenerate and check the
-whole chain with the single entry point (`--list` shows the order, `--only
-inventory,coverage` runs just this work queue):
+The inventory hashes behavior inputs only: crates, gallery, fonts/assets, web
+host, pins, upstream archives. Audit/driver scripts and files `regen.sh` writes
+under `web/` are excluded, so editing them never rewrites it; evidence tools are
+attested by their `tests` items. Chain and check it (`--list`, `--only a,b`):
 
 ```sh
 bash .shots/regen.sh

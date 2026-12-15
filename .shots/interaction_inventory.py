@@ -88,29 +88,66 @@ def write_json_atomic(path, value):
             temporary.unlink(missing_ok=True)
 
 
+REGEN_SCRIPT = Path('.shots/regen.sh')
+# Reference pairing data the tooling reads but that defines which upstream demo a
+# specimen is compared with: an input, unlike the scripts around it.
+REFERENCE_DATA = ('.shots/reference/candidates.json',)
+
+
+def _expand_braces(text):
+    match = re.search(r'\{([^{}]*)\}', text)
+    if not match:
+        return [text]
+    return [item for option in match.group(1).split(',')
+            for item in _expand_braces(text[:match.start()] + option + text[match.end():])]
+
+
+def generated_outputs(root):
+    """Repository paths `regen.sh` writes under `web/`, read from its `outputs:` lines.
+
+    Rust crates, embedded fonts and Lucide assets are rendering inputs even
+    though a generator writes them; the website data under `web/` and the
+    `docs/` artifacts are derived from sources that are already hashed, so a
+    branch that regenerates them must not also rewrite the fingerprint.
+    """
+    text = (root / REGEN_SCRIPT).read_text(encoding='utf-8')
+    found = set()
+    for line in re.findall(r'echo "outputs:\s*([^"]*)"', text):
+        for part in _expand_braces(line):
+            found.update(token.strip() for token in re.split(r',\s+', part) if token.strip().startswith('web/'))
+    if not any(path.startswith('web/src/data/') for path in found):
+        raise ValueError(f'{REGEN_SCRIPT}: no web/src/data outputs found; the generated-file rule cannot be derived')
+    return found
+
+
 def source_snapshot(root):
-    """Conservative invalidation: any rendering/input/source change needs review."""
+    """Hash what determines rendered/interactive behavior and its upstream reference.
+
+    That is the crates, the gallery, the embedded fonts and assets, the web host,
+    workspace pins, and the pinned upstream archives and reference sources. Audit
+    and driver scripts (`.shots/*.py`, `.shots/reference/*.{py,mjs}`, `web/scripts`)
+    are not inputs: a script that is evidence is hashed in the evidence item that
+    names it, and `--refresh-evidence` re-attests it. Files `regen.sh` writes
+    under `web/` are derived and excluded as well.
+    """
     files = set()
-    for suffix in ('.py', '.ps1', '.sh', '.swift'):
-        files.update(p for p in (root / '.shots').glob('*' + suffix) if p.is_file())
-    # Only capture sources and locks, never their installed dependency trees.
-    files.update(p for p in (root / '.shots/reference').glob('*')
-                 if p.is_file() and p.suffix in ('.mjs', '.json', '.py'))
+    files.update(root / name for name in REFERENCE_DATA if (root / name).is_file())
     files.update(p for p in (root / '.shots/reference/supplemental').rglob('*.tsx') if p.is_file())
     for directory in ('crates', 'gallery/src'):
         files.update(p for p in (root / directory).rglob('*.rs') if p.is_file())
         files.update(p for p in (root / directory).rglob('Cargo.toml') if p.is_file())
-    for directory in ('gallery/assets', 'crates/herogpui-web/fonts', 'web/public/gallery/fonts',
-                      'web/src', 'web/scripts'):
+    for directory in ('gallery/assets', 'crates/herogpui-web/fonts', 'web/public/gallery/fonts', 'web/src'):
         files.update(p for p in (root / directory).rglob('*') if p.is_file())
     for name in INPUT_FILES:
         path = root / name
         if not path.is_file():
             raise ValueError(f'missing inventory input: {name}')
         files.add(path)
+    generated = generated_outputs(root)
     # Build output follows whatever was last compiled in this checkout, and a
     # fresh CI checkout has none of it; only repository sources invalidate.
-    files = {p for p in files if not {'target', '.git'}.intersection(p.relative_to(root).parts)}
+    files = {p for p in files if not {'target', '.git'}.intersection(p.relative_to(root).parts)
+             and p.relative_to(root).as_posix() not in generated}
     if not any(p.suffix == '.rs' for p in files):
         raise ValueError('no Rust sources found')
     hashes = {p.relative_to(root).as_posix(): digest(p.read_bytes()) for p in sorted(files)}
