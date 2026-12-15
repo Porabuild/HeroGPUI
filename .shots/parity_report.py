@@ -40,6 +40,8 @@ CONTRACTS = {
     'fence_audit.py': (('rust files walked', 'doc-comment fences'),
                      ('IGNORED (never compiled)', 'unjustified / unknown', 'stale allowlist entries')),
     'inert_audit.py': (('controlled components', 'driven instances'), ('FROZEN', 'SHARED KEYS')),
+    'llms_audit.py': (('source files read', 'backticked spans', 'rust fences'),
+                      ('STALE REFERENCES', 'IGNORED FENCES', 'stale allowlist entries')),
     'package_audit.py': (('source packages',), ('PACKAGING ERRORS',)),
     'part_audit.py': (('parts v3 declares',), ('UNVERIFIED',)),
     'reason_audit.py': (('rust and lint-config files scanned for denied lints',),

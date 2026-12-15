@@ -2520,6 +2520,7 @@ version = "0.16.3"
 dependencies = [
  "gpui",
  "gpui_platform",
+ "herogpui",
  "herogpui-components",
  "herogpui-core",
  "herogpui-theme",

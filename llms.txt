@@ -60,7 +60,7 @@ through `ThemeBuilder`, so derived hover / soft mixes stay live. There is no ass
 embedded icons (the chrome path constants and the Lucide `IconName` set) live
 inside `herogpui-components` and arrive with `components`.
 
-```rust
+```rust,no_run
 use herogpui::*;
 
 actions!(my_app, [Quit]);
@@ -116,7 +116,10 @@ and root capture handlers. The root takes the focus only while nothing in the wi
 Set root bg/fg via tokens:
 
 ```rust
+# use herogpui::*;
+# fn root(cx: &App) -> impl IntoElement {
 div().bg(cx.colors().background).text_color(cx.colors().foreground).font_family("Segoe UI")
+# }
 ```
 
 Toggle: `herogpui::theme::toggle_light_dark(cx);` or `use_theme("dark", cx)` or
@@ -180,9 +183,12 @@ reweights the accent / success / warning / danger `*-soft-foreground` mixes to
 `--default-soft-foreground` and every other token alone.
 
 ```rust
-div().bg(cx.colors().surface.background)
-div().bg(cx.colors().accent.soft())
-div().text_color(cx.colors().muted)
+# use herogpui::*;
+# fn tokens(cx: &App) {
+div().bg(cx.colors().surface.background);
+div().bg(cx.colors().accent.soft());
+div().text_color(cx.colors().muted);
+# }
 ```
 
 Custom theme — override a base token and every derived value follows:
@@ -191,6 +197,7 @@ Custom theme — override a base token and every derived value follows:
 use gpui::px;
 use herogpui::core::{oklch, Color};
 use herogpui::theme::{snow, Theme};
+# fn apply(cx: &mut gpui::App) {
 
 let brand = Theme::builder("brand", Theme::dark())
     .accent(oklch(0.55, 0.23, 295.0))
@@ -199,6 +206,7 @@ let brand = Theme::builder("brand", Theme::dark())
     .cursor_interactive(gpui::CursorStyle::Arrow) // every control's hover cursor
     .build();
 herogpui::theme::set_theme(brand, cx);
+# }
 ```
 
 Roles are the typed `Color`, so a misspelt role does not compile. A role
@@ -233,6 +241,8 @@ A missing recipe name is a no-op. `sx` is for placement, width and flex.
 
 ```rust
 use herogpui::prelude::*;
+# use gpui::px;
+# fn apply(cx: &mut gpui::App) {
 
 let app = Theme::builder("app", Theme::light())
     .components(
@@ -270,6 +280,7 @@ let app = Theme::builder("app", Theme::light())
 herogpui::theme::set_theme(app, cx);
 
 Button::new("ok").label("OK").recipe("compact").recipe("muted");
+# }
 ```
 
 `ComponentTheme<T>::new(defaults).defaults(T).recipe("name", style)` and
@@ -380,12 +391,17 @@ Every component takes the controlled prop as an `Option`, so leaving it unset
 hands the state to the component, seeded from the matching `default*`:
 
 ```rust
-Checkbox::new("terms").is_selected(self.agreed)    // controlled
-Checkbox::new("terms").default_selected(true)      // uncontrolled
+# use herogpui::*;
+# fn controlled(opts: Vec<PickerItem>, trigger: Button, items: Vec<MenuItem>) {
+# struct V { agreed: bool, open: bool }
+# let self_ = V { agreed: true, open: false };
+Checkbox::new("terms").is_selected(self_.agreed);   // controlled
+Checkbox::new("terms").default_selected(true);      // uncontrolled
 
-Select::new("lang", opts).is_open(self.open)       // controlled
-Select::new("lang", opts).default_open(false)      // uncontrolled
-Dropdown::uncontrolled(trigger, items)             // no `is_open` at all
+Select::new("lang", opts.clone()).is_open(self_.open);   // controlled
+Select::new("lang", opts).default_open(false);           // uncontrolled
+Dropdown::uncontrolled("menu", trigger, items);          // no `is_open` at all
+# }
 ```
 
 The uncontrolled value lives in `Window::use_keyed_state`, keyed on the
@@ -415,9 +431,12 @@ the uncontrolled seed: `InputState::with_value`, `NumberState::with_value`,
 substitutes for. It returns the message to show, or `None`:
 
 ```rust
+# use herogpui::*;
+# fn field(state: Entity<InputState>) -> TextField {
 TextField::new(state)
     .validate(|v| (v.len() < 3).then(|| "At least 3 characters".into()))
     .validation_errors(["That name is taken"])   // e.g. from a server
+# }
 ```
 
 `validation::resolve` fixes the precedence — the controlled `is_invalid`, then
@@ -507,6 +526,10 @@ link or button node. Current and disabled states can coexist.
 All components are `#[derive(IntoElement)]` builders implementing `RenderOnce`:
 
 ```rust
+# use herogpui::*;
+# struct V;
+# impl V { fn save(&mut self, _cx: &mut Context<Self>) {}
+# fn view(&mut self, icon: impl IntoElement, cx: &mut Context<Self>) -> Button {
 Button::new("save")
     .child(icon)          // ordered children: leading icon first, then label text
     .child("Save")
@@ -515,6 +538,7 @@ Button::new("save")
     .is_pending(true)
     .full_width(true)
     .on_press(cx.listener(|this, _, _, cx| this.save(cx)))
+# } }
 ```
 
 Components with an `sx` slot also implement GPUI's `Styled` trait. Direct
@@ -524,10 +548,13 @@ detached popovers. Both forms are applied after the variant and theme values,
 and later builder calls win for properties they both set:
 
 ```rust
+# use herogpui::*;
+# fn colored() -> Button {
 Button::new("save")
     .label("Save")
     .bg(gpui::rgba(0xffa500ff))
     .sx(|el| el.text_color(gpui::rgba(0x000000ff)))
+# }
 ```
 
 State-driven layers a component draws itself — Button's hover fade, the
@@ -540,8 +567,11 @@ Controlled state lives in your entity (`InputState`, `CalendarState`,
 `TimeState`, `NumberState`, `OtpState`, `DateRangeState`):
 
 ```rust
+# use herogpui::*;
+# fn field(cx: &mut App) -> TextField {
 let name = cx.new(|cx| InputState::new(cx));
 TextField::new(name.clone()).label("Name").is_required(true)
+# }
 ```
 
 Callbacks: `Fn(&ClickEvent/&str/f32/usize/bool/Option<Date>, &mut Window, &mut App)`.

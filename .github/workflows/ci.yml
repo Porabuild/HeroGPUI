@@ -170,6 +170,7 @@ jobs:
           python .shots/design_audit.py --self-test
           python .shots/anim_audit.py --self-test
           python .shots/stale_docs_audit.py --self-test
+          python .shots/llms_audit.py --self-test
           python .shots/agent_docs_audit.py --self-test
           python .shots/encoding_audit.py --self-test
           python .shots/workflow_audit.py --self-test
