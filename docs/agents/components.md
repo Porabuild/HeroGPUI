@@ -258,8 +258,10 @@ Harness rules:
 Observe behavior, not source text (`.shots/source_pin_audit.py` ratchets
 source pins). `test_probe::render` (`src/test_probe.rs`) draws a component in a
 test window and returns each resolved `anim::hover_fade`, press and Switch
-motion; `painted_quads` reads the painted frame. An audit claim backed by a
-test names it with `test_evidence.TestEvidence`.
+motion, spinner colour and rotating-indicator turn; `painted_quads` reads the
+painted frame; `a11y_frame` hands back the AccessKit handlers a frame registered
+(the test platform cannot deliver a request) so a test can invoke them. An audit
+claim backed by a test names it with `test_evidence.TestEvidence`.
 
 An intentionally failing test is useful only after its expectation is checked
 against the exact upstream contract. Correct the expectation when it encodes

@@ -1,24 +1,14 @@
-//! Accessibility action-dispatch wiring and behavior checks for `Select` and `Slider`.
+//! Accessibility action registration and behavior checks for `Select` and `Slider`.
 //!
-//! # Why these tests combine unit helpers, integration hosts, and source checks
-//!
-//! `gpui-pre-0.3.11`'s `TestPlatform` leaves `PlatformWindow::a11y_init` as an
-//! empty default (`window.is_a11y_active() == false`) and `handle_a11y_action`
-//! is `pub(crate)`, so this pinned GPUI does not expose
-//! `TestAppContext::activate_test_a11y()` / `send_test_a11y_action()` yet.
-//! Consequently:
-//!
-//! - The exact `Expand`/`Collapse` (`Select`) and
-//!   `SetValue`/`Increment`/`Decrement` (`Slider`) handler computations,
-//!   including controlled/uncontrolled state, discrete `.steps(...)`,
-//!   continuous `step == 0.0`, invalid bounds (`min > max`, `NaN`, `±Infinity`),
-//!   wrong `ActionData`, and range-thumb neighbor clamping, are tested directly
-//!   via unit tests in `select.rs` and `slider.rs`.
-//! - This suite pins the element-level `.a11y_action(...)` registration and
-//!   disabled-gate invariants alongside live-window integration parity for the
-//!   same states.
-//! - Actual OS accessibility adapters (UIA/NSAccessibility/AT-SPI) and live
-//!   screen readers still require host verification outside headless CI.
+//! The test platform can activate the AccessKit tree
+//! (`simulate_accessibility_activation`) and `Window::debug_a11y_tree_json`
+//! lists each node's `on_action` set, so this suite observes which actions an
+//! enabled or disabled control actually offers. It cannot deliver an AccessKit
+//! request (`handle_a11y_action` is `pub(crate)` in this GPUI), so the handlers
+//! themselves are exercised in-crate through `test_probe::a11y_frame`
+//! (`slider::tests::a11y_*`) and by direct unit tests of
+//! `apply_select_a11y_action` / `resolve_slider_a11y_action`. Actual OS
+//! adapters (UIA/NSAccessibility/AT-SPI) still need host verification.
 
 use crate::harness;
 
@@ -28,51 +18,137 @@ use gpui::{prelude::*, px, TestAppContext};
 use harness::{click, open_host, press, settle, still, wait_ms};
 use herogpui_components::{PickerItem, Select, Slider};
 
-#[test]
-fn select_wires_expand_and_collapse_a11y_actions_when_enabled() {
-    let source = include_str!("../src/select.rs")
-        .split("#[cfg(test)]")
-        .next()
-        .expect("select implementation section");
-    assert!(
-        source
-            .contains("!self.is_disabled && (self.on_open_change.is_some() || open_own.is_some())")
-            && source.contains("(a11y::Action::Expand, true)")
-            && source.contains("(a11y::Action::Collapse, false)")
-            && source.contains("field = field.a11y_action(action,")
-            && source.contains("apply_select_a11y_action("),
-        "Select trigger must register Expand/Collapse AccessKit actions only when enabled"
-    );
+/// The AccessKit nodes of the active tree whose element id contains `needle`,
+/// as `(element_id, node)` pairs.
+fn a11y_nodes(cx: &mut gpui::VisualTestContext, needle: &str) -> Vec<(String, serde_json::Value)> {
+    cx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        let tree: serde_json::Value =
+            serde_json::from_str(&window.debug_a11y_tree_json().expect("active tree")).unwrap();
+        let mut nodes: Vec<_> = tree["nodes"]
+            .as_object()
+            .unwrap()
+            .values()
+            .filter(|n| {
+                n["element_id"]
+                    .as_str()
+                    .is_some_and(|id| id.contains(needle))
+            })
+            .map(|n| (n["element_id"].as_str().unwrap().to_owned(), n.clone()))
+            .collect();
+        nodes.sort_by(|a, b| a.0.cmp(&b.0));
+        nodes
+    })
 }
 
-#[test]
-fn slider_wires_set_value_increment_and_decrement_a11y_actions_per_enabled_thumb() {
-    let source = include_str!("../src/slider.rs")
-        .split("#[cfg(test)]")
-        .next()
-        .expect("slider implementation section");
-    assert!(
-        source.contains("if thumb_enabled[index]")
-            && source.contains("crate::a11y::Action::SetValue")
-            && source.contains("crate::a11y::Action::Increment")
-            && source.contains("crate::a11y::Action::Decrement")
-            && source.contains("thumb_el = thumb_el.a11y_action(action,")
-            && source.contains("resolve_slider_a11y_action("),
-        "Slider must register SetValue/Increment/Decrement AccessKit actions on enabled thumbs only"
-    );
-    assert!(
-        source.contains("!min.is_finite() || !max.is_finite() || min > max")
-            && source.contains("thumb_min")
-            && source.contains("thumb_max")
-            && source.split_whitespace().collect::<String>().contains(
-                "Range::new(slider_decimal(thumb_min),slider_decimal(thumb_max),slider_decimal(thumbs[index])"
+fn actions(node: &serde_json::Value) -> Vec<String> {
+    node["aria"]["on_action"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|v| v.as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[gpui::test]
+fn select_trigger_offers_expand_and_collapse_only_when_it_can_open(cx: &mut TestAppContext) {
+    still();
+    let vcx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .child(
+                Select::new("live", vec![PickerItem::new("a", "Alpha")])
+                    .aria_label("Live")
+                    .on_open_change(|_, _, _| {}),
             )
-            && source.contains(".step(slider_decimal(self.step))")
-            && source.contains("sync_form_values")
-            && source.contains("on_change_end_all")
-            && source.contains("on_change_end"),
-        "Slider AccessKit actions must guard invalid bounds, publish neighbor-clamped thumb limits, sync form state, and emit change-end callbacks"
+            .child(
+                Select::new("held", vec![PickerItem::new("a", "Alpha")])
+                    .aria_label("Held")
+                    .is_open(false)
+                    .on_open_change(|_, _, _| {}),
+            )
+            .child(Select::new("plain", vec![PickerItem::new("a", "Alpha")]).aria_label("Plain"))
+            .child(
+                Select::new("fixed", vec![PickerItem::new("a", "Alpha")])
+                    .aria_label("Fixed")
+                    .is_open(false),
+            )
+            .child(
+                Select::new("off", vec![PickerItem::new("a", "Alpha")])
+                    .aria_label("Off")
+                    .is_disabled(true)
+                    .on_open_change(|_, _, _| {}),
+            )
+            .into_any_element()
+    });
+    vcx.simulate_accessibility_activation();
+    for (id, expand) in [
+        ("live", true),
+        ("held", true),
+        ("plain", true),
+        ("fixed", false),
+        ("off", false),
+    ] {
+        let nodes = a11y_nodes(vcx, &format!("Name(\"{id}\"), \"trigger\""));
+        assert_eq!(nodes.len(), 1, "{id}: one trigger node");
+        let offered = actions(&nodes[0].1);
+        for action in ["Expand", "Collapse"] {
+            assert_eq!(
+                offered.iter().any(|a| a == action),
+                expand,
+                "{id}: {action} in {offered:?}"
+            );
+        }
+    }
+}
+
+#[gpui::test]
+fn slider_thumbs_offer_value_actions_and_report_neighbour_limits(cx: &mut TestAppContext) {
+    still();
+    let vcx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .w(px(220.))
+            .child(
+                Slider::new("range", 20.0)
+                    .aria_label("Range")
+                    .step(5.0)
+                    .default_values([20.0, 80.0])
+                    .disabled_keys([1usize]),
+            )
+            .child(Slider::new("off", 20.0).aria_label("Off").is_disabled(true))
+            .into_any_element()
+    });
+    vcx.simulate_accessibility_activation();
+    let thumbs = a11y_nodes(vcx, "\"range\"), \"thumb\"");
+    assert_eq!(thumbs.len(), 2);
+    let value_actions = ["Increment", "Decrement", "SetValue"];
+    let first = actions(&thumbs[0].1);
+    assert!(
+        value_actions.iter().all(|a| first.iter().any(|f| f == a)),
+        "{first:?}"
     );
+    let second = actions(&thumbs[1].1);
+    assert!(
+        value_actions.iter().all(|a| !second.iter().any(|f| f == a)),
+        "the disabled thumb offers no value action: {second:?}"
+    );
+    // Each thumb reports the span it may move in: bounded by its neighbour.
+    let limits = |n: &serde_json::Value| {
+        (
+            n["aria"]["min_numeric_value"].as_f64().unwrap(),
+            n["aria"]["max_numeric_value"].as_f64().unwrap(),
+        )
+    };
+    assert_eq!(limits(&thumbs[0].1), (0.0, 80.0));
+    assert_eq!(limits(&thumbs[1].1), (20.0, 100.0));
+    let off = a11y_nodes(vcx, "\"off\"), \"thumb\"");
+    assert_eq!(off.len(), 1);
+    assert!(actions(&off[0].1)
+        .iter()
+        .all(|a| !value_actions.contains(&a.as_str())));
 }
 
 #[gpui::test]

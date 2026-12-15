@@ -23,6 +23,8 @@ mod table_and_drag;
 mod table_deep;
 #[path = "table_extras.rs"]
 mod table_extras;
+#[path = "table_observed.rs"]
+mod table_observed;
 #[path = "table_tabs_accordion.rs"]
 mod table_tabs_accordion;
 #[path = "title_bar.rs"]

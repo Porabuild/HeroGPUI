@@ -2464,7 +2464,9 @@ fn axis_fraction(pos: gpui::Point<gpui::Pixels>, bounds: Bounds<f32>, vertical: 
 
 #[cfg(test)]
 mod tests {
-    use super::{default_output, fill_reaches_end, fill_reaches_start, format_value_labels};
+    use super::{
+        default_output, fill_reaches_end, fill_reaches_start, format_value_labels, Slider,
+    };
 
     #[test]
     fn slider_decimals_keep_fractional_values_without_widening_noise() {
@@ -2961,6 +2963,131 @@ mod tests {
                 crate::form::FormValue::Number(20.0)
             );
         });
+    }
+
+    /// What a screen reader reaches on a rendered range slider: the AccessKit
+    /// handlers the thumbs registered, delivered through
+    /// `test_probe::a11y_frame` because the test platform cannot send a request.
+    fn range_slider_frame(
+        cx: &mut gpui::TestAppContext,
+        slider: impl Fn() -> Slider + 'static,
+    ) -> (&mut gpui::VisualTestContext, crate::test_probe::A11yFrame) {
+        use gpui::IntoElement as _;
+        let (_, vcx) = crate::test_probe::render_in(cx, move |_, _| slider().into_any_element());
+        let frame = crate::test_probe::a11y_frame(vcx);
+        (vcx, frame)
+    }
+
+    #[gpui::test]
+    fn a11y_set_value_clamps_to_the_neighbouring_thumb_and_ends_the_change(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use crate::a11y::{Action, ActionData};
+        use std::{cell::RefCell, rc::Rc};
+
+        let changes: Rc<RefCell<Vec<Vec<f32>>>> = Rc::default();
+        let ends: Rc<RefCell<Vec<Vec<f32>>>> = Rc::default();
+        let (changed, ended) = (changes.clone(), ends.clone());
+        let (vcx, frame) = range_slider_frame(cx, move || {
+            let (changed, ended) = (changed.clone(), ended.clone());
+            Slider::new("range", 20.0)
+                .aria_label("Range")
+                .step(5.0)
+                .default_values([20.0, 80.0])
+                .on_change_all(move |values, _, _| changed.borrow_mut().push(values.to_vec()))
+                .on_change_end_all(move |values, _, _| ended.borrow_mut().push(values.to_vec()))
+        });
+        assert_eq!(frame.count(Action::SetValue), 2, "one handler per thumb");
+        // Past the second thumb: the first thumb stops at its neighbour.
+        frame.invoke(
+            vcx,
+            Action::SetValue,
+            0,
+            Some(ActionData::NumericValue(95.0)),
+        );
+        assert_eq!(changes.borrow().last(), Some(&vec![80.0, 80.0]));
+        assert_eq!(ends.borrow().as_slice(), [vec![80.0, 80.0]]);
+        // A value that is not a number changes nothing and ends nothing.
+        frame.invoke(
+            vcx,
+            Action::SetValue,
+            1,
+            Some(ActionData::NumericValue(f64::NAN)),
+        );
+        frame.invoke(vcx, Action::SetValue, 1, None);
+        assert_eq!(changes.borrow().len(), 1);
+        assert_eq!(ends.borrow().len(), 1);
+    }
+
+    #[gpui::test]
+    fn a11y_increment_and_decrement_move_one_step(cx: &mut gpui::TestAppContext) {
+        use crate::a11y::Action;
+        use std::{cell::RefCell, rc::Rc};
+
+        let changes: Rc<RefCell<Vec<f32>>> = Rc::default();
+        let changed = changes.clone();
+        let (vcx, frame) = range_slider_frame(cx, move || {
+            let changed = changed.clone();
+            Slider::new("single", 20.0)
+                .aria_label("Single")
+                .step(5.0)
+                .default_value(20.0)
+                .on_change(move |value, _, _| changed.borrow_mut().push(*value))
+        });
+        frame.invoke(vcx, Action::Increment, 0, None);
+        assert_eq!(changes.borrow().as_slice(), [25.0]);
+        let frame = crate::test_probe::a11y_frame(vcx);
+        frame.invoke(vcx, Action::Decrement, 0, None);
+        frame.invoke(vcx, Action::Decrement, 0, None);
+        assert_eq!(changes.borrow().as_slice(), [25.0, 20.0, 15.0]);
+    }
+
+    #[gpui::test]
+    fn a_disabled_thumb_or_slider_registers_no_a11y_actions(cx: &mut gpui::TestAppContext) {
+        use crate::a11y::Action;
+
+        let (_, frame) = range_slider_frame(cx, || {
+            Slider::new("range", 20.0)
+                .aria_label("Range")
+                .default_values([20.0, 80.0])
+                .disabled_keys([1usize])
+        });
+        for action in [Action::SetValue, Action::Increment, Action::Decrement] {
+            assert_eq!(frame.count(action), 1, "{action:?}: only the enabled thumb");
+        }
+        let (_, frame) = range_slider_frame(cx, || {
+            Slider::new("off", 20.0).aria_label("Off").is_disabled(true)
+        });
+        for action in [Action::SetValue, Action::Increment, Action::Decrement] {
+            assert_eq!(frame.count(action), 0, "{action:?}: disabled slider");
+        }
+    }
+
+    #[gpui::test]
+    fn invalid_bounds_ignore_every_a11y_action(cx: &mut gpui::TestAppContext) {
+        use crate::a11y::{Action, ActionData};
+        use std::{cell::RefCell, rc::Rc};
+
+        let changes: Rc<RefCell<Vec<f32>>> = Rc::default();
+        let changed = changes.clone();
+        let (vcx, frame) = range_slider_frame(cx, move || {
+            let changed = changed.clone();
+            Slider::new("invalid", 20.0)
+                .aria_label("Invalid")
+                .min_value(100.0)
+                .max_value(0.0)
+                .default_value(20.0)
+                .on_change(move |value, _, _| changed.borrow_mut().push(*value))
+        });
+        frame.invoke(vcx, Action::Increment, 0, None);
+        frame.invoke(vcx, Action::Decrement, 0, None);
+        frame.invoke(
+            vcx,
+            Action::SetValue,
+            0,
+            Some(ActionData::NumericValue(50.0)),
+        );
+        assert!(changes.borrow().is_empty());
     }
 }
 

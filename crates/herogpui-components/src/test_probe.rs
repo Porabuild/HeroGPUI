@@ -9,7 +9,7 @@
 //! changes. The recorder is thread-local and compiled for `cfg(test)` only, so
 //! release builds carry nothing.
 
-use std::cell::RefCell;
+use std::{cell::RefCell, rc::Rc};
 
 use gpui::{prelude::*, AnyElement, Hsla, TestAppContext, VisualTestContext, Window};
 
@@ -61,14 +61,56 @@ pub(crate) struct MotionCall {
     pub curve: crate::anim::Curve,
 }
 
+/// A handler registered through [`crate::a11y::A11y::a11y_action`].
+pub(crate) type A11yListener =
+    Rc<RefCell<dyn FnMut(Option<&crate::a11y::ActionData>, &mut Window, &mut gpui::App)>>;
+
+/// What one rotating disclosure/sort indicator was asked to turn through.
+#[derive(Clone, Debug)]
+pub(crate) struct IndicatorCall {
+    /// The indicator's element id.
+    pub id: String,
+    /// Whether the owner is open (turned) or closed.
+    pub expanded: bool,
+    /// The transition length.
+    pub duration_ms: u64,
+    /// The angle the open pose is turned through, in radians.
+    pub angle: f32,
+    /// Whether the curve is `--ease-out` rather than Tailwind's default.
+    pub ease_out: bool,
+}
+
 thread_local! {
+    static INDICATORS: RefCell<Vec<IndicatorCall>> = const { RefCell::new(Vec::new()) };
+    static A11Y_ACTIONS: RefCell<Vec<(crate::a11y::Action, A11yListener)>> = const { RefCell::new(Vec::new()) };
+    static SPINNERS: RefCell<Vec<Hsla>> = const { RefCell::new(Vec::new()) };
     static MOTIONS: RefCell<Vec<MotionCall>> = const { RefCell::new(Vec::new()) };
     static HOVER_FADES: RefCell<Vec<HoverFadeCall>> = const { RefCell::new(Vec::new()) };
     static PRESSES: RefCell<Vec<PressCall>> = const { RefCell::new(Vec::new()) };
 }
 
+/// Keeps `listener` for [`a11y_frame`] and hands back the closure to register.
+pub(crate) fn record_a11y_action(
+    action: crate::a11y::Action,
+    listener: impl FnMut(Option<&crate::a11y::ActionData>, &mut Window, &mut gpui::App) + 'static,
+) -> impl FnMut(Option<&crate::a11y::ActionData>, &mut Window, &mut gpui::App) + 'static {
+    let shared: A11yListener = Rc::new(RefCell::new(listener));
+    A11Y_ACTIONS.with_borrow_mut(|calls| calls.push((action, shared.clone())));
+    move |data: Option<&crate::a11y::ActionData>, window: &mut Window, cx: &mut gpui::App| {
+        (shared.borrow_mut())(data, window, cx);
+    }
+}
+
 pub(crate) fn record_hover_fade(call: HoverFadeCall) {
     HOVER_FADES.with_borrow_mut(|calls| calls.push(call));
+}
+
+pub(crate) fn record_spinner_color(color: Hsla) {
+    SPINNERS.with_borrow_mut(|colors| colors.push(color));
+}
+
+pub(crate) fn record_indicator(call: IndicatorCall) {
+    INDICATORS.with_borrow_mut(|calls| calls.push(call));
 }
 
 pub(crate) fn record_motion(call: MotionCall) {
@@ -88,6 +130,10 @@ pub(crate) struct Rendered {
     pub presses: Vec<PressCall>,
     /// The colour-track motions, in render order.
     pub motions: Vec<MotionCall>,
+    /// The rotating indicators, in render order.
+    pub indicators: Vec<IndicatorCall>,
+    /// The colour each rendered `Spinner` resolved, in render order.
+    pub spinner_colors: Vec<Hsla>,
 }
 
 impl Rendered {
@@ -99,6 +145,14 @@ impl Rendered {
             .iter()
             .rfind(|c| c.id.contains(needle))
             .unwrap_or_else(|| panic!("no hover fade with an id containing {needle:?}"))
+    }
+
+    /// The latest turn of the indicator whose id contains `needle`.
+    pub(crate) fn indicator(&self, needle: &str) -> &IndicatorCall {
+        self.indicators
+            .iter()
+            .rfind(|c| c.id.contains(needle))
+            .unwrap_or_else(|| panic!("no indicator with an id containing {needle:?}"))
     }
 
     /// Whether any fade id contains `needle`.
@@ -140,6 +194,8 @@ pub(crate) fn render_in(
     HOVER_FADES.with_borrow_mut(Vec::clear);
     PRESSES.with_borrow_mut(Vec::clear);
     MOTIONS.with_borrow_mut(Vec::clear);
+    SPINNERS.with_borrow_mut(Vec::clear);
+    INDICATORS.with_borrow_mut(Vec::clear);
     let (_view, cx) = cx.add_window_view(|_, _| Host(Box::new(content)));
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
@@ -152,6 +208,8 @@ pub(crate) fn take() -> Rendered {
         hover_fades: HOVER_FADES.with_borrow_mut(std::mem::take),
         presses: PRESSES.with_borrow_mut(std::mem::take),
         motions: MOTIONS.with_borrow_mut(std::mem::take),
+        spinner_colors: SPINNERS.with_borrow_mut(std::mem::take),
+        indicators: INDICATORS.with_borrow_mut(std::mem::take),
     }
 }
 
@@ -176,4 +234,45 @@ pub(crate) fn paints_fill(quads: &[gpui::Quad], color: Hsla) -> bool {
                 && (c.l - color.l).abs() < 2e-3
                 && (c.a - color.a).abs() < 2e-3
         })
+}
+
+/// The AccessKit handlers one freshly drawn frame registered, in element
+/// order. The test platform has no way to deliver an AccessKit request, so a
+/// test invokes the handler a screen reader would have reached.
+pub(crate) struct A11yFrame(Vec<(crate::a11y::Action, A11yListener)>);
+
+/// Draws one frame and returns the handlers it registered.
+pub(crate) fn a11y_frame(cx: &mut VisualTestContext) -> A11yFrame {
+    A11Y_ACTIONS.with_borrow_mut(Vec::clear);
+    cx.update(|window, app| {
+        window.refresh();
+        window.draw(app).clear(app);
+    });
+    A11yFrame(A11Y_ACTIONS.with_borrow_mut(std::mem::take))
+}
+
+impl A11yFrame {
+    /// How many elements registered `action`.
+    pub(crate) fn count(&self, action: crate::a11y::Action) -> usize {
+        self.0.iter().filter(|(a, _)| *a == action).count()
+    }
+
+    /// Delivers `action` to the `nth` element that registered it.
+    pub(crate) fn invoke(
+        &self,
+        cx: &mut VisualTestContext,
+        action: crate::a11y::Action,
+        nth: usize,
+        data: Option<crate::a11y::ActionData>,
+    ) {
+        let listener = self
+            .0
+            .iter()
+            .filter(|(a, _)| *a == action)
+            .nth(nth)
+            .unwrap_or_else(|| panic!("no {action:?} handler #{nth} registered"))
+            .1
+            .clone();
+        cx.update(|window, app| (listener.borrow_mut())(data.as_ref(), window, app));
+    }
 }

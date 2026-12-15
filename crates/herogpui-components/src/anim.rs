@@ -494,6 +494,14 @@ fn rotating_indicator_with_angle_easing(
         angle,
         easing,
     } = turn;
+    #[cfg(test)]
+    crate::test_probe::record_indicator(crate::test_probe::IndicatorCall {
+        id: id.to_string(),
+        expanded,
+        duration_ms,
+        angle,
+        ease_out: matches!(easing, IndicatorEasing::EaseOut),
+    });
     let reduce_motion = ActiveTheme::reduce_motion(cx);
     let target = if expanded { 1.0 } else { 0.0 };
     let mut rotation = Tween::keyed(id, "indicator-rotation", target, window, cx);

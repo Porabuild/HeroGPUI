@@ -777,6 +777,10 @@ pub trait A11y: StatefulInteractiveElement + Sized {
         action: Action,
         listener: impl FnMut(Option<&ActionData>, &mut gpui::Window, &mut gpui::App) + 'static,
     ) -> Self {
+        // The test platform cannot dispatch an AccessKit request, so tests
+        // keep the registered handler and invoke it themselves.
+        #[cfg(test)]
+        let listener = crate::test_probe::record_a11y_action(action, listener);
         self.on_a11y_action(action, listener)
     }
 }

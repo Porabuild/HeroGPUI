@@ -1542,12 +1542,7 @@ impl RenderOnce for ToastCardEl {
                 sem.soft_foreground(colors.foreground)
             }
         };
-        let indicator_color = match self.t.color {
-            Color::Default | Color::Accent => colors.overlay.foreground,
-            Color::Success | Color::Warning | Color::Danger => {
-                sem.soft_foreground(colors.foreground)
-            }
-        };
+        let indicator_color = indicator_color(self.t.color, cx);
 
         // The card owns its resting radius; Toast's pinned motion translates
         // the whole card from the placement edge instead of scaling its
@@ -1741,6 +1736,7 @@ impl RenderOnce for ToastCardEl {
                     .text_size(px(14.))
                     .line_height(px(20.))
                     .text_color(colors.muted)
+                    .debug_selector(|| "toast-description".into())
                     .child(desc.to_string()),
             );
         }
@@ -1968,6 +1964,19 @@ impl RenderOnce for ToastCardEl {
     }
 }
 
+/// `.toast__indicator`'s colour: the overlay foreground for default and
+/// accent, a status role's soft foreground for success, warning and danger.
+/// The loading spinner inherits the same colour.
+fn indicator_color(color: Color, cx: &App) -> gpui::Hsla {
+    let colors = cx.colors();
+    match color {
+        Color::Default | Color::Accent => colors.overlay.foreground,
+        Color::Success | Color::Warning | Color::Danger => {
+            cx.role(color).soft_foreground(colors.foreground)
+        }
+    }
+}
+
 /// The glyph a variant shows when the caller names none —
 /// `[data-slot="toast-default-icon"]` in v3, coloured by
 /// `.toast--<variant> .toast__indicator`.
@@ -1983,13 +1992,6 @@ fn default_indicator(color: Color) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn implementation_source() -> &'static str {
-        include_str!("toast.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present")
-    }
 
     #[test]
     fn default_uses_info_indicator() {
@@ -2022,193 +2024,60 @@ mod tests {
         );
     }
 
-    #[test]
-    fn neutral_indicators_use_the_overlay_foreground_token() {
-        let indicator = implementation_source()
-            .split("let indicator_color = match self.t.color")
-            .nth(1)
-            .expect("the indicator color implementation is present")
-            .split("let mut card =")
-            .next()
-            .expect("the card implementation follows the indicator color");
-        assert!(
-            indicator.contains("Color::Default | Color::Accent => colors.overlay.foreground"),
-            "default and accent indicators must use `text-overlay-foreground`"
-        );
+    #[gpui::test]
+    fn indicators_use_the_overlay_foreground_or_the_soft_status_foreground(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        cx.update(|cx| {
+            herogpui_theme::ThemeProvider::init(cx);
+            let colors = cx.colors().clone();
+            for color in [Color::Default, Color::Accent] {
+                assert_eq!(
+                    indicator_color(color, cx),
+                    colors.overlay.foreground,
+                    "{color:?} uses `text-overlay-foreground`"
+                );
+            }
+            for color in [Color::Success, Color::Warning, Color::Danger] {
+                assert_eq!(
+                    indicator_color(color, cx),
+                    cx.role(color).soft_foreground(colors.foreground),
+                    "{color:?} uses its soft foreground"
+                );
+                assert_ne!(indicator_color(color, cx), colors.overlay.foreground);
+            }
+        });
     }
 
-    #[test]
-    fn semantic_indicators_use_their_soft_foreground_tokens() {
-        let indicator = implementation_source()
-            .split("let indicator_color = match self.t.color")
-            .nth(1)
-            .expect("the indicator color implementation is present")
-            .split("let mut card =")
-            .next()
-            .expect("the card implementation follows the indicator color");
-        assert!(
-            indicator.contains("Color::Success | Color::Warning | Color::Danger =>"),
-            "status indicators must branch separately from neutral indicators"
-        );
-    }
+    #[gpui::test]
+    fn the_loading_spinner_inherits_the_indicator_colour(cx: &mut gpui::TestAppContext) {
+        use gpui::IntoElement as _;
 
-    #[test]
-    fn loading_indicator_inherits_the_status_indicator_color() {
-        let loading = implementation_source()
-            .split("// `.toast__indicator`")
-            .nth(1)
-            .expect("the loading indicator implementation is present")
-            .split("if self.t.is_loading {")
-            .nth(1)
-            .expect("the loading branch follows the indicator marker")
-            .split("} else if let Some(icon)")
-            .next()
-            .expect("the custom indicator implementation follows loading");
-        assert!(
-            loading.contains(".current_color(indicator_color)"),
-            "the loading spinner must inherit the toast indicator color"
-        );
-    }
-
-    #[test]
-    fn custom_indicator_content_keeps_the_shared_indicator_box() {
-        let source = implementation_source();
-        assert!(source.contains("pub fn indicator_content<E, F>"));
-        assert!(source.contains(".indicator_content\n                .as_ref()"));
-        let custom = source
-            .split(".indicator_content\n                .as_ref()")
-            .nth(1)
-            .expect("the custom indicator branch is present")
-            .split("} else if let Some(icon)")
-            .next()
-            .expect("the default indicator follows the custom branch");
-        assert!(custom.contains(".p(px(4.))"));
-        assert!(custom.contains("render_indicator(cx)"));
-    }
-
-    #[test]
-    fn toast_card_has_no_border_but_the_dark_hairline() {
-        let card = implementation_source()
-            .split("let mut card = card")
-            .nth(1)
-            .expect("the card implementation is present")
-            .split("// `.toast__indicator`")
-            .next()
-            .expect("the indicator implementation follows the card");
-        // v3's toast is `bg-surface shadow-overlay` with no border; dark
-        // mode's only edge is the inset hairline `overlay-shadow` carries,
-        // which the port paints as a conditional border — never a permanent
-        // one and never the theme's ordinary border colour.
-        assert!(card.contains("overlay_hairline"));
-        assert!(!card.contains(".border_color(colors.border)"));
-        assert!(!card.contains(".border_color(colors.separator)"));
-    }
-
-    #[test]
-    fn toast_content_does_not_add_an_extra_gap() {
-        let content = implementation_source()
-            .split("let mut text_col =")
-            .nth(1)
-            .expect("the content implementation is present")
-            .split("// `.toast__action`")
-            .next()
-            .expect("the action implementation follows the content");
-        assert!(!content.contains(".gap(px(2.))"));
-    }
-
-    #[test]
-    fn toast_titles_wrap_instead_of_truncating() {
-        let content = implementation_source()
-            .split("let mut text_col =")
-            .nth(1)
-            .expect("the toast content implementation is present")
-            .split("if let Some(desc)")
-            .next()
-            .expect("the description follows the title");
-        assert!(
-            content.contains(".whitespace_normal()"),
-            "the pinned toast title has normal wrapping"
-        );
-        assert!(
-            !content.contains(".truncate()"),
-            "toast titles must remain readable when they exceed one line"
-        );
-    }
-
-    #[test]
-    fn toast_close_button_is_out_of_flow() {
-        let close = implementation_source()
-            .split("let mut close_btn =")
-            .nth(1)
-            .expect("the close button implementation is present")
-            .split("if interactive")
-            .next()
-            .expect("the close interaction follows its geometry");
-        assert!(close.contains(".absolute()"));
-        assert!(close.contains(".top(px(-4.))"));
-        assert!(close.contains(".right(px(-4.))"));
-        assert!(close.contains(".rounded(radius)"));
-    }
-
-    #[test]
-    fn toast_close_button_reveals_on_card_hover_and_fades() {
-        let source = implementation_source();
-        assert!(source.contains("close-hovered"));
-        assert!(source.contains("close-opacity"));
-        assert!(source.contains("TOAST_OPACITY_MS"));
-        assert!(source.contains("close_focus_for_click"));
-        assert!(source
-            .contains("if visible {\n                        ToastStore::close(&queue, id, cx)"));
-        assert!(source.contains("!ActiveTheme::reduce_motion(cx)"));
-    }
-
-    #[test]
-    fn toast_viewport_clamps_width_to_the_live_window() {
-        let source = implementation_source();
-        let width = source
-            .split("let width = px(")
-            .nth(1)
-            .expect("the viewport width clamp is present")
-            .split("let front_height")
-            .next()
-            .expect("the width is resolved before stack layout");
-        assert!(width.contains("window.viewport_size().width"));
-        assert!(width.contains("self.inset"));
-        assert!(width.contains(".min("));
-        assert!(source.contains("region.w(width)"));
-    }
-
-    #[test]
-    fn toast_motion_uses_the_physical_placement_edge() {
-        let source = implementation_source();
-        assert!(source.contains("toast_entering("));
-        assert!(source.contains("toast_exiting("));
-        assert!(source.contains("crate::anim::Motion::TOAST_IN"));
-        assert!(source.contains("crate::anim::Motion::TOAST_OUT"));
-        assert!(source.contains("crate::anim::Motion::TOAST_STACK_OUT"));
-        assert!(source.contains("TOAST_OPACITY_MS"));
-        assert!(source.contains("let edge = if self.stack_top"));
-        assert!(source.contains("self.exiting && self.frontmost"));
-    }
-
-    // The pinned `.toast__close-button:hover` fills with `bg-default`, the
-    // full token -- the composed CloseButton's own `--default-hover`
-    // refinement is overridden, and no soft token survives here.
-    #[test]
-    fn the_close_button_hovers_the_full_default() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = implementation_source();
-        assert!(
-            source
-                .contains("let hover_bg = self.t.close_hover_bg.unwrap_or(colors.default.color);"),
-            "the toast close button must default to `bg-default` and honor \
-             the named override (pinned `.toast__close-button:hover`)"
-        );
-        assert!(
-            !source.contains("soft_hover()"),
-            "the close button must not come back on a soft token"
-        );
+        for color in [
+            Color::Default,
+            Color::Accent,
+            Color::Success,
+            Color::Warning,
+            Color::Danger,
+        ] {
+            let store = cx.update(|cx| {
+                herogpui_theme::ThemeProvider::init(cx);
+                let store = ToastStore::create(cx);
+                Toast::loading("Working")
+                    .variant(color)
+                    .push_to(&store, None, cx);
+                store
+            });
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                ToastViewport::new().queue(store.clone()).into_any_element()
+            });
+            let expected = cx.update(|cx| indicator_color(color, cx));
+            assert!(
+                rendered.spinner_colors.contains(&expected),
+                "{color:?}: the loading spinner must use the indicator colour, got {:?}",
+                rendered.spinner_colors
+            );
+        }
     }
 }
 

@@ -734,6 +734,28 @@ mod tests {
         assert!(next_expanded(&set(&["a"]), &SharedString::from("a"), false).is_empty());
     }
 
+    /// `.accordion__indicator` is one down-chevron that the expanded rule turns
+    /// 180 degrees over 250ms on Tailwind's default curve.
+    #[gpui::test]
+    fn the_indicator_turns_half_a_circle_over_250ms(cx: &mut gpui::TestAppContext) {
+        for open in [false, true] {
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                let accordion = Accordion::new(vec![AccordionItem::new("a", "Row")]);
+                if open {
+                    accordion.default_expanded("a")
+                } else {
+                    accordion
+                }
+                .into_any_element()
+            });
+            let turn = rendered.indicators.last().expect("the item's indicator");
+            assert_eq!(turn.duration_ms, 250);
+            assert_eq!(turn.angle, std::f32::consts::PI);
+            assert!(!turn.ease_out, "Tailwind's default curve");
+            assert_eq!(turn.expanded, open);
+        }
+    }
+
     // The pinned default trigger hover is
     // `color-mix(in oklab, var(--foreground) 3%, transparent 90%)` -- whose
     // weights normalise to 3/93 -- and `.accordion--surface` overrides it

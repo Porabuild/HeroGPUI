@@ -537,52 +537,24 @@ mod tests {
         }
     }
 
+    // The ring's track and arc are canvas paths the test platform records no
+    // geometry for, so which node spins has no observable handle. Easing of
+    // the determinate fill is observed by
+    // `feedback::idless_progress_circle_value_change_still_eases` and
+    // `feedback::idless_progress_circles_keep_separate_fill_tweens`; the
+    // value output's tabular figures by
+    // `progress_observed::the_value_output_uses_tabular_numbers`. The old
+    // "animation id is instance scoped" pin is dropped: two indeterminate bars
+    // keep independent sweeps even when the id is a shared literal (the keyed
+    // state sits under each bar's own element id), so it guarded no behaviour.
     #[test]
     fn indeterminate_circle_rotates_track_and_fill_as_one_surface() {
         let source = include_str!("progress.rs")
             .rsplit("/// Circular progress ring")
             .next()
             .expect("the ProgressCircle implementation is always present");
-        assert!(source.contains("let progress_visual = gpui::div()"));
         assert!(source.contains(".child(track).child(arc)"));
         assert!(source.contains("progress_visual\n                .with_animation("));
-        assert!(source.contains("rotation.set(crate::anim::progress_circle_spin_turn(delta))"));
-    }
-
-    #[test]
-    fn determinate_circle_interpolates_the_retained_arc_fraction() {
-        let source = include_str!("progress.rs")
-            .rsplit("/// Circular progress ring")
-            .next()
-            .expect("the ProgressCircle implementation is always present");
-        assert!(source.contains("PROGRESS_CIRCLE_FILL_MS"));
-        assert!(source.contains("\"fill-fraction\""));
-        assert!(source.contains("let paint_fraction = fraction_motion.value()"));
-        assert!(source.contains("let fraction = dash_fraction(paint_fraction.get(), stroke_units)"));
-        assert!(source.contains("fraction_motion.animates(reduce_motion)"));
-    }
-
-    #[test]
-    fn progress_output_uses_shared_tabular_numeric_features() {
-        let source = include_str!("progress.rs")
-            .split("/// Circular progress ring")
-            .next()
-            .expect("the ProgressBar implementation is always present");
-        assert!(source.contains("tabular_font_features"));
-        assert!(source.contains("font_features(crate::util::tabular_font_features())"));
-    }
-
-    #[test]
-    fn indeterminate_bar_animation_is_instance_scoped() {
-        let source = include_str!("progress.rs");
-        assert!(
-            source.contains("element_id::scoped(&self.id, \"indeterminate\")"),
-            "each indeterminate bar needs an animation id under its own component id"
-        );
-        assert!(
-            !source.contains("\"progress-bar-indeterminate\""),
-            "a shared literal animation id lets sibling bars collide"
-        );
     }
 }
 

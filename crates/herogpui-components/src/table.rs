@@ -6857,174 +6857,22 @@ mod tests {
         assert!(home_end_registered(fn_home.modifiers, false));
     }
 
-    // The pinned sortable column hover only recolours the header text to
-    // `--foreground`; it paints no background. `soft()` is a lighter, wrong
-    // wash, so the check is mechanical.
+    // API-shape rules with no observable handle on the test platform: the
+    // weight reaches only the shaped glyphs (the platform has one face) and
+    // the label's case reaches only the text node a transform would change.
     #[test]
-    fn the_sort_header_hover_paints_no_background() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
+    fn table_header_text_style_and_label_case_are_the_pinned_ones() {
         let source = include_str!("table.rs")
             .split("#[cfg(test)]")
             .next()
             .expect("the implementation section is always present");
         assert!(
-            source.contains(".group_hover(sort_group, |s| s.text_color(colors.foreground))"),
-            "the sortable header hover must recolour the text to `--foreground` \
-             (pinned `.table__column[data-allows-sorting]:hover`)"
-        );
-        assert!(
-            !source.contains("colors.default.soft()"),
-            "the sortable header hover must not come back as a soft background"
-        );
-    }
-
-    // The pinned row hover is variant-specific: `.table-root--primary` rows
-    // fill `bg-surface/40`, `.table-root--secondary` rows fill
-    // `bg-default/50`.
-    #[test]
-    fn the_row_hover_is_variant_specific() {
-        // Scan the implementation only.
-        let source = include_str!("table.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("colors.default.color.alpha(0.5)")
-                && source.contains("colors.surface.background.alpha(0.4)"),
-            "the row hover must read `bg-default/50` on secondary and \
-             `bg-surface/40` on primary"
-        );
-    }
-
-    // The pinned selected row fills `bg-surface/10`, and the rule follows the
-    // hover rule in the pinned stylesheet, so it wins the cascade: a hovered
-    // selected row keeps the selected fill. `accent.soft()` is a role wash
-    // the pinned table never paints, so the check is mechanical.
-    #[test]
-    fn the_selected_row_fills_surface_ten_percent_and_outranks_the_hover() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = include_str!("table.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(
-                "let selected_bg = is_selected.then(|| colors.surface.background.alpha(0.1));"
-            ),
-            "the selected row must fill `bg-surface/10` \
-             (pinned `.table__row[data-selected] .table__cell`)"
-        );
-        assert!(
-            source.contains(".when_some(selected_bg, |cell, bg| cell.bg(bg))")
-                && source.contains("cell.group_hover(hover_group.clone(), move |s| s.bg(bg))"),
-            "selected and hover fills must be painted on each cell, with the \
-             selected row omitting the hover group so HeroUI's selected rule wins"
-        );
-        assert!(
-            !source.contains("accent.soft()"),
-            "the selected row must not paint a role soft wash"
-        );
-    }
-
-    #[test]
-    fn table_focus_ring_is_split_per_cell() {
-        let source = include_str!("table.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("fn table_cell_focus_ring(cx: &App, first: bool, last: bool)")
-                && source.contains(".top_0()")
-                && source.contains(".bottom_0()")
-                && source.contains("cell_el = cell_el.child(table_cell_focus_ring("),
-            "focused rows must paint clipped edge strips on each cell"
-        );
-        assert!(
-            !source.contains("r.child(crate::util::inset_focus_ring(cx))"),
-            "the row must not use one rounded overlay that bleeds across cells"
-        );
-    }
-
-    #[test]
-    fn table_header_uses_medium_weight() {
-        let source = include_str!("table.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(".text_size(px(12.))")
-                && source.contains(".line_height(px(16.))")
-                && source.contains(".font_weight(gpui::FontWeight::MEDIUM)"),
+            source.contains(".font_weight(gpui::FontWeight::MEDIUM)"),
             "table column headers must use the pinned `font-medium` weight"
         );
-    }
-
-    #[test]
-    fn table_header_preserves_caller_label_case() {
-        let source = include_str!("table.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
         assert!(
             source.contains(".child(column.label.clone());"),
             "table column headers must render the caller's label without uppercasing it"
-        );
-    }
-
-    #[test]
-    fn table_header_and_rows_use_half_alpha_separator() {
-        let source = include_str!("table.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.match_indices("colors.separator.alpha(0.5)").count() >= 2,
-            "the header and row separators must use the separator token at 50% alpha"
-        );
-    }
-
-    #[test]
-    fn virtual_table_last_row_omits_the_bottom_separator() {
-        let source = include_str!("table.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(
-                "if self.virtualized && !self.secondary && i + 1 < self.row_keys.len() {"
-            ) && source
-                .contains("row = row.border_b_1().border_color(colors.separator.alpha(0.5));"),
-            "the final virtual Table row must not receive a bottom separator"
-        );
-    }
-
-    #[test]
-    fn secondary_table_uses_surface_headers_and_cell_separators() {
-        let source = include_str!("table.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("cell = cell\n                .bg(colors.surface_secondary)")
-                && source.contains("colors.separator_tertiary().alpha(0.5)"),
-            "secondary tables must paint the header surface and per-cell tertiary separators"
-        );
-    }
-
-    #[test]
-    fn table_headers_keep_short_separators_and_rotate_builtin_sort_indicator() {
-        let source = include_str!("table.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(".h(px(16.))")
-                && source.contains(".bg(colors.separator)")
-                && source.contains("rotating_indicator_with_duration")
-                && source.contains(".path(icons::CHEVRON_UP)"),
-            "table headers must draw the pinned separator and use the shared 100ms rotation"
         );
     }
 
@@ -7079,32 +6927,28 @@ mod tests {
         );
     }
 
-    /// The decision is taken once per render and threaded through `RowCtx`,
-    /// and only the first and last rows' outer cells may consume it.
-    #[test]
-    fn only_the_outer_cells_of_the_edge_rows_round_their_fill() {
-        let source = include_str!("table.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("let round_top = (i == 0).then_some(self.round_top).flatten();")
-                && source.contains("let round_bottom = (i + 1 == self.row_keys.len())"),
-            "only the first and last body rows may round their cell fills"
-        );
-        assert!(
-            source.contains(".when(!self.selectable && c == 0, |cell| {")
-                && source.contains(".when(c + 1 == data_count, |cell| {")
-                && source.contains(".when_some(round_top, |cell, r| cell.rounded_tl(r))")
-                && source.contains(".when_some(round_bottom, |cell, r| cell.rounded_br(r))"),
-            "the row's leading and trailing cells must carry the box's corners"
-        );
-        assert!(
-            source.contains("virtual_scroll_now.is_scrolled_to_top()")
-                && source.contains("virtual_scroll_now.is_scrolled_to_end()")
-                && source.contains("top.item_ix == 0 && top.offset_in_item <= px(0.5)"),
-            "a virtual body must only round the edges it is scrolled to"
-        );
+    /// The header's sort chevron turns on the shared 100ms transition, open
+    /// when the column sorts descending.
+    #[gpui::test]
+    fn the_sort_indicator_turns_over_100ms(cx: &mut gpui::TestAppContext) {
+        for (direction, turned) in [
+            (SortDirection::Ascending, false),
+            (SortDirection::Descending, true),
+        ] {
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                Table::new(vec![])
+                    .id("sorted")
+                    .column(TableColumn::new("Name").allows_sorting(true))
+                    .sort_descriptor(SortDescriptor::new("Name", direction))
+                    .on_sort_change(|_, _, _| {})
+                    .into_any_element()
+            });
+            let turn = rendered.indicator("sort-indicator");
+            assert_eq!(turn.duration_ms, 100);
+            assert_eq!(turn.angle, std::f32::consts::PI);
+            assert!(!turn.ease_out);
+            assert_eq!(turn.expanded, turned, "{direction:?}");
+        }
     }
 
     #[test]
