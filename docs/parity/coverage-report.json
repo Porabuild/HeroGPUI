@@ -3,27 +3,27 @@
   "target": "v3.2.7",
   "target_commit": "7cb1642606c6f96f424dad78a961ccf45436be72",
   "inventory_recorded_on": "2026-12-15",
-  "inventory_verification_sha256": "bb9ab49f0f591a1c9de5438d5c8d5ce13fc1f12731dfd817553115bc04c1ef67",
-  "source_snapshot_sha256": "2f1ea01e599f6c2d252290c17475417c81f19699f0b3a365e3c130c93b79cb61",
+  "inventory_verification_sha256": "e6f6e86df06cd26a84177c305809561ef648d8c04b28afc144cc02964f7b2743",
+  "source_snapshot_sha256": "39f79fbe19a0df87f370e458934c106c9b9543ccfe0f763a3f1aaf30054d4f62",
   "last_evidence_commit": null,
   "last_evidence_commit_recorded": false,
   "totals": {
     "specimens": 1026,
-    "verified": 2,
-    "outstanding": 1024,
-    "unobserved": 1024,
+    "verified": 0,
+    "outstanding": 1026,
+    "unobserved": 1026,
     "components": 69,
     "gallery_sections": 825
   },
   "status_counts": {
-    "implemented-unverified": 199,
+    "implemented-unverified": 201,
     "intentional-deviation": 0,
     "measured-gap": 0,
     "not-applicable": 0,
     "platform-limited": 0,
     "specified": 0,
     "unreviewed": 825,
-    "verified": 2
+    "verified": 0
   },
   "scope_counts": {
     "component-state": 198,
@@ -6699,6 +6699,20 @@
       "state": "animation-loop"
     },
     {
+      "id": "skeleton/text-content/initial-layout-dark",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "implemented-unverified",
+      "state": "initial-layout"
+    },
+    {
+      "id": "skeleton/text-content/initial-layout-light",
+      "component": "Skeleton",
+      "scope": "component-state",
+      "status": "implemented-unverified",
+      "state": "initial-layout"
+    },
+    {
       "id": "skeleton/text-content/loop-360x240-dark-full-120",
       "component": "Skeleton",
       "scope": "component-state",
@@ -8919,17 +8933,17 @@
       "component": "Skeleton",
       "specimens": 52,
       "statuses": {
-        "implemented-unverified": 42,
+        "implemented-unverified": 44,
         "intentional-deviation": 0,
         "measured-gap": 0,
         "not-applicable": 0,
         "platform-limited": 0,
         "specified": 0,
         "unreviewed": 8,
-        "verified": 2
+        "verified": 0
       },
-      "verified": 2,
-      "outstanding": 50,
+      "verified": 0,
+      "outstanding": 52,
       "unresolved_ids": [
         "gallery/skeleton/animation-types",
         "gallery/skeleton/grid",
@@ -8959,6 +8973,8 @@
         "skeleton/single-shimmer/loop-360x240-light-full-120",
         "skeleton/single-shimmer/loop-360x240-light-full-60",
         "skeleton/single-shimmer/loop-360x240-light-reduce-60",
+        "skeleton/text-content/initial-layout-dark",
+        "skeleton/text-content/initial-layout-light",
         "skeleton/text-content/loop-360x240-dark-full-120",
         "skeleton/text-content/loop-360x240-dark-full-60",
         "skeleton/text-content/loop-360x240-light-full-120",
