@@ -397,10 +397,9 @@ impl RenderOnce for Sheet {
         } else {
             viewport.width
         });
-        let measured =
-            window.use_keyed_state(element_id::scoped(&self.id, "bounds"), cx, |_, _| {
-                Bounds::<gpui::Pixels>::default()
-            });
+        let measured = element_id::keyed_state(window, cx, &self.id, "bounds", |_, _| {
+            Bounds::<gpui::Pixels>::default()
+        });
         let measured_extent = f32::from(if vertical {
             measured.read(cx).size.height
         } else {
@@ -428,17 +427,15 @@ impl RenderOnce for Sheet {
         // one clock, so the painted interpolation and `on_animation_end`
         // cannot disagree, and tests step both deterministically.
         let now = cx.background_executor().now();
-        let state = window.use_keyed_state(element_id::scoped(&self.id, "position"), cx, |_, _| {
-            Position {
-                rest: initial,
-                points: points.clone(),
-                drag: None,
-                was_open: false,
-                generation: 0,
-                from: initial,
-                started_at: now,
-                painted: Rc::new(Cell::new(initial)),
-            }
+        let state = element_id::keyed_state(window, cx, &self.id, "position", |_, _| Position {
+            rest: initial,
+            points: points.clone(),
+            drag: None,
+            was_open: false,
+            generation: 0,
+            from: initial,
+            started_at: now,
+            painted: Rc::new(Cell::new(initial)),
         });
         if open && !self.snap_points.is_empty() && state.read(cx).points != points {
             state.update(cx, |state, _| {
@@ -520,12 +517,10 @@ impl RenderOnce for Sheet {
             self.handle = None;
             self.content = None;
         }
-        let focus = window
-            .use_keyed_state(element_id::scoped(&self.id, "focus"), cx, |_, cx| {
-                cx.focus_handle()
-            })
-            .read(cx)
-            .clone();
+        let focus =
+            element_id::keyed_state(window, cx, &self.id, "focus", |_, cx| cx.focus_handle())
+                .read(cx)
+                .clone();
         if open {
             crate::modal::claim_dialog_focus(&self.id, &focus, window, cx);
         }

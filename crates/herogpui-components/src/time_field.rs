@@ -1300,9 +1300,7 @@ impl RenderOnce for TimeField {
         }
         // Digits typed into the focused segment but not yet complete, so `1` in
         // the hour segment can still become `12`.
-        let typing = window.use_keyed_state(element_id::scoped(&base_id, "typing"), cx, |_, _| {
-            String::new()
-        });
+        let typing = element_id::keyed_state(window, cx, &base_id, "typing", |_, _| String::new());
 
         let regional_time = regional_time_pattern(self.granularity, self.hour_cycle);
         self.state.update(cx, |state, _| {

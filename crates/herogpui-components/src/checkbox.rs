@@ -841,7 +841,7 @@ impl RenderOnce for Checkbox {
         // `errorMessage` stay live, the gated half is the snapshot.
         let pending = crate::validation::resolve(false, &[], validate_result, None);
         let validation_display =
-            window.use_keyed_state(element_id::scoped(&self.id, "validation"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &self.id, "validation", |_, _| {
                 crate::validation::ValidationDisplay::default()
             });
         validation_display.update(cx, |d, _| d.sync(pending));

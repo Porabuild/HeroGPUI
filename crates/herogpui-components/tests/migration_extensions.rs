@@ -255,12 +255,8 @@ fn compact_select_trigger_and_panel_use_configured_parts(cx: &mut TestAppContext
     });
     let last = seen.borrow().last().unwrap().clone();
     assert_eq!(last.font_size.to_pixels(px(16.)), px(12.));
-    let panel = cx
-        .debug_bounds("select-list-Name(\"compact\")-panel")
-        .unwrap();
-    let row = cx
-        .debug_bounds("select-list-Name(\"compact\")-opt-0")
-        .unwrap();
+    let panel = cx.debug_bounds("select-list-compact-panel").unwrap();
+    let row = cx.debug_bounds("select-list-compact-opt-0").unwrap();
     assert_eq!(row.origin.x - panel.origin.x, px(4.));
     assert_eq!(row.origin.y - panel.origin.y, px(4.));
     assert_eq!(row.size.height, px(28.));

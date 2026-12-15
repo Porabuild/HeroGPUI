@@ -44,14 +44,14 @@ struct ControlledTimeHost {
 
 impl Render for ControlledTimeHost {
     fn render(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
-        let root = window
-            .use_keyed_state(
-                ElementId::Name("controlled-time-root".into()),
-                cx,
-                |_, cx| cx.focus_handle(),
-            )
-            .read(cx)
-            .clone();
+        let root = herogpui_core::element_id::own_state(
+            window,
+            cx,
+            &ElementId::Name("controlled-time-root".into()),
+            |_, cx| cx.focus_handle(),
+        )
+        .read(cx)
+        .clone();
         if !root.contains_focused(window, cx) {
             window.focus(&root, cx);
         }

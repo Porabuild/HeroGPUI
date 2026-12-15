@@ -61,7 +61,7 @@
 
 use std::sync::Arc;
 
-use gpui::{ElementId, SharedString};
+use gpui::{App, Context, ElementId, Entity, SharedString, Window};
 
 /// The id of a named part of the element identified by `parent`.
 ///
@@ -112,6 +112,80 @@ pub fn scoped(parent: &ElementId, part: impl Into<SharedString>) -> ElementId {
 /// ```
 pub fn indexed(parent: &ElementId, part: impl Into<SharedString>, index: usize) -> ElementId {
     scoped(&scoped(parent, part), SharedString::from(index.to_string()))
+}
+
+// ---------------------------------------------------------------------------
+// Keyed state
+// ---------------------------------------------------------------------------
+//
+// `Window::use_keyed_state` takes `impl Into<ElementId>`, so `"focus"` is a
+// perfectly valid key -- and a window-global one, shared by every instance of
+// the component that spells it. The workspace `clippy.toml` therefore lists it
+// under `disallowed-methods`, and these three functions are the only callers.
+// Their signatures are the rule: a key is either *derived from an owner id*
+// ([`keyed_state`], [`own_state`]) or, for a true singleton, declared as one
+// ([`window_global_state`]). A bare literal has nowhere to go.
+
+/// The piece of state named `part` that belongs to the element `owner`.
+///
+/// This is `window.use_keyed_state(scoped(owner, part), ..)` with the scoping
+/// built in, which is what makes a collision between two instances of one
+/// component impossible to write: the key cannot be spelled without an owner
+/// id. Use it for every per-instance state slot (open flags, focus handles,
+/// motion state, measurements).
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the blessed wrapper: the key is derived from `owner` structurally"
+)]
+pub fn keyed_state<S: 'static>(
+    window: &mut Window,
+    cx: &mut App,
+    owner: &ElementId,
+    part: impl Into<SharedString>,
+    init: impl FnOnce(&mut Window, &mut Context<'_, S>) -> S,
+) -> Entity<S> {
+    window.use_keyed_state(scoped(owner, part), cx, init)
+}
+
+/// The state slot stored under `id` itself, for an `id` the caller already
+/// derived (a part id passed down from a parent, an `indexed` id, a
+/// `named_usize` id built from an `EntityId`).
+///
+/// Prefer [`keyed_state`] when you have an owner and a part name. This exists
+/// for the case where the derivation happened elsewhere and `id` already is
+/// the unique key. Never pass an id made with `ElementId::Name` from a
+/// literal or a `format!`: that is the constant (or ambiguous) key the rule
+/// forbids, and `.shots/element_id_audit.py` rejects those spellings.
+#[expect(
+    clippy::disallowed_methods,
+    reason = "the blessed wrapper: `id` is an already-derived element id"
+)]
+pub fn own_state<S: 'static>(
+    window: &mut Window,
+    cx: &mut App,
+    id: &ElementId,
+    init: impl FnOnce(&mut Window, &mut Context<'_, S>) -> S,
+) -> Entity<S> {
+    window.use_keyed_state(id.clone(), cx, init)
+}
+
+/// State that is one-per-window by design, under a fixed `name`.
+///
+/// The key is deliberately window-global: every caller that spells the same
+/// `name` shares one slot. Only a probe, a host fixture or a genuine window
+/// singleton belongs here. A component instance never does -- that is
+/// [`keyed_state`].
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a declared window singleton: the global key is the contract"
+)]
+pub fn window_global_state<S: 'static>(
+    window: &mut Window,
+    cx: &mut App,
+    name: &'static str,
+    init: impl FnOnce(&mut Window, &mut Context<'_, S>) -> S,
+) -> Entity<S> {
+    window.use_keyed_state(ElementId::Name(SharedString::from(name)), cx, init)
 }
 
 #[cfg(test)]

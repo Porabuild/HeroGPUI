@@ -523,20 +523,16 @@ impl RenderOnce for ListBox {
         let base_id = self.id.clone();
         // The `debug_selector` spelling `collections.rs` queries on; a label,
         // not an id.
-        let base = format!("{base_id:?}");
-        let focus_handle =
-            window.use_keyed_state(element_id::scoped(&base_id, "focus"), cx, |_, cx| {
-                cx.focus_handle().tab_stop(true)
-            });
-        let focus_handle = focus_handle.read(cx).clone();
-        let cursor = window.use_keyed_state(element_id::scoped(&base_id, "cursor"), cx, |_, _| {
-            None::<usize>
+        let base = base_id.to_string();
+        let focus_handle = element_id::keyed_state(window, cx, &base_id, "focus", |_, cx| {
+            cx.focus_handle().tab_stop(true)
         });
-        let selection_range = window.use_keyed_state(
-            element_id::scoped(&base_id, "selection-range"),
-            cx,
-            |_, _| ListBoxSelectionRange::default(),
-        );
+        let focus_handle = focus_handle.read(cx).clone();
+        let cursor = element_id::keyed_state(window, cx, &base_id, "cursor", |_, _| None::<usize>);
+        let selection_range =
+            element_id::keyed_state(window, cx, &base_id, "selection-range", |_, _| {
+                ListBoxSelectionRange::default()
+            });
         let mut cursor_at = *cursor.read(cx);
         let (selected_keys, selection_own) = util::controlled(
             window,
@@ -550,27 +546,22 @@ impl RenderOnce for ListBox {
         // virtual list owns its own scrolling and a plain one does not.
         let list_scroll = {
             let count = self.items.len();
-            window.use_keyed_state(
-                element_id::scoped(&base_id, "list-scroll"),
-                cx,
-                move |_, _| crate::VirtualListHandle::uniform(count),
-            )
+            element_id::keyed_state(window, cx, &base_id, "list-scroll", move |_, _| {
+                crate::VirtualListHandle::uniform(count)
+            })
         };
-        let box_scroll =
-            window.use_keyed_state(element_id::scoped(&base_id, "box-scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            });
+        let box_scroll = element_id::keyed_state(window, cx, &base_id, "box-scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        });
         // `gpui::list`'s state is intrusive -- the caller holds it -- so a
         // variable-height list keeps one here, seeded with the item count and
         // the estimate it overdraws by.
         let list_state = {
             let count = self.items.len();
             let overdraw = self.estimated_row_height.unwrap_or(px(36.)) * 3.;
-            window.use_keyed_state(
-                element_id::scoped(&base_id, "list-state"),
-                cx,
-                move |_, _| crate::VirtualListHandle::with_overdraw(count, overdraw),
-            )
+            element_id::keyed_state(window, cx, &base_id, "list-state", move |_, _| {
+                crate::VirtualListHandle::with_overdraw(count, overdraw)
+            })
         };
         let variable_row_heights = if self.row_height.is_none()
             && self.estimated_row_height.is_some()
@@ -586,10 +577,9 @@ impl RenderOnce for ListBox {
                 })
                 .collect();
             let count = identities.len();
-            let heights =
-                window.use_keyed_state(element_id::scoped(&base_id, "row-heights"), cx, |_, _| {
-                    (Vec::<String>::new(), Vec::<Option<gpui::Pixels>>::new())
-                });
+            let heights = element_id::keyed_state(window, cx, &base_id, "row-heights", |_, _| {
+                (Vec::<String>::new(), Vec::<Option<gpui::Pixels>>::new())
+            });
             if heights.read(cx).0 != identities {
                 heights.update(cx, |stored, _| {
                     *stored = (identities, vec![None; count]);
@@ -614,7 +604,7 @@ impl RenderOnce for ListBox {
         let list_state_now = list_handle_now.list_state().clone();
         // The letters typed so far. A search that reset every frame could only
         // ever match one letter.
-        let typed = window.use_keyed_state(element_id::scoped(&base_id, "typed"), cx, |_, _| {
+        let typed = element_id::keyed_state(window, cx, &base_id, "typed", |_, _| {
             crate::list_nav::Typeahead::default()
         });
         let colors = cx.colors();
@@ -1431,8 +1421,8 @@ impl ListBox {
                     // Headless probe: the option row itself, so tests can
                     // measure the row padding on the plain and virtual paths.
                     .debug_selector({
-                        let owner = format!("{:?}", self.id);
-                        move || format!("{owner}-item-{index}")
+                        let item = element_id::indexed(&self.id, "item", index).to_string();
+                        move || item
                     })
                     .flex()
                     .flex_row()
@@ -1533,10 +1523,12 @@ impl ListBox {
                 } else {
                     // Headless probe: the label column starts at the row's
                     // content edge, so tests can measure row padding.
-                    let owner = format!("{:?}", self.id);
+                    let label_selector =
+                        element_id::scoped(&element_id::indexed(&self.id, "item", index), "label")
+                            .to_string();
                     row = row.child(
                         div()
-                            .debug_selector(move || format!("{owner}-item-{index}-label"))
+                            .debug_selector(move || label_selector)
                             .flex()
                             .flex_col()
                             .flex_1()

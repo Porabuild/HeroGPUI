@@ -1224,7 +1224,7 @@ impl Calendar {
                     .overflow_hidden()
                     .text_ellipsis()
                     .debug_selector({
-                        let key = format!("{:?}-weekday-{column}", self.id);
+                        let key = element_id::indexed(&self.id, "weekday", column).to_string();
                         move || key
                     })
                     .relative()
@@ -1370,9 +1370,9 @@ impl Calendar {
         let colors = cx.colors();
         let accent = colors.accent;
         let active_year = view.active_year;
-        // The debug selectors keep the component id's Debug form, which is what
+        // The debug selectors use the component id's Display form, which is what
         // the headless tests read; the element ids above stay structured.
-        let base = format!("{:?}", view.base);
+        let base = view.base.to_string();
         // `.calendar-year-picker__year-grid` is `gap-1 p-1`.
         let mut grid = gpui::div()
             .id(element_id::scoped(view.base, "year-viewport"))
@@ -1600,7 +1600,7 @@ impl RenderOnce for Calendar {
             );
         }
 
-        let base = format!("{:?}", self.id);
+        let base = self.id.to_string();
 
         // `isYearPickerOpen` wins; without it the component holds the flag and
         // the heading toggles it, which is what `defaultYearPickerOpen`
@@ -1634,22 +1634,13 @@ impl RenderOnce for Calendar {
                 &grid_focus,
             );
         }
-        let cursor = window.use_keyed_state(element_id::scoped(&self.id, "cursor"), cx, |_, _| {
-            None::<Date>
-        });
+        let cursor = element_id::keyed_state(window, cx, &self.id, "cursor", |_, _| None::<Date>);
         let year_cursor =
-            window.use_keyed_state(element_id::scoped(&self.id, "year-cursor"), cx, |_, _| {
-                None::<i32>
-            });
+            element_id::keyed_state(window, cx, &self.id, "year-cursor", |_, _| None::<i32>);
         let year_was_open =
-            window.use_keyed_state(element_id::scoped(&self.id, "year-was-open"), cx, |_, _| {
-                false
-            });
-        let year_trigger_index = window.use_keyed_state(
-            element_id::scoped(&self.id, "year-trigger-index"),
-            cx,
-            |_, _| 0usize,
-        );
+            element_id::keyed_state(window, cx, &self.id, "year-was-open", |_, _| false);
+        let year_trigger_index =
+            element_id::keyed_state(window, cx, &self.id, "year-trigger-index", |_, _| 0usize);
         let cursor_at = *cursor.read(cx);
 
         let first_day = self.constraints.first_day_of_week;
@@ -1724,7 +1715,7 @@ impl RenderOnce for Calendar {
             .max(first_year)
             .min(last_year);
         let year_scroll_state =
-            window.use_keyed_state(element_id::scoped(&self.id, "year-scroll"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &self.id, "year-scroll", |_, _| {
                 std::rc::Rc::new(calendar_view::YearGridScroll::default())
             });
         let year_scroll = year_scroll_state.read(cx).clone();

@@ -593,10 +593,9 @@ impl RenderOnce for RadioGroup {
         // setter rejects the value change. Keep that roving cursor separately
         // from `selected`, keyed by the component id so two groups cannot
         // share it.
-        let cursor =
-            window.use_keyed_state(element_id::scoped(&id_prefix, "cursor"), cx, move |_, _| {
-                initial_focus_index
-            });
+        let cursor = element_id::keyed_state(window, cx, &id_prefix, "cursor", move |_, _| {
+            initial_focus_index
+        });
         let held_cursor = *cursor.read(cx);
         let cursor_index = if group_focus.is_focused(window) && stops.contains(&held_cursor) {
             held_cursor

@@ -979,16 +979,13 @@ impl RenderOnce for DateField {
         // `cx` mutably, so this precedes the theme tokens.
         let system = regional_date.system();
         let first_date_segment = regional_date.order[0];
-        let focused_seg =
-            window.use_keyed_state(element_id::scoped(&base_id, "seg"), cx, move |_, _| {
-                FieldSegment::Date(first_date_segment)
-            });
+        let focused_seg = element_id::keyed_state(window, cx, &base_id, "seg", move |_, _| {
+            FieldSegment::Date(first_date_segment)
+        });
         let mut focused = *focused_seg.read(cx);
         // Digits typed into the focused segment but not yet complete, so `1` in
         // the month segment can still become `12`. Cleared whenever focus moves.
-        let typing = window.use_keyed_state(element_id::scoped(&base_id, "typing"), cx, |_, _| {
-            String::new()
-        });
+        let typing = element_id::keyed_state(window, cx, &base_id, "typing", |_, _| String::new());
 
         let colors = cx.colors().clone();
         let navigable = !self.is_disabled;
@@ -1015,10 +1012,9 @@ impl RenderOnce for DateField {
             focused = segments[0];
         }
         let granularity = self.granularity;
-        let display =
-            window.use_keyed_state(element_id::scoped(&base_id, "display"), cx, |_, _| {
-                DateFieldDisplay::new(&text, &segments)
-            });
+        let display = element_id::keyed_state(window, cx, &base_id, "display", |_, _| {
+            DateFieldDisplay::new(&text, &segments)
+        });
         display.update(cx, |display, _| display.sync(&text, &segments));
         let (display_date, display_time, cleared) = {
             let display = display.read(cx);

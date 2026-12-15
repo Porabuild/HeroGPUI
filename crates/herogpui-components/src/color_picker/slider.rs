@@ -317,7 +317,7 @@ impl DisabledRamp {
 
     fn render(self, id: &ElementId, window: &mut Window, cx: &mut App) -> impl IntoElement {
         use gpui::StyledImage;
-        let state = window.use_keyed_state(element_id::scoped(id, "disabled-ramp"), cx, |_, cx| {
+        let state = element_id::keyed_state(window, cx, id, "disabled-ramp", |_, cx| {
             cx.on_release(|entry: &mut RampTexture, cx| cx.drop_image(entry.image.clone(), None))
                 .detach();
             self.texture()
@@ -439,11 +439,10 @@ impl RenderOnce for ColorSlider {
             self.default_value.unwrap_or(self.value),
         );
         self.value = resolved;
-        let form_default = window.use_keyed_state(
-            element_id::scoped(&self.id, "slider-form-default"),
-            cx,
-            |_, _| None::<PickerColor>,
-        );
+        let form_default =
+            element_id::keyed_state(window, cx, &self.id, "slider-form-default", |_, _| {
+                None::<PickerColor>
+            });
         if form_default.read(cx).is_none() {
             let initial = self.value;
             form_default.update(cx, |slot, cx| {
@@ -490,28 +489,28 @@ impl RenderOnce for ColorSlider {
         // The handle the keys arrive on. `use_keyed_state` takes `cx` mutably, so
         // it precedes the theme tokens.
         let focus_handle =
-            window.use_keyed_state(element_id::scoped(&self.id, "slider-focus"), cx, |_, cx| {
+            element_id::keyed_state(window, cx, &self.id, "slider-focus", |_, cx| {
                 cx.focus_handle().tab_stop(true)
             });
         let focus_handle = focus_handle.read(cx).clone();
         self.form_state.borrow_mut().focus = Some(focus_handle.clone());
         let bounds_slot =
-            window.use_keyed_state(element_id::scoped(&self.id, "slider-bounds"), cx, |_, _| {
-                Bounds::<f32> {
+            element_id::keyed_state(
+                window,
+                cx,
+                &self.id,
+                "slider-bounds",
+                |_, _| Bounds::<f32> {
                     origin: gpui::point(0., 0.),
                     size: gpui::size(0., 0.),
-                }
+                },
+            );
+        let drag_state =
+            element_id::keyed_state(window, cx, &self.id, "slider-dragging", |_, _| {
+                ColorDragState::Idle
             });
-        let drag_state = window.use_keyed_state(
-            element_id::scoped(&self.id, "slider-dragging"),
-            cx,
-            |_, _| ColorDragState::Idle,
-        );
-        let thumb_hovered = window.use_keyed_state(
-            element_id::scoped(&self.id, "slider-thumb-hovered"),
-            cx,
-            |_, _| false,
-        );
+        let thumb_hovered =
+            element_id::keyed_state(window, cx, &self.id, "slider-thumb-hovered", |_, _| false);
         let (min, max) = self.channel.range();
         // Read in the requested space: HSL and HSB saturation are different
         // numbers for the same colour.

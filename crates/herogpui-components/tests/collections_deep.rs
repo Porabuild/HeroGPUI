@@ -327,10 +327,10 @@ fn list_box_row_padding_y_sizes_the_option(cx: &mut TestAppContext) {
     });
 
     let default = cx
-        .debug_bounds("Name(\"lb-row-default\")-item-0")
+        .debug_bounds("lb-row-default-item-0")
         .expect("the default row must be laid out");
     let padded = cx
-        .debug_bounds("Name(\"lb-row-pad\")-item-0")
+        .debug_bounds("lb-row-pad-item-0")
         .expect("the padded row must be laid out");
     assert!(
         (f32::from(default.size.height) - 36.).abs() < 0.5,
@@ -378,10 +378,10 @@ fn list_box_row_padding_x_moves_the_label(cx: &mut TestAppContext) {
     });
 
     let default = cx
-        .debug_bounds("Name(\"lb-row-x-default\")-item-0-label")
+        .debug_bounds("lb-row-x-default-item-0-label")
         .expect("the default label must be laid out");
     let padded = cx
-        .debug_bounds("Name(\"lb-row-x-pad\")-item-0-label")
+        .debug_bounds("lb-row-x-pad-item-0-label")
         .expect("the padded label must be laid out");
     let moved = f32::from(padded.origin.x - default.origin.x);
     assert!(

@@ -568,8 +568,8 @@ impl RenderOnce for Pagination {
         // A narrow list can outgrow its summary as siblings appear. Reveal
         // the focused cell once, preserving manual scroll on later repaints.
         let row = if stacked && self.full_width {
-            let (scroll, last_focus) = window
-                .use_keyed_state(element_id::scoped(&base, "page-scroll"), cx, |_, _| {
+            let (scroll, last_focus) =
+                element_id::keyed_state(window, cx, &base, "page-scroll", |_, _| {
                     (
                         gpui::ScrollHandle::new(),
                         std::rc::Rc::new(std::cell::Cell::new(None)),

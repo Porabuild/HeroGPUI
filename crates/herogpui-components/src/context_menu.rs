@@ -200,37 +200,32 @@ impl RenderOnce for ContextMenu {
         // The pointer position, as a zero-size anchor the shared popover
         // positioner places the panel against (offset 0, so the panel's
         // corner sits on the pointer).
-        let anchor = window
-            .use_keyed_state(element_id::scoped(&base, "anchor"), cx, |_, _| {
-                Rc::new(Cell::new(None::<Bounds<Pixels>>))
-            })
-            .read(cx)
-            .clone();
-        let focus_first =
-            window.use_keyed_state(element_id::scoped(&base, "focus-first"), cx, |_, _| {
-                None::<crate::list_core::OpenFocus>
-            });
+        let anchor = element_id::keyed_state(window, cx, &base, "anchor", |_, _| {
+            Rc::new(Cell::new(None::<Bounds<Pixels>>))
+        })
+        .read(cx)
+        .clone();
+        let focus_first = element_id::keyed_state(window, cx, &base, "focus-first", |_, _| {
+            None::<crate::list_core::OpenFocus>
+        });
 
-        let area_focus = window
-            .use_keyed_state(element_id::scoped(&base, "area-focus"), cx, |_, cx| {
-                cx.focus_handle().tab_stop(false)
-            })
-            .read(cx)
-            .clone();
+        let area_focus = element_id::keyed_state(window, cx, &base, "area-focus", |_, cx| {
+            cx.focus_handle().tab_stop(false)
+        })
+        .read(cx)
+        .clone();
         // The area's own bounds, the fallback keyboard-open anchor.
-        let area_bounds = window
-            .use_keyed_state(element_id::scoped(&base, "area-bounds"), cx, |_, _| {
-                Rc::new(Cell::new(None::<Bounds<Pixels>>))
-            })
-            .read(cx)
-            .clone();
+        let area_bounds = element_id::keyed_state(window, cx, &base, "area-bounds", |_, _| {
+            Rc::new(Cell::new(None::<Bounds<Pixels>>))
+        })
+        .read(cx)
+        .clone();
         // Where the focus was when the keyboard opened the menu.
-        let restore_focus = window
-            .use_keyed_state(element_id::scoped(&base, "restore-focus"), cx, |_, _| {
-                Rc::new(std::cell::RefCell::new(None::<gpui::FocusHandle>))
-            })
-            .read(cx)
-            .clone();
+        let restore_focus = element_id::keyed_state(window, cx, &base, "restore-focus", |_, _| {
+            Rc::new(std::cell::RefCell::new(None::<gpui::FocusHandle>))
+        })
+        .read(cx)
+        .clone();
 
         let bounds_probe = area_bounds.clone();
         let mut area = gpui::div()

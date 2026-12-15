@@ -1049,8 +1049,8 @@ impl ComboBox {
             crate::popover::field_placement_feedback(window, cx, base_id, self.placement);
 
         // Owned copies: `input.render` below needs `cx` mutably.
-        let anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>> = window
-            .use_keyed_state(element_id::scoped(base_id, "anchor-bounds"), cx, |_, _| {
+        let anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>> =
+            element_id::keyed_state(window, cx, base_id, "anchor-bounds", |_, _| {
                 Rc::new(Cell::new(None))
             })
             .read(cx)
@@ -1087,13 +1087,9 @@ impl ComboBox {
         self.sync_form(&controlled, &raw_query, &focus_handle, window, cx);
 
         let show_all_items =
-            window.use_keyed_state(element_id::scoped(base_id, "show-all-items"), cx, |_, _| {
-                false
-            });
+            element_id::keyed_state(window, cx, base_id, "show-all-items", |_, _| false);
         let last_query =
-            window.use_keyed_state(element_id::scoped(base_id, "last-query"), cx, |_, _| {
-                raw_query.clone()
-            });
+            element_id::keyed_state(window, cx, base_id, "last-query", |_, _| raw_query.clone());
         if *last_query.read(cx) != raw_query {
             last_query.update(cx, |value, _| value.clone_from(&raw_query));
             show_all_items.update(cx, |value, _| *value = false);
@@ -1112,20 +1108,17 @@ impl ComboBox {
         // "this key was retained while the query read `query`". Any other
         // cursor write clears it, so a stale pair cannot resurrect a cursor
         // the user has since moved.
-        let retained = window.use_keyed_state(
-            element_id::scoped(base_id, "cursor-retained"),
-            cx,
-            |_, _| None::<(SharedString, String)>,
-        );
+        let retained = element_id::keyed_state(window, cx, base_id, "cursor-retained", |_, _| {
+            None::<(SharedString, String)>
+        });
         // The previous frame's row keys, which the removed-row repair walks.
         let previous_rows = crate::list_core::ListCore::rows_state(base_id, window, cx);
         // The open strategy the trigger left for this open -- ArrowDown
         // `First`, ArrowUp `Last`, a button press or typed query `None` --
         // consumed by `seat_on_open` on the first open render.
-        let open_focus =
-            window.use_keyed_state(element_id::scoped(base_id, "open-focus"), cx, |_, _| {
-                None::<crate::list_core::OpenFocus>
-            });
+        let open_focus = element_id::keyed_state(window, cx, base_id, "open-focus", |_, _| {
+            None::<crate::list_core::OpenFocus>
+        });
 
         let matches = self.matches(
             &controlled,
@@ -1161,14 +1154,12 @@ impl ComboBox {
         });
         // React Aria keeps the focused row in view; the panel scrolls and the
         // virtual list scrolls itself. `use_keyed_state` takes `cx` mutably.
-        let list_scroll =
-            window.use_keyed_state(element_id::scoped(base_id, "list-scroll"), cx, |_, _| {
-                crate::VirtualListHandle::uniform(0)
-            });
-        let panel_scroll =
-            window.use_keyed_state(element_id::scoped(base_id, "panel-scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            });
+        let list_scroll = element_id::keyed_state(window, cx, base_id, "list-scroll", |_, _| {
+            crate::VirtualListHandle::uniform(0)
+        });
+        let panel_scroll = element_id::keyed_state(window, cx, base_id, "panel-scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        });
         let list_scroll_now = list_scroll.read(cx).clone();
         let panel_scroll_now = panel_scroll.read(cx).clone();
         // The list's shared navigation core owns the keyed cursor, the move
@@ -1331,7 +1322,7 @@ impl ComboBox {
         // clears the input; a key with no item resolves to no label.
         if self.selected_key_sync {
             let applied_key =
-                window.use_keyed_state(element_id::scoped(base_id, "applied-key"), cx, |_, _| {
+                element_id::keyed_state(window, cx, base_id, "applied-key", |_, _| {
                     None::<SharedString>
                 });
             let owned_key = self.selected_keys.first().cloned().unwrap_or_default();
@@ -1429,19 +1420,17 @@ impl ComboBox {
         // empty query, and its configuration cannot join a cache key — its
         // results are never cached and it only runs while the matches are
         // consumed.
-        let matches_cache =
-            window.use_keyed_state(element_id::scoped(base_id, "matches"), cx, |_, _| {
-                MatchesCache::default()
-            });
+        let matches_cache = element_id::keyed_state(window, cx, base_id, "matches", |_, _| {
+            MatchesCache::default()
+        });
         // Keep the last open collection for the retained exit frame. Closing
         // a row can update the input text in the same dispatch; React Aria
         // keeps the old rows under its fade and does not re-run a custom
         // filter for that committed label.
-        let retained_matches = window.use_keyed_state(
-            element_id::scoped(base_id, "retained-matches"),
-            cx,
-            |_, _| empty_matches(),
-        );
+        let retained_matches =
+            element_id::keyed_state(window, cx, base_id, "retained-matches", |_, _| {
+                empty_matches()
+            });
         let consume_matches = overlay_active
             || cursor.read(cx).is_some()
             || (self.allows_custom_value && !raw_query.is_empty());
@@ -1510,9 +1499,11 @@ impl ComboBox {
         // session opens again.
         let focus_open =
             if self.menu_trigger == MenuTrigger::Focus && !self.is_disabled && !self.is_read_only {
-                Some(window.use_keyed_state(
-                    element_id::scoped(base_id, "focus-open"),
+                Some(element_id::keyed_state(
+                    window,
                     cx,
+                    base_id,
+                    "focus-open",
                     |_, _| FocusOpen {
                         can_open: true,
                         was_open: false,

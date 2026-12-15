@@ -1315,11 +1315,10 @@ impl RenderOnce for Select {
                     measured_indicator_width = ind_w;
                     w
                 } else {
-                    let fit_width_cache = window.use_keyed_state(
-                        element_id::scoped(&self.id, "fit-width-cache"),
-                        cx,
-                        |_, _| None::<(SelectFitWidthKey, Pixels)>,
-                    );
+                    let fit_width_cache =
+                        element_id::keyed_state(window, cx, &self.id, "fit-width-cache", |_, _| {
+                            None::<(SelectFitWidthKey, Pixels)>
+                        });
                     let metrics = self.resolved_panel_metrics(&select_theme, cx);
                     if let Some(cached) = fit_width_cache.read(cx).as_ref().and_then(|(k, w)| {
                         self.matches_plain_fit_width_cache(k, metrics, window)
@@ -1380,11 +1379,10 @@ impl Select {
             } else {
                 self.default_selected_keys.clone()
             };
-            let slot = window.use_keyed_state(
-                element_id::scoped(&self.id, "form-default"),
-                cx,
-                move |_, _| reset_keys,
-            );
+            let slot =
+                element_id::keyed_state(window, cx, &self.id, "form-default", move |_, _| {
+                    reset_keys
+                });
             slot.read(cx).clone()
         } else {
             Vec::new()
@@ -1479,47 +1477,39 @@ impl Select {
 
         // The trigger is what holds focus, so the open list can be walked with
         // the arrows the way v3's is.
-        let focus_handle =
-            window.use_keyed_state(element_id::scoped(&self.id, "focus"), cx, |_, cx| {
-                cx.focus_handle().tab_stop(true)
-            });
+        let focus_handle = element_id::keyed_state(window, cx, &self.id, "focus", |_, cx| {
+            cx.focus_handle().tab_stop(true)
+        });
         let focus_handle = focus_handle.read(cx).clone();
         self.form_state.borrow_mut().focus = Some(focus_handle.clone());
         // Which row the keyboard is on, held as the item's *key* so the cursor
         // stays on the same item when the caller reorders the collection.
         let cursor = crate::list_core::ListCore::cursor_state(&self.id, window, cx);
-        let keyboard_press_open = window.use_keyed_state(
-            element_id::scoped(&self.id, "keyboard-press"),
-            cx,
-            |_, _| None::<bool>,
-        );
+        let keyboard_press_open =
+            element_id::keyed_state(window, cx, &self.id, "keyboard-press", |_, _| None::<bool>);
         // The open strategy the trigger left for this open -- Enter/Space/
         // ArrowDown `First`, ArrowUp `Last`, a pointer press `None` -- consumed
         // by `seat_on_open` on the first open render, the way Dropdown's
         // `focus_first` is.
-        let open_focus =
-            window.use_keyed_state(element_id::scoped(&self.id, "open-focus"), cx, |_, _| {
-                None::<crate::list_core::OpenFocus>
-            });
+        let open_focus = element_id::keyed_state(window, cx, &self.id, "open-focus", |_, _| {
+            None::<crate::list_core::OpenFocus>
+        });
         // The Shift-range anchor lives beside the cursor, keyed off the same
         // instance id, so two selects never share an anchor and a closed
         // popover leaves its anchor standing for the reopen.
-        let selection_range =
-            window.use_keyed_state(element_id::scoped(&self.id, "range"), cx, |_, _| {
-                SelectSelectionRange::default()
-            });
+        let selection_range = element_id::keyed_state(window, cx, &self.id, "range", |_, _| {
+            SelectSelectionRange::default()
+        });
         // v3's list is `overflow-y-auto`, and React Aria keeps the focused
         // option in view. Both need a handle: the virtual list has its own kind,
         // and a plain scrolling div has the other. `use_keyed_state` takes `cx`
         // mutably, so they precede the theme.
-        let list_scroll =
-            window.use_keyed_state(element_id::scoped(&self.id, "list-scroll"), cx, |_, _| {
-                gpui::UniformListScrollHandle::new()
-            });
-        let panel_scroll =
-            window.use_keyed_state(element_id::scoped(&self.id, "panel-scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            });
+        let list_scroll = element_id::keyed_state(window, cx, &self.id, "list-scroll", |_, _| {
+            gpui::UniformListScrollHandle::new()
+        });
+        let panel_scroll = element_id::keyed_state(window, cx, &self.id, "panel-scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        });
         let list_scroll_now = list_scroll.read(cx).clone();
         let panel_scroll_now = panel_scroll.read(cx).clone();
         // The letters typed so far, which a search resetting every frame could
@@ -1618,8 +1608,8 @@ impl Select {
             }
         });
 
-        let anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>> = window
-            .use_keyed_state(element_id::scoped(&self.id, "anchor-bounds"), cx, |_, _| {
+        let anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>> =
+            element_id::keyed_state(window, cx, &self.id, "anchor-bounds", |_, _| {
                 Rc::new(Cell::new(None))
             })
             .read(cx)
@@ -1774,7 +1764,7 @@ impl Select {
         let text = self.trigger_text_size.unwrap_or(size);
 
         let trigger_id = element_id::scoped(&self.id, "trigger");
-        let trigger_selector = format!("select-trigger-{}", id_debug(&self.id));
+        let trigger_selector = format!("select-trigger-{}", self.id);
         let trigger_radius = util::field_radius(cx);
         let trigger_focused = focus_handle.is_focused(window);
         let mut field = gpui::div()
@@ -2501,7 +2491,7 @@ impl Select {
         } = frame;
         // The `debug_selector` spellings `pickers_deep.rs` queries on --
         // labels, not ids; the ids beside them derive from `self.id`.
-        let base = format!("select-list-{}", id_debug(&self.id));
+        let base = format!("select-list-{}", self.id);
         let base_id = element_id::scoped(&self.id, "list");
         let options_len = self.items.len();
         let panel_interactive = overlay_phase == util::OverlayPhase::Open;
@@ -3665,10 +3655,6 @@ fn sync_select_form(
     state.is_successful = is_successful;
 }
 
-fn id_debug(id: &gpui::ElementId) -> String {
-    format!("{id:?}").trim_matches('"').to_owned()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -4118,7 +4104,7 @@ mod tests {
         });
         vcx2.update(|window, _| window.refresh());
         let narrow_panel = vcx2
-            .debug_bounds("select-list-Name(\"dynamic-fit\")-panel")
+            .debug_bounds("select-list-dynamic-fit-panel")
             .expect("narrow panel bounds");
         let label_b = label_probe.lock().unwrap().expect("label bounds");
         let ind_b = ind_probe.lock().unwrap().expect("indicator bounds");
@@ -4134,7 +4120,7 @@ mod tests {
         wide_state.store(true, Ordering::Relaxed);
         vcx2.update(|window, _| window.refresh());
         let widened_panel = vcx2
-            .debug_bounds("select-list-Name(\"dynamic-fit\")-panel")
+            .debug_bounds("select-list-dynamic-fit-panel")
             .expect("widened panel bounds");
         assert!(
             widened_panel.size.width > narrow_panel.size.width + px(80.),
@@ -4171,7 +4157,7 @@ mod tests {
         vcx_sel.update(|window, _| window.refresh());
         vcx_sel.run_until_parked();
         let row_b = vcx_sel
-            .debug_bounds("select-list-Name(\"live-sel-measure\")-opt-1")
+            .debug_bounds("select-list-live-sel-measure-opt-1")
             .expect("row b bounds");
         vcx_sel.simulate_mouse_move(row_b.center(), None, gpui::Modifiers::none());
         vcx_sel.simulate_mouse_down(

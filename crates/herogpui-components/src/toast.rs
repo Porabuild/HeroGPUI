@@ -1131,42 +1131,40 @@ impl RenderOnce for ToastViewport {
             store.entity_id().as_u64() as usize,
         );
         let pointer_state =
-            window.use_keyed_state(element_id::scoped(&region_id, "pointer"), cx, |_, _| false);
-        let region_focus = window
-            .use_keyed_state(element_id::scoped(&region_id, "focus"), cx, |_, cx| {
-                cx.focus_handle().tab_stop(false)
-            })
-            .read(cx)
-            .clone();
+            element_id::keyed_state(window, cx, &region_id, "pointer", |_, _| false);
+        let region_focus = element_id::keyed_state(window, cx, &region_id, "focus", |_, cx| {
+            cx.focus_handle().tab_stop(false)
+        })
+        .read(cx)
+        .clone();
         // HeroUI measures every mounted card and uses those heights for both
         // the expanded offsets and the collapsed front-height overlap. Keep
         // the cache in a keyed slot so a rerender of the viewport or a queue
         // update does not throw away measurements that still belong to the
         // same toast ids.
         let measured_height_state =
-            window.use_keyed_state(element_id::scoped(&region_id, "heights"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &region_id, "heights", |_, _| {
                 Rc::new(RefCell::new(HashMap::<u64, Pixels>::new()))
             });
         let measured_heights = measured_height_state.read(cx).clone();
-        let _hotkey_sub =
-            window.use_keyed_state(element_id::scoped(&region_id, "hotkey"), cx, |_, cx| {
-                let focus = region_focus.clone();
-                let queue = store.downgrade();
-                cx.intercept_keystrokes(move |event, window, cx| {
-                    let Some(queue) = queue.upgrade() else {
-                        return;
-                    };
-                    let hotkey = queue.read(cx).hotkey.clone();
-                    if !hotkey.matches(&event.keystroke) {
-                        return;
-                    }
-                    if queue.read(cx).toasts().is_empty() {
-                        return;
-                    }
-                    focus.focus(window, cx);
-                    cx.stop_propagation();
-                })
-            });
+        let _hotkey_sub = element_id::keyed_state(window, cx, &region_id, "hotkey", |_, cx| {
+            let focus = region_focus.clone();
+            let queue = store.downgrade();
+            cx.intercept_keystrokes(move |event, window, cx| {
+                let Some(queue) = queue.upgrade() else {
+                    return;
+                };
+                let hotkey = queue.read(cx).hotkey.clone();
+                if !hotkey.matches(&event.keystroke) {
+                    return;
+                }
+                if queue.read(cx).toasts().is_empty() {
+                    return;
+                }
+                focus.focus(window, cx);
+                cx.stop_propagation();
+            })
+        });
 
         let max_visible = self.max_visible_toasts;
         let hidden: Vec<ToastData> = if toasts.len() > max_visible {
@@ -1510,13 +1508,10 @@ impl RenderOnce for ToastCardEl {
             None
         };
         let close_hovered =
-            window.use_keyed_state(element_id::scoped(&base_id, "close-hovered"), cx, |_, _| {
-                false
-            });
-        let close_motion =
-            window.use_keyed_state(element_id::scoped(&base_id, "close-motion"), cx, |_, _| {
-                ToastCloseMotion::default()
-            });
+            element_id::keyed_state(window, cx, &base_id, "close-hovered", |_, _| false);
+        let close_motion = element_id::keyed_state(window, cx, &base_id, "close-motion", |_, _| {
+            ToastCloseMotion::default()
+        });
         let close_focused = close_focus
             .as_ref()
             .is_some_and(|focus| focus.is_focused(window));

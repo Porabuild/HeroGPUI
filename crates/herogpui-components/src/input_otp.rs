@@ -503,7 +503,7 @@ fn slot_value_motion(
     window: &mut Window,
     cx: &mut App,
 ) -> SlotValueMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, "value-motion"), cx, |_, _| {
+    let state = element_id::keyed_state(window, cx, id, "value-motion", |_, _| {
         let opacity = if value.is_some() { 1.0 } else { 0.0 };
         SlotValueMotion {
             value,
@@ -868,8 +868,7 @@ impl RenderOnce for InputOTP {
         }
         let focused_handle = self.state.read(cx).focus_handle.clone();
         if self.auto_focus {
-            let done =
-                window.use_keyed_state(element_id::scoped(&base_id, "autofocus"), cx, |_, _| false);
+            let done = element_id::keyed_state(window, cx, &base_id, "autofocus", |_, _| false);
             if !*done.read(cx) {
                 if !self.is_disabled {
                     window.focus(&focused_handle, cx);

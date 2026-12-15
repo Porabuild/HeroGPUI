@@ -1420,9 +1420,7 @@ fn stepper_btn(
         &gpui::ElementId::named_usize("num", state.entity_id().as_u64() as usize),
         if dir >= 0.0 { "increment" } else { "decrement" },
     );
-    let press = window.use_keyed_state(element_id::scoped(&id, "press"), cx, |_, _| {
-        StepperPress::default()
-    });
+    let press = element_id::keyed_state(window, cx, &id, "press", |_, _| StepperPress::default());
     let focus_handle = state.read(cx).input.read(cx).focus_handle.clone();
     // `useNumberField` names each stepper "Increase {label}" / "Decrease
     // {label}", spelling the field's name into the button's own `aria-label`

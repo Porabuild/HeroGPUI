@@ -887,7 +887,7 @@ impl RenderOnce for ToggleButtonGroup {
                         element_id::scoped(
                             &element_id::scoped(
                                 &element_id::scoped(&self.id, "member"),
-                                format!("{:?}", button.id),
+                                button.id.to_string(),
                             ),
                             "focus",
                         ),
@@ -897,10 +897,9 @@ impl RenderOnce for ToggleButtonGroup {
                 )
             })
             .collect::<Vec<_>>();
-        let focus_state =
-            window.use_keyed_state(element_id::scoped(&self.id, "focus-state"), cx, |_, _| {
-                ToggleGroupFocusState::default()
-            });
+        let focus_state = element_id::keyed_state(window, cx, &self.id, "focus-state", |_, _| {
+            ToggleGroupFocusState::default()
+        });
         let current = members
             .iter()
             .position(|(_, handle)| handle.is_focused(window));

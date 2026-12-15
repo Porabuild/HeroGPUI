@@ -124,7 +124,7 @@ fn disabled_select_ignores_open_attempts_and_controlled_select_round_trips(
     settle(vcx);
     assert_eq!(controlled_seen.borrow().as_slice(), [true]);
     assert!(vcx
-        .debug_bounds("select-list-Name(\"controlled-select\")-panel")
+        .debug_bounds("select-list-controlled-select-panel")
         .is_some());
 
     press(vcx, "escape");
@@ -132,7 +132,7 @@ fn disabled_select_ignores_open_attempts_and_controlled_select_round_trips(
     wait_ms(vcx, 150);
     assert_eq!(controlled_seen.borrow().as_slice(), [true, false]);
     assert!(vcx
-        .debug_bounds("select-list-Name(\"controlled-select\")-panel")
+        .debug_bounds("select-list-controlled-select-panel")
         .is_none());
 }
 

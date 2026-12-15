@@ -776,9 +776,10 @@ impl RenderOnce for TreeToggle {
         rotation.snap_if_reduced(reduced);
         let progress = if rotation.animates(reduced) {
             let now = cx.background_executor().now();
-            let start = window.use_keyed_state(
-                element_id::indexed(&self.id, "tree-start", rotation.generation()),
+            let start = element_id::own_state(
+                window,
                 cx,
+                &element_id::indexed(&self.id, "tree-start", rotation.generation()),
                 |_, _| now,
             );
             let elapsed = (now - *start.read(cx)).as_secs_f32() / 0.150;
@@ -1761,11 +1762,10 @@ impl RenderOnce for Table {
                 .all(|column| column.min_width.is_some() && column.flex_weight.is_finite())
             && tracks.effective_widths.iter().any(Option::is_none)
         {
-            let viewport = window.use_keyed_state(
-                element_id::scoped(&base_id, "virtual-viewport-width"),
-                cx,
-                |_, _| None::<Pixels>,
-            );
+            let viewport =
+                element_id::keyed_state(window, cx, &base_id, "virtual-viewport-width", |_, _| {
+                    None::<Pixels>
+                });
             if let Some(width) = *viewport.read(cx) {
                 let selection = if selectable { px(40.) } else { px(0.) };
                 let available = width - selection - self.padding.unwrap_or_default() * 2.;
@@ -1868,10 +1868,9 @@ impl RenderOnce for Table {
         // virtual list engines already own a vertical viewport.
         let capped = self.max_h.filter(|_| self.virtual_rows.is_none());
         if let Some(height) = capped {
-            let viewport =
-                window.use_keyed_state(element_id::scoped(&base_id, "body-scroll"), cx, |_, _| {
-                    (gpui::ScrollHandle::new(), None::<usize>)
-                });
+            let viewport = element_id::keyed_state(window, cx, &base_id, "body-scroll", |_, _| {
+                (gpui::ScrollHandle::new(), None::<usize>)
+            });
             let (scroll, previous) = viewport.read(cx).clone();
             // The active descendant drives scrolling even when focus
             // rings are hidden. Only reveal a change, so a later wheel
@@ -2045,14 +2044,11 @@ impl RenderOnce for Table {
             }
         }
 
-        let scroll_x = window
-            .use_keyed_state(
-                element_id::scoped(&base_id, "scroll-x-handle"),
-                cx,
-                |_, _| gpui::ScrollHandle::new(),
-            )
-            .read(cx)
-            .clone();
+        let scroll_x = element_id::keyed_state(window, cx, &base_id, "scroll-x-handle", |_, _| {
+            gpui::ScrollHandle::new()
+        })
+        .read(cx)
+        .clone();
         // Table.Footer is a sibling of Table.ScrollContainer. Its controls
         // stay within the tray even when the data columns overflow.
         let el = wrapper
@@ -2108,21 +2104,17 @@ impl Table {
     ) -> TableState {
         // Column widths a resize handle has moved, and the drag in progress.
         // `use_keyed_state` takes `cx` mutably, so both precede the tokens.
-        let resized = window.use_keyed_state(element_id::scoped(base_id, "resized"), cx, |_, _| {
+        let resized = element_id::keyed_state(window, cx, base_id, "resized", |_, _| {
             Vec::<Option<Pixels>>::new()
         });
         let resized_now = resized.read(cx).clone();
-        let measured_widths = window.use_keyed_state(
-            element_id::scoped(base_id, "measured-widths"),
-            cx,
-            |_, _| Vec::<Option<Pixels>>::new(),
-        );
+        let measured_widths =
+            element_id::keyed_state(window, cx, base_id, "measured-widths", |_, _| {
+                Vec::<Option<Pixels>>::new()
+            });
         let identity = self.measurement_identity();
-        let previous = window.use_keyed_state(
-            element_id::scoped(base_id, "measurement-identity"),
-            cx,
-            |_, _| identity,
-        );
+        let previous =
+            element_id::keyed_state(window, cx, base_id, "measurement-identity", |_, _| identity);
         if *previous.read(cx) != identity {
             previous.update(cx, |old, _| *old = identity);
             measured_widths.update(cx, |values, _| {
@@ -2140,38 +2132,34 @@ impl Table {
             });
         }
         let measured_widths_now = measured_widths.read(cx).clone();
-        let dragging =
-            window.use_keyed_state(element_id::scoped(base_id, "resizing"), cx, |_, _| {
-                None::<(usize, f32, f32)>
-            });
+        let dragging = element_id::keyed_state(window, cx, base_id, "resizing", |_, _| {
+            None::<(usize, f32, f32)>
+        });
         let drag_now = *dragging.read(cx);
-        let keyboard_resizing = window.use_keyed_state(
-            element_id::scoped(base_id, "keyboard-resizing"),
+        let keyboard_resizing = element_id::keyed_state(
+            window,
             cx,
+            base_id,
+            "keyboard-resizing",
             |_, _| None::<usize>,
         );
         let keyboard_resize_now = *keyboard_resizing.read(cx);
-        let load_more_state = window.use_keyed_state(
-            element_id::scoped(base_id, "load-more-state"),
-            cx,
-            |_, _| (false, None::<LoadMoreCollection>),
-        );
+        let load_more_state =
+            element_id::keyed_state(window, cx, base_id, "load-more-state", |_, _| {
+                (false, None::<LoadMoreCollection>)
+            });
         // The body is one tab stop with a cursor inside it, the way a list is.
         let table_focus =
             crate::util::tab_stop_handle(element_id::scoped(base_id, "focus"), window, cx);
         let row_cursor =
-            window.use_keyed_state(element_id::scoped(base_id, "cursor"), cx, |_, _| {
-                None::<SharedString>
+            element_id::keyed_state(window, cx, base_id, "cursor", |_, _| None::<SharedString>);
+        let selection_range =
+            element_id::keyed_state(window, cx, base_id, "selection-range", |_, _| {
+                TableSelectionRange::default()
             });
-        let selection_range = window.use_keyed_state(
-            element_id::scoped(base_id, "selection-range"),
-            cx,
-            |_, _| TableSelectionRange::default(),
-        );
-        let typeahead =
-            window.use_keyed_state(element_id::scoped(base_id, "typeahead"), cx, |_, _| {
-                TableTypeahead::default()
-            });
+        let typeahead = element_id::keyed_state(window, cx, base_id, "typeahead", |_, _| {
+            TableTypeahead::default()
+        });
         TableState {
             resized,
             resized_now,
@@ -2202,12 +2190,11 @@ impl Table {
         if count == 0 || count >= self.columns.len() {
             return None;
         }
-        let scroll = window
-            .use_keyed_state(element_id::scoped(base_id, "frozen-scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            })
-            .read(cx)
-            .clone();
+        let scroll = element_id::keyed_state(window, cx, base_id, "frozen-scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        })
+        .read(cx)
+        .clone();
         Some(FrozenColumns {
             count,
             scroll,
@@ -2235,7 +2222,7 @@ impl Table {
         });
         let row_heights = self.virtual_row_heights(base_id, visible_keys.as_ref(), window, cx);
         let virtual_scroll =
-            window.use_keyed_state(element_id::scoped(base_id, "virtual-scroll"), cx, |_, _| {
+            element_id::keyed_state(window, cx, base_id, "virtual-scroll", |_, _| {
                 crate::VirtualListHandle::uniform(0)
             });
         let scroll_now = virtual_scroll.read(cx).clone();
@@ -3734,11 +3721,10 @@ impl Table {
         self.virtual_rows
             .as_ref()
             .map(|(count, identity, key_for_row, _)| {
-                let cache = window.use_keyed_state(
-                    element_id::scoped(base_id, "virtual-projection"),
-                    cx,
-                    |_, _| None::<std::sync::Arc<VirtualProjection>>,
-                );
+                let cache =
+                    element_id::keyed_state(window, cx, base_id, "virtual-projection", |_, _| {
+                        None::<std::sync::Arc<VirtualProjection>>
+                    });
                 let cached = cache.read(cx).clone();
                 let tree = self.virtual_tree_metadata.is_some();
                 match cached {
@@ -3856,12 +3842,11 @@ impl Table {
         ) {
             (Some((_, identity, _, _)), Some(_), Some(keys)) if self.row_height.is_none() => {
                 let count = keys.len();
-                let state = window.use_keyed_state(
-                    element_id::scoped(
-                        &element_id::scoped(base_id, "row-heights"),
-                        identity.clone(),
-                    ),
+                let state = element_id::keyed_state(
+                    window,
                     cx,
+                    &element_id::scoped(base_id, "row-heights"),
+                    identity.clone(),
                     |_, _| (Vec::<SharedString>::new(), Vec::<Option<Pixels>>::new()),
                 );
                 if state.read(cx).0.as_slice() != keys.as_slice() {
@@ -3893,18 +3878,16 @@ impl Table {
             (None, Some(estimate), Some((_, identity, _, _))) => {
                 let count = virtual_visible_count + usize::from(self.is_pending);
                 let overdraw = self.max_h.unwrap_or(px(400.)).max(estimate * 3.);
-                let state = window
-                    .use_keyed_state(
-                        element_id::scoped(
-                            &element_id::scoped(base_id, "list-state"),
-                            identity.clone(),
-                        ),
-                        cx,
-                        move |_, _| crate::VirtualListHandle::with_overdraw(count, overdraw),
-                    )
-                    .read(cx)
-                    .list_state()
-                    .clone();
+                let state = element_id::keyed_state(
+                    window,
+                    cx,
+                    &element_id::scoped(base_id, "list-state"),
+                    identity.clone(),
+                    move |_, _| crate::VirtualListHandle::with_overdraw(count, overdraw),
+                )
+                .read(cx)
+                .list_state()
+                .clone();
                 // The loader is the last list item, outside the collection
                 // projection. Preserve the scroll anchor when it appears,
                 // disappears or is replaced by the next page.
@@ -3939,8 +3922,7 @@ impl Table {
                 if column.allows_sorting && sortable {
                     crate::util::tab_stop_handle(id, window, cx)
                 } else {
-                    window
-                        .use_keyed_state(id, cx, |_, cx| cx.focus_handle())
+                    element_id::own_state(window, cx, &id, |_, cx| cx.focus_handle())
                         .read(cx)
                         .clone()
                 }
@@ -6163,18 +6145,16 @@ impl Table {
         let order = frozen_first(&order, &self.columns);
         // The resized and measured widths are stored per display position;
         // when the order changes they move with their columns.
-        let rendered = window.use_keyed_state(
-            element_id::scoped(base_id, "rendered-column-order"),
-            cx,
-            |_, _| (0..n).collect::<Vec<usize>>(),
-        );
+        let rendered =
+            element_id::keyed_state(window, cx, base_id, "rendered-column-order", |_, _| {
+                (0..n).collect::<Vec<usize>>()
+            });
         let previous = rendered.read(cx).clone();
         if previous != order {
             for part in ["resized", "measured-widths"] {
-                let widths =
-                    window.use_keyed_state(element_id::scoped(base_id, part), cx, |_, _| {
-                        Vec::<Option<Pixels>>::new()
-                    });
+                let widths = element_id::keyed_state(window, cx, base_id, part, |_, _| {
+                    Vec::<Option<Pixels>>::new()
+                });
                 widths.update(cx, |values, _| {
                     *values = permute_positions(values, &previous, &order);
                 });
@@ -6213,15 +6193,14 @@ impl Table {
     /// The header row's left edge and each column header's bounds, stored by
     /// the header row's prepaint for the column drag.
     fn header_bounds(base_id: &gpui::ElementId, window: &mut Window, cx: &mut App) -> HeaderBounds {
-        window
-            .use_keyed_state(element_id::scoped(base_id, "header-bounds"), cx, |_, _| {
-                std::rc::Rc::new(std::cell::RefCell::new((
-                    px(0.),
-                    Vec::<gpui::Bounds<Pixels>>::new(),
-                )))
-            })
-            .read(cx)
-            .clone()
+        element_id::keyed_state(window, cx, base_id, "header-bounds", |_, _| {
+            std::rc::Rc::new(std::cell::RefCell::new((
+                px(0.),
+                Vec::<gpui::Bounds<Pixels>>::new(),
+            )))
+        })
+        .read(cx)
+        .clone()
     }
 
     /// Records the header cells' bounds (before the header row takes its id,
@@ -6308,15 +6287,21 @@ impl Table {
         }
         let bounds = Self::header_bounds(base_id, window, cx);
         let drag =
-            window.use_keyed_state(element_id::scoped(base_id, "column-drag"), cx, |_, _| {
-                None::<ColumnDrag>
-            });
+            element_id::keyed_state(
+                window,
+                cx,
+                base_id,
+                "column-drag",
+                |_, _| None::<ColumnDrag>,
+            );
         let own_order = if self.column_reorder.order.is_none() {
-            Some(
-                window.use_keyed_state(element_id::scoped(base_id, "column-order"), cx, |_, _| {
-                    order.as_ref().clone()
-                }),
-            )
+            Some(element_id::keyed_state(
+                window,
+                cx,
+                base_id,
+                "column-order",
+                |_, _| order.as_ref().clone(),
+            ))
         } else {
             None
         };
@@ -6560,13 +6545,15 @@ impl Table {
         let last = order.len() - 1;
         let position = |column: usize| order.iter().position(|c| *c == column);
         let column =
-            window.use_keyed_state(element_id::scoped(base_id, "cell-column"), cx, |_, _| {
-                None::<usize>
-            });
+            element_id::keyed_state(window, cx, base_id, "cell-column", |_, _| None::<usize>);
         let reported =
-            window.use_keyed_state(element_id::scoped(base_id, "cell-reported"), cx, |_, _| {
-                None::<TableCell>
-            });
+            element_id::keyed_state(
+                window,
+                cx,
+                base_id,
+                "cell-reported",
+                |_, _| None::<TableCell>,
+            );
         let seed = match &self.cell_selection.selected {
             Some(prop) => prop.clone(),
             None => self.cell_selection.default.clone(),

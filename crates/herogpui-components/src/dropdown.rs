@@ -659,13 +659,12 @@ impl RenderOnce for Menu {
         // `ElementId` (`{id}-sub-{key}`), which is also the id the child menu
         // renders under. `use_keyed_state` takes `cx` mutably, so it precedes
         // everything that borrows the theme.
-        let submenu_state =
-            window.use_keyed_state(element_id::scoped(&base_id, "submenu"), cx, |_, _| {
-                None::<gpui::ElementId>
-            });
+        let submenu_state = element_id::keyed_state(window, cx, &base_id, "submenu", |_, _| {
+            None::<gpui::ElementId>
+        });
         let mut submenu_open = submenu_state.read(cx).clone();
         let submenu_focus =
-            window.use_keyed_state(element_id::scoped(&base_id, "submenu-focus"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &base_id, "submenu-focus", |_, _| {
                 None::<crate::list_core::OpenFocus>
             });
         // The open strategy the trigger left for this open, if any: `Some` is
@@ -691,12 +690,11 @@ impl RenderOnce for Menu {
         // The keyboard's own state: which row it is on, the handle that receives
         // the keys, and the letters typed so far.
         let focus_handle = self.focus_handle.clone().unwrap_or_else(|| {
-            window
-                .use_keyed_state(element_id::scoped(&base_id, "focus"), cx, |_, cx| {
-                    cx.focus_handle().tab_stop(true)
-                })
-                .read(cx)
-                .clone()
+            element_id::keyed_state(window, cx, &base_id, "focus", |_, cx| {
+                cx.focus_handle().tab_stop(true)
+            })
+            .read(cx)
+            .clone()
         });
         // The keyboard's cursor is the shared list core's keyed cursor: it
         // holds the focused item's *key*, so it follows the item across a
@@ -706,10 +704,9 @@ impl RenderOnce for Menu {
         // `.dropdown__popover` is `overflow-y-auto`, and React Aria keeps the
         // focused row in view. `use_keyed_state` takes `cx` mutably, so the
         // handle precedes the theme.
-        let menu_scroll =
-            window.use_keyed_state(element_id::scoped(&base_id, "scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            });
+        let menu_scroll = element_id::keyed_state(window, cx, &base_id, "scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        });
         let menu_scroll_now = menu_scroll.read(cx).clone();
         // The menu does not wrap its arrows and pages to the enabled ends;
         // its letters typeahead through the shared buffer.
@@ -752,7 +749,7 @@ impl RenderOnce for Menu {
         // hands the focus back to the trigger -- is keyboard-driven again.
         let autofocus = element_id::scoped(&base_id, "autofocus");
         if self.exiting {
-            let done = window.use_keyed_state(autofocus, cx, |_, _| false);
+            let done = element_id::own_state(window, cx, &autofocus, |_, _| false);
             done.update(cx, |d, _| *d = false);
             // A trigger toggle or a controlled close shuts the menu without
             // running `dismiss`, so an open child would paint full-size
@@ -859,12 +856,11 @@ impl RenderOnce for Menu {
             .iter()
             .map(|item| match item {
                 MenuItem::Item { key, submenu, .. } if !submenu.is_empty() => {
-                    Some(window.use_keyed_state(
-                        element_id::scoped(
-                            &element_id::scoped(&element_id::scoped(&base_id, "item"), key.clone()),
-                            "bounds",
-                        ),
+                    Some(element_id::keyed_state(
+                        window,
                         cx,
+                        &element_id::scoped(&element_id::scoped(&base_id, "item"), key.clone()),
+                        "bounds",
                         |_, _| None::<Bounds<Pixels>>,
                     ))
                 }
@@ -2206,34 +2202,28 @@ impl RenderOnce for Dropdown {
             is_open,
             !cx.reduce_motion(),
         );
-        let focus_first = window.use_keyed_state(
-            element_id::scoped(&wrap_base_id, "focus-first"),
-            cx,
-            |_, _| None::<crate::list_core::OpenFocus>,
-        );
+        let focus_first =
+            element_id::keyed_state(window, cx, &wrap_base_id, "focus-first", |_, _| {
+                None::<crate::list_core::OpenFocus>
+            });
 
         // `trigger="longPress"` needs to know whether the button is still down
         // when the timer fires, so the press is a piece of state rather than a
         // local.
-        let holding =
-            window.use_keyed_state(element_id::scoped(&wrap_base_id, "holding"), cx, |_, _| {
-                false
-            });
+        let holding = element_id::keyed_state(window, cx, &wrap_base_id, "holding", |_, _| false);
 
         // Keep a non-tab-stop fallback for custom triggers with no focusable child.
-        let trigger_focus = window.use_keyed_state(
-            element_id::scoped(&wrap_base_id, "trigger-focus"),
-            cx,
-            |_, cx| cx.focus_handle(),
-        );
+        let trigger_focus =
+            element_id::keyed_state(window, cx, &wrap_base_id, "trigger-focus", |_, cx| {
+                cx.focus_handle()
+            });
         let trigger_handle = trigger_focus.read(cx).clone();
         // Capture the actual opening button before Menu takes focus. Focusing
         // only its wrapper loses the button's focus ring and accessible focus.
         // Never borrow an unrelated control on a programmatic open.
-        let opener =
-            window.use_keyed_state(element_id::scoped(&wrap_base_id, "opener"), cx, |_, _| {
-                None::<gpui::WeakFocusHandle>
-            });
+        let opener = element_id::keyed_state(window, cx, &wrap_base_id, "opener", |_, _| {
+            None::<gpui::WeakFocusHandle>
+        });
         if !is_open {
             if opener.read(cx).is_some() {
                 opener.update(cx, |saved, _| *saved = None);
@@ -2243,12 +2233,10 @@ impl RenderOnce for Dropdown {
                 opener.update(cx, |saved, _| *saved = Some(child.downgrade()));
             }
         }
-        let anchor_bounds = window
-            .use_keyed_state(
-                element_id::scoped(&wrap_base_id, "anchor-bounds"),
-                cx,
-                |_, _| std::rc::Rc::new(std::cell::Cell::new(None::<Bounds<Pixels>>)),
-            )
+        let anchor_bounds =
+            element_id::keyed_state(window, cx, &wrap_base_id, "anchor-bounds", |_, _| {
+                std::rc::Rc::new(std::cell::Cell::new(None::<Bounds<Pixels>>))
+            })
             .read(cx)
             .clone();
         let mut trigger_wrap = gpui::div()

@@ -2133,20 +2133,16 @@ impl RenderOnce for Input {
         // measured against something. `use_keyed_state` takes `cx` mutably, so
         // it precedes the theme.
         let text_origin =
-            window.use_keyed_state(element_id::scoped(&base_id, "text-origin"), cx, |_, _| {
-                None::<Pixels>
-            });
+            element_id::keyed_state(window, cx, &base_id, "text-origin", |_, _| None::<Pixels>);
         // The same trick for a wrapped body, one entry per paragraph.
         let paragraph_bounds =
-            window.use_keyed_state(element_id::scoped(&base_id, "paragraphs"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &base_id, "paragraphs", |_, _| {
                 Vec::<gpui::Bounds<Pixels>>::new()
             });
         let resize = (self.use_textarea_theme && self.textarea_resizable).then(|| {
-            window.use_keyed_state(
-                element_id::scoped(&base_id, "textarea-resize"),
-                cx,
-                |_, _| crate::textarea::Resize::default(),
-            )
+            element_id::keyed_state(window, cx, &base_id, "textarea-resize", |_, _| {
+                crate::textarea::Resize::default()
+            })
         });
         // The font the field draws with, captured here: at event time the text
         // style stack is empty and the shaping would use the wrong face.

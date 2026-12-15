@@ -257,13 +257,10 @@ impl RenderOnce for Toolbar {
             .id
             .clone()
             .unwrap_or_else(|| ElementId::Name("toolbar-focus".into()));
-        let scope = window
-            .use_keyed_state(element_id::scoped(&base, "scope"), cx, |_, cx| {
-                cx.focus_handle()
-            })
+        let scope = element_id::keyed_state(window, cx, &base, "scope", |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
-        let edge = window.use_keyed_state(element_id::scoped(&base, "edge"), cx, |_, _| {
+        let edge = element_id::keyed_state(window, cx, &base, "edge", |_, _| {
             ToolbarFocusEdge::default()
         });
 

@@ -78,13 +78,11 @@ fn progress_bar_motion(
     window: &mut Window,
     cx: &mut App,
 ) -> ProgressBarMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, "fill-motion"), cx, |_, _| {
-        ProgressBarMotion {
-            target,
-            generation: 0,
-            from: target,
-            width: std::rc::Rc::new(std::cell::Cell::new(target)),
-        }
+    let state = element_id::keyed_state(window, cx, id, "fill-motion", |_, _| ProgressBarMotion {
+        target,
+        generation: 0,
+        from: target,
+        width: std::rc::Rc::new(std::cell::Cell::new(target)),
     });
     let mut current = state.read(cx).clone();
     if current.retarget(target, animate) {
@@ -806,11 +804,9 @@ impl RenderOnce for ProgressCircle {
             ),
         };
         let continuity = signature_id.as_ref().map(|signature| {
-            window.use_keyed_state(
-                element_id::scoped(signature, "last-fraction"),
-                cx,
-                |_, _| std::cell::Cell::new(f32::NAN),
-            )
+            element_id::keyed_state(window, cx, signature, "last-fraction", |_, _| {
+                std::cell::Cell::new(f32::NAN)
+            })
         });
         let seed = continuity
             .as_ref()

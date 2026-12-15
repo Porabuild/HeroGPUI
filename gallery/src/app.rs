@@ -920,7 +920,10 @@ impl Render for Gallery {
         ] {
             let active = active_root == target;
             let mut tab = gpui::div()
-                .id(gpui::ElementId::Name(format!("docs-tab-{target:?}").into()))
+                .id(herogpui_core::element_id::scoped(
+                    &gpui::ElementId::from("docs-tab"),
+                    format!("{target:?}"),
+                ))
                 .h_full()
                 .px(px(4.))
                 .border_b_2()
@@ -1006,7 +1009,10 @@ impl Render for Gallery {
             for item in section.items {
                 let active = self.page == item;
                 let mut row = gpui::div()
-                    .id(gpui::ElementId::Name(format!("nav-{item:?}").into()))
+                    .id(herogpui_core::element_id::scoped(
+                        &gpui::ElementId::from("nav"),
+                        format!("{item:?}"),
+                    ))
                     .px(px(10.))
                     .py(px(5.))
                     .rounded(px(6.))

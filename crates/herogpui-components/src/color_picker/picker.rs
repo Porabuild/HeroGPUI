@@ -146,7 +146,7 @@ impl RenderOnce for ColorPicker {
             util::tab_stop_handle(element_id::scoped(&self.id, "picker-focus"), window, cx);
         // Only the `debug_selector` spelling the smoke tests query on; every
         // element id below scopes off `self.id` structurally instead.
-        let base = format!("{:?}", self.id);
+        let base = self.id.to_string();
         let overlay_open = is_open && !self.is_disabled;
         let (phase, dismissal_token) = util::overlay_scope(
             window,
@@ -173,15 +173,14 @@ impl RenderOnce for ColorPicker {
                 }
             }
         });
-        let panel_state =
-            window.use_keyed_state(element_id::scoped(&self.id, "panel-scroll"), cx, |_, cx| {
-                (
-                    gpui::ScrollHandle::new(),
-                    std::array::from_fn::<_, 3, _>(|_| cx.focus_handle()),
-                    None::<usize>,
-                    None::<gpui::WeakFocusHandle>,
-                )
-            });
+        let panel_state = element_id::keyed_state(window, cx, &self.id, "panel-scroll", |_, cx| {
+            (
+                gpui::ScrollHandle::new(),
+                std::array::from_fn::<_, 3, _>(|_| cx.focus_handle()),
+                None::<usize>,
+                None::<gpui::WeakFocusHandle>,
+            )
+        });
         let (panel_scroll, child_focus, reveal_focus) =
             panel_state.update(cx, |(scroll, scopes, previous, last_focus), cx| {
                 let mut reveal = false;
@@ -217,16 +216,14 @@ impl RenderOnce for ColorPicker {
         // requested placement and the resolved physical side in keyed state
         // so a resize, flip, or initially-open mount can rebuild the motion
         // with the side that is actually on screen.
-        let requested_placement = window.use_keyed_state(
-            element_id::scoped(&self.id, "requested-placement"),
-            cx,
-            |_, _| self.placement,
-        );
-        let resolved_placement = window.use_keyed_state(
-            element_id::scoped(&self.id, "resolved-placement"),
-            cx,
-            |_, _| Rc::new(Cell::new(None::<Placement>)),
-        );
+        let requested_placement =
+            element_id::keyed_state(window, cx, &self.id, "requested-placement", |_, _| {
+                self.placement
+            });
+        let resolved_placement =
+            element_id::keyed_state(window, cx, &self.id, "resolved-placement", |_, _| {
+                Rc::new(Cell::new(None::<Placement>))
+            });
         let placement_changed = *requested_placement.read(cx) != self.placement;
         if placement_changed {
             requested_placement.update(cx, |placement, _| *placement = self.placement);
@@ -235,8 +232,8 @@ impl RenderOnce for ColorPicker {
         let resolved_placement = resolved_placement.read(cx).clone();
         let entry_placement = resolved_placement.get().unwrap_or(self.placement);
 
-        let anchor_bounds = window
-            .use_keyed_state(element_id::scoped(&self.id, "anchor-bounds"), cx, |_, _| {
+        let anchor_bounds =
+            element_id::keyed_state(window, cx, &self.id, "anchor-bounds", |_, _| {
                 Rc::new(Cell::new(None::<Bounds<Pixels>>))
             })
             .read(cx)

@@ -468,17 +468,12 @@ impl RenderOnce for Sidebar {
         let base = self.id.clone();
         let selector = selector_base(&base);
         let disabled = self.is_disabled;
-        let focus = window
-            .use_keyed_state(element_id::scoped(&base, "focus"), cx, |_, cx| {
-                cx.focus_handle()
-            })
+        let focus = element_id::keyed_state(window, cx, &base, "focus", |_, cx| cx.focus_handle())
             .read(cx)
             .clone()
             .tab_stop(!disabled);
-        let cursor = window.use_keyed_state(element_id::scoped(&base, "cursor"), cx, |_, _| {
-            None::<CursorKey>
-        });
-        let typed = window.use_keyed_state(element_id::scoped(&base, "typed"), cx, |_, _| {
+        let cursor = element_id::keyed_state(window, cx, &base, "cursor", |_, _| None::<CursorKey>);
+        let typed = element_id::keyed_state(window, cx, &base, "typed", |_, _| {
             crate::list_nav::Typeahead::default()
         });
         let (active, active_own) = util::controlled(

@@ -295,9 +295,8 @@ impl RenderOnce for HoverCard {
                 .children(self.children)
                 .into_any_element();
         }
-        let state = window.use_keyed_state(element_id::scoped(&base, "hover"), cx, |_, _| {
-            HoverCardState::default()
-        });
+        let state =
+            element_id::keyed_state(window, cx, &base, "hover", |_, _| HoverCardState::default());
         let (open, own) = util::controlled(
             window,
             cx,
@@ -310,20 +309,18 @@ impl RenderOnce for HoverCard {
             own,
             on_open_change: self.on_open_change.clone(),
         };
-        let trigger_bounds = window
-            .use_keyed_state(element_id::scoped(&base, "trigger-bounds"), cx, |_, _| {
+        let trigger_bounds =
+            element_id::keyed_state(window, cx, &base, "trigger-bounds", |_, _| {
                 Rc::new(Cell::new(None::<Bounds<Pixels>>))
             })
             .read(cx)
             .clone();
         // Not a tab stop: the caller's trigger is the stop, and this handle
         // only answers whether the focus is inside it.
-        let wrap_focus = window
-            .use_keyed_state(element_id::scoped(&base, "wrap-focus"), cx, |_, cx| {
-                cx.focus_handle()
-            })
-            .read(cx)
-            .clone();
+        let wrap_focus =
+            element_id::keyed_state(window, cx, &base, "wrap-focus", |_, cx| cx.focus_handle())
+                .read(cx)
+                .clone();
 
         // Keyboard focus opens at once and its departure closes, observed at
         // render time the way the Tooltip observes it: a focus move always

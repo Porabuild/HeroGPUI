@@ -324,7 +324,7 @@ pub(crate) fn left_focus<V: Clone + PartialEq + 'static>(
     window: &mut Window,
     cx: &mut App,
 ) -> Option<V> {
-    let held = window.use_keyed_state(id, cx, |_, _| None::<V>);
+    let held = herogpui_core::element_id::own_state(window, cx, &id, |_, _| None::<V>);
     if focus_within {
         if held.read(cx).is_none() {
             // Focus gained: remember the value — the blur below commits only

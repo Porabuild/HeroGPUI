@@ -510,16 +510,14 @@ impl RenderOnce for DatePicker {
         self.form_state.borrow_mut().value =
             crate::form::FormValue::Text(selected_text.clone().into());
         let initial_text = selected_text.clone();
-        let field_state = window
-            .use_keyed_state(
-                element_id::scoped(&base_id, "field-state"),
-                cx,
-                move |_, cx| cx.new(|cx| crate::input::InputState::with_value(cx, initial_text)),
-            )
+        let field_state =
+            element_id::keyed_state(window, cx, &base_id, "field-state", move |_, cx| {
+                cx.new(|cx| crate::input::InputState::with_value(cx, initial_text))
+            })
             .read(cx)
             .clone();
         *self.form_field_state.borrow_mut() = Some(field_state.clone());
-        let field_sync = window.use_keyed_state(element_id::scoped(&base_id, "field-sync"), cx, {
+        let field_sync = element_id::keyed_state(window, cx, &base_id, "field-sync", {
             let selected_text = selected_text.clone();
             move |_, _| selected_text
         });
@@ -529,11 +527,8 @@ impl RenderOnce for DatePicker {
         // already parse to it, the field holds stale text — replace it. A
         // typed date that *became* the selection parses back to `selected`,
         // so the user's own text is never rewritten.
-        let last_selected = window.use_keyed_state(
-            element_id::scoped(&base_id, "last-selected"),
-            cx,
-            move |_, _| selected,
-        );
+        let last_selected =
+            element_id::keyed_state(window, cx, &base_id, "last-selected", move |_, _| selected);
         let mut field_value = field_state.read(cx).value().to_owned();
         if *last_selected.read(cx) != selected {
             let (field_parsed, _) = parse_value(&field_value);
@@ -591,7 +586,7 @@ impl RenderOnce for DatePicker {
         );
         let field_invalid = field_validity.is_invalid;
         let validation_display =
-            window.use_keyed_state(element_id::scoped(&base_id, "validation"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &base_id, "validation", |_, _| {
                 crate::validation::ValidationDisplay::default()
             });
         validation_display.update(cx, |d, _| d.sync(pending));
@@ -663,12 +658,10 @@ impl RenderOnce for DatePicker {
             }));
         }
         if let Some(render) = self.content.clone() {
-            let content_scope = window
-                .use_keyed_state(
-                    element_id::scoped(&base_id, "content-focus"),
-                    cx,
-                    |_, cx| cx.focus_handle().tab_stop(false),
-                )
+            let content_scope =
+                element_id::keyed_state(window, cx, &base_id, "content-focus", |_, cx| {
+                    cx.focus_handle().tab_stop(false)
+                })
                 .read(cx)
                 .clone();
             let is_focus_within = content_scope.contains_focused(window, cx);
@@ -702,16 +695,14 @@ impl RenderOnce for DatePicker {
         // The positioner discovers a viewport flip during prepaint. Keep the
         // requested and resolved sides in keyed state so the next render's
         // entry animation follows the physical side that is actually painted.
-        let requested_placement = window.use_keyed_state(
-            element_id::scoped(&base_id, "requested-placement"),
-            cx,
-            |_, _| self.placement,
-        );
-        let resolved_placement = window.use_keyed_state(
-            element_id::scoped(&base_id, "resolved-placement"),
-            cx,
-            |_, _| Rc::new(Cell::new(None::<crate::popover::PopoverPlacement>)),
-        );
+        let requested_placement =
+            element_id::keyed_state(window, cx, &base_id, "requested-placement", |_, _| {
+                self.placement
+            });
+        let resolved_placement =
+            element_id::keyed_state(window, cx, &base_id, "resolved-placement", |_, _| {
+                Rc::new(Cell::new(None::<crate::popover::PopoverPlacement>))
+            });
         if *requested_placement.read(cx) != self.placement {
             requested_placement.update(cx, |placement, _| *placement = self.placement);
             resolved_placement.read(cx).set(None);
@@ -734,8 +725,7 @@ impl RenderOnce for DatePicker {
             });
         let trigger_focus =
             crate::util::tab_stop_handle(element_id::scoped(&base_id, "trigger-focus"), window, cx);
-        let initiator =
-            window.use_keyed_state(element_id::scoped(&base_id, "initiator"), cx, |_, _| 0usize);
+        let initiator = element_id::keyed_state(window, cx, &base_id, "initiator", |_, _| 0usize);
         let trigger_pressed = Rc::new(Cell::new(false));
 
         let open_own_keys = open_own.clone();
@@ -932,8 +922,8 @@ impl RenderOnce for DatePicker {
             })
             .w_full()
             .child(date_field);
-        let anchor_bounds = window
-            .use_keyed_state(element_id::scoped(&base_id, "anchor-bounds"), cx, |_, _| {
+        let anchor_bounds =
+            element_id::keyed_state(window, cx, &base_id, "anchor-bounds", |_, _| {
                 Rc::new(Cell::new(None::<gpui::Bounds<Pixels>>))
             })
             .read(cx)

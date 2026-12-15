@@ -409,7 +409,7 @@ fn select_and_input_theme_heights_resolve_live(cx: &mut TestAppContext) {
         ),
     );
     assert_eq!(
-        cx.debug_bounds("select-trigger-Name(\"theme-sel\")")
+        cx.debug_bounds("select-trigger-theme-sel")
             .unwrap()
             .size
             .height,
@@ -419,7 +419,7 @@ fn select_and_input_theme_heights_resolve_live(cx: &mut TestAppContext) {
 
     restore_stock(cx);
     assert_eq!(
-        cx.debug_bounds("select-trigger-Name(\"theme-sel\")")
+        cx.debug_bounds("select-trigger-theme-sel")
             .unwrap()
             .size
             .height,
@@ -806,7 +806,7 @@ fn tabs_theme_defaults_recipes_and_instance_overrides(cx: &mut TestAppContext) {
         )
     });
     let recipe_ind = vcx
-        .debug_bounds("Name(\"tabs-recipe\")-indicator")
+        .debug_bounds("tabs-recipe-indicator")
         .expect("recipe indicator bounds");
     let rec_ind_quad = quads
         .iter()
@@ -825,7 +825,7 @@ fn tabs_theme_defaults_recipes_and_instance_overrides(cx: &mut TestAppContext) {
     );
 
     let ovr_ind = vcx
-        .debug_bounds("Name(\"tabs-override\")-indicator")
+        .debug_bounds("tabs-override-indicator")
         .expect("override indicator bounds");
     let ovr_ind_quad = quads
         .iter()

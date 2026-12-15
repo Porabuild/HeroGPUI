@@ -535,9 +535,12 @@ impl Gallery {
                     gpui::div().flex().items_center().gap(px(24.)).children(
                         [(Size::Sm, 40.), (Size::Md, 60.), (Size::Lg, 80.)]
                             .map(|(size, value)| {
-                                let key = format!("progress-circle-size-{size:?}");
-                                specimen_body(&key, h::ProgressCircle::new()
-                                    .id(SharedString::from(key.clone()))
+                                let id = herogpui_core::element_id::scoped(
+                                    &gpui::ElementId::from("progress-circle-size"),
+                                    format!("{size:?}"),
+                                );
+                                specimen_body(&id.to_string(), h::ProgressCircle::new()
+                                    .id(id)
                                     .aria_label("Loading")
                                     .value(value)
                                     .size(size)
@@ -549,9 +552,12 @@ impl Gallery {
                     "Colors",
                     gpui::div().flex().items_center().gap(px(24.)).children(
                         Color::ALL.iter().map(|c| {
-                            let key = format!("progress-circle-color-{c:?}");
-                            specimen_body(&key, h::ProgressCircle::new()
-                                .id(SharedString::from(key.clone()))
+                            let id = herogpui_core::element_id::scoped(
+                                &gpui::ElementId::from("progress-circle-color"),
+                                format!("{c:?}"),
+                            );
+                            specimen_body(&id.to_string(), h::ProgressCircle::new()
+                                .id(id)
                                 .aria_label(c.label())
                                 .value(60.)
                                 .color(*c)
@@ -582,7 +588,10 @@ impl Gallery {
                         [(Size::Sm, "Thin circle", 2.), (Size::Md, "Default circle", 4.), (Size::Lg, "Thick circle", 6.)]
                             .map(|(key, label, width)| {
                                 let ring = h::ProgressCircle::new()
-                                    .id(SharedString::from(format!("progress-svg-{key:?}")))
+                                    .id(herogpui_core::element_id::scoped(
+                                        &gpui::ElementId::from("progress-svg"),
+                                        format!("{key:?}"),
+                                    ))
                                     .aria_label(label)
                                     .value(60.)
                                     .stroke_width(width);

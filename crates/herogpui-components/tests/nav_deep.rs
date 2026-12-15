@@ -1658,13 +1658,13 @@ fn breadcrumbs_row_geometry_matches_v3_metrics(cx: &mut TestAppContext) {
     let w_deploy =
         cx.update(|window, _| text_width(window.text_system(), "Deploy", 14.0, FontWeight::MEDIUM));
     let first = cx
-        .debug_bounds("Name(\"bc-geom\")-item-0")
+        .debug_bounds("bc-geom-item-0")
         .expect("the first item row must be laid out");
     let second = cx
-        .debug_bounds("Name(\"bc-geom\")-item-1")
+        .debug_bounds("bc-geom-item-1")
         .expect("the second item row must be laid out");
     let current = cx
-        .debug_bounds("Name(\"bc-geom\")-item-2")
+        .debug_bounds("bc-geom-item-2")
         .expect("the current item row must be laid out");
 
     assert!(
@@ -1716,10 +1716,10 @@ fn breadcrumbs_rows_do_not_shrink_or_wrap_in_a_narrow_parent(cx: &mut TestAppCon
     let w_deploy =
         cx.update(|window, _| text_width(window.text_system(), "Deploy", 14.0, FontWeight::MEDIUM));
     let first = cx
-        .debug_bounds("Name(\"bc-narrow\")-item-0")
+        .debug_bounds("bc-narrow-item-0")
         .expect("the first row must be laid out");
     let second = cx
-        .debug_bounds("Name(\"bc-narrow\")-item-1")
+        .debug_bounds("bc-narrow-item-1")
         .expect("the second row must be laid out");
 
     assert!(
@@ -1775,12 +1775,12 @@ fn breadcrumbs_custom_separator_renders_per_item_in_the_slot(cx: &mut TestAppCon
     let w_build =
         cx.update(|window, _| text_width(window.text_system(), "Build", 14.0, FontWeight::MEDIUM));
     let first = cx
-        .debug_bounds("Name(\"bc-sep\")-item-0")
+        .debug_bounds("bc-sep-item-0")
         .expect("the first item row must be laid out");
     let slot = cx
-        .debug_bounds("Name(\"bc-sep\")-separator-0")
+        .debug_bounds("bc-sep-separator-0")
         .expect("the custom separator must paint in its slot");
-    let second_slot = cx.debug_bounds("Name(\"bc-sep\")-separator-1");
+    let second_slot = cx.debug_bounds("bc-sep-separator-1");
 
     assert!(
         (f32::from(slot.size.width) - 12.).abs() < 1.
@@ -1797,7 +1797,7 @@ fn breadcrumbs_custom_separator_renders_per_item_in_the_slot(cx: &mut TestAppCon
         "the second non-current crumb must get its own separator instance"
     );
     assert!(
-        cx.debug_bounds("Name(\"bc-sep\")-separator-2").is_none(),
+        cx.debug_bounds("bc-sep-separator-2").is_none(),
         "the current (last) crumb must get no separator"
     );
 

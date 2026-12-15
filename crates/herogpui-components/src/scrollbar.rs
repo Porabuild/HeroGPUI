@@ -196,9 +196,8 @@ impl RenderOnce for Scrollbar {
         } else {
             f32::from(handle.offset().y)
         };
-        let state = window.use_keyed_state(element_id::scoped(&self.id, "bar"), cx, |_, _| {
-            BarState::default()
-        });
+        let state =
+            element_id::keyed_state(window, cx, &self.id, "bar", |_, _| BarState::default());
         let snapshot = state.read(cx).clone();
         if (snapshot.last_offset - offset).abs() > 0.5 {
             state.update(cx, |s, _| {

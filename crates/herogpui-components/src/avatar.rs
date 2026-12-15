@@ -605,7 +605,7 @@ impl RenderOnce for Avatar {
         // image latches must reset when an image is removed and later re-added
         // with the same source, while the mounted fallback timer survives.
         let key = element_id::scoped(&self.id, "image");
-        let state = window.use_keyed_state(key, cx, |_, _| AvatarImageState::default());
+        let state = element_id::own_state(window, cx, &key, |_, _| AvatarImageState::default());
         let source = self.source;
         let identity = source
             .as_ref()

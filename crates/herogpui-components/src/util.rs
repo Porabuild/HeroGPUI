@@ -1004,14 +1004,11 @@ pub fn panel_restore_focus(
     cx: &mut App,
     base: &gpui::ElementId,
 ) -> gpui::FocusHandle {
-    window
-        .use_keyed_state(
-            element_id::scoped(base, "panel-restore-focus"),
-            cx,
-            |_, cx| cx.focus_handle(),
-        )
-        .read(cx)
-        .clone()
+    element_id::keyed_state(window, cx, base, "panel-restore-focus", |_, cx| {
+        cx.focus_handle()
+    })
+    .read(cx)
+    .clone()
 }
 
 pub fn panel_focus(
@@ -1020,14 +1017,11 @@ pub fn panel_focus(
     base: &gpui::ElementId,
     open: bool,
 ) -> gpui::FocusHandle {
-    let held = window.use_keyed_state(element_id::scoped(base, "panel-focus"), cx, |_, cx| {
-        cx.focus_handle()
-    });
+    let held = element_id::keyed_state(window, cx, base, "panel-focus", |_, cx| cx.focus_handle());
     let handle = held.read(cx).clone();
-    let state =
-        window.use_keyed_state(element_id::scoped(base, "panel-focus-state"), cx, |_, _| {
-            PanelFocusState::default()
-        });
+    let state = element_id::keyed_state(window, cx, base, "panel-focus-state", |_, _| {
+        PanelFocusState::default()
+    });
     let current = state.read(cx).clone();
 
     if open && !current.was_open {
@@ -1110,24 +1104,19 @@ pub fn on_focus_leave(
     active: bool,
     leave: impl Fn(&mut gpui::Window, &mut App) + 'static,
 ) -> FocusLeave {
-    let held_scope = window.use_keyed_state(
-        element_id::scoped(base, "close-on-blur-scope"),
-        cx,
-        |_, cx| cx.focus_handle().tab_stop(false),
-    );
+    let held_scope = element_id::keyed_state(window, cx, base, "close-on-blur-scope", |_, cx| {
+        cx.focus_handle().tab_stop(false)
+    });
     let scope = held_scope.read(cx).clone();
     // Storing the subscription is arming; dropping it is disarming. The
     // `Option` slot flips either way without subscribing twice.
-    let subscription = window.use_keyed_state(
-        element_id::scoped(base, "close-on-blur-subscription"),
-        cx,
-        |_, _| None::<gpui::Subscription>,
-    );
-    let state = window.use_keyed_state(
-        element_id::scoped(base, "close-on-blur-state"),
-        cx,
-        |_, _| CloseOnBlurState::default(),
-    );
+    let subscription =
+        element_id::keyed_state(window, cx, base, "close-on-blur-subscription", |_, _| {
+            None::<gpui::Subscription>
+        });
+    let state = element_id::keyed_state(window, cx, base, "close-on-blur-state", |_, _| {
+        CloseOnBlurState::default()
+    });
     let armed = subscription.read(cx).is_some();
     // Both observation legs hand the same closer out; gpui runs single-threaded,
     // so an `Rc` shares it without asking the closure to be `Clone`.
@@ -1212,7 +1201,7 @@ pub fn focus_once(
     key: impl Into<gpui::ElementId>,
     handle: &gpui::FocusHandle,
 ) {
-    let done = window.use_keyed_state(key.into(), cx, |_, _| false);
+    let done = element_id::own_state(window, cx, &key.into(), |_, _| false);
     if !*done.read(cx) {
         window.focus(handle, cx);
         done.update(cx, |d, _| *d = true);
@@ -1275,7 +1264,7 @@ pub fn overlay_scope_with_exit(
     let keep_exiting = keep_exiting && !ActiveTheme::reduce_motion(cx);
     let key = key.into();
     let window_id = window.window_handle().window_id();
-    let registration = window.use_keyed_state(key, cx, |_, _| OverlayRegistration {
+    let registration = element_id::own_state(window, cx, &key, |_, _| OverlayRegistration {
         window_id,
         order: 0,
         phase: OverlayPhase::Closed,
@@ -1411,7 +1400,7 @@ fn retained_phase(
 ) -> OverlayPhase {
     let key = key.into();
     let keep_exiting = keep_exiting && !ActiveTheme::reduce_motion(cx);
-    let held = window.use_keyed_state(key, cx, |_, _| PhaseState::default());
+    let held = element_id::own_state(window, cx, &key, |_, _| PhaseState::default());
     let current = *held.read(cx);
 
     if is_open {
@@ -1471,7 +1460,7 @@ pub fn seed_once(
     key: impl Into<gpui::ElementId>,
     apply: impl FnOnce(&mut App),
 ) {
-    let done = window.use_keyed_state(key.into(), cx, |_, _| false);
+    let done = element_id::own_state(window, cx, &key.into(), |_, _| false);
     if !*done.read(cx) {
         done.update(cx, |d, _| *d = true);
         apply(cx);
@@ -1501,7 +1490,7 @@ where
         // The caller drives it; nothing to remember.
         Some(v) => (v, None),
         None => {
-            let held = window.use_keyed_state(key.into(), cx, move |_, _| default);
+            let held = element_id::own_state(window, cx, &key.into(), move |_, _| default);
             let current = held.read(cx).clone();
             (current, Some(held))
         }
@@ -1742,7 +1731,7 @@ pub(crate) fn begin_keyboard_press(
 /// the last frame recorded, which is why this is a piece of state rather than a
 /// question asked during layout.
 pub fn interaction(id: gpui::ElementId, window: &mut gpui::Window, cx: &mut App) -> Interaction {
-    window.use_keyed_state(id, cx, |_, _| (false, false))
+    element_id::own_state(window, cx, &id, |_, _| (false, false))
 }
 
 /// Wires the hover and press handlers that keep an [`Interaction`] current.
@@ -1912,9 +1901,10 @@ pub fn app_focus_root<T>(el: T, window: &mut gpui::Window, cx: &mut App) -> T
 where
     T: InteractiveElement,
 {
-    let state = window.use_keyed_state(
-        gpui::ElementId::Name("herogpui-focus-root".into()),
+    let state = element_id::own_state(
+        window,
         cx,
+        &gpui::ElementId::Name("herogpui-focus-root".into()),
         |window, cx| {
             let handle = cx.focus_handle();
             let on_focus_out = cx.on_focus_out(&handle, window, |_, _, window, cx| {
@@ -1990,8 +1980,7 @@ pub fn tab_stop_handle(
     window: &mut gpui::Window,
     cx: &mut App,
 ) -> gpui::FocusHandle {
-    window
-        .use_keyed_state(id, cx, |_, cx| cx.focus_handle().tab_stop(true))
+    element_id::own_state(window, cx, &id, |_, cx| cx.focus_handle().tab_stop(true))
         .read(cx)
         .clone()
 }

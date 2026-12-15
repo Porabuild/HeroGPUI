@@ -958,14 +958,12 @@ impl Autocomplete {
         // `overflow-y-auto`. The virtual list has its own handle kind, a
         // scrolling div the other. `use_keyed_state` takes `cx` mutably, so both
         // precede the theme tokens.
-        let list_scroll =
-            window.use_keyed_state(element_id::scoped(base_id, "list-scroll"), cx, |_, _| {
-                gpui::UniformListScrollHandle::new()
-            });
-        let panel_scroll =
-            window.use_keyed_state(element_id::scoped(base_id, "panel-scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            });
+        let list_scroll = element_id::keyed_state(window, cx, base_id, "list-scroll", |_, _| {
+            gpui::UniformListScrollHandle::new()
+        });
+        let panel_scroll = element_id::keyed_state(window, cx, base_id, "panel-scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        });
         let list_scroll_now = list_scroll.read(cx).clone();
         let panel_scroll_now = panel_scroll.read(cx).clone();
         // The list's shared navigation core. Autocomplete is the one popup
@@ -991,18 +989,13 @@ impl Autocomplete {
         // v3 writes `<SearchField autoFocus>` inside `Autocomplete.Filter`, so
         // the query field takes the focus as the popover opens -- once per
         // opening, or it would take the focus back on every frame.
-        let autofocused =
-            window.use_keyed_state(element_id::scoped(base_id, "autofocus"), cx, |_, _| false);
+        let autofocused = element_id::keyed_state(window, cx, base_id, "autofocus", |_, _| false);
         // SearchField's text callback and the bubbling key event cooperate to
         // classify the pending edit; see the block after `matches` below.
         let query_edit =
-            window.use_keyed_state(element_id::scoped(base_id, "query-edit"), cx, |_, _| {
-                None::<bool>
-            });
+            element_id::keyed_state(window, cx, base_id, "query-edit", |_, _| None::<bool>);
         let plain_edit_key =
-            window.use_keyed_state(element_id::scoped(base_id, "plain-edit-key"), cx, |_, _| {
-                false
-            });
+            element_id::keyed_state(window, cx, base_id, "plain-edit-key", |_, _| false);
         let clear = self.clear_state(base_id, window, cx);
         let search_focus = self.state.read(cx).focus_handle.clone();
         if open && !*autofocused.read(cx) {
@@ -1078,8 +1071,8 @@ impl Autocomplete {
             plain_edit_key.update(cx, |v, _| *v = false);
         }
 
-        let anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>> = window
-            .use_keyed_state(element_id::scoped(base_id, "anchor-bounds"), cx, |_, _| {
+        let anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>> =
+            element_id::keyed_state(window, cx, base_id, "anchor-bounds", |_, _| {
                 Rc::new(Cell::new(None))
             })
             .read(cx)
@@ -1254,10 +1247,9 @@ impl Autocomplete {
         // what an empty query means, and its configuration cannot join a
         // cache key — its results are never cached and it only runs while the
         // matches are consumed.
-        let matches_cache =
-            window.use_keyed_state(element_id::scoped(base_id, "matches"), cx, |_, _| {
-                MatchesCache::default()
-            });
+        let matches_cache = element_id::keyed_state(window, cx, base_id, "matches", |_, _| {
+            MatchesCache::default()
+        });
         let consume_matches = overlay_active || query_edit.read(cx).is_some();
         let matches: Rc<[PickerItem]> = if !consume_matches {
             empty_matches()

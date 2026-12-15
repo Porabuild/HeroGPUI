@@ -147,13 +147,11 @@ fn thumb_motion(
     window: &mut Window,
     cx: &mut App,
 ) -> ThumbMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, "thumb-motion"), cx, |_, _| {
-        ThumbMotion {
-            selected,
-            generation: 0,
-            from: if selected { 1.0 } else { 0.0 },
-            position: Rc::new(Cell::new(if selected { 1.0 } else { 0.0 })),
-        }
+    let state = element_id::keyed_state(window, cx, id, "thumb-motion", |_, _| ThumbMotion {
+        selected,
+        generation: 0,
+        from: if selected { 1.0 } else { 0.0 },
+        position: Rc::new(Cell::new(if selected { 1.0 } else { 0.0 })),
     });
     let mut current = state.read(cx).clone();
     let to = if selected { 1.0 } else { 0.0 };
@@ -194,7 +192,7 @@ fn color_motion(
     window: &mut Window,
     cx: &mut App,
 ) -> TrackMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, state_key), cx, |_, _| TrackMotion {
+    let state = element_id::keyed_state(window, cx, id, state_key, |_, _| TrackMotion {
         target,
         generation: 0,
         from: target,
@@ -682,7 +680,7 @@ impl RenderOnce for Switch {
         // the gated half is the snapshot.
         let pending = crate::validation::resolve(false, &[], validate_result, None);
         let validation_display =
-            window.use_keyed_state(element_id::scoped(&self.id, "validation"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &self.id, "validation", |_, _| {
                 crate::validation::ValidationDisplay::default()
             });
         validation_display.update(cx, |d, _| d.sync(pending));

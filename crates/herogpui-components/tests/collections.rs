@@ -408,7 +408,7 @@ fn settle_window(cx: &mut VisualTestContext, width: f32, height: f32) {
 /// `debug_bounds` wants a `&'static str`; the virtual viewport's probe name
 /// is the component's own `{base}-rows` selector, so one short leak per call.
 fn virtual_rows_probe(list_id: &'static str) -> &'static str {
-    let name = format!("{:?}-rows", gpui::ElementId::from(list_id));
+    let name = format!("{}-rows", gpui::ElementId::from(list_id));
     let leaked: &'static mut str = Box::leak(name.into_boxed_str());
     &*leaked
 }

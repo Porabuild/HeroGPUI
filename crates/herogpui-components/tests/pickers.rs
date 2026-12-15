@@ -2216,7 +2216,7 @@ fn picker_values_follow_the_viewport_breakpoint_and_keep_explicit_height(cx: &mu
         cx.simulate_resize(gpui::size(px(width), px(480.)));
         cx.update(|window, _| window.refresh());
         cx.run_until_parked();
-        for probe in [selector, "select-trigger-Name(\"dynamic\")"] {
+        for probe in [selector, "select-trigger-dynamic"] {
             assert_eq!(
                 cx.debug_bounds(probe).unwrap().size.height,
                 px(expected),
@@ -2224,10 +2224,7 @@ fn picker_values_follow_the_viewport_breakpoint_and_keep_explicit_height(cx: &mu
             );
         }
         assert_eq!(
-            cx.debug_bounds("select-trigger-Name(\"fixed\")")
-                .unwrap()
-                .size
-                .height,
+            cx.debug_bounds("select-trigger-fixed").unwrap().size.height,
             px(32.)
         );
     }

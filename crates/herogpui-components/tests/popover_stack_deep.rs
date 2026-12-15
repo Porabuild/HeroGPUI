@@ -88,12 +88,14 @@ fn nested_tooltip_open_probe(id: &'static str, seen: Rc<RefCell<Vec<bool>>>) -> 
     canvas(
         move |_, window, cx| {
             let open = window.with_id(std::any::type_name::<Tooltip>(), |window| {
-                window
-                    .use_keyed_state(gpui::ElementId::Name(id.into()), cx, |_, _| {
-                        TooltipHover::closed()
-                    })
-                    .read(cx)
-                    .is_open()
+                herogpui_core::element_id::own_state(
+                    window,
+                    cx,
+                    &gpui::ElementId::Name(id.into()),
+                    |_, _| TooltipHover::closed(),
+                )
+                .read(cx)
+                .is_open()
             });
             seen.borrow_mut().push(open);
         },

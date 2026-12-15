@@ -586,16 +586,15 @@ impl<T: Copy + PartialEq + 'static> Tween<T> {
         window: &mut Window,
         cx: &mut App,
     ) -> Self {
-        let state =
-            window.use_keyed_state(element_id::scoped(id, tag), cx, |_, _| match initial_from {
-                Some(from) if from != target => Self {
-                    target,
-                    generation: 1,
-                    from,
-                    value: Rc::new(Cell::new(from)),
-                },
-                _ => Self::settled(target),
-            });
+        let state = element_id::keyed_state(window, cx, id, tag, |_, _| match initial_from {
+            Some(from) if from != target => Self {
+                target,
+                generation: 1,
+                from,
+                value: Rc::new(Cell::new(from)),
+            },
+            _ => Self::settled(target),
+        });
         let mut current = state.read(cx).clone();
         if current.target != target {
             current.target = target;
@@ -805,12 +804,11 @@ struct PressSlotContent {
 
 impl gpui::RenderOnce for PressSlotContent {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let width = window
-            .use_keyed_state(element_id::scoped(&self.id, "rest-width"), cx, |_, _| {
-                Rc::new(Cell::new(None::<f32>))
-            })
-            .read(cx)
-            .clone();
+        let width = element_id::keyed_state(window, cx, &self.id, "rest-width", |_, _| {
+            Rc::new(Cell::new(None::<f32>))
+        })
+        .read(cx)
+        .clone();
         let interaction = self.frozen.is_none().then(|| {
             crate::util::interaction(element_id::scoped(&self.id, "instant-press"), window, cx)
         });
@@ -1487,15 +1485,14 @@ where
         open_frame
     };
     let now = cx.background_executor().now();
-    let state = window.use_keyed_state(element_id::scoped(id, "reversible-zoom"), cx, |_, _| {
-        ZoomMotionState {
+    let state =
+        element_id::keyed_state(window, cx, id, "reversible-zoom", |_, _| ZoomMotionState {
             target,
             from: initial,
             value: initial,
             started_at: now,
             animating: initial != target,
-        }
-    });
+        });
     let mut current = *state.read(cx);
     if current.target != target {
         // Phase reversal: resume from the frame actually on screen, not from
@@ -1726,7 +1723,7 @@ pub(crate) fn hover_fade_with_duration_and_easing_suppressed(
         None => hover_fade_duration(cx),
         Some(ms) => hover_fade_duration_with_override(cx, Some(ms)),
     };
-    let state = window.use_keyed_state(id.clone(), cx, |_, _| HoverFade::default());
+    let state = element_id::own_state(window, cx, &id, |_, _| HoverFade::default());
     let mut current = *state.read(cx);
 
     // One hover listener for the whole element. `util::track_interaction` owns
@@ -2227,7 +2224,7 @@ where
 {
     // Hover is a question about the last frame's pointer, so it lives in a
     // keyed slot the handler writes and this render reads.
-    let slot = window.use_keyed_state(element_id::scoped(id, "chrome-hover"), cx, |_, _| false);
+    let slot = element_id::keyed_state(window, cx, id, "chrome-hover", |_, _| false);
     let is_hovered = *slot.read(cx) && hovered.is_some();
     // This helper owns the element's `on_hover`, so it owns its gpui hover
     // style too. The refinement is deliberately empty: every chrome endpoint
@@ -2559,10 +2556,9 @@ pub(crate) fn field_error_panel(
     window: &mut Window,
     cx: &mut App,
 ) -> Option<AnyElement> {
-    let retained =
-        window.use_keyed_state(element_id::scoped(id, "field-error-message"), cx, |_, _| {
-            None::<gpui::SharedString>
-        });
+    let retained = element_id::keyed_state(window, cx, id, "field-error-message", |_, _| {
+        None::<gpui::SharedString>
+    });
     let is_open = message.is_some();
     if let Some(message) = message {
         if retained.read(cx).as_ref() != Some(&message) {
@@ -2616,7 +2612,7 @@ fn collapsible_panel_with_timings(
     let reduce_motion = ActiveTheme::reduce_motion(cx);
     // Only the initial, default-open mount uses intrinsic height. After
     // the first close even a default-open panel must animate on re-entry.
-    let initial = window.use_keyed_state(element_id::scoped(id, "lifecycle"), cx, |_, _| is_open);
+    let initial = element_id::keyed_state(window, cx, id, "lifecycle", |_, _| is_open);
     if !is_open && *initial.read(cx) {
         initial.update(cx, |default_open, _| *default_open = false);
     }
@@ -2635,7 +2631,7 @@ fn collapsible_panel_with_timings(
         return None;
     }
 
-    let measured = window.use_keyed_state(element_id::scoped(id, "natural-height"), cx, |_, _| {
+    let measured = element_id::keyed_state(window, cx, id, "natural-height", |_, _| {
         Rc::new(Cell::new(None::<gpui::Pixels>))
     });
     let measured_for_listener = measured.clone();

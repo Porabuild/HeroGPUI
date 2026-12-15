@@ -79,7 +79,7 @@ fn slider_thumb_motion(
     cx: &mut App,
 ) -> SliderThumbMotionFrame {
     let motion_id = element_id::indexed(id, "thumb-motion", index);
-    let state = window.use_keyed_state(motion_id.clone(), cx, |_, _| SliderThumbMotion {
+    let state = element_id::own_state(window, cx, &motion_id, |_, _| SliderThumbMotion {
         target,
         generation: 0,
         from: target,
@@ -705,10 +705,13 @@ impl RenderOnce for Slider {
         } else {
             vec![value]
         };
-        let form_defaults =
-            window.use_keyed_state(element_id::scoped(&self.id, "form-defaults"), cx, |_, _| {
-                None::<Vec<f32>>
-            });
+        let form_defaults = element_id::keyed_state(
+            window,
+            cx,
+            &self.id,
+            "form-defaults",
+            |_, _| None::<Vec<f32>>,
+        );
         if form_defaults.read(cx).is_none() {
             let initial = thumbs.clone();
             form_defaults.update(cx, |slot, cx| {
@@ -821,10 +824,9 @@ impl RenderOnce for Slider {
         // The keyboard's own state: the handle that receives the keys and which
         // thumb they move. React Aria focuses one thumb at a time, so a range
         // slider needs to know which.
-        let focus_handle =
-            window.use_keyed_state(element_id::scoped(&self.id, "focus"), cx, |_, cx| {
-                cx.focus_handle().tab_stop(true)
-            });
+        let focus_handle = element_id::keyed_state(window, cx, &self.id, "focus", |_, cx| {
+            cx.focus_handle().tab_stop(true)
+        });
         let focus_handle = focus_handle.read(cx).clone();
         // The roving stop starts on the first *enabled* thumb, the radio
         // group's rule for its single stop: a stop resting on a disabled
@@ -834,9 +836,7 @@ impl RenderOnce for Slider {
             .position(|&enabled| enabled)
             .unwrap_or(0);
         let active_thumb =
-            window.use_keyed_state(element_id::scoped(&self.id, "thumb"), cx, |_, _| {
-                active_init
-            });
+            element_id::keyed_state(window, cx, &self.id, "thumb", |_, _| active_init);
         let active_at = *active_thumb.read(cx);
 
         // The drag's state hangs off the window's keyed store, keyed by this
@@ -847,16 +847,13 @@ impl RenderOnce for Slider {
         // `false` and no thumb ever moved. Keyed by the id means two sliders
         // on one page can never share a drag.
         let bounds_slot =
-            window.use_keyed_state(element_id::scoped(&self.id, "bounds"), cx, |_, _| Bounds::<
-                f32,
-            > {
+            element_id::keyed_state(window, cx, &self.id, "bounds", |_, _| Bounds::<f32> {
                 origin: gpui::point(0., 0.),
                 size: gpui::size(0., 0.),
             });
-        let dragging =
-            window.use_keyed_state(element_id::scoped(&self.id, "dragging"), cx, |_, _| {
-                DragState::default()
-            });
+        let dragging = element_id::keyed_state(window, cx, &self.id, "dragging", |_, _| {
+            DragState::default()
+        });
 
         let sem = *cx.role(Color::Accent);
         let default = *cx.role(Color::Default);

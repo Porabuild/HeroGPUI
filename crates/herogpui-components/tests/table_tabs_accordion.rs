@@ -830,11 +830,11 @@ fn tabs_vertical_overflow_chevrons_scroll_the_list(cx: &mut TestAppContext) {
     flush_frame(cx);
 
     let indicator = cx
-        .debug_bounds(r#"Name("tb-vertical-overflow")-indicator"#)
+        .debug_bounds(r#"tb-vertical-overflow-indicator"#)
         .expect("indicator paints");
     wheel_h(cx, 40., 80., -40.);
     assert_eq!(
-        cx.debug_bounds(r#"Name("tb-vertical-overflow")-indicator"#),
+        cx.debug_bounds(r#"tb-vertical-overflow-indicator"#),
         Some(indicator),
         "horizontal wheel must not scroll vertical tabs"
     );
@@ -1399,7 +1399,7 @@ fn horizontal_components_keep_vertical_wheels_on_the_page(cx: &mut TestAppContex
         let page_scroll = gpui::ScrollHandle::new();
         let page_for_view = page_scroll.clone();
         let probe_name = if kind == 1 {
-            r#"Name("axis-tabs")-indicator"#
+            r#"axis-tabs-indicator"#
         } else {
             "axis-content"
         };

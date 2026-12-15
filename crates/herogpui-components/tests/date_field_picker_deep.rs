@@ -2129,11 +2129,11 @@ fn danger_quads(cx: &mut VisualTestContext) -> usize {
 }
 
 fn cal_cell_selector(entity_id: u64, year: i32, month: u32, day: u32) -> String {
-    format!(r#"NamedInteger("cal", {entity_id})-{year}-{month}-d{day}"#)
+    format!(r#"cal-{entity_id}-{year}-{month}-d{day}"#)
 }
 
 fn range_cell_selector(entity_id: u64, year: i32, month: u32, day: u32) -> String {
-    format!(r#"NamedInteger("range-cal", {entity_id})-{year}-{month}-day-{day}"#)
+    format!(r#"range-cal-{entity_id}-{year}-{month}-day-{day}"#)
 }
 
 fn click_cell(cx: &mut VisualTestContext, key: String) {

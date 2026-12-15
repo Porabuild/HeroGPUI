@@ -601,7 +601,7 @@ fn a_select_option_pick_does_not_activate_the_element_around_it(cx: &mut TestApp
     });
     // The fixture is live: a press on the ancestor's own strip reaches it.
     let option = cx
-        .debug_bounds("select-list-Name(\"embedded\")-opt-1")
+        .debug_bounds("select-list-embedded-opt-1")
         .expect("the open list must render its second option");
     click(
         cx,

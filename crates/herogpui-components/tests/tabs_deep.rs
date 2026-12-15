@@ -227,13 +227,13 @@ fn tabs_select_on_mouse_down_and_keep_a_drag_out(cx: &mut TestAppContext) {
         cx,
         TabsVariant::Primary,
         "tb-primary-pointer-timing",
-        "Name(\"tb-primary-pointer-timing\")-indicator",
+        "tb-primary-pointer-timing-indicator",
     );
     assert_pointer_selection_timing(
         cx,
         TabsVariant::Secondary,
         "tb-secondary-pointer-timing",
-        "Name(\"tb-secondary-pointer-timing\")-indicator",
+        "tb-secondary-pointer-timing-indicator",
     );
 }
 
@@ -623,7 +623,7 @@ fn tabs_indicator_moves_between_measured_tab_boxes(cx: &mut TestAppContext) {
     flush_frame(cx);
     flush_frame(cx);
     let first = cx
-        .debug_bounds("Name(\"tb-indicator-geometry\")-indicator")
+        .debug_bounds("tb-indicator-geometry-indicator")
         .expect("the measured selected-tab indicator must be painted");
     let expected_width = cx.update(|window, _| text_width(window.text_system(), "First")) + 32.;
     assert!(
@@ -639,7 +639,7 @@ fn tabs_indicator_moves_between_measured_tab_boxes(cx: &mut TestAppContext) {
     press(cx, "right");
     flush_frame(cx);
     let moving = cx
-        .debug_bounds("Name(\"tb-indicator-geometry\")-indicator")
+        .debug_bounds("tb-indicator-geometry-indicator")
         .expect("the moving indicator must remain painted");
     assert!(
         f32::from(moving.origin.x) < f32::from(first.origin.x + first.size.width) - 1.,
@@ -648,7 +648,7 @@ fn tabs_indicator_moves_between_measured_tab_boxes(cx: &mut TestAppContext) {
     cx.executor().advance_clock(Duration::from_millis(300));
     flush_frame(cx);
     let second = cx
-        .debug_bounds("Name(\"tb-indicator-geometry\")-indicator")
+        .debug_bounds("tb-indicator-geometry-indicator")
         .expect("the indicator must remain painted after moving");
     assert!(
         f32::from(second.origin.x) >= f32::from(first.origin.x + first.size.width) - 1.,
@@ -852,7 +852,7 @@ fn tabs_vertical_scroller_keeps_the_full_tab_and_tray_insets(cx: &mut TestAppCon
     for _ in 0..4 {
         flush_frame(cx);
     }
-    let indicator = cx.debug_bounds("Name(\"tb-tray\")-indicator").unwrap();
+    let indicator = cx.debug_bounds("tb-tray-indicator").unwrap();
     let body = cx.debug_bounds("panel-body").unwrap();
     assert_eq!(indicator.size.width, px(136.));
     // trailing tray inset, root gap, panel margin and panel inset
@@ -899,7 +899,7 @@ fn tabs_vertical_labels_wrap_inside_the_pinned_fixed_height(cx: &mut TestAppCont
         flush_frame(cx);
     }
     let indicator = cx
-        .debug_bounds("Name(\"tb-vertical-wrap\")-indicator")
+        .debug_bounds("tb-vertical-wrap-indicator")
         .expect("the selected vertical tab indicator must be painted");
     assert_eq!(
         indicator.size.height,
@@ -1439,7 +1439,7 @@ fn tabs_alignment_preserves_indicator_geometry_and_keyboard_selection(cx: &mut T
                         })
                         .into_any_element()
                 });
-                let boxes = measure_tabs(cx, "Name(\"aligned\")-indicator", 2);
+                let boxes = measure_tabs(cx, "aligned-indicator", 2);
                 assert_eq!(
                     recorded.borrow().as_slice(),
                     ["b"],
@@ -1526,7 +1526,7 @@ fn tabs_full_width_divides_the_container_equally(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-full-width\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-full-width-indicator", 3);
     let widths: Vec<f32> = boxes.iter().map(|b| f32::from(b.size.width)).collect();
     for width in &widths {
         assert!(
@@ -1569,7 +1569,7 @@ fn tabs_default_width_stays_content_sized(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-content-width\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-content-width-indicator", 3);
     let expected: Vec<f32> = ["First", "Second", "Third"]
         .iter()
         .map(|label| cx.update(|window, _| text_width(window.text_system(), label)) + 32.)
@@ -1613,7 +1613,7 @@ fn tabs_full_width_does_not_overflow_the_scroller(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-full-width-overflow\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-full-width-overflow-indicator", 3);
     let right = f32::from(boxes[2].origin.x + boxes[2].size.width);
     assert!(
         (right - 240.).abs() < 1.,
@@ -1689,7 +1689,7 @@ fn tabs_icon_triggers_render_activate_and_measure(cx: &mut TestAppContext) {
     );
 
     let indicator = cx
-        .debug_bounds("Name(\"tb-icon-trigger\")-indicator")
+        .debug_bounds("tb-icon-trigger-indicator")
         .expect("the selected icon segment's indicator must be painted");
     assert!(
         (f32::from(indicator.size.width) - 48.).abs() < 1.,
@@ -1715,7 +1715,7 @@ fn tabs_icon_triggers_render_activate_and_measure(cx: &mut TestAppContext) {
     );
     flush_frame(cx);
     let eye = cx
-        .debug_bounds("Name(\"tb-icon-trigger\")-indicator")
+        .debug_bounds("tb-icon-trigger-indicator")
         .expect("the indicator must remain painted after the selection");
     assert!(
         (f32::from(eye.origin.x) - 52.).abs() < 1.,
@@ -1733,7 +1733,7 @@ fn tabs_icon_triggers_render_activate_and_measure(cx: &mut TestAppContext) {
     );
     flush_frame(cx);
     let gear = cx
-        .debug_bounds("Name(\"tb-icon-trigger\")-indicator")
+        .debug_bounds("tb-icon-trigger-indicator")
         .expect("the indicator must follow the keyboard selection");
     let gear_icon = cx
         .debug_bounds("icon-gear")
@@ -1772,7 +1772,7 @@ fn tabs_segment_box_overrides_beat_the_size_step_in_both_variants(cx: &mut TestA
         )
         .into_any_element()
     });
-    let boxes = measure_tabs(cx, "Name(\"tb-segment-box\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-segment-box-indicator", 3);
     assert_eq!(
         boxes[0].size.width,
         px(64.),
@@ -1824,7 +1824,7 @@ fn tabs_segment_box_overrides_beat_the_size_step_in_both_variants(cx: &mut TestA
         .variant(TabsVariant::Secondary)
         .into_any_element()
     });
-    let boxes = measure_tabs(cx, "Name(\"tb-segment-box-underline\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-segment-box-underline-indicator", 3);
     assert_eq!(
         boxes[0].size.width,
         px(64.),
@@ -1879,7 +1879,7 @@ fn tabs_explicit_width_wins_over_full_width_shares(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-width-vs-stretch\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-width-vs-stretch-indicator", 3);
     assert_eq!(
         boxes[0].size.width,
         px(64.),
@@ -1917,7 +1917,7 @@ fn tabs_explicit_width_replaces_the_vertical_minimum(cx: &mut TestAppContext) {
         .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-vertical-width\")-indicator", 1);
+    let boxes = measure_tabs(cx, "tb-vertical-width-indicator", 1);
     assert_eq!(
         boxes[0].size.width,
         px(48.),
@@ -1972,7 +1972,7 @@ fn tabs_icon_toolbar_fixed_segments_measure_slide_and_activate(cx: &mut TestAppC
         flush_frame(cx);
     }
     let first = cx
-        .debug_bounds("Name(\"tb-icon-toolbar\")-indicator")
+        .debug_bounds("tb-icon-toolbar-indicator")
         .expect("the selected segment's indicator must be painted");
     assert_eq!(
         first.origin.x,
@@ -2003,7 +2003,7 @@ fn tabs_icon_toolbar_fixed_segments_measure_slide_and_activate(cx: &mut TestAppC
     );
     flush_frame(cx);
     let moving = cx
-        .debug_bounds("Name(\"tb-icon-toolbar\")-indicator")
+        .debug_bounds("tb-icon-toolbar-indicator")
         .expect("the indicator must remain painted while moving");
     assert!(
         f32::from(moving.origin.x) < f32::from(first.origin.x + first.size.width) - 1.,
@@ -2012,7 +2012,7 @@ fn tabs_icon_toolbar_fixed_segments_measure_slide_and_activate(cx: &mut TestAppC
     cx.executor().advance_clock(Duration::from_millis(300));
     flush_frame(cx);
     let second = cx
-        .debug_bounds("Name(\"tb-icon-toolbar\")-indicator")
+        .debug_bounds("tb-icon-toolbar-indicator")
         .expect("the indicator must remain painted after settling");
     assert_eq!(
         second.origin.x,
@@ -2090,7 +2090,7 @@ fn tabs_hover_fill_false_removes_the_wash(cx: &mut TestAppContext) {
     let default_solids = hovered_unselected_tab_solids(
         cx,
         "tb-wash-default",
-        "Name(\"tb-wash-default\")-indicator",
+        "tb-wash-default-indicator",
         false,
         None,
     );
@@ -2099,13 +2099,8 @@ fn tabs_hover_fill_false_removes_the_wash(cx: &mut TestAppContext) {
         "the default must keep painting the hover wash, painted: {default_solids:?}"
     );
 
-    let on_solids = hovered_unselected_tab_solids(
-        cx,
-        "tb-wash-on",
-        "Name(\"tb-wash-on\")-indicator",
-        false,
-        Some(true),
-    );
+    let on_solids =
+        hovered_unselected_tab_solids(cx, "tb-wash-on", "tb-wash-on-indicator", false, Some(true));
     assert!(
         on_solids.contains(&stock_wash(cx)),
         "hover_fill(true) is today's rendering, painted: {on_solids:?}"
@@ -2114,7 +2109,7 @@ fn tabs_hover_fill_false_removes_the_wash(cx: &mut TestAppContext) {
     let off_solids = hovered_unselected_tab_solids(
         cx,
         "tb-wash-off",
-        "Name(\"tb-wash-off\")-indicator",
+        "tb-wash-off-indicator",
         false,
         Some(false),
     );
@@ -2129,7 +2124,7 @@ fn tabs_hover_fill_false_removes_the_wash(cx: &mut TestAppContext) {
     let composed_solids = hovered_unselected_tab_solids(
         cx,
         "tb-wash-composed",
-        "Name(\"tb-wash-composed\")-indicator",
+        "tb-wash-composed-indicator",
         true,
         Some(false),
     );
@@ -2166,7 +2161,7 @@ fn tabs_secondary_indicator_bg_keeps_underline_geometry_and_activation(cx: &mut 
         .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-secondary-indicator-bg\")-indicator", 2);
+    let boxes = measure_tabs(cx, "tb-secondary-indicator-bg-indicator", 2);
     assert_eq!(
         selected.borrow().as_slice(),
         ["second"],
@@ -2205,7 +2200,7 @@ fn tabs_hover_wash_fades_from_the_list_bg_override(cx: &mut TestAppContext) {
     // Drive the roving selection through both tabs: the indicator laid over
     // each selected tab reports that tab's box, the only handle a headless
     // test has on an unselected tab's position.
-    let boxes = measure_tabs(cx, "Name(\"tb-wash\")-indicator", 2);
+    let boxes = measure_tabs(cx, "tb-wash-indicator", 2);
     press(cx, "left");
     flush_frame(cx);
 
@@ -2250,7 +2245,7 @@ fn indicator_and_tray(
     cx: &mut VisualTestContext,
     id: &'static str,
 ) -> (harness::Painted, gpui::Quad, Option<gpui::Quad>) {
-    let selector = Box::leak(format!("Name(\"{id}\")-indicator").into_boxed_str());
+    let selector = Box::leak(format!("{id}-indicator").into_boxed_str());
     let boxes = measure_tabs(cx, selector, 1);
     let scene = harness::painted(cx);
     let indicator = scene

@@ -64,11 +64,11 @@ fn probe(name: String) -> &'static str {
 }
 
 fn root_probe(id: &'static str) -> &'static str {
-    probe(format!("{:?}", ElementId::from(id)))
+    probe(ElementId::from(id).to_string())
 }
 
 fn icon_probe(id: &'static str) -> &'static str {
-    probe(format!("{:?}-icon", ElementId::from(id)))
+    probe(format!("{}-icon", ElementId::from(id)))
 }
 
 fn near(a: impl Into<Pixels>, b: f32) -> bool {

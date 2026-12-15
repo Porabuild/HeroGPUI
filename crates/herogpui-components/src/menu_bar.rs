@@ -211,36 +211,28 @@ impl RenderOnce for MenuBar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let base = self.id.clone();
         let count = self.menus.len();
-        let open =
-            window.use_keyed_state(element_id::scoped(&base, "open"), cx, |_, _| None::<usize>);
-        let active = window.use_keyed_state(element_id::scoped(&base, "active"), cx, |_, _| 0);
-        let focus_first =
-            window.use_keyed_state(element_id::scoped(&base, "focus-first"), cx, |_, _| {
-                None::<crate::list_core::OpenFocus>
-            });
+        let open = element_id::keyed_state(window, cx, &base, "open", |_, _| None::<usize>);
+        let active = element_id::keyed_state(window, cx, &base, "active", |_, _| 0);
+        let focus_first = element_id::keyed_state(window, cx, &base, "focus-first", |_, _| {
+            None::<crate::list_core::OpenFocus>
+        });
         let mut handles = Vec::with_capacity(count);
         let mut trigger_bounds = Vec::with_capacity(count);
         for ix in 0..count {
             let part = format!("trigger-{ix}");
             handles.push(
-                window
-                    .use_keyed_state(
-                        element_id::scoped(&base, format!("{part}-focus")),
-                        cx,
-                        |_, cx| cx.focus_handle(),
-                    )
-                    .read(cx)
-                    .clone(),
+                element_id::keyed_state(window, cx, &base, format!("{part}-focus"), |_, cx| {
+                    cx.focus_handle()
+                })
+                .read(cx)
+                .clone(),
             );
             trigger_bounds.push(
-                window
-                    .use_keyed_state(
-                        element_id::scoped(&base, format!("{part}-bounds")),
-                        cx,
-                        |_, _| Rc::new(Cell::new(None::<Bounds<Pixels>>)),
-                    )
-                    .read(cx)
-                    .clone(),
+                element_id::keyed_state(window, cx, &base, format!("{part}-bounds"), |_, _| {
+                    Rc::new(Cell::new(None::<Bounds<Pixels>>))
+                })
+                .read(cx)
+                .clone(),
             );
         }
         let enabled: Vec<bool> = self.menus.iter().map(|m| !m.is_disabled).collect();
@@ -273,8 +265,7 @@ impl RenderOnce for MenuBar {
             !cx.reduce_motion(),
         );
         // The last open menu stays mounted through its exit motion.
-        let shown =
-            window.use_keyed_state(element_id::scoped(&base, "shown"), cx, |_, _| None::<usize>);
+        let shown = element_id::keyed_state(window, cx, &base, "shown", |_, _| None::<usize>);
         if open_ix.is_some() && *shown.read(cx) != open_ix {
             shown.update(cx, |v, _| *v = open_ix);
         }

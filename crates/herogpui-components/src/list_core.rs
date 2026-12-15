@@ -131,7 +131,7 @@ impl ListCore {
         window: &mut Window,
         cx: &mut App,
     ) -> Entity<Option<SharedString>> {
-        window.use_keyed_state(element_id::scoped(id, "cursor"), cx, |_, _| None)
+        element_id::keyed_state(window, cx, id, "cursor", |_, _| None)
     }
 
     /// The keyed typeahead buffer, under `scoped(id, "typed")`.
@@ -140,7 +140,7 @@ impl ListCore {
         window: &mut Window,
         cx: &mut App,
     ) -> Entity<list_nav::Typeahead> {
-        window.use_keyed_state(element_id::scoped(id, "typed"), cx, |_, _| {
+        element_id::keyed_state(window, cx, id, "typed", |_, _| {
             list_nav::Typeahead::default()
         })
     }
@@ -152,9 +152,7 @@ impl ListCore {
         window: &mut Window,
         cx: &mut App,
     ) -> Entity<Vec<SharedString>> {
-        window.use_keyed_state(element_id::scoped(id, "previous-rows"), cx, |_, _| {
-            Vec::new()
-        })
+        element_id::keyed_state(window, cx, id, "previous-rows", |_, _| Vec::new())
     }
 
     /// Build the core over a cursor entity, an optional typeahead buffer, the

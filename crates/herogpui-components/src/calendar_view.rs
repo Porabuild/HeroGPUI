@@ -606,11 +606,9 @@ pub(crate) fn scrolling_months(
     cx: &mut gpui::App,
 ) -> gpui::AnyElement {
     use gpui::{prelude::*, InteractiveElement, StatefulInteractiveElement};
-    let state = window.use_keyed_state(
-        element_id::scoped(base, "months-scroll-state"),
-        cx,
-        |_, _| std::rc::Rc::new(MonthGridScroll::default()),
-    );
+    let state = element_id::keyed_state(window, cx, base, "months-scroll-state", |_, _| {
+        std::rc::Rc::new(MonthGridScroll::default())
+    });
     let scroll = state.read(cx).clone();
     let handle = scroll.handle.clone();
     gpui::div()

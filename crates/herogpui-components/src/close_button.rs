@@ -197,8 +197,8 @@ impl RenderOnce for CloseButton {
             // The icon has no text: use the explicit accessible name, then
             // the localized default, matching v3.2.7's label precedence.
             .debug_selector({
-                let id = self.id.clone();
-                move || format!("{id:?}")
+                let selector = self.id.to_string();
+                move || selector
             })
             .flex()
             .items_center()
@@ -251,8 +251,8 @@ impl RenderOnce for CloseButton {
             (None, None) => el.child(
                 gpui::svg()
                     .debug_selector({
-                        let id = self.id.clone();
-                        move || format!("{id:?}-icon")
+                        let selector = element_id::scoped(&self.id, "icon").to_string();
+                        move || selector
                     })
                     .size(icon_size)
                     .flex_shrink_0()

@@ -81,7 +81,7 @@ pub(super) fn color_area_thumb_motion(
     window: &mut Window,
     cx: &mut App,
 ) -> ColorAreaThumbMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, "thumb-motion"), cx, |_, _| {
+    let state = element_id::keyed_state(window, cx, id, "thumb-motion", |_, _| {
         ColorAreaThumbMotion {
             dragging,
             generation: 0,
@@ -283,21 +283,15 @@ impl RenderOnce for ColorArea {
         let area_focus =
             util::tab_stop_handle(element_id::scoped(&self.id, "area-focus"), window, cx);
         let bounds_slot =
-            window.use_keyed_state(element_id::scoped(&self.id, "area-bounds"), cx, |_, _| {
-                Bounds::<f32> {
-                    origin: gpui::point(0., 0.),
-                    size: gpui::size(0., 0.),
-                }
+            element_id::keyed_state(window, cx, &self.id, "area-bounds", |_, _| Bounds::<f32> {
+                origin: gpui::point(0., 0.),
+                size: gpui::size(0., 0.),
             });
-        let drag_state =
-            window.use_keyed_state(element_id::scoped(&self.id, "area-dragging"), cx, |_, _| {
-                ColorDragState::Idle
-            });
-        let thumb_hovered = window.use_keyed_state(
-            element_id::scoped(&self.id, "area-thumb-hovered"),
-            cx,
-            |_, _| false,
-        );
+        let drag_state = element_id::keyed_state(window, cx, &self.id, "area-dragging", |_, _| {
+            ColorDragState::Idle
+        });
+        let thumb_hovered =
+            element_id::keyed_state(window, cx, &self.id, "area-thumb-hovered", |_, _| false);
         // The CSS edge is an unblurred inset shadow, with no theme border.
         // A single inside stroke avoids stacking two translucent edges.
         let (edge_width, edge_color) = match util::sx_border_color(&self.sx) {
@@ -351,17 +345,14 @@ impl RenderOnce for ColorArea {
                 x: self.x_channel,
                 y: self.y_channel,
             };
-            let cached = window.use_keyed_state(
-                element_id::scoped(&self.id, "disabled-plane"),
-                cx,
-                |_, cx| {
+            let cached =
+                element_id::keyed_state(window, cx, &self.id, "disabled-plane", |_, cx| {
                     cx.on_release(|entry: &mut DisabledTexture, cx| {
                         cx.drop_image(entry.image.clone(), None);
                     })
                     .detach();
                     plane.texture()
-                },
-            );
+                });
             if cached.read(cx).plane != plane {
                 cached.update(cx, |entry, cx| {
                     let old = std::mem::replace(entry, plane.texture());

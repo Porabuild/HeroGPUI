@@ -245,7 +245,7 @@ pub(super) fn color_focus_ring_motion(
     window: &mut Window,
     cx: &mut App,
 ) -> ColorFocusRingMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, "focus-ring-motion"), cx, |_, _| {
+    let state = element_id::keyed_state(window, cx, id, "focus-ring-motion", |_, _| {
         ColorFocusRingMotion {
             focused,
             generation: 0,

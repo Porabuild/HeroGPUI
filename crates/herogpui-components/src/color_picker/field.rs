@@ -589,7 +589,7 @@ impl RenderOnce for ColorField {
         // stay live, the gated half is the snapshot.
         let pending = crate::validation::resolve(false, &[], validate_result, None);
         let validation_display =
-            window.use_keyed_state(element_id::scoped(&self.id, "validation"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &self.id, "validation", |_, _| {
                 crate::validation::ValidationDisplay::default()
             });
         validation_display.update(cx, |d, _| d.sync(pending));
@@ -623,11 +623,10 @@ impl RenderOnce for ColorField {
             })
             .into_any_element();
         }
-        let form_default = window.use_keyed_state(
-            element_id::scoped(&self.id, "field-form-default"),
-            cx,
-            |_, _| None::<Option<PickerColor>>,
-        );
+        let form_default =
+            element_id::keyed_state(window, cx, &self.id, "field-form-default", |_, _| {
+                None::<Option<PickerColor>>
+            });
         if form_default.read(cx).is_none() {
             let initial = self.value;
             form_default.update(cx, |slot, cx| {
@@ -734,24 +733,19 @@ impl RenderOnce for ColorField {
             // out of render. Both consume the same flag, so one blur reverts
             // exactly once.
             let blur_focus = state.read(cx).focus_handle.clone();
-            let blur_seen = window.use_keyed_state(
-                element_id::scoped(&self.id, "field-blur-seen"),
-                cx,
-                |_, _| false,
-            );
-            let blur_subscription = window.use_keyed_state(
-                element_id::scoped(&self.id, "field-blur-subscription"),
-                cx,
-                |_, _| None::<gpui::Subscription>,
-            );
+            let blur_seen =
+                element_id::keyed_state(window, cx, &self.id, "field-blur-seen", |_, _| false);
+            let blur_subscription =
+                element_id::keyed_state(window, cx, &self.id, "field-blur-subscription", |_, _| {
+                    None::<gpui::Subscription>
+                });
             // The text the field held when focus arrived; the blur commit
             // below compares it to the departing text, as the native `change`
             // event does. `Some` doubles as "a focus session is open".
-            let focus_text = window.use_keyed_state(
-                element_id::scoped(&self.id, "field-focus-text"),
-                cx,
-                |_, _| None::<String>,
-            );
+            let focus_text =
+                element_id::keyed_state(window, cx, &self.id, "field-focus-text", |_, _| {
+                    None::<String>
+                });
             let revert: Rc<dyn Fn(&mut Window, &mut App)> = {
                 let hook = self.on_blur.clone();
                 let seen = blur_seen.clone();
