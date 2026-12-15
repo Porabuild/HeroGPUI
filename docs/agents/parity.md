@@ -182,7 +182,7 @@ one-sided evidence, pins the current fingerprint and appends `review_history`;
 run it only after reading the evidence (`--check --fingerprint SPECIMEN_ID`
 prints the value). A `tests` item whose tool can be re-run here carries a
 `command` (seeded from `interaction_inventory.py`). `--refresh-evidence ID` (or
-`--all-stale`) re-runs it and re-hashes the file only on exit 0. It never
+`--all-stale`) re-runs it and re-hashes only on exit 0 with a test run. It never
 re-hashes captures or command-less tools, and it demotes a `verified`
 specimen: restate it with `--record-review`.
 An empty specimen list or a current gallery-section inventory is not completed

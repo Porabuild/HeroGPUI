@@ -14,6 +14,8 @@ SOURCE_SNAPSHOT = inventory.source_snapshot
 
 
 class InventoryTests(unittest.TestCase):
+    RETAINED = {'path': 'capture.json', 'sha256': 'retained'}
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -127,7 +129,7 @@ class InventoryTests(unittest.TestCase):
         inv = self.current()
         inv['specimens'].append({'id': sid or f'{module}/state', 'scope': 'component-state', 'status': status,
                                  'port': {'module': module, 'gallerySection': 'Usage'},
-                                 'evidence': {'native': ['retained']}})
+                                 'evidence': {'native': [dict(self.RETAINED)]}})
         return self.refresh(inv)
 
     def specimen(self, inv, sid):
@@ -148,7 +150,7 @@ class InventoryTests(unittest.TestCase):
                 self.assertEqual(row['status'], 'implemented-unverified', (path, sid))
                 self.assertEqual(row['invalidation']['changed_inputs'], [f'global:file:{path}'])
                 self.assertEqual(row['review_history'][-1]['evidence']['native'] if sid == 'button/state' else [],
-                                 ['retained'] if sid == 'button/state' else [])
+                                 [self.RETAINED] if sid == 'button/state' else [])
             self.assertEqual(self.refresh(current), current)
             self.old = self.refresh(inv)
             self.snapshot['files'][path] = self.snapshot['files'][path][:-1]
@@ -457,12 +459,12 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(report['failed'][0]['exit_code'], result[0])
 
     def test_refresh_evidence_never_rehashes_captured_data_or_unreproducible_tools(self):
-        current, capture = self.stale_tool('.shots/native_capture.py')
+        current, capture = self.stale_tool('.shots/reference/replay.mjs')
         capture.write_bytes(b're-captured')
         done, report = inventory.refresh_evidence(current, self.root, None, self.fail_if_run)
         self.assertIs(done, current)
         self.assertEqual(sorted(r['surface'] for r in report['captured']), ['native', 'upstream', 'wasm'])
-        self.assertEqual([r['path'] for r in report['no_command']], ['.shots/native_capture.py'])
+        self.assertEqual([r['path'] for r in report['no_command']], ['.shots/reference/replay.mjs'])
         self.assertEqual(report['refreshed'], [])
 
     def fail_if_run(self, command, root):
@@ -515,6 +517,71 @@ class InventoryTests(unittest.TestCase):
         current['specimens'][0]['evidence']['tests'][0]['command'] = 'cargo test'
         with self.assertRaisesRegex(ValueError, 'malformed'):
             inventory.check_evidence({**current['specimens'][0], 'id': 'x'}, self.root, {}, {}, require_all=False)
+
+    def test_every_tool_with_a_test_has_a_command_and_the_rest_are_listed(self):
+        for tool in ('.shots/native_capture.py', '.shots/visual_regression.py', '.shots/reference/check_tree_motion.py',
+                     'web/scripts/gallery-smoke.mjs', 'gallery/src/pages/components/data_display.rs',
+                     'gallery/src/pages/components/mod.rs'):
+            with self.subTest(tool=tool):
+                self.assertTrue(inventory.evidence_command(tool, self.root))
+        self.assertIsNone(inventory.evidence_command('.shots/reference/replay.mjs', self.root))
+        repo = Path(__file__).resolve().parents[1]
+        for command in {tuple(c) for c in inventory.EVIDENCE_COMMANDS.values()}:
+            for part in command:
+                if part.endswith(('.py', '.mjs')) and '/' in part:
+                    self.assertTrue((repo / part).is_file(), part)
+
+    def test_a_passing_run_that_executed_no_tests_is_rejected(self):
+        cargo = ['cargo', 'test', '--', 'module::']
+        self.assertEqual(inventory.tests_executed(cargo, b'running 0 tests\n\ntest result: ok. 0 passed; 0 failed\n'), 0)
+        self.assertEqual(inventory.tests_executed(cargo, b'running 3 tests\ntest result: ok. 3 passed; 0 failed\n'), 3)
+        unit = ['python', '-m', 'unittest']
+        self.assertEqual(inventory.tests_executed(unit, b'Ran 0 tests in 0.0s\n\nNO TESTS RAN\n'), 0)
+        self.assertEqual(inventory.tests_executed(unit, b'Ran 4 tests in 0.1s\n\nOK (skipped=4)\n'), 0)
+        self.assertEqual(inventory.tests_executed(unit, b'Ran 4 tests in 0.1s\n\nOK (skipped=1)\n'), 3)
+        self.assertEqual(inventory.tests_executed(['node', '--test', 'x'], '\u2139 pass 0\n'.encode()), 0)
+        self.assertEqual(inventory.tests_executed(['node', '--test', 'x'], '\u2139 pass 12\n'.encode()), 12)
+        self.assertIsNone(inventory.tests_executed(['true'], b''))
+        script = 'print("Ran 0 tests in 0.0s")'
+        with patch.object(inventory, 'tests_executed', wraps=inventory.tests_executed):
+            code, _ = inventory.run_evidence_command([sys.executable, '-c', script, 'unittest'], self.root)
+        self.assertEqual(code, inventory.NO_TESTS_RAN)
+        code, _ = inventory.run_evidence_command([sys.executable, '-c', 'print("Ran 2 tests in 0.0s")', 'unittest'], self.root)
+        self.assertEqual(code, 0)
+
+    def test_vacuous_run_leaves_the_item_stale(self):
+        current, _ = self.stale_tool()
+        done, report = inventory.refresh_evidence(current, self.root, None,
+                                                  lambda command, root: (inventory.NO_TESTS_RAN, 'out'))
+        self.assertIs(done, current)
+        self.assertEqual(report['refreshed'], [])
+        self.assertEqual(report['failed'][0]['exit_code'], inventory.NO_TESTS_RAN)
+
+    def test_legacy_string_evidence_is_hashed_by_the_tool(self):
+        tests = self.root / inventory.TESTS_DIR
+        tests.mkdir(parents=True)
+        (tests.parent / 'Cargo.toml').write_text('[package]\n', encoding='utf-8')
+        (tests / 'buttons.rs').write_text('#[test]\nfn pressed() {}\n#[test]\nfn released() {}\n', encoding='utf-8')
+        (tests / 'suite_controls.rs').write_text('#[path = "buttons.rs"]\nmod buttons;\n', encoding='utf-8')
+        (self.root / 'note.md').write_text('note', encoding='utf-8')
+        buttons = f'{inventory.TESTS_DIR}/buttons.rs'
+        row = {'id': 'button/legacy', 'status': 'implemented-unverified', 'scope': 'component-state',
+               'port': {'module': 'button', 'gallerySection': 'Usage'},
+               'evidence': {'upstream': ['note.md'], 'tests': [f'{buttons}::pressed', f'{buttons}::released']}}
+        inv = self.current()
+        inv['specimens'].append(row)
+        evidence = self.specimen(self.refresh(inv), 'button/legacy')['evidence']
+        self.assertEqual(evidence['upstream'], [{'path': 'note.md', 'sha256': inventory.digest(b'note')}])
+        self.assertEqual(len(evidence['tests']), 1)
+        item = evidence['tests'][0]
+        self.assertEqual((item['path'], item['tests']), (buttons, ['pressed', 'released']))
+        self.assertEqual(item['sha256'], inventory.digest((tests / 'buttons.rs').read_bytes()))
+        self.assertEqual(item['command'][-1], 'buttons::')
+        inv = self.current()
+        for bad in ('missing.md', f'{buttons}::gone'):
+            inv['specimens'] = [{**row, 'evidence': {'tests': [bad]}}]
+            with self.assertRaises(ValueError):
+                self.refresh(inv)
 
     def test_run_evidence_command_reports_exit_code_and_output_digest(self):
         ok = inventory.run_evidence_command([sys.executable, '-c', 'print("hi")'], self.root)

@@ -34,6 +34,7 @@ import sys
 import tempfile
 
 from bundle import PINNED_RELEASE
+from test_evidence import TestEvidence, problems as test_problems
 
 ROOT = Path(__file__).resolve().parent.parent
 INVENTORY = Path('docs/parity/interaction-inventory.json')
@@ -542,13 +543,36 @@ def finish_refresh(previous, current):
 # test of their own) stay stale until their evidence is re-captured.
 PYTHON_REFERENCE_TESTS = ['uv', 'run', '--no-project', '--with', 'pillow==13.0.0',
                           'python', '-B', '-m', 'unittest', 'discover', '-s', '.shots/reference']
+NATIVE_CAPTURE_TESTS = ['uv', 'run', '--no-project', 'python', '-B', '-m', 'unittest', 'discover',
+                        '-s', '.shots', '-p', 'test_native_capture.py']
+VISUAL_REGRESSION_TESTS = ['uv', 'run', '--no-project', '--with', 'pillow==13.0.0', 'python', '-B', '-m',
+                           'unittest', 'discover', '-s', '.shots', '-p', 'test_visual_regression.py']
+REPLAY_TIMER_TESTS = ['node', '--test', '.shots/reference/replay-timers.test.mjs']
+GALLERY_SMOKE_TESTS = ['node', '--test', 'web/scripts/gallery-smoke.test.mjs']
+# Gallery sources whose own `#[cfg(test)]` module can be filtered by path.
+GALLERY_TEST_FILTERS = {
+    'gallery/src/pages/components/data_display.rs': 'pages::components::data_display::',
+    'gallery/src/pages/components/mod.rs': 'pages::components::example_quality::',
+}
+# `replay.mjs` (a Chrome-driving script) has no test of its own and stays
+# command-less: its evidence is re-captured, not re-attested.
 EVIDENCE_COMMANDS = {
+    '.shots/native_capture.py': NATIVE_CAPTURE_TESTS,
+    '.shots/test_native_capture.py': NATIVE_CAPTURE_TESTS,
+    '.shots/visual_regression.py': VISUAL_REGRESSION_TESTS,
+    '.shots/test_visual_regression.py': VISUAL_REGRESSION_TESTS,
     '.shots/reference/replay.py': PYTHON_REFERENCE_TESTS,
     '.shots/reference/compare.py': PYTHON_REFERENCE_TESTS,
     '.shots/reference/check_skeleton_motion.py': PYTHON_REFERENCE_TESTS,
     '.shots/reference/test_skeleton_motion.py': PYTHON_REFERENCE_TESTS,
-    '.shots/reference/replay-timers.mjs': ['node', '--test', '.shots/reference/replay-timers.test.mjs'],
-    '.shots/reference/replay-timers.test.mjs': ['node', '--test', '.shots/reference/replay-timers.test.mjs'],
+    '.shots/reference/check_tree_motion.py': PYTHON_REFERENCE_TESTS,
+    '.shots/reference/test_tree_motion.py': PYTHON_REFERENCE_TESTS,
+    '.shots/reference/replay-timers.mjs': REPLAY_TIMER_TESTS,
+    '.shots/reference/replay-timers.test.mjs': REPLAY_TIMER_TESTS,
+    'web/scripts/gallery-smoke.mjs': GALLERY_SMOKE_TESTS,
+    'web/scripts/gallery-smoke.test.mjs': GALLERY_SMOKE_TESTS,
+    **{path: ['cargo', 'test', '-p', 'herogpui-gallery', '--lib', '--', prefix]
+       for path, prefix in GALLERY_TEST_FILTERS.items()},
 }
 RUST_TEST_FILE = re.compile(re.escape(TESTS_DIR) + r'/([A-Za-z0-9_]+)\.rs$')  # a module of a `suite_*` binary
 
@@ -568,6 +592,45 @@ def evidence_command(path, root):
     suite = rust_suite(root, match.group(1)) if match else None
     return (['cargo', 'test', '-p', 'herogpui-components', '--test', suite, '--', match.group(1) + '::']
             if suite else None)
+
+
+def hash_legacy_evidence(specimen, root):
+    """Turn bare-string evidence references into hashed items, in place.
+
+    A string is `path` or `path::test_name`. The file is hashed as it is now and
+    a named test must exist as a live test fn (`test_evidence.problems`); several
+    names on one file become one item with `tests`. Nothing is hand-written:
+    this is the only producer, and `validate_specimens` rejects a string.
+    """
+    base = root.resolve()
+    for surface in SURFACES:
+        items = specimen.get('evidence', {}).get(surface)
+        if not items or all(isinstance(item, dict) for item in items):
+            continue
+        converted, by_path = [], {}
+        for item in items:
+            if isinstance(item, dict):
+                converted.append(item)
+                continue
+            path, _, name = item.partition('::')
+            file = (root / path).resolve()
+            if not file.is_relative_to(base) or not file.is_file():
+                raise ValueError(f'{specimen["id"]}: {surface} evidence names a missing file: {path}')
+            row = by_path.get(path)
+            if row is None:
+                row = by_path[path] = {'path': path, 'sha256': digest(file.read_bytes())}
+                converted.append(row)
+            if name:
+                crate = Path('crates/herogpui-components')
+                if not Path(path).is_relative_to(crate):
+                    raise ValueError(f'{specimen["id"]}: named test outside {crate}: {item}')
+                issues = test_problems(TestEvidence(Path(path).relative_to(crate).as_posix(), [name]),
+                                       root=str(root / crate))
+                if issues:
+                    raise ValueError(f'{specimen["id"]}: {"; ".join(issues)}')
+                row.setdefault('tests', []).append(name)
+        specimen['evidence'][surface] = converted
+    return specimen
 
 
 def attach_evidence_commands(specimen, root):
@@ -747,7 +810,7 @@ def refresh_gallery(old, root):
     prior_specimens = {row['id']: row for row in old.get('specimens', [])
                        if row.get('scope') == 'gallery-section'}
     # Copies: the refresh rewrites reviewed rows and must never mutate `old`.
-    manual_specimens = [attach_evidence_commands(deepcopy(row), root) for row in old.get('specimens', [])
+    manual_specimens = [attach_evidence_commands(hash_legacy_evidence(deepcopy(row), root), root) for row in old.get('specimens', [])
                         if row.get('scope') != 'gallery-section']
     generated_specimens = []
     active_specimen_ids = set()
@@ -925,6 +988,12 @@ def check_evidence(specimen, root, hashes, recordings, require_all):
                     recordings[path] = json.loads(data, object_pairs_hook=unique)
             if hashes[path] != item['sha256']:
                 raise ValueError(f'{sid}: stale {surface} evidence: {item["path"]}')
+            if item.get('tests'):
+                crate = Path(TESTS_DIR).parent
+                issues = test_problems(TestEvidence(Path(item['path']).relative_to(crate).as_posix(), item['tests']),
+                                       root=str(root / crate))
+                if issues:
+                    raise ValueError(f'{sid}: {"; ".join(issues)}')
             if 'run' in item:
                 run = evidence_run(recordings[path], item['run'])
                 issues = run_conflicts(specimen, run)
@@ -945,6 +1014,8 @@ def validate_specimens(inventory, root):
         seen.add(sid)
         if specimen['status'] not in STATUSES:
             raise ValueError(f'{sid}: unknown verification status')
+        if any(not isinstance(item, dict) for items in specimen.get('evidence', {}).values() for item in items):
+            raise ValueError(f'{sid}: unhashed evidence reference; run --refresh to hash it')
         if specimen['status'] != 'verified':
             continue
         recorded = (specimen.get('inputs') or {}).get('sha256')
@@ -1002,14 +1073,43 @@ def record_review(inventory, root, sid, status, note=None):
     return output
 
 
+NO_TESTS_RAN = 'no tests ran'
+
+
+def tests_executed(command, output):
+    """How many tests a passing run really executed, or None for an unrecognised runner.
+
+    A filter that matches nothing (`cargo test -- module::`, an empty unittest
+    discovery, `node --test` on no file) exits 0, so the exit code alone cannot
+    attest anything. Skipped tests do not count as executed.
+    """
+    text = output.decode('utf-8', errors='replace')
+    if command[:2] == ['cargo', 'test']:
+        return sum(int(n) for n in re.findall(r'test result: \w+\. (\d+) passed', text))
+    if 'unittest' in command:
+        ran = re.search(r'(?m)^Ran (\d+) tests? in', text)
+        skipped = re.search(r'(?m)^(?:OK|FAILED) \(.*?skipped=(\d+)', text)
+        return int(ran.group(1)) - int(skipped.group(1) if skipped else 0) if ran else 0
+    if command[:2] == ['node', '--test']:
+        passed = re.search(r'(?m)^(?:ℹ|#) pass (\d+)', text)
+        return int(passed.group(1)) if passed else 0
+    return None
+
+
 def run_evidence_command(command, root):
-    """Run one evidence command from the repository root: (exit_code, output_sha256)."""
+    """Run one evidence command from the repository root: (exit_code, output_sha256).
+
+    A zero exit that executed no tests is reported as `NO_TESTS_RAN`, never 0.
+    """
     try:
         done = subprocess.run(command, cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, timeout=3600, check=False)
     except (OSError, subprocess.SubprocessError) as error:
         return None, digest(str(error).encode())
-    return done.returncode, digest(done.stdout)
+    code = done.returncode
+    if code == 0 and tests_executed(command, done.stdout) == 0:
+        code = NO_TESTS_RAN
+    return code, digest(done.stdout)
 
 
 def refresh_evidence(inventory, root, sid=None, run=run_evidence_command):
