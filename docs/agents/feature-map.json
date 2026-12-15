@@ -1,0 +1,6133 @@
+{
+  "schema": 1,
+  "generator": ".shots/feature_map.py",
+  "note": "Generated; do not edit. Test matches are `name` (module named for the component) or `mentions-type` (module references the type). Run a module with `cargo test -p herogpui-components --test <suite> <module>`.",
+  "suites": {
+    "suite_collections": [
+      "collection_contracts",
+      "collections",
+      "collections_deep",
+      "nav_deep",
+      "parts_pagination",
+      "tabs_deep",
+      "tag_geometry_deep",
+      "tree_view",
+      "virtual_and_feedback",
+      "virtual_list"
+    ],
+    "suite_controls": [
+      "badge_parts",
+      "button_geometry",
+      "buttons",
+      "checkbox_form_deep",
+      "checkbox_motion",
+      "chip_deep",
+      "choice_controls_deep",
+      "close_button_deep",
+      "interaction",
+      "link_deep"
+    ],
+    "suite_feedback": [
+      "alert_deep",
+      "avatar_deep",
+      "avatar_group_deep",
+      "card_deep",
+      "feedback",
+      "feedback_compose",
+      "icon",
+      "kbd_deep",
+      "toast_promise_deep",
+      "toast_stack_deep",
+      "toast_update_deep"
+    ],
+    "suite_fields": [
+      "autocomplete_hover_deep",
+      "combo_box_open",
+      "combo_box_selection",
+      "field_keyboard_contracts",
+      "field_slots_deep",
+      "fields",
+      "form_state_lifecycle",
+      "forms_deep",
+      "select_clear_deep",
+      "text_fields",
+      "value_props"
+    ],
+    "suite_foundations": [
+      "a11y_actions_deep",
+      "a11y_collections_deep",
+      "a11y_deep",
+      "a11y_overlays_deep",
+      "a11y_pickers_deep",
+      "capability_hooks_deep",
+      "cursor_token",
+      "focus_ring_gutters_deep",
+      "focus_ring_overlay",
+      "focus_root",
+      "focus_visible_deep",
+      "i18n",
+      "migration_extensions",
+      "theme_platform",
+      "theme_repaint",
+      "theme_tokens",
+      "wasm_portability",
+      "control_slots"
+    ],
+    "suite_overlays": [
+      "command_palette",
+      "context_menu",
+      "drawer_deep",
+      "dropdown_anatomy_deep",
+      "dropdown_close",
+      "dropdown_motion",
+      "dropdown_seed_deep",
+      "dropdown_viewport_deep",
+      "hover_card",
+      "menu_bar",
+      "overlay_padding",
+      "overlay_stack_color_deep",
+      "overlay_stack_date_deep",
+      "overlay_stack_dialogs_deep",
+      "overlay_stack_menus_deep",
+      "overlay_stack_pickers_deep",
+      "overlays",
+      "panel_padding",
+      "placement",
+      "placement_extra",
+      "popover_stack_deep",
+      "sheet_deep",
+      "tooltip_presenter_deep",
+      "tooltip_viewport_deep"
+    ],
+    "suite_pickers": [
+      "calendars_and_more",
+      "calendars_deep",
+      "color_field_blur",
+      "color_geometry_deep",
+      "date_field_form_deep",
+      "date_field_picker_deep",
+      "date_picker_close",
+      "date_picker_placement",
+      "pickers",
+      "pickers_deep",
+      "slider_form_deep",
+      "slider_geometry_deep",
+      "slider_number_deep",
+      "slider_indicators"
+    ],
+    "suite_styling": [
+      "allocation_axes",
+      "component_themes",
+      "font_seams",
+      "hover_overrides",
+      "hover_repaint",
+      "parts_thumbs",
+      "radius_builders",
+      "radius_painted",
+      "render_props",
+      "size_enums_deep",
+      "sx_ownership",
+      "sx_radius_parts",
+      "sx_slot",
+      "text_size_knobs"
+    ],
+    "suite_tables_layout": [
+      "full_width",
+      "resizable",
+      "scroll_shadow_deep",
+      "scrollbar_api",
+      "sidebar",
+      "surface_deep",
+      "table_and_drag",
+      "table_deep",
+      "table_extras",
+      "table_tabs_accordion",
+      "title_bar",
+      "toolbar_divider_deep",
+      "toolbar_extras",
+      "typography_deep"
+    ]
+  },
+  "components": {
+    "accordion": {
+      "title": "Accordion",
+      "category": "Navigation",
+      "gallery": {
+        "page": "Accordion",
+        "sections": [
+          "Usage",
+          "Surface",
+          "Without Separator",
+          "Multiple Expanded",
+          "Disabled State",
+          "Controlled",
+          "Custom Indicator",
+          "FAQ Layout",
+          "Hover Colour",
+          "Default",
+          "Hidden separator"
+        ],
+        "source": "gallery/src/pages/components/navigation.rs",
+        "drive": ".shots/drive.ps1 -Page \"Accordion\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/navigation.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/accordion.rs"
+      ],
+      "tests": [
+        {
+          "module": "table_tabs_accordion",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "nav_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_slot",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_slot.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "alert": {
+      "title": "Alert",
+      "category": "Feedback",
+      "gallery": {
+        "page": "Alert",
+        "sections": [
+          "Usage",
+          "Colors",
+          "Custom Indicator",
+          "Closable",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/feedback.rs",
+        "drive": ".shots/drive.ps1 -Page \"Alert\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/feedback.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/alert.rs"
+      ],
+      "tests": [
+        {
+          "module": "alert_deep",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/alert_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback_compose",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback_compose.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "alert-dialog": {
+      "title": "Alert Dialog",
+      "category": "Overlays",
+      "gallery": {
+        "page": "Alert Dialog",
+        "sections": [
+          "Usage",
+          "Statuses",
+          "Placements",
+          "Sizes",
+          "Controlled State",
+          "Custom Icon",
+          "Custom Trigger",
+          "Backdrop Variants",
+          "Custom Backdrop",
+          "Dismiss Behavior",
+          "Close Methods",
+          "Custom Animations",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/overlays.rs",
+        "drive": ".shots/drive.ps1 -Page \"Alert Dialog\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/overlays.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/alert_dialog.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_dialogs_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_dialogs_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlays",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "placement",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/placement.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/element_id_audit.py",
+        ".shots/reason_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "autocomplete": {
+      "title": "Autocomplete",
+      "category": "Pickers",
+      "gallery": {
+        "page": "Autocomplete",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Full Width",
+          "With Description",
+          "Required",
+          "Disabled",
+          "With Disabled Options",
+          "Allows Empty Collection",
+          "With Sections",
+          "Multiple Select",
+          "Controlled",
+          "Controlled Multiple",
+          "Controlled Open State",
+          "Asynchronous Filtering",
+          "Custom Indicator",
+          "Custom Value",
+          "In Surface",
+          "Virtualization",
+          "Placement",
+          "Long Selected Value",
+          "Box Customisation",
+          "Hover Colours",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/pickers.rs",
+        "drive": ".shots/drive.ps1 -Page \"Autocomplete\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/pickers.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/autocomplete.rs"
+      ],
+      "tests": [
+        {
+          "module": "autocomplete_hover_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/autocomplete_hover_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_collections_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_pickers_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "avatar": {
+      "title": "Avatar",
+      "category": "Media",
+      "gallery": {
+        "page": "Avatar",
+        "sections": [
+          "Usage",
+          "Sizes",
+          "Colors",
+          "Variants",
+          "Fallback Content",
+          "Custom Image Component",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/media.rs",
+        "drive": ".shots/drive.ps1 -Page \"Avatar\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/media.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/avatar.rs"
+      ],
+      "tests": [
+        {
+          "module": "avatar_deep",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/avatar_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "avatar_group_deep",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/avatar_group_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback_compose",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback_compose.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "avatar-group": {
+      "title": "AvatarGroup",
+      "category": "Media",
+      "gallery": {
+        "page": "AvatarGroup",
+        "sections": [
+          "Usage",
+          "Max",
+          "With Count",
+          "Sizes",
+          "Grid",
+          "Overlap",
+          "Custom Styles"
+        ],
+        "source": "gallery/src/pages/components/media.rs",
+        "drive": ".shots/drive.ps1 -Page \"AvatarGroup\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/media.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/avatar_group.rs"
+      ],
+      "tests": [
+        {
+          "module": "avatar_group_deep",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/avatar_group_deep.rs",
+          "match": "name"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/extra_audit.py"
+      ]
+    },
+    "badge": {
+      "title": "Badge",
+      "category": "Data display",
+      "gallery": {
+        "page": "Badge",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Sizes",
+          "Colors",
+          "Placements",
+          "Dot Badge",
+          "With Content",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/data_display.rs",
+        "drive": ".shots/drive.ps1 -Page \"Badge\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/data_display.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/badge.rs"
+      ],
+      "tests": [
+        {
+          "module": "badge_parts",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/badge_parts.rs",
+          "match": "name"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback_compose",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback_compose.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_size_knobs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/text_size_knobs.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/extra_audit.py"
+      ]
+    },
+    "breadcrumbs": {
+      "title": "Breadcrumbs",
+      "category": "Navigation",
+      "gallery": {
+        "page": "Breadcrumbs",
+        "sections": [
+          "Usage",
+          "Navigation Levels",
+          "Disabled State",
+          "Custom Separator",
+          "Separators"
+        ],
+        "source": "gallery/src/pages/components/navigation.rs",
+        "drive": ".shots/drive.ps1 -Page \"Breadcrumbs\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/navigation.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/breadcrumbs.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_collections_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "context_menu",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/context_menu.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "full_width",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/full_width.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "nav_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_size_knobs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/text_size_knobs.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "button": {
+      "title": "Button",
+      "category": "Buttons",
+      "gallery": {
+        "page": "Button",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Outline Variant",
+          "Sizes",
+          "With Icons",
+          "Icon Only",
+          "Loading",
+          "Loading State",
+          "Full Width",
+          "Disabled State",
+          "Social Buttons",
+          "Adding custom variants",
+          "Pixel Geometry",
+          "Text Metrics",
+          "Flex Fill",
+          "Press handler",
+          "Sx slot",
+          "Custom hover fill",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/buttons.rs",
+        "drive": ".shots/drive.ps1 -Page \"Button\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/buttons.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/button.rs"
+      ],
+      "tests": [
+        {
+          "module": "button_geometry",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/button_geometry.rs",
+          "match": "name"
+        },
+        {
+          "module": "close_button_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/close_button_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_collections_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "capability_hooks_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/capability_hooks_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "checkbox_form_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/checkbox_form_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "choice_controls_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/choice_controls_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collection_contracts",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collection_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "color_geometry_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_geometry_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "combo_box_open",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/combo_box_open.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "command_palette",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/command_palette.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "context_menu",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/context_menu.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "control_slots",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/control_slots.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "drawer_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/drawer_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "dropdown_anatomy_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_anatomy_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "dropdown_close",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_close.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "dropdown_motion",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_motion.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "dropdown_seed_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_seed_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "dropdown_viewport_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_viewport_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback_compose",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback_compose.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "field_slots_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/field_slots_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_visible_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_visible_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "full_width",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/full_width.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_card",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/hover_card.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "nav_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_color_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_color_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_date_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_date_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_menus_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_menus_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_pickers_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlays",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "placement",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/placement.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "placement_extra",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/placement_extra.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "popover_stack_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/popover_stack_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "render_props",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sheet_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/sheet_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "slider_form_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/slider_form_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_slot",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_slot.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_extras",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_extras.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_tabs_accordion",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "tabs_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/tabs_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "title_bar",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/title_bar.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "toolbar_extras",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/toolbar_extras.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "tooltip_presenter_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/tooltip_presenter_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "tooltip_viewport_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/tooltip_viewport_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/demo_audit.py",
+        ".shots/design_audit.py",
+        ".shots/extra_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "button-group": {
+      "title": "Button Group",
+      "category": "Buttons",
+      "gallery": {
+        "page": "Button Group",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Danger Soft",
+          "Sizes",
+          "Orientation",
+          "With Icons",
+          "Full Width",
+          "Disabled State",
+          "Without Separator",
+          "Merged"
+        ],
+        "source": "gallery/src/pages/components/buttons.rs",
+        "drive": ".shots/drive.ps1 -Page \"Button Group\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/buttons.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/button_group.rs"
+      ],
+      "tests": [
+        {
+          "module": "button_geometry",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/button_geometry.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "calendar": {
+      "title": "Calendar",
+      "category": "Date and time",
+      "gallery": {
+        "page": "Calendar",
+        "sections": [
+          "Usage",
+          "Disabled",
+          "Read Only",
+          "Default Value",
+          "Year Picker",
+          "Controlled",
+          "Min and Max Dates",
+          "Unavailable Dates",
+          "Weeks in Month",
+          "Week View",
+          "Day View",
+          "Multiple Selection",
+          "Focused Value",
+          "Cell Indicators",
+          "Custom Navigation Icons",
+          "Multiple Months",
+          "Real-World Example",
+          "International Calendars",
+          "Calendar Systems",
+          "Constraints",
+          "First day of week",
+          "Heading Offset",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/date_and_time.rs",
+        "drive": ".shots/drive.ps1 -Page \"Calendar\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/date_and_time.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/calendar.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "date_picker_close",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_picker_close.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "field_slots_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/field_slots_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "render_props",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "card": {
+      "title": "Card",
+      "category": "Layout",
+      "gallery": {
+        "page": "Card",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Horizontal Layout",
+          "With Avatar",
+          "With Images",
+          "With Form"
+        ],
+        "source": "gallery/src/pages/components/layout.rs",
+        "drive": ".shots/drive.ps1 -Page \"Card\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/layout.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/card.rs"
+      ],
+      "tests": [
+        {
+          "module": "card_deep",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/card_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "hover_card",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/hover_card.rs",
+          "match": "name"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "virtual_and_feedback",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/virtual_and_feedback.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "checkbox": {
+      "title": "Checkbox",
+      "category": "Forms",
+      "gallery": {
+        "page": "Checkbox",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Full Rounded",
+          "Disabled",
+          "External Label",
+          "With Description",
+          "Default Selected",
+          "Invalid",
+          "Controlled",
+          "Indeterminate",
+          "Form Integration",
+          "Render Props",
+          "Custom Indicator",
+          "Label Size",
+          "Sizes",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Checkbox\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/checkbox.rs"
+      ],
+      "tests": [
+        {
+          "module": "checkbox_form_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/checkbox_form_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "checkbox_motion",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/checkbox_motion.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "choice_controls_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/choice_controls_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_ring_overlay",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_ring_overlay.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "interaction",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/interaction.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "size_enums_deep",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/size_enums_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_size_knobs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/text_size_knobs.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "checkbox-group": {
+      "title": "Checkbox Group",
+      "category": "Forms",
+      "gallery": {
+        "page": "Checkbox Group",
+        "sections": [
+          "Usage",
+          "In Surface",
+          "Disabled",
+          "Indeterminate",
+          "Controlled",
+          "Validation",
+          "Features and Add-ons Example",
+          "With Custom Indicator",
+          "Vertical",
+          "Horizontal & invalid",
+          "Uncontrolled"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Checkbox Group\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/checkbox.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "checkbox_form_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/checkbox_form_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "choice_controls_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/choice_controls_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "chip": {
+      "title": "Chip",
+      "category": "Data display",
+      "gallery": {
+        "page": "Chip",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Vibrant Palette",
+          "Statuses",
+          "With Icons",
+          "Colors",
+          "Sizes",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/data_display.rs",
+        "drive": ".shots/drive.ps1 -Page \"Chip\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/data_display.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/chip.rs"
+      ],
+      "tests": [
+        {
+          "module": "chip_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/chip_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_slot",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_slot.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_size_knobs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/text_size_knobs.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/extra_audit.py"
+      ]
+    },
+    "close-button": {
+      "title": "Close Button",
+      "category": "Buttons",
+      "gallery": {
+        "page": "Close Button",
+        "sections": [
+          "Usage",
+          "Interactive",
+          "With Custom Icon",
+          "Hover Colour",
+          "Render Function",
+          "Disabled",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/buttons.rs",
+        "drive": ".shots/drive.ps1 -Page \"Close Button\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/buttons.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/close_button.rs"
+      ],
+      "tests": [
+        {
+          "module": "close_button_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/close_button_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "alert_deep",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/alert_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "chip_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/chip_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlays",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sheet_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/sheet_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/reference_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "color-area": {
+      "title": "Color Area",
+      "category": "Colors",
+      "gallery": {
+        "page": "Color Area",
+        "sections": [
+          "Usage",
+          "With Dots",
+          "Color Space & Channels",
+          "Disabled",
+          "Controlled",
+          "Render Function",
+          "Saturation & brightness"
+        ],
+        "source": "gallery/src/pages/components/colors.rs",
+        "drive": ".shots/drive.ps1 -Page \"Color Area\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/colors.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/color_picker"
+      ],
+      "tests": [
+        {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "color_geometry_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_geometry_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "context_menu",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/context_menu.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_color_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_color_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_and_drag",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_and_drag.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "color-field": {
+      "title": "Color Field",
+      "category": "Colors",
+      "gallery": {
+        "page": "Color Field",
+        "sections": [
+          "Usage",
+          "Variants",
+          "On Surface",
+          "With Description",
+          "Required Field",
+          "Disabled State",
+          "Full Width",
+          "Validation",
+          "Channel Editing",
+          "Controlled",
+          "Form Example",
+          "Render Function",
+          "Empty Value",
+          "Box Customisation",
+          "Root Styling",
+          "Hex value",
+          "Blur Behaviour",
+          "Read-only display",
+          "Single channel",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/colors.rs",
+        "drive": ".shots/drive.ps1 -Page \"Color Field\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/colors.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/color_picker"
+      ],
+      "tests": [
+        {
+          "module": "color_field_blur",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_field_blur.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "color_geometry_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_geometry_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_slot",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_slot.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "color-picker": {
+      "title": "Color Picker",
+      "category": "Colors",
+      "gallery": {
+        "page": "Color Picker",
+        "sections": [
+          "Usage",
+          "Controlled",
+          "With Swatches",
+          "With Fields",
+          "With Sliders",
+          "Open / Placement"
+        ],
+        "source": "gallery/src/pages/components/colors.rs",
+        "drive": ".shots/drive.ps1 -Page \"Color Picker\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/colors.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/color_picker"
+      ],
+      "tests": [
+        {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "color_geometry_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_geometry_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_color_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_color_deep.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "color-slider": {
+      "title": "Color Slider",
+      "category": "Colors",
+      "gallery": {
+        "page": "Color Slider",
+        "sections": [
+          "Usage",
+          "Disabled",
+          "Vertical",
+          "Controlled",
+          "HSL Channels",
+          "Alpha Channel",
+          "RGB Channels",
+          "Render Function",
+          "Channels"
+        ],
+        "source": "gallery/src/pages/components/colors.rs",
+        "drive": ".shots/drive.ps1 -Page \"Color Slider\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/colors.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/color_picker"
+      ],
+      "tests": [
+        {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "color_geometry_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_geometry_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_and_drag",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_and_drag.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "color-swatch": {
+      "title": "Color Swatch",
+      "category": "Colors",
+      "gallery": {
+        "page": "Color Swatch",
+        "sections": [
+          "Usage",
+          "Sizes",
+          "Shapes",
+          "Transparency",
+          "Accessibility",
+          "Palette",
+          "Alpha"
+        ],
+        "source": "gallery/src/pages/components/colors.rs",
+        "drive": ".shots/drive.ps1 -Page \"Color Swatch\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/colors.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/color_picker"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "color_geometry_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_geometry_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py"
+      ]
+    },
+    "color-swatch-picker": {
+      "title": "Color Swatch Picker",
+      "category": "Colors",
+      "gallery": {
+        "page": "Color Swatch Picker",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Sizes",
+          "Disabled",
+          "Stack Layout",
+          "Default Value",
+          "Controlled",
+          "Custom Indicator",
+          "Disabled Item",
+          "Item Render State",
+          "Single-row Palette",
+          "Square, stacked"
+        ],
+        "source": "gallery/src/pages/components/colors.rs",
+        "drive": ".shots/drive.ps1 -Page \"Color Swatch Picker\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/colors.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/color_picker"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "control_slots",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/control_slots.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_visible_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_visible_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "parts_thumbs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/parts_thumbs.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_and_drag",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_and_drag.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "combo-box": {
+      "title": "Combo Box",
+      "category": "Pickers",
+      "gallery": {
+        "page": "Combo Box",
+        "sections": [
+          "Usage",
+          "Full Width",
+          "With Description",
+          "Required",
+          "Disabled",
+          "With Disabled Options",
+          "With Sections",
+          "Controlled",
+          "Controlled Input Value",
+          "Asynchronous Loading",
+          "Default Selected Key",
+          "Allows Custom Value",
+          "Custom Indicator",
+          "Custom Value",
+          "Custom Filtering",
+          "Menu Trigger",
+          "Form Value",
+          "Validation Behavior",
+          "Custom Validation",
+          "Read Only",
+          "Multiple Selection",
+          "In Surface",
+          "Placement",
+          "Box Customisation",
+          "Minimum Width",
+          "Virtualization",
+          "Controlled Selection",
+          "Value Render Props",
+          "Long Value Content",
+          "Basic Usage",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/pickers.rs",
+        "drive": ".shots/drive.ps1 -Page \"Combo Box\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/pickers.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/combo_box.rs"
+      ],
+      "tests": [
+        {
+          "module": "combo_box_open",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/combo_box_open.rs",
+          "match": "name"
+        },
+        {
+          "module": "combo_box_selection",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/combo_box_selection.rs",
+          "match": "name"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "full_width",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/full_width.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_pickers_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "date-field": {
+      "title": "Date Field",
+      "category": "Date and time",
+      "gallery": {
+        "page": "Date Field",
+        "sections": [
+          "Usage",
+          "With Icons",
+          "Variants",
+          "In Surface",
+          "With Description",
+          "Required Field",
+          "Disabled State",
+          "Full Width",
+          "Validation",
+          "Granularity",
+          "Controlled",
+          "Form Example",
+          "With Validation",
+          "Box Customisation",
+          "Forced Leading Zeros",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/date_and_time.rs",
+        "drive": ".shots/drive.ps1 -Page \"Date Field\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/date_and_time.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/date_picker"
+      ],
+      "tests": [
+        {
+          "module": "date_field_form_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_field_form_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "date_field_picker_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_field_picker_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "field_keyboard_contracts",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/field_keyboard_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "date-picker": {
+      "title": "Date Picker",
+      "category": "Date and time",
+      "gallery": {
+        "page": "Date Picker",
+        "sections": [
+          "Usage",
+          "Disabled",
+          "Controlled",
+          "Validation",
+          "Format Options",
+          "Form Example",
+          "Custom Indicator",
+          "Render Function",
+          "International Calendar",
+          "Placement"
+        ],
+        "source": "gallery/src/pages/components/date_and_time.rs",
+        "drive": ".shots/drive.ps1 -Page \"Date Picker\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/date_and_time.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/date_picker"
+      ],
+      "tests": [
+        {
+          "module": "date_picker_close",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_picker_close.rs",
+          "match": "name"
+        },
+        {
+          "module": "date_picker_placement",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_picker_placement.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "date_field_picker_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_field_picker_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_date_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_date_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "date-range-picker": {
+      "title": "Date Range Picker",
+      "category": "Date and time",
+      "gallery": {
+        "page": "Date Range Picker",
+        "sections": [
+          "Usage",
+          "Input Container",
+          "Disabled",
+          "Controlled",
+          "Validation",
+          "Format Options",
+          "Form Example",
+          "Custom Indicator",
+          "Render Function",
+          "International Calendar",
+          "Placement"
+        ],
+        "source": "gallery/src/pages/components/date_and_time.rs",
+        "drive": ".shots/drive.ps1 -Page \"Date Range Picker\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/date_and_time.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/date_picker"
+      ],
+      "tests": [
+        {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "date_field_picker_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_field_picker_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "date_picker_close",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_picker_close.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "date_picker_placement",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_picker_placement.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_date_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_date_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "parts_thumbs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/parts_thumbs.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "disclosure": {
+      "title": "Disclosure",
+      "category": "Navigation",
+      "gallery": {
+        "page": "Disclosure",
+        "sections": [
+          "Usage",
+          "Controlled",
+          "Render Function",
+          "Single",
+          "Group",
+          "Disabled Group"
+        ],
+        "source": "gallery/src/pages/components/navigation.rs",
+        "drive": ".shots/drive.ps1 -Page \"Disclosure\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/navigation.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/disclosure.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "nav_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_tabs_accordion",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "drawer": {
+      "title": "Drawer",
+      "category": "Overlays",
+      "gallery": {
+        "page": "Drawer",
+        "sections": [
+          "Usage",
+          "Placement",
+          "Non-Dismissable",
+          "Scrollable Content",
+          "Controlled State",
+          "With Form",
+          "Navigation Drawer",
+          "Backdrop Variants"
+        ],
+        "source": "gallery/src/pages/components/overlays.rs",
+        "drive": ".shots/drive.ps1 -Page \"Drawer\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/overlays.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/drawer.rs"
+      ],
+      "tests": [
+        {
+          "module": "drawer_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/drawer_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_dialogs_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_dialogs_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlays",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "placement",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/placement.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "popover_stack_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/popover_stack_deep.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/element_id_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "dropdown": {
+      "title": "Dropdown",
+      "category": "Collections",
+      "gallery": {
+        "page": "Dropdown",
+        "sections": [
+          "Usage",
+          "With Icons",
+          "With Descriptions",
+          "With Disabled Items",
+          "With Sections",
+          "With Multiple Selection",
+          "Controlled",
+          "Controlled Open State",
+          "With Single Selection",
+          "Single With Custom Indicator",
+          "With Section Level Selection",
+          "With Keyboard Shortcuts",
+          "With Submenus",
+          "With Custom Submenu Indicator",
+          "Custom Trigger",
+          "Long Press Trigger",
+          "Row Hover",
+          "Standalone Compact Menu",
+          "Inset Separator",
+          "Row With An Inline Control",
+          "Render Props",
+          "Basic Usage",
+          "Controlled Selection",
+          "Context Menu",
+          "Menu Bar",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/collections.rs",
+        "drive": ".shots/drive.ps1 -Page \"Dropdown\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/collections.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/dropdown.rs"
+      ],
+      "tests": [
+        {
+          "module": "dropdown_anatomy_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_anatomy_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "dropdown_close",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_close.rs",
+          "match": "name"
+        },
+        {
+          "module": "dropdown_motion",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_motion.rs",
+          "match": "name"
+        },
+        {
+          "module": "dropdown_seed_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_seed_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "dropdown_viewport_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_viewport_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "capability_hooks_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/capability_hooks_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "context_menu",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/context_menu.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_visible_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_visible_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "menu_bar",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/menu_bar.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_menus_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_menus_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "render_props",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/demo_audit.py",
+        ".shots/design_audit.py",
+        ".shots/reference_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "fieldset": {
+      "title": "Fieldset",
+      "category": "Forms",
+      "gallery": {
+        "page": "Fieldset",
+        "sections": [
+          "Usage",
+          "In Surface"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Fieldset\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/field.rs"
+      ],
+      "tests": [
+        {
+          "module": "field_slots_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/field_slots_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "form": {
+      "title": "Form",
+      "category": "Forms",
+      "gallery": {
+        "page": "Form",
+        "sections": [
+          "Usage",
+          "Server Errors"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Form\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/form.rs"
+      ],
+      "tests": [
+        {
+          "module": "checkbox_form_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/checkbox_form_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "date_field_form_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_field_form_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "name"
+        },
+        {
+          "module": "slider_form_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/slider_form_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "choice_controls_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/choice_controls_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "color_geometry_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_geometry_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "date_field_picker_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_field_picker_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "parts_thumbs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/parts_thumbs.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py"
+      ]
+    },
+    "input": {
+      "title": "Input",
+      "category": "Forms",
+      "gallery": {
+        "page": "Input",
+        "sections": [
+          "Usage",
+          "Variants",
+          "In Surface",
+          "Full Width",
+          "Input Types",
+          "Controlled",
+          "States",
+          "Focus Ring",
+          "Compact Box"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Input\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/input.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "color_field_blur",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_field_blur.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "combo_box_open",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/combo_box_open.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "combo_box_selection",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/combo_box_selection.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "date_field_picker_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_field_picker_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "date_picker_close",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_picker_close.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "field_keyboard_contracts",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/field_keyboard_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "field_slots_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/field_slots_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_ring_overlay",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_ring_overlay.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_repaint",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_repaint.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "slider_number_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/slider_number_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_slot",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_slot.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/extra_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "input-group": {
+      "title": "Input Group",
+      "category": "Forms",
+      "gallery": {
+        "page": "Input Group",
+        "sections": [
+          "Usage",
+          "Variants",
+          "In Surface",
+          "Loading State",
+          "Required Field",
+          "Disabled State",
+          "Full Width",
+          "Text Prefix",
+          "Text Suffix",
+          "Icon Prefix and Text Suffix",
+          "Copy Button Suffix",
+          "Icon Prefix and Copy Button",
+          "Password Toggle",
+          "Keyboard Shortcut",
+          "Badge Suffix",
+          "Validation",
+          "With Prefix Icon",
+          "With Suffix Icon",
+          "With Prefix and Suffix",
+          "With TextArea",
+          "Usage Example",
+          "TextArea Usage Example",
+          "Box Customisation",
+          "Hover Colour",
+          "Addons",
+          "With a trailing action"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Input Group\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/input_group.rs"
+      ],
+      "tests": [
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "input-otp": {
+      "title": "Input OTP",
+      "category": "Forms",
+      "gallery": {
+        "page": "Input OTP",
+        "sections": [
+          "Usage",
+          "Variants",
+          "In Surface",
+          "Disabled State",
+          "Four Digits",
+          "Controlled",
+          "On Complete",
+          "Form Example",
+          "With Pattern",
+          "With Validation",
+          "Filled & Active",
+          "Custom Slots"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Input OTP\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/input_otp.rs"
+      ],
+      "tests": [
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/example_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "kbd": {
+      "title": "Kbd",
+      "category": "Typography",
+      "gallery": {
+        "page": "Kbd",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Navigation Keys",
+          "Inline Usage",
+          "Instructional Text",
+          "Special Keys",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/typography.rs",
+        "drive": ".shots/drive.ps1 -Page \"Kbd\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/typography.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/kbd.rs"
+      ],
+      "tests": [
+        {
+          "module": "kbd_deep",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/kbd_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "label-messages": {
+      "title": "Label & Messages",
+      "category": "Forms",
+      "gallery": {
+        "page": "Label & Messages",
+        "sections": [
+          "Usage",
+          "With Form Fields",
+          "Integration with TextField",
+          "With Required Indicator",
+          "With Disabled State",
+          "With Invalid State",
+          "Basic Validation",
+          "With Dynamic Messages",
+          "Custom Validation Logic",
+          "Multiple Error Messages",
+          "Label",
+          "Description & error",
+          "FieldError"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Label & Messages\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/field.rs"
+      ],
+      "tests": [],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "link": {
+      "title": "Link",
+      "category": "Navigation",
+      "gallery": {
+        "page": "Link",
+        "sections": [
+          "Usage",
+          "Icon Placement",
+          "Custom Icon",
+          "Render Function",
+          "Text Decoration",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/navigation.rs",
+        "drive": ".shots/drive.ps1 -Page \"Link\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/navigation.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/link.rs"
+      ],
+      "tests": [
+        {
+          "module": "link_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/link_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "nav_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "parts_pagination",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/parts_pagination.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "list-box": {
+      "title": "List Box",
+      "category": "Collections",
+      "gallery": {
+        "page": "List Box",
+        "sections": [
+          "Usage",
+          "With Disabled Items",
+          "With Sections",
+          "Multi Select",
+          "Controlled",
+          "Scrollbar Modes",
+          "Virtualization",
+          "Variable Row Heights",
+          "Custom Check Icon",
+          "Row Padding",
+          "Disallow Empty Selection",
+          "Escape Key Behavior",
+          "Virtual List",
+          "Tree View",
+          "Large Tree View",
+          "Single selection",
+          "Multiple selection",
+          "Basic Usage",
+          "Controlled Selection",
+          "Custom Indicator"
+        ],
+        "source": "gallery/src/pages/components/collections.rs",
+        "drive": ".shots/drive.ps1 -Page \"List Box\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/collections.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/list_box.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_collections_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collection_contracts",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collection_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "combo_box_open",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/combo_box_open.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "context_menu",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/context_menu.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "control_slots",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/control_slots.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlays",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "parts_thumbs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/parts_thumbs.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "render_props",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_tabs_accordion",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "virtual_and_feedback",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/virtual_and_feedback.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "meter": {
+      "title": "Meter",
+      "category": "Feedback",
+      "gallery": {
+        "page": "Meter",
+        "sections": [
+          "Usage",
+          "Sizes",
+          "Colors",
+          "Without Label",
+          "Custom Value Scale",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/feedback.rs",
+        "drive": ".shots/drive.ps1 -Page \"Meter\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/feedback.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/meter.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "modal": {
+      "title": "Modal",
+      "category": "Overlays",
+      "gallery": {
+        "page": "Modal",
+        "sections": [
+          "Usage",
+          "Sizes",
+          "Placement",
+          "Scroll Behavior",
+          "Controlled State",
+          "With Form",
+          "Custom Trigger",
+          "Backdrop Variants",
+          "Custom Backdrop",
+          "Dismiss Behavior",
+          "Close Methods",
+          "Custom Animations",
+          "Command Palette"
+        ],
+        "source": "gallery/src/pages/components/overlays.rs",
+        "drive": ".shots/drive.ps1 -Page \"Modal\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/overlays.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/modal.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "control_slots",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/control_slots.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_dialogs_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_dialogs_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlays",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "placement",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/placement.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/element_id_audit.py",
+        ".shots/reason_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "number-field": {
+      "title": "Number Field",
+      "category": "Forms",
+      "gallery": {
+        "page": "Number Field",
+        "sections": [
+          "Usage",
+          "Variants",
+          "In Surface",
+          "With Description",
+          "Required Field",
+          "Disabled State",
+          "Full Width",
+          "Validation",
+          "Controlled",
+          "Step Values",
+          "Format Options",
+          "Form Example",
+          "With Validation",
+          "Custom Icons",
+          "With Chevrons",
+          "Box Customisation",
+          "Hover Colour",
+          "Without steppers"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Number Field\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/number_field.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "color_field_blur",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_field_blur.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "color_geometry_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/color_geometry_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "field_keyboard_contracts",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/field_keyboard_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_repaint",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_repaint.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "slider_number_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/slider_number_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/demo_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "pagination": {
+      "title": "Pagination",
+      "category": "Navigation",
+      "gallery": {
+        "page": "Pagination",
+        "sections": [
+          "Usage",
+          "Sizes",
+          "Disabled",
+          "Simple (Previous / Next)",
+          "Controlled",
+          "With Ellipsis",
+          "With Summary",
+          "Custom Icons",
+          "Hover Colour",
+          "Disabled Links",
+          "Render Props",
+          "Without controls"
+        ],
+        "source": "gallery/src/pages/components/navigation.rs",
+        "drive": ".shots/drive.ps1 -Page \"Pagination\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/navigation.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/pagination.rs"
+      ],
+      "tests": [
+        {
+          "module": "parts_pagination",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/parts_pagination.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_collections_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "button_geometry",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/button_geometry.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "full_width",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/full_width.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_repaint",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_repaint.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "nav_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_tabs_accordion",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "popover": {
+      "title": "Popover",
+      "category": "Overlays",
+      "gallery": {
+        "page": "Popover",
+        "sections": [
+          "Usage",
+          "With Arrow",
+          "Interactive Content",
+          "Placement",
+          "Render Function",
+          "Custom Styles"
+        ],
+        "source": "gallery/src/pages/components/overlays.rs",
+        "drive": ".shots/drive.ps1 -Page \"Popover\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/overlays.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/popover.rs"
+      ],
+      "tests": [
+        {
+          "module": "popover_stack_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/popover_stack_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "control_slots",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/control_slots.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "dropdown_anatomy_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_anatomy_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "dropdown_close",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_close.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "dropdown_viewport_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/dropdown_viewport_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_padding",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_padding.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_color_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_color_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_date_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_date_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_menus_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_menus_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_pickers_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlays",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "panel_padding",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/panel_padding.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "placement",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/placement.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "tooltip_viewport_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/tooltip_viewport_deep.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/demo_audit.py",
+        ".shots/design_audit.py",
+        ".shots/element_id_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "progress-bar": {
+      "title": "Progress Bar",
+      "category": "Feedback",
+      "gallery": {
+        "page": "Progress Bar",
+        "sections": [
+          "Usage",
+          "Sizes",
+          "Colors",
+          "Without Label",
+          "Indeterminate",
+          "Custom Value Scale",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/feedback.rs",
+        "drive": ".shots/drive.ps1 -Page \"Progress Bar\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/feedback.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/progress.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/element_id_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "progress-circle": {
+      "title": "Progress Circle",
+      "category": "Feedback",
+      "gallery": {
+        "page": "Progress Circle",
+        "sections": [
+          "Usage",
+          "Sizes",
+          "Colors",
+          "Indeterminate",
+          "With Label",
+          "Custom SVG Props",
+          "Value Transition"
+        ],
+        "source": "gallery/src/pages/components/feedback.rs",
+        "drive": ".shots/drive.ps1 -Page \"Progress Circle\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/feedback.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/progress.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py",
+        ".shots/element_id_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "radio-group": {
+      "title": "Radio Group",
+      "category": "Forms",
+      "gallery": {
+        "page": "Radio Group",
+        "sections": [
+          "Usage",
+          "Horizontal Orientation",
+          "Variants",
+          "In Surface",
+          "Disabled",
+          "Controlled",
+          "Uncontrolled",
+          "Validation",
+          "Delivery & Payment",
+          "Custom Indicator",
+          "Label Size",
+          "Sizes",
+          "Vertical"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Radio Group\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/radio_group.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "choice_controls_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/choice_controls_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "full_width",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/full_width.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "render_props",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "size_enums_deep",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/size_enums_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_size_knobs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/text_size_knobs.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "range-calendar": {
+      "title": "Range Calendar",
+      "category": "Date and time",
+      "gallery": {
+        "page": "Range Calendar",
+        "sections": [
+          "Usage",
+          "Disabled",
+          "Year Picker",
+          "Default Value",
+          "Controlled",
+          "Min and Max Dates",
+          "Unavailable Dates",
+          "Anchor-Based Unavailable Dates",
+          "Weeks in Month",
+          "Week View",
+          "Day View",
+          "Allows Non-Contiguous Ranges",
+          "Read Only",
+          "Invalid",
+          "Focused Value",
+          "Cell Indicators",
+          "Real-World Example",
+          "Multiple Months",
+          "International Calendars",
+          "Range Alignment in the Indian Calendar",
+          "Heading Offset",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/date_and_time.rs",
+        "drive": ".shots/drive.ps1 -Page \"Range Calendar\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/date_and_time.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/range_calendar.rs"
+      ],
+      "tests": [
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "date_picker_close",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_picker_close.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "render_props",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "scroll-shadow": {
+      "title": "Scroll Shadow",
+      "category": "Utilities",
+      "gallery": {
+        "page": "Scroll Shadow",
+        "sections": [
+          "Usage",
+          "Orientation",
+          "Shadow Size",
+          "With Card",
+          "Hide Scroll Bar",
+          "Visibility Change",
+          "Custom Styles",
+          "Fixed Visibility",
+          "Vertical",
+          "Horizontal",
+          "Shadows disabled"
+        ],
+        "source": "gallery/src/pages/components/utilities.rs",
+        "drive": ".shots/drive.ps1 -Page \"Scroll Shadow\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/utilities.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/scroll_shadow.rs"
+      ],
+      "tests": [
+        {
+          "module": "scroll_shadow_deep",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/scroll_shadow_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "table_tabs_accordion",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "virtual_and_feedback",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/virtual_and_feedback.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py"
+      ]
+    },
+    "search-field": {
+      "title": "Search Field",
+      "category": "Forms",
+      "gallery": {
+        "page": "Search Field",
+        "sections": [
+          "Usage",
+          "Variants",
+          "In Surface",
+          "With Description",
+          "Required Field",
+          "Disabled State",
+          "Full Width",
+          "Validation",
+          "Controlled",
+          "Form Example",
+          "With Validation",
+          "Custom Icons",
+          "With Keyboard Shortcut",
+          "Box Customisation",
+          "Render Props"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Search Field\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/input.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "field_keyboard_contracts",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/field_keyboard_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_pickers_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/extra_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "select": {
+      "title": "Select",
+      "category": "Pickers",
+      "gallery": {
+        "page": "Select",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Full Width",
+          "With Description",
+          "Required",
+          "Disabled",
+          "With Disabled Options",
+          "Multiple Select",
+          "With Sections",
+          "Controlled",
+          "Controlled Multiple",
+          "Controlled Open State",
+          "Asynchronous Loading",
+          "Custom Indicator",
+          "With Clear Button",
+          "Custom Value",
+          "In Surface",
+          "Placement",
+          "Long Values & Option Focus",
+          "Box Customisation",
+          "Hover Colours",
+          "Virtualization",
+          "Row Leading Content",
+          "Icon-only Options",
+          "Wrapping Trigger",
+          "Custom Trigger Indicator",
+          "Uncontrolled",
+          "Styling Overrides",
+          "Intrinsic Panel Width"
+        ],
+        "source": "gallery/src/pages/components/pickers.rs",
+        "drive": ".shots/drive.ps1 -Page \"Select\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/pickers.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/select.rs"
+      ],
+      "tests": [
+        {
+          "module": "select_clear_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/select_clear_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_actions_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_actions_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "a11y_collections_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "allocation_axes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/allocation_axes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "autocomplete_hover_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/autocomplete_hover_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "capability_hooks_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/capability_hooks_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "combo_box_open",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/combo_box_open.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "control_slots",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/control_slots.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_ring_gutters_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_ring_gutters_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_visible_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_visible_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "interaction",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/interaction.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "migration_extensions",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/migration_extensions.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_pickers_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "pickers_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_extras",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_extras.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "separator": {
+      "title": "Separator",
+      "category": "Layout",
+      "gallery": {
+        "page": "Separator",
+        "sections": [
+          "Usage",
+          "Variants",
+          "With Surface",
+          "Vertical",
+          "With Content",
+          "Decorative",
+          "Resizable Panels",
+          "Collapsible Panels"
+        ],
+        "source": "gallery/src/pages/components/layout.rs",
+        "drive": ".shots/drive.ps1 -Page \"Separator\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/layout.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/separator.rs"
+      ],
+      "tests": [
+        {
+          "module": "capability_hooks_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/capability_hooks_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_tabs_accordion",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "sheet": {
+      "title": "Sheet",
+      "category": "Overlays",
+      "gallery": {
+        "page": "Sheet",
+        "sections": [
+          "Usage",
+          "Placements",
+          "Snap Points",
+          "Snap Points (Sequential)",
+          "Snap Points (Custom Fade)",
+          "Backdrop Variants",
+          "Non-Dismissable",
+          "Scrollable Content",
+          "With Form",
+          "Detached",
+          "Controlled State",
+          "Handle Only",
+          "Nested Sheets",
+          "Professions Picker"
+        ],
+        "source": "gallery/src/pages/components/sheet.rs",
+        "drive": ".shots/drive.ps1 -Page \"Sheet\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/sheet.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/sheet.rs"
+      ],
+      "tests": [
+        {
+          "module": "sheet_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/sheet_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "skeleton": {
+      "title": "Skeleton",
+      "category": "Feedback",
+      "gallery": {
+        "page": "Skeleton",
+        "sections": [
+          "Usage",
+          "Text Content",
+          "User Profile",
+          "List Items",
+          "Grid",
+          "Single Shimmer",
+          "Animation Types",
+          "Loading"
+        ],
+        "source": "gallery/src/pages/components/feedback.rs",
+        "drive": ".shots/drive.ps1 -Page \"Skeleton\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/feedback.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/skeleton.rs"
+      ],
+      "tests": [
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "slider": {
+      "title": "Slider",
+      "category": "Controls",
+      "gallery": {
+        "page": "Slider",
+        "sections": [
+          "Usage",
+          "Steps",
+          "Marks",
+          "Steps and Marks",
+          "Range with Steps and Marks",
+          "Vertical Steps and Marks",
+          "Disabled",
+          "Range Slider Anatomy",
+          "Vertical",
+          "Range",
+          "Controlled Value",
+          "Custom Value Formatting",
+          "Format options",
+          "Custom Output Display",
+          "Range Slider",
+          "Basic Usage",
+          "Native Seeking",
+          "Sizes",
+          "Vertical Orientation",
+          "Disabled Thumb",
+          "Form Example",
+          "Step & disabled"
+        ],
+        "source": "gallery/src/pages/components/controls.rs",
+        "drive": ".shots/drive.ps1 -Page \"Slider\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/controls.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/slider.rs"
+      ],
+      "tests": [
+        {
+          "module": "slider_form_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/slider_form_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "slider_geometry_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/slider_geometry_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "slider_indicators",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/slider_indicators.rs",
+          "match": "name"
+        },
+        {
+          "module": "slider_number_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/slider_number_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_actions_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_actions_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "allocation_axes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/allocation_axes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "migration_extensions",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/migration_extensions.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "parts_thumbs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/parts_thumbs.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "placement",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/placement.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "placement_extra",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/placement_extra.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_radius_parts",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_radius_parts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_and_drag",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_and_drag.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "spinner": {
+      "title": "Spinner",
+      "category": "Feedback",
+      "gallery": {
+        "page": "Spinner",
+        "sections": [
+          "Usage",
+          "Colors",
+          "Sizes",
+          "Speed",
+          "Pixel Sizes",
+          "Custom Glyph"
+        ],
+        "source": "gallery/src/pages/components/feedback.rs",
+        "drive": ".shots/drive.ps1 -Page \"Spinner\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/feedback.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/spinner.rs"
+      ],
+      "tests": [
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "surface": {
+      "title": "Surface",
+      "category": "Layout",
+      "gallery": {
+        "page": "Surface",
+        "sections": [
+          "Usage",
+          "Variants",
+          "With Form Components"
+        ],
+        "source": "gallery/src/pages/components/layout.rs",
+        "drive": ".shots/drive.ps1 -Page \"Surface\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/layout.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/surface.rs"
+      ],
+      "tests": [
+        {
+          "module": "surface_deep",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/surface_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "nav_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_ownership",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_ownership.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_slot",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_slot.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "switch": {
+      "title": "Switch",
+      "category": "Controls",
+      "gallery": {
+        "page": "Switch",
+        "sections": [
+          "Usage",
+          "Sizes",
+          "With Icons",
+          "Disabled",
+          "Without Label",
+          "With Description",
+          "Default Selected",
+          "Controlled",
+          "Label Position",
+          "Group",
+          "Group Horizontal",
+          "Form Integration",
+          "Render Props",
+          "Label Size",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/controls.rs",
+        "drive": ".shots/drive.ps1 -Page \"Switch\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/controls.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/switch.rs"
+      ],
+      "tests": [
+        {
+          "module": "checkbox_form_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/checkbox_form_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "choice_controls_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/choice_controls_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "control_slots",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/control_slots.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_ring_overlay",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_ring_overlay.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "interaction",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/interaction.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_radius_parts",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_radius_parts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_size_knobs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/text_size_knobs.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "table": {
+      "title": "Table",
+      "category": "Data display",
+      "gallery": {
+        "page": "Table",
+        "sections": [
+          "Usage",
+          "Secondary Variant",
+          "Async Loading",
+          "Sorting",
+          "Selection",
+          "Expandable Rows",
+          "Pagination",
+          "Column Resizing",
+          "Empty State",
+          "Virtualization",
+          "Variable Row Heights",
+          "Custom Cells",
+          "Row Hover",
+          "Variants",
+          "Custom sort indicator",
+          "Selection Behavior",
+          "Narrow Width",
+          "Loading",
+          "Column Reordering",
+          "Cell Selection",
+          "Frozen Columns"
+        ],
+        "source": "gallery/src/pages/components/data_display.rs",
+        "drive": ".shots/drive.ps1 -Page \"Table\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/data_display.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/table.rs"
+      ],
+      "tests": [
+        {
+          "module": "table_and_drag",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_and_drag.rs",
+          "match": "name"
+        },
+        {
+          "module": "table_deep",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "table_extras",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_extras.rs",
+          "match": "name"
+        },
+        {
+          "module": "table_tabs_accordion",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_collections_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collection_contracts",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collection_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "context_menu",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/context_menu.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "virtual_and_feedback",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/virtual_and_feedback.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/demo_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "tabs": {
+      "title": "Tabs",
+      "category": "Navigation",
+      "gallery": {
+        "page": "Tabs",
+        "sections": [
+          "Usage",
+          "Vertical",
+          "Overflow",
+          "Disabled Tab",
+          "With Separator",
+          "Secondary Variant",
+          "Secondary Variant Vertical",
+          "Alignment",
+          "Label Size",
+          "Sizes",
+          "Vertical Tab Width",
+          "Wrapping Labels",
+          "Full Width",
+          "Icon-Only Segmented Control",
+          "Icon-Only Toolbar Segments",
+          "Primary",
+          "Sidebar"
+        ],
+        "source": "gallery/src/pages/components/navigation.rs",
+        "drive": ".shots/drive.ps1 -Page \"Tabs\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/navigation.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/tabs.rs"
+      ],
+      "tests": [
+        {
+          "module": "table_tabs_accordion",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+          "match": "name"
+        },
+        {
+          "module": "tabs_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/tabs_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_collections_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collection_contracts",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collection_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_ring_overlay",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_ring_overlay.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "full_width",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/full_width.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlays",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "size_enums_deep",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/size_enums_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "sx_radius_parts",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/sx_radius_parts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_size_knobs",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/text_size_knobs.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "tag-group": {
+      "title": "Tag Group",
+      "category": "Collections",
+      "gallery": {
+        "page": "Tag Group",
+        "sections": [
+          "Usage",
+          "Sizes",
+          "Variants",
+          "Disabled",
+          "Selection Modes",
+          "Controlled",
+          "With Error Message",
+          "With List Data",
+          "With Prefix",
+          "With Remove Button",
+          "Hover Colour",
+          "Transitions",
+          "Disallow Empty Selection",
+          "Escape Key Behavior",
+          "Removable",
+          "Selectable",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/collections.rs",
+        "drive": ".shots/drive.ps1 -Page \"Tag Group\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/collections.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/tag_group.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_collections_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collection_contracts",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collection_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "collections_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "full_width",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/full_width.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "nav_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "render_props",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/render_props.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "table_tabs_accordion",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "tag_geometry_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/tag_geometry_deep.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "text-area": {
+      "title": "Text Area",
+      "category": "Forms",
+      "gallery": {
+        "page": "Text Area",
+        "sections": [
+          "Usage",
+          "Variants",
+          "In Surface",
+          "Full Width",
+          "Controlled",
+          "Rows and Resizing"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Text Area\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/textarea.rs"
+      ],
+      "tests": [
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "text-field": {
+      "title": "Text Field",
+      "category": "Forms",
+      "gallery": {
+        "page": "Text Field",
+        "sections": [
+          "Usage",
+          "In Surface",
+          "With Description",
+          "Required Field",
+          "Disabled State",
+          "Full Width",
+          "Validation",
+          "Controlled",
+          "Error Message",
+          "TextArea",
+          "Input Types",
+          "Render Props"
+        ],
+        "source": "gallery/src/pages/components/forms.rs",
+        "drive": ".shots/drive.ps1 -Page \"Text Field\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/forms.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/input.rs"
+      ],
+      "tests": [
+        {
+          "module": "forms_deep",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/forms_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/extra_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "time-field": {
+      "title": "Time Field",
+      "category": "Date and time",
+      "gallery": {
+        "page": "Time Field",
+        "sections": [
+          "Usage",
+          "With Icons",
+          "On Surface",
+          "With Description",
+          "Required Field",
+          "Disabled State",
+          "Full Width",
+          "Validation",
+          "Controlled",
+          "Form Example",
+          "With Validation",
+          "24-hour",
+          "12-hour with seconds",
+          "Forced Leading Zeros",
+          "Box Customisation",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/date_and_time.rs",
+        "drive": ".shots/drive.ps1 -Page \"Time Field\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/date_and_time.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/time_field.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_pickers_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_pickers_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "date_field_form_deep",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/date_field_form_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "field_keyboard_contracts",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/field_keyboard_contracts.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "form_state_lifecycle",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/form_state_lifecycle.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "i18n",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/i18n.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "text_fields",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/text_fields.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "value_props",
+          "suite": "suite_fields",
+          "file": "crates/herogpui-components/tests/value_props.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    },
+    "toast": {
+      "title": "Toast",
+      "category": "Overlays",
+      "gallery": {
+        "page": "Toast",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Placements",
+          "Expanded Stack",
+          "Simple Toasts",
+          "Custom Indicators",
+          "Custom Toast Rendering",
+          "Promise & Loading",
+          "Callbacks",
+          "Custom Queues",
+          "Setup",
+          "With Action",
+          "Long Title & Card Geometry",
+          "Close Reveal",
+          "Push a toast"
+        ],
+        "source": "gallery/src/pages/components/overlays.rs",
+        "drive": ".shots/drive.ps1 -Page \"Toast\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/overlays.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/toast.rs"
+      ],
+      "tests": [
+        {
+          "module": "toast_promise_deep",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/toast_promise_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "toast_stack_deep",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/toast_stack_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "toast_update_deep",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/toast_update_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "feedback",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/feedback.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_padding",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_padding.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlays",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "panel_padding",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/panel_padding.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "virtual_and_feedback",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/virtual_and_feedback.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/demo_audit.py",
+        ".shots/design_audit.py",
+        ".shots/element_id_audit.py"
+      ]
+    },
+    "toggle-button": {
+      "title": "Toggle Button",
+      "category": "Buttons",
+      "gallery": {
+        "page": "Toggle Button",
+        "sections": [
+          "Usage",
+          "Variants",
+          "Icon Only",
+          "Sizes",
+          "Orientation",
+          "Full Width",
+          "Disabled",
+          "Without Separator",
+          "Detached",
+          "Selection Mode",
+          "Controlled",
+          "Hover Colour",
+          "Single selection",
+          "Multiple selection",
+          "Default Selected Keys",
+          "Vertical",
+          "Styling Overrides"
+        ],
+        "source": "gallery/src/pages/components/buttons.rs",
+        "drive": ".shots/drive.ps1 -Page \"Toggle Button\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/buttons.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/toggle_button.rs"
+      ],
+      "tests": [
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "button_geometry",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/button_geometry.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "buttons",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/buttons.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "choice_controls_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/choice_controls_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "focus_ring_overlay",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/focus_ring_overlay.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "hover_overrides",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/hover_overrides.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anim_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/inert_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "toolbar": {
+      "title": "Toolbar",
+      "category": "Layout",
+      "gallery": {
+        "page": "Toolbar",
+        "sections": [
+          "Usage",
+          "Vertical",
+          "Attached",
+          "With ButtonGroup",
+          "Horizontal",
+          "Sized Controls",
+          "Title Bar"
+        ],
+        "source": "gallery/src/pages/components/layout.rs",
+        "drive": ".shots/drive.ps1 -Page \"Toolbar\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/layout.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/toolbar.rs"
+      ],
+      "tests": [
+        {
+          "module": "toolbar_divider_deep",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/toolbar_divider_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "toolbar_extras",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/toolbar_extras.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_collections_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_collections_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "a11y_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "calendars_and_more",
+          "suite": "suite_pickers",
+          "file": "crates/herogpui-components/tests/calendars_and_more.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "choice_controls_deep",
+          "suite": "suite_controls",
+          "file": "crates/herogpui-components/tests/choice_controls_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "full_width",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/full_width.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "nav_deep",
+          "suite": "suite_collections",
+          "file": "crates/herogpui-components/tests/nav_deep.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/element_id_audit.py"
+      ]
+    },
+    "tooltip": {
+      "title": "Tooltip",
+      "category": "Overlays",
+      "gallery": {
+        "page": "Tooltip",
+        "sections": [
+          "Usage",
+          "Placement",
+          "With Arrow",
+          "Without Animation",
+          "Custom Triggers",
+          "Rich Content",
+          "Long Content",
+          "Delay",
+          "Hover Card",
+          "Presenter Boundary"
+        ],
+        "source": "gallery/src/pages/components/overlays.rs",
+        "drive": ".shots/drive.ps1 -Page \"Tooltip\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/overlays.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/tooltip.rs"
+      ],
+      "tests": [
+        {
+          "module": "tooltip_presenter_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/tooltip_presenter_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "tooltip_viewport_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/tooltip_viewport_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "a11y_overlays_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/a11y_overlays_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "capability_hooks_deep",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/capability_hooks_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "component_themes",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/component_themes.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlay_stack_menus_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlay_stack_menus_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "overlays",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/overlays.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "placement",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/placement.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "placement_extra",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/placement_extra.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "popover_stack_deep",
+          "suite": "suite_overlays",
+          "file": "crates/herogpui-components/tests/popover_stack_deep.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "theme_tokens",
+          "suite": "suite_foundations",
+          "file": "crates/herogpui-components/tests/theme_tokens.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/anatomy_audit.py",
+        ".shots/api_audit.py",
+        ".shots/behaviour_audit.py",
+        ".shots/design_audit.py",
+        ".shots/state_audit.py"
+      ]
+    },
+    "typography": {
+      "title": "Typography",
+      "category": "Typography",
+      "gallery": {
+        "page": "Typography",
+        "sections": [
+          "Usage",
+          "Scale",
+          "Primitives",
+          "Prose",
+          "Render Props",
+          "Colors & weights",
+          "Alignment & truncation"
+        ],
+        "source": "gallery/src/pages/components/typography.rs",
+        "drive": ".shots/drive.ps1 -Page \"Typography\" -Section \"Usage\""
+      },
+      "reference_metadata": "gallery/src/pages/reference_metadata/typography.rs",
+      "crate_source": [
+        "crates/herogpui-components/src/typography.rs"
+      ],
+      "tests": [
+        {
+          "module": "typography_deep",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/typography_deep.rs",
+          "match": "name"
+        },
+        {
+          "module": "font_seams",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/font_seams.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_builders",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_builders.rs",
+          "match": "mentions-type"
+        },
+        {
+          "module": "radius_painted",
+          "suite": "suite_styling",
+          "file": "crates/herogpui-components/tests/radius_painted.rs",
+          "match": "mentions-type"
+        }
+      ],
+      "audits": [
+        ".shots/a11y_audit.py",
+        ".shots/api_audit.py",
+        ".shots/design_audit.py"
+      ]
+    }
+  }
+}

@@ -178,6 +178,11 @@ jobs:
           python .shots/agent_docs_audit.py --self-test
           python .shots/demo_audit.py --self-test
 
+      - name: Feature map freshness
+        run: |
+          python .shots/feature_map.py --self-test
+          bash .shots/regen.sh --check --only feature-map
+
       - name: Interaction inventory freshness
         run: bash .shots/regen.sh --check --only inventory
 

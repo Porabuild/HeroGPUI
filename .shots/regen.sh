@@ -18,6 +18,10 @@
 #                writes web/src/data/*.json (rust-examples.json is a wasm input)
 #   wasm      -> hashes every wasm build input (so after lucide, fonts, web-data)
 #                into web/src/data/wasm-{parity,sections}.json
+#   feature-map -> reads web/src/data/{catalog,wasm-sections,reference}.json, the
+#                gallery pages, reference metadata, component sources, tests/suite_*.rs
+#                and the audit scripts (so after web-data and wasm); writes
+#                docs/agents/feature-map.json. docs/ is outside every hash below.
 #   inventory -> hashes .shots, crates, gallery, web/src and web/scripts (so after
 #                everything above) into docs/parity/interaction-inventory.json
 #   coverage  -> derived from the inventory
@@ -29,7 +33,7 @@ set -u
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 2
 
-ORDER=(lucide fonts web-data wasm inventory coverage)
+ORDER=(lucide fonts web-data wasm feature-map inventory coverage)
 
 # The generators print non-ASCII glyph names; a Windows console codepage would
 # otherwise abort them mid-report.
@@ -64,6 +68,10 @@ describe() {
       echo "tools:   node, pnpm"
       echo "inputs:  every wasm build input (crates/, gallery/, Cargo.*, ci.yml, build-wasm.sh), rust-examples.json"
       echo "outputs: web/src/data/wasm-parity.json, web/src/data/wasm-sections.json" ;;
+    feature-map)
+      echo "tools:   python"
+      echo "inputs:  web/src/data/{catalog,wasm-sections,reference}.json, gallery/src/pages, component sources, tests/suite_*.rs, .shots audits"
+      echo "outputs: docs/agents/feature-map.json" ;;
     inventory)
       echo "tools:   python"
       echo "inputs:  .shots, crates, gallery, web/src, web/scripts, lockfiles, pinned upstream archives"
@@ -77,7 +85,7 @@ describe() {
 
 tools_for() {
   case "$1" in
-    lucide|inventory|coverage) echo "$PY" ;;
+    lucide|feature-map|inventory|coverage) echo "$PY" ;;
     fonts) echo "$PY uv" ;;
     web-data|wasm) echo "node pnpm" ;;
   esac
@@ -95,6 +103,8 @@ command_for() {
     web-data:check)   echo "cd web && { pnpm run extract:test || exit 3; } && pnpm run extract:data:check" ;;
     wasm:regen)       echo "cd web && pnpm run wasm:manifest" ;;
     wasm:check)       echo "cd web && pnpm run wasm:check" ;;
+    feature-map:regen) echo "$PY .shots/feature_map.py" ;;
+    feature-map:check) echo "$PY .shots/feature_map.py --check" ;;
     inventory:regen)  echo "$PY .shots/interaction_inventory.py --refresh" ;;
     inventory:check)  echo "$PY .shots/interaction_inventory.py --check" ;;
     coverage:regen)   echo "$PY .shots/coverage_report.py --refresh" ;;

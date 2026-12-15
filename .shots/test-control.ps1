@@ -207,6 +207,9 @@ try {
     Assert-Control (-not (Test-GalleryNeedsControlInput 'click:1,2 key:tab key:down*3 type:hi wait:50')) 'plain steps stay posted'
     $converted = ConvertTo-GalleryInput -Do 'click:@a/b key:shift+tab key:ctrl+a*2 scroll:@l,-5 wheel:1' -Scale 1
     Assert-Control ($converted -eq 'click:@a/b key:shift-tab key:ctrl-a key:ctrl-a scroll:@l,-5 scroll:600,400,-120') "unexpected conversion: $converted"
+    Assert-Control (Test-GalleryNeedsControlInput 'click:@role=Button&name=Show_suggestions') 'semantic selectors need in-process input'
+    $selector = ConvertTo-GalleryInput -Do 'click:@role=Button&name=Show_suggestions scroll:@role=List&nth=2,-5' -Scale 1
+    Assert-Control ($selector -eq 'click:@role=Button&name=Show_suggestions scroll:@role=List&nth=2,-5') "selectors must pass through unchanged: $selector"
     $scaled = ConvertTo-GalleryInput -Do 'click:158,121' -OffX 8 -OffY 31 -Scale 1.5
     Assert-Control ($scaled -eq 'click:100,60') "client pixels must become points: $scaled"
     $threw = $false

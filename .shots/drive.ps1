@@ -39,7 +39,8 @@ param(
     #   wheel:N          notches at WheelX,WheelY
     #   wait:400         milliseconds
     #   click:@id        (also move/down/up, scroll:@id,N) the painted control
-    #                    whose element id is `id`; see docs/agents/gallery.md
+    #                    whose element id is `id`; `@role=Button&name=Show_suggestions`
+    #                    selects by role and name; see docs/agents/gallery.md
     [string]$Do = "",
     [string]$Out = "",
     [int]$Width = 1200,
