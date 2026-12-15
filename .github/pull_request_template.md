@@ -20,3 +20,7 @@ changed. See CONTRIBUTING.md.
 ## Verification
 
 <!-- Commands run (fmt, clippy, run-tests.sh, audits, extract:check) and anything not run, with why. -->
+
+## Mechanical guard
+
+<!-- A `docs/agents/misses.json` id this change adds or relies on, or "none: <why no recurrence risk>". -->

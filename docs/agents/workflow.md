@@ -84,11 +84,12 @@ actually reads.
 - HeroUI v3 only. Do not reintroduce v2 tokens, components, or props.
 - Keep upstream OKLCH values and component metrics exact; do not aesthetically
   "improve" a parity value.
-- Builder names follow v3 prop names in Rust spelling. This is why the workspace
-  allows Clippy's `wrong_self_convention` lint.
+- Builder names follow v3 prop names in Rust spelling, so the workspace allows
+  `wrong_self_convention`.
 - Callback fields cloned into GPUI closures use `Arc<dyn Fn ...>` rather than
   `Box<dyn Fn ...>`.
-- Interactive elements need unique ids per page and per component instance.
+- Every agent or contributor miss gets a mechanical guard recorded in
+  [misses.json](misses.json), which `.shots/agent_docs_audit.py` verifies.
 - Do not copy totals from audit output into instructions. Route, prop, example,
   and coverage counts change; let the scripts print the current values.
 
@@ -141,8 +142,7 @@ unaffected Rust, website, SemVer, or WASM jobs. Its jobs cover:
   wasm-bindgen pass and headless Chrome smoke (`wasm-smoke`).
 
 Do not claim the full gate passed after running only a focused test or one audit.
-For documentation-only changes, verify the documentation directly rather than
-spending minutes compiling unrelated Rust.
+For documentation-only changes, verify the documentation, not unrelated Rust.
 
 ## Finish with evidence
 

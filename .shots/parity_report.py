@@ -47,7 +47,7 @@ CONTRACTS = {
     'reference_audit.py': (('component pages', 'metadata pages'), ('generic fallback',)),
     'state_audit.py': (('states claimed',), ('MISSING', 'UNMAPPED')),
     'stale_docs_audit.py': (('files scanned', 'phrases guarded'), ('STALE PHRASES',)),
-    'agent_docs_audit.py': (('files checked', 'budgeted files'), ('PROBLEMS',)),
+    'agent_docs_audit.py': (('files checked', 'budgeted files', 'ledger entries'), ('PROBLEMS',)),
     'encoding_audit.py': (('files checked',), ('PROBLEMS',)),
     'workflow_audit.py': (('workflows checked', 'jobs checked'), ('PROBLEMS',)),
     'theme_serde_audit.py': (('builder methods read', 'document fields read'), ('failures',)),

@@ -7,6 +7,9 @@ it from bloating and from pointing at things that no longer exist:
     AGENTS.md files). Raising a budget is a deliberate edit to BUDGETS here;
     prefer moving prose into a task guide under docs/agents/ or deleting a
     rule the compiler, clippy or an audit already enforces.
+  * docs/agents/misses.json: every ledger entry has non-empty fields, a unique
+    id, a known guard kind, and a guard file that exists and contains the
+    named rule, test or self-test string.
   * every relative markdown link (file and #anchor) and every backticked
     repository path (`.shots/x.py`, `crates/...`, `docs/...`) in the agent
     docs must exist.
@@ -16,6 +19,7 @@ it from bloating and from pointing at things that no longer exist:
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 import sys
@@ -29,7 +33,24 @@ BUDGETS = {
     'crates/herogpui-components/AGENTS.md': 35,
     'gallery/AGENTS.md': 40,
     'web/AGENTS.md': 75,
+    # Task guides: current length rounded up modestly. Ratchet down, never up
+    # without moving prose out or deleting a rule a tool already enforces.
+    'docs/agents/components.md': 270,
+    'docs/agents/gallery.md': 395,
+    'docs/agents/parity.md': 345,
+    'docs/agents/wasm.md': 65,
+    'docs/agents/workflow.md': 155,
 }
+
+# Miss ledger: every agent or contributor miss and the mechanical guard that
+# now prevents its recurrence.
+LEDGER = 'docs/agents/misses.json'
+LEDGER_FIELDS = ('id', 'date', 'what', 'root_cause', 'guard_kind',
+                 'guard_path', 'guard_marker')
+# Optional: a string that must NOT appear in guard_path (required for
+# guard_kind 'removed', so the removed thing cannot quietly return).
+LEDGER_OPTIONAL = ('guard_absent',)
+GUARD_KINDS = ('clippy', 'audit', 'test', 'gitattributes', 'ci', 'removed')
 
 # Files whose links and backticked paths are checked.
 CHECKED = ('AGENTS.md', 'docs/agents/*.md', '.shots/AGENTS.md',
@@ -118,6 +139,58 @@ def check_budgets(root=ROOT, budgets=BUDGETS):
     return problems
 
 
+def check_ledger(root=ROOT, ledger=LEDGER):
+    """Problems in the miss ledger, as (path, entry number, text)."""
+    path = root / ledger
+    if not path.is_file():
+        return [(ledger, 0, 'miss ledger is missing')]
+    try:
+        entries = json.loads(path.read_text(encoding='utf-8'))
+    except ValueError as error:
+        return [(ledger, 0, 'not valid JSON: %s' % error)]
+    if not isinstance(entries, list) or not entries:
+        return [(ledger, 0, 'must be a non-empty JSON array')]
+    problems, seen = [], set()
+    for number, entry in enumerate(entries, 1):
+        if not isinstance(entry, dict):
+            problems.append((ledger, number, 'entry is not an object'))
+            continue
+        for field in LEDGER_FIELDS:
+            value = entry.get(field)
+            if not isinstance(value, str) or not value.strip():
+                problems.append((ledger, number, 'empty or missing field: %s' % field))
+        for field in sorted(set(entry) - set(LEDGER_FIELDS) - set(LEDGER_OPTIONAL)):
+            problems.append((ledger, number, 'unknown field: %s' % field))
+        name = entry.get('id')
+        if isinstance(name, str) and name.strip():
+            if name in seen:
+                problems.append((ledger, number, 'duplicate id: %s' % name))
+            seen.add(name)
+        if entry.get('guard_kind') not in GUARD_KINDS:
+            problems.append((ledger, number, 'guard_kind must be one of %s'
+                             % ', '.join(GUARD_KINDS)))
+        absent = entry.get('guard_absent')
+        if 'guard_absent' in entry and (not isinstance(absent, str) or not absent.strip()):
+            problems.append((ledger, number, 'empty guard_absent'))
+        elif entry.get('guard_kind') == 'removed' and absent is None:
+            problems.append((ledger, number, "guard_kind 'removed' requires guard_absent"))
+        target, marker = entry.get('guard_path'), entry.get('guard_marker')
+        if isinstance(target, str) and target.strip() \
+                and isinstance(marker, str) and marker.strip():
+            guard = root / target
+            if not guard.is_file():
+                problems.append((ledger, number, 'guard file missing: %s' % target))
+            else:
+                text = guard.read_text(encoding='utf-8', errors='replace')
+                if marker not in text:
+                    problems.append((ledger, number, 'guard marker %r not found in %s'
+                                     % (marker, target)))
+                if isinstance(absent, str) and absent.strip() and absent in text:
+                    problems.append((ledger, number, 'forbidden %r is back in %s'
+                                     % (absent, target)))
+    return problems
+
+
 def checked_files(root=ROOT, globs=CHECKED):
     files, empty = set(), []
     for pattern in globs:
@@ -164,6 +237,38 @@ def self_test():
             failures.append('an in-budget file was flagged')
         if not check_budgets(root, {'nope/AGENTS.md': 10}):
             failures.append('a missing budgeted file was not reported')
+        def ledger_problems(entries):
+            (root / 'm.json').write_text(json.dumps(entries), encoding='utf-8')
+            return check_ledger(root, 'm.json')
+
+        good_entry = {'id': 'a', 'date': '2026-01-01', 'what': 'w', 'root_cause': 'r',
+                      'guard_kind': 'audit', 'guard_path': '.shots/real.py',
+                      'guard_marker': 'rule'}
+        (root / '.shots' / 'real.py').write_text('a rule\n', encoding='utf-8')
+        if ledger_problems([good_entry]):
+            failures.append('a valid ledger was flagged: %r' % ledger_problems([good_entry]))
+        for why, entries in (
+                ('a duplicate id', [good_entry, dict(good_entry)]),
+                ('an empty field', [dict(good_entry, what=' ')]),
+                ('a missing field', [{k: v for k, v in good_entry.items() if k != 'date'}]),
+                ('an unknown guard kind', [dict(good_entry, guard_kind='hope')]),
+                ('a missing guard file', [dict(good_entry, guard_path='.shots/gone.py')]),
+                ('an absent guard marker', [dict(good_entry, guard_marker='nowhere')]),
+                ('an unknown field', [dict(good_entry, extra='x')]),
+                ('removed without guard_absent', [dict(good_entry, guard_kind='removed')]),
+                ('guard_absent present in the file', [dict(good_entry, guard_absent='rule')]),
+                ('an empty guard_absent', [dict(good_entry, guard_absent=' ')]),
+                ('an empty ledger', [])):
+            if not ledger_problems(entries):
+                failures.append('ledger with %s was not reported' % why)
+        ok_removed = dict(good_entry, guard_kind='removed', guard_absent='gone')
+        if ledger_problems([ok_removed]):
+            failures.append('a valid removed entry was flagged')
+        if not check_ledger(root, 'absent.json'):
+            failures.append('a missing ledger was not reported')
+        (root / 'm.json').write_text('{', encoding='utf-8')
+        if not check_ledger(root, 'm.json'):
+            failures.append('an unparsable ledger was not reported')
         _files, empty = checked_files(root, ('web/AGENTS.md',))
         if empty != ['web/AGENTS.md']:
             failures.append('a glob matching nothing was not reported')
@@ -174,7 +279,7 @@ def self_test():
         print('self-test FAIL')
         return 1
     print('self-test PASS: over-budget files, dead links, dead anchors and '
-          'missing paths are reported; valid, fenced and placeholder '
+          'missing paths and bad miss-ledger guards (including returned removals) are reported; valid, fenced and placeholder '
           'references are not')
     return 0
 
@@ -185,11 +290,13 @@ def main():
     files, empty = checked_files()
     for pattern in empty:
         print('AUDIT READER ERROR: no file matches %s' % pattern)
-    problems = check_budgets()
+    problems = check_budgets() + check_ledger()
     for path in files:
         problems.extend(check_file(path))
     print('files checked        : %d' % len(files))
     print('budgeted files       : %d' % len(BUDGETS))
+    print('ledger entries       : %d' % len(json.loads(
+        (ROOT / LEDGER).read_text(encoding='utf-8'))) if (ROOT / LEDGER).is_file() else 0)
     print('PROBLEMS             : %d' % len(problems))
     for rel, number, text in problems:
         print('- %s:%d: %s' % (rel, number, text))
