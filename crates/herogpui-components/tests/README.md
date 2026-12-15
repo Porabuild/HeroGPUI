@@ -101,6 +101,7 @@ implementation under `src/` instead, and are not listed here.
 | `drawer_deep` | Drawer anatomy: drag-to-dismiss, handle/header/footer, focus trap. |
 | `feedback` | Toast, Alert, Avatar, Badge, Progress, Meter, Spinner, Skeleton behaviour. |
 | `feedback_compose` | Three feedback/composition parity gaps (avatar load, alert composed button, badge default color). |
+| `toast_observed` | Toast card chrome, close hover/reveal, placement edge entry/exit motion and stacked exit observed on the painted scene. |
 | `toast_promise_deep` | `toast.promise`: loading toast updates in place. |
 | `toast_stack_deep` | Toast stack: `isExpanded`, hover/focus expand, timer pause. |
 | `toast_update_deep` | `toast.update`: in-place content replacement. |
@@ -126,7 +127,9 @@ implementation under `src/` instead, and are not listed here.
 |---|---|
 | `table_and_drag` | Table and drag-driven controls (Slider, etc.) behaviour. |
 | `table_deep` | Deeper Table behaviour not covered by sorting/selection/resize suites. |
+| `table_observed` | Table chrome, row hover/selection washes, header hover text colour, rounded edge cells and split focus ring observed on the painted scene. |
 | `table_tabs_accordion` | Three surfaces (Table, Tabs, Accordion) left half-driven by earlier suites. |
+| `progress_observed` | Progress bar/circle fill, track and indeterminate animation observed on the painted scene. |
 | `avatar_deep` | Avatar runtime behavior against the pinned HeroUI contract (load/error/fallback lifecycle). |
 | `badge_parts` | Badge part-composition: `BadgeAnchor`, `Badge`, `BadgeLabel`. |
 | `chip_deep` | Headless coverage for the measurable half of `Chip`. |
@@ -155,7 +158,7 @@ implementation under `src/` instead, and are not listed here.
 
 | Module | Covers |
 |---|---|
-| `a11y_deep` | Baseline accessibility contract: AccessKit tree is not observable headlessly; keyed-instance separation. |
+| `a11y_deep` | Baseline accessibility contract: AccessKit tree roles/names via `Window::debug_a11y_tree_json()` and keyed-instance separation. |
 | `a11y_overlays_deep` | Wave 2: accordion/disclosure/popover/dropdown/toast accessibility behaviour. |
 | `a11y_collections_deep` | Wave 3: list box/tabs/toolbar/breadcrumbs/pagination/tag group/table/autocomplete accessibility behaviour. |
 | `a11y_pickers_deep` | Wave 5: calendar/date field/time field/date picker/color picker accessibility behaviour. |
@@ -273,8 +276,9 @@ DEVELOPER_DIR=/Library/Developer/CommandLineTools cargo test -p herogpui-compone
   `#[gpui::test]` with a `TestAppContext`/`VisualTestContext` to mount a
   component, drive it with simulated pointer/keyboard input (including
   focus and typeahead), then assert on reported state, painted
-  `debug_bounds` geometry, or the painted scene above. The AccessKit tree is
-  not observable headlessly (see `a11y_deep.rs`).
+  `debug_bounds` geometry, the painted scene above, or `Window::debug_a11y_tree_json()`
+  (which exposes AccessKit roles, names and basic properties headlessly, though GPUI
+  0.3.0 omits `aria_current` and `disabled`; see `a11y_deep.rs`).
 - **`test-support` feature.** `gpui`'s own `test-support` feature is
   enabled only under `[dev-dependencies]` in
   `crates/herogpui-components/Cargo.toml`; it is what supplies the
@@ -305,7 +309,7 @@ leaves no trace the headless platform can read back. They go through
 | `pickers_deep::picker_trigger_chevrons_use_one_rotating_down_svg` | One down-chevron svg rotated by the shared helper | Svg not drawn; transforms not exposed (the indicator slot is measured by `picker_indicators_sit_in_the_pinned_absolute_end_slot`). |
 | `table_tabs_accordion::accordion_and_disclosure_indicators_use_the_down_chevron` | The down-chevron glyph path (`icons::CHEVRON_DOWN`) | Svg not drawn (the 250ms rotation is observed via `test_probe` in `accordion::tests` and `disclosure::tests`; panel motion is measured by `accordion_and_disclosure_panels_ease_open_and_closed`). |
 | `table_tabs_accordion::tabs_use_a_constrained_normal_whitespace_label_slot` | Tab labels wrap in a released-min-width slot | A constrained tab keeps its box whether the label wraps or overflows (verified: the box tests pass with `nowrap`), and the label slot has no selector. |
-| `tabs_deep::tabs_shadow_and_accessible_name_are_wired_at_their_parts` | Indicator `shadow-surface`; the indicator's default radius call | Shadows are not exposed. The `.rounded(crate::util::control_radius(cx))` line is the `design_audit.py` fixture anchor and stays by design (audit-reader integrity). Tab accessible names are observed via `Window::debug_a11y_tree_json()` in `tabs_publish_their_labels_as_accesskit_tab_names`, and the pre-measurement fallback in `tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults`. |
+| `tabs_deep::tabs_shadow_and_control_radius_are_wired_at_their_parts` | Indicator `shadow-surface`; the indicator's default radius call | Shadows are not exposed. The `.rounded(crate::util::control_radius(cx))` line is the `design_audit.py` fixture anchor and stays by design (audit-reader integrity). Tab accessible names are observed via `Window::debug_a11y_tree_json()` in `tabs_publish_their_labels_as_accesskit_tab_names`, and the pre-measurement fallback in `tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults`. |
 | `text_fields::input_group_gates_chrome_and_forwards_the_seam` (one assertion) | InputGroup forwards `height` to the held field | The held field's box has no selector and its content centres in the group either way (the `padding_x` forward is measured). |
 
 The inventories and bans by design: `sx_ownership` (the part-scoped `sx`

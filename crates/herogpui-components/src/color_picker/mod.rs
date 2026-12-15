@@ -896,34 +896,6 @@ pub use swatch_picker::*;
 mod tests {
     use super::*;
 
-    fn same_rgb_hsl(a: Hsla, b: Hsla) -> bool {
-        let hue = (a.h - b.h).abs();
-        (hue < 2e-3 || hue > 1. - 2e-3) && (a.s - b.s).abs() < 2e-3 && (a.l - b.l).abs() < 2e-3
-    }
-
-    /// Logical corner radii of the painted `ring_overlay_gap` quad
-    /// (`border_widths == gap`, `border_color == background`), if present.
-    fn focus_ring_gap_corners(
-        quads: &[gpui::Quad],
-        scale: f32,
-        background: Hsla,
-        gap: f32,
-    ) -> Option<[f32; 4]> {
-        quads.iter().find_map(|q| {
-            let e = q.border_widths;
-            let widths = [e.top, e.right, e.bottom, e.left].map(|w| w.0 / scale);
-            let is_gap = widths.iter().all(|w| (w - gap).abs() < 0.05)
-                && same_rgb_hsl(q.border_color, background)
-                && (q.border_color.a - 1.0).abs() < 0.02;
-            if is_gap {
-                let c = q.corner_radii;
-                Some([c.top_left, c.top_right, c.bottom_right, c.bottom_left].map(|r| r.0 / scale))
-            } else {
-                None
-            }
-        })
-    }
-
     /// Every colour-picker ring is the shared offset overlay: a spread shadow
     /// keeps the element's corner radius, so on the round slider thumb and
     /// swatches it squared the ring off. Focusing each control via keyboard
@@ -931,7 +903,7 @@ mod tests {
     /// the theme's `ring_offset_width`.
     #[gpui::test]
     fn color_focus_rings_use_the_shared_overlay_geometry(cx: &mut gpui::TestAppContext) {
-        use crate::test_probe::{painted_quads, render_in};
+        use crate::test_probe::{painted_quads, render_in, ring_gap_state};
 
         let check_control = |cx: &mut gpui::TestAppContext,
                              label: &str,
@@ -948,7 +920,7 @@ mod tests {
             });
             let rest = painted_quads(window);
             assert!(
-                focus_ring_gap_corners(&rest, scale, bg, gap).is_none(),
+                ring_gap_state(&rest, scale, bg, gap).is_none(),
                 "{label}: unfocused control must not paint a focus ring overlay"
             );
 
@@ -963,9 +935,13 @@ mod tests {
             let _ = painted_quads(window);
             window.executor().advance_clock(Duration::from_millis(200));
             let focused = painted_quads(window);
-            let corners = focus_ring_gap_corners(&focused, scale, bg, gap).unwrap_or_else(|| {
+            let (alpha, corners) = ring_gap_state(&focused, scale, bg, gap).unwrap_or_else(|| {
                 panic!("{label}: keyboard-focused control must paint the shared ring overlay gap")
             });
+            assert!(
+                (alpha - 1.0).abs() < 0.02,
+                "{label}: settled focus ring overlay gap must be opaque, got {alpha}"
+            );
             for actual in corners {
                 assert!(
                     (actual - expected).abs() < 0.1,
@@ -1272,6 +1248,17 @@ mod tests {
             });
             let scale = window.update(|w, _| w.scale_factor());
             let quads = painted_quads(window);
+            let mut thumb_bounds = Vec::new();
+            for q in quads.iter().filter(|q| is_thumb(q, scale)) {
+                if !thumb_bounds.contains(&q.bounds) {
+                    thumb_bounds.push(q.bounds);
+                }
+            }
+            assert_eq!(
+                thumb_bounds.len(),
+                1,
+                "{channel:?} disabled slider must paint its single thumb box"
+            );
             let track_quads: Vec<_> = quads.iter().filter(|q| !is_thumb(q, scale)).collect();
             assert!(
                 track_quads.is_empty(),

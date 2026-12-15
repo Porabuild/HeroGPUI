@@ -226,6 +226,11 @@ jobs:
       - name: Web font subsets
         run: bash .shots/regen.sh --check --only fonts
 
+      - name: Visual regression reader tests (with Pillow)
+        run: >-
+          HEROUI_REQUIRE_PILLOW=1 uv run --no-project --with pillow==13.0.0
+          python -B -m unittest discover -s .shots -p 'test_visual_regression.py'
+
   lint:
     name: Lints, cargo-deny & no-default-features
     needs: [changes]

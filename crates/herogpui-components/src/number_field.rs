@@ -1700,12 +1700,7 @@ mod hover_tokens {
     use std::{cell::Cell, rc::Rc};
 
     use super::*;
-    use crate::test_probe::{painted_quads, paints_fill, render_in};
-
-    fn same_rgb(a: gpui::Hsla, b: gpui::Hsla) -> bool {
-        let hue = (a.h - b.h).abs();
-        (hue < 2e-3 || hue > 1. - 2e-3) && (a.s - b.s).abs() < 2e-3 && (a.l - b.l).abs() < 2e-3
-    }
+    use crate::test_probe::{painted_quads, paints_fill, render_in, ring_gap_state, same_rgb};
 
     #[gpui::test]
     fn secondary_group_uses_the_pinned_default_hover_token(cx: &mut gpui::TestAppContext) {
@@ -1931,21 +1926,7 @@ mod hover_tokens {
         vcx.run_until_parked();
 
         let ring_gap_alpha = |quads: &[gpui::Quad]| -> Option<f32> {
-            quads
-                .iter()
-                .filter(|q| {
-                    let edges = [
-                        q.border_widths.top,
-                        q.border_widths.right,
-                        q.border_widths.bottom,
-                        q.border_widths.left,
-                    ];
-                    q.border_color.a > 0.
-                        && same_rgb(q.border_color, page_bg)
-                        && edges.iter().all(|e| (e.0 / scale - gap).abs() < 0.25)
-                })
-                .map(|q| q.border_color.a)
-                .reduce(f32::max)
+            ring_gap_state(quads, scale, page_bg, gap).map(|(alpha, _)| alpha)
         };
 
         // 2. Focus brings in `focus_ring_endpoint` (which carries the theme's

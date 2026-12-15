@@ -1311,15 +1311,7 @@ mod tests {
 
     #[gpui::test]
     fn slot_chrome_precedence_and_hover_ramp(cx: &mut gpui::TestAppContext) {
-        use crate::test_probe::{painted_quads, render_in};
-
-        let same_hsla = |a: gpui::Hsla, b: gpui::Hsla| {
-            let hue = (a.h - b.h).abs();
-            (hue < 2e-3 || hue > 1. - 2e-3)
-                && (a.s - b.s).abs() < 2e-3
-                && (a.l - b.l).abs() < 2e-3
-                && (a.a - b.a).abs() < 2e-3
-        };
+        use crate::test_probe::{painted_quads, render_in, same_hsla};
 
         let field_border = gpui::hsla(0.55, 0.7, 0.45, 1.0);
         let mut theme = herogpui_theme::Theme::light();

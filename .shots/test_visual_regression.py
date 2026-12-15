@@ -3,11 +3,14 @@
 The tool needs Pillow, which the plain `.shots` test run may not have: the
 module is skipped there, and the evidence command supplies Pillow.
 """
+import os
 import unittest
 
 try:
     from PIL import Image, ImageDraw
 except ImportError:  # pragma: no cover - exercised only without Pillow
+    if os.environ.get('HEROUI_REQUIRE_PILLOW') == '1':
+        raise
     Image = None
 
 if Image is not None:

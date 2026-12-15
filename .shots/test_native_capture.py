@@ -329,6 +329,36 @@ class WindowsBackendTests(unittest.TestCase):
         self.assertFalse(driver.comparable(new_mac, windows))
         self.assertEqual(driver.baseline_key(legacy_mac), f"darwin/{driver.METHOD_METAL}")
 
+    def test_uniform_printwindow_capture_preserves_existing_destination(self):
+        class FakeUser32:
+            def GetDC(self, _): return 1
+            def ReleaseDC(self, _, __): return 1
+            def PrintWindow(self, _, __, ___): return 1
+
+        class FakeGdi32:
+            def CreateCompatibleDC(self, _): return 2
+            def CreateCompatibleBitmap(self, _, __, ___): return 3
+            def SelectObject(self, _, __): return 4
+            def DeleteDC(self, _): return 1
+            def DeleteObject(self, _): return 1
+            def GetDIBits(self, _, __, ___, lines, _buf, _hdr, ____): return lines
+
+        class FakeWin32:
+            user32 = FakeUser32()
+            gdi32 = FakeGdi32()
+            def metrics(self, _hwnd):
+                return {"window_px": (4, 4), "client_px": (2, 2),
+                        "client_offset_px": (0, 0), "dpr": 1.0}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "existing.png"
+            dest.write_bytes(b"prior-trusted-capture")
+            with patch.object(driver, "win32", return_value=FakeWin32()):
+                with self.assertRaisesRegex(driver.CaptureError, "uniform/blank"):
+                    driver.capture_printwindow({"id": 99}, dest)
+            self.assertEqual(dest.read_bytes(), b"prior-trusted-capture")
+            self.assertEqual(list(Path(tmp).glob("*.tmp")), [])
+
 
 class ControlPublicationTests(unittest.TestCase):
     def setUp(self):

@@ -2543,7 +2543,7 @@ fn tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults(cx: &mut TestA
 /// pre-measurement fallback in
 /// `tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults`.
 #[test]
-fn tabs_shadow_and_accessible_name_are_wired_at_their_parts() {
+fn tabs_shadow_and_control_radius_are_wired_at_their_parts() {
     let source = source_scan::component_src("tabs.rs");
     assert!(source.contains("indicator_shadow && !layout.surface_shadow.is_empty()"));
     assert!(

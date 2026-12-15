@@ -58,13 +58,15 @@ def _compiled(root, path):
     """Whether the integration-test file `path` is part of a test target."""
     base = os.path.basename(path)
     tests = os.path.join(root, 'tests')
-    manifest = io.open(os.path.join(root, 'Cargo.toml'), encoding='utf-8').read()
+    with io.open(os.path.join(root, 'Cargo.toml'), encoding='utf-8') as f:
+        manifest = f.read()
     if re.search(r'path\s*=\s*"tests/%s"' % re.escape(base), manifest):
         return True
     for name in sorted(os.listdir(tests)):
         full = os.path.join(tests, name)
         if name.endswith('.rs') and os.path.isfile(full):
-            text = io.open(full, encoding='utf-8').read()
+            with io.open(full, encoding='utf-8') as f:
+                text = f.read()
             if re.search(r'#\[path\s*=\s*"%s"\]' % re.escape(base), text):
                 return True
     return False
@@ -76,7 +78,8 @@ def problems(evidence, root=CRATE, text=None):
     if text is None:
         if not os.path.isfile(path):
             return ['%s: no such file' % evidence.path]
-        text = io.open(path, encoding='utf-8').read()
+        with io.open(path, encoding='utf-8') as f:
+            text = f.read()
     found, gate = declared_tests(text)
     in_src = evidence.path.replace('\\', '/').startswith('src/')
     out = []

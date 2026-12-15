@@ -735,13 +735,18 @@ def capture_printwindow(window, out_path):
         api.gdi32.DeleteDC(memory)
         api.gdi32.DeleteObject(bitmap)
         api.user32.ReleaseDC(None, screen)
-    write_png_rgba(out_path, cw, ch, bgra_crop_to_rgba(buffer.raw, full_w, ox, oy, cw, ch))
-    summary = png_summary(out_path)
-    if summary["uniform"]:
-        out_path.unlink(missing_ok=True)
-        raise CaptureError(
-            f"PrintWindow capture of window {hwnd} is uniform/blank -- the window may "
-            "not have presented a frame yet")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    staging = out_path.with_name(f".{out_path.name}.{os.getpid()}.staging.tmp")
+    try:
+        write_png_rgba(staging, cw, ch, bgra_crop_to_rgba(buffer.raw, full_w, ox, oy, cw, ch))
+        summary = png_summary(staging)
+        if summary["uniform"]:
+            raise CaptureError(
+                f"PrintWindow capture of window {hwnd} is uniform/blank -- the window may "
+                "not have presented a frame yet")
+        staging.replace(out_path)
+    finally:
+        staging.unlink(missing_ok=True)
     dpr = m["dpr"]
     return {
         "method": METHOD_PRINTWINDOW, "png": summary, "dpr": dpr,

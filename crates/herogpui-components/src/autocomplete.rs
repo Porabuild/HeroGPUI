@@ -2772,6 +2772,61 @@ mod hover_tokens {
         }
     }
 
+    #[gpui::test]
+    fn trigger_hover_fade_suppresses_fill_and_border_while_clear_is_hovered(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
+            let state = cx.new(|cx| InputState::new(cx));
+            let base = format!("autocomplete-{}", state.entity_id().as_u64());
+            let clear_selector: &'static str = Box::leak(format!("{base}-clear").into_boxed_str());
+            let (_, vcx) = crate::test_probe::render_in(cx, move |_, _| {
+                Autocomplete::new(state.clone(), vec![PickerItem::new("a", "A")])
+                    .default_value(["a"])
+                    .variant(variant)
+                    .full_width(true)
+                    .into_any_element()
+            });
+            vcx.update(|w, _| w.refresh());
+            vcx.run_until_parked();
+            let clear = vcx
+                .debug_bounds(clear_selector)
+                .expect("selected autocomplete mounts clear button");
+
+            vcx.simulate_mouse_move(clear.center(), None, gpui::Modifiers::none());
+            let _ = crate::test_probe::take();
+            vcx.update(|w, _| w.refresh());
+            vcx.run_until_parked();
+            let on_clear = crate::test_probe::take();
+            let fade = on_clear.fade("trigger-hover-fade");
+            assert!(
+                fade.suppressed,
+                "{variant:?}: hovering clear must pass `suppressed(true)` to `hover_fade`"
+            );
+            assert!(
+                fade.hover_border.is_none(),
+                "{variant:?}: hovering clear must omit `hover_border`"
+            );
+
+            let hover_border = vcx.update(|_, cx| cx.colors().field.border_hover());
+            vcx.simulate_mouse_move(gpui::point(px(20.), px(16.)), None, gpui::Modifiers::none());
+            let _ = crate::test_probe::take();
+            vcx.update(|w, _| w.refresh());
+            vcx.run_until_parked();
+            let on_trigger = crate::test_probe::take();
+            let fade = on_trigger.fade("trigger-hover-fade");
+            assert!(
+                !fade.suppressed,
+                "{variant:?}: leaving clear must restore `suppressed(false)`"
+            );
+            assert_eq!(
+                fade.hover_border,
+                Some(hover_border),
+                "{variant:?}: leaving clear must restore `hover_border`"
+            );
+        }
+    }
+
     #[test]
     fn clear_button_visibility_keeps_heroui_150ms_duration() {
         assert_eq!(CLEAR_OPACITY_TRANSITION_MS, 150);

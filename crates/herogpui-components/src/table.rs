@@ -4221,7 +4221,13 @@ impl Table {
                     // fires a *focused* element's click listeners for them.
                     .track_focus(&header_focus[column_index])
                     .on_click(move |_, window, cx| cb(&next.clone(), window, cx))
-                    .child(cell.group_hover(sort_group, |s| s.text_color(colors.foreground)));
+                    .child(
+                        // `.group_hover` only updates `text_style` during
+                        // `request_layout` (where `TextElement` captures its
+                        // run colour) when the target div carries an `id`.
+                        cell.id(element_id::indexed(base_id, "sort-cell", column_index))
+                            .group_hover(sort_group, |s| s.text_color(colors.foreground)),
+                    );
                 // `.table__column` rings *inside* itself: the next column
                 // is flush against this one, and a ring drawn outside bled
                 // through the transparent cell and filled it.

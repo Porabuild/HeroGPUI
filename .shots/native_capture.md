@@ -1,4 +1,4 @@
-# macOS native-surface capture driver
+# Native-surface capture driver (macOS and Windows)
 
 `.shots/native_capture.py` builds the gallery with the opt-in
 `native-capture` feature. GPUI draws a hidden, untitled macOS window using
@@ -14,7 +14,7 @@ python3 .shots/native_capture.py --page Button --section Usage \
     --out-template 'docs/parity/evidence/native-button-usage/native-usage-{theme}.png'
 ```
 
-Use macOS, Python 3.11 or newer and the workspace Rust toolchain.
+Use macOS or Windows, Python 3.11 or newer and the workspace Rust toolchain.
 `--skip-build` requires the matching profile and feature set. One gallery
 process handles all theme steps. The driver resolves the binary from the
 manifest and Cargo metadata, publishes each request by atomic replacement
@@ -138,10 +138,13 @@ animation phase. Use `--motion reduce` for resting geometry checks.
 `python3 .shots/test_native_capture.py` covers the protocol port
 (publication atomicity, result retirement, ack and error matching including
 case sensitivity, dead-process reporting), binary resolution from the
-manifest, the CGWindow choice filter, and the PNG verifier (filters,
-uniformity, truncated input). Nothing there launches the gallery, Cargo, or
-any GUI, so CI runs it on every platform; the driver itself remains
-macOS-only and says so loudly when launched elsewhere.
+manifest, the CGWindow choice filter, the Windows `PrintWindow` backend
+(BGRA crop, PNG writer round-trip, atomic destination preservation on blank
+capture, provenance `baseline_key`/`comparable`, CLI option guards), and the
+PNG verifier (filters, uniformity, truncated input). Nothing there launches
+the gallery, Cargo, or any GUI, so CI runs it on every platform; the driver
+supports macOS (`metal`, `window`) and Windows (`printwindow`) and fails
+loudly on other platforms.
 
 ## Comparing the entire gallery
 

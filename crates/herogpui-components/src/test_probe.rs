@@ -222,18 +222,53 @@ pub(crate) fn painted_quads(cx: &mut VisualTestContext) -> Vec<gpui::Quad> {
     cx.update(|window, _| window.painted_quads())
 }
 
+/// Whether two `Hsla` colours share the same hue, saturation and lightness
+/// within floating-point tolerance (ignoring alpha).
+pub(crate) fn same_rgb(a: Hsla, b: Hsla) -> bool {
+    let hue = (a.h - b.h).abs();
+    (hue < 2e-3 || hue > 1. - 2e-3) && (a.s - b.s).abs() < 2e-3 && (a.l - b.l).abs() < 2e-3
+}
+
+/// Whether two `Hsla` colours match on every channel within tolerance.
+pub(crate) fn same_hsla(a: Hsla, b: Hsla) -> bool {
+    same_rgb(a, b) && (a.a - b.a).abs() < 2e-3
+}
+
 /// Whether any painted quad has `color` as its solid fill.
 pub(crate) fn paints_fill(quads: &[gpui::Quad], color: Hsla) -> bool {
     quads
         .iter()
         .filter_map(|q| q.background.as_solid())
-        .any(|c| {
-            let hue = (c.h - color.h).abs();
-            (hue < 2e-3 || hue > 1. - 2e-3)
-                && (c.s - color.s).abs() < 2e-3
-                && (c.l - color.l).abs() < 2e-3
-                && (c.a - color.a).abs() < 2e-3
+        .any(|c| same_hsla(c, color))
+}
+
+/// The highest-alpha painted focus-ring gap quad (`border_widths == gap`,
+/// `border_color` matching `background` with `a > 0`), returning
+/// `(alpha, corner_radii_in_logical_px)`.
+pub(crate) fn ring_gap_state(
+    quads: &[gpui::Quad],
+    scale: f32,
+    background: Hsla,
+    gap: f32,
+) -> Option<(f32, [f32; 4])> {
+    quads
+        .iter()
+        .filter_map(|q| {
+            let e = q.border_widths;
+            let widths = [e.top, e.right, e.bottom, e.left].map(|w| w.0 / scale);
+            if q.border_color.a > 0.
+                && same_rgb(q.border_color, background)
+                && widths.iter().all(|w| (w - gap).abs() < 0.25)
+            {
+                let c = q.corner_radii;
+                let corners =
+                    [c.top_left, c.top_right, c.bottom_right, c.bottom_left].map(|r| r.0 / scale);
+                Some((q.border_color.a, corners))
+            } else {
+                None
+            }
         })
+        .max_by(|(a, _), (b, _)| a.total_cmp(b))
 }
 
 /// The AccessKit handlers one freshly drawn frame registered, in element

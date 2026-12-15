@@ -595,31 +595,7 @@ impl RenderOnce for ColorPicker {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_probe::{painted_quads, render_in};
-
-    fn ring_gap_state(
-        quads: &[gpui::Quad],
-        scale: f32,
-        background: Hsla,
-        gap: f32,
-    ) -> Option<(f32, [f32; 4])> {
-        quads.iter().find_map(|q| {
-            let e = q.border_widths;
-            let widths = [e.top, e.right, e.bottom, e.left].map(|w| w.0 / scale);
-            let hue = (q.border_color.h - background.h).abs();
-            let same_color = (hue < 2e-3 || hue > 1. - 2e-3)
-                && (q.border_color.s - background.s).abs() < 2e-3
-                && (q.border_color.l - background.l).abs() < 2e-3;
-            if widths.iter().all(|w| (w - gap).abs() < 0.05) && same_color {
-                let c = q.corner_radii;
-                let corners =
-                    [c.top_left, c.top_right, c.bottom_right, c.bottom_left].map(|r| r.0 / scale);
-                Some((q.border_color.a, corners))
-            } else {
-                None
-            }
-        })
-    }
+    use crate::test_probe::{painted_quads, render_in, ring_gap_state};
 
     #[gpui::test]
     fn trigger_focus_uses_the_shared_color_ring_transition(cx: &mut gpui::TestAppContext) {

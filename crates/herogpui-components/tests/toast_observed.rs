@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use gpui::{point, prelude::*, px, Bounds, Modifiers, Pixels, TestAppContext, VisualTestContext};
 use harness::{open_host, painted, press, still};
-use herogpui_components::{Toast, ToastViewport};
+use herogpui_components::{Toast, ToastPlacement, ToastStore, ToastViewport};
 use herogpui_theme::{ActiveTheme, ThemeProvider};
 
 const CARD_LEFT: f32 = (1920. - 460.) / 2.;
@@ -267,4 +267,185 @@ fn the_card_fades_in_over_the_150ms_opacity_track(cx: &mut TestAppContext) {
         1.,
         "fully opaque once the 150ms track ends, not the 350ms translation"
     );
+}
+
+/// Every painted toast surface quad matching `surface.background` (with
+/// `a > 0`), as `(alpha, bounds_in_logical_px)`.
+fn card_surfaces(cx: &mut VisualTestContext) -> Vec<(f32, Bounds<Pixels>)> {
+    let fill = cx.update(|_, cx| cx.colors().surface.background);
+    let scene = painted(cx);
+    scene
+        .quads
+        .iter()
+        .filter_map(|q| {
+            let c = q.background.as_solid()?;
+            (c.a > 0. && (c.h, c.s, c.l) == (fill.h, fill.s, fill.l))
+                .then(|| (c.a, scene.bounds(q)))
+        })
+        .collect()
+}
+
+#[gpui::test]
+fn entry_slides_from_the_physical_placement_edge(cx: &mut TestAppContext) {
+    for placement in [ToastPlacement::Top, ToastPlacement::Bottom] {
+        let store = cx.update(|cx| {
+            ThemeProvider::init(cx);
+            herogpui_theme::set_reduce_motion(false, cx);
+            let store = ToastStore::create(cx);
+            Toast::new("EdgeSlide")
+                .timeout(Duration::ZERO)
+                .push_to(&store, None, cx);
+            store
+        });
+        let vcx = open_host(cx, move || {
+            ToastViewport::new()
+                .queue(store.clone())
+                .placement(placement)
+                .into_any_element()
+        });
+        frame(vcx);
+        let start_y = f32::from(bounds(vcx, "toast-title").origin.y);
+
+        vcx.executor().advance_clock(Duration::from_millis(400));
+        frame(vcx);
+        let settled_y = f32::from(bounds(vcx, "toast-title").origin.y);
+
+        match placement {
+            ToastPlacement::Top => assert!(
+                start_y < settled_y - 5.0,
+                "Top placement must slide down from above its settled y (start={start_y}, settled={settled_y})"
+            ),
+            ToastPlacement::Bottom => assert!(
+                start_y > settled_y + 5.0,
+                "Bottom placement must slide up from below its settled y (start={start_y}, settled={settled_y})"
+            ),
+            _ => unreachable!(),
+        }
+    }
+}
+
+#[gpui::test]
+fn frontmost_exit_slides_toward_its_placement_edge_and_fades_out(cx: &mut TestAppContext) {
+    for placement in [ToastPlacement::Top, ToastPlacement::Bottom] {
+        let (store, id) = cx.update(|cx| {
+            ThemeProvider::init(cx);
+            herogpui_theme::set_reduce_motion(false, cx);
+            let store = ToastStore::create(cx);
+            let id = Toast::new("Leaving")
+                .timeout(Duration::ZERO)
+                .push_to(&store, None, cx);
+            (store, id)
+        });
+        let store_for_view = store.clone();
+        let vcx = open_host(cx, move || {
+            ToastViewport::new()
+                .queue(store_for_view.clone())
+                .placement(placement)
+                .into_any_element()
+        });
+        frame(vcx);
+        vcx.executor().advance_clock(Duration::from_millis(400));
+        frame(vcx);
+        let settled_y = f32::from(bounds(vcx, "toast-title").origin.y);
+        assert_eq!(card_alpha(vcx), 1., "{placement:?}: settled before exit");
+
+        vcx.update(|_, cx| ToastStore::close(&store, id, cx));
+        frame(vcx);
+        vcx.executor().advance_clock(Duration::from_millis(60));
+        frame(vcx);
+
+        let mid_alpha = card_alpha(vcx);
+        assert!(
+            mid_alpha > 0. && mid_alpha < 0.95,
+            "{placement:?}: frontmost exit must fade over TOAST_OUT, got alpha={mid_alpha}"
+        );
+        let mid_y = f32::from(bounds(vcx, "toast-title").origin.y);
+        match placement {
+            ToastPlacement::Top => assert!(
+                mid_y < settled_y - 2.0,
+                "Top frontmost exit must translate upward toward top edge (mid={mid_y}, settled={settled_y})"
+            ),
+            ToastPlacement::Bottom => assert!(
+                mid_y > settled_y + 2.0,
+                "Bottom frontmost exit must translate downward toward bottom edge (mid={mid_y}, settled={settled_y})"
+            ),
+            _ => unreachable!(),
+        }
+
+        vcx.executor().advance_clock(Duration::from_millis(300));
+        frame(vcx);
+        assert!(
+            vcx.debug_bounds("toast-title").is_none(),
+            "{placement:?}: exiting toast must unmount after exitDuration"
+        );
+        assert_eq!(card_alpha(vcx), 0., "{placement:?}: no card surface left");
+    }
+}
+
+#[gpui::test]
+fn non_frontmost_stacked_exit_animates_out_instead_of_snapping(cx: &mut TestAppContext) {
+    let (store, older_id) = cx.update(|cx| {
+        ThemeProvider::init(cx);
+        herogpui_theme::set_reduce_motion(false, cx);
+        let store = ToastStore::create(cx);
+        let older = Toast::new("Older")
+            .timeout(Duration::ZERO)
+            .push_to(&store, None, cx);
+        let _front = Toast::new("Front")
+            .timeout(Duration::ZERO)
+            .push_to(&store, None, cx);
+        (store, older)
+    });
+    let store_for_view = store.clone();
+    let vcx = open_host(cx, move || {
+        ToastViewport::new()
+            .queue(store_for_view.clone())
+            .is_expanded(true)
+            .into_any_element()
+    });
+    frame(vcx);
+    vcx.executor().advance_clock(Duration::from_millis(400));
+    frame(vcx);
+
+    let resting = card_surfaces(vcx);
+    assert_eq!(resting.len(), 2, "both stacked toasts start mounted");
+    assert!(
+        resting.iter().all(|(a, _)| (*a - 1.0).abs() < 1e-3),
+        "both settled cards start opaque: {resting:?}"
+    );
+
+    // Dismiss the non-frontmost toast (older_id): it must ride `TOAST_STACK_OUT`
+    // (fading and scaling down toward 0.96) instead of snapping out immediately.
+    vcx.update(|_, cx| ToastStore::close(&store, older_id, cx));
+    frame(vcx);
+    vcx.executor().advance_clock(Duration::from_millis(80));
+    frame(vcx);
+
+    let mid = card_surfaces(vcx);
+    assert_eq!(
+        mid.len(),
+        2,
+        "non-frontmost dismissed toast must stay mounted during TOAST_STACK_OUT: {mid:?}"
+    );
+    let fading = mid
+        .iter()
+        .find(|(a, _)| *a > 0. && *a < 0.95)
+        .unwrap_or_else(|| {
+            panic!("non-frontmost dismissed toast must fade out mid-animation: {mid:?}")
+        });
+    assert!(
+        f32::from(fading.1.size.width) < 460.,
+        "TOAST_STACK_OUT must scale the exiting card down from 460px, got {:?}",
+        fading.1.size.width
+    );
+
+    vcx.executor().advance_clock(Duration::from_millis(300));
+    frame(vcx);
+    let after = card_surfaces(vcx);
+    assert_eq!(
+        after.len(),
+        1,
+        "only the frontmost toast remains once exitDuration elapses: {after:?}"
+    );
+    assert_eq!(after[0].0, 1.0);
 }

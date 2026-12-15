@@ -1910,7 +1910,7 @@ impl RenderOnce for ToastCardEl {
         let animated = if self.exiting && self.frontmost {
             toast_exiting(
                 card,
-                element_id::scoped(&base_id, "anim"),
+                element_id::scoped(&base_id, "exit-anim"),
                 edge,
                 travel,
                 crate::anim::Motion::TOAST_OUT,
@@ -1948,7 +1948,7 @@ impl RenderOnce for ToastCardEl {
             slot = if self.stack_top {
                 slot.top(self.stack_offset)
             } else {
-                slot.bottom(self.stack_offset)
+                slot.bottom(self.stack_offset).items_end()
             };
             slot = if self.align_end {
                 slot.justify_end()

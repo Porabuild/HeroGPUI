@@ -1787,22 +1787,10 @@ pub fn hover_fade(
 }
 
 /// What one [`hover_fade`] eases between and how it resolves the pointer: the
-/// `(idle, hovered)` colour pair plus the optional endpoints and seams around
-/// it. [`HoverFadeSpec::new`] is the stock fade (theme duration, `--ease-out`,
-/// listener-owned hover, no third endpoint); the builders opt into the rest.
-///
-/// - `interaction` is the hover source when the element already records one;
-///   `None` leaves the fade owning its own listener.
-/// - `hover_border` is the immediate border endpoint of the listener-owned
-///   branch.
-/// - `pressed` is the third endpoint a held press resolves to, ahead of the
-///   hover colour; it needs `interaction`, whose pressed bit a keyboard press
-///   flips as well as a pointer one.
-/// - `suppressed` eases back to the resting endpoint while a nested affordance
-///   owns the pointer.
-/// - `duration_ms` replaces the theme's shared hover duration for owners whose
-///   stylesheet declares a different transition (Accordion's 150ms trigger).
-/// - `easing` names the component's HeroUI curve instead of `--ease-out`.
+/// `(idle, hovered)` colour pair plus the optional immediate hover border.
+/// [`HoverFadeSpec::new`] is the stock fade (theme duration, `--ease-out`,
+/// listener-owned hover); [`HoverFadeSpec::hover_border`] adds an immediate
+/// border colour while hovered.
 #[derive(Clone, Copy)]
 pub struct HoverFadeSpec<'a> {
     colors: (gpui::Hsla, gpui::Hsla),
@@ -1828,8 +1816,8 @@ impl<'a> HoverFadeSpec<'a> {
         }
     }
 
-    /// Reads the hover bit from the caller's `util::track_interaction` slot.
-    pub fn interaction(mut self, interaction: Option<&'a crate::util::Interaction>) -> Self {
+    /// Reads the hover bit from the caller's interaction slot.
+    pub(crate) fn interaction(mut self, interaction: Option<&'a crate::util::Interaction>) -> Self {
         self.interaction = interaction;
         self
     }

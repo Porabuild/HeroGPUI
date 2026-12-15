@@ -6,7 +6,9 @@ use crate::harness;
 
 use gpui::{point, prelude::*, px, Hsla, Modifiers, TestAppContext, VisualTestContext};
 use harness::{open_host, painted, press, still, Painted};
-use herogpui_components::{SelectionMode, Table, TableColumn, TableRow, TableVariant};
+use herogpui_components::{
+    SelectionMode, SortDescriptor, SortDirection, Table, TableColumn, TableRow, TableVariant,
+};
 use herogpui_theme::ActiveTheme;
 
 const KEYS: [&str; 3] = ["a", "b", "c"];
@@ -180,13 +182,50 @@ fn the_selected_row_fills_surface_ten_percent_and_outranks_the_hover(cx: &mut Te
 
 #[gpui::test]
 fn hovering_a_sortable_header_paints_no_background(cx: &mut TestAppContext) {
-    let vcx = open(cx, TableVariant::Primary, false, &[]);
+    let sink = harness::style_sink();
+    let seen = sink.clone();
+    still();
+    let vcx = open_host(cx, move || {
+        let sink = sink.clone();
+        let table = KEYS.iter().enumerate().fold(
+            Table::new(vec![])
+                .id("t")
+                .column(TableColumn::new("Name").allows_sorting(true))
+                .column(TableColumn::new("Role"))
+                .sort_descriptor(SortDescriptor::new("Name", SortDirection::Ascending))
+                .indicator(move |_| harness::style_probe(&sink))
+                .on_sort_change(|_, _, _| {}),
+            |table, (i, key)| {
+                table.tree_row(TableRow::from_text([format!("n{i}"), format!("r{i}")]).key(*key))
+            },
+        );
+        gpui::div().w(px(400.)).child(table).into_any_element()
+    });
+    harness::settle(vcx);
+    let c = colors(vcx);
+    assert_eq!(
+        harness::seen_style(&seen, "resting sortable header").color,
+        c.muted,
+        "a sortable header rests in the muted foreground colour"
+    );
     let before = painted(vcx).solids();
     let header = vcx.debug_bounds("table-header-track-0").unwrap().center();
     vcx.simulate_mouse_move(header, None, Modifiers::none());
-    vcx.update(|window, _| window.refresh());
+    harness::settle(vcx);
     let after = painted(vcx).solids();
-    assert_eq!(before, after, "the hover only recolours the label text");
+    assert_eq!(before, after, "the hover paints no background wash");
+    assert_eq!(
+        harness::seen_style(&seen, "hovered sortable header").color,
+        c.foreground,
+        "hovering a sortable header recolours its label text to foreground"
+    );
+    vcx.simulate_mouse_move(point(px(-100.), px(-100.)), None, Modifiers::none());
+    harness::settle(vcx);
+    assert_eq!(
+        harness::seen_style(&seen, "unhovered sortable header").color,
+        c.muted,
+        "leaving the sortable header restores the muted label colour"
+    );
 }
 
 /// The corner radii of the quad that fills exactly one cell.

@@ -282,7 +282,6 @@ def check_unit(rel, unit, root, files, regen, workflow_jobs=None, is_action=Fals
     def bad(number, text):
         problems.append((rel, number, '%s%s' % ('' if is_action else 'job %s: ' % unit.name, text)))
 
-    first = unit.lines[0][0] if unit.lines else 0
     for number, line in unit.lines:
         for m in re.finditer(r'steps\.([\w-]+)\.outputs\.([\w-]+)', line):
             sid, out = m.groups()
