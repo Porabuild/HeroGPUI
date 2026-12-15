@@ -19,6 +19,9 @@ reports:
     not tracked files;
   * `regen.sh --only a,b` names regen.sh does not define (its ORDER array);
   * `uses: ./...` local actions or workflows that do not exist;
+  * a tracked `.shots/**/test_*.py` that no workflow runs, either by a
+    `unittest discover -s DIR` of its directory (default or `test_*.py`
+    pattern) or by naming the file in a `run:` line;
   * path-filter regexes (`grep -E` and `emit key 'pattern'`) that do not
     compile.
 
@@ -35,6 +38,7 @@ are ignored.
 from __future__ import annotations
 
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 import sys
@@ -217,6 +221,40 @@ def tracked_files(root=ROOT):
     if out.returncode != 0:
         return None
     return {line.strip() for line in out.stdout.splitlines() if line.strip()}
+
+
+DISCOVER = re.compile(r"""unittest\s+discover\b([^\n]*)""")
+TEST_FILE = re.compile(r'^\.shots/(?:[\w-]+/)*test_[\w-]+\.py$')
+
+
+def uncovered_tests(workflow_texts, files):
+    """Tracked .shots test_*.py files that no workflow text runs.
+
+    `discover` only counts for the directory given to -s (it does not recurse
+    into directories without __init__.py) and for the default or a `test_*.py`
+    pattern. Otherwise the file must be named in a live (non-comment) line.
+    """
+    live = []
+    for text in workflow_texts:
+        live.extend(line for _, line in live_lines(text))
+    joined = '\n'.join(live)
+    dirs = set()
+    for m in DISCOVER.finditer(joined):
+        args = m.group(1)
+        s = re.search(r"""-s\s+['"]?([^\s'"]+)""", args)
+        pat = re.search(r"""-p\s+['"]?([^\s'"]+)""", args)
+        if pat and pat.group(1) != 'test_*.py':
+            continue
+        dirs.add(posixpath.normpath(s.group(1) if s else '.'))
+    missing = []
+    for rel in sorted(files):
+        if not TEST_FILE.match(rel):
+            continue
+        parent = rel.rpartition('/')[0]
+        if parent in dirs or re.search(r'(?<![\w/.-])' + re.escape(rel) + r'(?![\w.-])', joined):
+            continue
+        missing.append(rel)
+    return missing
 
 
 def regexes_in(runs):
@@ -417,6 +455,20 @@ jobs:
         finally:
             del AGGREGATE_EXEMPT['ci.yml']
 
+        ci = 'run: python -B -m unittest discover -s .shots -p \'test_*.py\'\n'
+        tests = {'.shots/test_a.py', '.shots/sub/test_b.py', '.shots/notatest.py'}
+        if uncovered_tests([ci], tests) != ['.shots/sub/test_b.py']:
+            failures.append('discover of .shots did not cover exactly its own directory: %r'
+                            % uncovered_tests([ci], tests))
+        if uncovered_tests([ci + 'run: python .shots/sub/test_b.py\n'], tests):
+            failures.append('an explicitly run test was reported uncovered')
+        if uncovered_tests(['run: unittest discover -s .shots/sub\n  # python .shots/test_a.py\n'],
+                           tests) != ['.shots/test_a.py']:
+            failures.append('a commented-out test run or other-dir discover counted as coverage')
+        if uncovered_tests(['run: python -m unittest discover -s .shots -p "other_*.py"\n'],
+                           {'.shots/test_a.py'}) != ['.shots/test_a.py']:
+            failures.append('discover with a narrowing pattern was counted as coverage')
+
         action = '''runs:
   using: composite
   steps:
@@ -436,7 +488,7 @@ jobs:
         print('self-test FAIL')
         return 1
     print('self-test PASS: aggregate needs, needs/step outputs, missing scripts, '
-          'regen names, local actions and path-filter regexes are reported; '
+          'regen names, local actions, unrun tests and path-filter regexes are reported; '
           'consistent workflows and composite actions are not')
     return 0
 
@@ -469,6 +521,11 @@ def main():
         unpinned.extend(pins)
     for error in errors:
         print('AUDIT READER ERROR: %s' % error)
+    if files is not None:
+        texts = [p.read_text(encoding='utf-8') for p in workflows + actions]
+        for rel in uncovered_tests(texts, files):
+            problems.append((rel, 0, 'test is not run by any workflow '
+                             '(add it, or cover its directory with unittest discover)'))
     print('workflows checked    : %d' % (len(workflows) + len(actions)))
     print('jobs checked         : %d' % job_count)
     print('PROBLEMS             : %d' % len(problems))

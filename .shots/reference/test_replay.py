@@ -90,3 +90,7 @@ class ReplayTests(unittest.TestCase):
             plan(self.native, self.csv.replace('0003.png', '0001.png'))
         with self.assertRaisesRegex(ValueError, 'count'):
             plan(self.native, self.csv.rsplit('0003', 1)[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

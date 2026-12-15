@@ -166,14 +166,9 @@ jobs:
 
       - name: Parity reader regressions
         run: |
-          python .shots/test_bundle.py
+          python -B -m unittest discover -s .shots -p 'test_*.py'
           python .shots/design_audit.py --self-test
           python .shots/anim_audit.py --self-test
-          python .shots/test_interaction_inventory.py
-          python .shots/test_parity_report.py
-          python .shots/test_coverage_report.py
-          python .shots/test_inert.py
-          python .shots/test_native_capture.py
           python .shots/stale_docs_audit.py --self-test
           python .shots/agent_docs_audit.py --self-test
           python .shots/encoding_audit.py --self-test

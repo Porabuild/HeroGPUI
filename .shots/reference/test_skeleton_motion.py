@@ -52,3 +52,7 @@ class SkeletonMotionTests(unittest.TestCase):
     def test_three_width_sweep_fails(self):
         with self.assertRaisesRegex(ValueError, 'expected'):
             timings(sweep(60, False, travel=3), False, 60)
+
+
+if __name__ == "__main__":
+    unittest.main()
