@@ -14,7 +14,11 @@
 use crate::harness;
 use crate::source_scan;
 
-use std::{cell::RefCell, rc::Rc, time::Duration};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+    time::Duration,
+};
 
 use gpui::{
     point, prelude::*, px, Font, FontFeatures, FontStyle, FontWeight, KeyDownEvent, Keystroke,
@@ -2346,24 +2350,202 @@ fn tabs_paint_overrides_reach_their_parts(cx: &mut TestAppContext) {
     }
 }
 
-/// Remaining source-text checks, each for a reason the painted scene cannot
-/// cover: the indicator's `surface_shadow` (shadows are not exposed); the
-/// pre-measurement fallback the active tab paints until the indicator has
-/// geometry (the test window's first presented frame already has it, so the
-/// fallback frame is never the one `painted_quads` returns); and the tab's
-/// accessible name (the headless platform builds no AccessKit tree;
-/// `a11y_deep.rs` pins why). That an element `trigger` replaces the label
-/// is measured by `tabs_icon_triggers_render_activate_and_measure`.
+/// Both Primary and Secondary tabs publish `item.label` as their AccessKit
+/// `Tab` name, including when `.trigger(..)` replaces the visible label text
+/// with a custom element.
+#[gpui::test]
+fn tabs_publish_their_labels_as_accesskit_tab_names(cx: &mut TestAppContext) {
+    harness::still();
+    let vcx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap(px(12.))
+            .child(Tabs::new(
+                "tb-a11y-p",
+                vec![
+                    TabItem::new("overview", "Overview"),
+                    TabItem::new("settings", "Settings").trigger(gpui::div().w(px(16.)).h(px(16.))),
+                ],
+                "overview",
+            ))
+            .child(
+                Tabs::new(
+                    "tb-a11y-s",
+                    vec![
+                        TabItem::new("overview", "Overview"),
+                        TabItem::new("settings", "Settings")
+                            .trigger(gpui::div().w(px(16.)).h(px(16.))),
+                    ],
+                    "settings",
+                )
+                .variant(TabsVariant::Secondary),
+            )
+            .into_any_element()
+    });
+    vcx.simulate_accessibility_activation();
+
+    let tree: serde_json::Value = vcx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        serde_json::from_str(&window.debug_a11y_tree_json().expect("active tree")).unwrap()
+    });
+    let nodes = tree["nodes"].as_object().expect("nodes object");
+    for (id, key, expected_label, expected_selected) in [
+        ("tb-a11y-p", "overview", "Overview", true),
+        ("tb-a11y-p", "settings", "Settings", false),
+        ("tb-a11y-s", "overview", "Overview", false),
+        ("tb-a11y-s", "settings", "Settings", true),
+    ] {
+        let needle = format!("Name({id:?}), \"tab\"), {key:?}");
+        let matched: Vec<_> = nodes
+            .values()
+            .filter(|n| {
+                n["element_id"]
+                    .as_str()
+                    .is_some_and(|elem| elem.contains(&needle))
+            })
+            .collect();
+        assert_eq!(matched.len(), 1, "{id}/{key}: expected one Tab node");
+        assert_eq!(
+            matched[0]["aria"]["role"].as_str(),
+            Some("Tab"),
+            "{id}/{key}: must expose Tab role"
+        );
+        assert_eq!(
+            matched[0]["aria"]["label"].as_str(),
+            Some(expected_label),
+            "{id}/{key}: tab must restate `label` as its accessible name"
+        );
+        assert_eq!(
+            matched[0]["aria"]["selected"].as_bool(),
+            Some(expected_selected),
+            "{id}/{key}: selected state must match active tab"
+        );
+    }
+}
+
+/// On the very first painted frame — before the measurement canvas notifies
+/// with tab bounds — the active tab paints its own fallback indicator using
+/// `indicator_bg` (or the variant's default segment/accent token).
+#[gpui::test]
+fn tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults(cx: &mut TestAppContext) {
+    let fill: gpui::Hsla = gpui::rgb(0x00aa44).into();
+
+    // Primary: on the first draw, the active tab paints its fallback fill with
+    // the tab's own `control_radius` rather than the floating indicator's
+    // overridden `radius(2)`.
+    for (id, over) in [("tb-fb-p-stock", None), ("tb-fb-p-over", Some(fill))] {
+        harness::still();
+        let mounted = Rc::new(Cell::new(false));
+        let show = mounted.clone();
+        let vcx = open_host(cx, move || {
+            if !show.get() {
+                return gpui::div().into_any_element();
+            }
+            let tabs = two_tabs(id).radius(px(2.));
+            match over {
+                Some(color) => tabs.indicator_bg(color),
+                None => tabs,
+            }
+            .into_any_element()
+        });
+        mounted.set(true);
+        let (scene, expected, control) = vcx.update(|window, cx| {
+            window.refresh();
+            window.draw(cx).clear(cx);
+            (
+                harness::Painted::new(window),
+                over.unwrap_or(cx.colors().segment.background),
+                f32::from(herogpui_components::extend::control_radius(cx)),
+            )
+        });
+        let fallback_tabs: Vec<_> = scene
+            .quads
+            .iter()
+            .filter(|q| {
+                let h = f32::from(scene.bounds(q).size.height);
+                (h - 32.).abs() < 0.5 && q.background.as_solid() == Some(expected)
+            })
+            .collect();
+        assert_eq!(
+            fallback_tabs.len(),
+            1,
+            "{id}: pre-measurement primary frame must paint one active-tab fallback quad\n{}",
+            scene.describe()
+        );
+        assert!(
+            scene.is_uniform(fallback_tabs[0], control) && !scene.is_uniform(fallback_tabs[0], 2.),
+            "{id}: fallback quad must be the tab itself (control_radius), not the radius(2) floating indicator: {:?}",
+            scene.corners(fallback_tabs[0])
+        );
+    }
+
+    // Secondary: on the first draw, no 2px floating underline quad exists yet;
+    // the 32px active tab paints a 2px bottom border in the resolved color.
+    for (id, over) in [("tb-fb-s-stock", None), ("tb-fb-s-over", Some(fill))] {
+        harness::still();
+        let mounted = Rc::new(Cell::new(false));
+        let show = mounted.clone();
+        let vcx = open_host(cx, move || {
+            if !show.get() {
+                return gpui::div().into_any_element();
+            }
+            let tabs = two_tabs(id).variant(TabsVariant::Secondary);
+            match over {
+                Some(color) => tabs.indicator_bg(color),
+                None => tabs,
+            }
+            .into_any_element()
+        });
+        mounted.set(true);
+        let (scene, expected) = vcx.update(|window, cx| {
+            window.refresh();
+            window.draw(cx).clear(cx);
+            (
+                harness::Painted::new(window),
+                over.unwrap_or(cx.colors().accent.color),
+            )
+        });
+        let floating_bars = scene
+            .quads
+            .iter()
+            .filter(|q| (f32::from(scene.bounds(q).size.height) - 2.).abs() < 0.5)
+            .count();
+        assert_eq!(
+            floating_bars, 0,
+            "{id}: pre-measurement secondary frame must not paint the floating underline bar"
+        );
+        let fallback_tabs: Vec<_> = scene
+            .quads
+            .iter()
+            .filter(|q| {
+                let h = f32::from(scene.bounds(q).size.height);
+                let borders = scene.borders(q);
+                (h - 32.).abs() < 0.5
+                    && (borders[2] - 2.).abs() < 0.05
+                    && q.border_color == expected
+            })
+            .collect();
+        assert_eq!(
+            fallback_tabs.len(),
+            1,
+            "{id}: pre-measurement secondary frame must paint one active tab with a 2px bottom border\n{}",
+            scene.describe()
+        );
+    }
+}
+
+/// Remaining source-text checks for what the painted scene cannot expose: the
+/// indicator's `surface_shadow` (shadows are not exposed on `Painted`) and the
+/// `.rounded(crate::util::control_radius(cx))` anchor required by
+/// `design_audit.py` (audit-reader integrity). The tab's accessible name is
+/// observed in `tabs_publish_their_labels_as_accesskit_tab_names`, and the
+/// pre-measurement fallback in
+/// `tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults`.
 #[test]
 fn tabs_shadow_and_accessible_name_are_wired_at_their_parts() {
     let source = source_scan::component_src("tabs.rs");
     assert!(source.contains("indicator_shadow && !layout.surface_shadow.is_empty()"));
-    assert!(source.contains("tab.bg(indicator_bg.unwrap_or(colors.segment.background))"));
-    assert!(source.contains("tab.border_color(indicator_bg.unwrap_or(colors.accent.color))"));
-    assert!(
-        source.contains("a11y_named(a11y::Role::Tab, &a11y::Name::labelled(item.label.clone()))"),
-        "the tab element must restate `label` as its accessible name"
-    );
     assert!(
         source.contains(".rounded(crate::util::control_radius(cx))"),
         "the indicator's default radius call is the design-audit fixture anchor"

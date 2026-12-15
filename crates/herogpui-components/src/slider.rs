@@ -2510,25 +2510,232 @@ mod tests {
         assert!(fill_reaches_end(1.0));
     }
 
-    #[test]
-    fn default_thumb_drag_scale_uses_a_keyed_reduced_motion_transition() {
-        let source = include_str!("slider.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(source.contains("SLIDER_THUMB_TRANSITION_MS: u64 = 250"));
-        assert!(source.contains("let motion_id = element_id::indexed(id, \"thumb-motion\", index)"));
-        assert!(source.contains("Curve::Out.at(t)"));
-        assert!(source.contains("!ActiveTheme::reduce_motion(cx)"));
+    #[gpui::test]
+    fn default_thumb_drag_scale_uses_a_keyed_reduced_motion_transition(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use crate::test_probe::{painted_quads, render_in};
+        use gpui::{
+            point, px, IntoElement as _, Modifiers, MouseButton, ParentElement as _, Styled as _,
+        };
+        use herogpui_theme::ActiveTheme as _;
+        use std::{
+            cell::{Cell, RefCell},
+            rc::Rc,
+            time::Duration,
+        };
+
+        let thumb_rects =
+            |quads: &[gpui::Quad], scale: f32, fill: gpui::Hsla| -> Vec<(f32, f32, f32, f32)> {
+                let mut seen: Vec<gpui::Bounds<gpui::ScaledPixels>> = Vec::new();
+                let mut out = Vec::new();
+                for q in quads {
+                    if q.background.as_solid() == Some(fill) && !seen.contains(&q.bounds) {
+                        seen.push(q.bounds);
+                        out.push((
+                            q.bounds.origin.x.0 / scale,
+                            q.bounds.origin.y.0 / scale,
+                            q.bounds.size.width.0 / scale,
+                            q.bounds.size.height.0 / scale,
+                        ));
+                    }
+                }
+                out.sort_by(|a, b| a.0.total_cmp(&b.0));
+                out
+            };
+
+        // 1. Rendered range slider: dragging thumb 0 animates only thumb 0
+        // over 250ms ease-out while thumb 1 stays untouched.
+        let (_, vcx) = render_in(cx, |_, _| {
+            gpui::div()
+                .w(px(300.))
+                .p(px(24.))
+                .child(Slider::new("drag-scale", 20.0).default_values([20.0, 80.0]))
+                .into_any_element()
+        });
+        let fill = vcx.update(|_, cx| cx.colors().accent.foreground);
+        let scale = vcx.update(|window, _| window.scale_factor());
+        let rest = thumb_rects(&painted_quads(vcx), scale, fill);
+        assert_eq!(rest.len(), 2, "two inner thumbs at rest: {rest:?}");
+        assert!(
+            (rest[0].2 - 24.).abs() < 0.2 && (rest[0].3 - 16.).abs() < 0.2,
+            "thumb 0 rests at 24x16, got {:?}",
+            rest[0]
+        );
+        assert!(
+            (rest[1].2 - 24.).abs() < 0.2 && (rest[1].3 - 16.).abs() < 0.2,
+            "thumb 1 rests at 24x16, got {:?}",
+            rest[1]
+        );
+
+        let thumb0_center = point(
+            px(rest[0].0 + rest[0].2 / 2.),
+            px(rest[0].1 + rest[0].3 / 2.),
+        );
+        vcx.simulate_mouse_down(thumb0_center, MouseButton::Left, Modifiers::none());
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "starting a drag must launch the thumb scale animation"
+        );
+        let start = thumb_rects(&vcx.update(|w, _| w.painted_quads()), scale, fill);
+        assert!(
+            (start[0].2 - 24.).abs() < 0.2,
+            "thumb 0 must ease from 24px rather than snapping on frame 0: {:?}",
+            start[0]
+        );
+
+        // At 240ms (< 250ms), the animation is still running; at 260ms it has
+        // settled to 0.9x (~21.6x14.4, within device-pixel rounding) while
+        // thumb 1 stayed at 24x16.
+        vcx.executor().advance_clock(Duration::from_millis(240));
+        assert!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "250ms thumb transition must still be running at 240ms"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(20));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "250ms thumb transition must settle by 260ms"
+        );
+        let settled = thumb_rects(&vcx.update(|w, _| w.painted_quads()), scale, fill);
+        assert!(
+            (settled[0].2 - 21.6).abs() <= 0.6 && (settled[0].3 - 14.4).abs() <= 0.6,
+            "dragged thumb 0 must settle to 0.9x scale (~21.6x14.4), got {:?}",
+            settled[0]
+        );
+        assert!(
+            (settled[1].2 - 24.).abs() < 0.2 && (settled[1].3 - 16.).abs() < 0.2,
+            "undragged thumb 1 must stay at 24x16 (keyed per-thumb motion), got {:?}",
+            settled[1]
+        );
+
+        // 2. Exact `Curve::Out` midpoint over `250ms`: at t = 50ms / 250ms = 0.2,
+        // `Curve::Out.at(0.2) == 0.5`, so 1.0 -> 0.9 reaches 0.95 (whereas a
+        // linear ramp would still be at 0.98).
+        let target = Rc::new(Cell::new(1.0_f32));
+        let observed = Rc::new(RefCell::new(None::<Rc<Cell<f32>>>));
+        let target_in_view = target.clone();
+        let observed_in_view = observed.clone();
+        let (_, motion_vcx) = render_in(cx, move |window, cx| {
+            let id = gpui::ElementId::Name("curve-probe".into());
+            let frame = super::slider_thumb_motion(&id, 0, target_in_view.get(), window, cx);
+            *observed_in_view.borrow_mut() = Some(frame.scale.clone());
+            frame.render(gpui::div(), false)
+        });
+        motion_vcx.update(|w, cx| w.simulate_next_frame(cx));
+        target.set(0.9);
+        motion_vcx.update(|w, _| w.refresh());
+        motion_vcx.run_until_parked();
+        motion_vcx
+            .executor()
+            .advance_clock(Duration::from_millis(50));
+        motion_vcx.update(|w, cx| w.simulate_next_frame(cx));
+        motion_vcx.update(|w, _| w.refresh());
+        motion_vcx.run_until_parked();
+        let mid_scale = observed.borrow().as_ref().expect("thumb motion cell").get();
+        assert!(
+            (mid_scale - 0.95).abs() < 0.01,
+            "50ms into a 250ms Curve::Out transition must be at 0.95, got {mid_scale}"
+        );
+
+        // 3. Reduced motion skips the drag scale animation altogether.
+        cx.update(|cx| herogpui_theme::set_reduce_motion(true, cx));
+        let (_, still_vcx) = render_in(cx, |_, _| {
+            gpui::div()
+                .w(px(300.))
+                .p(px(24.))
+                .child(Slider::new("drag-still", 50.0))
+                .into_any_element()
+        });
+        let still_rest = thumb_rects(&painted_quads(still_vcx), scale, fill);
+        assert_eq!(still_rest.len(), 1);
+        let center = point(
+            px(still_rest[0].0 + still_rest[0].2 / 2.),
+            px(still_rest[0].1 + still_rest[0].3 / 2.),
+        );
+        still_vcx.simulate_mouse_down(center, MouseButton::Left, Modifiers::none());
+        still_vcx.update(|w, cx| w.simulate_next_frame(cx));
+        still_vcx.update(|w, _| w.refresh());
+        still_vcx.run_until_parked();
+        assert_eq!(
+            still_vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "reduced motion must schedule no thumb animation"
+        );
+        let still_drag = thumb_rects(&still_vcx.update(|w, _| w.painted_quads()), scale, fill);
+        assert!(
+            (still_drag[0].2 - 24.).abs() < 0.2 && (still_drag[0].3 - 16.).abs() < 0.2,
+            "reduced motion keeps the resting 24x16 thumb size while dragging: {:?}",
+            still_drag[0]
+        );
     }
 
-    #[test]
-    fn slider_output_uses_shared_tabular_numeric_features() {
-        let source = include_str!("slider.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the Slider implementation is always present");
-        assert!(source.contains("font_features(crate::util::tabular_font_features())"));
+    #[gpui::test]
+    fn slider_output_uses_shared_tabular_numeric_features(cx: &mut gpui::TestAppContext) {
+        use super::SliderMark;
+        use crate::test_probe::{painted_quads, render_in};
+        use gpui::{px, IntoElement as _, ParentElement as _, Styled as _};
+        use std::{cell::RefCell, rc::Rc};
+
+        let output_features: Rc<RefCell<Option<gpui::FontFeatures>>> = Rc::default();
+        let mark_features: Rc<RefCell<Option<gpui::FontFeatures>>> = Rc::default();
+        let out_sink = output_features.clone();
+        let mark_sink = mark_features.clone();
+        let (_, vcx) = render_in(cx, move |_, _| {
+            let out_sink = out_sink.clone();
+            let mark_sink = mark_sink.clone();
+            Slider::new("tabular", 50.0)
+                .output(move |_, _| {
+                    let out_sink = out_sink.clone();
+                    gpui::canvas(
+                        move |_, window, _| {
+                            *out_sink.borrow_mut() = Some(window.text_style().font_features);
+                        },
+                        |_, _, _, _| {},
+                    )
+                    .size(px(1.))
+                    .into_any_element()
+                })
+                .marks([SliderMark::new(50.0).child(
+                    gpui::canvas(
+                        move |_, window, _| {
+                            *mark_sink.borrow_mut() = Some(window.text_style().font_features);
+                        },
+                        |_, _, _, _| {},
+                    )
+                    .size(px(1.)),
+                )])
+                .into_any_element()
+        });
+        let _ = painted_quads(vcx);
+
+        let out_ff = output_features
+            .borrow()
+            .clone()
+            .expect("slider output probe must lay out");
+        assert!(
+            out_ff
+                .tag_value_list()
+                .iter()
+                .any(|(tag, value)| tag == "tnum" && *value == 1),
+            "slider output must inherit tabular numerals (`tnum`), got {out_ff:?}"
+        );
+        let mark_ff = mark_features
+            .borrow()
+            .clone()
+            .expect("slider mark probe must lay out");
+        assert!(
+            mark_ff
+                .tag_value_list()
+                .iter()
+                .any(|(tag, value)| tag == "tnum" && *value == 1),
+            "slider marks must inherit tabular numerals (`tnum`), got {mark_ff:?}"
+        );
     }
 
     #[test]

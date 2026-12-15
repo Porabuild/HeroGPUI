@@ -3081,27 +3081,94 @@ impl ComboRows {
 }
 
 // The pinned `.combo-box__trigger` hovers `text-field-foreground` and stays
-// `bg-transparent`; a filled hover looks plausible on screen, so the check is
-// mechanical.
+// `bg-transparent`; observed directly on the rendered trigger's inherited text
+// colour and painted quads.
 #[cfg(test)]
 mod hover_tokens {
-    #[test]
-    fn the_trigger_hover_recolours_the_text_and_fills_nothing() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = include_str!("combo_box.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(".hover(move |s| s.text_color(trigger_hover_fg))"),
-            "the trigger hover must recolour the text to `text-field-foreground` \
-             (pinned `.combo-box__trigger:hover`)"
+    use super::*;
+    use crate::test_probe::{painted_quads, paints_fill, render_in};
+
+    #[gpui::test]
+    fn the_trigger_hover_recolours_the_text_and_fills_nothing(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            herogpui_theme::ThemeProvider::init(cx);
+            herogpui_theme::set_reduce_motion(true, cx);
+        });
+        let state = cx.new(|cx| InputState::new(cx));
+        let trigger_bounds: Rc<RefCell<Option<gpui::Bounds<Pixels>>>> = Rc::default();
+        let trigger_color: Rc<RefCell<Option<gpui::Hsla>>> = Rc::default();
+        let bounds_sink = trigger_bounds.clone();
+        let color_sink = trigger_color.clone();
+        let (_, vcx) = render_in(cx, move |_, _| {
+            let bounds_sink = bounds_sink.clone();
+            let color_sink = color_sink.clone();
+            ComboBox::new(state.clone(), vec![PickerItem::new("a", "Alpha")])
+                .trigger_indicator(move |_| {
+                    let bounds_sink = bounds_sink.clone();
+                    let color_sink = color_sink.clone();
+                    gpui::canvas(
+                        |_, _, _| (),
+                        move |bounds, (), window, _| {
+                            *bounds_sink.borrow_mut() = Some(bounds);
+                            *color_sink.borrow_mut() = Some(window.text_style().color);
+                        },
+                    )
+                    .size(px(16.))
+                    .into_any_element()
+                })
+                .into_any_element()
+        });
+
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        let idle_quads = painted_quads(vcx);
+        let (muted, field_fg, default_hover) = vcx.update(|_, cx| {
+            let c = cx.colors();
+            (c.muted, c.field.foreground, c.default.hover())
+        });
+        assert_eq!(
+            *trigger_color.borrow(),
+            Some(muted),
+            "at rest the trigger inherits muted text colour"
         );
         assert!(
-            !source.contains("let hover_bg = colors.default.hover();"),
-            "the trigger hover must not fill a background \
-             (pinned `.combo-box__trigger` is `bg-transparent`)"
+            !paints_fill(&idle_quads, default_hover),
+            "resting trigger must not paint a default-hover fill"
+        );
+
+        let bounds = trigger_bounds
+            .borrow()
+            .expect("the trigger indicator must be laid out");
+        vcx.simulate_mouse_move(bounds.center(), None, gpui::Modifiers::none());
+        let hovered_quads = painted_quads(vcx);
+        assert_eq!(
+            *trigger_color.borrow(),
+            Some(field_fg),
+            "hovering the trigger must recolour its text to `text-field-foreground`"
+        );
+        assert!(
+            !paints_fill(&hovered_quads, default_hover),
+            "hovering the trigger must not fill with `default.hover()`"
+        );
+        let scale = vcx.update(|window, _| window.scale_factor());
+        let center = bounds.center();
+        let trigger_has_fill = hovered_quads.iter().any(|q| {
+            let w = q.bounds.size.width.0 / scale;
+            let h = q.bounds.size.height.0 / scale;
+            let cx_q = (q.bounds.origin.x.0 + q.bounds.size.width.0 / 2.) / scale;
+            let cy_q = (q.bounds.origin.y.0 + q.bounds.size.height.0 / 2.) / scale;
+            (w - 20.).abs() < 1.
+                && (h - 20.).abs() < 1.
+                && (cx_q - f32::from(center.x)).abs() < 1.
+                && (cy_q - f32::from(center.y)).abs() < 1.
+                && q.background.as_solid().is_some_and(|c| c.a > 0.)
+        });
+        assert!(
+            !trigger_has_fill,
+            "pinned `.combo-box__trigger` stays `bg-transparent` while hovered"
         );
     }
 }

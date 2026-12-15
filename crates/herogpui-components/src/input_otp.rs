@@ -1309,52 +1309,469 @@ mod tests {
         assert!(!OtpPattern::Any.accepts('\t'));
     }
 
-    #[test]
-    fn slot_visual_contract_keeps_pinned_state_precedence() {
-        let source = include_str!("input_otp.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(source.contains("const SLOT_VALUE_IN_MS: u64 = 250"));
-        // The chrome endpoints resolve in pinned precedence — invalid over
-        // active/filled over resting — and the shared ramp interpolates them:
-        // `.input-otp__slot` transitions `background-color 150ms
-        // var(--ease-smooth), border-color 150ms var(--ease-smooth),
-        // box-shadow 150ms var(--ease-out)`, snapped by
-        // `motion-reduce:transition-none`.
-        assert!(source.contains("crate::anim::field_chrome_ramp("));
-        assert!(source.contains("colors.field.focus()"));
-        assert!(source.contains("colors.danger.color"));
-        assert!(source.contains("layout.border_width.max(px(1.))"));
-        assert!(source.contains("layout.field_border_width"));
-        assert!(source.contains("colors.field.border_hover()"));
-        assert!(source.contains("crate::anim::input_ring_transition("));
-        assert!(source.contains("crate::util::with_focus_ring_overlay("));
-        assert!(source.contains(".absolute()"));
-        assert!(source.contains(".top(px(12.))"));
-        assert!(source.contains("value-in"));
+    #[gpui::test]
+    fn slot_chrome_precedence_and_hover_ramp(cx: &mut gpui::TestAppContext) {
+        use crate::test_probe::{painted_quads, render_in};
+
+        let same_hsla = |a: gpui::Hsla, b: gpui::Hsla| {
+            let hue = (a.h - b.h).abs();
+            (hue < 2e-3 || hue > 1. - 2e-3)
+                && (a.s - b.s).abs() < 2e-3
+                && (a.l - b.l).abs() < 2e-3
+                && (a.a - b.a).abs() < 2e-3
+        };
+
+        let field_border = gpui::hsla(0.55, 0.7, 0.45, 1.0);
+        let mut theme = herogpui_theme::Theme::light();
+        theme.layout.field_border_width = px(2.);
+        theme.layout.border_width = px(0.5);
+        theme.colors.field.border = field_border;
+        cx.update(|cx| herogpui_theme::ThemeProvider::init_with(theme, cx));
+
+        let state = cx.new(|cx| {
+            let mut s = OtpState::with_length(cx, 2);
+            s.set_code("1");
+            s
+        });
+        let invalid = Rc::new(Cell::new(false));
+        let invalid_in_view = invalid.clone();
+        let (_, vcx) = render_in(cx, move |_, _| {
+            gpui::div()
+                .p(px(24.))
+                .child(
+                    InputOTP::new(state.clone())
+                        .variant(FieldVariant::Secondary)
+                        .is_invalid(invalid_in_view.get()),
+                )
+                .into_any_element()
+        });
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "an unfocused InputOTP must mount settled"
+        );
+
+        let colors = vcx.update(|_, cx| cx.colors().clone());
+        let scale = vcx.update(|window, _| window.scale_factor());
+
+        // Partition painted 38x40 slot quads into left (slot 0, filled) and
+        // right (slot 1, empty) buckets.
+        let slot_buckets =
+            |quads: &[gpui::Quad]| -> (Vec<gpui::Quad>, Vec<gpui::Quad>, f32, f32, f32) {
+                let slots: Vec<gpui::Quad> = quads
+                    .iter()
+                    .filter(|q| {
+                        let w = q.bounds.size.width.0 / scale;
+                        let h = q.bounds.size.height.0 / scale;
+                        (w - 38.).abs() < 1. && (h - 40.).abs() < 1.
+                    })
+                    .copied()
+                    .collect();
+                let min_x = slots
+                    .iter()
+                    .map(|q| q.bounds.origin.x.0 / scale)
+                    .reduce(f32::min)
+                    .expect("at least one slot quad");
+                let max_x = slots
+                    .iter()
+                    .map(|q| q.bounds.origin.x.0 / scale)
+                    .reduce(f32::max)
+                    .expect("at least one slot quad");
+                assert!(max_x - min_x > 20., "two distinct slot columns");
+                let mid_x = (min_x + max_x) / 2.;
+                let y = slots[0].bounds.origin.y.0 / scale;
+                let left = slots
+                    .iter()
+                    .filter(|q| q.bounds.origin.x.0 / scale < mid_x)
+                    .copied()
+                    .collect();
+                let right = slots
+                    .iter()
+                    .filter(|q| q.bounds.origin.x.0 / scale >= mid_x)
+                    .copied()
+                    .collect();
+                (left, right, min_x, max_x, y)
+            };
+
+        let has_fill = |quads: &[gpui::Quad], color: gpui::Hsla| {
+            quads
+                .iter()
+                .any(|q| q.background.as_solid().is_some_and(|c| same_hsla(c, color)))
+        };
+        let has_border = |quads: &[gpui::Quad], color: gpui::Hsla, width: f32| {
+            quads.iter().any(|q| {
+                same_hsla(q.border_color, color)
+                    && (q.border_widths.top.0 / scale - width).abs() < 0.25
+            })
+        };
+
+        // 1. Resting slots use the variant surface and `layout.field_border_width`.
+        let (slot0_rest, slot1_rest, x0, x1, y) =
+            slot_buckets(&vcx.update(|w, _| w.painted_quads()));
+        assert!(has_fill(&slot0_rest, colors.default.color));
+        assert!(has_fill(&slot1_rest, colors.default.color));
+        assert!(
+            has_border(&slot0_rest, field_border, 2.0)
+                && has_border(&slot1_rest, field_border, 2.0),
+            "valid slots must paint `layout.field_border_width` in `field.border`"
+        );
+
+        // 2. Hovering an empty slot eases both fill and border through
+        // `field_chrome_ramp` over 150ms to `default.hover()` and `field.border_hover()`.
+        let slot1_center = gpui::point(px(x1 + 19.), px(y + 20.));
+        vcx.simulate_mouse_move(slot1_center, None, gpui::Modifiers::none());
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(60));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "150ms slot chrome ramp must still be running at 60ms"
+        );
+        let (_, slot1_mid, _, _, _) = slot_buckets(&vcx.update(|w, _| w.painted_quads()));
+        assert!(
+            !has_border(&slot1_mid, colors.field.border_hover(), 2.0),
+            "60ms into hover the slot border must still be easing toward `field.border_hover()`"
+        );
+
+        vcx.executor().advance_clock(Duration::from_millis(150));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "slot chrome ramp must settle after 210ms"
+        );
+        let (_, slot1_hover, _, _, _) = slot_buckets(&vcx.update(|w, _| w.painted_quads()));
+        assert!(
+            has_fill(&slot1_hover, colors.default.hover()),
+            "hovered empty secondary slot must settle to `default.hover()`"
+        );
+        assert!(
+            has_border(&slot1_hover, colors.field.border_hover(), 2.0),
+            "hovered slot must settle to `field.border_hover()`"
+        );
+
+        // 3. Hovering a filled slot keeps its active fill while taking `field.border_hover()`.
+        let slot0_center = gpui::point(px(x0 + 19.), px(y + 20.));
+        vcx.simulate_mouse_move(slot0_center, None, gpui::Modifiers::none());
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(210));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        let (slot0_hover, _, _, _, _) = slot_buckets(&vcx.update(|w, _| w.painted_quads()));
+        assert!(
+            has_fill(&slot0_hover, colors.default.color)
+                && !has_fill(&slot0_hover, colors.default.hover()),
+            "filled slot must keep its active fill on hover"
+        );
+        assert!(
+            has_border(&slot0_hover, colors.field.border_hover(), 2.0),
+            "filled slot must still take `field.border_hover()` on hover"
+        );
+
+        // 4. Invalid precedence: overrides active/filled and resting with
+        // `colors.field.focus()` fill, `colors.danger.color` border, and
+        // `layout.border_width.max(px(1.))` (clamping 0.5px up to 1.0px).
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(210));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+
+        invalid.set(true);
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(210));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        let (slot0_inv, slot1_inv, _, _, _) = slot_buckets(&vcx.update(|w, _| w.painted_quads()));
+        assert!(
+            has_fill(&slot0_inv, colors.field.focus()) && has_fill(&slot1_inv, colors.field.focus()),
+            "invalid slots must override both filled and resting backgrounds with `colors.field.focus()`"
+        );
+        assert!(
+            has_border(&slot0_inv, colors.danger.color, 1.0)
+                && has_border(&slot1_inv, colors.danger.color, 1.0),
+            "invalid slots must clamp `border_width` (0.5px) up to 1.0px in `colors.danger.color`"
+        );
+
+        // 5. A thicker theme `border_width` (3px) is preserved by `max(px(1.))`.
+        let mut thick_theme = herogpui_theme::Theme::light();
+        thick_theme.layout.border_width = px(3.);
+        cx.update(|cx| {
+            herogpui_theme::set_theme(thick_theme, cx);
+            herogpui_theme::set_reduce_motion(true, cx);
+        });
+        let thick_state = cx.new(|cx| OtpState::with_length(cx, 2));
+        let (_, thick_vcx) = render_in(cx, move |_, _| {
+            gpui::div()
+                .p(px(24.))
+                .child(InputOTP::new(thick_state.clone()).is_invalid(true))
+                .into_any_element()
+        });
+        let thick_quads = painted_quads(thick_vcx);
+        let thick_danger = thick_vcx.update(|_, cx| cx.colors().danger.color);
+        let thick_scale = thick_vcx.update(|window, _| window.scale_factor());
+        assert!(
+            thick_quads.iter().any(|q| {
+                let w = q.bounds.size.width.0 / thick_scale;
+                let h = q.bounds.size.height.0 / thick_scale;
+                (w - 38.).abs() < 1.
+                    && (h - 40.).abs() < 1.
+                    && same_hsla(q.border_color, thick_danger)
+                    && (q.border_widths.top.0 / thick_scale - 3.0).abs() < 0.25
+            }),
+            "invalid slots must honour theme `border_width` above 1px"
+        );
     }
 
+    #[gpui::test]
+    fn slot_caret_is_absolutely_positioned_at_12px_top(cx: &mut gpui::TestAppContext) {
+        use crate::test_probe::{painted_quads, render_in};
+
+        cx.update(|cx| {
+            herogpui_theme::ThemeProvider::init(cx);
+            herogpui_theme::set_reduce_motion(true, cx);
+        });
+
+        for (align, expected_left) in [
+            (OtpTextAlign::Left, 6.0_f32),
+            (OtpTextAlign::Center, 18.0_f32),
+            (OtpTextAlign::Right, 30.0_f32),
+        ] {
+            let state = cx.new(|cx| OtpState::with_length(cx, 4));
+            let (_, vcx) = render_in(cx, move |_, _| {
+                gpui::div()
+                    .p(px(24.))
+                    .child(
+                        InputOTP::new(state.clone())
+                            .auto_focus(true)
+                            .text_align(align),
+                    )
+                    .into_any_element()
+            });
+            let quads = painted_quads(vcx);
+            let scale = vcx.update(|window, _| window.scale_factor());
+            let placeholder = vcx.update(|_, cx| cx.colors().field.placeholder);
+            let slot0 = quads
+                .iter()
+                .filter(|q| {
+                    let w = q.bounds.size.width.0 / scale;
+                    let h = q.bounds.size.height.0 / scale;
+                    (w - 38.).abs() < 1. && (h - 40.).abs() < 1.
+                })
+                .min_by(|a, b| a.bounds.origin.x.0.total_cmp(&b.bounds.origin.x.0))
+                .expect("first slot quad");
+            let caret = quads
+                .iter()
+                .find(|q| {
+                    let w = q.bounds.size.width.0 / scale;
+                    let h = q.bounds.size.height.0 / scale;
+                    q.background.as_solid() == Some(placeholder)
+                        && (w - 2.).abs() < 0.5
+                        && (h - 16.).abs() < 0.5
+                })
+                .expect("focused empty slot must paint its 2x16 caret");
+            let rel_x = (caret.bounds.origin.x.0 - slot0.bounds.origin.x.0) / scale;
+            let rel_y = (caret.bounds.origin.y.0 - slot0.bounds.origin.y.0) / scale;
+            assert!(
+                (rel_x - expected_left).abs() < 0.5 && (rel_y - 12.0).abs() < 0.5,
+                "{align:?}: caret must sit absolutely at ({expected_left}, 12), got ({rel_x}, {rel_y})"
+            );
+        }
+    }
+
+    #[gpui::test]
+    fn slot_value_entrance_uses_250ms_smooth_opacity_transition(cx: &mut gpui::TestAppContext) {
+        use crate::test_probe::render_in;
+
+        let fill = gpui::hsla(0.2, 0.7, 0.5, 1.0);
+        let value = Rc::new(Cell::new(None::<char>));
+        let value_in_view = value.clone();
+        let (_, vcx) = render_in(cx, move |window, cx| {
+            let id = gpui::ElementId::Name("otp-value-probe".into());
+            slot_value_motion(&id, value_in_view.get(), window, cx)
+                .render(gpui::div().size(px(20.)).bg(fill))
+        });
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert_eq!(vcx.update(|w, cx| w.simulate_next_frame(cx)), 0);
+
+        let quad_alpha = |quads: &[gpui::Quad]| -> f32 {
+            quads
+                .iter()
+                .filter_map(|q| q.background.as_solid())
+                .map(|c| c.a)
+                .reduce(f32::max)
+                .unwrap_or(0.0)
+        };
+        assert!(quad_alpha(&vcx.update(|w, _| w.painted_quads())) < 0.01);
+
+        value.set(Some('7'));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            1,
+            "filling an empty slot must launch the `value-in` opacity animation"
+        );
+
+        vcx.executor().advance_clock(Duration::from_millis(125));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            1,
+            "250ms `value-in` transition must still be active at 125ms"
+        );
+        let mid_alpha = quad_alpha(&vcx.update(|w, _| w.painted_quads()));
+        let expected_mid = crate::anim::Curve::Smooth.at(0.5);
+        assert!(
+            (mid_alpha - expected_mid).abs() < 0.03,
+            "125ms into 250ms smooth `value-in`, opacity must match Curve::Smooth(0.5)={expected_mid}, got {mid_alpha}"
+        );
+
+        vcx.executor().advance_clock(Duration::from_millis(115));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            1,
+            "250ms `value-in` transition must still be active at 240ms"
+        );
+
+        vcx.executor().advance_clock(Duration::from_millis(20));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "250ms `value-in` transition must settle by 260ms"
+        );
+        assert!(
+            (quad_alpha(&vcx.update(|w, _| w.painted_quads())) - 1.0).abs() < 0.01,
+            "settled `value-in` opacity must reach 1.0"
+        );
+    }
+
+    #[gpui::test]
+    fn cursor_slot_ring_transitions_without_keyboard_modality_gate(cx: &mut gpui::TestAppContext) {
+        use crate::test_probe::render_in;
+
+        // Fill every cell so no caret blink runs: any animation started on
+        // focus or cursor motion comes solely from `anim::input_ring_transition`.
+        let state = cx.new(|cx| {
+            let mut s = OtpState::with_length(cx, 4);
+            s.set_code("1234");
+            s
+        });
+        let focus_handle = cx.read(|cx| state.read(cx).focus_handle.clone());
+        let invalid = Rc::new(Cell::new(false));
+        let invalid_in_view = invalid.clone();
+        let state_for_move = state.clone();
+        let (_, vcx) = render_in(cx, move |_, _| {
+            gpui::div()
+                .p(px(24.))
+                .child(InputOTP::new(state.clone()).is_invalid(invalid_in_view.get()))
+                .into_any_element()
+        });
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        // Explicitly simulate pointer modality (`focus_visible == false`).
+        vcx.update(|_, cx| crate::util::set_focus_visible(false, cx));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert_eq!(vcx.update(|w, cx| w.simulate_next_frame(cx)), 0);
+
+        // Focusing under pointer modality must still start `input_ring_transition`
+        // on the cursor slot (modality-free `[data-active="true"]` ring).
+        vcx.update(|window, cx| window.focus(&focus_handle, cx));
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(60));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            1,
+            "pointer-focusing the OTP must animate the cursor slot's focus ring without requiring `focus_visible`"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(150));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        assert_eq!(vcx.update(|w, cx| w.simulate_next_frame(cx)), 0);
+
+        // Moving the cursor from slot 3 to slot 2 fades the old slot's ring out
+        // and the new slot's ring in simultaneously (two ring transitions).
+        vcx.update(|_, cx| {
+            state_for_move.update(cx, |s, cx| {
+                s.cursor = 2;
+                cx.notify();
+            });
+        });
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(60));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            2,
+            "moving the cursor between slots must run both exit and entry ring transitions"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(150));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        assert_eq!(vcx.update(|w, cx| w.simulate_next_frame(cx)), 0);
+
+        // Invalid suppresses the focus ring: focusing an invalid OTP starts no
+        // ring transition.
+        vcx.update(|window, cx| window.blur(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(210));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        invalid.set(true);
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(210));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+
+        vcx.update(|window, cx| window.focus(&focus_handle, cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "an invalid OTP suppresses the active-slot focus ring"
+        );
+    }
+
+    // Non-offset SVG overlay rings have no quad readback in GPUI 0.3.0
+    // (neither SVG sprites nor BoxShadows appear in `painted_quads`), so this
+    // single pin guards against reverting the settled ring to a spread shadow
+    // that would cover the active slot.
     #[test]
-    fn cursor_slot_ring_is_modality_free() {
+    fn settled_slot_ring_uses_the_hollow_overlay() {
         let source = include_str!("input_otp.rs")
             .split("#[cfg(test)]")
             .next()
             .expect("the implementation section is always present");
-        // v3 `.input-otp__slot[data-active="true"]` shows
-        // `status-focused-field` for pointer focus too: `isActive` is
-        // focused-input && caret-on-slot on any modality — the same
-        // focus-within rule NumberField and Input follow. Gating the ring on
-        // `focus_visible` would make it keyboard-only.
-        let ring_expr = source
-            .split("let focus_ring =")
-            .nth(1)
-            .expect("the slot focus ring is always computed");
-        assert!(ring_expr.contains("is_cursor_cell"));
-        assert!(
-            !ring_expr.contains("focus_visible"),
-            "the OTP cursor ring must not gate on keyboard modality"
-        );
+        assert!(source.contains("crate::util::with_focus_ring_overlay("));
     }
 }
 

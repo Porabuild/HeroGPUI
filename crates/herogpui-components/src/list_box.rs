@@ -1787,34 +1787,228 @@ impl ListBox {
 
 #[cfg(test)]
 mod tests {
+    use std::{cell::Cell, time::Duration};
+
     use super::*;
+    use crate::test_probe::render_in;
 
-    fn implementation_source() -> &'static str {
-        include_str!("list_box.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present")
+    #[gpui::test]
+    fn selected_indicators_are_absolute_and_reserve_end_padding(cx: &mut gpui::TestAppContext) {
+        let (_, window) = render_in(cx, |_, _| {
+            div()
+                .w(px(240.))
+                .child(
+                    ListBox::new(
+                        "lb-sel",
+                        vec![
+                            ListBoxItem::new("a", "Alpha"),
+                            ListBoxItem::new("b", "Beta"),
+                        ],
+                    )
+                    .selection_mode(SelectionMode::Single)
+                    .selected_key("a"),
+                )
+                .into_any_element()
+        });
+        let row0 = window
+            .debug_bounds("lb-sel-item-0")
+            .expect("selected row must lay out");
+        let label0 = window
+            .debug_bounds("lb-sel-item-0-label")
+            .expect("selected row label must lay out");
+        let row1 = window
+            .debug_bounds("lb-sel-item-1")
+            .expect("unselected row must lay out");
+        let label1 = window
+            .debug_bounds("lb-sel-item-1-label")
+            .expect("unselected row label must lay out");
+        assert!(
+            (f32::from(row0.right() - label0.right()) - 28.).abs() < 0.5,
+            "selected row must reserve 28px end padding for its indicator, got {:?}",
+            row0.right() - label0.right()
+        );
+        assert!(
+            (f32::from(row1.right() - label1.right()) - 8.).abs() < 0.5,
+            "unselected row must keep default 8px end padding, got {:?}",
+            row1.right() - label1.right()
+        );
+        assert!(
+            (f32::from(row0.size.height) - f32::from(row1.size.height)).abs() < 0.5,
+            "an absolute indicator must not change row height"
+        );
+
+        let (_, window) = render_in(cx, |_, _| {
+            div()
+                .w(px(240.))
+                .child(
+                    ListBox::new(
+                        "lb-ind",
+                        vec![ListBoxItem::new("a", "Alpha").description("Extra detail line")],
+                    )
+                    .selection_mode(SelectionMode::Single)
+                    .selected_key("a")
+                    .indicator(|selected| {
+                        div()
+                            .size(px(12.))
+                            .debug_selector(move || {
+                                if selected {
+                                    "lb-custom-ind".to_owned()
+                                } else {
+                                    "lb-custom-ind-off".to_owned()
+                                }
+                            })
+                            .into_any_element()
+                    }),
+                )
+                .into_any_element()
+        });
+        let row = window
+            .debug_bounds("lb-ind-item-0")
+            .expect("described row must lay out");
+        let label = window
+            .debug_bounds("lb-ind-item-0-label")
+            .expect("described row label must lay out");
+        let indicator = window
+            .debug_bounds("lb-custom-ind")
+            .expect("custom indicator must lay out");
+        assert!(
+            (f32::from(row.right() - label.right()) - 28.).abs() < 0.5,
+            "custom indicator row must reserve 28px end padding"
+        );
+        assert!(
+            (f32::from(row.right() - indicator.center().x) - 16.).abs() < 0.5,
+            "indicator must sit centered inside the 16px slot at right(8px), got {:?}",
+            row.right() - indicator.center().x
+        );
+        assert!(
+            f32::from(indicator.center().y - row.center().y).abs() < 0.5,
+            "top_0().bottom_0() must vertically center the indicator inside the tall row"
+        );
+        assert!(
+            indicator.left() >= label.right(),
+            "indicator must sit inside the reserved end padding past the label column"
+        );
     }
 
-    #[test]
-    fn selected_indicators_are_absolute_and_reserve_end_padding() {
-        let source = implementation_source();
-        assert!(source.contains(".relative()"));
-        assert!(source.contains(".pr(px(28.))"));
-        assert!(source.contains(".absolute()"));
-        assert!(source.contains(".right(px(8.))"));
-        assert!(source.contains(".top_0()"));
-        assert!(source.contains(".bottom_0()"));
-    }
+    #[gpui::test]
+    fn ordinary_rows_use_the_pinned_subtle_press_skin(cx: &mut gpui::TestAppContext) {
+        let pressed_seen = Rc::new(Cell::new(false));
+        let seen = pressed_seen.clone();
+        let (rendered, window) = render_in(cx, move |_, _| {
+            let seen = seen.clone();
+            div()
+                .w(px(300.))
+                .child(
+                    ListBox::new(
+                        "lb-press",
+                        vec![
+                            ListBoxItem::new("a", "Alpha"),
+                            ListBoxItem::new("b", "Beta"),
+                        ],
+                    )
+                    .selection_mode(SelectionMode::Single)
+                    .item_content(move |key, state| {
+                        if key == "a" {
+                            seen.set(state.is_pressed);
+                        }
+                        div().child(key.clone()).into_any_element()
+                    }),
+                )
+                .into_any_element()
+        });
+        let soft_radius = window.update(|_, cx| util::soft_radius(cx));
+        assert!(
+            !rendered.presses.is_empty(),
+            "selectable rows must register their press ramp"
+        );
+        for press in &rendered.presses {
+            assert!(
+                (press.scale - crate::anim::PRESSED_SCALE_SUBTLE).abs() < f32::EPSILON,
+                "ordinary rows must press to PRESSED_SCALE_SUBTLE"
+            );
+            assert!(
+                press.ramp,
+                "ordinary rows must use pressed_with_background_ramp"
+            );
+            assert!(
+                press.background.is_none(),
+                "LIST_ITEM_PRESS must not add a pressed background fill"
+            );
+            assert_eq!(press.radius, soft_radius);
+        }
 
-    #[test]
-    fn ordinary_rows_use_the_pinned_subtle_press_skin() {
-        let source = implementation_source();
-        assert!(source.contains("PRESSED_SCALE_SUBTLE"));
-        assert!(source.contains("util::track_interaction(row, slot)"));
-        assert!(source.contains("crate::anim::pressed_with_background_ramp("));
-        assert!(source.contains("crate::anim::LIST_ITEM_PRESS"));
-        assert!(source.contains("shrink_x: false"));
+        let rest = window
+            .debug_bounds("lb-press-item-0")
+            .expect("row 0 must lay out");
+        assert!(
+            (f32::from(rest.size.width) - 292.).abs() < 0.5,
+            "shrink_x: false must keep full row width (300 - 2*4 padding), got {:?}",
+            rest.size.width
+        );
+        assert!(!pressed_seen.get(), "row must not report pressed at rest");
+
+        let expected_pressed = f32::from(rest.size.width) * crate::anim::PRESSED_SCALE_SUBTLE;
+        window.simulate_mouse_down(
+            rest.center(),
+            gpui::MouseButton::Left,
+            gpui::Modifiers::none(),
+        );
+        window.update(|w, _| w.refresh());
+        window.run_until_parked();
+        assert!(
+            pressed_seen.get(),
+            "util::track_interaction must deliver is_pressed to item_content on mouse down"
+        );
+        let at_start = window
+            .debug_bounds("lb-press-item-0")
+            .expect("row 0 must lay out at press start");
+        assert!(
+            f32::from(at_start.size.width) > expected_pressed + 0.5,
+            "LIST_ITEM_PRESS must ramp over 250ms rather than snapping immediately"
+        );
+
+        window.executor().advance_clock(Duration::from_millis(40));
+        window.update(|w, _| w.refresh());
+        window.run_until_parked();
+        let mid = window
+            .debug_bounds("lb-press-item-0")
+            .expect("row 0 must lay out mid-press");
+        assert!(
+            f32::from(mid.size.width) < f32::from(rest.size.width) - 0.5
+                && f32::from(mid.size.width) > expected_pressed + 0.5,
+            "row width at 40ms must sit mid-ramp between rest ({:?}) and pressed ({expected_pressed:.2}), got {:?}",
+            rest.size.width,
+            mid.size.width
+        );
+
+        window.executor().advance_clock(Duration::from_millis(300));
+        window.update(|w, _| w.refresh());
+        window.run_until_parked();
+        let settled = window
+            .debug_bounds("lb-press-item-0")
+            .expect("row 0 must lay out when settled pressed");
+        assert!(
+            (f32::from(settled.size.width) - expected_pressed).abs() < 0.5,
+            "settled pressed row must reach PRESSED_SCALE_SUBTLE ({expected_pressed:.2}), got {:?}",
+            settled.size.width
+        );
+
+        window.simulate_mouse_up(
+            rest.center(),
+            gpui::MouseButton::Left,
+            gpui::Modifiers::none(),
+        );
+        window.executor().advance_clock(Duration::from_millis(300));
+        window.update(|w, _| w.refresh());
+        window.run_until_parked();
+        assert!(!pressed_seen.get(), "is_pressed must clear after mouse up");
+        let released = window
+            .debug_bounds("lb-press-item-0")
+            .expect("row 0 must lay out after release");
+        assert!(
+            (f32::from(released.size.width) - f32::from(rest.size.width)).abs() < 0.5,
+            "released row must return to full resting width"
+        );
     }
 
     /// The Home/End gate takes the platform as an explicit bool, so this

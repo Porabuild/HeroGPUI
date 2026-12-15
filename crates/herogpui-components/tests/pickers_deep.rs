@@ -5720,24 +5720,22 @@ fn picker_option_labels_never_add_a_virtual_row_ellipsis() {
 /// `picker_indicators_sit_in_the_pinned_absolute_end_slot`.
 #[test]
 fn picker_trigger_chevrons_use_one_rotating_down_svg() {
-    let select = source_scan::component_src("select.rs");
-    let autocomplete = source_scan::component_src("autocomplete.rs");
-    let combo_box = source_scan::component_src("combo_box.rs");
-    for (name, source) in [
-        ("Select", &select),
-        ("Autocomplete", &autocomplete),
-        ("ComboBox", &combo_box),
+    for (name, file) in [
+        ("Select", "select.rs"),
+        ("Autocomplete", "autocomplete.rs"),
+        ("ComboBox", "combo_box.rs"),
     ] {
+        let source = source_scan::component_src(file);
         assert!(
             source.contains("rotating_indicator_with_duration")
                 && source.contains(".path(icons::CHEVRON_DOWN)"),
             "{name}'s trigger chevron must use the shared rotation helper"
         );
+        assert!(
+            !source.contains(".path(if "),
+            "{name} trigger must not swap up/down paths as an immediate state change"
+        );
     }
-    assert!(
-        !select.contains(".path(if is_open") && !autocomplete.contains(".path(if open"),
-        "picker triggers must not swap up/down paths as an immediate state change"
-    );
 }
 #[gpui::test]
 fn select_custom_trigger_indicator_receives_open_state(cx: &mut TestAppContext) {

@@ -725,20 +725,97 @@ mod tests {
         );
     }
 
-    // Category (b), kept as a ratcheted source pin: the seams are border
-    // widths that the stock theme zeroes, and the painted quad of a one-sided
-    // border is split into strips that only the integration harness
-    // reassembles, so there is no in-crate observation of it.
-    #[test]
-    fn addon_slots_keep_the_pinned_side_seams() {
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    // Prefix and suffix slots carry their own inner field-border seam
+    // (`border_r` on prefix, `border_l` on suffix) when a theme sets a visible
+    // `field_border_width`.
+    #[gpui::test]
+    fn addon_slots_keep_the_pinned_side_seams(cx: &mut gpui::TestAppContext) {
+        let seam = gpui::hsla(0.55, 0.7, 0.45, 1.0);
+        let seam_width = 2.0_f32;
+        let mut theme = herogpui_theme::Theme::light();
+        theme.layout.field_border_width = px(seam_width);
+        theme.colors.field.border = seam;
+        cx.update(|cx| herogpui_theme::ThemeProvider::init_with(theme, cx));
+
+        let state = cx.new(|cx| InputState::new(cx));
+        let entity = state.entity_id().as_u64();
+        let (_, window) = render_in(cx, move |_, _| {
+            InputGroup::new()
+                .prefix(InputAddon::new("https://"))
+                .input(Input::new(state.clone()))
+                .suffix(InputAddon::new(".com"))
+                .into_any_element()
+        });
+        let quads = painted_quads(window);
+        let scale = window.update(|window, _| window.scale_factor());
+        let prefix = window
+            .debug_bounds(Box::leak(
+                format!("input-group-{entity}-prefix").into_boxed_str(),
+            ))
+            .expect("prefix slot bounds");
+        let suffix = window
+            .debug_bounds(Box::leak(
+                format!("input-group-{entity}-suffix").into_boxed_str(),
+            ))
+            .expect("suffix slot bounds");
+
+        let has_side_seam = |slot: gpui::Bounds<Pixels>, right_edge: bool| {
+            let slot_x = f32::from(slot.origin.x);
+            let slot_y = f32::from(slot.origin.y);
+            let slot_w = f32::from(slot.size.width);
+            let slot_h = f32::from(slot.size.height);
+            quads.iter().any(|q| {
+                let qx = q.bounds.origin.x.0 / scale;
+                let qy = q.bounds.origin.y.0 / scale;
+                let qw = q.bounds.size.width.0 / scale;
+                let qh = q.bounds.size.height.0 / scale;
+                if (qx - slot_x).abs() > 0.5
+                    || (qy - slot_y).abs() > 0.5
+                    || (qw - slot_w).abs() > 0.5
+                    || (qh - slot_h).abs() > 0.5
+                    || q.border_color != seam
+                {
+                    return false;
+                }
+                let direct = if right_edge {
+                    q.border_widths.right.0 / scale
+                } else {
+                    q.border_widths.left.0 / scale
+                };
+                if (direct - seam_width).abs() < 0.25 {
+                    return true;
+                }
+                // GPUI 0.3.0 splits unrounded border quads into edge strips
+                // filled with the border colour and masked to the border edge.
+                let mask = q.content_mask.bounds;
+                let mx = mask.origin.x.0 / scale;
+                let mw = mask.size.width.0 / scale;
+                let edge_matches = if right_edge {
+                    ((mx + mw) - (slot_x + slot_w)).abs() < 0.5
+                } else {
+                    (mx - slot_x).abs() < 0.5
+                };
+                q.background.as_solid() == Some(seam)
+                    && (mw - seam_width).abs() < 0.25
+                    && edge_matches
+            })
+        };
+
         assert!(
-            source.contains("slot.border_r(layout.field_border_width)")
-                && source.contains("slot.border_l(layout.field_border_width)"),
-            "prefix and suffix slots must own their respective field-border seams"
+            has_side_seam(prefix, true),
+            "prefix slot must paint a right-side seam in `field.border` at `field_border_width`"
+        );
+        assert!(
+            !has_side_seam(prefix, false),
+            "prefix slot must not paint a left-side seam"
+        );
+        assert!(
+            has_side_seam(suffix, false),
+            "suffix slot must paint a left-side seam in `field.border` at `field_border_width`"
+        );
+        assert!(
+            !has_side_seam(suffix, true),
+            "suffix slot must not paint a right-side seam"
         );
     }
 }

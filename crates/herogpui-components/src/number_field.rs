@@ -1692,51 +1692,334 @@ fn report_bump(
 }
 
 // The pinned `.number-field--secondary` hover fill is
-// `--number-field-group-bg-hover: var(--default-hover)`, which
-// `RoleColor::hover()` computes; `soft_hover()` is a different, lighter
-// token. The two accessors differ by one word and the wrong one still looks
-// plausible on screen, so the check is mechanical.
+// `--number-field-group-bg-hover: var(--default-hover)`, stepper cells carry
+// the theme's `field_border_width` in `field.border`, and the group chrome
+// eases hover, focus and danger rings through `anim::field_chrome_ramp`.
 #[cfg(test)]
 mod hover_tokens {
-    #[test]
-    fn secondary_group_uses_the_pinned_default_hover_token() {
-        // Scan the implementation only.
-        let source = include_str!("number_field.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    use std::{cell::Cell, rc::Rc};
+
+    use super::*;
+    use crate::test_probe::{painted_quads, paints_fill, render_in};
+
+    fn same_rgb(a: gpui::Hsla, b: gpui::Hsla) -> bool {
+        let hue = (a.h - b.h).abs();
+        (hue < 2e-3 || hue > 1. - 2e-3) && (a.s - b.s).abs() < 2e-3 && (a.l - b.l).abs() < 2e-3
+    }
+
+    #[gpui::test]
+    fn secondary_group_uses_the_pinned_default_hover_token(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            herogpui_theme::ThemeProvider::init(cx);
+            herogpui_theme::set_reduce_motion(true, cx);
+        });
+        let state = cx.new(|cx| NumberState::new(cx, 5.0));
+        let (_, vcx) = render_in(cx, move |_, _| {
+            gpui::div()
+                .p(px(24.))
+                .child(NumberField::new(state.clone()).variant(FieldVariant::Secondary))
+                .into_any_element()
+        });
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        let idle = painted_quads(vcx);
+        let (default_bg, default_hover, default_soft_hover) = vcx.update(|_, cx| {
+            let c = cx.colors();
+            (c.default.color, c.default.hover(), c.default.soft_hover())
+        });
+        let scale = vcx.update(|window, _| window.scale_factor());
+        let group_center = idle
+            .iter()
+            .find_map(|q| {
+                if q.background.as_solid() != Some(default_bg) {
+                    return None;
+                }
+                let w = q.bounds.size.width.0 / scale;
+                let h = q.bounds.size.height.0 / scale;
+                ((w - 220.).abs() < 1. && (h - 36.).abs() < 1.).then(|| {
+                    gpui::point(
+                        px((q.bounds.origin.x.0 + q.bounds.size.width.0 / 2.) / scale),
+                        px((q.bounds.origin.y.0 + q.bounds.size.height.0 / 2.) / scale),
+                    )
+                })
+            })
+            .expect("secondary group must paint its 220x36 resting surface");
         assert!(
-            source.contains("FieldVariant::Secondary => colors.default.hover()"),
-            "the secondary group hover must read `colors.default.hover()` \
-             (pinned `--number-field-group-bg-hover: var(--default-hover)`)"
+            !paints_fill(&idle, default_hover),
+            "an unhovered secondary group must not paint `default.hover()`"
+        );
+
+        vcx.simulate_mouse_move(group_center, None, gpui::Modifiers::none());
+        let hovered = painted_quads(vcx);
+        assert!(
+            paints_fill(&hovered, default_hover),
+            "hovering the secondary group must paint `default.hover()`"
+        );
+        assert!(
+            !paints_fill(&hovered, default_soft_hover),
+            "secondary group hover must not use the lighter `default.soft_hover()` token"
         );
     }
 
-    #[test]
-    fn stepper_cells_carry_the_shared_field_border_token() {
-        let source = include_str!("number_field.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(".border(field_border_width)")
-                && source.contains(".border_color(colors.field.border)"),
-            "spin buttons must preserve the configured field border token"
+    #[gpui::test]
+    fn stepper_cells_carry_the_shared_field_border_token(cx: &mut gpui::TestAppContext) {
+        let border_color = gpui::hsla(0.55, 0.7, 0.45, 1.0);
+        let border_width = 2.0_f32;
+        let mut theme = herogpui_theme::Theme::light();
+        theme.layout.field_border_width = px(border_width);
+        theme.colors.field.border = border_color;
+        cx.update(|cx| herogpui_theme::ThemeProvider::init_with(theme, cx));
+
+        let state = cx.new(|cx| NumberState::new(cx, 5.0));
+        let (_, vcx) = render_in(cx, move |_, _| {
+            gpui::div()
+                .p(px(24.))
+                .child(NumberField::new(state.clone()))
+                .into_any_element()
+        });
+        let quads = painted_quads(vcx);
+        let scale = vcx.update(|window, _| window.scale_factor());
+        let mut seen: Vec<gpui::Bounds<gpui::ScaledPixels>> = Vec::new();
+        for q in &quads {
+            if q.border_color != border_color || seen.contains(&q.bounds) {
+                continue;
+            }
+            let w = q.bounds.size.width.0 / scale;
+            let h = q.bounds.size.height.0 / scale;
+            let edges = [
+                q.border_widths.top,
+                q.border_widths.right,
+                q.border_widths.bottom,
+                q.border_widths.left,
+            ];
+            if (w - 40.).abs() < 1.
+                && (30. ..=38.).contains(&h)
+                && edges
+                    .iter()
+                    .all(|edge| (edge.0 / scale - border_width).abs() < 0.25)
+            {
+                seen.push(q.bounds);
+            }
+        }
+        assert_eq!(
+            seen.len(),
+            2,
+            "both decrement and increment stepper cells must paint `field_border_width` in `field.border`"
         );
     }
 
-    #[test]
-    fn group_chrome_uses_the_pinned_shell_transition() {
-        let source = include_str!("number_field.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    #[gpui::test]
+    fn group_chrome_uses_the_pinned_shell_transition(cx: &mut gpui::TestAppContext) {
+        let state = cx.new(|cx| NumberState::new(cx, 5.0));
+        let focus_handle = cx.read(|cx| state.read(cx).input.read(cx).focus_handle.clone());
+        let invalid = Rc::new(Cell::new(false));
+        let invalid_in_view = invalid.clone();
+        let custom_hover = gpui::hsla(0.6, 0.8, 0.5, 1.0);
+        let (_, vcx) = render_in(cx, move |_, _| {
+            gpui::div()
+                .p(px(24.))
+                .child(
+                    NumberField::new(state.clone())
+                        .variant(FieldVariant::Secondary)
+                        .group_hover_bg(custom_hover)
+                        .is_invalid(invalid_in_view.get()),
+                )
+                .into_any_element()
+        });
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "an unfocused NumberField must mount settled"
+        );
+
+        let (default_bg, page_bg, danger_color, gap) = vcx.update(|_, cx| {
+            (
+                cx.colors().default.color,
+                cx.colors().background,
+                cx.colors().danger.color,
+                f32::from(cx.layout().ring_offset_width),
+            )
+        });
+        let scale = vcx.update(|window, _| window.scale_factor());
+        let idle_quads = vcx.update(|w, _| w.painted_quads());
+        let group_center = idle_quads
+            .iter()
+            .find_map(|q| {
+                if q.background.as_solid() != Some(default_bg) {
+                    return None;
+                }
+                let w = q.bounds.size.width.0 / scale;
+                let h = q.bounds.size.height.0 / scale;
+                ((w - 220.).abs() < 1. && (h - 36.).abs() < 1.).then(|| {
+                    gpui::point(
+                        px((q.bounds.origin.x.0 + q.bounds.size.width.0 / 2.) / scale),
+                        px((q.bounds.origin.y.0 + q.bounds.size.height.0 / 2.) / scale),
+                    )
+                })
+            })
+            .expect("220x36 resting group quad");
+
+        // 1. Hover eases through `field_chrome_ramp` over 150ms instead of
+        // snapping in a single frame.
+        vcx.simulate_mouse_move(group_center, None, gpui::Modifiers::none());
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
         assert!(
-            source.contains("crate::anim::field_chrome_ramp(")
-                && source.contains("crate::anim::focus_ring_endpoint(cx)")
-                && source.contains("crate::anim::danger_ring_endpoint(cx)"),
-            "the group must move focus, invalid and hover chrome through the \
-             shared keyed ramp, not one-frame endpoint swaps"
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "hovering the group must start the chrome ramp"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(60));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "150ms hover ramp must still be running at 60ms"
+        );
+        let mid_quads = vcx.update(|w, _| w.painted_quads());
+        assert!(
+            !paints_fill(&mid_quads, custom_hover),
+            "mid-flight hover fill must still be interpolating toward the hover endpoint"
+        );
+        let has_intermediate_fill = mid_quads.iter().any(|q| {
+            let w = q.bounds.size.width.0 / scale;
+            let h = q.bounds.size.height.0 / scale;
+            (w - 220.).abs() < 1.
+                && (h - 36.).abs() < 1.
+                && q.background.as_solid().is_some_and(|c| {
+                    c.a > 0. && !same_rgb(c, default_bg) && !same_rgb(c, custom_hover)
+                })
+        });
+        assert!(
+            has_intermediate_fill,
+            "60ms into the hover ramp the group must paint an intermediate colour"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(150));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "hover ramp must settle after 210ms"
+        );
+        assert!(paints_fill(
+            &vcx.update(|w, _| w.painted_quads()),
+            custom_hover
+        ));
+
+        // Leave hover and settle before exercising focus and danger rings.
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(210));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+
+        let ring_gap_alpha = |quads: &[gpui::Quad]| -> Option<f32> {
+            quads
+                .iter()
+                .filter(|q| {
+                    let edges = [
+                        q.border_widths.top,
+                        q.border_widths.right,
+                        q.border_widths.bottom,
+                        q.border_widths.left,
+                    ];
+                    q.border_color.a > 0.
+                        && same_rgb(q.border_color, page_bg)
+                        && edges.iter().all(|e| (e.0 / scale - gap).abs() < 0.25)
+                })
+                .map(|q| q.border_color.a)
+                .reduce(f32::max)
+        };
+
+        // 2. Focus brings in `focus_ring_endpoint` (which carries the theme's
+        // offset gap band) smoothly over 150ms.
+        assert!(
+            ring_gap_alpha(&vcx.update(|w, _| w.painted_quads())).is_none(),
+            "an unfocused NumberField must not paint a focus-ring gap band"
+        );
+        vcx.update(|window, cx| window.focus(&focus_handle, cx));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(60));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        let mid_ring_alpha = ring_gap_alpha(&vcx.update(|w, _| w.painted_quads()))
+            .expect("focused NumberField must paint its easing focus-ring gap band");
+        assert!(
+            mid_ring_alpha > 0.05 && mid_ring_alpha < 0.95,
+            "60ms into the 150ms focus-ring ramp the gap band opacity must be intermediate, got {mid_ring_alpha}"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(150));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        let full_ring_alpha = ring_gap_alpha(&vcx.update(|w, _| w.painted_quads()))
+            .expect("settled focus ring must paint its gap band");
+        assert!(
+            (full_ring_alpha - 1.0).abs() < 0.02,
+            "settled focus ring must reach full opacity, got {full_ring_alpha}"
+        );
+
+        // 3. Marking the focused field invalid switches to `danger_ring_endpoint`
+        // (solid danger ring with no offset gap), and blurring eases it out
+        // over 150ms while revealing the unfocused danger outline.
+        invalid.set(true);
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(210));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert!(
+            ring_gap_alpha(&vcx.update(|w, _| w.painted_quads())).is_none(),
+            "invalid focused NumberField must switch from the offset focus ring to `danger_ring_endpoint`"
+        );
+
+        vcx.update(|window, cx| window.blur(cx));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(60));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "blurring an invalid NumberField must animate its danger ring and outline over 150ms"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(150));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "blurred invalid NumberField must settle after 210ms"
+        );
+        let settled_invalid = vcx.update(|w, _| w.painted_quads());
+        assert!(
+            settled_invalid
+                .iter()
+                .any(|q| q.border_color == danger_color && q.border_widths.top.0 > 0.),
+            "blurred invalid NumberField must paint the settled danger outline"
         );
     }
 }

@@ -2509,31 +2509,104 @@ impl RenderOnce for Dropdown {
     }
 }
 
-// The pinned `.menu-item:hover` fills with `bg-default`, the full token.
-// `soft()` is a lighter wash that looks plausible on screen, so the check is
-// mechanical.
+// The pinned `.menu-item:hover` fills with `bg-default`, the full token, and
+// honours `.row_hover_bg(...)` when set; observed directly through painted
+// quads on a rendered `Menu`.
 #[cfg(test)]
 mod hover_tokens {
-    #[test]
-    fn menu_rows_hover_the_full_default() {
-        // Scan the implementation only.
-        let source = include_str!("dropdown.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    use std::{cell::RefCell, rc::Rc};
+
+    use super::*;
+    use crate::test_probe::{painted_quads, paints_fill, render_in};
+
+    fn render_menu_and_hover_first_row(
+        cx: &mut gpui::TestAppContext,
+        id: &'static str,
+        override_bg: Option<gpui::Hsla>,
+    ) -> (Vec<gpui::Quad>, Vec<gpui::Quad>, gpui::Hsla, gpui::Hsla) {
+        cx.update(|cx| {
+            if !cx.has_global::<herogpui_theme::ThemeProvider>() {
+                herogpui_theme::ThemeProvider::init(cx);
+            }
+            herogpui_theme::set_reduce_motion(true, cx);
+        });
+        let row_bounds: Rc<RefCell<Option<Bounds<Pixels>>>> = Rc::default();
+        let sink = row_bounds.clone();
+        let (_, vcx) = render_in(cx, move |_, _| {
+            let sink = sink.clone();
+            let mut menu = Menu::new(
+                id,
+                vec![MenuItem::new("a", "Alpha"), MenuItem::new("b", "Beta")],
+            )
+            .item_content(move |key, _| {
+                if key == "a" {
+                    let sink = sink.clone();
+                    gpui::canvas(
+                        move |bounds, _, _| {
+                            *sink.borrow_mut() = Some(bounds);
+                        },
+                        |_, _, _, _| {},
+                    )
+                    .w_full()
+                    .h(px(20.))
+                    .into_any_element()
+                } else {
+                    gpui::div().child(key.clone()).into_any_element()
+                }
+            });
+            if let Some(bg) = override_bg {
+                menu = menu.row_hover_bg(bg);
+            }
+            menu.into_any_element()
+        });
+
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        let idle = painted_quads(vcx);
+        let bounds = row_bounds
+            .borrow()
+            .expect("the first menu row must be laid out");
+        vcx.simulate_mouse_move(bounds.center(), None, gpui::Modifiers::none());
+        let hovered = painted_quads(vcx);
+        let (default_color, default_soft) =
+            vcx.update(|_, cx| (cx.colors().default.color, cx.colors().default.soft()));
+        (idle, hovered, default_color, default_soft)
+    }
+
+    #[gpui::test]
+    fn menu_rows_hover_the_full_default(cx: &mut gpui::TestAppContext) {
+        let (idle, hovered, default_color, default_soft) =
+            render_menu_and_hover_first_row(cx, "menu-default", None);
         assert!(
-            source
-                .contains("let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);"),
-            "menu rows must default to the full `bg-default` and honor the \
-             named override (pinned `.menu-item:hover`)"
+            !paints_fill(&idle, default_color),
+            "an unhovered menu row must not paint the hover fill"
         );
         assert!(
-            source.contains("row = row.hover(move |s| s.bg(row_hover_bg));"),
-            "the row hover must consume the resolved fill"
+            paints_fill(&hovered, default_color),
+            "hovering a menu row must fill with the full `bg-default` token"
         );
         assert!(
-            !source.contains("colors.default.soft()"),
-            "no menu surface may hover a soft token"
+            !paints_fill(&hovered, default_soft),
+            "no menu row may hover the soft wash token"
+        );
+
+        let custom = gpui::hsla(0.8, 0.7, 0.5, 1.0);
+        let (idle_custom, hovered_custom, default_color, _) =
+            render_menu_and_hover_first_row(cx, "menu-custom", Some(custom));
+        assert!(
+            !paints_fill(&idle_custom, custom),
+            "an unhovered menu row must not paint its custom hover fill"
+        );
+        assert!(
+            paints_fill(&hovered_custom, custom),
+            "hovering a menu row must honour `row_hover_bg`"
+        );
+        assert!(
+            !paints_fill(&hovered_custom, default_color),
+            "a custom `row_hover_bg` must replace the default hover fill"
         );
     }
 }

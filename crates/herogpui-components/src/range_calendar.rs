@@ -1709,8 +1709,10 @@ impl RenderOnce for RangeCalendar {
                     let own = year_picker_own.clone();
                     let opener = year_trigger_index.clone();
                     let open = year_picker_open;
+                    let selector = key.clone();
                     let trigger = div()
                         .id(ElementId::Name(key.into()))
+                        .debug_selector(move || selector)
                         .when(!self.is_disabled && !self.inert, |trigger| trigger.track_focus(focus))
                         .flex()
                         .items_center()
@@ -1789,8 +1791,10 @@ impl RenderOnce for RangeCalendar {
                     let open = year_picker_open;
                     let own = year_picker_own.clone();
                     let opener = year_trigger_index.clone();
+                    let selector = key.clone();
                     let trigger = div()
                         .id(ElementId::Name(key.into()))
+                        .debug_selector(move || selector)
                         .when(!self.is_disabled && !self.inert, |trigger| trigger.track_focus(focus))
                         .flex()
                         .items_center()
@@ -2433,69 +2437,329 @@ mod hover_tokens {
         );
     }
 
-    // Category (b), kept as ratcheted source pins: API-shape and paint-branch
-    // rules with no observable handle (a chained `.active` that would drop the
-    // scale, text colours, row-boundary radii, one rotated chevron asset).
-    #[test]
-    fn structural_rules_without_an_observable_handle() {
-        let source = include_str!("range_calendar.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    /// Pressing any selectable day cell scales it down to
+    /// `PRESSED_SCALE_RANGE` (proving no chained `.active` overwrote the press
+    /// helper), caps and plain days take their pinned active fills, and the
+    /// today cell never invents an accent border.
+    #[gpui::test]
+    fn pressed_cells_keep_their_scale_and_today_has_no_border(cx: &mut gpui::TestAppContext) {
+        let (_, window, base, today, range) = open_month(cx);
+        let colors = window.update(|_, cx| cx.colors().clone());
+        let rest_quads = painted_quads(window);
         assert!(
-            !source.contains(".active("),
-            "a chained `.active` after `anim::pressed` replaces the pressed \
-             scale (gpui overwrites the active refinement)"
-        );
-        assert!(
-            !source.contains("cell.border_1()"),
+            !rest_quads.iter().any(|q| {
+                q.border_widths.top.0 > 0.
+                    || q.border_widths.right.0 > 0.
+                    || q.border_widths.bottom.0 > 0.
+                    || q.border_widths.left.0 > 0.
+                    || q.border_color == colors.accent.color
+            }),
             "the today cell must not invent an accent border"
         );
-        assert!(
-            !source.contains("colors.default.soft_hover()"),
-            "the year-picker trigger must not invent a hover background"
+
+        let middle = add_days(&range.0, 1);
+        let plain = (1..=28)
+            .map(|d| Date::new(today.year, today.month, d))
+            .find(|d| *d != today && !(range.0.day..=range.1.day).contains(&d.day))
+            .expect("a plain day exists");
+
+        for (label, date, expected_fill) in [
+            ("range start cap", range.0, Some(colors.accent.hover())),
+            ("range interior", middle, None),
+            ("today", today, None),
+            ("plain day", plain, Some(colors.default.color)),
+        ] {
+            let key: &'static str = Box::leak(
+                format!("{base}-{}-{}-day-{}", date.year, date.month, date.day).into_boxed_str(),
+            );
+            let rest = window
+                .debug_bounds(key)
+                .unwrap_or_else(|| panic!("{label} cell {key} must lay out"));
+            window.simulate_mouse_down(rest.center(), gpui::MouseButton::Left, Modifiers::none());
+            let quads = painted_quads(window);
+            let pressed = window
+                .debug_bounds(key)
+                .unwrap_or_else(|| panic!("{label} cell {key} must lay out while pressed"));
+            let expected_w = f32::from(rest.size.width) * crate::anim::PRESSED_SCALE_RANGE;
+            assert!(
+                (f32::from(pressed.size.width) - expected_w).abs() < 0.75,
+                "{label}: pressed cell must shrink to PRESSED_SCALE_RANGE ({expected_w:.2}), \
+                 got {:?} (a chained `.active` would drop the scale)",
+                pressed.size.width
+            );
+            if let Some(fill) = expected_fill {
+                assert!(
+                    paints_fill(&quads, fill),
+                    "{label}: pressed cell must paint its pinned active background"
+                );
+            }
+            window.simulate_mouse_up(
+                gpui::point(px(-100.), px(-100.)),
+                gpui::MouseButton::Left,
+                Modifiers::none(),
+            );
+            let _ = painted_quads(window);
+        }
+    }
+
+    /// `.calendar-year-picker__trigger` hovers nothing and rotates one
+    /// down-chevron through 90 degrees over 150ms on `--ease-out`, in both the
+    /// uncontrolled and callback paths.
+    #[gpui::test]
+    fn the_year_picker_trigger_hovers_nothing_and_rotates_one_down_chevron(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        for with_handler in [false, true] {
+            for open in [false, true] {
+                let state = cx.new(|cx| DateRangeState::new(cx));
+                let base = format!("range-cal-{}", state.entity_id().as_u64());
+                let (rendered, window) = render_in(cx, move |_, _| {
+                    let cal = RangeCalendar::new(state.clone()).default_year_picker_open(open);
+                    let cal = if with_handler {
+                        cal.on_year_picker_open_change(|_, _, _| {})
+                    } else {
+                        cal
+                    };
+                    cal.into_any_element()
+                });
+                let turn = rendered.indicator("year-picker-indicator");
+                assert_eq!(
+                    turn.expanded, open,
+                    "with_handler={with_handler} open={open}: indicator pose"
+                );
+                assert_eq!(turn.duration_ms, crate::anim::YEAR_PICKER_INDICATOR_MS);
+                assert!(
+                    (turn.angle - crate::anim::YEAR_PICKER_INDICATOR_ANGLE).abs() < 1e-6,
+                    "year-picker chevron must rotate through one quarter turn"
+                );
+                assert!(turn.ease_out, "year-picker indicator uses --ease-out");
+                assert!(
+                    !rendered.has_fade("heading") && !rendered.has_fade("year"),
+                    "the year-picker trigger must not register a hover fade"
+                );
+
+                let heading_key: &'static str =
+                    Box::leak(format!("{base}-heading0").into_boxed_str());
+                let trigger_center = window
+                    .debug_bounds(heading_key)
+                    .unwrap_or_else(|| panic!("year-picker trigger {heading_key} must lay out"))
+                    .center();
+                let colors = window.update(|_, cx| cx.colors().clone());
+                assert!(
+                    !hover_adds_fill(window, trigger_center, colors.default.soft_hover()),
+                    "the year-picker trigger must not hover `default-soft-hover`"
+                );
+                assert!(
+                    !hover_adds_fill(window, trigger_center, colors.default.color),
+                    "the year-picker trigger must not hover `bg-default`"
+                );
+                window.simulate_mouse_move(
+                    gpui::point(px(-100.), px(-100.)),
+                    None,
+                    Modifiers::none(),
+                );
+                let rest_fills: Vec<_> = painted_quads(window)
+                    .into_iter()
+                    .filter_map(|q| q.background.as_solid())
+                    .collect();
+                window.simulate_mouse_move(trigger_center, None, Modifiers::none());
+                let hovered_fills: Vec<_> = painted_quads(window)
+                    .into_iter()
+                    .filter_map(|q| q.background.as_solid())
+                    .collect();
+                assert_eq!(
+                    hovered_fills, rest_fills,
+                    "with_handler={with_handler} open={open}: hovering the year-picker trigger must paint no new fill"
+                );
+            }
+        }
+    }
+
+    /// An interior range cell keeps the base foreground (the track fill never
+    /// overrides text colour), while `today` inside the range still takes
+    /// `text-accent-soft-foreground` because the today branch precedes the
+    /// interior branch.
+    #[gpui::test]
+    fn interior_range_cells_keep_base_foreground_while_today_takes_soft_foreground(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use std::{cell::RefCell, rc::Rc};
+
+        let today = Date::today();
+        let (start, end, interior, cap) = if today.day <= 15 {
+            (
+                add_days(&today, -1),
+                add_days(&today, 2),
+                Date::new(today.year, today.month, today.day + 1),
+                Date::new(today.year, today.month, today.day + 2),
+            )
+        } else {
+            (
+                add_days(&today, -2),
+                add_days(&today, 1),
+                Date::new(today.year, today.month, today.day - 1),
+                Date::new(today.year, today.month, today.day - 2),
+            )
+        };
+        let state = cx.new(|cx| {
+            let mut s = DateRangeState::with_range(cx, Some(start), Some(end));
+            s.set_anchor(today);
+            s
+        });
+        let seen: Rc<RefCell<Vec<(Date, gpui::Hsla)>>> = Rc::default();
+        let probe = seen.clone();
+        let (_, window) = render_in(cx, move |_, _| {
+            let probe = probe.clone();
+            RangeCalendar::new(state.clone())
+                .cell(move |cell| {
+                    let date = cell.date;
+                    let outside = cell.is_outside_month;
+                    let probe = probe.clone();
+                    gpui::canvas(
+                        move |_, window, _| {
+                            if !outside {
+                                probe.borrow_mut().push((date, window.text_style().color));
+                            }
+                        },
+                        |_, _, _, _| {},
+                    )
+                    .size(px(1.))
+                    .into_any_element()
+                })
+                .into_any_element()
+        });
+        let colors = window.update(|_, cx| cx.colors().clone());
+        let color_of = |target: Date| {
+            seen.borrow()
+                .iter()
+                .rev()
+                .find(|(d, _)| *d == target)
+                .map_or_else(
+                    || panic!("no cell text style recorded for {target:?}"),
+                    |(_, c)| *c,
+                )
+        };
+        let soft_fg = colors.accent.soft_foreground(colors.foreground);
+        assert_ne!(soft_fg, colors.surface.foreground);
+        assert_eq!(
+            color_of(interior),
+            colors.surface.foreground,
+            "the range track fill must keep the base foreground on interior days"
         );
         assert_eq!(
-            source.matches(".path(icons::CHEVRON_DOWN)").count(),
-            2,
-            "open and closed states must reuse one down-chevron asset"
+            color_of(today),
+            soft_fg,
+            "today inside a selected range must still paint `text-accent-soft-foreground`"
         );
+        assert_eq!(
+            color_of(cap),
+            colors.accent.foreground,
+            "a range cap must paint `text-accent-foreground`"
+        );
+    }
+
+    /// Range track rounding implements the pinned cap (`control_radius`) and
+    /// week-row boundary (`key_radius`) variants on the painted quads.
+    #[gpui::test]
+    fn range_track_rounding_follows_cap_and_week_row_boundaries(cx: &mut gpui::TestAppContext) {
+        // March 2021 starts on Monday under Sunday-first weeks:
+        // Mar 4 (Thu) = start cap, Mar 5 (Fri) = mid interior,
+        // Mar 6 (Sat) = row end, Mar 7 (Sun) = row start, Mar 9 (Tue) = end cap.
+        let start = Date::new(2021, 3, 4);
+        let end = Date::new(2021, 3, 9);
+        let state = cx.new(|cx| {
+            let mut s = DateRangeState::with_range(cx, Some(start), Some(end));
+            s.set_anchor(start);
+            s
+        });
+        let base = format!("range-cal-{}", state.entity_id().as_u64());
+        let (_, window) = render_in(cx, move |_, _| {
+            RangeCalendar::new(state.clone())
+                .first_day_of_week(Weekday::Sun)
+                .into_any_element()
+        });
+        let (track_bg, cap_r, edge_r, scale) = window.update(|window, cx| {
+            (
+                cx.colors().accent.soft(),
+                f32::from(util::control_radius(cx)),
+                f32::from(util::key_radius(cx)),
+                window.scale_factor(),
+            )
+        });
+        let quads = painted_quads(window);
+
+        let track_corners = |window: &mut VisualTestContext, day: u32| -> ([f32; 4], f32) {
+            let key: &'static str =
+                Box::leak(format!("{base}-2021-3-day-{day}-track").into_boxed_str());
+            let bounds = window
+                .debug_bounds(key)
+                .unwrap_or_else(|| panic!("track {key} must lay out"));
+            let mut matched = 0usize;
+            let mut max_corners = [0.0f32; 4];
+            for q in &quads {
+                if q.background.as_solid() != Some(track_bg) {
+                    continue;
+                }
+                let qx = q.bounds.origin.x.0 / scale;
+                let qy = q.bounds.origin.y.0 / scale;
+                let qw = q.bounds.size.width.0 / scale;
+                let qh = q.bounds.size.height.0 / scale;
+                if (qx - f32::from(bounds.origin.x)).abs() < 0.75
+                    && (qy - f32::from(bounds.origin.y)).abs() < 0.75
+                    && (qw - f32::from(bounds.size.width)).abs() < 0.75
+                    && (qh - f32::from(bounds.size.height)).abs() < 0.75
+                {
+                    matched += 1;
+                    let c = q.corner_radii;
+                    let logical = [c.top_left, c.top_right, c.bottom_right, c.bottom_left]
+                        .map(|r| r.0 / scale);
+                    for (slot, val) in max_corners.iter_mut().zip(logical) {
+                        *slot = slot.max(val);
+                    }
+                }
+            }
+            assert!(matched > 0, "day {day} track must paint `bg-accent-soft`");
+            let clamp = f32::from(bounds.size.width).min(f32::from(bounds.size.height)) / 2.;
+            (max_corners, clamp)
+        };
+
+        let check = |label: &str, actual: [f32; 4], expected: [f32; 4]| {
+            for (got, want) in actual.into_iter().zip(expected) {
+                assert!(
+                    (got - want).abs() < 0.1,
+                    "{label}: expected track corners {expected:?}, got {actual:?}"
+                );
+            }
+        };
+
+        let (start_corners, clamp) = track_corners(window, 4);
+        let cap = cap_r.min(clamp);
+        let edge = edge_r.min(clamp);
         assert!(
-            !source.contains("icons::CHEVRON_UP"),
-            "the year picker must rotate one asset instead of swapping glyphs"
+            cap > edge && edge > 0.,
+            "cap ({cap}) must exceed edge ({edge})"
         );
-        assert!(
-            source.contains("track = track.bg(accent.soft());"),
-            "the range track fill must not set a text colour (pinned \
-             `.range-calendar__cell-button` keeps `text-foreground`)"
+        check("start cap (Mar 4)", start_corners, [cap, 0., 0., cap]);
+        check(
+            "mid-row interior (Mar 5)",
+            track_corners(window, 5).0,
+            [0., 0., 0., 0.],
         );
-        let today = source
-            .find("} else if is_today {")
-            .expect("the today branch exists");
-        let interior = source
-            .find("} else if in_range {")
-            .expect("the interior branch exists");
-        assert!(
-            today < interior,
-            "the today branch must precede the interior branch, or a today \
-             cell inside the range would fall through to the base foreground"
+        check(
+            "row-end Saturday (Mar 6)",
+            track_corners(window, 6).0,
+            [0., edge, edge, 0.],
         );
-        for snippet in [
-            "let cap_radius = util::control_radius(cx);",
-            "let edge_radius = util::key_radius(cx);",
-            "} else if slot.is_first() {",
-            "} else if slot.is_last() {",
-            ".rounded_tl(left)",
-            ".rounded_bl(left)",
-            ".rounded_tr(right)",
-            ".rounded_br(right)",
-        ] {
-            assert!(
-                source.contains(snippet),
-                "the track rounding must implement the pinned row-boundary \
-                 and cap variants; missing {snippet:?}"
-            );
-        }
+        check(
+            "row-start Sunday (Mar 7)",
+            track_corners(window, 7).0,
+            [edge, 0., 0., edge],
+        );
+        check(
+            "end cap (Mar 9)",
+            track_corners(window, 9).0,
+            [0., cap, cap, 0.],
+        );
     }
 }
 

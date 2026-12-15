@@ -276,7 +276,9 @@ impl RenderOnce for Pagination {
             .items_center()
             .gap(px(4.))
             .font_weight(gpui::FontWeight::MEDIUM);
-        row = row.when(stacked, |row| row.self_start());
+        row = row
+            .when(stacked, |row| row.self_start())
+            .debug_selector(|| "pagination-row".into());
 
         // v3: "Disabled states properly communicated" — a disabled arrow is
         // `pointer-events-none` and React Aria's press never fires for it, so
@@ -615,6 +617,7 @@ impl RenderOnce for Pagination {
                     .line_height(cell_leading)
                     .text_color(colors.muted)
                     .child(text.to_string())
+                    .debug_selector(|| "pagination-summary".into())
             }))
             .child(row);
         // Stated after the layout chain: `.shots/design_audit.py` reads this
@@ -817,18 +820,66 @@ mod tests {
         assert!(!pagination_stacks_for_width(px(1024.)));
     }
 
-    #[test]
-    fn pagination_root_uses_the_responsive_stack_and_start_alignment() {
-        let source = include_str!("pagination.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    #[gpui::test]
+    fn pagination_root_uses_the_responsive_stack_and_start_alignment(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use crate::test_probe::{painted_quads, render_in};
+
+        let (_, vcx) = render_in(cx, |_, _| {
+            Pagination::new("resp", 1, 5)
+                .full_width(true)
+                .summary("1-10 of 50")
+                .show_controls(false)
+                .into_any_element()
+        });
+
+        // Wide (>= 640px) and right at the sm breakpoint (640px): summary and
+        // page row share one horizontal row.
+        for width in [800.0_f32, 640.0_f32] {
+            vcx.simulate_resize(gpui::size(px(width), px(200.)));
+            let _ = painted_quads(vcx);
+            let summary = vcx
+                .debug_bounds("pagination-summary")
+                .expect("summary bounds at wide viewport");
+            let row = vcx
+                .debug_bounds("pagination-row")
+                .expect("row bounds at wide viewport");
+            assert!(
+                row.origin.x > summary.right(),
+                "at width {width}, controls must sit to the right of the summary: summary={summary:?} row={row:?}"
+            );
+            assert!(
+                (f32::from(summary.center().y) - f32::from(row.center().y)).abs() < 1.0,
+                "at width {width}, summary and row must share one row: summary={summary:?} row={row:?}"
+            );
+        }
+
+        // Below the sm breakpoint (639px): root stacks vertically with 16px
+        // gap and start-aligns both children instead of centring them.
+        vcx.simulate_resize(gpui::size(px(639.), px(200.)));
+        let _ = painted_quads(vcx);
+        let summary = vcx
+            .debug_bounds("pagination-summary")
+            .expect("summary bounds at narrow viewport");
+        let row = vcx
+            .debug_bounds("pagination-row")
+            .expect("row bounds at narrow viewport");
         assert!(
-            source.contains("pagination_stacks_for_width(window.viewport_size().width)")
-                && source.contains(".when(stacked, |root| root.flex_col())")
-                && source.contains(".when(stacked, |summary| summary.self_start())")
-                && source.contains(".when(stacked, |row| row.self_start())"),
-            "pagination must stack and align both children below HeroUI's sm breakpoint"
+            row.origin.y >= summary.bottom() + px(15.5),
+            "below 640px the row must stack below the summary with 16px gap: summary={summary:?} row={row:?}"
+        );
+        assert!(
+            f32::from(summary.size.width) < 400. && f32::from(row.size.width) < 400.,
+            "both children must be narrower than the viewport so start alignment is observable"
+        );
+        assert!(
+            f32::from(summary.origin.x) < 0.5,
+            "stacked summary must be start-aligned (`self_start`), got {summary:?}"
+        );
+        assert!(
+            f32::from(row.origin.x) < 0.5,
+            "stacked page row must be start-aligned (`self_start`), got {row:?}"
         );
     }
 
@@ -855,19 +906,52 @@ mod tests {
         );
     }
 
-    #[test]
-    fn page_focus_is_minted_from_the_visible_window() {
-        let source = include_str!("pagination.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("let page_focus: Vec<(usize, gpui::FocusHandle)> = pages"),
-            "page-cell focus handles must be minted from visible_pages"
+    #[gpui::test]
+    fn page_focus_is_minted_from_the_visible_window(cx: &mut gpui::TestAppContext) {
+        use crate::test_probe::{painted_quads, render_in};
+        use std::{cell::RefCell, rc::Rc};
+
+        // A one-billion-page collection would OOM or stall if focus handles
+        // were minted over `0..=total`; minting from `visible_pages` renders
+        // immediately and exposes only the 7 visible tab stops (prev, 5 pages,
+        // next).
+        let rendered_pages: Rc<RefCell<Vec<usize>>> = Rc::default();
+        let sink = rendered_pages.clone();
+        let (_, vcx) = render_in(cx, move |_, _| {
+            sink.borrow_mut().clear();
+            let sink = sink.clone();
+            Pagination::new("huge", 500_000_000, 1_000_000_000)
+                .link(move |page, _| {
+                    sink.borrow_mut().push(page);
+                    gpui::div().child(page.to_string()).into_any_element()
+                })
+                .into_any_element()
+        });
+        let _ = painted_quads(vcx);
+
+        assert_eq!(
+            rendered_pages.borrow().as_slice(),
+            [1, 499_999_999, 500_000_000, 500_000_001, 1_000_000_000],
+            "only the bounded visible page window may render"
         );
-        assert!(
-            !source.contains("(0..=self.total)"),
-            "minting a handle per page in 0..=total grew with the collection"
+
+        let mut stops = Vec::new();
+        for _ in 0..7 {
+            vcx.update(|window, cx| window.focus_next(cx));
+            let handle = vcx
+                .update(|window, cx| window.focused(cx))
+                .expect("each visible pagination stop must be focusable");
+            assert!(
+                !stops.contains(&handle),
+                "prev, the 5 visible page links, and next must be 7 distinct tab stops"
+            );
+            stops.push(handle);
+        }
+        vcx.update(|window, cx| window.focus_next(cx));
+        assert_eq!(
+            vcx.update(|window, cx| window.focused(cx)),
+            Some(stops[0].clone()),
+            "focus must wrap after the 7 visible stops without extra hidden page handles"
         );
     }
 }

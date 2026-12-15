@@ -110,7 +110,6 @@ impl ParentElement for Alert {
 
 impl RenderOnce for Alert {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let sem = cx.role(self.color);
         let colors = cx.colors();
         let layout = cx.layout();
 
@@ -121,21 +120,7 @@ impl RenderOnce for Alert {
         let fg = colors.foreground;
         // `.alert--default` paints the title *and* the indicator
         // `text-foreground`; every status paints `text-{role}-soft-foreground`.
-        let role_fg = if self.color == Color::Default {
-            colors.foreground
-        } else {
-            sem.soft_foreground(colors.foreground)
-        };
-
-        // `alert.tsx`'s `getDefaultIcon`: accent and the `default` fall-through
-        // both draw the Info glyph; success the circled check (the pinned
-        // `SuccessIcon`), warning the triangle, danger the circle-exclamation.
-        let glyph = match self.color {
-            Color::Default | Color::Accent => icons::INFO_CIRCLE,
-            Color::Success => icons::CHECK_CIRCLE,
-            Color::Warning => icons::WARNING_TRIANGLE,
-            Color::Danger => icons::CIRCLE_EXCLAMATION,
-        };
+        let role_fg = role_foreground(self.color, cx);
 
         let radius = self
             .radius
@@ -157,14 +142,9 @@ impl RenderOnce for Alert {
         // nothing, so the token is applied unconditionally.
         alert = alert.shadow(layout.surface_shadow.clone());
 
-        let default_indicator_glyph = gpui::svg()
-            .size(px(16.))
-            .path(glyph)
-            .text_color(role_fg)
-            .flex_shrink_0();
         let indicator_glyph = self
             .indicator
-            .unwrap_or_else(|| default_indicator_glyph.into_any_element());
+            .unwrap_or_else(|| default_indicator_glyph(self.color, cx).into_any_element());
         alert = alert.child(
             // `.alert__indicator` is a `p-1` box around the 16px glyph, centered.
             gpui::div()
@@ -173,6 +153,7 @@ impl RenderOnce for Alert {
                 .items_center()
                 .justify_center()
                 .flex_shrink_0()
+                .text_color(role_fg)
                 .debug_selector(|| "alert-indicator".to_owned())
                 .child(indicator_glyph),
         );
@@ -225,63 +206,168 @@ impl RenderOnce for Alert {
     }
 }
 
+fn role_foreground(color: Color, cx: &App) -> gpui::Hsla {
+    let colors = cx.colors();
+    if color == Color::Default {
+        colors.foreground
+    } else {
+        cx.role(color).soft_foreground(colors.foreground)
+    }
+}
+
+fn default_indicator_glyph(color: Color, cx: &App) -> gpui::Svg {
+    // `alert.tsx`'s `getDefaultIcon`: accent and the `default` fall-through
+    // both draw the Info glyph; success the circled check (the pinned
+    // `SuccessIcon`), warning the triangle, danger the circle-exclamation.
+    let glyph = match color {
+        Color::Default | Color::Accent => icons::INFO_CIRCLE,
+        Color::Success => icons::CHECK_CIRCLE,
+        Color::Warning => icons::WARNING_TRIANGLE,
+        Color::Danger => icons::CIRCLE_EXCLAMATION,
+    };
+    gpui::svg()
+        .size(px(16.))
+        .path(glyph)
+        .text_color(role_foreground(color, cx))
+        .flex_shrink_0()
+}
+
 // The pinned `.alert` is `bg-surface` for every status: the role paints the
 // indicator and the title only, never the container. A soft wash looks
-// plausible on screen, so the check is mechanical.
+// plausible on screen, so every status is checked on the painted frame.
 #[cfg(test)]
 mod painted_tokens {
-    fn implementation() -> &'static str {
-        include_str!("alert.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present")
+    use std::{cell::RefCell, rc::Rc};
+
+    use super::*;
+    use crate::test_probe::{painted_quads, paints_fill, render_in};
+
+    const STATUSES: [Color; 5] = [
+        Color::Default,
+        Color::Accent,
+        Color::Success,
+        Color::Warning,
+        Color::Danger,
+    ];
+
+    #[gpui::test]
+    fn the_alert_container_is_always_surface(cx: &mut gpui::TestAppContext) {
+        for status in STATUSES {
+            let (_, window) = render_in(cx, move |_, _| {
+                Alert::new("Heads up")
+                    .status(status)
+                    .description("Details")
+                    .into_any_element()
+            });
+            let (surface_bg, role_soft) =
+                window.update(|_, cx| (cx.colors().surface.background, cx.role(status).soft()));
+            let quads = painted_quads(window);
+            assert!(
+                paints_fill(&quads, surface_bg),
+                "{status:?}: every status must paint `bg-surface` (pinned `.alert`)"
+            );
+            assert!(
+                !paints_fill(&quads, role_soft),
+                "{status:?}: no alert container may paint a role soft background"
+            );
+        }
     }
 
-    #[test]
-    fn the_alert_container_is_always_surface() {
-        let source = implementation();
-        assert!(
-            source.contains("let bg = colors.surface.background;"),
-            "every status must paint `bg-surface` (pinned `.alert`)"
-        );
-        assert!(
-            !source.contains("sem.soft()"),
-            "no alert container may paint a role soft background"
-        );
+    #[gpui::test]
+    fn the_indicator_follows_the_status_soft_foreground(cx: &mut gpui::TestAppContext) {
+        for status in STATUSES {
+            let seen: Rc<RefCell<Option<gpui::Hsla>>> = Rc::default();
+            let probe = seen.clone();
+            let (_, window) = render_in(cx, move |_, _| {
+                let probe = probe.clone();
+                Alert::new("Heads up")
+                    .status(status)
+                    .indicator(
+                        gpui::canvas(
+                            move |_, window, _| {
+                                *probe.borrow_mut() = Some(window.text_style().color);
+                            },
+                            |_, _, _, _| {},
+                        )
+                        .size(px(16.)),
+                    )
+                    .into_any_element()
+            });
+            let (expected, muted, svg_color) = window.update(|_, cx| {
+                let colors = cx.colors().clone();
+                let expected = if status == Color::Default {
+                    colors.foreground
+                } else {
+                    cx.role(status).soft_foreground(colors.foreground)
+                };
+                let mut svg = default_indicator_glyph(status, cx);
+                (expected, colors.muted, svg.style().text.color)
+            });
+            assert_eq!(
+                svg_color,
+                Some(expected),
+                "{status:?}: default indicator glyph must paint `text-foreground` on default \
+                 and `text-{{role}}-soft-foreground` otherwise"
+            );
+            assert_ne!(
+                svg_color,
+                Some(muted),
+                "{status:?}: the indicator must not fall back to the muted tone"
+            );
+            assert_eq!(
+                *seen.borrow(),
+                Some(expected),
+                "{status:?}: the indicator box must inherit the same status foreground"
+            );
+        }
     }
 
-    #[test]
-    fn the_indicator_follows_the_status_soft_foreground() {
-        let source = implementation();
-        // The glyph's own `let` declaration is the structural unit: everything
-        // between `let indicator_glyph = gpui::svg()` and the statement's
-        // terminating `;` is the full builder chain that paints the glyph.
-        let chain = source
-            .split("let default_indicator_glyph = gpui::svg()")
-            .nth(1)
-            .expect("the indicator must paint the glyph as a declared svg element")
-            .split(';')
-            .next()
-            .expect("the declaration must terminate");
-        assert!(
-            chain.contains(".text_color(role_fg)"),
-            "the indicator must paint the same token as the title: \
-             `text-foreground` on default, `text-{{role}}-soft-foreground` \
-             otherwise (pinned `.alert__indicator`)"
+    #[gpui::test]
+    fn custom_indicator_keeps_the_shared_indicator_box(cx: &mut gpui::TestAppContext) {
+        let (_, window) = render_in(cx, |_, _| Alert::new("Heads up").into_any_element());
+        let default_box = window
+            .debug_bounds("alert-indicator")
+            .expect("default alert indicator box must lay out");
+        assert_eq!(
+            (default_box.size.width, default_box.size.height),
+            (px(24.), px(24.)),
+            "default indicator must be a 16px glyph inside the shared 4px padded box"
         );
-        assert!(
-            !chain.contains("colors.muted"),
-            "the default indicator is `text-foreground`, not the muted tone"
-        );
-    }
+        let default_size = window.update(|_, cx| {
+            let mut svg = default_indicator_glyph(Color::Default, cx);
+            svg.style().size.clone()
+        });
+        assert_eq!(default_size.width, Some(px(16.).into()));
+        assert_eq!(default_size.height, Some(px(16.).into()));
 
-    #[test]
-    fn custom_indicator_keeps_the_shared_indicator_box() {
-        let source = implementation();
-        assert!(source.contains("pub fn indicator(mut self, content: impl IntoElement)"));
-        assert!(source.contains(".indicator\n            .unwrap_or_else"));
-        assert!(source.contains(".p(px(4.))"));
-        assert!(source.contains(".size(px(16.))"));
+        let (_, window) = render_in(cx, |_, _| {
+            Alert::new("Heads up")
+                .indicator(
+                    gpui::div()
+                        .size(px(10.))
+                        .debug_selector(|| "custom-indicator".to_owned()),
+                )
+                .into_any_element()
+        });
+        let custom_box = window
+            .debug_bounds("alert-indicator")
+            .expect("custom alert indicator box must lay out");
+        let custom_child = window
+            .debug_bounds("custom-indicator")
+            .expect("custom indicator child must replace the default glyph");
+        assert_eq!(
+            (custom_box.size.width, custom_box.size.height),
+            (px(18.), px(18.)),
+            "custom 10px indicator keeps the shared 4px padding on every side"
+        );
+        assert_eq!(
+            (
+                custom_child.origin.x - custom_box.origin.x,
+                custom_child.origin.y - custom_box.origin.y,
+            ),
+            (px(4.), px(4.)),
+            "custom indicator sits at the shared 4px inset inside alert-indicator"
+        );
     }
 }
 

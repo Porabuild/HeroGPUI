@@ -1029,8 +1029,10 @@ impl RenderOnce for RadioGroup {
 mod tests {
     use super::*;
 
-    /// Render wraps the walk list and the value list in `Arc` so every enabled
-    /// option's key handler clones the pointer, not the Vec.
+    /// Pure internal allocation-sharing invariant with no headless observable
+    /// handle: render wraps the walk list and the value list in `Arc` so every
+    /// enabled option's key handler clones the pointer rather than cloning the
+    /// `Vec` per option.
     #[test]
     fn option_key_handlers_share_walk_and_value_lists() {
         let source = include_str!("radio_group.rs")
@@ -1068,19 +1070,203 @@ mod tests {
         );
     }
 
-    #[test]
-    fn hover_background_respects_selection_and_variant() {
-        let source = include_str!("radio_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(source.contains("let hover_bg = match self.variant"));
-        assert!(source.contains("FieldVariant::Primary => colors.field.hover()"));
-        assert!(source.contains("FieldVariant::Secondary => colors.default.hover()"));
-        assert!(source.contains(".when(is_hovered && !row_disabled"));
-        assert!(source.contains(".when(!is_selected, |el| el.bg(hover_bg))"));
-        assert!(source.contains("colors.field.border_hover()"));
-        assert!(source.contains("if is_selected {\n                    gpui::transparent_black()"));
+    #[gpui::test]
+    fn hover_background_respects_selection_and_variant(cx: &mut gpui::TestAppContext) {
+        use crate::test_probe::{painted_quads, render_in};
+        use std::collections::HashMap;
+
+        let same_hsla = |a: gpui::Hsla, b: gpui::Hsla| {
+            let hue = (a.h - b.h).abs();
+            (hue < 2e-3 || hue > 1. - 2e-3)
+                && (a.s - b.s).abs() < 2e-3
+                && (a.l - b.l).abs() < 2e-3
+                && (a.a - b.a).abs() < 2e-3
+        };
+
+        let field_border = gpui::hsla(0.55, 0.7, 0.45, 1.0);
+        let mut theme = herogpui_theme::Theme::light();
+        theme.layout.field_border_width = px(2.);
+        theme.colors.field.border = field_border;
+        cx.update(|cx| {
+            herogpui_theme::ThemeProvider::init_with(theme, cx);
+            herogpui_theme::set_reduce_motion(true, cx);
+        });
+
+        for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
+            let row_bounds: Rc<RefCell<HashMap<String, gpui::Bounds<Pixels>>>> = Rc::default();
+            let sink = row_bounds.clone();
+            let id = match variant {
+                FieldVariant::Primary => "rg-primary",
+                FieldVariant::Secondary => "rg-secondary",
+            };
+            let (_, vcx) = render_in(cx, move |_, _| {
+                let sink = sink.clone();
+                gpui::div()
+                    .p(px(16.))
+                    .child(
+                        RadioGroup::new(
+                            id,
+                            vec![
+                                RadioOption::new("Selected").value("a"),
+                                RadioOption::new("Unselected").value("b"),
+                                RadioOption::new("Disabled").value("c").is_disabled(true),
+                            ],
+                        )
+                        .variant(variant)
+                        .value("a")
+                        .option_content(move |label, _| {
+                            let sink = sink.clone();
+                            let key = label.as_ref().to_owned();
+                            gpui::canvas(
+                                move |bounds, _, _| {
+                                    sink.borrow_mut().insert(key.clone(), bounds);
+                                },
+                                |_, _, _, _| {},
+                            )
+                            .w(px(80.))
+                            .h(px(20.))
+                            .into_any_element()
+                        }),
+                    )
+                    .into_any_element()
+            });
+
+            let (colors, dim) =
+                vcx.update(|_, cx| (cx.colors().clone(), cx.layout().disabled_opacity));
+            let scale = vcx.update(|window, _| window.scale_factor());
+            let rest_bg = match variant {
+                FieldVariant::Primary => colors.field.background,
+                FieldVariant::Secondary => colors.default.color,
+            };
+            let hover_bg = match variant {
+                FieldVariant::Primary => colors.field.hover(),
+                FieldVariant::Secondary => colors.default.hover(),
+            };
+            let border_hover = colors.field.border_hover();
+
+            let circle_quads = |quads: &[gpui::Quad], row: gpui::Bounds<Pixels>| {
+                let top = f32::from(row.origin.y) - 2.;
+                let bottom = f32::from(row.bottom()) + 2.;
+                quads
+                    .iter()
+                    .filter(|q| {
+                        let w = q.bounds.size.width.0 / scale;
+                        let h = q.bounds.size.height.0 / scale;
+                        let cy = (q.bounds.origin.y.0 + q.bounds.size.height.0 / 2.) / scale;
+                        (w - 16.).abs() < 1. && (h - 16.).abs() < 1. && cy >= top && cy <= bottom
+                    })
+                    .copied()
+                    .collect::<Vec<_>>()
+            };
+
+            // 1. Resting state (pointer off-window).
+            vcx.simulate_mouse_move(
+                gpui::point(px(-100.), px(-100.)),
+                None,
+                gpui::Modifiers::none(),
+            );
+            let idle = painted_quads(vcx);
+            let selected_row = row_bounds.borrow()["Selected"];
+            let unselected_row = row_bounds.borrow()["Unselected"];
+            let disabled_row = row_bounds.borrow()["Disabled"];
+
+            let sel_idle = circle_quads(&idle, selected_row);
+            assert!(
+                sel_idle.iter().any(|q| q
+                    .background
+                    .as_solid()
+                    .is_some_and(|c| same_hsla(c, colors.accent.color))),
+                "{variant:?}: selected resting radio must fill with accent"
+            );
+            assert!(
+                !sel_idle
+                    .iter()
+                    .any(|q| q.border_widths.top.0 > 0. && q.border_color.a > 0.),
+                "{variant:?}: selected resting radio must keep its field border transparent"
+            );
+
+            let unsel_idle = circle_quads(&idle, unselected_row);
+            assert!(
+                unsel_idle
+                    .iter()
+                    .any(|q| q.background.as_solid().is_some_and(|c| same_hsla(c, rest_bg))),
+                "{variant:?}: unselected resting radio must fill with the variant control background"
+            );
+            assert!(
+                unsel_idle
+                    .iter()
+                    .any(|q| q.border_widths.top.0 > 0. && same_hsla(q.border_color, field_border)),
+                "{variant:?}: unselected resting radio must paint `field.border`"
+            );
+
+            // 2. Hovering an unselected enabled option swaps both fill and border.
+            vcx.simulate_mouse_move(unselected_row.center(), None, gpui::Modifiers::none());
+            let unsel_hovered = circle_quads(&painted_quads(vcx), unselected_row);
+            assert!(
+                unsel_hovered.iter().any(|q| q
+                    .background
+                    .as_solid()
+                    .is_some_and(|c| same_hsla(c, hover_bg))),
+                "{variant:?}: hovering unselected radio must paint variant hover fill"
+            );
+            assert!(
+                unsel_hovered
+                    .iter()
+                    .any(|q| q.border_widths.top.0 > 0. && same_hsla(q.border_color, border_hover)),
+                "{variant:?}: hovering unselected radio must paint `field.border_hover()`"
+            );
+
+            // 3. Hovering a selected enabled option keeps accent fill and only updates the border.
+            vcx.simulate_mouse_move(selected_row.center(), None, gpui::Modifiers::none());
+            let sel_hovered = circle_quads(&painted_quads(vcx), selected_row);
+            assert!(
+                sel_hovered.iter().any(|q| q
+                    .background
+                    .as_solid()
+                    .is_some_and(|c| same_hsla(c, colors.accent.color))),
+                "{variant:?}: hovering selected radio must keep its accent fill"
+            );
+            assert!(
+                !sel_hovered.iter().any(|q| q
+                    .background
+                    .as_solid()
+                    .is_some_and(|c| same_hsla(c, hover_bg))),
+                "{variant:?}: hovering selected radio must not replace accent with `hover_bg`"
+            );
+            assert!(
+                sel_hovered
+                    .iter()
+                    .any(|q| q.border_widths.top.0 > 0. && same_hsla(q.border_color, border_hover)),
+                "{variant:?}: hovering selected radio must paint `field.border_hover()`"
+            );
+
+            // 4. Hovering a disabled option changes neither fill nor border.
+            vcx.simulate_mouse_move(disabled_row.center(), None, gpui::Modifiers::none());
+            let dis_hovered = circle_quads(&painted_quads(vcx), disabled_row);
+            assert!(
+                dis_hovered.iter().any(|q| q
+                    .background
+                    .as_solid()
+                    .is_some_and(|c| same_hsla(c, rest_bg.opacity(dim)))),
+                "{variant:?}: hovering disabled radio must keep its dimmed resting fill"
+            );
+            assert!(
+                !dis_hovered.iter().any(|q| {
+                    q.background.as_solid().is_some_and(|c| {
+                        same_hsla(c, hover_bg) || same_hsla(c, hover_bg.opacity(dim))
+                    })
+                }),
+                "{variant:?}: disabled radio must never paint hover fill"
+            );
+            assert!(
+                !dis_hovered.iter().any(|q| {
+                    q.border_widths.top.0 > 0.
+                        && (same_hsla(q.border_color, border_hover)
+                            || same_hsla(q.border_color, border_hover.opacity(dim)))
+                }),
+                "{variant:?}: disabled radio must never paint hover border"
+            );
+        }
     }
 }
 

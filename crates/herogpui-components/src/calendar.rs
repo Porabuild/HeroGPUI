@@ -1965,8 +1965,10 @@ impl RenderOnce for Calendar {
                     let own = year_picker_own.clone();
                     let opener = year_trigger_index.clone();
                     let open = year_picker_open;
+                    let selector = key.clone();
                     let trigger = gpui::div()
                         .id(gpui::ElementId::Name(key.into()))
+                        .debug_selector(move || selector)
                         .when(!self.is_disabled && !self.inert, |trigger| trigger.track_focus(focus))
                         .flex()
                         .items_center()
@@ -2045,8 +2047,10 @@ impl RenderOnce for Calendar {
                     let open = year_picker_open;
                     let own = year_picker_own.clone();
                     let opener = year_trigger_index.clone();
+                    let selector = key.clone();
                     let trigger = gpui::div()
                         .id(gpui::ElementId::Name(key.into()))
+                        .debug_selector(move || selector)
                         .when(!self.is_disabled && !self.inert, |trigger| trigger.track_focus(focus))
                         .flex()
                         .items_center()
@@ -2805,29 +2809,79 @@ mod tests {
         }
     }
 
-    // Category (b), kept as a ratcheted source pin: the year-picker trigger
-    // carries no debug selector and no hover rule, so neither "hovers nothing"
-    // nor "one rotated asset" has an observable handle short of adding test
-    // hooks to the paint path.
-    #[test]
-    fn the_year_picker_trigger_hovers_nothing_and_rotates_one_down_chevron() {
-        let source = include_str!("calendar.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            !source.contains("colors.default.soft_hover()"),
-            "the year-picker trigger must not invent a hover background"
-        );
-        assert_eq!(
-            source.matches(".path(icons::CHEVRON_DOWN)").count(),
-            2,
-            "open and closed states must reuse one down-chevron asset"
-        );
-        assert!(
-            !source.contains("icons::CHEVRON_UP"),
-            "the year picker must rotate one asset instead of swapping glyphs"
-        );
+    /// `.calendar-year-picker__trigger` hovers nothing (only focus and open
+    /// state recolour it) and rotates one down-chevron through 90 degrees over
+    /// 150ms on `--ease-out`, in both the uncontrolled and callback paths.
+    #[gpui::test]
+    fn the_year_picker_trigger_hovers_nothing_and_rotates_one_down_chevron(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use crate::test_probe::{painted_quads, render_in};
+
+        for with_handler in [false, true] {
+            for open in [false, true] {
+                let state = cx.new(|cx| CalendarState::new(cx));
+                let base = format!("cal-{}", state.entity_id().as_u64());
+                let (rendered, window) = render_in(cx, move |_, _| {
+                    let cal = Calendar::new(state.clone()).default_year_picker_open(open);
+                    let cal = if with_handler {
+                        cal.on_year_picker_open_change(|_, _, _| {})
+                    } else {
+                        cal
+                    };
+                    cal.into_any_element()
+                });
+                let turn = rendered.indicator("year-picker-indicator");
+                assert_eq!(
+                    turn.expanded, open,
+                    "with_handler={with_handler} open={open}: indicator pose"
+                );
+                assert_eq!(turn.duration_ms, crate::anim::YEAR_PICKER_INDICATOR_MS);
+                assert!(
+                    (turn.angle - crate::anim::YEAR_PICKER_INDICATOR_ANGLE).abs() < 1e-6,
+                    "year-picker chevron must rotate through one quarter turn"
+                );
+                assert!(turn.ease_out, "year-picker indicator uses --ease-out");
+                assert!(
+                    !rendered.has_fade("heading") && !rendered.has_fade("year"),
+                    "the year-picker trigger must not register a hover fade"
+                );
+
+                let heading_key: &'static str =
+                    Box::leak(format!("{base}-heading0").into_boxed_str());
+                let trigger_center = window
+                    .debug_bounds(heading_key)
+                    .unwrap_or_else(|| panic!("year-picker trigger {heading_key} must lay out"))
+                    .center();
+                let colors = window.update(|_, cx| cx.colors().clone());
+                assert!(
+                    !hover_adds_fill(window, trigger_center, colors.default.soft_hover()),
+                    "the year-picker trigger must not hover `default-soft-hover`"
+                );
+                assert!(
+                    !hover_adds_fill(window, trigger_center, colors.default.color),
+                    "the year-picker trigger must not hover `bg-default`"
+                );
+                window.simulate_mouse_move(
+                    gpui::point(px(-100.), px(-100.)),
+                    None,
+                    gpui::Modifiers::none(),
+                );
+                let rest_fills: Vec<_> = painted_quads(window)
+                    .into_iter()
+                    .filter_map(|q| q.background.as_solid())
+                    .collect();
+                window.simulate_mouse_move(trigger_center, None, gpui::Modifiers::none());
+                let hovered_fills: Vec<_> = painted_quads(window)
+                    .into_iter()
+                    .filter_map(|q| q.background.as_solid())
+                    .collect();
+                assert_eq!(
+                    hovered_fills, rest_fills,
+                    "with_handler={with_handler} open={open}: hovering the year-picker trigger must paint no new fill"
+                );
+            }
+        }
     }
 }
 

@@ -9,7 +9,6 @@
 //! These tests drive those contracts through gpui's real headless hit testing.
 
 use crate::harness;
-use crate::source_scan;
 
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
@@ -19,7 +18,7 @@ use gpui::{
 };
 use herogpui_components::{
     Button, ColorArea, ColorAreaThumbState, ColorChannel, ColorField, ColorSlider,
-    ColorSliderThumbState, ColorSpace, Form, FormData, InputState, PickerColor,
+    ColorSliderThumbState, ColorSpace, ColorSwatch, Form, FormData, InputState, PickerColor,
 };
 use herogpui_core::Orientation;
 
@@ -1752,15 +1751,67 @@ fn color_text_metrics_do_not_inherit_host_leading(cx: &mut TestAppContext) {
 }
 
 /// HeroUI's `colorName` must replace the generated hex accessible name on a
-/// named swatch. The headless platform does not activate AccessKit, so the
-/// source contract is the observable proof for this accessibility-only path.
-#[test]
-fn color_swatch_color_name_overrides_hex_accessible_name() {
-    let source = source_scan::component_src("color_picker/swatch.rs");
-    assert!(source.contains("color_name: Option<SharedString>"));
-    assert!(source.contains("pub fn color_name"));
-    assert!(source.contains("SharedString::from(self.color.to_hex())"));
-    assert!(source.contains("a11y::Name::labelled(accessible_name)"));
+/// named swatch, compose before `aria_label`, fall back to hex when empty, and
+/// announce `"Transparent"` at zero alpha in the active AccessKit tree.
+#[gpui::test]
+fn color_swatch_color_name_overrides_hex_accessible_name(cx: &mut TestAppContext) {
+    let color = PickerColor::from_hex("#0485F7").unwrap();
+    let hex = color.to_hex();
+    let vcx = open_host(cx, move || {
+        gpui::div()
+            .flex()
+            .gap(px(8.))
+            .child(ColorSwatch::new(color).id("swatch-hex"))
+            .child(
+                ColorSwatch::new(color)
+                    .id("swatch-empty-name")
+                    .color_name(""),
+            )
+            .child(
+                ColorSwatch::new(color)
+                    .id("swatch-named")
+                    .color_name("Ocean Blue"),
+            )
+            .child(
+                ColorSwatch::new(color)
+                    .id("swatch-purpose")
+                    .color_name("Ocean Blue")
+                    .aria_label("Primary brand color"),
+            )
+            .child(ColorSwatch::new(color.with_alpha(0.)).id("swatch-transparent"))
+            .into_any_element()
+    });
+    vcx.simulate_accessibility_activation();
+
+    let tree: serde_json::Value = vcx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        serde_json::from_str(&window.debug_a11y_tree_json().expect("active tree")).unwrap()
+    });
+    let nodes = tree["nodes"].as_object().expect("nodes object");
+    for (id, expected_label) in [
+        ("swatch-hex", hex.as_str()),
+        ("swatch-empty-name", hex.as_str()),
+        ("swatch-named", "Ocean Blue"),
+        ("swatch-purpose", "Ocean Blue, Primary brand color"),
+        ("swatch-transparent", "Transparent"),
+    ] {
+        let needle = format!("Name({id:?})");
+        let matched: Vec<_> = nodes
+            .values()
+            .filter(|n| n["element_id"].as_str() == Some(needle.as_str()))
+            .collect();
+        assert_eq!(matched.len(), 1, "{id}: expected one AccessKit node");
+        assert_eq!(
+            matched[0]["aria"]["role"].as_str(),
+            Some("Image"),
+            "{id}: swatch must expose Image role"
+        );
+        assert_eq!(
+            matched[0]["aria"]["label"].as_str(),
+            Some(expected_label),
+            "{id}: swatch accessible name must match"
+        );
+    }
 }
 
 #[gpui::test]
@@ -2176,7 +2227,7 @@ fn color_swatch_inset_does_not_shrink_the_fill(cx: &mut TestAppContext) {
         gpui::div()
             .flex()
             .items_start()
-            .child(herogpui_components::ColorSwatch::new(color))
+            .child(ColorSwatch::new(color))
             .into_any_element()
     });
     let scene = harness::painted(cx);
