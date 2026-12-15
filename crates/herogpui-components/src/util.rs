@@ -3005,6 +3005,324 @@ mod overlay_stack_tests {
     }
 }
 
+/// Model-based check of the overlay stack: random operation sequences are run
+/// through the real `overlay_scope` in two test windows and compared, after every
+/// step, with a small pure model of what each window's stack should answer.
+#[cfg(test)]
+mod overlay_stack_model {
+    use super::*;
+    use gpui::AppContext as _;
+    use proptest::prelude::*;
+    use std::{cell::RefCell, collections::BTreeMap, rc::Rc, time::Duration};
+
+    const WINDOWS: usize = 2;
+    const KEYS: usize = 3;
+    type Slot = (usize, usize);
+
+    #[derive(Clone, Copy, Debug)]
+    enum Op {
+        /// Mount (if needed) and open an overlay; re-opens an exiting or closed one.
+        Open(usize, usize),
+        /// Begin the exit of a mounted overlay.
+        Close(usize, usize),
+        /// Let every exit timer run out.
+        FinishExits,
+        /// Drop the overlay from the tree, so its registration is released.
+        Unmount(usize, usize),
+        /// Register a captured-escape handler on a mounted overlay.
+        CaptureEscape(usize, usize),
+        /// Dispatch the document-level Escape in one window.
+        Escape(usize),
+    }
+
+    fn op() -> impl Strategy<Value = Op> {
+        let w = 0..WINDOWS;
+        let k = 0..KEYS;
+        prop_oneof![
+            4 => (w.clone(), k.clone()).prop_map(|(w, k)| Op::Open(w, k)),
+            3 => (w.clone(), k.clone()).prop_map(|(w, k)| Op::Close(w, k)),
+            1 => Just(Op::FinishExits),
+            2 => (w.clone(), k.clone()).prop_map(|(w, k)| Op::Unmount(w, k)),
+            2 => (w.clone(), k).prop_map(|(w, k)| Op::CaptureEscape(w, k)),
+            2 => w.prop_map(Op::Escape),
+        ]
+    }
+
+    /// What the abstract model remembers about one mounted overlay.
+    #[derive(Clone, Copy)]
+    struct Model {
+        order: u64,
+        phase: OverlayPhase,
+        capture: bool,
+    }
+
+    #[derive(Default)]
+    struct Abstract {
+        slots: BTreeMap<Slot, Model>,
+        next_order: u64,
+    }
+
+    impl Abstract {
+        /// The newest open registration in a window, optionally only capturing ones.
+        fn newest_open(&self, window: usize, capturing: bool) -> Option<Slot> {
+            self.slots
+                .iter()
+                .filter(|((w, _), m)| {
+                    *w == window && m.phase == OverlayPhase::Open && (!capturing || m.capture)
+                })
+                .max_by_key(|(_, m)| m.order)
+                .map(|(slot, _)| *slot)
+        }
+    }
+
+    /// The shared description the host windows render from.
+    #[derive(Default)]
+    struct Desired {
+        /// `Some(is_open)` while the overlay is in the tree.
+        mounted: BTreeMap<Slot, bool>,
+        tokens: BTreeMap<Slot, OverlayToken>,
+    }
+
+    struct Host {
+        window: usize,
+        desired: Rc<RefCell<Desired>>,
+    }
+
+    impl gpui::Render for Host {
+        fn render(
+            &mut self,
+            window: &mut gpui::Window,
+            cx: &mut gpui::Context<'_, Self>,
+        ) -> impl gpui::IntoElement {
+            let mounted: Vec<(Slot, bool)> = self
+                .desired
+                .borrow()
+                .mounted
+                .iter()
+                .filter(|((w, _), _)| *w == self.window)
+                .map(|(slot, open)| (*slot, *open))
+                .collect();
+            for ((w, k), open) in mounted {
+                let (_, token) = overlay_scope(window, cx, format!("overlay-{k}"), open, true);
+                self.desired.borrow_mut().tokens.insert((w, k), token);
+            }
+            gpui::div()
+        }
+    }
+
+    struct Harness {
+        cx: gpui::TestAppContext,
+        windows: Vec<gpui::AnyWindowHandle>,
+        desired: Rc<RefCell<Desired>>,
+        escaped: Rc<RefCell<Vec<Slot>>>,
+        model: Abstract,
+        stale: Vec<OverlayToken>,
+    }
+
+    impl Harness {
+        fn new(dispatcher: gpui::TestDispatcher) -> Self {
+            let mut cx = gpui::TestAppContext::build(dispatcher, None);
+            cx.update(herogpui_theme::ThemeProvider::init);
+            let desired = Rc::new(RefCell::new(Desired::default()));
+            let windows = (0..WINDOWS)
+                .map(|window| {
+                    let desired = desired.clone();
+                    cx.add_window(move |_, _| Host { window, desired }).into()
+                })
+                .collect();
+            Self {
+                cx,
+                windows,
+                desired,
+                escaped: Rc::default(),
+                model: Abstract::default(),
+                stale: Vec::new(),
+            }
+        }
+
+        /// Redraws every window; twice, so a released registration is gone.
+        fn draw(&mut self) {
+            for _ in 0..2 {
+                for handle in &self.windows {
+                    self.cx
+                        .update(|cx| {
+                            cx.update_window(*handle, |_, window, cx| {
+                                window.refresh();
+                                window.draw(cx).clear(cx);
+                            })
+                        })
+                        .unwrap();
+                }
+            }
+        }
+
+        fn topmost(&mut self, token: &OverlayToken) -> bool {
+            self.cx.update(|cx| is_topmost(token, cx))
+        }
+
+        fn apply(&mut self, op: Op) {
+            match op {
+                Op::Open(w, k) => {
+                    self.desired.borrow_mut().mounted.insert((w, k), true);
+                    let next = self.model.next_order + 1;
+                    let slot = self.model.slots.entry((w, k)).or_insert(Model {
+                        order: 0,
+                        phase: OverlayPhase::Closed,
+                        capture: false,
+                    });
+                    if slot.phase != OverlayPhase::Open {
+                        slot.order = next;
+                        slot.phase = OverlayPhase::Open;
+                        self.model.next_order = next;
+                    }
+                }
+                Op::Close(w, k) => {
+                    if let Some(slot) = self.model.slots.get_mut(&(w, k)) {
+                        self.desired.borrow_mut().mounted.insert((w, k), false);
+                        if slot.phase == OverlayPhase::Open {
+                            slot.phase = OverlayPhase::Exiting;
+                        }
+                    }
+                }
+                Op::FinishExits => {
+                    self.cx.executor().advance_clock(Duration::from_millis(500));
+                    self.cx.run_until_parked();
+                    for slot in self.model.slots.values_mut() {
+                        if slot.phase == OverlayPhase::Exiting {
+                            slot.phase = OverlayPhase::Closed;
+                        }
+                    }
+                }
+                Op::Unmount(w, k) => {
+                    if self.model.slots.remove(&(w, k)).is_some() {
+                        let mut desired = self.desired.borrow_mut();
+                        desired.mounted.remove(&(w, k));
+                        self.stale.extend(desired.tokens.remove(&(w, k)));
+                    }
+                }
+                Op::CaptureEscape(w, k) => {
+                    if let Some(slot) = self.model.slots.get_mut(&(w, k)) {
+                        slot.capture = true;
+                        let token = self.desired.borrow().tokens[&(w, k)].clone();
+                        let escaped = self.escaped.clone();
+                        self.cx.update(|cx| {
+                            capture_escape(
+                                &token,
+                                move |_, _| {
+                                    escaped.borrow_mut().push((w, k));
+                                    DismissResult::Handled
+                                },
+                                cx,
+                            );
+                        });
+                    }
+                }
+                Op::Escape(w) => {
+                    self.escaped.borrow_mut().clear();
+                    let handled = self
+                        .cx
+                        .update(|cx| {
+                            cx.update_window(self.windows[w], |_, window, cx| {
+                                dismiss_captured_escape(window, cx)
+                            })
+                        })
+                        .unwrap();
+                    let expected = self.model.newest_open(w, true);
+                    assert_eq!(
+                        self.escaped.borrow().as_slice(),
+                        expected.as_slice(),
+                        "the captured Escape handler must be the newest open capturing one in window {w}"
+                    );
+                    assert_eq!(handled, expected.is_some());
+                }
+            }
+            self.draw();
+        }
+
+        fn check(&mut self) {
+            for w in 0..WINDOWS {
+                let expected = self.model.newest_open(w, false);
+                let tokens: Vec<(Slot, OverlayToken)> = self
+                    .desired
+                    .borrow()
+                    .tokens
+                    .iter()
+                    .filter(|((tw, _), _)| *tw == w)
+                    .map(|(slot, token)| (*slot, token.clone()))
+                    .collect();
+                let topmost: Vec<Slot> = tokens
+                    .iter()
+                    .filter(|(_, token)| self.topmost(token))
+                    .map(|(slot, _)| *slot)
+                    .collect();
+                assert_eq!(
+                    topmost.as_slice(),
+                    expected.as_slice(),
+                    "window {w}: exactly the newest open registration is topmost"
+                );
+            }
+            for token in self.stale.clone() {
+                assert!(!self.topmost(&token), "a released token must be inert");
+            }
+            // Pruning drops exactly the registrations that are no longer open and live.
+            let mut orders: Vec<u64> = self.cx.update(|cx| {
+                cx.try_global::<OverlayStack>()
+                    .into_iter()
+                    .flat_map(|stack| stack.entries.iter())
+                    .filter_map(|entry| entry.upgrade())
+                    .map(|entry| entry.read(cx).order)
+                    .collect()
+            });
+            orders.sort_unstable();
+            let mut open: Vec<u64> = self
+                .model
+                .slots
+                .values()
+                .filter(|m| m.phase == OverlayPhase::Open)
+                .map(|m| m.order)
+                .collect();
+            open.sort_unstable();
+            assert_eq!(
+                orders, open,
+                "the stack holds every open live entry and no other"
+            );
+        }
+    }
+
+    fn run(ops: Vec<Op>) -> Result<(), String> {
+        gpui::run_test_once(
+            0,
+            Box::new(move |dispatcher| {
+                let mut harness = Harness::new(dispatcher);
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    for op in &ops {
+                        harness.apply(*op);
+                        harness.check();
+                    }
+                }))
+                .map_err(|payload| {
+                    payload
+                        .downcast_ref::<String>()
+                        .cloned()
+                        .or_else(|| payload.downcast_ref::<&str>().map(|s| (*s).to_owned()))
+                        .unwrap_or_default()
+                })
+            }),
+        )
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(256))]
+
+        #[test]
+        fn overlay_stack_matches_the_abstract_model(
+            ops in proptest::collection::vec(op(), 0..40)
+        ) {
+            prop_assert_eq!(run(ops), Ok(()));
+        }
+    }
+}
+
 #[cfg(test)]
 mod focus_ring_overlay_tests {
     use super::*;
