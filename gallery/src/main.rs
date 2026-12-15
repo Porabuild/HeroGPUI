@@ -157,7 +157,23 @@ fn setup(cx: &mut App, theme: herogpui_theme::Theme, reduce_motion: bool) -> (f3
     (w, h)
 }
 
+/// One JSON line naming the source tree this binary was built from, so a
+/// driver can refuse an image built in a different checkout.
+fn build_info() -> String {
+    serde_json::json!({
+        "source_dir": env!("CARGO_MANIFEST_DIR"),
+        "version": env!("CARGO_PKG_VERSION"),
+        "debug_assertions": cfg!(debug_assertions),
+    })
+    .to_string()
+}
+
 fn main() {
+    // Answer before any platform or window initialization.
+    if std::env::args().skip(1).any(|arg| arg == "--build-info") {
+        println!("{}", build_info());
+        return;
+    }
     let page = initial_page();
     let theme = initial_theme();
     let reduce_motion =
@@ -236,7 +252,16 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::reduce_motion_requested;
+    use super::{build_info, reduce_motion_requested};
+
+    #[test]
+    fn build_info_names_this_source_tree() {
+        let info: serde_json::Value = serde_json::from_str(&build_info()).unwrap();
+        let dir = std::path::Path::new(info["source_dir"].as_str().unwrap());
+        assert!(dir.join("src").join("main.rs").is_file());
+        assert_eq!(info["version"], env!("CARGO_PKG_VERSION"));
+        assert!(info["debug_assertions"].is_boolean());
+    }
 
     #[test]
     fn the_reduce_motion_variable_keeps_its_0_12_meaning() {

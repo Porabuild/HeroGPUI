@@ -10,12 +10,15 @@
 #   .\.shots\batch.ps1 -Steps @(
 #       @{ page = 'Table';      section = 'Sorting'; do = 'click:353,387 key:enter' }
 #       @{ page = 'Text Field'; section = 'Usage';   do = 'click:400,410 type:hello' }
-#       @{ page = 'Calendar';   out = 'E:\work\HeroGPUI\.shots\calendar-v3.png' }
+#       @{ page = 'Calendar';   out = '.shots\calendar-v3.png' }
 #   )
 #
 # Each step is a hashtable: page, section, specimen, do, out, theme (light/dark), overlays
 # (0/1), reset (0/1), preview (gallery/component), motion (full/reduce),
-# wheelat (x,y), settle (ms). Omitted section, theme and overlays reset to their
+# wheelat (x,y), settle (ms), state (path for the painted-control JSON dump).
+# A `do` that names an `@id` target or a modifier chord (`key:shift+tab`,
+# `key:ctrl+a`) runs through the gallery's own `input=` request; plain
+# coordinate steps are posted as Win32 input. Omitted section, theme and overlays reset to their
 # defaults; page, preview and motion are retained. reset=1 replaces demo state.
 # `out` defaults to `.shots/~batch-<n>.png`. `wheelat` selects the client
 # point for `wheel:N` steps, which a short window would otherwise clip;
@@ -33,7 +36,9 @@ param(
     [switch]$Quiet,
     # Save the client area only — catalog tiles should not include the
     # Windows title bar that PrintWindow otherwise captures.
-    [switch]$ClientOnly
+    [switch]$ClientOnly,
+    # Run a launcher whose build stamp no longer matches the tree (warns).
+    [switch]$AllowStale
 )
 
 . (Join-Path $PSScriptRoot "control.ps1")
@@ -49,6 +54,7 @@ public class Batch {
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hh, uint flags);
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
     public struct RECT { public int Left, Top, Right, Bottom; }
     public struct POINT { public int X, Y; }
 }
@@ -181,9 +187,9 @@ try {
         $Height = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height
     }
 
-    $repo = Split-Path $PSScriptRoot -Parent
+    $repo = Get-GalleryRepo
     $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = Join-Path $repo "target\debug\herogpui-gallery.exe"
+    $psi.FileName = Assert-GalleryLauncher -AllowStale:$AllowStale
     $psi.WorkingDirectory = $repo
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
@@ -263,11 +269,38 @@ try {
                 $at = ("$($step.wheelat)").Split(',')
                 $wheelX = [int]$at[0]; $wheelY = [int]$at[1]
             }
-            Invoke-Step $h $step.do $wheelX $wheelY
+            if (Test-GalleryNeedsControlInput $step.do) {
+                # An `@id` target or a modifier chord: posted Win32 input can do
+                # neither, so the gallery dispatches the steps itself.
+                $scale = [Batch]::GetDpiForWindow($h) / 96.0
+                if ($scale -le 0) { $scale = 1.0 }
+                $inputText = ConvertTo-GalleryInput -Do $step.do -OffX $script:offX -OffY $script:offY `
+                    -Scale $scale -WheelX $wheelX -WheelY $wheelY
+                $inputSeq = "$n.input"
+                Write-GalleryControl -Path $control -Lines @("seq=$inputSeq", "input=$inputText")
+                $inputResult = Wait-GalleryControl -Process $p -Path $control -Sequence $inputSeq -TimeoutMs 60000
+                if (-not $inputResult.ok) {
+                    $failed += "$($step.page) $($step.section) (input: $($inputResult.error))"
+                    continue
+                }
+            } else {
+                Invoke-Step $h $step.do $wheelX $wheelY
+            }
         }
         if ($step.settle) {
             # A small settle can catch a short exit animation before capture.
             Start-Sleep -Milliseconds ([int]$step.settle)
+        }
+        if ($step.state) {
+            # `state='<path>'` saves the painted-control dump (see gallery.md).
+            $stateSeq = "$n.state"
+            Write-GalleryControl -Path $control -Lines @("seq=$stateSeq", "state=1")
+            $stateResult = Wait-GalleryControl -Process $p -Path $control -Sequence $stateSeq
+            if (-not $stateResult.ok) {
+                $failed += "$($step.page) $($step.section) (state: $($stateResult.error))"
+                continue
+            }
+            Copy-Item ([System.IO.Path]::ChangeExtension($control, '.state.json')) $step.state -Force
         }
 
         if (-not $NoShot) {
@@ -313,7 +346,7 @@ try {
         }
     } finally {
         if ($p) { $p.Dispose() }
-        Remove-Item $control, $ack, $errorPath -ErrorAction SilentlyContinue
+        Remove-Item $control, $ack, $errorPath, ([System.IO.Path]::ChangeExtension($control, '.state.json')) -ErrorAction SilentlyContinue
     }
 }
 Write-Host ("{0} steps in {1:N1}s ({2:N2}s each)" -f $Steps.Count, $sw.Elapsed.TotalSeconds,

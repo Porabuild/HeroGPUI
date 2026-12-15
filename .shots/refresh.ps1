@@ -12,10 +12,13 @@ param(
     [string[]]$Pages = @(),
     [switch]$Overlays,
     [switch]$Dark,
-    [string]$OutDir = "E:\work\HeroGPUI\.shots"
+    [string]$OutDir = (Join-Path $PSScriptRoot "."),
+    [switch]$AllowStale
 )
 
-$metadata = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+$repo = Split-Path $PSScriptRoot -Parent
+
+$metadata = cargo metadata --manifest-path (Join-Path $repo 'Cargo.toml') --no-deps --format-version 1 | ConvertFrom-Json
 $workspaceVersion = ($metadata.packages | Where-Object name -eq "herogpui-gallery").version
 $currentVersionPage = "v$workspaceVersion"
 $all = @(
@@ -52,4 +55,4 @@ $steps = foreach ($page in $wanted) {
     $step
 }
 
-& "E:\work\HeroGPUI\.shots\batch.ps1" -Steps $steps
+& (Join-Path $PSScriptRoot "batch.ps1") -Steps $steps -AllowStale:$AllowStale

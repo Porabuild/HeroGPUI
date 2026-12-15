@@ -10,9 +10,12 @@
 #   .\.shots\drive.ps1 -Page "Text Field" -Do "click:90,60 type:hello key:tab"
 #
 # What a posted message *cannot* do is carry a modifier: Windows keeps the
-# shift/ctrl state for real input and gpui asks it, so a capital, a shifted
-# symbol and a chord (`ctrl+a`) still need `capture2.ps1`, which injects real
-# input and therefore needs the foreground.
+# shift/ctrl state for real input and gpui asks it. A step list that uses a
+# modifier chord (`key:shift+tab`, `key:ctrl+a`) or an `@id` target therefore
+# goes through the gallery's own control `input=` request instead
+# (`HEROGPUI_CONTROL`, see gallery/src/control.rs), which needs no foreground
+# either. Capitals and shifted symbols typed with `type:` are still posted;
+# chord them (`key:shift+a`) when the case matters.
 #
 # Coordinates are *client* coordinates -- the same pixels as the saved PNG,
 # since the capture is the window's own bitmap.
@@ -35,6 +38,8 @@ param(
     #   type:hello       characters, one WM_CHAR each (use _ for a space)
     #   wheel:N          notches at WheelX,WheelY
     #   wait:400         milliseconds
+    #   click:@id        (also move/down/up, scroll:@id,N) the painted control
+    #                    whose element id is `id`; see docs/agents/gallery.md
     [string]$Do = "",
     [string]$Out = "",
     [int]$Width = 1200,
@@ -52,8 +57,16 @@ param(
     [int]$SettleMs = 500,
     [switch]$Dark,
     [switch]$Overlays,
-    [switch]$ReduceMotion
+    [switch]$ReduceMotion,
+    # Save the painted-control dump (`state=1`, see docs/agents/gallery.md) here.
+    [string]$State = "",
+    # Run a launcher whose build stamp no longer matches the tree (warns).
+    [switch]$AllowStale
 )
+
+. (Join-Path $PSScriptRoot "control.ps1")
+$repo = Get-GalleryRepo
+$exe = Assert-GalleryLauncher -AllowStale:$AllowStale
 
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
@@ -69,6 +82,7 @@ public class Drive {
     [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
     public struct RECT { public int Left, Top, Right, Bottom; }
     public struct POINT { public int X, Y; }
 }
@@ -183,19 +197,31 @@ function Send-Drag($h, [int]$x1, [int]$y1, [int]$x2, [int]$y2) {
 }
 
 # -- launch, parked off-screen and unfocused ---------------------------------
-$env:HEROGPUI_PAGE = $Page
-$env:HEROGPUI_SECTION = $Section
-$env:HEROGPUI_UNFOCUSED = "1"
-$env:HEROGPUI_WINDOW_SIZE = "${Width}x${Height}"
-if ($Dark) { $env:HEROGPUI_THEME = "dark" } else { $env:HEROGPUI_THEME = $null }
-if ($Overlays) { $env:HEROGPUI_OPEN_OVERLAYS = "1" } else { $env:HEROGPUI_OPEN_OVERLAYS = $null }
-if ($ReduceMotion) { $env:HEROGPUI_REDUCE_MOTION = "1" } else { $env:HEROGPUI_REDUCE_MOTION = $null }
+# Steps that need the gallery's own input (an `@id` target, a modifier chord) and
+# `-State` use a control file; plain coordinate steps are posted as Win32 input.
+$useControl = ($State -ne "") -or (Test-GalleryNeedsControlInput $Do)
+$control = Join-Path $env:TEMP "herogpui-drive-$([Guid]::NewGuid().ToString('N')).txt"
+$ack = [System.IO.Path]::ChangeExtension($control, ".ack")
+$errorPath = [System.IO.Path]::ChangeExtension($control, ".error")
+$stateFile = [System.IO.Path]::ChangeExtension($control, ".state.json")
 
+# The child's environment only; the caller's session is left alone.
 $psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName = "E:\work\HeroGPUI\target\debug\herogpui-gallery.exe"
-$psi.WorkingDirectory = "E:\work\HeroGPUI"
+$psi.FileName = $exe
+$psi.WorkingDirectory = $repo
 $psi.UseShellExecute = $false
 $psi.CreateNoWindow = $true
+foreach ($name in @('HEROGPUI_PAGE', 'HEROGPUI_SECTION', 'HEROGPUI_THEME', 'HEROGPUI_OPEN_OVERLAYS', 'HEROGPUI_REDUCE_MOTION', 'HEROGPUI_CONTROL')) {
+    [void]$psi.Environment.Remove($name)
+}
+if ($Page) { $psi.Environment['HEROGPUI_PAGE'] = $Page }
+if ($Section) { $psi.Environment['HEROGPUI_SECTION'] = $Section }
+$psi.Environment['HEROGPUI_UNFOCUSED'] = "1"
+$psi.Environment['HEROGPUI_WINDOW_SIZE'] = "${Width}x${Height}"
+if ($Dark) { $psi.Environment['HEROGPUI_THEME'] = "dark" }
+if ($Overlays) { $psi.Environment['HEROGPUI_OPEN_OVERLAYS'] = "1" }
+if ($ReduceMotion) { $psi.Environment['HEROGPUI_REDUCE_MOTION'] = "1" }
+if ($useControl) { $psi.Environment['HEROGPUI_CONTROL'] = $control }
 # `Process::Start(psi)` returns null in pwsh for a console-subsystem binary
 # launched with `CreateNoWindow`; constructing the object and calling `Start()`
 # on it always hands back something to poll.
@@ -211,7 +237,7 @@ for ($try = 0; $try -lt 20; $try++) {
     $h = $p.MainWindowHandle
     if ($h -ne [IntPtr]::Zero) { break }
 }
-if ($h -eq [IntPtr]::Zero) { Write-Host "no window"; $p.Kill(); exit 1 }
+if ($h -eq [IntPtr]::Zero) { Write-Host "no window"; $p.Kill(); $p.WaitForExit(); exit 1 }
 
 # Park it far off-screen without activating. Off-screen still renders; only
 # minimizing stops that.
@@ -229,6 +255,39 @@ $script:offX = $origin.X - $wr.Left
 $script:offY = $origin.Y - $wr.Top
 
 # -- the steps ---------------------------------------------------------------
+if ($useControl) {
+    # One request: re-apply the view, run every step in-process, dump the state.
+    $dpi = [Drive]::GetDpiForWindow($h)
+    $scale = if ($dpi -gt 0) { $dpi / 96.0 } else { 1.0 }
+    $lines = @('seq=1')
+    if ($Page) { $lines += "page=$Page" }
+    if ($Section) { $lines += "section=$Section" }
+    $lines += "theme=$(if ($Dark) { 'dark' } else { 'light' })"
+    $lines += "overlays=$(if ($Overlays) { '1' } else { '0' })"
+    if ($Do.Trim()) {
+        $inputText = ConvertTo-GalleryInput -Do $Do -OffX $script:offX -OffY $script:offY -Scale $scale `
+            -WheelX $WheelX -WheelY $WheelY
+        $lines += "input=$inputText"
+    }
+    if ($State) { $lines += 'state=1' }
+    try {
+        Write-GalleryControl -Path $control -Lines $lines
+        $result = Wait-GalleryControl -Process $p -Path $control -Sequence '1' -TimeoutMs 60000
+        if (-not $result.ok) {
+            Write-Host "control request failed: $($result.error)" -ForegroundColor Red
+            if (-not $p.HasExited) { $p.Kill() }
+            $p.WaitForExit()
+            exit 1
+        }
+        if ($State) {
+            Copy-Item $stateFile $State -Force
+            Write-Host "state -> $State"
+        }
+    } finally {
+        Remove-Item $control, $ack, $errorPath, $stateFile -ErrorAction SilentlyContinue
+    }
+    $Do = ""
+}
 foreach ($step in ($Do -split '\s+')) {
     if ($step -eq "") { continue }
     $kind, $arg = $step.Split(':', 2)
@@ -275,9 +334,10 @@ $g.Dispose()
 if ($Out -eq "") {
     $slug = ($Page -replace '[^A-Za-z0-9]', '').ToLower()
     if ($slug -eq "") { $slug = "page" }
-    $Out = "E:\work\HeroGPUI\.shots\~drive-$slug.png"
+    $Out = Join-Path $PSScriptRoot "~drive-$slug.png"
 }
 $bmp.Save($Out)
 $bmp.Dispose()
 $p.Kill()
+$p.WaitForExit()
 Write-Host "$Page$(if ($Section) { " / $Section" }) : $w x $hh -> $Out (printed=$okShot)"

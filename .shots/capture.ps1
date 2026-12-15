@@ -1,4 +1,8 @@
-param([string[]]$Pages = @(), [string]$OutDir = "E:\work\HeroGPUI\.shots")
+param([string[]]$Pages = @(), [string]$OutDir = (Join-Path $PSScriptRoot "."), [switch]$AllowStale)
+
+. (Join-Path $PSScriptRoot "control.ps1")
+$repo = Get-GalleryRepo
+$exe = Assert-GalleryLauncher -AllowStale:$AllowStale
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -15,7 +19,7 @@ public class Win {
 
 foreach ($pg in $Pages) {
     $env:HEROGPUI_PAGE = $pg
-    $p = Start-Process -FilePath "E:\work\HeroGPUI\target\debug\herogpui-gallery.exe" -PassThru -WorkingDirectory "E:\work\HeroGPUI"
+    $p = Start-Process -FilePath $exe -PassThru -WorkingDirectory $repo
     $ok = $false
     for ($try = 0; $try -lt 20 -and -not $ok; $try++) {
         Start-Sleep -Milliseconds 700

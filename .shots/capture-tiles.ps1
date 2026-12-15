@@ -9,7 +9,8 @@
 param(
     [string]$PageList = "",
     [int]$Width = 640,
-    [int]$Height = 400
+    [int]$Height = 400,
+    [switch]$AllowStale
 )
 
 $ErrorActionPreference = "Stop"
@@ -70,7 +71,7 @@ if ($steps.Count -eq 0) { throw "no catalog pages matched" }
 
 $env:HEROGPUI_PREVIEW = "component"
 try {
-    & (Join-Path $PSScriptRoot "batch.ps1") -Width $Width -Height $Height -ClientOnly -Steps $steps
+    & (Join-Path $PSScriptRoot "batch.ps1") -Width $Width -Height $Height -ClientOnly -Steps $steps -AllowStale:$AllowStale
 } finally {
     Remove-Item Env:HEROGPUI_PREVIEW -ErrorAction SilentlyContinue
 }
