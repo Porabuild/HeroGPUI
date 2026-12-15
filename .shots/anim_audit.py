@@ -264,8 +264,9 @@ def check_switch_motion():
     )
     got_track_ms = re.search(r'const TRACK_TRANSITION_MS:\s*u64\s*=\s*(\d+)', src)
     got_track_curve = re.search(
-        r'"track-background"\s*,\s*TRACK_TRANSITION_MS\s*,\s*'
-        r'crate::anim::Curve::(\w+)',
+        r'animation_key:\s*"track-background"\s*,\s*'
+        r'duration_ms:\s*TRACK_TRANSITION_MS\s*,\s*'
+        r'curve:\s*crate::anim::Curve::(\w+)',
         src,
         re.S,
     )
@@ -277,8 +278,9 @@ def check_switch_motion():
         re.S,
     )
     got_thumb_color_ms = re.search(
-        r'"thumb-background"\s*,\s*THUMB_COLOR_TRANSITION_MS\s*,\s*'
-        r'crate::anim::Curve::(\w+)',
+        r'animation_key:\s*"thumb-background"\s*,\s*'
+        r'duration_ms:\s*THUMB_COLOR_TRANSITION_MS\s*,\s*'
+        r'curve:\s*crate::anim::Curve::(\w+)',
         src,
         re.S,
     )

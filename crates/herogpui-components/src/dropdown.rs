@@ -1726,10 +1726,12 @@ impl RenderOnce for Menu {
             panel,
             &base_id,
             zoom,
-            !self.exiting,
-            crate::anim::Motion::POPOVER_IN,
-            crate::anim::Motion::LIST_OUT,
-            !self.animate_entry,
+            crate::anim::ReversibleZoom {
+                open: !self.exiting,
+                enter: crate::anim::Motion::POPOVER_IN,
+                exit: crate::anim::Motion::LIST_OUT,
+                instant_entry: !self.animate_entry,
+            },
             window,
             cx,
         );

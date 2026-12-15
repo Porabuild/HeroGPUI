@@ -178,20 +178,28 @@ fn thumb_motion(
     }
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one parameter per motion track channel"
-)]
-fn color_motion(
-    id: &gpui::ElementId,
-    target: gpui::Hsla,
+/// One colour track's keyed-state slot, animation slot and timing.
+#[derive(Clone, Copy)]
+struct ColorTrack {
     state_key: &'static str,
     animation_key: &'static str,
     duration_ms: u64,
     curve: crate::anim::Curve,
+}
+
+fn color_motion(
+    id: &gpui::ElementId,
+    target: gpui::Hsla,
+    track: ColorTrack,
     window: &mut Window,
     cx: &mut App,
 ) -> TrackMotionFrame {
+    let ColorTrack {
+        state_key,
+        animation_key,
+        duration_ms,
+        curve,
+    } = track;
     let state = element_id::keyed_state(window, cx, id, state_key, |_, _| TrackMotion {
         target,
         generation: 0,
@@ -234,10 +242,12 @@ fn track_motion(
     color_motion(
         id,
         target,
-        "track-motion",
-        "track-background",
-        TRACK_TRANSITION_MS,
-        crate::anim::Curve::Smooth,
+        ColorTrack {
+            state_key: "track-motion",
+            animation_key: "track-background",
+            duration_ms: TRACK_TRANSITION_MS,
+            curve: crate::anim::Curve::Smooth,
+        },
         window,
         cx,
     )
@@ -252,10 +262,12 @@ fn thumb_color_motion(
     color_motion(
         id,
         target,
-        "thumb-color-motion",
-        "thumb-background",
-        THUMB_COLOR_TRANSITION_MS,
-        crate::anim::Curve::Out,
+        ColorTrack {
+            state_key: "thumb-color-motion",
+            animation_key: "thumb-background",
+            duration_ms: THUMB_COLOR_TRANSITION_MS,
+            curve: crate::anim::Curve::Out,
+        },
         window,
         cx,
     )

@@ -1104,14 +1104,16 @@ impl RenderOnce for Button {
         // listener or a competing `.active` background.
         if let Some(colors) = fade {
             let edge = self.group_edge;
-            el = crate::anim::hover_fade_with_press(
+            el = crate::anim::hover_fade(
                 el,
                 element_id::scoped(&self.id, "fade"),
-                colors,
-                pressed_bg,
-                interaction
-                    .as_ref()
-                    .expect("a button always creates its interaction slot"),
+                crate::anim::HoverFadeSpec::new(colors)
+                    .pressed(pressed_bg)
+                    .interaction(Some(
+                        interaction
+                            .as_ref()
+                            .expect("a button always creates its interaction slot"),
+                    )),
                 move |fill| {
                     util::round_sx_corners(group_radius_any(fill, edge, radius), &sx_corners)
                 },

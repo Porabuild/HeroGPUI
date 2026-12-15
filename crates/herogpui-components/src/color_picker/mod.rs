@@ -752,6 +752,14 @@ fn report_color_change(
     }
 }
 
+/// The colour a pointer drag edits: the value being dragged from and the
+/// colour space its channels are read and written in.
+#[derive(Clone, Copy)]
+struct DragColor {
+    current: PickerColor,
+    color_space: ColorSpace,
+}
+
 #[derive(Clone, Copy)]
 struct ColorThumbAnchor {
     start_x_norm: f32,

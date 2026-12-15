@@ -1419,17 +1419,15 @@ impl Autocomplete {
                 // `ease-smooth` curve; while the nested clear affordance is
                 // hovered, suppress the parent endpoint just like v3's
                 // `:not(:has(.autocomplete__clear-button:hover))` rule.
-                field = crate::anim::hover_fade_with_duration_and_easing_suppressed(
+                field = crate::anim::hover_fade(
                     field,
                     element_id::scoped(base_id, "trigger-hover-fade"),
-                    (idle_bg, hover_bg),
-                    None,
-                    None,
-                    (!clear_hovered).then_some(hover_border),
-                    clear_hovered,
+                    crate::anim::HoverFadeSpec::new((idle_bg, hover_bg))
+                        .hover_border((!clear_hovered).then_some(hover_border))
+                        .suppressed(clear_hovered)
+                        .duration_ms(150)
+                        .easing(crate::anim::HoverFadeEasing::EaseSmooth),
                     |fill| fill.rounded(trigger_radius),
-                    Some(150),
-                    crate::anim::HoverFadeEasing::EaseSmooth,
                     window,
                     cx,
                 );
@@ -2788,8 +2786,8 @@ mod hover_tokens {
             .next()
             .expect("the implementation section is always present");
         assert!(
-            source.contains("hover_fade_with_duration_and_easing_suppressed")
-                && source.contains("clear_hovered,"),
+            source.contains("crate::anim::hover_fade(")
+                && source.contains(".suppressed(clear_hovered)"),
             "the trigger hover must be suppressed while the clear button is hovered \
              (pinned `.autocomplete__trigger:hover:not(\
              :has(.autocomplete__clear-button:hover))`)"
@@ -2803,7 +2801,7 @@ mod hover_tokens {
             .next()
             .expect("the implementation section is always present");
         assert!(
-            source.contains("Some(150)")
+            source.contains(".duration_ms(150)")
                 && source.contains("HoverFadeEasing::EaseSmooth")
                 && source.contains("colors.field.border_hover()"),
             "the trigger hover must animate its background while retaining the border endpoint"

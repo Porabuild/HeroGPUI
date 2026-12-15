@@ -449,17 +449,19 @@ impl RenderOnce for ToggleButton {
         };
         if let Some(colors) = fade {
             let edge = self.group_edge;
-            el = crate::anim::hover_fade_with_press(
+            el = crate::anim::hover_fade(
                 el,
                 element_id::scoped(&self.id, "fade"),
-                colors,
-                // v3's `:active` fill is the `:hover` colour — the fade's own
-                // resolved endpoint, so a `hover_bg` override presses the
-                // colour hover actually paints.
-                colors.1,
-                interaction
-                    .as_ref()
-                    .expect("a toggle always creates its interaction slot"),
+                crate::anim::HoverFadeSpec::new(colors)
+                    // v3's `:active` fill is the `:hover` colour — the fade's
+                    // own resolved endpoint, so a `hover_bg` override presses
+                    // the colour hover actually paints.
+                    .pressed(colors.1)
+                    .interaction(Some(
+                        interaction
+                            .as_ref()
+                            .expect("a toggle always creates its interaction slot"),
+                    )),
                 move |fill| {
                     crate::util::round_sx_corners(
                         crate::button::group_radius_any(fill, edge, radius),

@@ -732,8 +732,10 @@ impl RenderOnce for ColorArea {
                         &down_bounds,
                         event.position,
                         None,
-                        down_value,
-                        color_space,
+                        DragColor {
+                            current: down_value,
+                            color_space,
+                        },
                         x_channel,
                         y_channel,
                         cx,
@@ -784,8 +786,10 @@ impl RenderOnce for ColorArea {
                                 &move_bounds,
                                 event.position,
                                 anchor,
-                                current,
-                                color_space,
+                                DragColor {
+                                    current,
+                                    color_space,
+                                },
                                 x_channel,
                                 y_channel,
                                 cx,
@@ -822,8 +826,10 @@ impl RenderOnce for ColorArea {
                                             &up_bounds,
                                             event.position,
                                             anchor,
-                                            current,
-                                            color_space,
+                                            DragColor {
+                                                current,
+                                                color_space,
+                                            },
                                             x_channel,
                                             y_channel,
                                             cx,
@@ -1279,19 +1285,21 @@ pub(super) fn color_area_channel_grid(
 
 #[expect(
     clippy::float_cmp,
-    clippy::too_many_arguments,
     reason = "snapped channel values are exact state coordinates"
 )]
 pub(super) fn area_color_from_drag(
     bounds: &Entity<Bounds<f32>>,
     position: gpui::Point<Pixels>,
     anchor: Option<ColorThumbAnchor>,
-    current: PickerColor,
-    color_space: ColorSpace,
+    drag: DragColor,
     x_channel: ColorChannel,
     y_channel: ColorChannel,
     cx: &App,
 ) -> Option<PointerColor> {
+    let DragColor {
+        current,
+        color_space,
+    } = drag;
     let bounds = *bounds.read(cx);
     if bounds.size.width <= 0.0 || bounds.size.height <= 0.0 {
         return None;

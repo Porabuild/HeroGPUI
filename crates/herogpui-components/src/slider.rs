@@ -1036,11 +1036,13 @@ impl RenderOnce for Slider {
                 track = track.child(fill_cap(
                     vertical,
                     if rtl { !at_start } else { at_start },
-                    axis_inset,
-                    track_cross,
-                    track_radius,
-                    &sx_corners,
-                    explicit_sx_corners,
+                    CapShape {
+                        inset: axis_inset,
+                        cross: track_cross,
+                        radius: track_radius,
+                        corners: &sx_corners,
+                        explicit_sx_corners,
+                    },
                     sem.color,
                 ));
             }
@@ -1349,13 +1351,14 @@ impl RenderOnce for Slider {
                     let action_steps = action_steps.clone();
                     thumb_el = thumb_el.a11y_action(action, move |data, window, cx| {
                         apply_slider_a11y_action(
-                            action,
-                            data,
+                            SliderA11yAction { action, data },
                             index,
-                            min,
-                            max,
-                            step,
-                            &action_steps,
+                            SliderScale {
+                                min,
+                                max,
+                                step,
+                                steps: &action_steps,
+                            },
                             &pending_thumbs,
                             &action_commit,
                             window,
@@ -1639,11 +1642,13 @@ impl RenderOnce for Slider {
                         index,
                         value,
                         &target_down.thumbs,
-                        range_mode,
-                        &range_own_down,
-                        &on_change_down,
-                        &all_down,
-                        &own_down,
+                        ThumbSinks {
+                            range_mode,
+                            range_own: &range_own_down,
+                            on_change: &on_change_down,
+                            on_change_all: &all_down,
+                            own: &own_down,
+                        },
                         window,
                         cx,
                     );
@@ -1724,11 +1729,13 @@ impl RenderOnce for Slider {
                                 index,
                                 value,
                                 &values,
-                                range_mode,
-                                &range_own_move,
-                                &on_change_move,
-                                &all_move,
-                                &own_move,
+                                ThumbSinks {
+                                    range_mode,
+                                    range_own: &range_own_move,
+                                    on_change: &on_change_move,
+                                    on_change_all: &all_move,
+                                    own: &own_move,
+                                },
                                 window,
                                 cx,
                             );
@@ -1799,23 +1806,26 @@ impl RenderOnce for Slider {
     }
 }
 
-/// Keep cap coverage at the axis inset while letting explicit corners resolve
-/// against the track thickness rather than GPUI's narrower cap-strip box.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the axis, corner and colour inputs are all independent"
-)]
-fn fill_cap(
-    vertical: bool,
-    at_start: bool,
+/// The geometry of a fill cap: its length along the axis, the track's
+/// thickness, the default radius and the caller's `sx` corners.
+struct CapShape<'a> {
     inset: gpui::Pixels,
     cross: gpui::Pixels,
     radius: gpui::Pixels,
-    corners: &gpui::Corners<Option<gpui::Pixels>>,
+    corners: &'a gpui::Corners<Option<gpui::Pixels>>,
     explicit_sx_corners: bool,
-    color: gpui::Hsla,
-) -> gpui::Div {
-    let explicit = explicit_sx_corners;
+}
+
+/// Keep cap coverage at the axis inset while letting explicit corners resolve
+/// against the track thickness rather than GPUI's narrower cap-strip box.
+fn fill_cap(vertical: bool, at_start: bool, shape: CapShape<'_>, color: gpui::Hsla) -> gpui::Div {
+    let CapShape {
+        inset,
+        cross,
+        radius,
+        corners,
+        explicit_sx_corners: explicit,
+    } = shape;
     // Paint a square-cap footprint under the clipped 12px axis strip. The
     // clip controls coverage; the larger paint box gives GPUI enough length
     // to preserve the full 10px radius instead of clamping it to 6px.
@@ -2005,26 +2015,36 @@ struct DragState {
     thumb_anchor: Option<ThumbDragAnchor>,
 }
 
+/// Where a thumb write lands: the range or single-thumb mode, the uncontrolled
+/// copy of each, and both change callbacks.
+#[derive(Clone, Copy)]
+struct ThumbSinks<'a> {
+    range_mode: bool,
+    range_own: &'a Option<gpui::Entity<Vec<f32>>>,
+    on_change: &'a Option<OnChange>,
+    on_change_all: &'a Option<OnChangeAll>,
+    own: &'a Option<gpui::Entity<f32>>,
+}
+
 /// Writes one thumb's value through the uncontrolled copy and both callbacks.
 ///
 /// The pointer path reaches this through `value_from_pointer`, which turns a position
 /// into a value first; the keyboard already has the value.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "setting a thumb needs the index and value, the range and single-thumb state, both callbacks and the window context"
-)]
 fn set_thumb(
     index: usize,
     value: f32,
     thumbs: &[f32],
-    range_mode: bool,
-    range_own: &Option<gpui::Entity<Vec<f32>>>,
-    on_change: &Option<OnChange>,
-    on_change_all: &Option<OnChangeAll>,
-    own: &Option<gpui::Entity<f32>>,
+    sinks: ThumbSinks<'_>,
     window: &mut Window,
     cx: &mut App,
 ) -> Vec<f32> {
+    let ThumbSinks {
+        range_mode,
+        range_own,
+        on_change,
+        on_change_all,
+        own,
+    } = sinks;
     if range_mode {
         let mut next = thumbs.to_vec();
         if let Some(slot) = next.get_mut(index) {
@@ -2266,11 +2286,13 @@ impl SliderCommitContext {
             index,
             next,
             current_thumbs,
-            self.range_mode,
-            &self.range_own,
-            &self.on_change,
-            &self.on_change_all,
-            &self.own,
+            ThumbSinks {
+                range_mode: self.range_mode,
+                range_own: &self.range_own,
+                on_change: &self.on_change,
+                on_change_all: &self.on_change_all,
+                own: &self.own,
+            },
             window,
             cx,
         );
@@ -2292,23 +2314,39 @@ impl SliderCommitContext {
     }
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "an accessibility action needs the action data, the thumb index, the range bounds and step set, the pending state and the window context"
-)]
-fn apply_slider_a11y_action(
+/// An accessibility action with its payload.
+#[derive(Clone, Copy)]
+struct SliderA11yAction<'a> {
     action: crate::a11y::Action,
-    data: Option<&crate::a11y::ActionData>,
-    index: usize,
+    data: Option<&'a crate::a11y::ActionData>,
+}
+
+/// The value scale a slider snaps to: its range, its step, and the discrete
+/// step set when one is declared.
+#[derive(Clone, Copy)]
+struct SliderScale<'a> {
     min: f32,
     max: f32,
     step: f32,
-    steps: &[f32],
+    steps: &'a [f32],
+}
+
+fn apply_slider_a11y_action(
+    request: SliderA11yAction<'_>,
+    index: usize,
+    scale: SliderScale<'_>,
     pending_thumbs: &Rc<RefCell<Vec<f32>>>,
     commit: &SliderCommitContext,
     window: &mut Window,
     cx: &mut App,
 ) {
+    let SliderA11yAction { action, data } = request;
+    let SliderScale {
+        min,
+        max,
+        step,
+        steps,
+    } = scale;
     let current_thumbs: Vec<f32> = if commit.range_mode {
         commit.range_own.as_ref().map_or_else(
             || pending_thumbs.borrow().clone(),
@@ -2672,11 +2710,13 @@ mod tests {
                 0,
                 next_raw,
                 &[20.0, 80.0],
-                true,
-                &range_own,
-                &None,
-                &on_all,
-                &None,
+                super::ThumbSinks {
+                    range_mode: true,
+                    range_own: &range_own,
+                    on_change: &None,
+                    on_change_all: &on_all,
+                    own: &None,
+                },
                 window,
                 cx,
             );
@@ -2799,26 +2839,34 @@ mod tests {
             };
 
             super::apply_slider_a11y_action(
-                Action::Increment,
-                None,
+                super::SliderA11yAction {
+                    action: Action::Increment,
+                    data: None,
+                },
                 0,
-                0.0,
-                100.0,
-                1.0,
-                &steps,
+                super::SliderScale {
+                    min: 0.0,
+                    max: 100.0,
+                    step: 1.0,
+                    steps: &steps,
+                },
                 &pending,
                 &range_commit,
                 window,
                 cx,
             );
             super::apply_slider_a11y_action(
-                Action::Decrement,
-                None,
+                super::SliderA11yAction {
+                    action: Action::Decrement,
+                    data: None,
+                },
                 0,
-                0.0,
-                100.0,
-                1.0,
-                &steps,
+                super::SliderScale {
+                    min: 0.0,
+                    max: 100.0,
+                    step: 1.0,
+                    steps: &steps,
+                },
                 &pending,
                 &range_commit,
                 window,
@@ -2872,26 +2920,34 @@ mod tests {
             };
 
             super::apply_slider_a11y_action(
-                Action::Increment,
-                None,
+                super::SliderA11yAction {
+                    action: Action::Increment,
+                    data: None,
+                },
                 0,
-                0.0,
-                100.0,
-                5.0,
-                &[],
+                super::SliderScale {
+                    min: 0.0,
+                    max: 100.0,
+                    step: 5.0,
+                    steps: &[],
+                },
                 &single_pending,
                 &single_commit,
                 window,
                 cx,
             );
             super::apply_slider_a11y_action(
-                Action::Decrement,
-                None,
+                super::SliderA11yAction {
+                    action: Action::Decrement,
+                    data: None,
+                },
                 0,
-                0.0,
-                100.0,
-                5.0,
-                &[],
+                super::SliderScale {
+                    min: 0.0,
+                    max: 100.0,
+                    step: 5.0,
+                    steps: &[],
+                },
                 &single_pending,
                 &single_commit,
                 window,

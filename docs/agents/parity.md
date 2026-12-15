@@ -40,7 +40,7 @@ Do not reintroduce v2 concepts:
 |---|---|
 | `python .shots/api_audit.py` | Every documented v3 prop/part row maps to the correct Rust owner and builder/constructor |
 | `python .shots/extra_audit.py` | Exported builders are documented by v3 or have a narrow allowed repository reason |
-| `python .shots/reason_audit.py` | Recorded omissions still match real documented rows and their reasons remain honest |
+| `python .shots/reason_audit.py` | Recorded omissions still match real documented rows and their reasons remain honest; denied lints (`too_many_arguments`) are never suppressed |
 | `python .shots/write_only.py` | Builder fields are read rather than stored as no-ops; shared field names still need manual review |
 | `python .shots/design_audit.py` | Resting metrics match tagged v3 CSS and token scales |
 | `python .shots/token_audit.py` | Theme variables, light/dark values, layout tokens, delays, and shadows are exposed accurately |

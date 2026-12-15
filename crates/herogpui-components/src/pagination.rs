@@ -305,10 +305,13 @@ impl RenderOnce for Pagination {
             };
             row = row.child(
                 nav_button(
-                    element_id::scoped(&base, "prev"),
-                    content,
-                    name,
-                    prev_enabled,
+                    NavCell {
+                        id: element_id::scoped(&base, "prev"),
+                        icon: content,
+                        name,
+                        enabled: prev_enabled,
+                        ring: ring_visible && prev_focus.is_focused(window),
+                    },
                     NavStyle {
                         foreground: colors.foreground,
                         hover_bg: control_hover_bg,
@@ -321,7 +324,6 @@ impl RenderOnce for Pagination {
                         radius: crate::util::control_radius(cx),
                     },
                     &prev_focus,
-                    ring_visible && prev_focus.is_focused(window),
                     window,
                     cx,
                 )
@@ -418,9 +420,7 @@ impl RenderOnce for Pagination {
                         btn = crate::anim::hover_fade(
                             btn,
                             element_id::scoped(&base, format!("page-hover-{n}")),
-                            (idle_bg, hover_bg),
-                            None,
-                            None,
+                            crate::anim::HoverFadeSpec::new((idle_bg, hover_bg)),
                             move |fill| fill.rounded(radius),
                             window,
                             cx,
@@ -532,10 +532,13 @@ impl RenderOnce for Pagination {
             };
             row = row.child(
                 nav_button(
-                    element_id::scoped(&base, "next"),
-                    content,
-                    name,
-                    next_enabled,
+                    NavCell {
+                        id: element_id::scoped(&base, "next"),
+                        icon: content,
+                        name,
+                        enabled: next_enabled,
+                        ring: ring_visible && next_focus.is_focused(window),
+                    },
                     NavStyle {
                         foreground: colors.foreground,
                         hover_bg: control_hover_bg,
@@ -548,7 +551,6 @@ impl RenderOnce for Pagination {
                         radius: crate::util::control_radius(cx),
                     },
                     &next_focus,
-                    ring_visible && next_focus.is_focused(window),
                     window,
                     cx,
                 )
@@ -658,23 +660,31 @@ struct NavStyle {
     radius: gpui::Pixels,
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one parameter per nav-cell style channel"
-)]
-fn nav_button(
+/// What one nav button is: its identity, content, and whether it is live.
+struct NavCell {
     id: gpui::ElementId,
     icon: gpui::AnyElement,
     name: gpui::SharedString,
     enabled: bool,
+    /// Whether this button is the one holding a keyboard-visible focus, and so
+    /// the one that draws `status-focused`.
+    ring: bool,
+}
+
+fn nav_button(
+    cell_spec: NavCell,
     style: NavStyle,
     focus: &gpui::FocusHandle,
-    // Whether this button is the one holding a keyboard-visible focus, and so
-    // the one that draws `status-focused`.
-    ring: bool,
     window: &mut Window,
     cx: &mut App,
 ) -> gpui::Stateful<gpui::Div> {
+    let NavCell {
+        id,
+        icon,
+        name,
+        enabled,
+        ring,
+    } = cell_spec;
     let NavStyle {
         foreground,
         hover_bg,
@@ -714,9 +724,7 @@ fn nav_button(
         btn = crate::anim::hover_fade(
             btn,
             hover_id,
-            (herogpui_core::with_alpha(foreground, 0.0), hover_bg),
-            None,
-            None,
+            crate::anim::HoverFadeSpec::new((herogpui_core::with_alpha(foreground, 0.0), hover_bg)),
             move |fill| fill.rounded(radius_for_hover),
             window,
             cx,

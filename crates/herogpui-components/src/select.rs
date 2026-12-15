@@ -1120,6 +1120,16 @@ impl Select {
     }
 }
 
+/// A cursor move the list core already applied: the core's `Moved` fields plus
+/// the key that caused it and that key's modifiers.
+struct CursorStep<'a> {
+    to: usize,
+    from: Option<usize>,
+    typed: bool,
+    key: &'a str,
+    modifiers: gpui::Modifiers,
+}
+
 /// The controlled halves `render` resolves first: the open flag, the overlay
 /// registration and the selection in whichever mode is active. `controlled`
 /// takes `cx` mutably, so these precede every other read.
@@ -1838,17 +1848,15 @@ impl Select {
             // Keep clear-button ownership and trigger focus stable while the
             // field surface eases over HeroUI's 150ms ease-smooth transition.
             // The nested clear affordance suppresses the trigger endpoint.
-            field = crate::anim::hover_fade_with_duration_and_easing_suppressed(
+            field = crate::anim::hover_fade(
                 field,
                 element_id::scoped(&self.id, "trigger-hover-fade"),
-                (idle_bg, hover_bg),
-                None,
-                None,
-                (!clear_hovered).then_some(hover_border),
-                clear_hovered,
+                crate::anim::HoverFadeSpec::new((idle_bg, hover_bg))
+                    .hover_border((!clear_hovered).then_some(hover_border))
+                    .suppressed(clear_hovered)
+                    .duration_ms(150)
+                    .easing(crate::anim::HoverFadeEasing::EaseSmooth),
                 |fill| fill.rounded(trigger_radius),
-                Some(150),
-                crate::anim::HoverFadeEasing::EaseSmooth,
                 window,
                 cx,
             );
@@ -2890,7 +2898,14 @@ impl SelectTriggerKeys {
         }
         match core.key_down(&rows, key, &modifiers, cx) {
             crate::list_core::ListKey::Moved { from, to, typed } => {
-                self.moved(to, from, typed, key, modifiers, window, cx);
+                let step = CursorStep {
+                    to,
+                    from,
+                    typed,
+                    key,
+                    modifiers,
+                };
+                self.moved(step, window, cx);
             }
             crate::list_core::ListKey::Activate(at) => {
                 self.activate(at, window, cx);
@@ -2987,20 +3002,14 @@ impl SelectTriggerKeys {
     /// key, or a typeahead match. In multiple mode a registered Shift chord
     /// extends the selection over the range from the anchor to the row the
     /// cursor landed on; the move itself selected nothing.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the core's `Moved` fields plus the key and its modifiers"
-    )]
-    fn moved(
-        &self,
-        to: usize,
-        from: Option<usize>,
-        typed: bool,
-        key: &str,
-        modifiers: gpui::Modifiers,
-        window: &mut Window,
-        cx: &mut App,
-    ) {
+    fn moved(&self, step: CursorStep<'_>, window: &mut Window, cx: &mut App) {
+        let CursorStep {
+            to,
+            from,
+            typed,
+            key,
+            modifiers,
+        } = step;
         let Self {
             ref collection,
             ref selectable,
@@ -3845,8 +3854,8 @@ mod tests {
             .next()
             .expect("the implementation section is always present");
         assert!(
-            source.contains("hover_fade_with_duration_and_easing_suppressed")
-                && source.contains("Some(150)")
+            source.contains("crate::anim::hover_fade(")
+                && source.contains(".duration_ms(150)")
                 && source.contains("HoverFadeEasing::EaseSmooth")
                 && source.contains("|fill| fill.rounded(trigger_radius)"),
             "Select trigger hover must animate with the pinned 150ms smooth \

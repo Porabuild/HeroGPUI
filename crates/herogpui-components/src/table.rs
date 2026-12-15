@@ -601,6 +601,17 @@ fn home_end_registered(modifiers: gpui::Modifiers, macos: bool) -> bool {
     }
 }
 
+/// A resolved keyboard cursor move: the target row, the row it leaves, the key
+/// chord that asked for it, and the settle flags the chord resolution derived.
+struct TableCursorMove<'a> {
+    next: usize,
+    from: Option<usize>,
+    key_name: &'a str,
+    modifiers: gpui::Modifiers,
+    initial_shift_settle: bool,
+    is_variable_page: bool,
+}
+
 /// Pinned `useSelectableCollection` (`isCtrlKeyPressed`): a Shift move
 /// extends the range on the collection's navigation keys, while Home and
 /// End extend only from Control+Shift on Windows and Linux. macOS registers
@@ -2545,8 +2556,7 @@ impl Table {
                     colors,
                     secondary,
                     selectable_collection_keys,
-                    &state.selection_own,
-                    &state.selection_range,
+                    state,
                     cx,
                 )
                 .into_any_element(),
@@ -2563,15 +2573,7 @@ impl Table {
             }
             None => header.children(cells),
         };
-        self.column_reorder_header(
-            header,
-            base_id,
-            column_order,
-            hx.header_focus,
-            hx.dragging,
-            window,
-            cx,
-        )
+        self.column_reorder_header(header, hx, column_order, window, cx)
     }
 
     /// Flattens the plain rows (or reads the virtual projection) into what
@@ -3154,12 +3156,14 @@ impl RowKeyNav {
         match navigation {
             crate::list_nav::Move::To(next) => {
                 self.move_cursor(
-                    next,
-                    from,
-                    key_name,
-                    *modifiers,
-                    initial_shift_settle,
-                    is_variable_page,
+                    TableCursorMove {
+                        next,
+                        from,
+                        key_name,
+                        modifiers: *modifiers,
+                        initial_shift_settle,
+                        is_variable_page,
+                    },
                     window,
                     cx,
                 );
@@ -3426,21 +3430,15 @@ impl RowKeyNav {
 
     /// Moves the cursor to `next`, extending or replacing the selection the
     /// way the chord asks, and scrolls a virtual body to it.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the cursor move needs the target, the key chord with its modifiers, the settle flags and the window context"
-    )]
-    fn move_cursor(
-        &self,
-        next: usize,
-        from: Option<usize>,
-        key_name: &str,
-        modifiers: gpui::Modifiers,
-        initial_shift_settle: bool,
-        is_variable_page: bool,
-        window: &mut Window,
-        cx: &mut App,
-    ) {
+    fn move_cursor(&self, step: TableCursorMove<'_>, window: &mut Window, cx: &mut App) {
+        let TableCursorMove {
+            next,
+            from,
+            key_name,
+            modifiers,
+            initial_shift_settle,
+            is_variable_page,
+        } = step;
         let keys = &self.keys;
         let is_mac = cx.platform_info().is_mac();
         // Pinned `useSelectableCollection`: Shift extends a
@@ -3956,20 +3954,17 @@ impl Table {
     /// The selection column's header: v3's `columnheader` holding the
     /// select-all checkbox for a multiple selection, an empty aligned cell
     /// otherwise.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the header cell reads the selection state, the shared range entity and the theme alongside its identity"
-    )]
     fn select_all_header_cell(
         &self,
         base_id: &gpui::ElementId,
         colors: &herogpui_theme::ThemeColors,
         secondary: bool,
         selectable_collection_keys: &Option<std::sync::Arc<Vec<SharedString>>>,
-        selection_own: &Option<gpui::Entity<Vec<SharedString>>>,
-        selection_range: &gpui::Entity<TableSelectionRange>,
+        state: &TableState,
         cx: &mut App,
     ) -> gpui::Stateful<gpui::Div> {
+        let selection_own = &state.selection_own;
+        let selection_range = &state.selection_range;
         // The select-all box only makes sense for a multiple selection; a
         // single-selection table keeps the column for alignment.
         let mut cell = gpui::div()
@@ -4842,9 +4837,11 @@ impl Table {
                         rows.row(
                             i,
                             row_data,
-                            metadata.depth,
-                            metadata.has_children,
-                            key,
+                            TreePosition {
+                                depth: metadata.depth,
+                                has_children: metadata.has_children,
+                                key,
+                            },
                             Some(row_height),
                             _window,
                             cx,
@@ -4894,9 +4891,11 @@ impl Table {
                         let row = rows.row(
                             i,
                             row_data,
-                            metadata.depth,
-                            metadata.has_children,
-                            key,
+                            TreePosition {
+                                depth: metadata.depth,
+                                has_children: metadata.has_children,
+                                key,
+                            },
                             None,
                             _window,
                             cx,
@@ -4949,9 +4948,11 @@ impl Table {
                 body = body.child(ctx.row(
                     i,
                     row_data,
-                    depth,
-                    has_children,
-                    &tree_key,
+                    TreePosition {
+                        depth,
+                        has_children,
+                        key: &tree_key,
+                    },
                     None,
                     window,
                     cx,
@@ -5234,6 +5235,14 @@ struct RowCtx {
     frozen: Option<FrozenColumns>,
 }
 
+/// Where a body row sits in the collection's tree: its nesting depth, whether
+/// it has children, and its key.
+struct TreePosition<'a> {
+    depth: usize,
+    has_children: bool,
+    key: &'a SharedString,
+}
+
 /// One body row's per-render facts, which every part of the row reads.
 struct RowPaint {
     i: usize,
@@ -5259,10 +5268,6 @@ impl RowCtx {
     /// `fixed_h` is `Some` only on the virtual path, where every row is one
     /// `rowHeight` tall because that is the number the scroll geometry comes
     /// from.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "a row needs its data, tree position, fixed height and the window context; they come from independent sources in the body builder"
-    )]
     /// One `.table__row`: `relative h-full` with a `border-separator/50`
     /// bottom edge except on the final visible row, and `.table__cell`s inside
     /// it.
@@ -5270,13 +5275,16 @@ impl RowCtx {
         &self,
         i: usize,
         row_data: TableRow,
-        depth: usize,
-        has_children: bool,
-        tree_key: &SharedString,
+        tree: TreePosition<'_>,
         fixed_h: Option<Pixels>,
         window: &Window,
         cx: &mut App,
     ) -> AnyElement {
+        let TreePosition {
+            depth,
+            has_children,
+            key: tree_key,
+        } = tree;
         let colors = cx.colors();
         let key = tree_key.clone();
         let is_selected = self.selected_keys.contains(&key);
@@ -6268,20 +6276,17 @@ impl Table {
 
     /// The header row's column drag (pointer) and Alt+Left / Alt+Right
     /// (keyboard) moves, when reordering is allowed.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the reorder wrapper needs the header, the shared order and resize state, focus handles and the window context"
-    )]
     fn column_reorder_header(
         &self,
         header: gpui::Stateful<gpui::Div>,
-        base_id: &gpui::ElementId,
+        hx: &HeaderParts<'_>,
         order: &std::rc::Rc<Vec<usize>>,
-        header_focus: &[gpui::FocusHandle],
-        resizing: &gpui::Entity<Option<(usize, f32, f32)>>,
         window: &mut Window,
         cx: &mut App,
     ) -> gpui::Stateful<gpui::Div> {
+        let base_id = hx.base_id;
+        let header_focus = hx.header_focus;
+        let resizing = hx.dragging;
         if !self.column_reorder.allowed || self.columns.len() < 2 {
             return header;
         }

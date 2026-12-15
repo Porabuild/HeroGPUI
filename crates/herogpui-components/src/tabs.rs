@@ -1439,9 +1439,10 @@ impl RenderOnce for Tabs {
                             tab = crate::anim::hover_fade(
                                 tab,
                                 element_id::scoped(&base, format!("tab-hover-{}", item.key)),
-                                (colors.default.color.alpha(0.0), tab_overlay),
-                                None,
-                                None,
+                                crate::anim::HoverFadeSpec::new((
+                                    colors.default.color.alpha(0.0),
+                                    tab_overlay,
+                                )),
                                 move |fill| fill.rounded(radius),
                                 window,
                                 cx,
@@ -1683,9 +1684,10 @@ impl RenderOnce for Tabs {
                             tab = crate::anim::hover_fade(
                                 tab,
                                 element_id::scoped(&base, format!("tab-hover-{}", item.key)),
-                                (colors.background.alpha(0.0), tab_overlay),
-                                None,
-                                None,
+                                crate::anim::HoverFadeSpec::new((
+                                    colors.background.alpha(0.0),
+                                    tab_overlay,
+                                )),
                                 move |fill| fill.rounded(radius),
                                 window,
                                 cx,
@@ -1778,16 +1780,14 @@ impl RenderOnce for Tabs {
                 let arrow = crate::anim::hover_fade(
                     arrow,
                     element_id::scoped(&arrow_id, "hover-fade"),
-                    (
+                    crate::anim::HoverFadeSpec::new((
                         if secondary {
                             colors.background.alpha(0.0)
                         } else {
                             colors.default.color.alpha(0.0)
                         },
                         tab_overlay,
-                    ),
-                    None,
-                    None,
+                    )),
                     move |fill| fill.rounded_full(),
                     window,
                     cx,

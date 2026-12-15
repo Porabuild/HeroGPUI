@@ -443,21 +443,20 @@ impl RenderOnce for InputGroup {
             // Keep the group identity and focus listeners stable while only
             // the hover surface interpolates over HeroUI's 150ms ease-smooth
             // transition. The border endpoint remains an immediate refinement.
-            group = crate::anim::hover_fade_with_duration_and_easing(
+            group = crate::anim::hover_fade(
                 group,
                 element_id::scoped(&group_id, "hover-fade"),
-                (
+                crate::anim::HoverFadeSpec::new((
                     match self.variant {
                         FieldVariant::Primary => colors.field.background,
                         FieldVariant::Secondary => colors.default.color,
                     },
                     hover_bg,
-                ),
-                None,
-                Some(hover_border),
+                ))
+                .hover_border(Some(hover_border))
+                .duration_ms(150)
+                .easing(crate::anim::HoverFadeEasing::EaseSmooth),
                 |fill| fill.rounded(radius),
-                Some(150),
-                crate::anim::HoverFadeEasing::EaseSmooth,
                 window,
                 cx,
             );
@@ -696,8 +695,8 @@ mod tests {
             .next()
             .expect("the implementation section is always present");
         assert!(
-            source.contains("hover_fade_with_duration_and_easing")
-                && source.contains("Some(150)")
+            source.contains("crate::anim::hover_fade(")
+                && source.contains(".duration_ms(150)")
                 && source.contains("HoverFadeEasing::EaseSmooth"),
             "InputGroup hover must animate with HeroUI's 150ms ease-smooth \
              transition"

@@ -1137,7 +1137,7 @@ is the gpui equivalent and the single place the timings live.
   drawer's `slide-out-to-*`. A `RenderOnce` component leaves the tree the moment
   `isOpen` goes false, so each overlay holds itself for `EXITING_MS` first
   (`Closed` / `Open` / `Exiting`) and picks the animation.
-- `anim::hover_fade(el, id, idle, hovered, hover_border, window, cx)` — v3's
+- `anim::hover_fade(el, id, HoverFadeSpec::new((idle, hovered)).hover_border(..), round_corners, window, cx)` — v3's
   `transition-colors`. gpui has no property transitions, so the element keeps its
   own hover flag and generation counter and each change eases the fill in OKLab.
   The helper owns the element's one gpui hover style: pass the immediate border

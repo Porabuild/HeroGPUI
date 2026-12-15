@@ -1519,15 +1519,14 @@ impl RenderOnce for TimeField {
                     FieldVariant::Secondary => colors.default.hover(),
                 };
                 let hover_border = colors.field.border_hover();
-                group = crate::anim::hover_fade_with_duration_and_easing(
+                group = crate::anim::hover_fade(
                     group,
                     element_id::scoped(&base_id, "hover-fade"),
-                    (idle_bg, hover_bg),
-                    None,
-                    Some(hover_border),
+                    crate::anim::HoverFadeSpec::new((idle_bg, hover_bg))
+                        .hover_border(Some(hover_border))
+                        .duration_ms(150)
+                        .easing(crate::anim::HoverFadeEasing::EaseSmooth),
                     move |fill| fill.rounded(radius),
-                    Some(150),
-                    crate::anim::HoverFadeEasing::EaseSmooth,
                     window,
                     cx,
                 );
@@ -1909,8 +1908,8 @@ mod tests {
             .next()
             .expect("the implementation section is always present");
         assert!(
-            source.contains("hover_fade_with_duration_and_easing(")
-                && source.contains("Some(150)")
+            source.contains("crate::anim::hover_fade(")
+                && source.contains(".duration_ms(150)")
                 && source.contains("HoverFadeEasing::EaseSmooth")
         );
         assert!(source.contains("!self.is_disabled && !is_invalid && !focused"));

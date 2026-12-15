@@ -823,9 +823,11 @@ impl RenderOnce for ColorSlider {
                             event.position,
                             None,
                             vertical,
-                            value,
+                            DragColor {
+                                current: value,
+                                color_space: space,
+                            },
                             channel,
-                            space,
                             cx,
                         );
                         let current = resolved.as_ref().map_or(value, |next| next.value);
@@ -883,9 +885,11 @@ impl RenderOnce for ColorSlider {
                                         event.position,
                                         anchor,
                                         vertical,
-                                        current,
+                                        DragColor {
+                                            current,
+                                            color_space: space,
+                                        },
                                         channel,
-                                        space,
                                         cx,
                                     ) {
                                         if next.changed {
@@ -925,9 +929,11 @@ impl RenderOnce for ColorSlider {
                                                     event.position,
                                                     anchor,
                                                     vertical,
-                                                    current,
+                                                    DragColor {
+                                                        current,
+                                                        color_space: space,
+                                                    },
                                                     channel,
-                                                    space,
                                                     cx,
                                                 )
                                             },
@@ -1043,7 +1049,6 @@ pub(super) fn lightness_gradient_colors(
 
 #[expect(
     clippy::float_cmp,
-    clippy::too_many_arguments,
     reason = "snapped channel values are exact state coordinates"
 )]
 pub(super) fn slider_color_from_drag(
@@ -1051,11 +1056,14 @@ pub(super) fn slider_color_from_drag(
     position: gpui::Point<Pixels>,
     anchor: Option<ColorThumbAnchor>,
     vertical: bool,
-    current: PickerColor,
+    drag: DragColor,
     channel: ColorChannel,
-    color_space: ColorSpace,
     cx: &App,
 ) -> Option<PointerColor> {
+    let DragColor {
+        current,
+        color_space,
+    } = drag;
     let bounds = *bounds.read(cx);
     let extent = if vertical {
         bounds.size.height - COLOR_SLIDER_TRACK_INSET_PX * 2.0

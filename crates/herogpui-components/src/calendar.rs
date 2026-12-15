@@ -1872,14 +1872,15 @@ impl RenderOnce for Calendar {
                                 cx.notify();
                             });
                         });
-                    let b = crate::anim::hover_fade_with_duration(
+                    let b = crate::anim::hover_fade(
                         b,
                         element_id::scoped(&button_id, "hover-fade"),
-                        (herogpui_core::with_alpha(colors.default.color, 0.0), hover_bg),
-                        None,
-                        None,
+                        crate::anim::HoverFadeSpec::new((
+                            herogpui_core::with_alpha(colors.default.color, 0.0),
+                            hover_bg,
+                        ))
+                        .duration_ms(100),
                         move |fill| fill.rounded(radius),
-                        Some(100),
                         window,
                         cx,
                     );
@@ -2820,8 +2821,7 @@ mod tests {
             "the two day-cell branches keep their immediate hover endpoints"
         );
         assert!(
-            source.contains("crate::anim::hover_fade_with_duration(")
-                && source.contains("Some(100)"),
+            source.contains("crate::anim::hover_fade(") && source.contains(".duration_ms(100)"),
             "the nav button must interpolate its `bg-default` hover fill over \
              the pinned 100ms ease-out transition"
         );

@@ -1136,9 +1136,11 @@ impl RenderOnce for InputOTP {
                 &slot_id,
                 idle,
                 hovered,
-                base_shadows,
-                radius,
-                false,
+                crate::anim::ChromeShell {
+                    base_shadows,
+                    radius,
+                    ring_escapes_clip: false,
+                },
                 window,
                 cx,
             );

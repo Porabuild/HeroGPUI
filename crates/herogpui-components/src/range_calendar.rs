@@ -1628,14 +1628,15 @@ impl RenderOnce for RangeCalendar {
                                 cx.notify();
                             });
                         });
-                    let pressed = crate::anim::hover_fade_with_duration(
+                    let pressed = crate::anim::hover_fade(
                         pressed,
                         element_id::scoped(&button_id, "hover-fade"),
-                        (herogpui_core::with_alpha(colors.default.color, 0.0), hover_bg),
-                        None,
-                        None,
+                        crate::anim::HoverFadeSpec::new((
+                            herogpui_core::with_alpha(colors.default.color, 0.0),
+                            hover_bg,
+                        ))
+                        .duration_ms(100),
                         move |fill| fill.rounded(radius),
-                        Some(100),
                         window,
                         cx,
                     );
@@ -2431,8 +2432,7 @@ mod hover_tokens {
             .next()
             .expect("the implementation section is always present");
         assert!(
-            source.contains("crate::anim::hover_fade_with_duration(")
-                && source.contains("Some(100)"),
+            source.contains("crate::anim::hover_fade(") && source.contains(".duration_ms(100)"),
             "the range navigation button must use HeroUI's 100ms hover fill"
         );
         assert!(

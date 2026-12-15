@@ -516,6 +516,19 @@ struct ListBoxFrame {
     interactions: Vec<OnceCell<util::Interaction>>,
 }
 
+/// What every row of one render shares: the cursor and anchor positions, the
+/// frame, and the cursor, range and selection entities. Built once per row
+/// from the render's captures; only the index, height and section flag differ.
+#[derive(Clone, Copy)]
+struct RowContext<'a> {
+    cursor_at: Option<usize>,
+    anchor_at: Option<usize>,
+    frame: &'a Rc<ListBoxFrame>,
+    cursor: &'a gpui::Entity<Option<usize>>,
+    selection_range: &'a gpui::Entity<ListBoxSelectionRange>,
+    selection_own: Option<&'a gpui::Entity<HashSet<SharedString>>>,
+}
+
 impl RenderOnce for ListBox {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // Which row the keyboard is on, and the handle that receives the keys.
@@ -1194,14 +1207,16 @@ impl RenderOnce for ListBox {
                         move |index, _window, cx| {
                             let row = rows.row(
                                 index,
-                                focused_at,
-                                anchor_at,
+                                RowContext {
+                                    cursor_at: focused_at,
+                                    anchor_at,
+                                    frame: &frame,
+                                    cursor: &cursor,
+                                    selection_range: &row_range,
+                                    selection_own: selection_own.as_ref(),
+                                },
                                 None,
-                                &frame,
                                 false,
-                                &cursor,
-                                &row_range,
-                                selection_own.as_ref(),
                                 _window,
                                 cx,
                             );
@@ -1262,14 +1277,16 @@ impl RenderOnce for ListBox {
                     crate::VirtualList::new(list_id, &handle, move |i, window, cx| {
                         rows.row(
                             i,
-                            focused_at,
-                            anchor_at,
+                            RowContext {
+                                cursor_at: focused_at,
+                                anchor_at,
+                                frame: &frame,
+                                cursor: &cursor,
+                                selection_range: &row_range,
+                                selection_own: selection_own.as_ref(),
+                            },
                             Some(row_height),
-                            &frame,
                             false,
-                            &cursor,
-                            &row_range,
-                            selection_own.as_ref(),
                             window,
                             cx,
                         )
@@ -1293,14 +1310,16 @@ impl RenderOnce for ListBox {
             }
             items.push(self.row(
                 index,
-                focused_at,
-                anchor_at,
+                RowContext {
+                    cursor_at: focused_at,
+                    anchor_at,
+                    frame: &frame,
+                    cursor: &cursor,
+                    selection_range: &selection_range,
+                    selection_own: selection_own.as_ref(),
+                },
                 None,
-                &frame,
                 in_section && self.gap.is_none(),
-                &cursor,
-                &selection_range,
-                selection_own.as_ref(),
                 window,
                 cx,
             ));
@@ -1316,24 +1335,23 @@ impl ListBox {
     /// `fixed_h` is `Some` only for the virtual one, where every row -- a
     /// heading and a separator included -- is one `rowHeight` tall because that
     /// is the number the scroll geometry is computed from.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "a row needs the cursor and anchor, the shared frame and selection entities, and the window context; they come from independent sources"
-    )]
     fn row(
         &self,
         index: usize,
-        cursor_at: Option<usize>,
-        anchor_at: Option<usize>,
+        shared: RowContext<'_>,
         fixed_h: Option<gpui::Pixels>,
-        frame: &Rc<ListBoxFrame>,
         section_option: bool,
-        cursor: &gpui::Entity<Option<usize>>,
-        selection_range: &gpui::Entity<ListBoxSelectionRange>,
-        selection_own: Option<&gpui::Entity<HashSet<SharedString>>>,
         window: &mut Window,
         cx: &mut App,
     ) -> gpui::AnyElement {
+        let RowContext {
+            cursor_at,
+            anchor_at,
+            frame,
+            cursor,
+            selection_range,
+            selection_own,
+        } = shared;
         // `.list-box-item` is `min-h-9`.
         let row_h = fixed_h.unwrap_or(px(36.));
         let text_size = util::FIELD_TEXT;

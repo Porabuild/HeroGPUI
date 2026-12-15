@@ -427,9 +427,11 @@ pub(crate) fn rotating_indicator_with_angle(
         id,
         expanded,
         svg,
-        duration_ms,
-        angle,
-        IndicatorEasing::TailwindDefault,
+        IndicatorTurn {
+            duration_ms,
+            angle,
+            easing: IndicatorEasing::TailwindDefault,
+        },
         window,
         cx,
     )
@@ -454,9 +456,11 @@ pub(crate) fn rotating_indicator_with_angle_ease_out(
         id,
         expanded,
         svg,
-        duration_ms,
-        angle,
-        IndicatorEasing::EaseOut,
+        IndicatorTurn {
+            duration_ms,
+            angle,
+            easing: IndicatorEasing::EaseOut,
+        },
         window,
         cx,
     )
@@ -468,20 +472,28 @@ enum IndicatorEasing {
     EaseOut,
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the two easing wrappers pass their parameters straight through"
-)]
+/// The turn a rotating indicator makes: how long, through what angle, on
+/// which curve.
+#[derive(Clone, Copy)]
+struct IndicatorTurn {
+    duration_ms: u64,
+    angle: f32,
+    easing: IndicatorEasing,
+}
+
 fn rotating_indicator_with_angle_easing(
     id: &ElementId,
     expanded: bool,
     svg: gpui::Svg,
-    duration_ms: u64,
-    angle: f32,
-    easing: IndicatorEasing,
+    turn: IndicatorTurn,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
+    let IndicatorTurn {
+        duration_ms,
+        angle,
+        easing,
+    } = turn;
     let reduce_motion = ActiveTheme::reduce_motion(cx);
     let target = if expanded { 1.0 } else { 0.0 };
     let mut rotation = Tween::keyed(id, "indicator-rotation", target, window, cx);
@@ -1436,6 +1448,17 @@ struct ZoomMotionState {
     animating: bool,
 }
 
+/// The caller's contract with [`reversible_zoom`]: the direction the panel is
+/// heading, the enter/exit motion pair, and whether a panel mounting open skips
+/// its entry animation.
+#[derive(Clone, Copy)]
+pub(crate) struct ReversibleZoom {
+    pub open: bool,
+    pub enter: Motion,
+    pub exit: Motion,
+    pub instant_entry: bool,
+}
+
 /// One motion identity for a panel whose enter and exit can reverse into each
 /// other. The interpolation is clock-driven and applied straight to the
 /// caller's element — no animation wrapper, no generation in the element id —
@@ -1444,24 +1467,23 @@ struct ZoomMotionState {
 /// clock pattern for its snap interpolation). A reversal resumes from the last
 /// painted frame and eases to the new endpoint over that direction's full
 /// duration.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the enter/exit motion pair and entry opt-out are the caller's contract"
-)]
 pub(crate) fn reversible_zoom<E>(
     el: E,
     id: &ElementId,
     b: ZoomBox,
-    open: bool,
-    enter: Motion,
-    exit: Motion,
-    instant_entry: bool,
+    phase: ReversibleZoom,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement
 where
     E: IntoElement + Styled + 'static,
 {
+    let ReversibleZoom {
+        open,
+        enter,
+        exit,
+        instant_entry,
+    } = phase;
     let open_frame = ZoomFrame {
         opacity: 1.0,
         scale: 1.0,
@@ -1559,164 +1581,23 @@ where
 ///
 /// Returns the element with the endpoint painted outright under reduced
 /// motion, so the state is still visible without motion.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one parameter per endpoint the fade owns"
-)]
 pub fn hover_fade(
     el: gpui::Stateful<gpui::Div>,
     id: impl Into<ElementId>,
-    colors: (gpui::Hsla, gpui::Hsla),
-    interaction: Option<&crate::util::Interaction>,
-    hover_border: Option<gpui::Hsla>,
+    spec: HoverFadeSpec<'_>,
     round_corners: impl Fn(gpui::Div) -> gpui::Div,
     window: &mut Window,
     cx: &mut App,
 ) -> gpui::Stateful<gpui::Div> {
-    hover_fade_with_duration_and_easing(
-        el,
-        id,
+    let HoverFadeSpec {
         colors,
+        pressed,
         interaction,
         hover_border,
-        round_corners,
-        None,
-        HoverFadeEasing::EaseOut,
-        window,
-        cx,
-    )
-}
-
-/// `hover_fade` with an owner-specific duration. Most HeroUI controls read
-/// the theme's shared hover token; components whose stylesheet declares a
-/// different transition (Accordion's 150ms trigger) use this seam so the
-/// parity implementation does not silently inherit the button's 100ms.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the seam adds one parameter to the stock fade"
-)]
-pub(crate) fn hover_fade_with_duration(
-    el: gpui::Stateful<gpui::Div>,
-    id: impl Into<ElementId>,
-    colors: (gpui::Hsla, gpui::Hsla),
-    interaction: Option<&crate::util::Interaction>,
-    hover_border: Option<gpui::Hsla>,
-    round_corners: impl Fn(gpui::Div) -> gpui::Div,
-    duration_override_ms: Option<u64>,
-    window: &mut Window,
-    cx: &mut App,
-) -> gpui::Stateful<gpui::Div> {
-    hover_fade_with_duration_and_easing(
-        el,
-        id,
-        colors,
-        interaction,
-        hover_border,
-        round_corners,
-        duration_override_ms,
-        HoverFadeEasing::EaseOut,
-        window,
-        cx,
-    )
-}
-
-/// `hover_fade_with_duration` with the component's named HeroUI easing curve.
-/// The stock helper uses `--ease-out`; NumberField's group is one of the v3
-/// surfaces that explicitly names `--ease-smooth` for its background transition.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the seam adds one parameter to the stock fade"
-)]
-pub(crate) fn hover_fade_with_duration_and_easing(
-    el: gpui::Stateful<gpui::Div>,
-    id: impl Into<ElementId>,
-    colors: (gpui::Hsla, gpui::Hsla),
-    interaction: Option<&crate::util::Interaction>,
-    hover_border: Option<gpui::Hsla>,
-    round_corners: impl Fn(gpui::Div) -> gpui::Div,
-    duration_override_ms: Option<u64>,
-    easing: HoverFadeEasing,
-    window: &mut Window,
-    cx: &mut App,
-) -> gpui::Stateful<gpui::Div> {
-    hover_fade_with_duration_and_easing_suppressed(
-        el,
-        id,
-        colors,
-        None,
-        interaction,
-        hover_border,
-        false,
-        round_corners,
+        suppressed,
         duration_override_ms,
         easing,
-        window,
-        cx,
-    )
-}
-
-/// `hover_fade` for a control whose held press is a third colour endpoint.
-/// While the interaction slot's pressed bit is set the fill eases to `pressed`
-/// — v3's `[data-pressed]` background — instead of the hover colour, so a
-/// held press never paints a second layer under the fill. The caller always
-/// has the slot: `util::track_interaction` keeps it current for the whole
-/// press, pointer- or keyboard-driven.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one parameter per endpoint the fade owns"
-)]
-pub(crate) fn hover_fade_with_press(
-    el: gpui::Stateful<gpui::Div>,
-    id: impl Into<ElementId>,
-    colors: (gpui::Hsla, gpui::Hsla),
-    pressed: gpui::Hsla,
-    interaction: &crate::util::Interaction,
-    round_corners: impl Fn(gpui::Div) -> gpui::Div,
-    window: &mut Window,
-    cx: &mut App,
-) -> gpui::Stateful<gpui::Div> {
-    hover_fade_with_duration_and_easing_suppressed(
-        el,
-        id,
-        colors,
-        Some(pressed),
-        Some(interaction),
-        None,
-        false,
-        round_corners,
-        None,
-        HoverFadeEasing::EaseOut,
-        window,
-        cx,
-    )
-}
-
-/// `hover_fade_with_duration_and_easing` with a render-time suppression flag.
-/// Composite triggers use this when a nested affordance owns the pointer: the
-/// parent fill eases back to its resting endpoint while the nested control is
-/// hovered, then resumes the normal target when the pointer leaves it.
-///
-/// `pressed` is the third endpoint a held press resolves to, ahead of the
-/// hover colour: it needs the interaction slot, whose pressed bit is what a
-/// keyboard press flips as well as a pointer one.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the seam adds one parameter to the stock fade"
-)]
-pub(crate) fn hover_fade_with_duration_and_easing_suppressed(
-    el: gpui::Stateful<gpui::Div>,
-    id: impl Into<ElementId>,
-    colors: (gpui::Hsla, gpui::Hsla),
-    pressed: Option<gpui::Hsla>,
-    interaction: Option<&crate::util::Interaction>,
-    hover_border: Option<gpui::Hsla>,
-    suppressed: bool,
-    round_corners: impl Fn(gpui::Div) -> gpui::Div,
-    duration_override_ms: Option<u64>,
-    easing: HoverFadeEasing,
-    window: &mut Window,
-    cx: &mut App,
-) -> gpui::Stateful<gpui::Div> {
+    } = spec;
     let (idle, hovered) = colors;
     let id = id.into();
     let duration = match duration_override_ms {
@@ -1870,6 +1751,81 @@ pub(crate) fn hover_fade_with_duration_and_easing_suppressed(
             .into_any_element()
     };
     el.child(fill)
+}
+
+/// What one [`hover_fade`] eases between and how it resolves the pointer: the
+/// `(idle, hovered)` colour pair plus the optional endpoints and seams around
+/// it. [`HoverFadeSpec::new`] is the stock fade (theme duration, `--ease-out`,
+/// listener-owned hover, no third endpoint); the builders opt into the rest.
+///
+/// - `interaction` is the hover source when the element already records one;
+///   `None` leaves the fade owning its own listener.
+/// - `hover_border` is the immediate border endpoint of the listener-owned
+///   branch.
+/// - `pressed` is the third endpoint a held press resolves to, ahead of the
+///   hover colour; it needs `interaction`, whose pressed bit a keyboard press
+///   flips as well as a pointer one.
+/// - `suppressed` eases back to the resting endpoint while a nested affordance
+///   owns the pointer.
+/// - `duration_ms` replaces the theme's shared hover duration for owners whose
+///   stylesheet declares a different transition (Accordion's 150ms trigger).
+/// - `easing` names the component's HeroUI curve instead of `--ease-out`.
+#[derive(Clone, Copy)]
+pub struct HoverFadeSpec<'a> {
+    colors: (gpui::Hsla, gpui::Hsla),
+    pressed: Option<gpui::Hsla>,
+    interaction: Option<&'a crate::util::Interaction>,
+    hover_border: Option<gpui::Hsla>,
+    suppressed: bool,
+    duration_override_ms: Option<u64>,
+    easing: HoverFadeEasing,
+}
+
+impl<'a> HoverFadeSpec<'a> {
+    /// The stock fade between `colors` = `(idle, hovered)`.
+    pub fn new(colors: (gpui::Hsla, gpui::Hsla)) -> Self {
+        Self {
+            colors,
+            pressed: None,
+            interaction: None,
+            hover_border: None,
+            suppressed: false,
+            duration_override_ms: None,
+            easing: HoverFadeEasing::EaseOut,
+        }
+    }
+
+    /// Reads the hover bit from the caller's `util::track_interaction` slot.
+    pub fn interaction(mut self, interaction: Option<&'a crate::util::Interaction>) -> Self {
+        self.interaction = interaction;
+        self
+    }
+
+    /// The immediate border colour applied while hovered.
+    pub fn hover_border(mut self, hover_border: Option<gpui::Hsla>) -> Self {
+        self.hover_border = hover_border;
+        self
+    }
+
+    pub(crate) fn pressed(mut self, pressed: gpui::Hsla) -> Self {
+        self.pressed = Some(pressed);
+        self
+    }
+
+    pub(crate) fn suppressed(mut self, suppressed: bool) -> Self {
+        self.suppressed = suppressed;
+        self
+    }
+
+    pub(crate) fn duration_ms(mut self, duration_ms: u64) -> Self {
+        self.duration_override_ms = Some(duration_ms);
+        self
+    }
+
+    pub(crate) fn easing(mut self, easing: HoverFadeEasing) -> Self {
+        self.easing = easing;
+        self
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -2159,6 +2115,15 @@ pub(crate) struct FieldChrome {
     pub ring: Option<FieldRing>,
 }
 
+/// The shell a [`field_chrome_ramp`] refines: its constant shadow list
+/// (`--field-shadow`), its corner radius, and whether its clip would swallow an
+/// outset ring painted by a child.
+pub(crate) struct ChromeShell {
+    pub base_shadows: Vec<gpui::BoxShadow>,
+    pub radius: gpui::Pixels,
+    pub ring_escapes_clip: bool,
+}
+
 /// Interpolates a field shell's chrome the way the pinned `transition` block
 /// runs it, instead of snapping each state's endpoints in one frame.
 ///
@@ -2204,24 +2169,23 @@ pub(crate) struct FieldChrome {
 /// one that never takes a ring -- and then whatever ring the caller painted
 /// is the state. A caller whose ring is an overlay on a wrapper reads the
 /// flag to decide whether to paint one.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one parameter per chrome track, ring and shell option"
-)]
 pub(crate) fn field_chrome_ramp<E>(
     mut el: E,
     id: &ElementId,
     idle: FieldChrome,
     hovered: Option<FieldChrome>,
-    base_shadows: Vec<gpui::BoxShadow>,
-    radius: gpui::Pixels,
-    ring_escapes_clip: bool,
+    shell: ChromeShell,
     window: &mut Window,
     cx: &mut App,
 ) -> (E, bool, Option<AnyElement>)
 where
     E: InteractiveElement + Styled + ParentElement,
 {
+    let ChromeShell {
+        base_shadows,
+        radius,
+        ring_escapes_clip,
+    } = shell;
     // Hover is a question about the last frame's pointer, so it lives in a
     // keyed slot the handler writes and this render reads.
     let slot = element_id::keyed_state(window, cx, id, "chrome-hover", |_, _| false);
@@ -2538,8 +2502,10 @@ pub(crate) fn collapsible_panel(
         is_open,
         panel,
         body,
-        Motion::DISCLOSURE,
-        Motion::DISCLOSURE_OPACITY,
+        PanelMotion {
+            height: Motion::DISCLOSURE,
+            opacity: Motion::DISCLOSURE_OPACITY,
+        },
         window,
         cx,
     )
@@ -2588,27 +2554,35 @@ pub(crate) fn field_error_panel(
         is_open,
         panel,
         body,
-        Motion::FIELD_ERROR_HEIGHT,
-        Motion::FIELD_ERROR_OPACITY,
+        PanelMotion {
+            height: Motion::FIELD_ERROR_HEIGHT,
+            opacity: Motion::FIELD_ERROR_OPACITY,
+        },
         window,
         cx,
     )
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the two motion tracks are the caller's paired contract"
-)]
+/// The two independent timelines of a collapsible panel.
+#[derive(Clone, Copy)]
+struct PanelMotion {
+    height: Motion,
+    opacity: Motion,
+}
+
 fn collapsible_panel_with_timings(
     id: &ElementId,
     is_open: bool,
     panel: gpui::Stateful<gpui::Div>,
     body: AnyElement,
-    height_motion: Motion,
-    opacity_motion: Motion,
+    motion: PanelMotion,
     window: &mut Window,
     cx: &mut App,
 ) -> Option<AnyElement> {
+    let PanelMotion {
+        height: height_motion,
+        opacity: opacity_motion,
+    } = motion;
     let reduce_motion = ActiveTheme::reduce_motion(cx);
     // Only the initial, default-open mount uses intrinsic height. After
     // the first close even a default-open panel must animate on re-entry.

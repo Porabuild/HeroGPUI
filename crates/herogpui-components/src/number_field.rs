@@ -1026,15 +1026,17 @@ impl RenderOnce for NumberField {
                 &element_id::scoped(&base_id, "group"),
                 idle,
                 hovered,
-                match self.variant {
-                    FieldVariant::Primary => layout.field_shadow.clone(),
-                    FieldVariant::Secondary => Vec::new(),
+                crate::anim::ChromeShell {
+                    base_shadows: match self.variant {
+                        FieldVariant::Primary => layout.field_shadow.clone(),
+                        FieldVariant::Secondary => Vec::new(),
+                    },
+                    radius: group_radius,
+                    // The group is `overflow-hidden` — no child, deferred or
+                    // not, can paint the outset ring inside its clip, so the
+                    // ramp hands the hollow overlay back for the carrier below.
+                    ring_escapes_clip: true,
                 },
-                group_radius,
-                // The group is `overflow-hidden` — no child, deferred or
-                // not, can paint the outset ring inside its clip, so the
-                // ramp hands the hollow overlay back for the carrier below.
-                true,
                 window,
                 cx,
             );
@@ -1070,6 +1072,11 @@ impl RenderOnce for NumberField {
                 .into_any_element()
         });
         let field = gpui::div().flex_1().min_w_0().child(field);
+        let validity_sources = ValiditySources {
+            is_invalid: self.is_invalid,
+            errors: self.validation_errors.clone(),
+            validate: self.validate.clone(),
+        };
         // A vertical stepper column stacks two half-height buttons; an
         // explicit group height shrinks them so both stay reachable inside
         // the overflow-hidden box.
@@ -1091,38 +1098,42 @@ impl RenderOnce for NumberField {
                     .child(stepper_btn(
                         &self.state,
                         &self.on_change,
-                        self.is_invalid,
-                        self.validation_errors.clone(),
-                        self.validate.clone(),
-                        &colors,
-                        layout.field_border_width,
-                        stepper_corner,
-                        StepperCorners::TopRight,
-                        vertical_stepper_h,
-                        px(24.),
-                        increment_icon,
-                        1.0,
-                        self.is_disabled || self.is_read_only,
-                        &a11y_name,
+                        validity_sources.clone(),
+                        StepperLook {
+                            colors: &colors,
+                            field_border_width: layout.field_border_width,
+                            corner_radius: stepper_corner,
+                            outer_corners: StepperCorners::TopRight,
+                            h: vertical_stepper_h,
+                            btn_px: px(24.),
+                        },
+                        StepperAction {
+                            icon: increment_icon,
+                            dir: 1.0,
+                            is_disabled: self.is_disabled || self.is_read_only,
+                            field_name: &a11y_name,
+                        },
                         window,
                         cx,
                     ))
                     .child(stepper_btn(
                         &self.state,
                         &self.on_change,
-                        self.is_invalid,
-                        self.validation_errors.clone(),
-                        self.validate.clone(),
-                        &colors,
-                        layout.field_border_width,
-                        stepper_corner,
-                        StepperCorners::BottomRight,
-                        vertical_stepper_h,
-                        px(24.),
-                        decrement_icon,
-                        -1.0,
-                        self.is_disabled || self.is_read_only,
-                        &a11y_name,
+                        validity_sources.clone(),
+                        StepperLook {
+                            colors: &colors,
+                            field_border_width: layout.field_border_width,
+                            corner_radius: stepper_corner,
+                            outer_corners: StepperCorners::BottomRight,
+                            h: vertical_stepper_h,
+                            btn_px: px(24.),
+                        },
+                        StepperAction {
+                            icon: decrement_icon,
+                            dir: -1.0,
+                            is_disabled: self.is_disabled || self.is_read_only,
+                            field_name: &a11y_name,
+                        },
                         window,
                         cx,
                     )),
@@ -1133,19 +1144,21 @@ impl RenderOnce for NumberField {
                     stepper_btn(
                         &self.state,
                         &self.on_change,
-                        self.is_invalid,
-                        self.validation_errors.clone(),
-                        self.validate.clone(),
-                        &colors,
-                        layout.field_border_width,
-                        stepper_corner,
-                        StepperCorners::Left,
-                        h,
-                        btn_px,
-                        decrement_icon,
-                        -1.0,
-                        self.is_disabled || self.is_read_only,
-                        &a11y_name,
+                        validity_sources.clone(),
+                        StepperLook {
+                            colors: &colors,
+                            field_border_width: layout.field_border_width,
+                            corner_radius: stepper_corner,
+                            outer_corners: StepperCorners::Left,
+                            h,
+                            btn_px,
+                        },
+                        StepperAction {
+                            icon: decrement_icon,
+                            dir: -1.0,
+                            is_disabled: self.is_disabled || self.is_read_only,
+                            field_name: &a11y_name,
+                        },
                         window,
                         cx,
                     )
@@ -1157,19 +1170,21 @@ impl RenderOnce for NumberField {
                     stepper_btn(
                         &self.state,
                         &self.on_change,
-                        self.is_invalid,
-                        self.validation_errors.clone(),
-                        self.validate.clone(),
-                        &colors,
-                        layout.field_border_width,
-                        stepper_corner,
-                        StepperCorners::Right,
-                        h,
-                        btn_px,
-                        increment_icon,
-                        1.0,
-                        self.is_disabled || self.is_read_only,
-                        &a11y_name,
+                        validity_sources.clone(),
+                        StepperLook {
+                            colors: &colors,
+                            field_border_width: layout.field_border_width,
+                            corner_radius: stepper_corner,
+                            outer_corners: StepperCorners::Right,
+                            h,
+                            btn_px,
+                        },
+                        StepperAction {
+                            icon: increment_icon,
+                            dir: 1.0,
+                            is_disabled: self.is_disabled || self.is_read_only,
+                            field_name: &a11y_name,
+                        },
                         window,
                         cx,
                     )
@@ -1184,9 +1199,7 @@ impl RenderOnce for NumberField {
         if !self.is_disabled && !self.is_read_only {
             let key_state = self.state.clone();
             let key_change = self.on_change.clone();
-            let key_is_invalid = self.is_invalid;
-            let key_validation_errors = self.validation_errors.clone();
-            let key_validate = self.validate.clone();
+            let key_validity = validity_sources.clone();
             let (min_value, max_value) = self.state.read(cx).bounds();
             group = group.on_key_down(move |ev: &gpui::KeyDownEvent, window, cx| {
                 let dir = match ev.keystroke.key.as_str() {
@@ -1213,13 +1226,7 @@ impl RenderOnce for NumberField {
                             cx.notify();
                         });
                         if set_number_value(&key_state, min, cx) {
-                            suppress_routed_server_errors(
-                                &key_state,
-                                key_is_invalid,
-                                &key_validation_errors,
-                                key_validate.as_ref(),
-                                cx,
-                            );
+                            key_validity.suppress_routed_server_errors(&key_state, cx);
                             if let Some(cb) = &key_change {
                                 cb(&key_state.read(cx).value(), window, cx);
                             }
@@ -1235,13 +1242,7 @@ impl RenderOnce for NumberField {
                             cx.notify();
                         });
                         if set_number_value(&key_state, max, cx) {
-                            suppress_routed_server_errors(
-                                &key_state,
-                                key_is_invalid,
-                                &key_validation_errors,
-                                key_validate.as_ref(),
-                                cx,
-                            );
+                            key_validity.suppress_routed_server_errors(&key_state, cx);
                             if let Some(cb) = &key_change {
                                 cb(&key_state.read(cx).value(), window, cx);
                             }
@@ -1250,24 +1251,13 @@ impl RenderOnce for NumberField {
                     }
                     _ => return,
                 };
-                report_bump(
-                    &key_state,
-                    dir,
-                    &key_change,
-                    key_is_invalid,
-                    &key_validation_errors,
-                    key_validate.as_ref(),
-                    window,
-                    cx,
-                );
+                report_bump(&key_state, dir, &key_change, &key_validity, window, cx);
             });
         }
         if !self.is_disabled && !self.is_read_only && !self.is_wheel_disabled {
             let wheel_state = self.state.clone();
             let wheel_change = self.on_change.clone();
-            let wheel_is_invalid = self.is_invalid;
-            let wheel_validation_errors = self.validation_errors.clone();
-            let wheel_validate = self.validate.clone();
+            let wheel_validity = validity_sources;
             let wheel_focus = self.state.read(cx).input.read(cx).focus_handle.clone();
             group = group.on_scroll(move |event, window, cx| {
                 if !wheel_focus.contains_focused(window, cx) {
@@ -1286,9 +1276,7 @@ impl RenderOnce for NumberField {
                         &wheel_state,
                         f64::from(direction),
                         &wheel_change,
-                        wheel_is_invalid,
-                        &wheel_validation_errors,
-                        wheel_validate.as_ref(),
+                        &wheel_validity,
                         window,
                         cx,
                     );
@@ -1380,31 +1368,71 @@ enum StepperCorners {
     BottomRight,
 }
 
-/// One stepper cell: `flex h-full w-10 items-center justify-center
-/// rounded-none bg-transparent`, pressed at `bg-field-foreground/10`.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the stepper cell needs the shared state, validity sources, theme metrics, corner geometry, icon and direction; all are independent"
-)]
-fn stepper_btn(
-    state: &Entity<NumberState>,
-    on_change: &Option<OnChange>,
+/// The three sources a number field's validity is routed from: the controlled
+/// flag, the server's messages and the `validate` callback.
+#[derive(Clone)]
+struct ValiditySources {
     is_invalid: bool,
-    validation_errors: Vec<SharedString>,
+    errors: Vec<SharedString>,
     validate: Option<crate::validation::Validator<f64>>,
-    colors: &herogpui_theme::ThemeColors,
+}
+
+impl ValiditySources {
+    fn suppress_routed_server_errors(&self, state: &Entity<NumberState>, cx: &mut App) {
+        suppress_routed_server_errors(
+            state,
+            self.is_invalid,
+            &self.errors,
+            self.validate.as_ref(),
+            cx,
+        );
+    }
+}
+
+/// A stepper cell's theme metrics and geometry.
+struct StepperLook<'a> {
+    colors: &'a herogpui_theme::ThemeColors,
     field_border_width: gpui::Pixels,
     corner_radius: gpui::Pixels,
     outer_corners: StepperCorners,
     h: gpui::Pixels,
     btn_px: gpui::Pixels,
+}
+
+/// What a stepper cell does: its icon, step direction, disabled state and the
+/// field name its accessible label is spelled from.
+struct StepperAction<'a> {
     icon: gpui::AnyElement,
     dir: f64,
     is_disabled: bool,
-    field_name: &crate::a11y::Name,
+    field_name: &'a crate::a11y::Name,
+}
+
+/// One stepper cell: `flex h-full w-10 items-center justify-center
+/// rounded-none bg-transparent`, pressed at `bg-field-foreground/10`.
+fn stepper_btn(
+    state: &Entity<NumberState>,
+    on_change: &Option<OnChange>,
+    validity: ValiditySources,
+    look: StepperLook<'_>,
+    action: StepperAction<'_>,
     window: &mut Window,
     cx: &mut App,
 ) -> gpui::Stateful<gpui::Div> {
+    let StepperLook {
+        colors,
+        field_border_width,
+        corner_radius,
+        outer_corners,
+        h,
+        btn_px,
+    } = look;
+    let StepperAction {
+        icon,
+        dir,
+        is_disabled,
+        field_name,
+    } = action;
     // A tiny valid step must not be mistaken for a clamped endpoint.
     let current = state.read(cx);
     let at_limit =
@@ -1412,8 +1440,6 @@ fn stepper_btn(
     let is_disabled = is_disabled || at_limit;
     let st = state.clone();
     let on_change = on_change.clone();
-    let edit_validation_errors = validation_errors;
-    let edit_validate = validate.clone();
     // `dir` is the +1/-1 step, so the part is named rather than formatted:
     // `-1` would otherwise put a second hyphen in the middle of the key.
     let id = element_id::scoped(
@@ -1495,22 +1521,12 @@ fn stepper_btn(
                     press.generation = press.generation.wrapping_add(1);
                     press.generation
                 });
-                report_bump(
-                    &st,
-                    dir,
-                    &on_change,
-                    is_invalid,
-                    &edit_validation_errors,
-                    edit_validate.as_ref(),
-                    window,
-                    cx,
-                );
+                report_bump(&st, dir, &on_change, &validity, window, cx);
 
                 let repeat_press = press.downgrade();
                 let repeat_state = st.clone();
                 let repeat_change = on_change.clone();
-                let repeat_errors = edit_validation_errors.clone();
-                let repeat_validate = edit_validate.clone();
+                let repeat_validity = validity.clone();
                 window
                     .spawn(cx, async move |cx| {
                         cx.background_executor()
@@ -1533,9 +1549,7 @@ fn stepper_btn(
                                         &repeat_state,
                                         dir,
                                         &repeat_change,
-                                        is_invalid,
-                                        &repeat_errors,
-                                        repeat_validate.as_ref(),
+                                        &repeat_validity,
                                         window,
                                         cx,
                                     );
@@ -1653,17 +1667,11 @@ fn suppress_routed_server_errors(
     }
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one user change: state, direction, callback and the three validity sources"
-)]
 fn report_bump(
     state: &Entity<NumberState>,
     dir: f64,
     on_change: &Option<OnChange>,
-    is_invalid: bool,
-    validation_errors: &[SharedString],
-    validate: Option<&crate::validation::Validator<f64>>,
+    validity: &ValiditySources,
     window: &mut Window,
     cx: &mut App,
 ) -> bool {
@@ -1676,7 +1684,7 @@ fn report_bump(
         next
     });
     let Some(next) = next else { return false };
-    suppress_routed_server_errors(state, is_invalid, validation_errors, validate, cx);
+    validity.suppress_routed_server_errors(state, cx);
     if let Some(callback) = on_change {
         callback(&next, window, cx);
     }

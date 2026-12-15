@@ -3586,13 +3586,13 @@ def check_toggle_button_style_contract():
         ('selected hover', 'colors.accent.soft_hover()' in render),
         ('default hover', 'colors.default.hover()' in render),
         # The press colour is v3's `:active` fill, the colour `:hover` paints.
-        # A mounted hover fade owns it: `hover_fade_with_press` eases to the
+        # A mounted hover fade owns it: `HoverFadeSpec::pressed` eases to the
         # fade's own hover endpoint (`colors.1`) while the press bit is set.
         # A grouped toggle keeps the `.active` fill only where no fade is
         # mounted, so the press is never painted twice.
         ('pressed fill', bool(re.search(
-            r'crate::anim::hover_fade_with_press\([^;]*?colors,\s*'
-            r'(?://[^\n]*\n\s*)*colors\.1,', render)) and
+            r'crate::anim::hover_fade\([^;]*?HoverFadeSpec::new\(colors\)\s*'
+            r'(?://[^\n]*\n\s*)*\.pressed\(colors\.1\)', render)) and
          bool(re.search(
             r'\.when\(fade\.is_none\(\),\s*\|e\|\s*\{\s*'
             r'e\.active\(move \|style\| style\.bg\(hover_bg\)\)', render))),

@@ -484,12 +484,14 @@ impl RenderOnce for Accordion {
                 // the bottom pair (an open last item's panel continues below
                 // it, and open rows never hover). The Default variant paints
                 // no card, so its fills stay square like everything else.
-                header = crate::anim::hover_fade_with_duration(
+                header = crate::anim::hover_fade(
                     header.cursor(crate::util::interactive_cursor(cx)),
                     element_id::scoped(&element_id::scoped(&id, item.key.clone()), "hover-fade"),
-                    (idle_bg, if is_open { idle_bg } else { hover_bg }),
-                    None,
-                    None,
+                    crate::anim::HoverFadeSpec::new((
+                        idle_bg,
+                        if is_open { idle_bg } else { hover_bg },
+                    ))
+                    .duration_ms(crate::anim::ACCORDION_TRIGGER_HOVER_MS),
                     |fill| {
                         fill.when(surface && first, |fill| {
                             fill.rounded_tl(surface_radius).rounded_tr(surface_radius)
@@ -498,7 +500,6 @@ impl RenderOnce for Accordion {
                             fill.rounded_bl(surface_radius).rounded_br(surface_radius)
                         })
                     },
-                    Some(crate::anim::ACCORDION_TRIGGER_HOVER_MS),
                     window,
                     cx,
                 );
@@ -761,7 +762,7 @@ mod tests {
             "no accordion trigger may hover a soft token"
         );
         assert!(
-            source.contains("crate::anim::hover_fade_with_duration(")
+            source.contains("crate::anim::hover_fade(")
                 && source.contains("ACCORDION_TRIGGER_HOVER_MS"),
             "the trigger wash must use the shared 150ms hover transition"
         );

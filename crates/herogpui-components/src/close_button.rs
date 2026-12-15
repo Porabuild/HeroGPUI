@@ -215,9 +215,7 @@ impl RenderOnce for CloseButton {
             el = crate::anim::hover_fade(
                 el,
                 element_id::scoped(&self.id, "fade"),
-                fade_colors,
-                interaction.as_ref(),
-                None,
+                crate::anim::HoverFadeSpec::new(fade_colors).interaction(interaction.as_ref()),
                 move |fill| crate::util::round_sx_corners(fill.rounded(radius), &sx_corners),
                 window,
                 cx,
