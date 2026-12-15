@@ -40,6 +40,21 @@ input and frame traces keep their requested sequence.
   terminal or app and a presenting window. The driver checks the aspect
   ratio against the window bounds. An occluded window may stop acknowledging.
 
+### Windows: `--method printwindow`
+
+The default on Windows. The driver runs `.shots/rebuild.ps1` (skip with
+`--skip-build`), validates the per-checkout launcher with
+`Assert-GalleryLauncher` (`--allow-stale` as in the PowerShell drivers),
+launches it unfocused with `CreateNoWindow`, parks the window at -32000,-32000
+and, after the same seq/ack handshake, reads the window with
+`PrintWindow(hwnd, hdc, PW_RENDERFULLCONTENT)`. The non-client frame is cropped
+so the PNG is the client area in physical pixels; `dpr` is the window DPI / 96.
+`--input` coordinates are window points, as on macOS. `--foreground`,
+`--expect-focus`, `--frames`, `--fps` and `--release` are rejected. The JSON
+carries the same fields as macOS plus `capture.platform` and
+`capture.baseline_key`; `baseline_key()` / `comparable()` in the driver keep
+Windows and macOS captures from being pixel-compared with each other.
+
 ### Check keyboard focus in the foreground
 
 Use `--foreground` only with permission to interrupt typing. Add

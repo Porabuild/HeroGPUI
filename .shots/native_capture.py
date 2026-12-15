@@ -1,14 +1,16 @@
-"""macOS native-surface capture driver: build, launch, drive, capture.
+"""Native-surface capture driver (macOS and Windows): build, launch, drive, capture.
 
     python3 .shots/native_capture.py --page Button --section Usage \
         --preview component --specimen btn-usage \
         --theme light --theme dark \
         --out-template 'docs/parity/evidence/native-button-usage/native-usage-{theme}.png'
 
-The capture and smoke drivers in this directory are Windows-only: they post
-input to an off-screen window and photograph it with `PrintWindow`. This is
-the host-specific counterpart (plan section 5.2) with the same
-reset/state/ack semantics, and it owns the macOS half of the protocol:
+Two backends share one session, one control protocol and one output
+contract (PNG plus a provenance JSON beside it). macOS uses GPUI Metal
+readback (default) or `screencapture`; Windows (`--method printwindow`, the
+default there) launches this checkout's stamped launcher off-screen and reads
+the window's client area with `PrintWindow(PW_RENDERFULLCONTENT)`. The
+protocol, in order:
 
 1. Build `herogpui-gallery` through Cargo when stale (Cargo itself is the
    staleness oracle; a fresh build is a no-op) and resolve the image from
@@ -53,6 +55,11 @@ from interaction_inventory import CATALOG, EXAMPLES, ROOT, gallery_section_id, w
 
 DRIVER = ".shots/native_capture.py"
 PROVENANCE_SCHEMA = "herogpui-native-capture/1"
+METHOD_METAL = "GPUI Metal render_to_image"
+METHOD_SCREENCAPTURE = "screencapture -l<window-id> -x -o"
+METHOD_PRINTWINDOW = "PrintWindow(PW_RENDERFULLCONTENT) client area"
+# Methods each host offers; the first is that host's default.
+HOST_METHODS = {"darwin": ("metal", "window"), "win32": ("printwindow",)}
 DEFAULT_OUT_TEMPLATE = ".shots/~native-{n}.png"
 # Matches Wait-GalleryControl's default in .shots/control.ps1.
 DEFAULT_ACK_TIMEOUT_MS = 3600
@@ -462,7 +469,7 @@ def capture_metal(control, out_path, pid):
     finally:
         staging.unlink(missing_ok=True)
     return window, {
-        "method": "GPUI Metal render_to_image",
+        "method": METHOD_METAL,
         "png": summary, "dpr": dpr, "logical": {"width": width, "height": height},
     }
 
@@ -513,6 +520,292 @@ def capture_window(window, out_path):
     }
 
 
+# -- Windows backend: stamped launcher + PrintWindow ----------------------------
+
+
+def write_png_rgba(path, width, height, rgba):
+    """Write an 8-bit RGBA PNG with stdlib only (filter 0, like `write_png` in tests)."""
+    if len(rgba) != width * height * 4 or width <= 0 or height <= 0:
+        raise CaptureError(f"pixel buffer does not match {width}x{height}")
+    stride = width * 4
+    raw = b"".join(b"\x00" + rgba[y * stride:(y + 1) * stride] for y in range(height))
+
+    def chunk(kind, body):
+        return (len(body).to_bytes(4, "big") + kind + body
+                + zlib.crc32(kind + body).to_bytes(4, "big"))
+
+    ihdr = width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes([8, 6, 0, 0, 0])
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    staging = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        staging.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+                            + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+        staging.replace(path)
+    finally:
+        staging.unlink(missing_ok=True)
+
+
+def bgra_crop_to_rgba(data, full_width, x0, y0, width, height):
+    """Crop a top-down BGRA bitmap to a rectangle and return opaque RGBA bytes.
+
+    GDI hands back BGRA with an undefined alpha channel (DirectComposition
+    surfaces often leave it zero), so alpha is forced opaque.
+    """
+    stride = full_width * 4
+    if x0 < 0 or y0 < 0 or width <= 0 or height <= 0 or x0 + width > full_width \
+            or (y0 + height) * stride > len(data):
+        raise CaptureError(
+            f"crop {width}x{height}+{x0}+{y0} lies outside the {full_width}-px-wide bitmap")
+    rows = bytearray()
+    for y in range(y0, y0 + height):
+        start = y * stride + x0 * 4
+        rows += data[start:start + width * 4]
+    rows[0::4], rows[2::4] = rows[2::4], rows[0::4]
+    rows[3::4] = b"\xff" * (width * height)
+    return bytes(rows)
+
+
+def choose_win_window(candidates):
+    """The gallery's content window: the visible top-level window with the largest client."""
+    usable = [c for c in candidates if c["client_px"][0] > 0 and c["client_px"][1] > 0]
+    if not usable:
+        return None
+    return max(usable, key=lambda c: (c["client_px"][0] * c["client_px"][1], -c["id"]))
+
+
+class _Win32:
+    """ctypes bindings, created on first use so importing works on any host."""
+
+    def __init__(self):
+        from ctypes import wintypes
+        self.wintypes = wintypes
+        self.user32 = ctypes.WinDLL("user32", use_last_error=True)
+        self.gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
+        user32, gdi32, w = self.user32, self.gdi32, wintypes
+        handle = ctypes.c_void_p
+        self.enum_proc = ctypes.WINFUNCTYPE(w.BOOL, handle, w.LPARAM)
+        user32.EnumWindows.argtypes = [self.enum_proc, w.LPARAM]
+        user32.GetWindowThreadProcessId.argtypes = [handle, ctypes.POINTER(w.DWORD)]
+        user32.IsWindowVisible.argtypes = [handle]
+        user32.GetClientRect.argtypes = [handle, ctypes.POINTER(w.RECT)]
+        user32.GetWindowRect.argtypes = [handle, ctypes.POINTER(w.RECT)]
+        user32.ClientToScreen.argtypes = [handle, ctypes.POINTER(w.POINT)]
+        user32.GetDpiForWindow.argtypes = [handle]
+        user32.GetDpiForWindow.restype = w.UINT
+        user32.GetWindowTextW.argtypes = [handle, w.LPWSTR, ctypes.c_int]
+        user32.SetWindowPos.argtypes = [handle, handle, ctypes.c_int, ctypes.c_int,
+                                        ctypes.c_int, ctypes.c_int, w.UINT]
+        user32.PrintWindow.argtypes = [handle, handle, w.UINT]
+        user32.GetDC.argtypes = [handle]
+        user32.GetDC.restype = handle
+        user32.ReleaseDC.argtypes = [handle, handle]
+        gdi32.CreateCompatibleDC.argtypes = [handle]
+        gdi32.CreateCompatibleDC.restype = handle
+        gdi32.CreateCompatibleBitmap.argtypes = [handle, ctypes.c_int, ctypes.c_int]
+        gdi32.CreateCompatibleBitmap.restype = handle
+        gdi32.SelectObject.argtypes = [handle, handle]
+        gdi32.SelectObject.restype = handle
+        gdi32.GetDIBits.argtypes = [handle, handle, w.UINT, w.UINT, ctypes.c_void_p,
+                                    ctypes.c_void_p, w.UINT]
+        gdi32.DeleteObject.argtypes = [handle]
+        gdi32.DeleteDC.argtypes = [handle]
+        try:  # physical pixels for every rect this process reads
+            user32.SetProcessDpiAwarenessContext.argtypes = [handle]
+            user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+        except (AttributeError, OSError):
+            pass
+
+    def metrics(self, hwnd):
+        """Window rect, client rect and client origin in physical pixels, and the DPI scale."""
+        w = self.wintypes
+        window, client, origin = w.RECT(), w.RECT(), w.POINT(0, 0)
+        if not (self.user32.GetWindowRect(hwnd, ctypes.byref(window))
+                and self.user32.GetClientRect(hwnd, ctypes.byref(client))
+                and self.user32.ClientToScreen(hwnd, ctypes.byref(origin))):
+            raise CaptureError(f"window {hwnd} is gone")
+        dpi = self.user32.GetDpiForWindow(hwnd) or 96
+        return {
+            "window_px": (window.right - window.left, window.bottom - window.top),
+            "client_px": (client.right - client.left, client.bottom - client.top),
+            "client_offset_px": (origin.x - window.left, origin.y - window.top),
+            "dpr": dpi / 96.0,
+        }
+
+
+_WIN32 = None
+
+
+def win32():
+    global _WIN32
+    if sys.platform != "win32":
+        raise DriverError("the PrintWindow backend requires Windows")
+    if _WIN32 is None:
+        _WIN32 = _Win32()
+    return _WIN32
+
+
+def windows_gallery_windows(pid):
+    """Visible top-level windows owned by `pid`, with client size and DPI scale."""
+    api = win32()
+    found = []
+
+    def visit(hwnd, _):
+        owner = api.wintypes.DWORD()
+        api.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and api.user32.IsWindowVisible(hwnd):
+            try:
+                measured = api.metrics(hwnd)
+            except CaptureError:
+                return True
+            title = ctypes.create_unicode_buffer(256)
+            api.user32.GetWindowTextW(hwnd, title, 256)
+            dpr = measured["dpr"]
+            width, height = measured["client_px"]
+            found.append({
+                "id": hwnd or 0, "pid": pid, "owner": "herogpui-gallery",
+                "title": title.value or None, "layer": 0,
+                "client_px": (width, height), "dpr": dpr,
+                "bounds": {"x": 0.0, "y": 0.0, "w": width / dpr, "h": height / dpr},
+            })
+        return True
+
+    api.user32.EnumWindows(api.enum_proc(visit), 0)
+    return found
+
+
+def park_offscreen(hwnd):
+    """Move the window far off-screen without activating or resizing it.
+
+    Off-screen windows keep rendering; only minimizing stops that.
+    """
+    # SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE
+    win32().user32.SetWindowPos(hwnd, None, -32000, -32000, 0, 0, 0x0001 | 0x0004 | 0x0010)
+
+
+def find_windows_window(pid):
+    return choose_win_window(windows_gallery_windows(pid))
+
+
+def capture_printwindow(window, out_path):
+    """Read the window's client area with `PrintWindow(PW_RENDERFULLCONTENT)`.
+
+    GPUI presents through DirectComposition, so a plain `PrintWindow` returns
+    black; flag 2 asks DWM to compose the full content. It reads the window's
+    own surface, never the screen, so a parked off-screen window is captured
+    pixel-exactly and nothing the user is doing can leak in. The non-client
+    frame is cropped away: the PNG is exactly what GPUI drew, in physical
+    pixels (`dpr` = DPI / 96).
+    """
+    out_path = Path(out_path)
+    api = win32()
+    hwnd = window["id"]
+    m = api.metrics(hwnd)
+    full_w, full_h = m["window_px"]
+    cw, ch = m["client_px"]
+    ox, oy = m["client_offset_px"]
+    if cw <= 0 or ch <= 0:
+        raise CaptureError(f"window {hwnd} reports a degenerate client area {cw}x{ch}")
+    screen = api.user32.GetDC(None)
+    memory = api.gdi32.CreateCompatibleDC(screen)
+    bitmap = api.gdi32.CreateCompatibleBitmap(screen, full_w, full_h)
+    previous = api.gdi32.SelectObject(memory, bitmap)
+    try:
+        if not api.user32.PrintWindow(hwnd, memory, 2):
+            raise CaptureError(f"PrintWindow failed for window {hwnd}")
+
+        class BitmapInfoHeader(ctypes.Structure):
+            _fields_ = [
+                ("size", ctypes.c_uint32), ("width", ctypes.c_int32),
+                ("height", ctypes.c_int32), ("planes", ctypes.c_uint16),
+                ("bit_count", ctypes.c_uint16), ("compression", ctypes.c_uint32),
+                ("size_image", ctypes.c_uint32), ("x_ppm", ctypes.c_int32),
+                ("y_ppm", ctypes.c_int32), ("used", ctypes.c_uint32),
+                ("important", ctypes.c_uint32),
+            ]
+
+        header = BitmapInfoHeader(ctypes.sizeof(BitmapInfoHeader), full_w, -full_h, 1, 32, 0)
+        buffer = ctypes.create_string_buffer(full_w * full_h * 4)
+        # Deselect before reading so the bitmap is not selected into a DC.
+        api.gdi32.SelectObject(memory, previous)
+        if api.gdi32.GetDIBits(memory, bitmap, 0, full_h, buffer,
+                               ctypes.byref(header), 0) != full_h:
+            raise CaptureError("GetDIBits returned an incomplete bitmap")
+    finally:
+        api.gdi32.DeleteDC(memory)
+        api.gdi32.DeleteObject(bitmap)
+        api.user32.ReleaseDC(None, screen)
+    write_png_rgba(out_path, cw, ch, bgra_crop_to_rgba(buffer.raw, full_w, ox, oy, cw, ch))
+    summary = png_summary(out_path)
+    if summary["uniform"]:
+        out_path.unlink(missing_ok=True)
+        raise CaptureError(
+            f"PrintWindow capture of window {hwnd} is uniform/blank -- the window may "
+            "not have presented a frame yet")
+    dpr = m["dpr"]
+    return {
+        "method": METHOD_PRINTWINDOW, "png": summary, "dpr": dpr,
+        "logical": {"width": summary["width"] / dpr, "height": summary["height"] / dpr},
+    }
+
+
+def powershell_exe():
+    exe = shutil.which("pwsh") or shutil.which("powershell")
+    if exe is None:
+        raise DriverError("PowerShell is required to resolve the Windows gallery launcher")
+    return exe
+
+
+def windows_launcher(repo=ROOT, rebuild=True, allow_stale=False):
+    """This checkout's stamped launcher, rebuilt first unless `rebuild` is false.
+
+    Reuses `.shots/rebuild.ps1` and `Assert-GalleryLauncher` (control.ps1), so
+    the same refusals apply as for drive.ps1: a launcher missing, built from
+    another source tree, or stale against the working tree is an error.
+    """
+    shell = [powershell_exe(), "-NoProfile", "-NonInteractive", "-Command"]
+    shots = Path(repo) / ".shots"
+    if rebuild:
+        result = subprocess.run([*shell, f". '{shots / 'rebuild.ps1'}'"], cwd=repo)
+        if result.returncode != 0:
+            raise DriverError(
+                f"rebuild.ps1 failed ({result.returncode}) -- do not trust captures taken after this")
+    flag = " -AllowStale" if allow_stale else ""
+    result = subprocess.run(
+        [*shell, f". '{shots / 'control.ps1'}'; Assert-GalleryLauncher{flag} | Out-Null"],
+        cwd=repo, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if result.returncode != 0:
+        raise DriverError(f"gallery launcher refused: {(result.stderr or result.stdout).strip()}")
+    return Path(repo) / "target" / "gallery" / "herogpui-gallery.exe"
+
+
+def launcher_profile(binary):
+    """`debug` or `release`, from the image's own `--build-info`."""
+    result = subprocess.run([str(binary), "--build-info"], capture_output=True,
+                            text=True, encoding='utf-8')
+    try:
+        return "debug" if json.loads(result.stdout.splitlines()[0])["debug_assertions"] else "release"
+    except (IndexError, KeyError, ValueError) as error:
+        raise DriverError(f"{binary} --build-info is unreadable: {error}") from error
+
+
+def baseline_key(record):
+    """What a capture may be pixel-compared against: platform and method.
+
+    Pixels differ legitimately between hosts (font rasterisation, DPI, GPU
+    backend), so equality is only meaningful inside one key. Records written
+    before the platform field existed were macOS captures.
+    """
+    capture = record.get("capture", {})
+    platform_name = capture.get("platform") or (
+        "win32" if record.get("host", {}).get("system") == "Windows" else "darwin")
+    return f"{platform_name}/{capture.get('method')}"
+
+
+def comparable(record_a, record_b):
+    return baseline_key(record_a) == baseline_key(record_b)
+
+
 # -- provenance -----------------------------------------------------------------
 
 
@@ -527,7 +820,7 @@ def git_state(repo=ROOT):
 
 
 def provenance(request_lines, window, captured, binary_sha256, binary_path,
-               profile, host, git_info):
+               profile, host, git_info, platform_name="darwin"):
     return {
         "schema": PROVENANCE_SCHEMA,
         "driver": DRIVER,
@@ -541,6 +834,7 @@ def provenance(request_lines, window, captured, binary_sha256, binary_path,
             "package": "herogpui-gallery",
         },
         "window": {
+            # CGWindowNumber on macOS, the HWND on Windows; None for Metal readback.
             "cg_window_id": window["id"],
             "title": window["title"],
             "owner_pid": window["pid"],
@@ -548,7 +842,8 @@ def provenance(request_lines, window, captured, binary_sha256, binary_path,
             "bounds_pt": window["bounds"],
         },
         "capture": {
-            "method": captured.get("method", "screencapture -l<window-id> -x -o"),
+            "method": captured.get("method", METHOD_SCREENCAPTURE),
+            "platform": platform_name,
             "png_width_px": captured["png"]["width"],
             "png_height_px": captured["png"]["height"],
             "dpr": round(captured["dpr"], 4),
@@ -559,6 +854,7 @@ def provenance(request_lines, window, captured, binary_sha256, binary_path,
             "uniform": captured["png"]["uniform"],
             "retina_note": "PNG pixels are dpr x the window's logical points; "
                            "logical px = png px / dpr",
+            "baseline_key": f"{platform_name}/{captured.get('method', METHOD_SCREENCAPTURE)}",
         },
         "request": {"lines": request_lines},
     }
@@ -649,10 +945,15 @@ def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms
         environment["HEROGPUI_UNFOCUSED"] = "1"
     if window_size:
         environment["HEROGPUI_WINDOW_SIZE"] = window_size
+    # The child's output goes to a file handle, so no text decoding happens here.
+    if sys.platform == "win32":
+        return subprocess.Popen(
+            [str(binary)], cwd=str(repo), env=environment, stdin=subprocess.DEVNULL,
+            stdout=log_file, stderr=log_file, creationflags=subprocess.CREATE_NO_WINDOW,
+        )
     return subprocess.Popen(
-        [str(binary)], cwd=str(repo), env=environment,
-        stdin=subprocess.DEVNULL, stdout=log_file, stderr=log_file,
-        start_new_session=True,
+        [str(binary)], cwd=str(repo), env=environment, stdin=subprocess.DEVNULL,
+        stdout=log_file, stderr=log_file, start_new_session=True,
     )
 
 
@@ -668,11 +969,12 @@ def stop_gallery(child):
         child.wait()
 
 
-def wait_for_window(pid, timeout_s=WINDOW_TIMEOUT_S):
-    """Poll CGWindowList until the gallery's content window exists."""
+def wait_for_window(pid, timeout_s=WINDOW_TIMEOUT_S, discover=None):
+    """Poll until the gallery's content window exists (CGWindowList by default)."""
+    discover = discover or (lambda: choose_window(onscreen_windows(), pid))
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
-        window = choose_window(onscreen_windows(), pid)
+        window = discover()
         if window is not None:
             return window
         time.sleep(0.25)
@@ -751,16 +1053,25 @@ def capture_focused_window(window, out_path, helper, expected):
         staging.unlink(missing_ok=True)
 
 
-def parse_args(argv=None):
+def parse_args(argv=None, host="darwin"):
+    """`host` is the platform whose backends are offered; `main` passes `sys.platform`."""
+    if host not in HOST_METHODS:
+        raise DriverError(f"no native capture backend for platform {host!r}")
+    methods = HOST_METHODS[host]
     parser = argparse.ArgumentParser(
-        description="macOS native-surface gallery capture driver",
+        description="native-surface gallery capture driver (macOS Metal/screencapture, "
+                    "Windows PrintWindow)",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )
     parser.add_argument("--all-examples", type=Path, metavar="DIR",
                         help="capture every isolated preview using web gallery shot paths")
-    parser.add_argument("--method", choices=("metal", "window"), default="metal",
-                        help="hidden Metal scene (default) or macOS window backing store")
+    parser.add_argument("--method", choices=("metal", "window", "printwindow"),
+                        default=methods[0],
+                        help="macOS: hidden Metal scene (default) or window backing store; "
+                             "Windows: printwindow (default), the off-screen client area")
+    parser.add_argument("--allow-stale", action="store_true",
+                        help="Windows: launch a launcher whose build stamp no longer matches")
     parser.add_argument("--foreground", action="store_true",
                         help="activate the visible gallery for keyboard testing (interrupts typing)")
     parser.add_argument("--expect-focus", nargs=2, metavar=("AX_ROLE", "NAME"),
@@ -795,6 +1106,14 @@ def parse_args(argv=None):
     parser.add_argument("--skip-build", action="store_true",
                         help="launch the existing image without invoking Cargo")
     args = parser.parse_args(argv)
+    if args.method not in methods:
+        parser.error(f"--method {args.method} is not available on {host}; use one of {methods}")
+    if host == "win32" and (args.foreground or args.expect_focus or args.frames or args.fps
+                            or args.release):
+        parser.error("on Windows --foreground, --expect-focus, --frames, --fps and --release "
+                     "are unsupported (use capture2.ps1 for foreground input)")
+    if args.allow_stale and host != "win32":
+        parser.error("--allow-stale applies to the Windows launcher only")
     if args.foreground and args.method != "window":
         parser.error("--foreground requires --method window")
     if args.expect_focus and not args.foreground:
@@ -823,10 +1142,10 @@ def parse_args(argv=None):
 
 
 def main(argv=None):
-    args = parse_args(argv)
-    if sys.platform != "darwin":
-        print("FAIL: native_capture.py is the macOS driver; "
-              "use .shots/drive.ps1 or .shots/batch.ps1 on Windows", file=sys.stderr)
+    try:
+        args = parse_args(argv, host=sys.platform)
+    except DriverError as error:
+        print(f"FAIL: {error}", file=sys.stderr)
         return 2
     if args.specimen and args.preview != "component":
         print("FAIL: --specimen requires --preview component", file=sys.stderr)
@@ -852,13 +1171,17 @@ def main(argv=None):
                 if output.with_suffix(".frames").exists():
                     raise CaptureError(f"frame directory already exists for {output}")
         metal = args.method == "metal"
-        binary = (resolve_binary(release=args.release) if args.skip_build
-                  else build_gallery(release=args.release, metal=metal))
+        if args.method == "printwindow":
+            binary = windows_launcher(rebuild=not args.skip_build, allow_stale=args.allow_stale)
+        else:
+            binary = (resolve_binary(release=args.release) if args.skip_build
+                      else build_gallery(release=args.release, metal=metal))
     except (DriverError, ValueError, KeyError, OSError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
     binary_sha256 = hashlib.sha256(binary.read_bytes()).hexdigest()
-    profile = "release" if args.release else "debug"
+    profile = (launcher_profile(binary) if args.method == "printwindow"
+               else "release" if args.release else "debug")
 
     control = Path(tempfile.gettempdir()) / f"herogpui-native-{uuid.uuid4().hex}.txt"
     ack, error = result_paths(control)
@@ -872,7 +1195,10 @@ def main(argv=None):
                                    args.settle_ms if metal else None, frames=args.frames, fps=args.fps,
                                    plain_stage=args.plain_stage, foreground=args.foreground)
             started = True
-            if not metal:
+            if args.method == "printwindow":
+                parked = wait_for_window(child.pid, discover=lambda: find_windows_window(child.pid))
+                park_offscreen(parked["id"])
+            elif not metal:
                 wait_for_window(child.pid)
                 if args.expect_focus:
                     # Activate AccessKit before sending the first keystroke.
@@ -885,6 +1211,8 @@ def main(argv=None):
                 "mac_ver": platform.mac_ver()[0],
                 "machine": platform.machine(),
             }
+            if sys.platform == "win32":
+                host["version"] = platform.version()
             for n, (page, section, theme, out_path) in enumerate(plan, start=1):
                 if child.poll() is not None:
                     raise DriverError(f"gallery exited before step {n}{tail(log_path)}")
@@ -902,6 +1230,12 @@ def main(argv=None):
                     window, captured = capture_metal(control, out_path, child.pid)
                     control.with_suffix(".png").unlink()
                     control.with_suffix(".scale").unlink()
+                elif args.method == "printwindow":
+                    time.sleep(args.settle_ms / 1000.0)
+                    window = find_windows_window(child.pid)
+                    if window is None:
+                        raise DriverError(f"gallery window vanished before capture {n}")
+                    captured = capture_printwindow(window, out_path)
                 else:
                     time.sleep(args.settle_ms / 1000.0)
                     window = choose_window(onscreen_windows(), child.pid)
@@ -913,7 +1247,7 @@ def main(argv=None):
                     else:
                         captured = capture_window(window, out_path)
                 record = provenance(lines, window, captured, binary_sha256, binary, profile,
-                                    host, git_info)
+                                    host, git_info, platform_name=sys.platform)
                 record["capture"]["settle_ms"] = args.settle_ms
                 if args.foreground:
                     record["capture"]["foreground_requested"] = True

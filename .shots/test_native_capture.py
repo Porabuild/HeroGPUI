@@ -1,4 +1,4 @@
-"""Regression tests for the macOS native capture driver's pure helpers.
+"""Regression tests for the native capture driver's pure helpers (macOS and Windows).
 
 These cover the control-file protocol port, binary resolution, the CGWindow
 choice filter and the stdlib PNG verification. Nothing here launches the
@@ -188,6 +188,146 @@ class MetalTests(unittest.TestCase):
         self.assertEqual(driver.control_lines("4", input_steps=args.input),
                          ["seq=4", "input=move:100,200 key:tab"])
         self.assertEqual(driver.parse_args(["--method", "window"]).method, "window")
+
+
+class WindowsBackendTests(unittest.TestCase):
+    """Pure logic of the Windows backend; runs on any host."""
+
+    def test_dispatch_offers_one_backend_family_per_host(self):
+        self.assertEqual(driver.parse_args([], host="win32").method, "printwindow")
+        self.assertEqual(driver.parse_args([], host="darwin").method, "metal")
+        for host, method in (("win32", "metal"), ("win32", "window"), ("darwin", "printwindow")):
+            with self.assertRaises(SystemExit):
+                driver.parse_args(["--method", method], host=host)
+        with self.assertRaises(driver.DriverError):
+            driver.parse_args([], host="linux")
+
+    def test_windows_rejects_macos_only_options(self):
+        for extra in (["--foreground"], ["--frames"], ["--frames", "--fps", "60"],
+                      ["--expect-focus", "AXRow", "x"], ["--release"]):
+            with self.assertRaises(SystemExit):
+                driver.parse_args(extra, host="win32")
+        with self.assertRaises(SystemExit):
+            driver.parse_args(["--allow-stale"], host="darwin")
+        args = driver.parse_args(["--allow-stale", "--preview", "component"], host="win32")
+        self.assertTrue(args.allow_stale)
+        # No synthetic pointer-parking step: the window is off-screen.
+        self.assertIsNone(args.input)
+
+    def test_request_lines_are_shared_with_the_macos_backend(self):
+        args = driver.parse_args(["--page", "Button", "--section", "Usage", "--preview",
+                                  "component", "--specimen", "btn-usage", "--window-size",
+                                  "640x420"], host="win32")
+        self.assertEqual(
+            driver.control_lines("1", page=args.page, section=args.section, theme="dark",
+                                 specimen=args.specimen, preview=args.preview),
+            ["seq=1", "page=Button", "section=Usage", "specimen=btn-usage", "theme=dark",
+             "preview=component"])
+        self.assertEqual(args.window_size, "640x420")
+
+    def test_bgra_crop_orders_channels_and_forces_opaque_alpha(self):
+        # 3x2 bitmap; pixel (x, y) has blue=10*x, green=y, red=7, alpha=0.
+        pixels = bytearray()
+        for y in range(2):
+            for x in range(3):
+                pixels += bytes([10 * x, y, 7, 0])
+        out = driver.bgra_crop_to_rgba(bytes(pixels), 3, 1, 1, 2, 1)
+        self.assertEqual(out, bytes([7, 1, 10, 255, 7, 1, 20, 255]))
+        for bad in ((2, 0, 2, 1), (0, 1, 3, 2), (0, 0, 0, 1), (-1, 0, 1, 1)):
+            with self.assertRaises(driver.CaptureError):
+                driver.bgra_crop_to_rgba(bytes(pixels), 3, *bad)
+
+    def test_png_writer_round_trips_through_the_shared_verifier(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sub" / "shot.png"
+            pixels = bytes([1, 2, 3, 255]) * 3 + bytes([9, 8, 7, 255]) * 3
+            driver.write_png_rgba(path, 3, 2, pixels)
+            summary = driver.png_summary(path)
+            self.assertEqual((summary["width"], summary["height"]), (3, 2))
+            self.assertFalse(summary["uniform"])
+            driver.write_png_rgba(path, 3, 2, bytes([5, 5, 5, 255]) * 6)
+            self.assertTrue(driver.png_summary(path)["uniform"])
+            self.assertEqual(list(path.parent.iterdir()), [path])
+            with self.assertRaises(driver.CaptureError):
+                driver.write_png_rgba(path, 3, 2, b"short")
+
+    def test_window_choice_takes_the_largest_client_area(self):
+        def window(ident, size):
+            return {"id": ident, "client_px": size}
+        chosen = driver.choose_win_window(
+            [window(5, (0, 0)), window(2, (100, 100)), window(3, (1200, 800))])
+        self.assertEqual(chosen["id"], 3)
+        self.assertIsNone(driver.choose_win_window([window(1, (0, 10))]))
+        self.assertIsNone(driver.choose_win_window([]))
+
+    def test_wait_for_window_uses_the_supplied_discovery(self):
+        calls = iter([None, {"id": 9}])
+        self.assertEqual(driver.wait_for_window(1, timeout_s=5, discover=lambda: next(calls)),
+                         {"id": 9})
+        with self.assertRaisesRegex(driver.DriverError, "no capturable window"):
+            driver.wait_for_window(1, timeout_s=0, discover=lambda: None)
+
+    def test_windows_launch_detaches_without_a_console_or_inherited_overrides(self):
+        with patch.dict(driver.os.environ, HEROGPUI_SECTION="x"), \
+                patch.object(driver.sys, "platform", "win32"), \
+                patch.object(driver.subprocess, "CREATE_NO_WINDOW", 0x08000000, create=True), \
+                patch.object(driver.subprocess, "Popen") as spawn:
+            driver.launch_gallery("app.exe", ".", "control", "800x600", None)
+            kwargs = spawn.call_args.kwargs
+            self.assertEqual(kwargs["creationflags"], 0x08000000)
+            self.assertNotIn("start_new_session", kwargs)
+            self.assertNotIn("HEROGPUI_SECTION", kwargs["env"])
+            self.assertEqual(kwargs["env"]["HEROGPUI_WINDOW_SIZE"], "800x600")
+            self.assertEqual(kwargs["env"]["HEROGPUI_UNFOCUSED"], "1")
+
+    def test_launcher_resolution_reuses_the_powershell_drivers(self):
+        done = driver.subprocess.CompletedProcess([], 0, "", "")
+        with patch.object(driver, "powershell_exe", return_value="pwsh"), \
+                patch.object(driver.subprocess, "run", return_value=done) as run:
+            binary = driver.windows_launcher(Path("repo"), rebuild=True, allow_stale=True)
+            commands = [call.args[0][-1] for call in run.call_args_list]
+            self.assertIn("rebuild.ps1", commands[0])
+            self.assertIn("Assert-GalleryLauncher -AllowStale", commands[1])
+            self.assertEqual(binary, Path("repo") / "target" / "gallery" / "herogpui-gallery.exe")
+            run.reset_mock()
+            driver.windows_launcher(Path("repo"), rebuild=False)
+            self.assertEqual(run.call_count, 1)
+            self.assertNotIn("-AllowStale", run.call_args.args[0][-1])
+        refused = driver.subprocess.CompletedProcess([], 1, "", "launcher is stale")
+        with patch.object(driver, "powershell_exe", return_value="pwsh"), \
+                patch.object(driver.subprocess, "run", return_value=refused):
+            with self.assertRaisesRegex(driver.DriverError, "launcher is stale"):
+                driver.windows_launcher(Path("repo"), rebuild=False)
+
+    def test_provenance_records_platform_and_method_for_both_hosts(self):
+        window = {"id": 77, "pid": 5, "owner": "herogpui-gallery", "title": "HeroGPUI",
+                  "bounds": {"x": 0.0, "y": 0.0, "w": 800.0, "h": 600.0}}
+        captured = {"method": driver.METHOD_PRINTWINDOW,
+                    "png": {"width": 1000, "height": 750, "uniform": False},
+                    "dpr": 1.25, "logical": {"width": 800.0, "height": 600.0}}
+        win = driver.provenance(["seq=1"], window, captured, "h", Path("b"), "debug",
+                                {"system": "Windows"}, {}, platform_name="win32")
+        self.assertEqual(win["capture"]["platform"], "win32")
+        self.assertEqual(win["capture"]["method"], driver.METHOD_PRINTWINDOW)
+        self.assertEqual(win["capture"]["baseline_key"],
+                         f"win32/{driver.METHOD_PRINTWINDOW}")
+        self.assertEqual(win["capture"]["dpr"], 1.25)
+        mac = driver.provenance(["seq=1"], window, dict(captured, method=driver.METHOD_METAL),
+                                "h", Path("b"), "debug", {"system": "Darwin"}, {})
+        self.assertEqual(mac["capture"]["platform"], "darwin")
+        # Same schema and field set on both hosts.
+        self.assertEqual(set(win), set(mac))
+        self.assertEqual(set(win["capture"]), set(mac["capture"]))
+
+    def test_comparison_key_keeps_platforms_apart(self):
+        legacy_mac = {"host": {"system": "Darwin"}, "capture": {"method": driver.METHOD_METAL}}
+        new_mac = {"host": {"system": "Darwin"},
+                   "capture": {"method": driver.METHOD_METAL, "platform": "darwin"}}
+        windows = {"host": {"system": "Windows"},
+                   "capture": {"method": driver.METHOD_PRINTWINDOW, "platform": "win32"}}
+        self.assertTrue(driver.comparable(legacy_mac, new_mac))
+        self.assertFalse(driver.comparable(new_mac, windows))
+        self.assertEqual(driver.baseline_key(legacy_mac), f"darwin/{driver.METHOD_METAL}")
 
 
 class ControlPublicationTests(unittest.TestCase):

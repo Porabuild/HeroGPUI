@@ -104,12 +104,17 @@ raises the gallery, and can interrupt the user.
 .shots/capture2.ps1 -PageList Tooltip -HoverX 455 -HoverY 544
 ```
 
-On macOS, where the `PrintWindow` and posted-input drivers above do not run,
-[`native_capture.py`](../../.shots/native_capture.py) is the host-specific
-driver. It reads the hidden window through GPUI Metal by default, supports
-`--input` through GPUI and retains `--method window` for captures with
-`screencapture -l<window-id>`. Its prerequisites,
-permission notes, and the mapping to the PowerShell drivers are in
+[`native_capture.py`](../../.shots/native_capture.py) records native evidence on
+both hosts with one output contract (PNG plus provenance JSON). On macOS it
+reads the hidden window through GPUI Metal (default, `--input` supported) or
+`--method window` (`screencapture -l<window-id>`). On Windows the default
+`--method printwindow` rebuilds and validates this checkout's stamped launcher
+(`rebuild.ps1`, `Assert-GalleryLauncher`), drives it off-screen over
+`HEROGPUI_CONTROL` and reads the client area with
+`PrintWindow(PW_RENDERFULLCONTENT)`; foreground, frame traces and `--release`
+are macOS-only. The JSON records `capture.platform`, `method` and
+`baseline_key`; compare pixels only within one key (`baseline_key()` /
+`comparable()`), since rasterisation and DPI differ between hosts. See
 [`native_capture.md`](../../.shots/native_capture.md).
 
 Start from the [feature map](feature-map.json): for each component it lists the
