@@ -89,8 +89,6 @@ actually reads.
 - Callback fields cloned into GPUI closures use `Arc<dyn Fn ...>` rather than
   `Box<dyn Fn ...>`.
 - Interactive elements need unique ids per page and per component instance.
-- Every workspace crate must inherit `[workspace.lints]` with
-  `[lints] workspace = true`; `bash .shots/lint.sh` enforces this.
 - Do not copy totals from audit output into instructions. Route, prop, example,
   and coverage counts change; let the scripts print the current values.
 
