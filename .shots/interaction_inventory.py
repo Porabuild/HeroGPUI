@@ -4,10 +4,16 @@
     python .shots/interaction_inventory.py --check
     python .shots/interaction_inventory.py --check --fingerprint SPECIMEN_ID
     python .shots/interaction_inventory.py --record-review SPECIMEN_ID --status verified [--note TEXT]
+    python .shots/interaction_inventory.py --refresh-evidence SPECIMEN_ID
+    python .shots/interaction_inventory.py --refresh-evidence --all-stale
 
 Each specimen is invalidated only by its own scoped inputs (see "Scoped
 (per-specimen) verification inputs" below); `--fingerprint` prints the value a
 reviewer records as `verified_snapshot`.
+
+`--refresh-evidence` re-runs the recorded command of each stale `tests` tool
+reference, and only when it exits 0 re-hashes that file; captured upstream,
+native and wasm data is never re-hashed (a changed file there means re-capture).
 
 Pass --upstream and --baseline to refresh tagged demo/source inventories too.
 Those directories must be verified extractions of the commits already recorded
@@ -23,6 +29,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -399,7 +406,7 @@ def compact_history(specimen):
         specimen['review_history'] = kept
 
 
-def invalidate(specimen, reviewed_inputs, changed):
+def invalidate(specimen, reviewed_inputs, changed, reason='scoped inputs changed'):
     """Retire a review: keep it once in history, then mark the specimen unverified."""
     entry = deepcopy({k: v for k, v in specimen.items() if k not in ('review_history', 'invalidation', 'inputs')})
     if reviewed_inputs is not None:
@@ -409,8 +416,14 @@ def invalidate(specimen, reviewed_inputs, changed):
     compact_history(specimen)
     specimen['status'] = 'implemented-unverified'
     specimen.pop('inputs', None)
-    specimen['invalidation'] = {'reason': 'scoped inputs changed', 'changed_inputs': changed[:20],
+    specimen['invalidation'] = {'reason': reason, 'changed_inputs': changed[:20],
                                 'changed_inputs_total': len(changed)}
+
+
+def evidence_identity(evidence):
+    """The evidence a review rests on: paths, hashes and runs, not the command that reproduces it."""
+    return {surface: [{k: v for k, v in item.items() if k != 'command'} if isinstance(item, dict) else item
+                      for item in items] for surface, items in (evidence or {}).items()}
 
 
 def restore_review(specimen, inputs):
@@ -425,6 +438,8 @@ def restore_review(specimen, inputs):
         return
     if last['status'] == 'verified' and last.get('verified_snapshot') != new_sha:
         return
+    if evidence_identity(last.get('evidence')) != evidence_identity(specimen.get('evidence')):
+        return  # a review of other evidence (for example, a refreshed tool hash) is not this review
     kept = history[:-1]
     specimen.clear()
     specimen.update({k: v for k, v in last.items() if k != 'inputs'})
@@ -475,6 +490,56 @@ def finish_refresh(previous, current):
     if current != previous:
         current['recorded_on'] = date.today().isoformat()
     return current
+
+
+# --- Reproducible commands for `tests` tool references -------------------------
+#
+# A `tests` item is `{path, sha256}`: a hashed file, either a checked-in result
+# or a tool/test source. A tool edit alone (a one-line encoding fix) must not
+# discard a review, but nothing may be re-hashed on faith. A tool whose checks
+# can be re-run here carries `command`; `--refresh-evidence` re-runs it and
+# re-hashes only on exit 0. This table is the single source of both the stored
+# `command` and what may be executed: a stored command that differs from it is
+# never run, so a hand-edited inventory cannot make this tool run anything.
+# Tools with no entry (they need a GPU, a browser or captured frames, or have no
+# test of their own) stay stale until their evidence is re-captured.
+PYTHON_REFERENCE_TESTS = ['uv', 'run', '--no-project', '--with', 'pillow==13.0.0',
+                          'python', '-B', '-m', 'unittest', 'discover', '-s', '.shots/reference']
+EVIDENCE_COMMANDS = {
+    '.shots/reference/replay.py': PYTHON_REFERENCE_TESTS,
+    '.shots/reference/compare.py': PYTHON_REFERENCE_TESTS,
+    '.shots/reference/check_skeleton_motion.py': PYTHON_REFERENCE_TESTS,
+    '.shots/reference/test_skeleton_motion.py': PYTHON_REFERENCE_TESTS,
+    '.shots/reference/replay-timers.mjs': ['node', '--test', '.shots/reference/replay-timers.test.mjs'],
+    '.shots/reference/replay-timers.test.mjs': ['node', '--test', '.shots/reference/replay-timers.test.mjs'],
+}
+RUST_TEST_FILE = re.compile(re.escape(TESTS_DIR) + r'/([A-Za-z0-9_]+)\.rs$')  # a module of a `suite_*` binary
+
+
+def rust_suite(root, module):
+    """The `suite_*` integration binary that compiles `tests/<module>.rs`, or None."""
+    suites = sorted((root / TESTS_DIR).glob('suite_*.rs'))
+    return next((suite.stem for suite in suites
+                 if f'#[path = "{module}.rs"]' in suite.read_text(encoding='utf-8')), None)
+
+
+def evidence_command(path, root):
+    """The command that re-checks a `tests` file, or None when none can run here."""
+    if path in EVIDENCE_COMMANDS:
+        return list(EVIDENCE_COMMANDS[path])
+    match = RUST_TEST_FILE.match(path)
+    suite = rust_suite(root, match.group(1)) if match else None
+    return (['cargo', 'test', '-p', 'herogpui-components', '--test', suite, '--', match.group(1) + '::']
+            if suite else None)
+
+
+def attach_evidence_commands(specimen, root):
+    """Seed `command` on `tests` items from the table; never touches hashes."""
+    for item in specimen.get('evidence', {}).get('tests', []):
+        command = evidence_command(item['path'], root) if isinstance(item, dict) and 'path' in item else None
+        if command:
+            item['command'] = command
+    return specimen
 
 
 def merge_record(current, previous, fingerprint):
@@ -645,7 +710,7 @@ def refresh_gallery(old, root):
     prior_specimens = {row['id']: row for row in old.get('specimens', [])
                        if row.get('scope') == 'gallery-section'}
     # Copies: the refresh rewrites reviewed rows and must never mutate `old`.
-    manual_specimens = [deepcopy(row) for row in old.get('specimens', [])
+    manual_specimens = [attach_evidence_commands(deepcopy(row), root) for row in old.get('specimens', [])
                         if row.get('scope') != 'gallery-section']
     generated_specimens = []
     active_specimen_ids = set()
@@ -809,6 +874,10 @@ def check_evidence(specimen, root, hashes, recordings, require_all):
         for item in evidence:
             if not isinstance(item, dict) or not item.get('path') or not item.get('sha256'):
                 raise ValueError(f'{sid}: unhashed {surface} evidence')
+            command = item.get('command')
+            if command is not None and (surface != 'tests' or not isinstance(command, list) or not command
+                                        or not all(isinstance(part, str) and part for part in command)):
+                raise ValueError(f'{sid}: malformed {surface} evidence command: {item["path"]}')
             path = (root / item['path']).resolve()
             if not path.is_relative_to(root.resolve()) or not path.is_file():
                 raise ValueError(f'{sid}: evidence must be a repository file')
@@ -896,6 +965,92 @@ def record_review(inventory, root, sid, status, note=None):
     return output
 
 
+def run_evidence_command(command, root):
+    """Run one evidence command from the repository root: (exit_code, output_sha256)."""
+    try:
+        done = subprocess.run(command, cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=3600, check=False)
+    except (OSError, subprocess.SubprocessError) as error:
+        return None, digest(str(error).encode())
+    return done.returncode, digest(done.stdout)
+
+
+def refresh_evidence(inventory, root, sid=None, run=run_evidence_command):
+    """Re-hash stale `tests` tool references whose recorded command passes again.
+
+    `sid` limits the pass to one specimen; None covers every specimen. Only a
+    `tests` item whose command matches `evidence_command` is run, once per
+    distinct command, and only exit code 0 re-hashes the file. Upstream, native
+    and wasm items are captured data and are never re-hashed. A verified
+    specimen whose evidence is refreshed is demoted to `implemented-unverified`
+    (its verified state kept in `review_history`): a refreshed hash is not a
+    review, so `--record-review` must restate it. Returns (inventory, report),
+    where `report` lists `refreshed`, `failed`, `no_command` and `captured`
+    items as dicts; the input is returned unchanged when nothing was refreshed.
+    """
+    rows = [row for row in inventory['specimens'] if sid is None or row['id'] == sid]
+    if sid is not None and len(rows) != 1:
+        raise ValueError(f'unknown specimen id: {sid}')
+    output = deepcopy(inventory)
+    report = {'refreshed': [], 'failed': [], 'no_command': [], 'captured': []}
+    results, hashes = {}, {}
+    for specimen in (row for row in output['specimens'] if sid is None or row['id'] == sid):
+        refreshed, items = [], []
+        for surface in SURFACES:
+            for item in specimen.get('evidence', {}).get(surface, []):
+                if not isinstance(item, dict) or not item.get('path') or not item.get('sha256'):
+                    continue
+                path = (root / item['path']).resolve()
+                if not path.is_relative_to(root.resolve()) or not path.is_file():
+                    continue
+                if path not in hashes:
+                    hashes[path] = digest(path.read_bytes())
+                if hashes[path] == item['sha256']:
+                    continue
+                entry = {'id': specimen['id'], 'surface': surface, 'path': item['path']}
+                command = evidence_command(item['path'], root) if surface == 'tests' else None
+                if surface != 'tests':
+                    report['captured'].append(entry)
+                elif command is None or item.get('command') not in (None, command):
+                    report['no_command'].append(entry)
+                else:
+                    key = tuple(command)
+                    if key not in results:
+                        results[key] = run(command, root)
+                    code, output_sha = results[key]
+                    if code != 0:
+                        report['failed'].append({**entry, 'command': command, 'exit_code': code})
+                        continue
+                    refreshed.append({'path': item['path'], 'command': command, 'exit_code': code,
+                                      'output_sha256': output_sha, 'previous_sha256': item['sha256'],
+                                      'sha256': hashes[path]})
+                    items.append((item, hashes[path], command))
+                    report['refreshed'].append(entry)
+        if refreshed:
+            if specimen['status'] == 'verified':  # snapshot the verified state before its hashes change
+                invalidate(specimen, specimen.get('inputs'), [row['path'] for row in refreshed], 'evidence refreshed')
+            for item, sha256, command in items:
+                item['sha256'], item['command'] = sha256, command
+            specimen.setdefault('review_history', []).append(
+                {'event': 'evidence-refresh', 'refreshed_on': date.today().isoformat(), 'items': refreshed})
+    if not report['refreshed']:
+        return inventory, report
+    output['recorded_on'] = date.today().isoformat()
+    return output, report
+
+
+def print_evidence_report(report):
+    labels = {'refreshed': 'refreshed (command passed, file re-hashed)',
+              'failed': 'still stale (command failed)',
+              'no_command': 'still stale (no reproducible command; re-capture or re-review)',
+              'captured': 'still stale (captured data; re-capture it)'}
+    for key, label in labels.items():
+        rows = report[key]
+        print(f'{label}: {len(rows)} items in {len({row["id"] for row in rows})} specimens')
+        for path in sorted({row['path'] for row in rows}):
+            print(f'  {path}: {sum(row["path"] == path for row in rows)}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -905,6 +1060,10 @@ def main():
                         help='print the scoped inputs fingerprint a reviewer records as verified_snapshot')
     mode.add_argument('--record-review', metavar='SPECIMEN_ID',
                       help='record a review of one specimen against its current inputs and evidence')
+    mode.add_argument('--refresh-evidence', metavar='SPECIMEN_ID', nargs='?', const='',
+                      help='re-run the recorded command of stale tests tool references and re-hash on success '
+                           '(give a specimen id, or --all-stale)')
+    parser.add_argument('--all-stale', action='store_true', help='with --refresh-evidence, cover every specimen')
     parser.add_argument('--status', choices=RECORDABLE, help='status to record with --record-review')
     parser.add_argument('--note', help='reviewer note stored with --record-review')
     parser.add_argument('--upstream', type=Path)
@@ -936,6 +1095,17 @@ def main():
                 write_json_atomic(ROOT / INVENTORY, updated)
             print(f'{args.record_review}: {args.status}' + ('' if updated is not current else ' (already recorded)'))
             return 0
+        if args.refresh_evidence is not None:
+            if bool(args.refresh_evidence) == args.all_stale:
+                raise ValueError('--refresh-evidence needs exactly one of SPECIMEN_ID or --all-stale')
+            if current != old:
+                print('STALE: run --refresh before refreshing evidence', file=sys.stderr)
+                return 1
+            updated, report = refresh_evidence(current, ROOT, args.refresh_evidence or None)
+            if updated is not current:
+                write_json_atomic(ROOT / INVENTORY, updated)
+            print_evidence_report(report)
+            return 1 if report['failed'] else 0
         validate_specimens(current, ROOT)
         if args.check and current != old:
             print('STALE: refresh the interaction inventory; existing verification is not current')

@@ -179,7 +179,13 @@ specimen needs existing, hashed upstream/native/WASM/test evidence and a
 verified [--note TEXT]` re-hashes the listed evidence, refuses stale, missing or
 one-sided evidence, pins the current fingerprint and appends `review_history`;
 run it only after reading the evidence (`--check --fingerprint SPECIMEN_ID`
-prints the value).
+prints the value). A `tests` item is a hashed file; one whose tool can be
+re-run here also carries a `command` (the table in `interaction_inventory.py`
+seeds it). After an unrelated tool edit, `--refresh-evidence SPECIMEN_ID` (or
+`--all-stale`) re-runs that command and re-hashes the file only on exit 0,
+logging it in `review_history`. It never re-hashes upstream/native/WASM
+captures (re-capture them) or tools with no command, and it demotes a
+`verified` specimen, so restate the review with `--record-review`.
 An empty specimen list or a current gallery-section inventory is not completed
 state coverage. See [the implementation plan](../parity/ui-design-plan.md) for
 the required expansion and [execution progress](../parity/ui-design-progress.md)

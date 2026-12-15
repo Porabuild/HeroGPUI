@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -395,6 +396,131 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(row['status'], 'implemented-unverified')
         self.assertFalse({'inputs', 'verified_snapshot', 'review'} & row.keys())
         self.assertEqual(self.refresh(demoted), demoted)
+
+    TOOL = '.shots/reference/replay.py'
+
+    def stale_tool(self, tool=None, verified=False):
+        """A refreshed inventory whose specimen lists `tool` (changed since hashed) as tests evidence."""
+        tool = tool or self.TOOL
+        capture = self.root / 'capture.json'
+        capture.write_bytes(b'captured')
+        path = self.root / tool
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'tool v1')
+        record = {'path': 'capture.json', 'sha256': inventory.digest(b'captured')}
+        old_tool = {'path': tool, 'sha256': inventory.digest(b'tool v1')}
+        current = self.current()
+        current['specimens'] = [{
+            'id': 'button/light', 'status': 'implemented-unverified', 'scope': 'component-state',
+            'port': {'module': 'button', 'gallerySection': 'Usage'},
+            'evidence': {'upstream': [dict(record)], 'native': [dict(record)], 'wasm': [dict(record)],
+                         'tests': [old_tool]}}]
+        current = self.refresh(current)
+        if verified:
+            current = inventory.record_review(current, self.root, 'button/light', 'verified', 'matched')
+        path.write_bytes(b'tool v2 (encoding fix)')
+        return current, capture
+
+    def passing(self, calls):
+        def run(command, root):
+            calls.append(command)
+            return 0, 'output-digest'
+        return run
+
+    def test_refresh_evidence_rehashes_a_tool_only_after_its_command_passes(self):
+        current, _ = self.stale_tool()
+        row = current['specimens'][0]
+        self.assertEqual(row['evidence']['tests'][0]['command'], inventory.evidence_command(self.TOOL, self.root))
+        calls = []
+        done, report = inventory.refresh_evidence(current, self.root, 'button/light', self.passing(calls))
+        item = done['specimens'][0]['evidence']['tests'][0]
+        self.assertEqual(item['sha256'], inventory.digest(b'tool v2 (encoding fix)'))
+        self.assertEqual(calls, [inventory.evidence_command(self.TOOL, self.root)])
+        self.assertEqual([r['path'] for r in report['refreshed']], [self.TOOL])
+        event = done['specimens'][0]['review_history'][-1]
+        self.assertEqual((event['event'], event['items'][0]['exit_code'], event['items'][0]['output_sha256'],
+                          event['items'][0]['previous_sha256']),
+                         ('evidence-refresh', 0, 'output-digest', inventory.digest(b'tool v1')))
+        self.assertEqual(current['specimens'][0]['evidence']['tests'][0]['sha256'], inventory.digest(b'tool v1'))
+        self.assertEqual(self.refresh(done), done)
+        # a second pass finds nothing stale and runs nothing
+        again, report = inventory.refresh_evidence(done, self.root, None, self.passing(calls))
+        self.assertIs(again, done)
+        self.assertEqual((len(calls), report['refreshed']), (1, []))
+
+    def test_refresh_evidence_leaves_the_item_stale_when_the_command_fails(self):
+        current, _ = self.stale_tool()
+        for result in ((1, 'x'), (None, 'x')):
+            done, report = inventory.refresh_evidence(current, self.root, None, lambda command, root: result)
+            self.assertIs(done, current)
+            self.assertEqual((len(report['failed']), report['refreshed']), (1, []))
+            self.assertEqual(report['failed'][0]['exit_code'], result[0])
+
+    def test_refresh_evidence_never_rehashes_captured_data_or_unreproducible_tools(self):
+        current, capture = self.stale_tool('.shots/native_capture.py')
+        capture.write_bytes(b're-captured')
+        done, report = inventory.refresh_evidence(current, self.root, None, self.fail_if_run)
+        self.assertIs(done, current)
+        self.assertEqual(sorted(r['surface'] for r in report['captured']), ['native', 'upstream', 'wasm'])
+        self.assertEqual([r['path'] for r in report['no_command']], ['.shots/native_capture.py'])
+        self.assertEqual(report['refreshed'], [])
+
+    def fail_if_run(self, command, root):
+        self.fail(f'must not run {command}')
+
+    def test_refresh_evidence_ignores_a_command_that_is_not_the_recorded_one(self):
+        current, _ = self.stale_tool()
+        current['specimens'][0]['evidence']['tests'][0]['command'] = ['echo', 'hand edited']
+        done, report = inventory.refresh_evidence(current, self.root, None, self.fail_if_run)
+        self.assertIs(done, current)
+        self.assertEqual(len(report['no_command']), 1)
+
+    def test_refresh_evidence_runs_each_command_once_and_rejects_unknown_specimens(self):
+        current, _ = self.stale_tool()
+        second = deepcopy(current['specimens'][0])
+        second['id'] = 'button/dark'
+        current['specimens'].append(second)
+        calls = []
+        done, report = inventory.refresh_evidence(current, self.root, None, self.passing(calls))
+        self.assertEqual((len(calls), len(report['refreshed'])), (1, 2))
+        with self.assertRaisesRegex(ValueError, 'unknown specimen'):
+            inventory.refresh_evidence(current, self.root, 'nope', self.passing(calls))
+
+    def test_refresh_evidence_demotes_a_verified_specimen_until_it_is_re_reviewed(self):
+        current, _ = self.stale_tool(verified=True)
+        with self.assertRaisesRegex(ValueError, 'stale tests evidence'):
+            inventory.validate_specimens(current, self.root)
+        done, _ = inventory.refresh_evidence(current, self.root, 'button/light', self.passing([]))
+        row = done['specimens'][0]
+        self.assertEqual(row['status'], 'implemented-unverified')
+        self.assertEqual(row['invalidation']['reason'], 'evidence refreshed')
+        self.assertEqual([h.get('status') or h['event'] for h in row['review_history']],
+                         ['implemented-unverified', 'verified', 'evidence-refresh'])
+        self.assertEqual(row['review_history'][1]['evidence']['tests'][0]['sha256'], inventory.digest(b'tool v1'))
+        # a later refresh does not resurrect the old review; only an explicit one verifies
+        self.assertEqual(self.refresh(done)['specimens'][0]['status'], 'implemented-unverified')
+        again = inventory.record_review(self.refresh(done), self.root, 'button/light', 'verified', 're-read')
+        self.assertEqual(again['specimens'][0]['status'], 'verified')
+        inventory.validate_specimens(again, self.root)
+
+    def test_evidence_commands_are_seeded_by_refresh_and_checked(self):
+        suite = self.root / inventory.TESTS_DIR / 'suite_controls.rs'
+        suite.parent.mkdir(parents=True, exist_ok=True)
+        suite.write_text('#[path = "buttons.rs"]\nmod buttons;\n', encoding='utf-8')
+        current, _ = self.stale_tool(inventory.TESTS_DIR + '/buttons.rs')
+        self.assertEqual(current['specimens'][0]['evidence']['tests'][0]['command'],
+                         ['cargo', 'test', '-p', 'herogpui-components', '--test', 'suite_controls', '--', 'buttons::'])
+        self.assertIsNone(inventory.evidence_command(inventory.TESTS_DIR + '/unlisted.rs', self.root))
+        self.assertIsNone(inventory.evidence_command('.shots/reference/replay.mjs', self.root))
+        current['specimens'][0]['evidence']['tests'][0]['command'] = 'cargo test'
+        with self.assertRaisesRegex(ValueError, 'malformed'):
+            inventory.check_evidence({**current['specimens'][0], 'id': 'x'}, self.root, {}, {}, require_all=False)
+
+    def test_run_evidence_command_reports_exit_code_and_output_digest(self):
+        ok = inventory.run_evidence_command([sys.executable, '-c', 'print("hi")'], self.root)
+        self.assertEqual(ok[0], 0)
+        self.assertEqual(inventory.run_evidence_command([sys.executable, '-c', 'raise SystemExit(3)'], self.root)[0], 3)
+        self.assertIsNone(inventory.run_evidence_command(['no-such-program-xyz'], self.root)[0])
 
     def test_verified_run_must_resolve_and_match_the_requested_state(self):
         current = self.current()
