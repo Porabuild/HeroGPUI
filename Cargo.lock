@@ -2539,6 +2539,7 @@ dependencies = [
  "image",
  "jiff",
  "objc2-foundation 0.3.2",
+ "proptest",
  "serde_json",
  "sys-locale",
  "unicode-segmentation",
