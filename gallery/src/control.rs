@@ -26,11 +26,11 @@
 //!
 //! `move`, `down`, `up` and `click` also take `@<id>` in place of `x,y`, and
 //! `scroll`/`scroll-x` take `@<id>,<delta>`. The id is resolved against the
-//! controls painted in the most recent frame (see [`resolve_id`]) and the
+//! controls painted in the most recent frame (see `resolve_id`) and the
 //! action lands on the center of that control's bounds. An id that matches no
 //! control, or more than one, is reported in `.error`, never acknowledged.
 //!
-//! `state=1` writes `<control-stem>.state.json` (see [`state_json`]) after the
+//! `state=1` writes `<control-stem>.state.json` (see `state_json`) after the
 //! acknowledged frame, before the `.ack` file appears.
 //!
 //! `section`, `theme` and `overlays` default to all sections, light and closed.

@@ -30345,7 +30345,7 @@
     "sha256": "4b475ba6eb4ef240e23709da69206bac5e75a2f9112296d27533da103fe67cf0"
   },
   "source_snapshot": {
-    "sha256": "15f42c523dfcd7e729e0d6b2a581ac6dea9ffb8608dc4b466f8766a2d5afe7b8",
+    "sha256": "fe6ef8484e6e28c751b04a4dd79d0751fedaf937c7cd9754b2e8365ee656d87a",
     "files": {
       ".cargo/config.toml": "6ce2a269fd46b2570763e8e446ac93e9d04614416af21134877cf7b388e776f9",
       ".gitattributes": "9f655a62e0481ce2ce6b4cb7d1232cdd7c3780b684c456dbf1a7e6e35eff2fc3",
@@ -30978,11 +30978,11 @@
       "gallery/assets/herogpui/icons/worker-pencil.svg": "7e985477186ebbe1a3aec9171703ce06f2985e75bd69a01af8d6fe42d004e7fc",
       "gallery/assets/herogpui/qr-code-native.png": "4b5f6e9f007d19d8c00dd42389505309ae3619e4756d669340d91cf6eb5f4448",
       "gallery/assets/herogpui/sample.png": "da6e1a7c304f5dcfb62ddf211e1a1b56df50399aa6c9b47c940e2d3b92788a32",
-      "gallery/Cargo.toml": "5ba47cb8e113322132b03b2d2a86815985cdcdcf8326c36a7d031edc64ae5865",
+      "gallery/Cargo.toml": "7402b82c0ef1044a9d6a2ad62214da3dbf7aba799478681f8fe39a14f134d3ac",
       "gallery/src/app.rs": "0ffaf4744daa284cebb3388713d27656c1a9632c83d67b57febac58c55cd41e4",
       "gallery/src/assets.rs": "80574bfe3266d203dde7be189746802a20bbd23537712389e613e2ef871a3734",
       "gallery/src/control/fixed_clock.rs": "9096c2139e9510c5121a6cb8027f8be6c543815bb9429614770c52e1d39a0ca6",
-      "gallery/src/control.rs": "de29664dc741dbbb88fa4d4da454f416b4302be3b029a5c18cdd18b80b9cf399",
+      "gallery/src/control.rs": "517050f0d3e1e0e8e3cfdf111358114f213c7f13ed362c1d3bcb21e6fc54173b",
       "gallery/src/highlight.rs": "5a82b332c8dc67b0278f38b4fa7330a28be7fd21c64088edc2afbee7cfc5102b",
       "gallery/src/interaction_sweep/mod.rs": "89138e26092ef70a7e161d6b86fe4a8205b4070cc78435d6fe82cdb1cb6aaf1f",
       "gallery/src/interaction_sweep/scene.rs": "c9cdc0087f1ca05a59b6d2ab8bee198ca2576e91112cace863f440a077741b9d",
@@ -247472,7 +247472,7 @@
       ]
     }
   ],
-  "verification_sha256": "d4f1e5d7a6f987c362d53fc106ec9c39f0cd227e0381e1200f3ceae81eda221e",
+  "verification_sha256": "05a57254947ade94124edf82cd1c9c78df536fe50d4e84e466a36d6447a35012",
   "retired_source_changes": [
     {
       "path": "packages/react/src/components/autocomplete/autocomplete.stories.tsx",
@@ -249260,11 +249260,11 @@
   "scripted_runs": [
     {
       "path": "docs/parity/runs/interaction-sweep.json",
-      "sha256": "f4516c97f14ed15cd308b27453a4dde22d23eacacec7473052d7583b44b911a9",
+      "sha256": "1788abecf7be7b085d3ce392ba9236d00d54c0cef563c59b18f367c30e2bca4a",
       "kind": "interaction-sweep",
       "recorded_on": "2026-12-15",
       "identity": {
-        "source_sha256": "15f42c523dfcd7e729e0d6b2a581ac6dea9ffb8608dc4b466f8766a2d5afe7b8"
+        "source_sha256": "fe6ef8484e6e28c751b04a4dd79d0751fedaf937c7cd9754b2e8365ee656d87a"
       },
       "current": true,
       "counts": {

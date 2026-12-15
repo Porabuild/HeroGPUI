@@ -8,6 +8,10 @@ version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking (`herogpui-components`):** `anim::hover_fade` now takes 6 parameters with a `HoverFadeSpec` parameter struct (`anim::hover_fade(el, id, HoverFadeSpec::new((idle, hovered)), round_corners, window, cx)`) instead of 8 positional parameters, eliminating the `clippy::too_many_arguments` suppression.
+
 ## [0.16.3] - 2026-12-14
 
 ### Added

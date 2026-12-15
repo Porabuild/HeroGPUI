@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "interaction-sweep",
   "recorded_on": "2026-12-15",
-  "source_sha256": "15f42c523dfcd7e729e0d6b2a581ac6dea9ffb8608dc4b466f8766a2d5afe7b8",
+  "source_sha256": "fe6ef8484e6e28c751b04a4dd79d0751fedaf937c7cd9754b2e8365ee656d87a",
   "platform": "Windows AMD64 (gpui headless test platform)",
   "command": "cargo test -p herogpui-gallery --lib interaction_sweep",
   "exit_status": 0,
