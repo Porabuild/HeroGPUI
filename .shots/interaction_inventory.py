@@ -63,7 +63,7 @@ def write_json_atomic(path, value):
     data = json.dumps(value, indent=2, ensure_ascii=False) + '\n'
     temporary = None
     try:
-        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent,
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='\n', dir=path.parent,
                                          prefix='.' + path.name + '.', delete=False) as handle:
             temporary = Path(handle.name)
             handle.write(data)

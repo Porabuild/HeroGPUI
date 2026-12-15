@@ -9,7 +9,8 @@ This repository ports HeroUI v3.2.7. Use tagged HeroUI source for component
 anatomy and styles, and the exact dependency versions HeroUI pins for inherited
 behavior: React Aria 3.53.1, React Stately 3.51.0, and React Aria Components
 1.22.1. GPUI framework claims must be valid for the `gpui` version in
-`Cargo.lock`, read from its unpacked registry sources.
+`Cargo.lock`, read from the sources `bash .shots/gpui-src.sh` prints (not a
+Zed git checkout, `gpui-pre`, or the crates.io `gpui` 0.2.2 crate).
 
 Do not reintroduce v2 concepts:
 
@@ -139,14 +140,14 @@ failed job even though there is no report artifact to upload.
 
 ### Inventory freshness and reader regressions
 
-After synchronizing source, generated data and the WASM artifact, refresh and
-check the existing work queue:
+The inventory and coverage report hash every source, font and generated web
+file, so they are the last generators in the chain. Regenerate and check the
+whole chain with the single entry point (`--list` shows the order, `--only
+inventory,coverage` runs just this work queue):
 
 ```sh
-python .shots/interaction_inventory.py --refresh
-python .shots/interaction_inventory.py --check
-python .shots/coverage_report.py --refresh
-python .shots/coverage_report.py --check
+bash .shots/regen.sh
+bash .shots/regen.sh --check
 python .shots/test_interaction_inventory.py
 python .shots/test_parity_report.py
 python .shots/test_coverage_report.py

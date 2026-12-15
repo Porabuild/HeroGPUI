@@ -34,6 +34,45 @@ def inherited(package, key):
     return isinstance(value, dict) and value.get("workspace") is True
 
 
+SKILL = ROOT / "skills/herogpui/SKILL.md"
+
+
+def skill_version_errors(skill_text, package_version):
+    """The agent skill advertises the release it documents: its frontmatter
+    `version` must equal `[workspace.package].version`."""
+    match = re.match(r"---\r?\n(.*?)\r?\n---\r?\n", skill_text, re.S)
+    if match is None:
+        return ["skills/herogpui/SKILL.md has no YAML frontmatter"], None
+    found = re.search(r'(?m)^\s+version:\s*"?([^"\s]+)"?\s*$', match.group(1))
+    if found is None:
+        return ["skills/herogpui/SKILL.md frontmatter has no metadata version"], None
+    if found.group(1) != package_version:
+        return [
+            f"skills/herogpui/SKILL.md version {found.group(1)!r} differs from "
+            f"[workspace.package] version {package_version!r}"
+        ], found.group(1)
+    return [], found.group(1)
+
+
+def self_test():
+    """Prove the SKILL.md version check fails on bad input."""
+    good = '---\nname: x\nmetadata:\n  version: "1.2.3"\n---\nbody\n'
+    cases = {
+        "matching version": (good, "1.2.3", False),
+        "stale version": (good, "1.2.4", True),
+        "no frontmatter": ("body\n", "1.2.3", True),
+        "no version key": ("---\nname: x\n---\nbody\n", "1.2.3", True),
+    }
+    failures = [
+        name for name, (text, version, should_fail) in cases.items()
+        if bool(skill_version_errors(text, version)[0]) != should_fail
+    ]
+    for name in failures:
+        print(f"! self-test: {name} misjudged")
+    print("self-test FAIL" if failures else f"self-test PASS: {len(cases)} cases")
+    return int(bool(failures))
+
+
 def main():
     errors = []
     workspace = manifest(ROOT / "Cargo.toml")
@@ -317,7 +356,13 @@ def main():
                     "GPUI so herogpui is the only dependency a consumer adds"
                 )
 
+    skill_errors, skill_version = skill_version_errors(
+        SKILL.read_text(encoding="utf-8"), shared["version"]
+    )
+    errors.extend(skill_errors)
+
     print(f"source packages      : {len(PACKAGES)}")
+    print(f"skill version        : {skill_version} (workspace {shared['version']})")
     print(f"library install      : {registry_dep} (the only dependency)")
     print(f"facade features      : {' '.join(sorted(facade_features))}")
     print(f"msrv                 : {msrv} (toolchain pin {channel or 'missing'})")
@@ -330,4 +375,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--self-test" in sys.argv[1:]:
+        sys.exit(self_test())
     sys.exit(main())

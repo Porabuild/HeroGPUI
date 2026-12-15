@@ -13,6 +13,10 @@
 *.txt text eol=lf
 *.svg text eol=lf
 *.yaml text eol=lf
+# Hashed by the wasm key (ci.yml) and the interaction inventory (ax_dump.swift):
+# LF on every OS so Windows and CI compute the same digests.
+*.yml text eol=lf
+*.swift text eol=lf
 *.json text eol=lf
 # The git hooks have no extension, so `* text=auto` above would check them out
 # with the platform's native endings -- CRLF on Windows, where Git Bash then

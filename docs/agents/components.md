@@ -105,7 +105,7 @@ reason in the parity audit.
 
 - `Pixels` has a private inner field; use `f32::from(value)`.
 - The pinned GPUI has no div-level rotate/scale, `select_none`, `grow`, or
-  `uppercase`. Verify alternatives against the pinned git source.
+  `uppercase`. Verify alternatives against the locked sources (`bash .shots/gpui-src.sh`).
 - Use `ActiveTheme::reduce_motion(cx)` for the reduced-motion preference. It
   now reads GPUI's own `App::reduce_motion()` global — one flag, so a plain
   `gpui::Animation` is suppressed too — but keep spelling the trait call

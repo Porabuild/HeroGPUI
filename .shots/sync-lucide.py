@@ -218,7 +218,7 @@ def sync(tarball_path: Path | None) -> int:
     icon_rs = VERSION_CONST.sub(
         f'pub const LUCIDE_VERSION: &str = "{manifest.version}";', icon_rs, 1
     )
-    ICON_RS.write_text(icon_rs, encoding="utf-8")
+    ICON_RS.write_text(icon_rs, encoding="utf-8", newline="\n")
 
     errors = check(
         MANIFEST.read_text(encoding="utf-8"),

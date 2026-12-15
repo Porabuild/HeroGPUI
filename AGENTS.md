@@ -22,9 +22,11 @@ not wired into any build. Component-level replacements for them live in
 `crates/herogpui-components/src/` (`a11y.rs`, `util::shift_wheel_scroll_x`,
 `util::inner_fill_radius`).
 
-Use the unpacked registry sources for API evidence —
-`~/.cargo/registry/src/index.crates.io-*/gpui-0.3.0/`. That is neither a
-Zed git checkout, the earlier third-party `gpui-pre` / `gpui-unofficial`
+Use the unpacked registry sources for API evidence: `bash .shots/gpui-src.sh`
+prints the directory of the `gpui` version locked in `Cargo.lock` (pass a
+package name for another crate, e.g. `gpui_platform`), fetching it if needed.
+The path depends on `CARGO_HOME`, so do not hard-code it. That tree is neither
+a Zed git checkout, the earlier third-party `gpui-pre` / `gpui-unofficial`
 republishes this replaced, nor the unrelated crates.io `gpui` 0.2.2 crate.
 
 ## Before editing
@@ -82,8 +84,11 @@ changes, update the complete affected surface in the same change:
 - the generated website component data in `web/src/data/reference.json` and
   `web/src/data/rust-examples.json`.
 
-Regenerate both website datasets from `web/` with `pnpm run extract`, then
-verify them with `pnpm run extract:check`. Do not hand-edit generated JSON.
+Regenerate every generated artifact (website data, wasm manifest, font
+subsets, Lucide set, parity inventory and coverage report) with
+`bash .shots/regen.sh`, and verify with `bash .shots/regen.sh --check`; it runs
+the generators in dependency order (`--list`, `--only a,b`). Do not hand-edit
+generated files.
 
 ## The web gallery is built from this workspace
 
@@ -152,11 +157,11 @@ The standalone gallery stays single-threaded; why cross-origin isolation for
 the multi-threaded platform is not worth it is in
 `docs/upstream/gpui-web-multithreaded.md`.
 
-After a Rust change, run `pnpm run wasm:manifest` from `web/`: it records
-the artifact key (`inputsSha256`) and every gallery example body in
-`web/src/data/wasm-parity.json`, and `pnpm run extract:check` fails when
-they have parted company with the tree. No artifact rebuild is needed for
-that; CI builds and publishes the artifact for the new key.
+After a Rust change, run `bash .shots/regen.sh --only wasm` (or the full
+script): it records the artifact key (`inputsSha256`) and every gallery example
+body in `web/src/data/wasm-parity.json`, and `--check` fails when they have
+parted company with the tree. No artifact rebuild is needed for that; CI
+builds and publishes the artifact for the new key.
 `docs/upstream/gpui-web-scroll-and-ime.md` covers the retired source fork of
 that crate (+9/-5 lines in `src/events.rs`, kept under
 `docs/upstream/retired-patches/` and as a ready-to-submit patch under

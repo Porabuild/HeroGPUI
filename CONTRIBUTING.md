@@ -48,12 +48,9 @@ the same pull request:
 - the gallery example and its `reference_metadata` entry;
 - `llms.txt`;
 - `CHANGELOG.md`;
-- the generated website data (`pnpm run extract`, then
-  `pnpm run extract:check`, from `web/`); and, when gallery sources change,
-  the wasm artifact and its manifests (see `AGENTS.md`), the web font subsets
-  (`python3 .shots/subset-fonts.py --check`) and the interaction inventory
-  (`python3 .shots/interaction_inventory.py --refresh`, then
-  `python3 .shots/coverage_report.py --refresh`).
+- every generated artifact (website data, wasm manifest, font subsets,
+  interaction inventory and coverage report): `bash .shots/regen.sh`, then
+  `bash .shots/regen.sh --check` (see `AGENTS.md`).
 
 ## Examples
 
