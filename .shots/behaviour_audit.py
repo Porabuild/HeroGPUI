@@ -1061,7 +1061,7 @@ EVIDENCE = {
     # Select's Shift range halves, on option indices instead of keys: the same
     # range helper with its raw `all` collapse and replace-old-range semantics,
     # the anchor held in keyed state beside the cursor
-    # (`use_keyed_state(element_id::scoped(&self.id, "range"))`, named off the
+    # (`element_id::keyed_state(window, cx, &self.id, "range", ..)`, named off the
     # instance id) so it survives closing and reopening the popover, the
     # extension gate that
     # extends from plain Shift on the arrows and pages but only from
@@ -1078,7 +1078,7 @@ EVIDENCE = {
         r'(?s)\A(?=.*fn extend_selection_range\()(?=.*if range\.is_all \{)'
         r'(?=.*range\.anchor\.as_ref\(\)\.unwrap_or\(target\))'
         r'(?=.*range\.current\.as_ref\(\)\.unwrap_or\(target\))'
-        r'(?=.*use_keyed_state\(element_id::scoped\(&self\.id, "range"\), cx)'
+        r'(?=.*element_id::keyed_state\(window, cx, &self\.id, "range",)'
         r'(?=.*let extends_selection = !typed\s*\n\s*&& multiple\s*\n\s*&& modifiers\.shift)'
         r'(?=.*fn home_end_registered\(modifiers: gpui::Modifiers, macos: bool\) -> bool \{)'
         r'(?=.*if macos \{\s*\n\s*!modifiers\.control && !modifiers\.platform\s*\n\s*\} else \{\s*\n\s*!modifiers\.alt && !modifiers\.platform\s*\n\s*\})'

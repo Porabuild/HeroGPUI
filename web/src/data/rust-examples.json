@@ -2515,15 +2515,15 @@
     },
     {
       "heading": "Sizes",
-      "imports": "use herogpui::prelude::{ProgressCircle, Size};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{SharedString, px};\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ProgressCircle, Size};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div().flex().items_center().gap(px(24.)).children(\n    [(Size::Sm, 40.), (Size::Md, 60.), (Size::Lg, 80.)]\n        .map(|(size, value)| {\n            let key = format!(\"progress-circle-size-{size:?}\");\n            ProgressCircle::new()\n                .id(SharedString::from(key.clone()))\n                .aria_label(\"Loading\")\n                .value(value)\n                .size(size)\n                .into_any_element()\n        })\n)"
+      "code": "gpui::div().flex().items_center().gap(px(24.)).children(\n    [(Size::Sm, 40.), (Size::Md, 60.), (Size::Lg, 80.)]\n        .map(|(size, value)| {\n            let id = herogpui::core::element_id::scoped(\n                &gpui::ElementId::from(\"progress-circle-size\"),\n                format!(\"{size:?}\"),\n            );\n            ProgressCircle::new()\n                .id(id)\n                .aria_label(\"Loading\")\n                .value(value)\n                .size(size)\n                .into_any_element()\n        })\n)"
     },
     {
       "heading": "Colors",
-      "imports": "use herogpui::prelude::{Color, ProgressCircle};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{SharedString, px};\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{Color, ProgressCircle};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::px;\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div().flex().items_center().gap(px(24.)).children(\n    Color::ALL.iter().map(|c| {\n        let key = format!(\"progress-circle-color-{c:?}\");\n        ProgressCircle::new()\n            .id(SharedString::from(key.clone()))\n            .aria_label(c.label())\n            .value(60.)\n            .color(*c)\n            .into_any_element()\n    })\n)"
+      "code": "gpui::div().flex().items_center().gap(px(24.)).children(\n    Color::ALL.iter().map(|c| {\n        let id = herogpui::core::element_id::scoped(\n            &gpui::ElementId::from(\"progress-circle-color\"),\n            format!(\"{c:?}\"),\n        );\n        ProgressCircle::new()\n            .id(id)\n            .aria_label(c.label())\n            .value(60.)\n            .color(*c)\n            .into_any_element()\n    })\n)"
     },
     {
       "heading": "Indeterminate",
@@ -2540,9 +2540,9 @@
     {
       "heading": "Custom SVG Props",
       "description": "The track and fill share a stroke width in the 36-unit view box. The outer diameter stays fixed.",
-      "imports": "use herogpui::prelude::{ProgressCircle, Size};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{SharedString, px, svg};\nuse herogpui::gpui;",
+      "imports": "use herogpui::prelude::{ProgressCircle, Size};\nuse herogpui::gpui::prelude::*;\nuse herogpui::gpui::{px, svg};\nuse herogpui::gpui;",
       "context": "app",
-      "code": "gpui::div().flex().items_end().gap(px(24.)).children(\n    [(Size::Sm, \"Thin circle\", 2.), (Size::Md, \"Default circle\", 4.), (Size::Lg, \"Thick circle\", 6.)]\n        .map(|(key, label, width)| {\n            let ring = ProgressCircle::new()\n                .id(SharedString::from(format!(\"progress-svg-{key:?}\")))\n                .aria_label(label)\n                .value(60.)\n                .stroke_width(width);\n            ring.into_any_element()\n        })\n)"
+      "code": "gpui::div().flex().items_end().gap(px(24.)).children(\n    [(Size::Sm, \"Thin circle\", 2.), (Size::Md, \"Default circle\", 4.), (Size::Lg, \"Thick circle\", 6.)]\n        .map(|(key, label, width)| {\n            let ring = ProgressCircle::new()\n                .id(herogpui::core::element_id::scoped(\n                    &gpui::ElementId::from(\"progress-svg\"),\n                    format!(\"{key:?}\"),\n                ))\n                .aria_label(label)\n                .value(60.)\n                .stroke_width(width);\n            ring.into_any_element()\n        })\n)"
     },
     {
       "heading": "Value Transition",

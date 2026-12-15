@@ -290,8 +290,10 @@ def shared_keys():
     any trigger on a page opened *every* menu on it. Modal, Drawer and
     AlertDialog shared one exit phase, one focus handle and one drag offset the
     same way, which `HEROGPUI_OPEN_OVERLAYS=1` puts on screen at once. The fix is
-    an `id` builder and `format!("{id:?}-open")`; the check is that no literal
-    key is left.
+    an `id` builder and a key derived structurally from it
+    (`element_id::keyed_state(window, cx, &self.id, "open", ..)`; raw
+    `use_keyed_state` is a clippy `disallowed-methods` error); the check is that
+    no literal key is left in the remaining keyed helpers.
     """
     quote = chr(34)
     pattern = re.compile(

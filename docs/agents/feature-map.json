@@ -5383,6 +5383,7 @@
         ".shots/api_audit.py",
         ".shots/behaviour_audit.py",
         ".shots/design_audit.py",
+        ".shots/element_id_audit.py",
         ".shots/state_audit.py"
       ]
     },

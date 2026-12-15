@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "inputsSha256": "5cb32bba2b880a7c515a9c05a220effba46a0f527c33b3bb55b3cdc555394dc8",
+  "inputsSha256": "99e741efe6bef602c2c2f757ca5338923c52e3badb6f48e498f735e013e0c202",
   "examples": {
     "accordion/Controlled": {
       "codeSha256": "81a12b8e5d04f45e21c58c7454f5d0509d70e1c25e7d4f0bf391cb2c9dfe050a",
@@ -2031,11 +2031,11 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "progress-circle/Colors": {
-      "codeSha256": "bdcccc108411ee54d66b010a8e51f04d47b972377e1a6f1d8bedc4e41fe1c1eb",
+      "codeSha256": "f6dd32136fa4b12033c6446475cd7bdeaa786d54ba591e1d55919ac2bf41ddbc",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "progress-circle/Custom SVG Props": {
-      "codeSha256": "711069b3ed63a287d56795d5d1cbcb0b9b31ce8fb50a3192e2e5c55e28a9ba64",
+      "codeSha256": "e73f9bd7d6ee7355a93c18abe2f45b7fc7ef27ceb4fe70bdf71a27e608bbe936",
       "descriptionSha256": "83fe4722917f50eaeb3f6653482a9e19e9e4f8aaa9fa8c2c0b5ed3c9ce40cef5"
     },
     "progress-circle/Indeterminate": {
@@ -2043,7 +2043,7 @@
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "progress-circle/Sizes": {
-      "codeSha256": "7529f8b840d97619960b5efa2fe018bc4318dd1d345adc40f9c7a51c9b8e3484",
+      "codeSha256": "66d1fffce8b7018f5c68c24a538be3fd3269cfc137afc2c0a33030166cc39b75",
       "descriptionSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "progress-circle/Usage": {
