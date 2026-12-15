@@ -36,6 +36,8 @@
       "feedback_compose",
       "icon",
       "kbd_deep",
+      "progress_observed",
+      "toast_observed",
       "toast_promise_deep",
       "toast_stack_deep",
       "toast_update_deep"
@@ -141,6 +143,7 @@
       "table_and_drag",
       "table_deep",
       "table_extras",
+      "table_observed",
       "table_tabs_accordion",
       "title_bar",
       "toolbar_divider_deep",
@@ -4059,6 +4062,12 @@
           "match": "mentions-type"
         },
         {
+          "module": "progress_observed",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/progress_observed.rs",
+          "match": "mentions-type"
+        },
+        {
           "module": "radius_painted",
           "suite": "suite_styling",
           "file": "crates/herogpui-components/tests/radius_painted.rs",
@@ -5208,6 +5217,12 @@
           "match": "name"
         },
         {
+          "module": "table_observed",
+          "suite": "suite_tables_layout",
+          "file": "crates/herogpui-components/tests/table_observed.rs",
+          "match": "name"
+        },
+        {
           "module": "table_tabs_accordion",
           "suite": "suite_tables_layout",
           "file": "crates/herogpui-components/tests/table_tabs_accordion.rs",
@@ -5730,6 +5745,12 @@
         "crates/herogpui-components/src/toast.rs"
       ],
       "tests": [
+        {
+          "module": "toast_observed",
+          "suite": "suite_feedback",
+          "file": "crates/herogpui-components/tests/toast_observed.rs",
+          "match": "name"
+        },
         {
           "module": "toast_promise_deep",
           "suite": "suite_feedback",
