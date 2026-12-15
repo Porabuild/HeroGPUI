@@ -1231,7 +1231,7 @@ impl Form {
     /// the button in place of `<button type="submit">`. The form root's Enter
     /// key handler runs the same implementation, so a submission is decided
     /// identically however it arrived.
-    #[allow(clippy::arc_with_non_send_sync)] // see `util::shared`
+    #[expect(clippy::arc_with_non_send_sync, reason = "see `util::shared`")]
     pub fn submit_handler(&self) -> Arc<dyn Fn(&mut Window, &mut App) + 'static> {
         let fields = self.fields.clone();
         let on_submit = self.on_submit.clone();
@@ -1258,7 +1258,7 @@ impl Form {
     /// Hiding is a clear, not a rewind: each field keeps its delivery receipt
     /// (see `SetServerErrors`), so a re-render passing a *clone* keeps the
     /// messages hidden, and only a genuinely new record re-arms.
-    #[allow(clippy::arc_with_non_send_sync)] // see `util::shared`
+    #[expect(clippy::arc_with_non_send_sync, reason = "see `util::shared`")]
     pub fn reset_handler(&self) -> Arc<dyn Fn(&mut Window, &mut App) + 'static> {
         let restores: Vec<Restore> = self
             .fields

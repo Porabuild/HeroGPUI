@@ -1804,7 +1804,10 @@ impl RenderOnce for Slider {
 
 /// Keep cap coverage at the axis inset while letting explicit corners resolve
 /// against the track thickness rather than GPUI's narrower cap-strip box.
-#[allow(clippy::too_many_arguments)] // the axis, corner and colour inputs are all independent
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the axis, corner and colour inputs are all independent"
+)]
 fn fill_cap(
     vertical: bool,
     at_start: bool,
@@ -2009,7 +2012,10 @@ struct DragState {
 ///
 /// The pointer path reaches this through `value_from_pointer`, which turns a position
 /// into a value first; the keyboard already has the value.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "setting a thumb needs the index and value, the range and single-thumb state, both callbacks and the window context"
+)]
 fn set_thumb(
     index: usize,
     value: f32,
@@ -2289,7 +2295,10 @@ impl SliderCommitContext {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "an accessibility action needs the action data, the thumb index, the range bounds and step set, the pending state and the window context"
+)]
 fn apply_slider_a11y_action(
     action: crate::a11y::Action,
     data: Option<&crate::a11y::ActionData>,

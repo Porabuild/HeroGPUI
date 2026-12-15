@@ -1,15 +1,12 @@
 //! Component gallery pages — one page per HeroUI v3 component.
 //!
-//! `redundant_clone` reads this file wrongly. Every page is one doc-page macro
-//! invocation, and the lint analyses the expanded body:
-//! it sees a collection cloned into one example and reports the clone as
-//! needless without accounting for the later example that moves the original.
-//! Removing the ten it flags does not compile -- `items` feeds ListBox's
-//! single-selection example and then its multi-selection one, `options` feeds
-//! three RadioGroup examples in a row, and so on. The lint is allowed here for
-//! that reason and nowhere else; a genuinely redundant clone in a component
-//! crate still fails the gate.
-#![allow(clippy::redundant_clone)]
+//! No page suppresses `redundant_clone`. Every page is one doc-page macro
+//! invocation, and the macro expands each example into a preview-only branch
+//! that returns early as well as the documentation branch, so the lint sees a
+//! collection cloned into one example as the last use on the early-return path.
+//! A page therefore builds shared data per example (`items()`, `plans()`)
+//! instead of cloning a binding across examples; each published snippet then
+//! owns its data and no suppression appears in the copyable example code.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};

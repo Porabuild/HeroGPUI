@@ -468,7 +468,10 @@ enum IndicatorEasing {
     EaseOut,
 }
 
-#[allow(clippy::too_many_arguments)] // the two easing wrappers pass their parameters straight through
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the two easing wrappers pass their parameters straight through"
+)]
 fn rotating_indicator_with_angle_easing(
     id: &ElementId,
     expanded: bool,
@@ -1190,7 +1193,7 @@ pub(crate) fn pressed_with_background_ramp(
         // geometry and fill with no animation mounted.
         let s = scale_tween.value().get();
         let mut skin = el;
-        #[allow(clippy::float_cmp)] // untouched is exactly the identity scale
+        #[expect(clippy::float_cmp, reason = "untouched is exactly the identity scale")]
         if s != 1.0 {
             skin = skin_at_scale(skin, s, &b, &resting_corners);
             // The pressed fill only exists when the caller named endpoints; a
@@ -1443,7 +1446,10 @@ struct ZoomMotionState {
 /// clock pattern for its snap interpolation). A reversal resumes from the last
 /// painted frame and eases to the new endpoint over that direction's full
 /// duration.
-#[allow(clippy::too_many_arguments)] // the enter/exit motion pair and entry opt-out are the caller's contract
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the enter/exit motion pair and entry opt-out are the caller's contract"
+)]
 pub(crate) fn reversible_zoom<E>(
     el: E,
     id: &ElementId,
@@ -1556,7 +1562,10 @@ where
 ///
 /// Returns the element with the endpoint painted outright under reduced
 /// motion, so the state is still visible without motion.
-#[allow(clippy::too_many_arguments)] // one parameter per endpoint the fade owns
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one parameter per endpoint the fade owns"
+)]
 pub fn hover_fade(
     el: gpui::Stateful<gpui::Div>,
     id: impl Into<ElementId>,
@@ -1585,7 +1594,10 @@ pub fn hover_fade(
 /// the theme's shared hover token; components whose stylesheet declares a
 /// different transition (Accordion's 150ms trigger) use this seam so the
 /// parity implementation does not silently inherit the button's 100ms.
-#[allow(clippy::too_many_arguments)] // the seam adds one parameter to the stock fade
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the seam adds one parameter to the stock fade"
+)]
 pub(crate) fn hover_fade_with_duration(
     el: gpui::Stateful<gpui::Div>,
     id: impl Into<ElementId>,
@@ -1614,7 +1626,10 @@ pub(crate) fn hover_fade_with_duration(
 /// `hover_fade_with_duration` with the component's named HeroUI easing curve.
 /// The stock helper uses `--ease-out`; NumberField's group is one of the v3
 /// surfaces that explicitly names `--ease-smooth` for its background transition.
-#[allow(clippy::too_many_arguments)] // the seam adds one parameter to the stock fade
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the seam adds one parameter to the stock fade"
+)]
 pub(crate) fn hover_fade_with_duration_and_easing(
     el: gpui::Stateful<gpui::Div>,
     id: impl Into<ElementId>,
@@ -1649,7 +1664,10 @@ pub(crate) fn hover_fade_with_duration_and_easing(
 /// held press never paints a second layer under the fill. The caller always
 /// has the slot: `util::track_interaction` keeps it current for the whole
 /// press, pointer- or keyboard-driven.
-#[allow(clippy::too_many_arguments)] // one parameter per endpoint the fade owns
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one parameter per endpoint the fade owns"
+)]
 pub(crate) fn hover_fade_with_press(
     el: gpui::Stateful<gpui::Div>,
     id: impl Into<ElementId>,
@@ -1684,7 +1702,10 @@ pub(crate) fn hover_fade_with_press(
 /// `pressed` is the third endpoint a held press resolves to, ahead of the
 /// hover colour: it needs the interaction slot, whose pressed bit is what a
 /// keyboard press flips as well as a pointer one.
-#[allow(clippy::too_many_arguments)] // the seam adds one parameter to the stock fade
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the seam adds one parameter to the stock fade"
+)]
 pub(crate) fn hover_fade_with_duration_and_easing_suppressed(
     el: gpui::Stateful<gpui::Div>,
     id: impl Into<ElementId>,
@@ -2186,7 +2207,10 @@ pub(crate) struct FieldChrome {
 /// one that never takes a ring -- and then whatever ring the caller painted
 /// is the state. A caller whose ring is an overlay on a wrapper reads the
 /// flag to decide whether to paint one.
-#[allow(clippy::too_many_arguments)] // one parameter per chrome track, ring and shell option
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one parameter per chrome track, ring and shell option"
+)]
 pub(crate) fn field_chrome_ramp<E>(
     mut el: E,
     id: &ElementId,
@@ -2575,7 +2599,10 @@ pub(crate) fn field_error_panel(
     )
 }
 
-#[allow(clippy::too_many_arguments)] // the two motion tracks are the caller's paired contract
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the two motion tracks are the caller's paired contract"
+)]
 fn collapsible_panel_with_timings(
     id: &ElementId,
     is_open: bool,
@@ -3030,7 +3057,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // the scales are declared as exact identities
     fn drawer_backdrop_uses_its_own_fluid_timing() {
         assert_eq!(Motion::DRAWER_BACKDROP_IN.ms, 250);
         assert_eq!(Motion::DRAWER_BACKDROP_OUT.ms, 200);
@@ -3041,7 +3067,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // the scales are declared as exact identities
     fn field_error_uses_independent_height_and_opacity_timelines() {
         assert_eq!(Motion::FIELD_ERROR_HEIGHT.ms, 350);
         assert_eq!(Motion::FIELD_ERROR_HEIGHT.curve, Curve::Smooth);
@@ -3052,7 +3077,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // the keyframe values are meant to be exact
     fn caret_blink_matches_its_keyframes() {
         // 0%, 70% and 100% are opaque; 20% and 50% are transparent.
         let at = |t: f32| caret_opacity(t);
@@ -3086,7 +3110,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // clamped to exactly zero, not to near-zero
     fn shrink_never_goes_negative() {
         assert!(f32::from(shrink(px(1.), px(4.))).abs() < 1e-6);
     }

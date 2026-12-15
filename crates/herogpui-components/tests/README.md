@@ -264,7 +264,7 @@ DEVELOPER_DIR=/Library/Developer/CommandLineTools cargo test -p herogpui-compone
   *Remaining source-text checks* below; no test includes a component source
   with `include_str!`.
 - **`source_scan` helper.** `tests/source_scan/mod.rs` is a shared module
-  (`#[allow(dead_code)]`, no tests of its own) that reads a file from
+  (`#![allow(dead_code, reason = "...")]`, no tests of its own) that reads a file from
   `src/` and asserts a given call appears inside the enclosing top-level
   function of a named consumer, so a sibling function's call cannot
   satisfy the check. `tests/sx_ownership.rs` documents the fixtures it

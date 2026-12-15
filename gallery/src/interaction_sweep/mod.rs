@@ -546,7 +546,10 @@ impl Driver<'_> {
 
     /// Check (1): `a` must equal `b`; on failure, records a finding with up
     /// to five mismatching points and the differing quads' bounds.
-    #[allow(clippy::too_many_arguments)] // the two snapshots plus the finding's page/pass/point context
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the two snapshots plus the finding's page/pass/point context"
+    )]
     fn check_equivalent(
         &mut self,
         a: &Snapshot,
@@ -592,7 +595,10 @@ impl Driver<'_> {
     /// rest composite. `prev` is the frame before the leave step, `next` the
     /// frame after. Aggregates to one finding per (target, leg) — the count
     /// of failing points and the worst one.
-    #[allow(clippy::too_many_arguments)] // the three snapshots plus the finding's page/pass/leg/point context
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the three snapshots plus the finding's page/pass/leg/point context"
+    )]
     fn check_monotonic(
         &mut self,
         rest: &Snapshot,

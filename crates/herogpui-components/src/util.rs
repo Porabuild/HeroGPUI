@@ -1197,7 +1197,6 @@ pub fn on_focus_leave(
 /// `Arc` is used only because `Box<dyn Fn>` is not `Clone`. clippy's
 /// `arc_with_non_send_sync` check is about cross-thread sharing, which cannot
 /// happen here.
-#[allow(clippy::arc_with_non_send_sync)]
 pub fn shared<F: 'static>(f: F) -> std::sync::Arc<F> {
     std::sync::Arc::new(f)
 }
@@ -2739,7 +2738,6 @@ pub(crate) fn round_sx_corners<T: Styled>(el: T, corners: &gpui::Corners<Option<
 // No component reconciles child geometry against an `sx` padding yet; the
 // extraction is kept (and unit-tested) as the documented contract for the
 // first one that does, beside `sx_radius` and `sx_border_color`.
-#[allow(dead_code)]
 pub fn sx_padding(sx: &Option<Box<gpui::StyleRefinement>>) -> gpui::Edges<Option<Pixels>> {
     fn definite(length: gpui::DefiniteLength) -> Option<Pixels> {
         match length {
@@ -2791,7 +2789,6 @@ mod sx_extraction_tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // the fallback is the exact literal, not near it
     fn field_box_defaults_are_the_stock_field_metrics() {
         let field = FieldBox::default();
         assert_eq!(field.resolved_height(), FIELD_HEIGHT);

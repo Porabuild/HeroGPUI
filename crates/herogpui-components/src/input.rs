@@ -270,7 +270,6 @@ impl Focusable for InputState {
 // -- char-index editing helpers -------------------------------------------
 
 /// Checks a whole value against the v3 field constraints.
-#[allow(clippy::too_many_arguments)]
 fn validate_value(
     value: &str,
     input_type: InputType,

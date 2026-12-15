@@ -126,6 +126,11 @@ collapsible_if = "allow"
 dbg_macro = "deny"
 todo = "warn"
 
+# An `#[allow]` never reports when it stops being needed; `#[expect]` does.
+# Every suppression is an expectation with a reason a reader can check.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+
 # Colour math is f32 all the way down; `==` on a float is a real bug here.
 float_cmp = "warn"
 

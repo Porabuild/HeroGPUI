@@ -812,19 +812,14 @@ impl RenderOnce for TreeToggle {
 /// sort indicator together while ignoring an empty cell. One-pixel separator
 /// overlays are deliberately excluded; they are decorative and must not turn
 /// into a column's intrinsic width.
-#[allow(clippy::float_cmp)] // f32::MAX is the unset sentinel, checked exactly
 fn intrinsic_children_width(bounds: &[gpui::Bounds<Pixels>]) -> f32 {
-    let mut left = f32::MAX;
-    let mut right = f32::MIN;
+    let mut span: Option<(f32, f32)> = None;
     for bound in bounds.iter().filter(|bound| bound.size.width > px(2.)) {
-        left = left.min(f32::from(bound.origin.x));
-        right = right.max(f32::from(bound.origin.x + bound.size.width));
+        let left = f32::from(bound.origin.x);
+        let right = f32::from(bound.origin.x + bound.size.width);
+        span = Some(span.map_or((left, right), |(l, r)| (l.min(left), r.max(right))));
     }
-    if left == f32::MAX {
-        0.0
-    } else {
-        (right - left).max(0.0)
-    }
+    span.map_or(0.0, |(left, right)| (right - left).max(0.0))
 }
 
 /// Paints the split inset ring HeroUI uses for a focused row cell.
@@ -3444,7 +3439,10 @@ impl RowKeyNav {
 
     /// Moves the cursor to `next`, extending or replacing the selection the
     /// way the chord asks, and scrolls a virtual body to it.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the cursor move needs the target, the key chord with its modifiers, the settle flags and the window context"
+    )]
     fn move_cursor(
         &self,
         next: usize,
@@ -3976,7 +3974,10 @@ impl Table {
     /// The selection column's header: v3's `columnheader` holding the
     /// select-all checkbox for a multiple selection, an empty aligned cell
     /// otherwise.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the header cell reads the selection state, the shared range entity and the theme alongside its identity"
+    )]
     fn select_all_header_cell(
         &self,
         base_id: &gpui::ElementId,
@@ -5276,7 +5277,10 @@ impl RowCtx {
     /// `fixed_h` is `Some` only on the virtual path, where every row is one
     /// `rowHeight` tall because that is the number the scroll geometry comes
     /// from.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "a row needs its data, tree position, fixed height and the window context; they come from independent sources in the body builder"
+    )]
     /// One `.table__row`: `relative h-full` with a `border-separator/50`
     /// bottom edge except on the final visible row, and `.table__cell`s inside
     /// it.
@@ -6285,7 +6289,10 @@ impl Table {
 
     /// The header row's column drag (pointer) and Alt+Left / Alt+Right
     /// (keyboard) moves, when reordering is allowed.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the reorder wrapper needs the header, the shared order and resize state, focus handles and the window context"
+    )]
     fn column_reorder_header(
         &self,
         header: gpui::Stateful<gpui::Div>,
@@ -6662,6 +6669,24 @@ impl Table {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn intrinsic_children_width_is_the_union_of_wide_children() {
+        let bound = |x: f32, w: f32| gpui::Bounds {
+            origin: gpui::point(px(x), px(0.)),
+            size: gpui::size(px(w), px(10.)),
+        };
+        assert_eq!(intrinsic_children_width(&[]), 0.0);
+        // One-pixel separator overlays and empty cells do not count.
+        assert_eq!(
+            intrinsic_children_width(&[bound(0., 1.), bound(40., 0.)]),
+            0.0
+        );
+        assert_eq!(
+            intrinsic_children_width(&[bound(10., 30.), bound(50., 20.), bound(0., 1.)]),
+            60.0
+        );
+    }
 
     #[test]
     fn tree_column_padding_uses_one_rem_per_one_based_level() {

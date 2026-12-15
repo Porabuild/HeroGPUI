@@ -903,7 +903,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)]
     fn an_indeterminate_range_keeps_its_bounds_and_drops_its_value() {
         let range = Range::indeterminate(0., 100.).text(Some("ignored"));
         assert_eq!(range.min(), 0.);

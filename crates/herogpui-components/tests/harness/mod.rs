@@ -21,7 +21,10 @@
 // Each feature suite compiles this module separately, so a helper that one
 // suite does not call is dead code there even though another uses it. The
 // allow keeps the shared surface from sprouting per-suite copies.
-#![allow(dead_code)]
+#![allow(
+    dead_code,
+    reason = "shared test surface: each suite uses a subset, and per-suite copies would drift"
+)]
 
 use std::{
     cell::{Cell, RefCell},

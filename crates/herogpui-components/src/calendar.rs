@@ -375,9 +375,7 @@ pub fn bump_month(y: i32, m: u32, dir: i32) -> (i32, u32) {
 /// place.
 pub fn add_months(year: i32, month: u32, delta: i32) -> (i32, u32) {
     let total = i64::from(year) * 12 + i64::from(month) - 1 + i64::from(delta);
-    #[allow(clippy::cast_possible_truncation)]
     let y = total.div_euclid(12) as i32;
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let m = total.rem_euclid(12) as u32 + 1;
     (y, m)
 }

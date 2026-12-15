@@ -180,7 +180,10 @@ fn thumb_motion(
     }
 }
 
-#[allow(clippy::too_many_arguments)] // one parameter per motion track channel
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one parameter per motion track channel"
+)]
 fn color_motion(
     id: &gpui::ElementId,
     target: gpui::Hsla,

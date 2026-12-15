@@ -16,7 +16,6 @@ use gpui::{
     InteractiveElement, IntoElement, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
     RenderOnce, SharedString, Styled, Window,
 };
-#[allow(unused_imports)] // children import these through `use super::*`
 use herogpui_core::{element_id, FieldVariant, Placement, SizeXl};
 use herogpui_theme::ActiveTheme;
 
@@ -502,7 +501,6 @@ impl PickerColor {
     // `max` is `r.max(g).max(b)`, so `max == r` asks which channel won, not
     // whether two computed floats are near each other. An epsilon here would
     // make two equally-large channels both match.
-    #[allow(clippy::float_cmp)]
     pub fn from_rgb(r: f32, g: f32, b: f32) -> Self {
         let max = r.max(g).max(b);
         let min = r.min(g).min(b);
@@ -510,7 +508,10 @@ impl PickerColor {
         // `max` is by construction one of `r`/`g`/`b`, so these comparisons
         // select a branch rather than test a quantity; comparing within a
         // tolerance would pick the wrong one when two channels are merely close.
-        #[allow(clippy::float_cmp)]
+        #[expect(
+            clippy::float_cmp,
+            reason = "the equalities select a branch rather than test a quantity; a tolerance would pick the wrong branch when two channels are merely close"
+        )]
         let hue = if delta <= f32::EPSILON {
             0.0
         } else if max == r {
@@ -714,7 +715,10 @@ impl PickerColor {
 
 // React Stately preserves the exact endpoint 360 as a distinct slider
 // position even though it renders the same color as 0.
-#[allow(clippy::float_cmp)]
+#[expect(
+    clippy::float_cmp,
+    reason = "React Stately preserves the exact endpoint 360 as a distinct slider position even though it renders the same colour as 0"
+)]
 pub(super) fn normalize_hue(hue: f32) -> f32 {
     if hue == 360.0 {
         hue
@@ -874,23 +878,11 @@ mod swatch;
 mod swatch_picker;
 
 pub use area::*;
-#[allow(unused_imports)]
-pub(super) use area::*;
 pub use field::*;
-#[allow(unused_imports)]
-pub(super) use field::*;
 pub use picker::*;
-#[allow(unused_imports)]
-pub(super) use picker::*;
 pub use slider::*;
-#[allow(unused_imports)]
-pub(super) use slider::*;
 pub use swatch::*;
-#[allow(unused_imports)]
-pub(super) use swatch::*;
 pub use swatch_picker::*;
-#[allow(unused_imports)]
-pub(super) use swatch_picker::*;
 
 #[cfg(test)]
 mod tests {
@@ -1097,7 +1089,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // the two spaces must agree bit for bit
     fn channel_in_only_diverges_for_saturation() {
         let c = PickerColor::hsb(30.0, 0.4, 0.8);
         for ch in [
@@ -1271,7 +1262,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // the clamp bounds are exact
     fn channel_values_stay_in_range() {
         let c = PickerColor::default();
         assert!((c.with_channel(ColorChannel::Alpha, 5.0).alpha - 1.0).abs() < 1e-6);

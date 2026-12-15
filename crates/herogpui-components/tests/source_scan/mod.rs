@@ -6,7 +6,7 @@
 //! satisfy an entry. The fixtures in `tests/sx_ownership.rs` pin that behavior
 //! with positive and negative snippets.
 
-#![allow(dead_code)]
+#![allow(dead_code, reason = "shared helper: each suite uses a subset")]
 
 use std::path::Path;
 

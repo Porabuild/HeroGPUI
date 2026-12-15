@@ -525,7 +525,10 @@ pub(super) fn format_color_channel_value(
     }
 }
 
-#[allow(clippy::too_many_arguments)] // mirrors the state, callback and field channels in one event
+#[expect(
+    clippy::too_many_arguments,
+    reason = "mirrors the state, callback and field channels in one event"
+)]
 pub(super) fn report_color_field_change(
     previous: Option<PickerColor>,
     next: PickerColor,

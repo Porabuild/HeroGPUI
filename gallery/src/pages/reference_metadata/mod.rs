@@ -25,9 +25,14 @@ pub(crate) struct ApiDoc {
     // `owner` and `prop` are the pinned upstream spellings. The renderer no
     // longer shows them, but the checked-in literals stay for the .shots
     // audits and the pinned v3.2.7 contract.
-    #[allow(dead_code)]
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "the renderer no longer shows owners, but the checked-in literals stay for the .shots audits and the pinned v3.2.7 contract; only tests read the field"
+        )
+    )]
     pub(crate) owner: &'static str,
-    #[allow(dead_code)]
     pub(crate) prop: &'static str,
     pub(crate) ty: &'static str,
     pub(crate) default: &'static str,
@@ -59,7 +64,6 @@ pub(crate) struct StateDoc {
 pub(crate) struct StyleDoc {
     pub(crate) class_or_token: &'static str,
     // Pinned upstream CSS value; hidden by the renderer, kept for the audits.
-    #[allow(dead_code)]
     pub(crate) value: &'static str,
     pub(crate) description: &'static str,
     pub(crate) rust: &'static str,

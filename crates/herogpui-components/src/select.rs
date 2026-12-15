@@ -266,7 +266,6 @@ pub struct Select {
     /// `ListBox.ItemIndicator` — draws the tick. The closure is handed whether
     /// the row is selected.
     indicator: Option<Box<dyn Fn(bool) -> gpui::AnyElement + 'static>>,
-    #[allow(clippy::type_complexity)]
     item_leading: Option<Box<dyn Fn(&SharedString, bool) -> Option<gpui::AnyElement> + 'static>>,
     item_content: Option<
         std::sync::Arc<dyn Fn(&SharedString, bool, &mut Window, &mut App) -> gpui::AnyElement>,
@@ -2557,10 +2556,8 @@ impl Select {
         let focus_rows = focus_handle;
         let indicator: Option<Rc<dyn Fn(bool) -> gpui::AnyElement>> =
             self.indicator.take().map(Rc::from);
-        #[allow(clippy::type_complexity)]
-        let item_leading: Option<
-            Rc<dyn Fn(&SharedString, bool) -> Option<gpui::AnyElement>>,
-        > = self.item_leading.take().map(Rc::from);
+        let item_leading: Option<Rc<dyn Fn(&SharedString, bool) -> Option<gpui::AnyElement>>> =
+            self.item_leading.take().map(Rc::from);
         let on_change_all = self.on_selection_change_all.clone();
         let on_change_one = self.on_selection_change.clone();
         let value_own = value_own;
@@ -3000,7 +2997,10 @@ impl SelectTriggerKeys {
     /// key, or a typeahead match. In multiple mode a registered Shift chord
     /// extends the selection over the range from the anchor to the row the
     /// cursor landed on; the move itself selected nothing.
-    #[allow(clippy::too_many_arguments)] // the core's `Moved` fields plus the key and its modifiers
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the core's `Moved` fields plus the key and its modifiers"
+    )]
     fn moved(
         &self,
         to: usize,
@@ -3173,7 +3173,6 @@ struct SelectRows {
     focus_rows: gpui::FocusHandle,
     indicator: Option<Rc<dyn Fn(bool) -> gpui::AnyElement>>,
     custom_indicator_width: Option<Pixels>,
-    #[allow(clippy::type_complexity)]
     item_leading: Option<Rc<dyn Fn(&SharedString, bool) -> Option<gpui::AnyElement>>>,
     item_content: Option<
         std::sync::Arc<dyn Fn(&SharedString, bool, &mut Window, &mut App) -> gpui::AnyElement>,

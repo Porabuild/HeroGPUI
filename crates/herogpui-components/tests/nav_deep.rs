@@ -1055,11 +1055,6 @@ fn disclosure_content_render_prop_receives_disabled_state(cx: &mut TestAppContex
     );
 }
 
-// `redundant_clone` falsely fires on the `toggled.clone()` below: the host
-// re-renders the `Fn` content closure every frame, so the recorder must stay
-// in its environment and each frame's inner closure needs a fresh copy — the
-// clone is load-bearing, and "used once" only looks at one call.
-#[allow(clippy::redundant_clone)]
 #[gpui::test]
 fn disclosure_group_default_seed_and_single_mode_replace_the_open_item(cx: &mut TestAppContext) {
     let toggled = events();

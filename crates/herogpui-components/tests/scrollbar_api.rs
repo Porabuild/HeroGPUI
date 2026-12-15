@@ -91,7 +91,10 @@ fn scale_of(cx: &mut VisualTestContext) -> f32 {
     cx.update(|window, _| window.scale_factor())
 }
 
-#[allow(clippy::too_many_arguments)] // one parameter per asserted dimension
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one parameter per asserted dimension"
+)]
 fn assert_thumb(label: &str, quad: &Quad, scale: f32, x: f32, y: f32, w: f32, h: f32, radius: f32) {
     let close = |what: &str, actual: f32, expected: f32| {
         assert!(

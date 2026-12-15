@@ -966,7 +966,10 @@ type AvatarLoader =
 /// not change the avatar's behavior.
 // gpui's `ImageSource::Custom` requires the loader in an `Arc`, but the
 // headless harness is single-threaded and stages it with an `Rc`.
-#[expect(clippy::arc_with_non_send_sync)]
+#[expect(
+    clippy::arc_with_non_send_sync,
+    reason = "gpui's `ImageSource::Custom` requires the loader in an `Arc`, but the headless harness is single-threaded"
+)]
 fn gated_source(stage: Rc<Cell<u8>>) -> ImageSource {
     let image = Arc::new(gpui::Image::from_bytes(ImageFormat::Png, TINY_PNG.to_vec()));
     let loader: AvatarLoader =
@@ -980,7 +983,10 @@ fn gated_source(stage: Rc<Cell<u8>>) -> ImageSource {
     ImageSource::Custom(loader)
 }
 
-#[expect(clippy::arc_with_non_send_sync)]
+#[expect(
+    clippy::arc_with_non_send_sync,
+    reason = "gpui's `ImageSource::Custom` requires the loader in an `Arc`, but the headless harness is single-threaded"
+)]
 fn labeled_source(
     label: char,
     bytes: &'static [u8],

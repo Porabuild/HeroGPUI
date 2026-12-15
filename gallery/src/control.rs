@@ -217,7 +217,6 @@ pub fn preview_only(cx: &App) -> bool {
 /// string cannot report an error back to its reader, so the web bootstrap
 /// ignores unknown values here, consistently with how an unknown `?theme=`
 /// falls back to light.
-#[allow(dead_code)] // the web bootstrap is its only production reader; the native control file has its own parser
 pub fn overlays_requested(value: Option<&str>) -> bool {
     matches!(value, Some("1" | "true"))
 }
@@ -288,7 +287,6 @@ pub(crate) fn include_section(heading: &str, cx: &App) -> bool {
 /// `interaction_sweep` is compiled into the lib's test target only, so in
 /// the bin's test build the recording/exact entry points have no caller.
 #[cfg(test)]
-#[allow(dead_code)]
 pub(crate) mod sweep_hooks {
     use std::cell::{Cell, RefCell};
 

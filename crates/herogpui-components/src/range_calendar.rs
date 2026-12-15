@@ -1026,7 +1026,6 @@ impl RangeCalendar {
 
     /// One cell whose date the calendar system may not have; a triple it does
     /// not hold draws a blank rather than a wrong day.
-    #[allow(clippy::too_many_arguments)]
     fn range_spill_cell(
         &self,
         date: Option<Date>,

@@ -295,7 +295,6 @@ fn radio_size_steps_the_control_circle_and_md_is_the_default(cx: &mut TestAppCon
     );
     // The default-vs-Md identity is exact on purpose: identical layout must
     // produce bit-identical boxes, so the comparison tolerates no epsilon.
-    #[allow(clippy::float_cmp)]
     {
         assert_eq!(
             md.origin.x, default.origin.x,

@@ -240,7 +240,10 @@ impl DatePicker {
         let restore_field_state = form_field_state.clone();
         // FormField's restore slot is an Arc, but this callback is intentionally
         // confined to the single-threaded GPUI app and captures its live state.
-        #[allow(clippy::arc_with_non_send_sync)]
+        #[expect(
+            clippy::arc_with_non_send_sync,
+            reason = "FormField's restore slot is an Arc, but this callback is confined to the single-threaded GPUI app and captures its live state"
+        )]
         let restore: std::sync::Arc<dyn Fn(&mut Window, &mut App)> =
             std::sync::Arc::new(move |window, cx| {
                 let date = *restore_default.borrow();

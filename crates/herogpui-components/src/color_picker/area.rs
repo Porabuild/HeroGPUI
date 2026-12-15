@@ -1286,7 +1286,11 @@ pub(super) fn color_area_channel_grid(
     grid
 }
 
-#[allow(clippy::float_cmp, clippy::too_many_arguments)] // snapped channel values are exact state coordinates
+#[expect(
+    clippy::float_cmp,
+    clippy::too_many_arguments,
+    reason = "snapped channel values are exact state coordinates"
+)]
 pub(super) fn area_color_from_drag(
     bounds: &Entity<Bounds<f32>>,
     position: gpui::Point<Pixels>,

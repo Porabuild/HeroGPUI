@@ -167,7 +167,6 @@ impl NumberFormat {
     // `value.abs() == 1.0` picks the singular unit name. Intl's plural rules
     // are exact too — 0.999 is "inches", not "inch" — so a tolerance here would
     // be a behaviour change, not a fix.
-    #[allow(clippy::float_cmp)]
     pub fn format(&self, value: f64) -> String {
         let negative = value.is_sign_negative() && !value.is_nan();
         let digits = self.digits(value.abs());
@@ -179,7 +178,10 @@ impl NumberFormat {
                 (Some(u), UnitDisplay::Long) => {
                     // English pluralises on *exactly* one: 1.5 kilograms is
                     // plural, so a tolerance would read the grammar wrong.
-                    #[allow(clippy::float_cmp)]
+                    #[expect(
+                        clippy::float_cmp,
+                        reason = "English pluralises on exactly one: 1.5 kilograms is plural, so a tolerance would read the grammar wrong"
+                    )]
                     let singular = value.abs() == 1.0;
                     format!("{digits} {}", long_unit(u, singular))
                 }

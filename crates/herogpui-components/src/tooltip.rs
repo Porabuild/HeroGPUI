@@ -130,7 +130,6 @@ pub struct TooltipPresentationRequest {
     /// and custom [`Tooltip::body`]).
     pub tip_size: Option<Size<Pixels>>,
     /// Custom tip body factory supplied via [`Tooltip::body`], if any.
-    #[allow(clippy::type_complexity)]
     pub body: Option<Arc<dyn Fn(&mut Window, &mut App) -> AnyElement + 'static>>,
 }
 
@@ -920,7 +919,6 @@ fn clear_separate_tooltip_failed(window_id: WindowId, key: &ElementId, cx: &mut 
 struct SeparateTooltipView {
     key: ElementId,
     content: SharedString,
-    #[allow(clippy::type_complexity)]
     body: Option<Arc<dyn Fn(&mut Window, &mut App) -> AnyElement + 'static>>,
     radius: Pixels,
     padding: Pixels,
@@ -1743,7 +1741,6 @@ pub struct Tooltip {
     presenter: Option<Arc<dyn TooltipPresenter>>,
     exclude_from_capture: bool,
     /// A caller-drawn tip body, in place of the measured single line.
-    #[allow(clippy::type_complexity)]
     body: Option<Arc<dyn Fn(&mut Window, &mut App) -> AnyElement + 'static>>,
     children: Vec<AnyElement>,
     /// The corner radius, in place of the owning `small_radius` helper.
@@ -2604,7 +2601,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // the rotations are quarter-turn constants
     fn arrow_rotations_face_the_tooltip_side() {
         assert_eq!(arrow_rotation(TooltipPlacement::Top), 0.);
         assert_eq!(arrow_rotation(TooltipPlacement::TopRight), 0.);

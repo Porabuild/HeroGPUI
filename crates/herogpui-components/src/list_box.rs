@@ -1326,7 +1326,10 @@ impl ListBox {
     /// `fixed_h` is `Some` only for the virtual one, where every row -- a
     /// heading and a separator included -- is one `rowHeight` tall because that
     /// is the number the scroll geometry is computed from.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "a row needs the cursor and anchor, the shared frame and selection entities, and the window context; they come from independent sources"
+    )]
     fn row(
         &self,
         index: usize,

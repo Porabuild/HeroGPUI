@@ -163,7 +163,6 @@ pub struct Gallery {
     pub range_open: bool,
     pub date_iso: Option<h::Date>,
     /// Kept on the view so the store outlives registration and for tests.
-    #[allow(dead_code)]
     pub toasts: Entity<h::ToastStore>,
     pub popover_open: bool,
     pub disclosure_expanded: bool,
@@ -1120,7 +1119,6 @@ impl Gallery {
 /// `interaction_sweep` is compiled into the lib's test target only, so in
 /// the bin's test build the driver-facing entry points below have no caller.
 #[cfg(test)]
-#[allow(dead_code)]
 pub(crate) mod sweep {
     use std::cell::Cell;
 

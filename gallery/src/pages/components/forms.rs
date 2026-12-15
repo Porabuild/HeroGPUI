@@ -1,5 +1,4 @@
 //! Forms gallery pages.
-#![allow(clippy::redundant_clone)]
 
 use super::*;
 
@@ -818,7 +817,6 @@ impl Gallery {
                 h::CheckboxOption::new("push", "Push").is_disabled(true),
             ]
         };
-        let options = group_options();
         component_doc_page!(
             "Checkbox Group",
             crate::pages::Page::CheckboxGroup.description(),
@@ -997,7 +995,7 @@ impl Gallery {
                 ),
                 (
                     "Vertical",
-                    specimen_body("cbg-vertical", col(vec![h::CheckboxGroup::new("cbg-v", options.clone())
+                    specimen_body("cbg-vertical", col(vec![h::CheckboxGroup::new("cbg-v", group_options())
                         .label("Notifications")
                         .description("Pick how we reach you.")
                         .value(selected.iter().cloned())
@@ -1009,7 +1007,7 @@ impl Gallery {
                 ),
                 (
                     "Horizontal & invalid",
-                    specimen_body("cbg-horizontal-invalid", col(vec![h::CheckboxGroup::new("cbg-h", options)
+                    specimen_body("cbg-horizontal-invalid", col(vec![h::CheckboxGroup::new("cbg-h", group_options())
                         .label("Channels")
                         .orientation(Orientation::Horizontal)
                         .error_message("Choose at least two channels.")
@@ -2430,7 +2428,6 @@ impl Gallery {
         let message = self.demo_text_value("rg-message");
         let selected = self.radio_sel;
         let indicator_color = cx.role(Color::Accent).foreground;
-        let options: Vec<h::RadioOption> = vec!["Free".into(), "Pro".into(), "Enterprise".into()];
         let selected_value = SharedString::from(match selected {
             Some(0) => "Free",
             Some(1) => "Pro",
@@ -2635,9 +2632,9 @@ impl Gallery {
                 ),
                 (
                     "Vertical",
-                    specimen_body("rg-vertical", col(vec![h::RadioGroup::new("rg-v", options.clone())
+                    specimen_body("rg-vertical", col(vec![h::RadioGroup::new("rg-v", plans())
                         .aria_label("Subscription plan")
-                        .value(selected_value.clone())
+                        .value(selected_value)
                         .on_change(cx.listener(|this, value: &SharedString, _, cx| {
                             this.radio_sel = match value.as_ref() {
                                 "Free" => Some(0),

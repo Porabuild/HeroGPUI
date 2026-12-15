@@ -1382,7 +1382,10 @@ enum StepperCorners {
 
 /// One stepper cell: `flex h-full w-10 items-center justify-center
 /// rounded-none bg-transparent`, pressed at `bg-field-foreground/10`.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the stepper cell needs the shared state, validity sources, theme metrics, corner geometry, icon and direction; all are independent"
+)]
 fn stepper_btn(
     state: &Entity<NumberState>,
     on_change: &Option<OnChange>,
@@ -1652,7 +1655,10 @@ fn suppress_routed_server_errors(
     }
 }
 
-#[allow(clippy::too_many_arguments)] // one user change: state, direction, callback and the three validity sources
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one user change: state, direction, callback and the three validity sources"
+)]
 fn report_bump(
     state: &Entity<NumberState>,
     dir: f64,
