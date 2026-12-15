@@ -57,7 +57,7 @@ class BundleTests(unittest.TestCase):
         with patch.dict(os.environ):
             os.environ.pop('HEROUI_BUNDLE_UNPINNED', None)
             for release in ('v3.2.5', 'v3.2.7'):
-                path.write_text('## Latest Release\n\n### ' + release)
+                path.write_text('## Latest Release\n\n### ' + release, encoding='utf-8')
                 if release == module.PINNED_RELEASE:
                     self.assertEqual(module._verify(str(path)), str(path))
                 else:

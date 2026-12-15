@@ -370,10 +370,7 @@ fn range_calendar_indian_locale_end_alignment_keeps_selection_visible(cx: &mut T
             .into_any_element()
     });
     // Magha 1 must remain in the second grid; the first grid is Pausha.
-    let key = format!(
-        r#"NamedInteger("range-cal", {})-1947-10-day-1"#,
-        state.entity_id().as_u64()
-    );
+    let key = format!(r#"range-cal-{}-1947-10-day-1"#, state.entity_id().as_u64());
     let bounds = cx.debug_bounds(Box::leak(key.into_boxed_str())).unwrap();
     click(
         cx,
@@ -1562,10 +1559,10 @@ fn select_row_pick_reports_the_close_once(cx: &mut TestAppContext) {
     // Probe the heading between Cherry and Durian, excluding the 4px
     // sibling gap. The heading has 6px + 16px line height + 4px padding.
     let cherry = cx
-        .debug_bounds(r#"select-list-Name("sel-sections")-opt-2"#)
+        .debug_bounds(r#"select-list-sel-sections-opt-2"#)
         .unwrap();
     let durian = cx
-        .debug_bounds(r#"select-list-Name("sel-sections")-opt-3"#)
+        .debug_bounds(r#"select-list-sel-sections-opt-3"#)
         .unwrap();
     let heading_top = cherry.bottom() + px(4.);
     assert_eq!(durian.top() - heading_top, px(26.));

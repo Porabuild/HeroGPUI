@@ -11,8 +11,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Generated component pages
 
 Component pages consume checked-in data generated from the Rust gallery. When
-component API/reference metadata or examples change, regenerate both outputs
-with `pnpm run extract`. Run `pnpm run extract:check` before handoff; CI runs
+component API/reference metadata or examples change, run
+`bash .shots/regen.sh` (it runs `pnpm run extract` and the later generators in
+dependency order). Run `bash .shots/regen.sh --check` before handoff; CI runs
 the same non-mutating check.
 Keep `gallery/src/pages/reference_metadata/`,
 `gallery/src/pages/components/`, `web/src/data/reference.json`,
@@ -54,9 +55,9 @@ fallbacks in `DEPLOYMENT.md` section 6). A local `bash .shots/build-wasm.sh`
 (no `RUSTFLAGS`) writes it here instead and is never replaced.
 
 After a Rust change, regenerate `src/data/wasm-sections.json` and
-`src/data/wasm-parity.json` with `pnpm run wasm:manifest` in the same change
-(no artifact rebuild). `wasm-sections.json` tells the component page which
+`src/data/wasm-parity.json` with `bash .shots/regen.sh --only wasm` (or the
+full script) in the same change (no artifact rebuild). `wasm-sections.json` tells the component page which
 headings get a live embed; `wasm-parity.json` records every example body and
 the artifact key (`inputsSha256`, the hash over the Rust sources, manifests
-and lockfile that CI's artifact is published under). `pnpm run
-extract:check` fails when they have parted company with the tree.
+and lockfile that CI's artifact is published under). `regen.sh --check` fails
+when they have parted company with the tree.

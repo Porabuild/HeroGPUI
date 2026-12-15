@@ -297,7 +297,7 @@ impl RenderOnce for TitleBar {
         let plan = controls_plan(self.controls, host, client_decorated);
         // A press armed for a window move: the move starts on the first
         // pointer motion after it, so a plain click never becomes a drag.
-        let armed = window.use_keyed_state(element_id::scoped(&base, "armed"), cx, |_, _| false);
+        let armed = element_id::keyed_state(window, cx, &base, "armed", |_, _| false);
         let colors = cx.colors().clone();
         let layout = cx.layout().clone();
         let hook = self.on_window_action.clone();

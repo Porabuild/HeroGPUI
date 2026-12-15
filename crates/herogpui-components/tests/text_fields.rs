@@ -1719,7 +1719,6 @@ fn input_group_disabled_group_propagates_to_the_textarea(cx: &mut TestAppContext
 // The geometry assertions below compare whole-pixel layout results — a 400px
 // request laid out by taffy is exactly 400.0, with no fractional step to
 // tolerate — so the exact comparisons are on purpose.
-#[allow(clippy::float_cmp)]
 fn input_group_full_width_stretches_the_outer_wrapper(cx: &mut TestAppContext) {
     // `.input-group--full-width` is `w-full`, and in this port that width has
     // to reach the OUTER wrapper too: a `w_full` child resolves against a
@@ -1812,7 +1811,6 @@ fn input_group_stacked_textarea_reserves_both_toolbar_rows(cx: &mut TestAppConte
 // The geometry assertions below compare whole-pixel sums — 20px lines and the
 // pinned 8px slot padding laid out by taffy — so the exact comparisons are on
 // purpose.
-#[allow(clippy::float_cmp)]
 fn input_group_textarea_auto_height_and_top_aligned_addons(cx: &mut TestAppContext) {
     // `:has([data-slot="input-group-textarea"])` switches the group to
     // `items-start` with `height: auto`, and gives each addon

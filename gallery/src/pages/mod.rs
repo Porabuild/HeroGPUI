@@ -1154,37 +1154,30 @@ struct DocsCodeBlock {
 impl RenderOnce for DocsCodeBlock {
     fn render(self, window: &mut gpui::Window, cx: &mut App) -> impl IntoElement {
         let expanded = self.collapsible.then(|| {
-            window.use_keyed_state(
-                gpui::ElementId::Name(format!("{:?}-expanded", self.id).into()),
-                cx,
-                |_, _| false,
-            )
+            herogpui_core::element_id::keyed_state(window, cx, &self.id, "expanded", |_, _| false)
         });
         let is_expanded = expanded.as_ref().is_some_and(|state| *state.read(cx));
         let code = self.code;
         let copy = code.clone();
         let colors = cx.colors();
 
-        let copy_button = herogpui_components::Button::new(gpui::ElementId::Name(
-            format!("{:?}-copy", self.id).into(),
-        ))
-        .label("Copy")
-        .variant(herogpui_core::Variant::Tertiary)
-        .size(herogpui_core::Size::Sm)
-        .child(
-            gpui::svg()
-                .size(px(14.))
-                .path(herogpui_components::icons::COPY)
-                .text_color(colors.muted),
-        )
-        .on_press(move |_, _, cx| {
-            cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy.to_string()));
-        });
+        let copy_button =
+            herogpui_components::Button::new(herogpui_core::element_id::scoped(&self.id, "copy"))
+                .label("Copy")
+                .variant(herogpui_core::Variant::Tertiary)
+                .size(herogpui_core::Size::Sm)
+                .child(
+                    gpui::svg()
+                        .size(px(14.))
+                        .path(herogpui_components::icons::COPY)
+                        .text_color(colors.muted),
+                )
+                .on_press(move |_, _, cx| {
+                    cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy.to_string()));
+                });
 
         let mut code_pane = gpui::div()
-            .id(gpui::ElementId::Name(
-                format!("{:?}-content", self.id).into(),
-            ))
+            .id(herogpui_core::element_id::scoped(&self.id, "content"))
             .w_full()
             .flex()
             .px(px(CODE_PAD_X))
@@ -1246,8 +1239,8 @@ impl RenderOnce for DocsCodeBlock {
                     .border_t_1()
                     .border_color(gpui::rgb(CODE_BORDER))
                     .child(
-                        herogpui_components::Button::new(gpui::ElementId::Name(
-                            format!("{:?}-toggle", self.id).into(),
+                        herogpui_components::Button::new(herogpui_core::element_id::scoped(
+                            &self.id, "toggle",
                         ))
                         .label(label)
                         .variant(herogpui_core::Variant::Tertiary)
@@ -1296,7 +1289,7 @@ pub fn example_frame_with_code(
                 .child(content),
         )
         .child(DocsCodeBlock {
-            id: gpui::ElementId::Name(format!("{id}-code").into()),
+            id: herogpui_core::element_id::scoped(&gpui::ElementId::from(id), "code"),
             code: code.into(),
             collapsible: true,
         })
@@ -1308,7 +1301,10 @@ pub fn code_block(code: &str, cx: &App) -> gpui::AnyElement {
     let _ = cx;
     let code = checked_code(code);
     DocsCodeBlock {
-        id: gpui::ElementId::Name(format!("code-{:016x}", code_hash(code)).into()),
+        id: herogpui_core::element_id::scoped(
+            &gpui::ElementId::from("code"),
+            format!("{:016x}", code_hash(code)),
+        ),
         code: code.to_owned().into(),
         collapsible: false,
     }

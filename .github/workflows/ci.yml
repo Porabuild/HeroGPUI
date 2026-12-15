@@ -50,7 +50,7 @@ jobs:
       wasm: ${{ steps.files.outputs.wasm }}
       web_site: ${{ steps.files.outputs.web_site }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 2
 
@@ -73,10 +73,10 @@ jobs:
           # dependency graph, the toolchain pin, the cargo config, the CI
           # profile override in rust-env, and the test-verdict wrapper.
           emit build_config '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|\.cargo/config\.toml|\.github/actions/rust-env/action\.yml|\.shots/run-tests\.sh)$'
-          emit rust '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|rustfmt\.toml|deny\.toml|clippy\.toml|\.cargo/|crates/|gallery/|examples/|\.shots/(lint|run-tests)\.sh$|\.shots/(test-control|control|batch|smoke)\.ps1$|\.github/(workflows/|actions/)|web/src/data/rust-examples\.json$)'
+          emit rust '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|rustfmt\.toml|deny\.toml|clippy\.toml|\.cargo/|crates/|gallery/|examples/|\.shots/(lint|run-tests)\.sh$|\.shots/(test-control|control|batch|smoke)\.ps1$|\.github/(workflows/|actions/)|web/src/data/rust-examples\.json$|web/(package\.json|pnpm-lock\.yaml)$|web/scripts/|\.shots/package_audit\.py$|(^|/)NOTICE$|\.gitattributes$)'
           emit rust_libs '^(Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|\.cargo/|crates/herogpui(-core|-theme|-components)?/|\.github/(workflows/ci\.yml|actions/rust-env/))'
           emit wasm '^(\.shots/visual_regression\.py$|Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|\.cargo/|crates/|gallery/|\.shots/build-wasm\.sh$|web/scripts/gallery-smoke(\.test)?\.mjs$|web/scripts/gallery-artifact\.mjs$|web/scripts/extract-wasm-sections\.mjs$|web/scripts/extract-rust-examples\.mjs$|web/scripts/lib/|web/public/gallery/index\.html$|web/src/data/rust-examples\.json$|\.github/workflows/ci\.yml$)'
-          emit web_site '^(web/|crates/|gallery/|examples/|Cargo\.toml$|Cargo\.lock$|rust-toolchain\.toml$|\.cargo/config\.toml$|CHANGELOG\.md$|docs/migration-[^/]+\.md$|llms\.txt$|\.shots/build-wasm\.sh$|\.shots/[^/]+-tile(-dark)?-v3\.png$|\.github/(workflows/ci\.yml|actions/))'
+          emit web_site '^(web/|crates/|gallery/|examples/|Cargo\.toml$|Cargo\.lock$|rust-toolchain\.toml$|\.cargo/config\.toml$|CHANGELOG\.md$|docs/migration-[^/]+\.md$|llms\.txt$|\.shots/(build-wasm|regen)\.sh$|\.shots/[^/]+-tile(-dark)?-v3\.png$|\.github/(workflows/ci\.yml|actions/))'
 
   # Everything that needs no Rust build. A formatting or gallery-sync failure
   # reports in under a minute instead of after a full compile.
@@ -90,7 +90,7 @@ jobs:
         needs.changes.outputs.web_site == 'true')
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # Plain `cargo fmt --all -- --check`: the workspace has no patched
       # dependencies and no generated sources, so rustfmt needs nothing
@@ -104,13 +104,13 @@ jobs:
       # rather than defaulting to a version.
       - name: Install pnpm
         if: github.event_name != 'pull_request' || needs.changes.outputs.web_site == 'true'
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           package_json_file: web/package.json
 
       - name: Install Node
         if: github.event_name != 'pull_request' || needs.changes.outputs.web_site == 'true'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           # Production (Vercel) runs Node 24.x; build on the same major.
           node-version: 24
@@ -122,16 +122,16 @@ jobs:
         working-directory: web
         run: pnpm install --frozen-lockfile
 
-      # extract:check compares every generated dataset (reference, catalog and
-      # versions, Rust snippets, releases from CHANGELOG.md) and the wasm
-      # manifest -- example bodies and the artifact key, a hash of every wasm
-      # build input -- against the checkout, with no network. That the
-      # snippets compile is the `test` job's: gallery/build.rs turns each one
-      # into a test-only module of herogpui-gallery.
+      # `regen.sh --check --only web-data,wasm` runs what `pnpm run extract:check` runs:
+      # the unit tests, every generated dataset (reference, catalog and versions,
+      # Rust snippets, releases from CHANGELOG.md) and the wasm manifest --
+      # example bodies and the artifact key, a hash of every wasm build input
+      # -- against the checkout, with no network. That the snippets compile is
+      # the `test` job's: gallery/build.rs turns each one into a test-only
+      # module of herogpui-gallery.
       - name: Component gallery sync
         if: github.event_name != 'pull_request' || needs.changes.outputs.web_site == 'true'
-        working-directory: web
-        run: pnpm run extract:check
+        run: bash .shots/regen.sh --check --only web-data,wasm
 
       # The production build's first step downloads the gallery artifact for
       # this checkout (web/scripts/gallery-artifact.mjs). Here it runs beside
@@ -158,42 +158,51 @@ jobs:
     name: HeroUI v3.2.7 parity audits
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.15"
 
       - name: Parity reader regressions
         run: |
-          python .shots/test_bundle.py
+          python -B -m unittest discover -s .shots -p 'test_*.py'
           python .shots/design_audit.py --self-test
           python .shots/anim_audit.py --self-test
-          python .shots/test_interaction_inventory.py
-          python .shots/test_parity_report.py
-          python .shots/test_coverage_report.py
-          python .shots/test_inert.py
-          python .shots/test_native_capture.py
           python .shots/stale_docs_audit.py --self-test
+          python .shots/llms_audit.py --self-test
+          python .shots/agent_docs_audit.py --self-test
+          python .shots/encoding_audit.py --self-test
+          python .shots/workflow_audit.py --self-test
           python .shots/demo_audit.py --self-test
+          python .shots/source_pin_audit.py --self-test
+          python .shots/test_evidence.py --self-test
+
+      - name: Workflow consistency
+        run: python .shots/workflow_audit.py
+
+      - name: Feature map freshness
+        run: |
+          python .shots/feature_map.py --self-test
+          bash .shots/regen.sh --check --only feature-map
 
       - name: Interaction inventory freshness
-        run: python .shots/interaction_inventory.py --check
+        run: bash .shots/regen.sh --check --only inventory
 
       - name: Maintainer coverage report freshness
-        run: python .shots/coverage_report.py --check
+        run: bash .shots/regen.sh --check --only coverage
 
       - name: Lucide icon set freshness
         run: |
           python .shots/sync-lucide.py --self-test
-          python .shots/sync-lucide.py --check
+          bash .shots/regen.sh --check --only lucide
 
       - name: Audit set with strict summary checks
         run: python .shots/parity_report.py --output "$RUNNER_TEMP/parity-report.json"
 
       - name: Preserve parity report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: parity-report
           path: ${{ runner.temp }}/parity-report.json
@@ -212,10 +221,15 @@ jobs:
       # guards a failure the compiler cannot see -- the embedded font files are
       # subsets keyed to the glyphs the sources actually use, and adding a new
       # string literal silently leaves a glyph with no outline to draw.
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
       - name: Web font subsets
-        run: python .shots/subset-fonts.py --check
+        run: bash .shots/regen.sh --check --only fonts
+
+      - name: Visual regression reader tests (with Pillow)
+        run: >-
+          HEROUI_REQUIRE_PILLOW=1 uv run --no-project --with pillow==13.0.0
+          python -B -m unittest discover -s .shots -p 'test_visual_regression.py'
 
   lint:
     name: Lints, cargo-deny & no-default-features
@@ -226,22 +240,22 @@ jobs:
         needs.changes.outputs.rust == 'true')
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/rust-env
 
       - name: Install cargo-deny
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: cargo-deny
 
       - name: Install cargo-hack
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: cargo-hack
 
       - name: Install cargo-machete
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: cargo-machete
 
@@ -322,7 +336,7 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/rust-env
 
@@ -358,6 +372,40 @@ jobs:
         shell: pwsh
         run: .shots/test-control.ps1
 
+      # Windows is the maintainer's primary OS, and path-separator or CRLF bugs
+      # in the node and python gates pass on Linux while failing locally. These
+      # steps run the same unit tests and the packaging audit on a Windows
+      # checkout (CRLF working tree, backslash paths); neither needs a build or
+      # the network.
+      - name: Windows script gates (packaging audit)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          python .shots/package_audit.py --self-test
+          python .shots/package_audit.py
+
+      - name: Install pnpm (Windows script gates)
+        if: runner.os == 'Windows'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          package_json_file: web/package.json
+
+      - name: Install Node (Windows script gates)
+        if: runner.os == 'Windows'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Windows script gates (web unit tests)
+        if: runner.os == 'Windows'
+        working-directory: web
+        shell: bash
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run extract:test
+
       # The workspace run above uses default features. `serde` is off by
       # default on purpose, so its unit tests would otherwise never run.
       - name: Theme serde feature tests
@@ -383,7 +431,7 @@ jobs:
         needs.changes.outputs.rust == 'true')
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/rust-env
 
@@ -432,7 +480,7 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: ./.github/actions/rust-env
         with:
@@ -478,7 +526,7 @@ jobs:
       BINARYEN_VERSION: "133"
       BINARYEN_SHA256: 2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
@@ -499,7 +547,7 @@ jobs:
           rustup toolchain install --profile minimal --component rustc,cargo,rust-std
           rustup target add wasm32-unknown-unknown
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: wasm32
 
@@ -520,7 +568,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Install wasm-bindgen-cli pinned to Cargo.lock
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: wasm-bindgen-cli@${{ steps.bindgen.outputs.version }}
 
@@ -536,7 +584,7 @@ jobs:
 
       # The stamp step (web/scripts/gallery-artifact.mjs) is plain Node with
       # no dependencies; the same major as the website build.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
 
@@ -551,7 +599,7 @@ jobs:
         run: bash .shots/build-wasm.sh --out "$RUNNER_TEMP/gallery" --source ci
 
       - name: Hand the artifact to wasm-publish on master
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: web-gallery
           path: ${{ runner.temp }}/gallery/
@@ -569,15 +617,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: web-gallery
           path: ${{ runner.temp }}/gallery
@@ -604,7 +652,7 @@ jobs:
           --record "$RUNNER_TEMP/visual-smoke.json"
           --shots "$RUNNER_TEMP/visual-shots"
 
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
       - name: Exercise reference source and image readers
         run: uv run --no-project --with pillow==13.0.0 python -B -m unittest discover -s .shots/reference
@@ -613,7 +661,7 @@ jobs:
         run: uv run --no-project --with pillow==13.0.0 python .shots/visual_regression.py "$RUNNER_TEMP/visual-shots"
 
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: wasm-smoke
           path: |
@@ -646,13 +694,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           sparse-checkout: .shots/publish-gallery.sh
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: web-gallery
           path: ${{ runner.temp }}/gallery
@@ -692,7 +740,7 @@ jobs:
         (github.event_name == 'pull_request' && needs.changes.outputs.rust_libs == 'true'))
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # Linux system libraries: the rustdoc JSON build of `herogpui` compiles
       # the GPUI platform crates' build scripts like any other build.
@@ -702,7 +750,7 @@ jobs:
       # whose format changes with rustc, so a floating version can break the
       # job on a toolchain it does not support. Bump it with the toolchain.
       - name: Install cargo-semver-checks
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: cargo-semver-checks@0.51.0
 

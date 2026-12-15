@@ -210,7 +210,10 @@ mod tests {
     /// The published values carry more digits than `f32` can hold. They are
     /// kept verbatim so the constants are traceable to their source; the
     /// rounding `f32` applies is exactly what the conversion has to tolerate.
-    #[allow(clippy::excessive_precision)]
+    #[expect(
+        clippy::excessive_precision,
+        reason = "the constants are kept verbatim so they stay traceable to their source; the rounding f32 applies is what the conversion must tolerate"
+    )]
     #[test]
     fn oklch_matches_srgb_primaries() {
         assert_eq!(rgb8(oklch(0.627_955, 0.257_683, 29.233_885)), (255, 0, 0));

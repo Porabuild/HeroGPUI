@@ -1300,9 +1300,7 @@ impl RenderOnce for TimeField {
         }
         // Digits typed into the focused segment but not yet complete, so `1` in
         // the hour segment can still become `12`.
-        let typing = window.use_keyed_state(element_id::scoped(&base_id, "typing"), cx, |_, _| {
-            String::new()
-        });
+        let typing = element_id::keyed_state(window, cx, &base_id, "typing", |_, _| String::new());
 
         let regional_time = regional_time_pattern(self.granularity, self.hour_cycle);
         self.state.update(cx, |state, _| {
@@ -1521,15 +1519,14 @@ impl RenderOnce for TimeField {
                     FieldVariant::Secondary => colors.default.hover(),
                 };
                 let hover_border = colors.field.border_hover();
-                group = crate::anim::hover_fade_with_duration_and_easing(
+                group = crate::anim::hover_fade(
                     group,
                     element_id::scoped(&base_id, "hover-fade"),
-                    (idle_bg, hover_bg),
-                    None,
-                    Some(hover_border),
+                    crate::anim::HoverFadeSpec::new((idle_bg, hover_bg))
+                        .hover_border(Some(hover_border))
+                        .duration_ms(150)
+                        .easing(crate::anim::HoverFadeEasing::EaseSmooth),
                     move |fill| fill.rounded(radius),
-                    Some(150),
-                    crate::anim::HoverFadeEasing::EaseSmooth,
                     window,
                     cx,
                 );
@@ -1904,18 +1901,32 @@ impl RenderOnce for TimeField {
 mod tests {
     use super::*;
 
-    #[test]
-    fn enabled_time_field_hover_uses_the_pinned_smooth_fill_transition() {
-        let source = include_str!("time_field.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("hover_fade_with_duration_and_easing(")
-                && source.contains("Some(150)")
-                && source.contains("HoverFadeEasing::EaseSmooth")
-        );
-        assert!(source.contains("!self.is_disabled && !is_invalid && !focused"));
+    /// The enabled field eases its fill over the pinned 150ms smooth curve;
+    /// a disabled or invalid field owns no hover transition at all.
+    #[gpui::test]
+    fn enabled_time_field_hover_uses_the_pinned_smooth_fill_transition(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        for (disabled, invalid) in [(false, false), (true, false), (false, true)] {
+            let state = cx.new(|cx| TimeState::new(cx));
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                TimeField::new(state.clone())
+                    .is_disabled(disabled)
+                    .is_invalid(invalid)
+                    .into_any_element()
+            });
+            if disabled || invalid {
+                assert!(
+                    !rendered.has_fade("hover-fade"),
+                    "disabled={disabled} invalid={invalid} must not hover-fade"
+                );
+                continue;
+            }
+            let fade = rendered.fade("hover-fade");
+            assert_eq!(fade.duration_ms, Some(150));
+            assert_eq!(fade.easing, crate::anim::HoverFadeEasing::EaseSmooth);
+            assert!(fade.hover_border.is_some(), "the border endpoint is kept");
+        }
     }
 
     #[test]

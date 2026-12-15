@@ -516,6 +516,19 @@ struct ListBoxFrame {
     interactions: Vec<OnceCell<util::Interaction>>,
 }
 
+/// What every row of one render shares: the cursor and anchor positions, the
+/// frame, and the cursor, range and selection entities. Built once per row
+/// from the render's captures; only the index, height and section flag differ.
+#[derive(Clone, Copy)]
+struct RowContext<'a> {
+    cursor_at: Option<usize>,
+    anchor_at: Option<usize>,
+    frame: &'a Rc<ListBoxFrame>,
+    cursor: &'a gpui::Entity<Option<usize>>,
+    selection_range: &'a gpui::Entity<ListBoxSelectionRange>,
+    selection_own: Option<&'a gpui::Entity<HashSet<SharedString>>>,
+}
+
 impl RenderOnce for ListBox {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // Which row the keyboard is on, and the handle that receives the keys.
@@ -523,20 +536,16 @@ impl RenderOnce for ListBox {
         let base_id = self.id.clone();
         // The `debug_selector` spelling `collections.rs` queries on; a label,
         // not an id.
-        let base = format!("{base_id:?}");
-        let focus_handle =
-            window.use_keyed_state(element_id::scoped(&base_id, "focus"), cx, |_, cx| {
-                cx.focus_handle().tab_stop(true)
-            });
-        let focus_handle = focus_handle.read(cx).clone();
-        let cursor = window.use_keyed_state(element_id::scoped(&base_id, "cursor"), cx, |_, _| {
-            None::<usize>
+        let base = base_id.to_string();
+        let focus_handle = element_id::keyed_state(window, cx, &base_id, "focus", |_, cx| {
+            cx.focus_handle().tab_stop(true)
         });
-        let selection_range = window.use_keyed_state(
-            element_id::scoped(&base_id, "selection-range"),
-            cx,
-            |_, _| ListBoxSelectionRange::default(),
-        );
+        let focus_handle = focus_handle.read(cx).clone();
+        let cursor = element_id::keyed_state(window, cx, &base_id, "cursor", |_, _| None::<usize>);
+        let selection_range =
+            element_id::keyed_state(window, cx, &base_id, "selection-range", |_, _| {
+                ListBoxSelectionRange::default()
+            });
         let mut cursor_at = *cursor.read(cx);
         let (selected_keys, selection_own) = util::controlled(
             window,
@@ -550,27 +559,22 @@ impl RenderOnce for ListBox {
         // virtual list owns its own scrolling and a plain one does not.
         let list_scroll = {
             let count = self.items.len();
-            window.use_keyed_state(
-                element_id::scoped(&base_id, "list-scroll"),
-                cx,
-                move |_, _| crate::VirtualListHandle::uniform(count),
-            )
+            element_id::keyed_state(window, cx, &base_id, "list-scroll", move |_, _| {
+                crate::VirtualListHandle::uniform(count)
+            })
         };
-        let box_scroll =
-            window.use_keyed_state(element_id::scoped(&base_id, "box-scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            });
+        let box_scroll = element_id::keyed_state(window, cx, &base_id, "box-scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        });
         // `gpui::list`'s state is intrusive -- the caller holds it -- so a
         // variable-height list keeps one here, seeded with the item count and
         // the estimate it overdraws by.
         let list_state = {
             let count = self.items.len();
             let overdraw = self.estimated_row_height.unwrap_or(px(36.)) * 3.;
-            window.use_keyed_state(
-                element_id::scoped(&base_id, "list-state"),
-                cx,
-                move |_, _| crate::VirtualListHandle::with_overdraw(count, overdraw),
-            )
+            element_id::keyed_state(window, cx, &base_id, "list-state", move |_, _| {
+                crate::VirtualListHandle::with_overdraw(count, overdraw)
+            })
         };
         let variable_row_heights = if self.row_height.is_none()
             && self.estimated_row_height.is_some()
@@ -586,10 +590,9 @@ impl RenderOnce for ListBox {
                 })
                 .collect();
             let count = identities.len();
-            let heights =
-                window.use_keyed_state(element_id::scoped(&base_id, "row-heights"), cx, |_, _| {
-                    (Vec::<String>::new(), Vec::<Option<gpui::Pixels>>::new())
-                });
+            let heights = element_id::keyed_state(window, cx, &base_id, "row-heights", |_, _| {
+                (Vec::<String>::new(), Vec::<Option<gpui::Pixels>>::new())
+            });
             if heights.read(cx).0 != identities {
                 heights.update(cx, |stored, _| {
                     *stored = (identities, vec![None; count]);
@@ -614,7 +617,7 @@ impl RenderOnce for ListBox {
         let list_state_now = list_handle_now.list_state().clone();
         // The letters typed so far. A search that reset every frame could only
         // ever match one letter.
-        let typed = window.use_keyed_state(element_id::scoped(&base_id, "typed"), cx, |_, _| {
+        let typed = element_id::keyed_state(window, cx, &base_id, "typed", |_, _| {
             crate::list_nav::Typeahead::default()
         });
         let colors = cx.colors();
@@ -1204,14 +1207,16 @@ impl RenderOnce for ListBox {
                         move |index, _window, cx| {
                             let row = rows.row(
                                 index,
-                                focused_at,
-                                anchor_at,
+                                RowContext {
+                                    cursor_at: focused_at,
+                                    anchor_at,
+                                    frame: &frame,
+                                    cursor: &cursor,
+                                    selection_range: &row_range,
+                                    selection_own: selection_own.as_ref(),
+                                },
                                 None,
-                                &frame,
                                 false,
-                                &cursor,
-                                &row_range,
-                                selection_own.as_ref(),
                                 _window,
                                 cx,
                             );
@@ -1272,14 +1277,16 @@ impl RenderOnce for ListBox {
                     crate::VirtualList::new(list_id, &handle, move |i, window, cx| {
                         rows.row(
                             i,
-                            focused_at,
-                            anchor_at,
+                            RowContext {
+                                cursor_at: focused_at,
+                                anchor_at,
+                                frame: &frame,
+                                cursor: &cursor,
+                                selection_range: &row_range,
+                                selection_own: selection_own.as_ref(),
+                            },
                             Some(row_height),
-                            &frame,
                             false,
-                            &cursor,
-                            &row_range,
-                            selection_own.as_ref(),
                             window,
                             cx,
                         )
@@ -1303,14 +1310,16 @@ impl RenderOnce for ListBox {
             }
             items.push(self.row(
                 index,
-                focused_at,
-                anchor_at,
+                RowContext {
+                    cursor_at: focused_at,
+                    anchor_at,
+                    frame: &frame,
+                    cursor: &cursor,
+                    selection_range: &selection_range,
+                    selection_own: selection_own.as_ref(),
+                },
                 None,
-                &frame,
                 in_section && self.gap.is_none(),
-                &cursor,
-                &selection_range,
-                selection_own.as_ref(),
                 window,
                 cx,
             ));
@@ -1326,21 +1335,23 @@ impl ListBox {
     /// `fixed_h` is `Some` only for the virtual one, where every row -- a
     /// heading and a separator included -- is one `rowHeight` tall because that
     /// is the number the scroll geometry is computed from.
-    #[allow(clippy::too_many_arguments)]
     fn row(
         &self,
         index: usize,
-        cursor_at: Option<usize>,
-        anchor_at: Option<usize>,
+        shared: RowContext<'_>,
         fixed_h: Option<gpui::Pixels>,
-        frame: &Rc<ListBoxFrame>,
         section_option: bool,
-        cursor: &gpui::Entity<Option<usize>>,
-        selection_range: &gpui::Entity<ListBoxSelectionRange>,
-        selection_own: Option<&gpui::Entity<HashSet<SharedString>>>,
         window: &mut Window,
         cx: &mut App,
     ) -> gpui::AnyElement {
+        let RowContext {
+            cursor_at,
+            anchor_at,
+            frame,
+            cursor,
+            selection_range,
+            selection_own,
+        } = shared;
         // `.list-box-item` is `min-h-9`.
         let row_h = fixed_h.unwrap_or(px(36.));
         let text_size = util::FIELD_TEXT;
@@ -1428,8 +1439,8 @@ impl ListBox {
                     // Headless probe: the option row itself, so tests can
                     // measure the row padding on the plain and virtual paths.
                     .debug_selector({
-                        let owner = format!("{:?}", self.id);
-                        move || format!("{owner}-item-{index}")
+                        let item = element_id::indexed(&self.id, "item", index).to_string();
+                        move || item
                     })
                     .flex()
                     .flex_row()
@@ -1530,10 +1541,12 @@ impl ListBox {
                 } else {
                     // Headless probe: the label column starts at the row's
                     // content edge, so tests can measure row padding.
-                    let owner = format!("{:?}", self.id);
+                    let label_selector =
+                        element_id::scoped(&element_id::indexed(&self.id, "item", index), "label")
+                            .to_string();
                     row = row.child(
                         div()
-                            .debug_selector(move || format!("{owner}-item-{index}-label"))
+                            .debug_selector(move || label_selector)
                             .flex()
                             .flex_col()
                             .flex_1()
@@ -1774,34 +1787,228 @@ impl ListBox {
 
 #[cfg(test)]
 mod tests {
+    use std::{cell::Cell, time::Duration};
+
     use super::*;
+    use crate::test_probe::render_in;
 
-    fn implementation_source() -> &'static str {
-        include_str!("list_box.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present")
+    #[gpui::test]
+    fn selected_indicators_are_absolute_and_reserve_end_padding(cx: &mut gpui::TestAppContext) {
+        let (_, window) = render_in(cx, |_, _| {
+            div()
+                .w(px(240.))
+                .child(
+                    ListBox::new(
+                        "lb-sel",
+                        vec![
+                            ListBoxItem::new("a", "Alpha"),
+                            ListBoxItem::new("b", "Beta"),
+                        ],
+                    )
+                    .selection_mode(SelectionMode::Single)
+                    .selected_key("a"),
+                )
+                .into_any_element()
+        });
+        let row0 = window
+            .debug_bounds("lb-sel-item-0")
+            .expect("selected row must lay out");
+        let label0 = window
+            .debug_bounds("lb-sel-item-0-label")
+            .expect("selected row label must lay out");
+        let row1 = window
+            .debug_bounds("lb-sel-item-1")
+            .expect("unselected row must lay out");
+        let label1 = window
+            .debug_bounds("lb-sel-item-1-label")
+            .expect("unselected row label must lay out");
+        assert!(
+            (f32::from(row0.right() - label0.right()) - 28.).abs() < 0.5,
+            "selected row must reserve 28px end padding for its indicator, got {:?}",
+            row0.right() - label0.right()
+        );
+        assert!(
+            (f32::from(row1.right() - label1.right()) - 8.).abs() < 0.5,
+            "unselected row must keep default 8px end padding, got {:?}",
+            row1.right() - label1.right()
+        );
+        assert!(
+            (f32::from(row0.size.height) - f32::from(row1.size.height)).abs() < 0.5,
+            "an absolute indicator must not change row height"
+        );
+
+        let (_, window) = render_in(cx, |_, _| {
+            div()
+                .w(px(240.))
+                .child(
+                    ListBox::new(
+                        "lb-ind",
+                        vec![ListBoxItem::new("a", "Alpha").description("Extra detail line")],
+                    )
+                    .selection_mode(SelectionMode::Single)
+                    .selected_key("a")
+                    .indicator(|selected| {
+                        div()
+                            .size(px(12.))
+                            .debug_selector(move || {
+                                if selected {
+                                    "lb-custom-ind".to_owned()
+                                } else {
+                                    "lb-custom-ind-off".to_owned()
+                                }
+                            })
+                            .into_any_element()
+                    }),
+                )
+                .into_any_element()
+        });
+        let row = window
+            .debug_bounds("lb-ind-item-0")
+            .expect("described row must lay out");
+        let label = window
+            .debug_bounds("lb-ind-item-0-label")
+            .expect("described row label must lay out");
+        let indicator = window
+            .debug_bounds("lb-custom-ind")
+            .expect("custom indicator must lay out");
+        assert!(
+            (f32::from(row.right() - label.right()) - 28.).abs() < 0.5,
+            "custom indicator row must reserve 28px end padding"
+        );
+        assert!(
+            (f32::from(row.right() - indicator.center().x) - 16.).abs() < 0.5,
+            "indicator must sit centered inside the 16px slot at right(8px), got {:?}",
+            row.right() - indicator.center().x
+        );
+        assert!(
+            f32::from(indicator.center().y - row.center().y).abs() < 0.5,
+            "top_0().bottom_0() must vertically center the indicator inside the tall row"
+        );
+        assert!(
+            indicator.left() >= label.right(),
+            "indicator must sit inside the reserved end padding past the label column"
+        );
     }
 
-    #[test]
-    fn selected_indicators_are_absolute_and_reserve_end_padding() {
-        let source = implementation_source();
-        assert!(source.contains(".relative()"));
-        assert!(source.contains(".pr(px(28.))"));
-        assert!(source.contains(".absolute()"));
-        assert!(source.contains(".right(px(8.))"));
-        assert!(source.contains(".top_0()"));
-        assert!(source.contains(".bottom_0()"));
-    }
+    #[gpui::test]
+    fn ordinary_rows_use_the_pinned_subtle_press_skin(cx: &mut gpui::TestAppContext) {
+        let pressed_seen = Rc::new(Cell::new(false));
+        let seen = pressed_seen.clone();
+        let (rendered, window) = render_in(cx, move |_, _| {
+            let seen = seen.clone();
+            div()
+                .w(px(300.))
+                .child(
+                    ListBox::new(
+                        "lb-press",
+                        vec![
+                            ListBoxItem::new("a", "Alpha"),
+                            ListBoxItem::new("b", "Beta"),
+                        ],
+                    )
+                    .selection_mode(SelectionMode::Single)
+                    .item_content(move |key, state| {
+                        if key == "a" {
+                            seen.set(state.is_pressed);
+                        }
+                        div().child(key.clone()).into_any_element()
+                    }),
+                )
+                .into_any_element()
+        });
+        let soft_radius = window.update(|_, cx| util::soft_radius(cx));
+        assert!(
+            !rendered.presses.is_empty(),
+            "selectable rows must register their press ramp"
+        );
+        for press in &rendered.presses {
+            assert!(
+                (press.scale - crate::anim::PRESSED_SCALE_SUBTLE).abs() < f32::EPSILON,
+                "ordinary rows must press to PRESSED_SCALE_SUBTLE"
+            );
+            assert!(
+                press.ramp,
+                "ordinary rows must use pressed_with_background_ramp"
+            );
+            assert!(
+                press.background.is_none(),
+                "LIST_ITEM_PRESS must not add a pressed background fill"
+            );
+            assert_eq!(press.radius, soft_radius);
+        }
 
-    #[test]
-    fn ordinary_rows_use_the_pinned_subtle_press_skin() {
-        let source = implementation_source();
-        assert!(source.contains("PRESSED_SCALE_SUBTLE"));
-        assert!(source.contains("util::track_interaction(row, slot)"));
-        assert!(source.contains("crate::anim::pressed_with_background_ramp("));
-        assert!(source.contains("crate::anim::LIST_ITEM_PRESS"));
-        assert!(source.contains("shrink_x: false"));
+        let rest = window
+            .debug_bounds("lb-press-item-0")
+            .expect("row 0 must lay out");
+        assert!(
+            (f32::from(rest.size.width) - 292.).abs() < 0.5,
+            "shrink_x: false must keep full row width (300 - 2*4 padding), got {:?}",
+            rest.size.width
+        );
+        assert!(!pressed_seen.get(), "row must not report pressed at rest");
+
+        let expected_pressed = f32::from(rest.size.width) * crate::anim::PRESSED_SCALE_SUBTLE;
+        window.simulate_mouse_down(
+            rest.center(),
+            gpui::MouseButton::Left,
+            gpui::Modifiers::none(),
+        );
+        window.update(|w, _| w.refresh());
+        window.run_until_parked();
+        assert!(
+            pressed_seen.get(),
+            "util::track_interaction must deliver is_pressed to item_content on mouse down"
+        );
+        let at_start = window
+            .debug_bounds("lb-press-item-0")
+            .expect("row 0 must lay out at press start");
+        assert!(
+            f32::from(at_start.size.width) > expected_pressed + 0.5,
+            "LIST_ITEM_PRESS must ramp over 250ms rather than snapping immediately"
+        );
+
+        window.executor().advance_clock(Duration::from_millis(40));
+        window.update(|w, _| w.refresh());
+        window.run_until_parked();
+        let mid = window
+            .debug_bounds("lb-press-item-0")
+            .expect("row 0 must lay out mid-press");
+        assert!(
+            f32::from(mid.size.width) < f32::from(rest.size.width) - 0.5
+                && f32::from(mid.size.width) > expected_pressed + 0.5,
+            "row width at 40ms must sit mid-ramp between rest ({:?}) and pressed ({expected_pressed:.2}), got {:?}",
+            rest.size.width,
+            mid.size.width
+        );
+
+        window.executor().advance_clock(Duration::from_millis(300));
+        window.update(|w, _| w.refresh());
+        window.run_until_parked();
+        let settled = window
+            .debug_bounds("lb-press-item-0")
+            .expect("row 0 must lay out when settled pressed");
+        assert!(
+            (f32::from(settled.size.width) - expected_pressed).abs() < 0.5,
+            "settled pressed row must reach PRESSED_SCALE_SUBTLE ({expected_pressed:.2}), got {:?}",
+            settled.size.width
+        );
+
+        window.simulate_mouse_up(
+            rest.center(),
+            gpui::MouseButton::Left,
+            gpui::Modifiers::none(),
+        );
+        window.executor().advance_clock(Duration::from_millis(300));
+        window.update(|w, _| w.refresh());
+        window.run_until_parked();
+        assert!(!pressed_seen.get(), "is_pressed must clear after mouse up");
+        let released = window
+            .debug_bounds("lb-press-item-0")
+            .expect("row 0 must lay out after release");
+        assert!(
+            (f32::from(released.size.width) - f32::from(rest.size.width)).abs() < 0.5,
+            "released row must return to full resting width"
+        );
     }
 
     /// The Home/End gate takes the platform as an explicit bool, so this

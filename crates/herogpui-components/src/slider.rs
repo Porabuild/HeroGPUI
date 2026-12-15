@@ -79,7 +79,7 @@ fn slider_thumb_motion(
     cx: &mut App,
 ) -> SliderThumbMotionFrame {
     let motion_id = element_id::indexed(id, "thumb-motion", index);
-    let state = window.use_keyed_state(motion_id.clone(), cx, |_, _| SliderThumbMotion {
+    let state = element_id::own_state(window, cx, &motion_id, |_, _| SliderThumbMotion {
         target,
         generation: 0,
         from: target,
@@ -705,10 +705,13 @@ impl RenderOnce for Slider {
         } else {
             vec![value]
         };
-        let form_defaults =
-            window.use_keyed_state(element_id::scoped(&self.id, "form-defaults"), cx, |_, _| {
-                None::<Vec<f32>>
-            });
+        let form_defaults = element_id::keyed_state(
+            window,
+            cx,
+            &self.id,
+            "form-defaults",
+            |_, _| None::<Vec<f32>>,
+        );
         if form_defaults.read(cx).is_none() {
             let initial = thumbs.clone();
             form_defaults.update(cx, |slot, cx| {
@@ -821,10 +824,9 @@ impl RenderOnce for Slider {
         // The keyboard's own state: the handle that receives the keys and which
         // thumb they move. React Aria focuses one thumb at a time, so a range
         // slider needs to know which.
-        let focus_handle =
-            window.use_keyed_state(element_id::scoped(&self.id, "focus"), cx, |_, cx| {
-                cx.focus_handle().tab_stop(true)
-            });
+        let focus_handle = element_id::keyed_state(window, cx, &self.id, "focus", |_, cx| {
+            cx.focus_handle().tab_stop(true)
+        });
         let focus_handle = focus_handle.read(cx).clone();
         // The roving stop starts on the first *enabled* thumb, the radio
         // group's rule for its single stop: a stop resting on a disabled
@@ -834,9 +836,7 @@ impl RenderOnce for Slider {
             .position(|&enabled| enabled)
             .unwrap_or(0);
         let active_thumb =
-            window.use_keyed_state(element_id::scoped(&self.id, "thumb"), cx, |_, _| {
-                active_init
-            });
+            element_id::keyed_state(window, cx, &self.id, "thumb", |_, _| active_init);
         let active_at = *active_thumb.read(cx);
 
         // The drag's state hangs off the window's keyed store, keyed by this
@@ -847,16 +847,13 @@ impl RenderOnce for Slider {
         // `false` and no thumb ever moved. Keyed by the id means two sliders
         // on one page can never share a drag.
         let bounds_slot =
-            window.use_keyed_state(element_id::scoped(&self.id, "bounds"), cx, |_, _| Bounds::<
-                f32,
-            > {
+            element_id::keyed_state(window, cx, &self.id, "bounds", |_, _| Bounds::<f32> {
                 origin: gpui::point(0., 0.),
                 size: gpui::size(0., 0.),
             });
-        let dragging =
-            window.use_keyed_state(element_id::scoped(&self.id, "dragging"), cx, |_, _| {
-                DragState::default()
-            });
+        let dragging = element_id::keyed_state(window, cx, &self.id, "dragging", |_, _| {
+            DragState::default()
+        });
 
         let sem = *cx.role(Color::Accent);
         let default = *cx.role(Color::Default);
@@ -1039,11 +1036,13 @@ impl RenderOnce for Slider {
                 track = track.child(fill_cap(
                     vertical,
                     if rtl { !at_start } else { at_start },
-                    axis_inset,
-                    track_cross,
-                    track_radius,
-                    &sx_corners,
-                    explicit_sx_corners,
+                    CapShape {
+                        inset: axis_inset,
+                        cross: track_cross,
+                        radius: track_radius,
+                        corners: &sx_corners,
+                        explicit_sx_corners,
+                    },
                     sem.color,
                 ));
             }
@@ -1352,13 +1351,14 @@ impl RenderOnce for Slider {
                     let action_steps = action_steps.clone();
                     thumb_el = thumb_el.a11y_action(action, move |data, window, cx| {
                         apply_slider_a11y_action(
-                            action,
-                            data,
+                            SliderA11yAction { action, data },
                             index,
-                            min,
-                            max,
-                            step,
-                            &action_steps,
+                            SliderScale {
+                                min,
+                                max,
+                                step,
+                                steps: &action_steps,
+                            },
                             &pending_thumbs,
                             &action_commit,
                             window,
@@ -1642,11 +1642,13 @@ impl RenderOnce for Slider {
                         index,
                         value,
                         &target_down.thumbs,
-                        range_mode,
-                        &range_own_down,
-                        &on_change_down,
-                        &all_down,
-                        &own_down,
+                        ThumbSinks {
+                            range_mode,
+                            range_own: &range_own_down,
+                            on_change: &on_change_down,
+                            on_change_all: &all_down,
+                            own: &own_down,
+                        },
                         window,
                         cx,
                     );
@@ -1727,11 +1729,13 @@ impl RenderOnce for Slider {
                                 index,
                                 value,
                                 &values,
-                                range_mode,
-                                &range_own_move,
-                                &on_change_move,
-                                &all_move,
-                                &own_move,
+                                ThumbSinks {
+                                    range_mode,
+                                    range_own: &range_own_move,
+                                    on_change: &on_change_move,
+                                    on_change_all: &all_move,
+                                    own: &own_move,
+                                },
                                 window,
                                 cx,
                             );
@@ -1802,20 +1806,26 @@ impl RenderOnce for Slider {
     }
 }
 
-/// Keep cap coverage at the axis inset while letting explicit corners resolve
-/// against the track thickness rather than GPUI's narrower cap-strip box.
-#[allow(clippy::too_many_arguments)] // the axis, corner and colour inputs are all independent
-fn fill_cap(
-    vertical: bool,
-    at_start: bool,
+/// The geometry of a fill cap: its length along the axis, the track's
+/// thickness, the default radius and the caller's `sx` corners.
+struct CapShape<'a> {
     inset: gpui::Pixels,
     cross: gpui::Pixels,
     radius: gpui::Pixels,
-    corners: &gpui::Corners<Option<gpui::Pixels>>,
+    corners: &'a gpui::Corners<Option<gpui::Pixels>>,
     explicit_sx_corners: bool,
-    color: gpui::Hsla,
-) -> gpui::Div {
-    let explicit = explicit_sx_corners;
+}
+
+/// Keep cap coverage at the axis inset while letting explicit corners resolve
+/// against the track thickness rather than GPUI's narrower cap-strip box.
+fn fill_cap(vertical: bool, at_start: bool, shape: CapShape<'_>, color: gpui::Hsla) -> gpui::Div {
+    let CapShape {
+        inset,
+        cross,
+        radius,
+        corners,
+        explicit_sx_corners: explicit,
+    } = shape;
     // Paint a square-cap footprint under the clipped 12px axis strip. The
     // clip controls coverage; the larger paint box gives GPUI enough length
     // to preserve the full 10px radius instead of clamping it to 6px.
@@ -2005,23 +2015,36 @@ struct DragState {
     thumb_anchor: Option<ThumbDragAnchor>,
 }
 
+/// Where a thumb write lands: the range or single-thumb mode, the uncontrolled
+/// copy of each, and both change callbacks.
+#[derive(Clone, Copy)]
+struct ThumbSinks<'a> {
+    range_mode: bool,
+    range_own: &'a Option<gpui::Entity<Vec<f32>>>,
+    on_change: &'a Option<OnChange>,
+    on_change_all: &'a Option<OnChangeAll>,
+    own: &'a Option<gpui::Entity<f32>>,
+}
+
 /// Writes one thumb's value through the uncontrolled copy and both callbacks.
 ///
 /// The pointer path reaches this through `value_from_pointer`, which turns a position
 /// into a value first; the keyboard already has the value.
-#[allow(clippy::too_many_arguments)]
 fn set_thumb(
     index: usize,
     value: f32,
     thumbs: &[f32],
-    range_mode: bool,
-    range_own: &Option<gpui::Entity<Vec<f32>>>,
-    on_change: &Option<OnChange>,
-    on_change_all: &Option<OnChangeAll>,
-    own: &Option<gpui::Entity<f32>>,
+    sinks: ThumbSinks<'_>,
     window: &mut Window,
     cx: &mut App,
 ) -> Vec<f32> {
+    let ThumbSinks {
+        range_mode,
+        range_own,
+        on_change,
+        on_change_all,
+        own,
+    } = sinks;
     if range_mode {
         let mut next = thumbs.to_vec();
         if let Some(slot) = next.get_mut(index) {
@@ -2263,11 +2286,13 @@ impl SliderCommitContext {
             index,
             next,
             current_thumbs,
-            self.range_mode,
-            &self.range_own,
-            &self.on_change,
-            &self.on_change_all,
-            &self.own,
+            ThumbSinks {
+                range_mode: self.range_mode,
+                range_own: &self.range_own,
+                on_change: &self.on_change,
+                on_change_all: &self.on_change_all,
+                own: &self.own,
+            },
             window,
             cx,
         );
@@ -2289,20 +2314,39 @@ impl SliderCommitContext {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-fn apply_slider_a11y_action(
+/// An accessibility action with its payload.
+#[derive(Clone, Copy)]
+struct SliderA11yAction<'a> {
     action: crate::a11y::Action,
-    data: Option<&crate::a11y::ActionData>,
-    index: usize,
+    data: Option<&'a crate::a11y::ActionData>,
+}
+
+/// The value scale a slider snaps to: its range, its step, and the discrete
+/// step set when one is declared.
+#[derive(Clone, Copy)]
+struct SliderScale<'a> {
     min: f32,
     max: f32,
     step: f32,
-    steps: &[f32],
+    steps: &'a [f32],
+}
+
+fn apply_slider_a11y_action(
+    request: SliderA11yAction<'_>,
+    index: usize,
+    scale: SliderScale<'_>,
     pending_thumbs: &Rc<RefCell<Vec<f32>>>,
     commit: &SliderCommitContext,
     window: &mut Window,
     cx: &mut App,
 ) {
+    let SliderA11yAction { action, data } = request;
+    let SliderScale {
+        min,
+        max,
+        step,
+        steps,
+    } = scale;
     let current_thumbs: Vec<f32> = if commit.range_mode {
         commit.range_own.as_ref().map_or_else(
             || pending_thumbs.borrow().clone(),
@@ -2420,7 +2464,9 @@ fn axis_fraction(pos: gpui::Point<gpui::Pixels>, bounds: Bounds<f32>, vertical: 
 
 #[cfg(test)]
 mod tests {
-    use super::{default_output, fill_reaches_end, fill_reaches_start, format_value_labels};
+    use super::{
+        default_output, fill_reaches_end, fill_reaches_start, format_value_labels, Slider,
+    };
 
     #[test]
     fn slider_decimals_keep_fractional_values_without_widening_noise() {
@@ -2464,25 +2510,232 @@ mod tests {
         assert!(fill_reaches_end(1.0));
     }
 
-    #[test]
-    fn default_thumb_drag_scale_uses_a_keyed_reduced_motion_transition() {
-        let source = include_str!("slider.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(source.contains("SLIDER_THUMB_TRANSITION_MS: u64 = 250"));
-        assert!(source.contains("let motion_id = element_id::indexed(id, \"thumb-motion\", index)"));
-        assert!(source.contains("Curve::Out.at(t)"));
-        assert!(source.contains("!ActiveTheme::reduce_motion(cx)"));
+    #[gpui::test]
+    fn default_thumb_drag_scale_uses_a_keyed_reduced_motion_transition(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use crate::test_probe::{painted_quads, render_in};
+        use gpui::{
+            point, px, IntoElement as _, Modifiers, MouseButton, ParentElement as _, Styled as _,
+        };
+        use herogpui_theme::ActiveTheme as _;
+        use std::{
+            cell::{Cell, RefCell},
+            rc::Rc,
+            time::Duration,
+        };
+
+        let thumb_rects =
+            |quads: &[gpui::Quad], scale: f32, fill: gpui::Hsla| -> Vec<(f32, f32, f32, f32)> {
+                let mut seen: Vec<gpui::Bounds<gpui::ScaledPixels>> = Vec::new();
+                let mut out = Vec::new();
+                for q in quads {
+                    if q.background.as_solid() == Some(fill) && !seen.contains(&q.bounds) {
+                        seen.push(q.bounds);
+                        out.push((
+                            q.bounds.origin.x.0 / scale,
+                            q.bounds.origin.y.0 / scale,
+                            q.bounds.size.width.0 / scale,
+                            q.bounds.size.height.0 / scale,
+                        ));
+                    }
+                }
+                out.sort_by(|a, b| a.0.total_cmp(&b.0));
+                out
+            };
+
+        // 1. Rendered range slider: dragging thumb 0 animates only thumb 0
+        // over 250ms ease-out while thumb 1 stays untouched.
+        let (_, vcx) = render_in(cx, |_, _| {
+            gpui::div()
+                .w(px(300.))
+                .p(px(24.))
+                .child(Slider::new("drag-scale", 20.0).default_values([20.0, 80.0]))
+                .into_any_element()
+        });
+        let fill = vcx.update(|_, cx| cx.colors().accent.foreground);
+        let scale = vcx.update(|window, _| window.scale_factor());
+        let rest = thumb_rects(&painted_quads(vcx), scale, fill);
+        assert_eq!(rest.len(), 2, "two inner thumbs at rest: {rest:?}");
+        assert!(
+            (rest[0].2 - 24.).abs() < 0.2 && (rest[0].3 - 16.).abs() < 0.2,
+            "thumb 0 rests at 24x16, got {:?}",
+            rest[0]
+        );
+        assert!(
+            (rest[1].2 - 24.).abs() < 0.2 && (rest[1].3 - 16.).abs() < 0.2,
+            "thumb 1 rests at 24x16, got {:?}",
+            rest[1]
+        );
+
+        let thumb0_center = point(
+            px(rest[0].0 + rest[0].2 / 2.),
+            px(rest[0].1 + rest[0].3 / 2.),
+        );
+        vcx.simulate_mouse_down(thumb0_center, MouseButton::Left, Modifiers::none());
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "starting a drag must launch the thumb scale animation"
+        );
+        let start = thumb_rects(&vcx.update(|w, _| w.painted_quads()), scale, fill);
+        assert!(
+            (start[0].2 - 24.).abs() < 0.2,
+            "thumb 0 must ease from 24px rather than snapping on frame 0: {:?}",
+            start[0]
+        );
+
+        // At 240ms (< 250ms), the animation is still running; at 260ms it has
+        // settled to 0.9x (~21.6x14.4, within device-pixel rounding) while
+        // thumb 1 stayed at 24x16.
+        vcx.executor().advance_clock(Duration::from_millis(240));
+        assert!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "250ms thumb transition must still be running at 240ms"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(20));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "250ms thumb transition must settle by 260ms"
+        );
+        let settled = thumb_rects(&vcx.update(|w, _| w.painted_quads()), scale, fill);
+        assert!(
+            (settled[0].2 - 21.6).abs() <= 0.6 && (settled[0].3 - 14.4).abs() <= 0.6,
+            "dragged thumb 0 must settle to 0.9x scale (~21.6x14.4), got {:?}",
+            settled[0]
+        );
+        assert!(
+            (settled[1].2 - 24.).abs() < 0.2 && (settled[1].3 - 16.).abs() < 0.2,
+            "undragged thumb 1 must stay at 24x16 (keyed per-thumb motion), got {:?}",
+            settled[1]
+        );
+
+        // 2. Exact `Curve::Out` midpoint over `250ms`: at t = 50ms / 250ms = 0.2,
+        // `Curve::Out.at(0.2) == 0.5`, so 1.0 -> 0.9 reaches 0.95 (whereas a
+        // linear ramp would still be at 0.98).
+        let target = Rc::new(Cell::new(1.0_f32));
+        let observed = Rc::new(RefCell::new(None::<Rc<Cell<f32>>>));
+        let target_in_view = target.clone();
+        let observed_in_view = observed.clone();
+        let (_, motion_vcx) = render_in(cx, move |window, cx| {
+            let id = gpui::ElementId::Name("curve-probe".into());
+            let frame = super::slider_thumb_motion(&id, 0, target_in_view.get(), window, cx);
+            *observed_in_view.borrow_mut() = Some(frame.scale.clone());
+            frame.render(gpui::div(), false)
+        });
+        motion_vcx.update(|w, cx| w.simulate_next_frame(cx));
+        target.set(0.9);
+        motion_vcx.update(|w, _| w.refresh());
+        motion_vcx.run_until_parked();
+        motion_vcx
+            .executor()
+            .advance_clock(Duration::from_millis(50));
+        motion_vcx.update(|w, cx| w.simulate_next_frame(cx));
+        motion_vcx.update(|w, _| w.refresh());
+        motion_vcx.run_until_parked();
+        let mid_scale = observed.borrow().as_ref().expect("thumb motion cell").get();
+        assert!(
+            (mid_scale - 0.95).abs() < 0.01,
+            "50ms into a 250ms Curve::Out transition must be at 0.95, got {mid_scale}"
+        );
+
+        // 3. Reduced motion skips the drag scale animation altogether.
+        cx.update(|cx| herogpui_theme::set_reduce_motion(true, cx));
+        let (_, still_vcx) = render_in(cx, |_, _| {
+            gpui::div()
+                .w(px(300.))
+                .p(px(24.))
+                .child(Slider::new("drag-still", 50.0))
+                .into_any_element()
+        });
+        let still_rest = thumb_rects(&painted_quads(still_vcx), scale, fill);
+        assert_eq!(still_rest.len(), 1);
+        let center = point(
+            px(still_rest[0].0 + still_rest[0].2 / 2.),
+            px(still_rest[0].1 + still_rest[0].3 / 2.),
+        );
+        still_vcx.simulate_mouse_down(center, MouseButton::Left, Modifiers::none());
+        still_vcx.update(|w, cx| w.simulate_next_frame(cx));
+        still_vcx.update(|w, _| w.refresh());
+        still_vcx.run_until_parked();
+        assert_eq!(
+            still_vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "reduced motion must schedule no thumb animation"
+        );
+        let still_drag = thumb_rects(&still_vcx.update(|w, _| w.painted_quads()), scale, fill);
+        assert!(
+            (still_drag[0].2 - 24.).abs() < 0.2 && (still_drag[0].3 - 16.).abs() < 0.2,
+            "reduced motion keeps the resting 24x16 thumb size while dragging: {:?}",
+            still_drag[0]
+        );
     }
 
-    #[test]
-    fn slider_output_uses_shared_tabular_numeric_features() {
-        let source = include_str!("slider.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the Slider implementation is always present");
-        assert!(source.contains("font_features(crate::util::tabular_font_features())"));
+    #[gpui::test]
+    fn slider_output_uses_shared_tabular_numeric_features(cx: &mut gpui::TestAppContext) {
+        use super::SliderMark;
+        use crate::test_probe::{painted_quads, render_in};
+        use gpui::{px, IntoElement as _, ParentElement as _, Styled as _};
+        use std::{cell::RefCell, rc::Rc};
+
+        let output_features: Rc<RefCell<Option<gpui::FontFeatures>>> = Rc::default();
+        let mark_features: Rc<RefCell<Option<gpui::FontFeatures>>> = Rc::default();
+        let out_sink = output_features.clone();
+        let mark_sink = mark_features.clone();
+        let (_, vcx) = render_in(cx, move |_, _| {
+            let out_sink = out_sink.clone();
+            let mark_sink = mark_sink.clone();
+            Slider::new("tabular", 50.0)
+                .output(move |_, _| {
+                    let out_sink = out_sink.clone();
+                    gpui::canvas(
+                        move |_, window, _| {
+                            *out_sink.borrow_mut() = Some(window.text_style().font_features);
+                        },
+                        |_, _, _, _| {},
+                    )
+                    .size(px(1.))
+                    .into_any_element()
+                })
+                .marks([SliderMark::new(50.0).child(
+                    gpui::canvas(
+                        move |_, window, _| {
+                            *mark_sink.borrow_mut() = Some(window.text_style().font_features);
+                        },
+                        |_, _, _, _| {},
+                    )
+                    .size(px(1.)),
+                )])
+                .into_any_element()
+        });
+        let _ = painted_quads(vcx);
+
+        let out_ff = output_features
+            .borrow()
+            .clone()
+            .expect("slider output probe must lay out");
+        assert!(
+            out_ff
+                .tag_value_list()
+                .iter()
+                .any(|(tag, value)| tag == "tnum" && *value == 1),
+            "slider output must inherit tabular numerals (`tnum`), got {out_ff:?}"
+        );
+        let mark_ff = mark_features
+            .borrow()
+            .clone()
+            .expect("slider mark probe must lay out");
+        assert!(
+            mark_ff
+                .tag_value_list()
+                .iter()
+                .any(|(tag, value)| tag == "tnum" && *value == 1),
+            "slider marks must inherit tabular numerals (`tnum`), got {mark_ff:?}"
+        );
     }
 
     #[test]
@@ -2666,11 +2919,13 @@ mod tests {
                 0,
                 next_raw,
                 &[20.0, 80.0],
-                true,
-                &range_own,
-                &None,
-                &on_all,
-                &None,
+                super::ThumbSinks {
+                    range_mode: true,
+                    range_own: &range_own,
+                    on_change: &None,
+                    on_change_all: &on_all,
+                    own: &None,
+                },
                 window,
                 cx,
             );
@@ -2793,26 +3048,34 @@ mod tests {
             };
 
             super::apply_slider_a11y_action(
-                Action::Increment,
-                None,
+                super::SliderA11yAction {
+                    action: Action::Increment,
+                    data: None,
+                },
                 0,
-                0.0,
-                100.0,
-                1.0,
-                &steps,
+                super::SliderScale {
+                    min: 0.0,
+                    max: 100.0,
+                    step: 1.0,
+                    steps: &steps,
+                },
                 &pending,
                 &range_commit,
                 window,
                 cx,
             );
             super::apply_slider_a11y_action(
-                Action::Decrement,
-                None,
+                super::SliderA11yAction {
+                    action: Action::Decrement,
+                    data: None,
+                },
                 0,
-                0.0,
-                100.0,
-                1.0,
-                &steps,
+                super::SliderScale {
+                    min: 0.0,
+                    max: 100.0,
+                    step: 1.0,
+                    steps: &steps,
+                },
                 &pending,
                 &range_commit,
                 window,
@@ -2866,26 +3129,34 @@ mod tests {
             };
 
             super::apply_slider_a11y_action(
-                Action::Increment,
-                None,
+                super::SliderA11yAction {
+                    action: Action::Increment,
+                    data: None,
+                },
                 0,
-                0.0,
-                100.0,
-                5.0,
-                &[],
+                super::SliderScale {
+                    min: 0.0,
+                    max: 100.0,
+                    step: 5.0,
+                    steps: &[],
+                },
                 &single_pending,
                 &single_commit,
                 window,
                 cx,
             );
             super::apply_slider_a11y_action(
-                Action::Decrement,
-                None,
+                super::SliderA11yAction {
+                    action: Action::Decrement,
+                    data: None,
+                },
                 0,
-                0.0,
-                100.0,
-                5.0,
-                &[],
+                super::SliderScale {
+                    min: 0.0,
+                    max: 100.0,
+                    step: 5.0,
+                    steps: &[],
+                },
                 &single_pending,
                 &single_commit,
                 window,
@@ -2899,6 +3170,131 @@ mod tests {
                 crate::form::FormValue::Number(20.0)
             );
         });
+    }
+
+    /// What a screen reader reaches on a rendered range slider: the AccessKit
+    /// handlers the thumbs registered, delivered through
+    /// `test_probe::a11y_frame` because the test platform cannot send a request.
+    fn range_slider_frame(
+        cx: &mut gpui::TestAppContext,
+        slider: impl Fn() -> Slider + 'static,
+    ) -> (&mut gpui::VisualTestContext, crate::test_probe::A11yFrame) {
+        use gpui::IntoElement as _;
+        let (_, vcx) = crate::test_probe::render_in(cx, move |_, _| slider().into_any_element());
+        let frame = crate::test_probe::a11y_frame(vcx);
+        (vcx, frame)
+    }
+
+    #[gpui::test]
+    fn a11y_set_value_clamps_to_the_neighbouring_thumb_and_ends_the_change(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use crate::a11y::{Action, ActionData};
+        use std::{cell::RefCell, rc::Rc};
+
+        let changes: Rc<RefCell<Vec<Vec<f32>>>> = Rc::default();
+        let ends: Rc<RefCell<Vec<Vec<f32>>>> = Rc::default();
+        let (changed, ended) = (changes.clone(), ends.clone());
+        let (vcx, frame) = range_slider_frame(cx, move || {
+            let (changed, ended) = (changed.clone(), ended.clone());
+            Slider::new("range", 20.0)
+                .aria_label("Range")
+                .step(5.0)
+                .default_values([20.0, 80.0])
+                .on_change_all(move |values, _, _| changed.borrow_mut().push(values.to_vec()))
+                .on_change_end_all(move |values, _, _| ended.borrow_mut().push(values.to_vec()))
+        });
+        assert_eq!(frame.count(Action::SetValue), 2, "one handler per thumb");
+        // Past the second thumb: the first thumb stops at its neighbour.
+        frame.invoke(
+            vcx,
+            Action::SetValue,
+            0,
+            Some(ActionData::NumericValue(95.0)),
+        );
+        assert_eq!(changes.borrow().last(), Some(&vec![80.0, 80.0]));
+        assert_eq!(ends.borrow().as_slice(), [vec![80.0, 80.0]]);
+        // A value that is not a number changes nothing and ends nothing.
+        frame.invoke(
+            vcx,
+            Action::SetValue,
+            1,
+            Some(ActionData::NumericValue(f64::NAN)),
+        );
+        frame.invoke(vcx, Action::SetValue, 1, None);
+        assert_eq!(changes.borrow().len(), 1);
+        assert_eq!(ends.borrow().len(), 1);
+    }
+
+    #[gpui::test]
+    fn a11y_increment_and_decrement_move_one_step(cx: &mut gpui::TestAppContext) {
+        use crate::a11y::Action;
+        use std::{cell::RefCell, rc::Rc};
+
+        let changes: Rc<RefCell<Vec<f32>>> = Rc::default();
+        let changed = changes.clone();
+        let (vcx, frame) = range_slider_frame(cx, move || {
+            let changed = changed.clone();
+            Slider::new("single", 20.0)
+                .aria_label("Single")
+                .step(5.0)
+                .default_value(20.0)
+                .on_change(move |value, _, _| changed.borrow_mut().push(*value))
+        });
+        frame.invoke(vcx, Action::Increment, 0, None);
+        assert_eq!(changes.borrow().as_slice(), [25.0]);
+        let frame = crate::test_probe::a11y_frame(vcx);
+        frame.invoke(vcx, Action::Decrement, 0, None);
+        frame.invoke(vcx, Action::Decrement, 0, None);
+        assert_eq!(changes.borrow().as_slice(), [25.0, 20.0, 15.0]);
+    }
+
+    #[gpui::test]
+    fn a_disabled_thumb_or_slider_registers_no_a11y_actions(cx: &mut gpui::TestAppContext) {
+        use crate::a11y::Action;
+
+        let (_, frame) = range_slider_frame(cx, || {
+            Slider::new("range", 20.0)
+                .aria_label("Range")
+                .default_values([20.0, 80.0])
+                .disabled_keys([1usize])
+        });
+        for action in [Action::SetValue, Action::Increment, Action::Decrement] {
+            assert_eq!(frame.count(action), 1, "{action:?}: only the enabled thumb");
+        }
+        let (_, frame) = range_slider_frame(cx, || {
+            Slider::new("off", 20.0).aria_label("Off").is_disabled(true)
+        });
+        for action in [Action::SetValue, Action::Increment, Action::Decrement] {
+            assert_eq!(frame.count(action), 0, "{action:?}: disabled slider");
+        }
+    }
+
+    #[gpui::test]
+    fn invalid_bounds_ignore_every_a11y_action(cx: &mut gpui::TestAppContext) {
+        use crate::a11y::{Action, ActionData};
+        use std::{cell::RefCell, rc::Rc};
+
+        let changes: Rc<RefCell<Vec<f32>>> = Rc::default();
+        let changed = changes.clone();
+        let (vcx, frame) = range_slider_frame(cx, move || {
+            let changed = changed.clone();
+            Slider::new("invalid", 20.0)
+                .aria_label("Invalid")
+                .min_value(100.0)
+                .max_value(0.0)
+                .default_value(20.0)
+                .on_change(move |value, _, _| changed.borrow_mut().push(*value))
+        });
+        frame.invoke(vcx, Action::Increment, 0, None);
+        frame.invoke(vcx, Action::Decrement, 0, None);
+        frame.invoke(
+            vcx,
+            Action::SetValue,
+            0,
+            Some(ActionData::NumericValue(50.0)),
+        );
+        assert!(changes.borrow().is_empty());
     }
 }
 

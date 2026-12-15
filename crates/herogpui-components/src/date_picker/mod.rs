@@ -147,7 +147,10 @@ pub(super) fn date_range_picker_form_state(entity_id: u64, end: bool) -> DateFie
     })
 }
 
-#[allow(clippy::arc_with_non_send_sync)]
+#[expect(
+    clippy::arc_with_non_send_sync,
+    reason = "FormField's restore slot is an Arc, but this callback is confined to the single-threaded GPUI app and captures its live state"
+)]
 pub(super) fn install_date_field_restore(
     form_state: &DateFieldFormState,
     input_state: Entity<crate::input::InputState>,
@@ -246,11 +249,5 @@ mod picker;
 mod range;
 
 pub use field::*;
-#[allow(unused_imports)]
-pub(super) use field::*;
 pub use picker::*;
-#[allow(unused_imports)]
-pub(super) use picker::*;
 pub use range::*;
-#[allow(unused_imports)]
-pub(super) use range::*;

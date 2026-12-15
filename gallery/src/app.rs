@@ -163,7 +163,6 @@ pub struct Gallery {
     pub range_open: bool,
     pub date_iso: Option<h::Date>,
     /// Kept on the view so the store outlives registration and for tests.
-    #[allow(dead_code)]
     pub toasts: Entity<h::ToastStore>,
     pub popover_open: bool,
     pub disclosure_expanded: bool,
@@ -921,7 +920,10 @@ impl Render for Gallery {
         ] {
             let active = active_root == target;
             let mut tab = gpui::div()
-                .id(gpui::ElementId::Name(format!("docs-tab-{target:?}").into()))
+                .id(herogpui_core::element_id::scoped(
+                    &gpui::ElementId::from("docs-tab"),
+                    format!("{target:?}"),
+                ))
                 .h_full()
                 .px(px(4.))
                 .border_b_2()
@@ -1007,7 +1009,10 @@ impl Render for Gallery {
             for item in section.items {
                 let active = self.page == item;
                 let mut row = gpui::div()
-                    .id(gpui::ElementId::Name(format!("nav-{item:?}").into()))
+                    .id(herogpui_core::element_id::scoped(
+                        &gpui::ElementId::from("nav"),
+                        format!("{item:?}"),
+                    ))
                     .px(px(10.))
                     .py(px(5.))
                     .rounded(px(6.))
@@ -1120,7 +1125,6 @@ impl Gallery {
 /// `interaction_sweep` is compiled into the lib's test target only, so in
 /// the bin's test build the driver-facing entry points below have no caller.
 #[cfg(test)]
-#[allow(dead_code)]
 pub(crate) mod sweep {
     use std::cell::Cell;
 

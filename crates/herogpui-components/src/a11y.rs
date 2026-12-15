@@ -777,6 +777,10 @@ pub trait A11y: StatefulInteractiveElement + Sized {
         action: Action,
         listener: impl FnMut(Option<&ActionData>, &mut gpui::Window, &mut gpui::App) + 'static,
     ) -> Self {
+        // The test platform cannot dispatch an AccessKit request, so tests
+        // keep the registered handler and invoke it themselves.
+        #[cfg(test)]
+        let listener = crate::test_probe::record_a11y_action(action, listener);
         self.on_a11y_action(action, listener)
     }
 }
@@ -903,7 +907,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)]
     fn an_indeterminate_range_keeps_its_bounds_and_drops_its_value() {
         let range = Range::indeterminate(0., 100.).text(Some("ignored"));
         assert_eq!(range.min(), 0.);

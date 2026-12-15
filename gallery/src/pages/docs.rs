@@ -330,10 +330,6 @@ fn feature_row(title: &str, desc: &str, cx: &App) -> gpui::AnyElement {
         .into_any_element()
 }
 
-// keep FONT_FAMILY referenced for docs readers
-#[allow(unused_imports)]
-use crate::app::FONT_FAMILY as _FONT;
-
 #[cfg(test)]
 pub(super) fn doc_code_blocks() -> Vec<(&'static str, &'static str)> {
     vec![

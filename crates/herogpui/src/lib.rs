@@ -249,11 +249,11 @@ pub mod web {
 /// ```
 /// use herogpui::actions;
 ///
-/// actions!(my_app, [Save, Quit]);
+/// actions!(editor, [Save, Quit]);
 ///
 /// # fn main() {
 /// use herogpui::Action as _;
-/// assert_eq!(Save.name(), "my_app::Save");
+/// assert_eq!(Save.name(), "editor::Save");
 /// # }
 /// ```
 #[macro_export]
@@ -392,3 +392,13 @@ pub mod prelude {
         UnknownRecipeDiagnosticHandler,
     };
 }
+
+/// Compile gate for the public API reference. `llms.txt` is the text LLM
+/// agents read to write HeroGPUI code, and nothing else builds its ```rust
+/// fences; including it here turns each fence into a doctest, so `cargo test
+/// --doc -p herogpui` fails when an example stops matching the real API.
+/// `.shots/llms_audit.py` checks the inline `Type::method` references.
+/// Doctest-only, so no normal build reads the file (a packaged crate has none).
+#[cfg(all(doctest, feature = "components"))]
+#[doc = include_str!("../../../llms.txt")]
+struct LlmsTxtSnippets;

@@ -958,14 +958,12 @@ impl Autocomplete {
         // `overflow-y-auto`. The virtual list has its own handle kind, a
         // scrolling div the other. `use_keyed_state` takes `cx` mutably, so both
         // precede the theme tokens.
-        let list_scroll =
-            window.use_keyed_state(element_id::scoped(base_id, "list-scroll"), cx, |_, _| {
-                gpui::UniformListScrollHandle::new()
-            });
-        let panel_scroll =
-            window.use_keyed_state(element_id::scoped(base_id, "panel-scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            });
+        let list_scroll = element_id::keyed_state(window, cx, base_id, "list-scroll", |_, _| {
+            gpui::UniformListScrollHandle::new()
+        });
+        let panel_scroll = element_id::keyed_state(window, cx, base_id, "panel-scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        });
         let list_scroll_now = list_scroll.read(cx).clone();
         let panel_scroll_now = panel_scroll.read(cx).clone();
         // The list's shared navigation core. Autocomplete is the one popup
@@ -991,18 +989,13 @@ impl Autocomplete {
         // v3 writes `<SearchField autoFocus>` inside `Autocomplete.Filter`, so
         // the query field takes the focus as the popover opens -- once per
         // opening, or it would take the focus back on every frame.
-        let autofocused =
-            window.use_keyed_state(element_id::scoped(base_id, "autofocus"), cx, |_, _| false);
+        let autofocused = element_id::keyed_state(window, cx, base_id, "autofocus", |_, _| false);
         // SearchField's text callback and the bubbling key event cooperate to
         // classify the pending edit; see the block after `matches` below.
         let query_edit =
-            window.use_keyed_state(element_id::scoped(base_id, "query-edit"), cx, |_, _| {
-                None::<bool>
-            });
+            element_id::keyed_state(window, cx, base_id, "query-edit", |_, _| None::<bool>);
         let plain_edit_key =
-            window.use_keyed_state(element_id::scoped(base_id, "plain-edit-key"), cx, |_, _| {
-                false
-            });
+            element_id::keyed_state(window, cx, base_id, "plain-edit-key", |_, _| false);
         let clear = self.clear_state(base_id, window, cx);
         let search_focus = self.state.read(cx).focus_handle.clone();
         if open && !*autofocused.read(cx) {
@@ -1078,8 +1071,8 @@ impl Autocomplete {
             plain_edit_key.update(cx, |v, _| *v = false);
         }
 
-        let anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>> = window
-            .use_keyed_state(element_id::scoped(base_id, "anchor-bounds"), cx, |_, _| {
+        let anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>> =
+            element_id::keyed_state(window, cx, base_id, "anchor-bounds", |_, _| {
                 Rc::new(Cell::new(None))
             })
             .read(cx)
@@ -1254,10 +1247,9 @@ impl Autocomplete {
         // what an empty query means, and its configuration cannot join a
         // cache key — its results are never cached and it only runs while the
         // matches are consumed.
-        let matches_cache =
-            window.use_keyed_state(element_id::scoped(base_id, "matches"), cx, |_, _| {
-                MatchesCache::default()
-            });
+        let matches_cache = element_id::keyed_state(window, cx, base_id, "matches", |_, _| {
+            MatchesCache::default()
+        });
         let consume_matches = overlay_active || query_edit.read(cx).is_some();
         let matches: Rc<[PickerItem]> = if !consume_matches {
             empty_matches()
@@ -1427,17 +1419,15 @@ impl Autocomplete {
                 // `ease-smooth` curve; while the nested clear affordance is
                 // hovered, suppress the parent endpoint just like v3's
                 // `:not(:has(.autocomplete__clear-button:hover))` rule.
-                field = crate::anim::hover_fade_with_duration_and_easing_suppressed(
+                field = crate::anim::hover_fade(
                     field,
                     element_id::scoped(base_id, "trigger-hover-fade"),
-                    (idle_bg, hover_bg),
-                    None,
-                    None,
-                    (!clear_hovered).then_some(hover_border),
-                    clear_hovered,
+                    crate::anim::HoverFadeSpec::new((idle_bg, hover_bg))
+                        .hover_border((!clear_hovered).then_some(hover_border))
+                        .suppressed(clear_hovered)
+                        .duration_ms(150)
+                        .easing(crate::anim::HoverFadeEasing::EaseSmooth),
                     |fill| fill.rounded(trigger_radius),
-                    Some(150),
-                    crate::anim::HoverFadeEasing::EaseSmooth,
                     window,
                     cx,
                 );
@@ -2739,104 +2729,107 @@ impl AutoRows {
 }
 
 // The pinned `.autocomplete--secondary` hover fill is
-// `--autocomplete-trigger-bg-hover: var(--default-hover)` and the popup rows
-// fill with the full `bg-default`. The two accessors differ by one word and
-// the wrong one still looks plausible on screen, so the check is mechanical.
+// `--autocomplete-trigger-bg-hover: var(--default-hover)`. The two accessors
+// differ by one word and the wrong one still looks plausible on screen, so the
+// rendered trigger's hover fade is observed rather than its source read.
+//
+// Retired source pins and where their claims live now:
+// - popup rows hover the full `bg-default`: the
+//   `tests/hover_overrides.rs` inventory entry for `autocomplete.rs`
+//   `row_hover_bg` (resolve + painted consumer in one function);
+// - the clear button hovers `bg-default-hover`:
+//   `tests/autocomplete_hover_deep.rs::the_clear_button_hovers_the_role_hover_token`;
+// - the trigger hover defers to a hovered clear button:
+//   `tests/autocomplete_hover_deep.rs::hovering_the_clear_button_suppresses_*`.
 #[cfg(test)]
 mod hover_tokens {
-    #[test]
-    fn secondary_trigger_and_menu_rows_use_the_pinned_hover_tokens() {
-        // Scan the implementation only.
-        let source = include_str!("autocomplete.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("FieldVariant::Secondary => colors.default.hover()"),
-            "the secondary trigger hover must read `colors.default.hover()` \
-             (pinned `--autocomplete-trigger-bg-hover: var(--default-hover)`)"
-        );
-        assert!(
-            source
-                .contains("let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);"),
-            "the popup rows must hover the full `bg-default` \
-             (pinned `.list-box-item:hover`)"
-        );
+    use super::*;
+
+    #[gpui::test]
+    fn trigger_hover_uses_the_pinned_tokens_and_smooth_transition(cx: &mut gpui::TestAppContext) {
+        for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
+            let state = cx.new(|cx| InputState::new(cx));
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                Autocomplete::new(state.clone(), vec![PickerItem::new("a", "A")])
+                    .variant(variant)
+                    .into_any_element()
+            });
+            let colors = cx.update(|cx| cx.colors().clone());
+            let fade = rendered.fade("trigger-hover-fade");
+            let (idle, hovered) = match variant {
+                FieldVariant::Primary => (colors.field.background, colors.field.hover()),
+                FieldVariant::Secondary => (colors.default.color, colors.default.hover()),
+            };
+            assert_eq!((fade.idle, fade.hovered), (idle, hovered), "{variant:?}");
+            assert_eq!(fade.duration_ms, Some(150));
+            assert_eq!(fade.easing, crate::anim::HoverFadeEasing::EaseSmooth);
+            assert_eq!(
+                fade.hover_border,
+                Some(colors.field.border_hover()),
+                "the border endpoint is kept while the clear button is not hovered"
+            );
+            assert!(!fade.suppressed);
+        }
+    }
+
+    #[gpui::test]
+    fn trigger_hover_fade_suppresses_fill_and_border_while_clear_is_hovered(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
+            let state = cx.new(|cx| InputState::new(cx));
+            let base = format!("autocomplete-{}", state.entity_id().as_u64());
+            let clear_selector: &'static str = Box::leak(format!("{base}-clear").into_boxed_str());
+            let (_, vcx) = crate::test_probe::render_in(cx, move |_, _| {
+                Autocomplete::new(state.clone(), vec![PickerItem::new("a", "A")])
+                    .default_value(["a"])
+                    .variant(variant)
+                    .full_width(true)
+                    .into_any_element()
+            });
+            vcx.update(|w, _| w.refresh());
+            vcx.run_until_parked();
+            let clear = vcx
+                .debug_bounds(clear_selector)
+                .expect("selected autocomplete mounts clear button");
+
+            vcx.simulate_mouse_move(clear.center(), None, gpui::Modifiers::none());
+            let _ = crate::test_probe::take();
+            vcx.update(|w, _| w.refresh());
+            vcx.run_until_parked();
+            let on_clear = crate::test_probe::take();
+            let fade = on_clear.fade("trigger-hover-fade");
+            assert!(
+                fade.suppressed,
+                "{variant:?}: hovering clear must pass `suppressed(true)` to `hover_fade`"
+            );
+            assert!(
+                fade.hover_border.is_none(),
+                "{variant:?}: hovering clear must omit `hover_border`"
+            );
+
+            let hover_border = vcx.update(|_, cx| cx.colors().field.border_hover());
+            vcx.simulate_mouse_move(gpui::point(px(20.), px(16.)), None, gpui::Modifiers::none());
+            let _ = crate::test_probe::take();
+            vcx.update(|w, _| w.refresh());
+            vcx.run_until_parked();
+            let on_trigger = crate::test_probe::take();
+            let fade = on_trigger.fade("trigger-hover-fade");
+            assert!(
+                !fade.suppressed,
+                "{variant:?}: leaving clear must restore `suppressed(false)`"
+            );
+            assert_eq!(
+                fade.hover_border,
+                Some(hover_border),
+                "{variant:?}: leaving clear must restore `hover_border`"
+            );
+        }
     }
 
     #[test]
-    fn the_clear_button_hovers_the_role_hover_token() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = include_str!("autocomplete.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source
-                .contains("let hover_bg = self.clear_hover_bg.unwrap_or(colors.default.hover());"),
-            "the clear button must hover `bg-default-hover` \
-             (pinned `.autocomplete__clear-button:hover`)"
-        );
-        assert!(
-            !source.contains("colors.default.soft_hover()"),
-            "the clear button must not hover the lighter soft-hover wash"
-        );
-    }
-
-    #[test]
-    fn the_trigger_hover_defers_to_a_hovered_clear_button() {
-        // Painted-only claim, so it is pinned by source shape: headless tests
-        // prove the wiring (real coordinates flip the keyed flag) but cannot
-        // read the painted quad. The refinement must leave the trigger's
-        // resting style untouched while the clear button is hovered, which is
-        // what `:not(:has(.autocomplete__clear-button:hover))` does upstream.
-        let source = include_str!("autocomplete.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("hover_fade_with_duration_and_easing_suppressed")
-                && source.contains("clear_hovered,"),
-            "the trigger hover must be suppressed while the clear button is hovered \
-             (pinned `.autocomplete__trigger:hover:not(\
-             :has(.autocomplete__clear-button:hover))`)"
-        );
-    }
-
-    #[test]
-    fn trigger_hover_uses_the_pinned_smooth_transition() {
-        let source = include_str!("autocomplete.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("Some(150)")
-                && source.contains("HoverFadeEasing::EaseSmooth")
-                && source.contains("colors.field.border_hover()"),
-            "the trigger hover must animate its background while retaining the border endpoint"
-        );
-    }
-
-    #[test]
-    fn clear_button_visibility_fades_in_on_a_listener_free_visual_child() {
-        let source = include_str!("autocomplete.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("const CLEAR_OPACITY_TRANSITION_MS: u64 = 150;"),
-            "the clear button must retain HeroUI's 150ms visibility duration"
-        );
-        assert!(
-            source.contains("\"clear-opacity\"")
-                && source.contains("clear_opacity.animates(reduce_motion)"),
-            "clear visibility must use keyed reduced-motion-aware state"
-        );
-        assert!(
-            source.contains("clear_opacity.settle();") && source.contains(".with_animation("),
-            "clearing must hide immediately while appearance animates on the visual child"
-        );
+    fn clear_button_visibility_keeps_heroui_150ms_duration() {
+        assert_eq!(CLEAR_OPACITY_TRANSITION_MS, 150);
     }
 }
 

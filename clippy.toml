@@ -12,3 +12,11 @@ avoid-breaking-exported-api = false
 
 # Names that appear in doc comments and are not typos.
 doc-valid-idents = ["HeroUI", "HeroGPUI", "GPUI", "gpui", "OKLCH", "..", "OpenType"]
+
+# `Window::use_keyed_state` takes `impl Into<ElementId>`, so a bare literal is a
+# legal key -- and a window-global one that every instance of a component then
+# shares. Every call goes through the wrappers in
+# `herogpui_core::element_id`, whose signatures cannot express one.
+disallowed-methods = [
+    { path = "gpui::Window::use_keyed_state", reason = "use `herogpui_core::element_id::keyed_state` (owner id + part) or `own_state` (an already-derived id); `window_global_state` only for a declared window singleton" },
+]

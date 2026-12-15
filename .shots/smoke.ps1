@@ -22,16 +22,19 @@
 param(
     # Kept for callers that want the old one-process-per-page behaviour.
     [switch]$PerProcess,
-    [int]$Width = 1200
+    [int]$Width = 1200,
+    # Run a launcher whose build stamp no longer matches the tree (warns).
+    [switch]$AllowStale
 )
 
 . (Join-Path $PSScriptRoot "control.ps1")
 
-$exe = "E:\work\HeroGPUI\target\debug\herogpui-gallery.exe"
-if (-not (Test-Path $exe)) { throw "build the gallery first: cargo build --workspace" }
+# This checkout's launcher, verified against its build-info and stamp.
+$repo = Get-GalleryRepo
+$exe = Assert-GalleryLauncher -AllowStale:$AllowStale
 
 # Keep in sync with Page::title in gallery/src/pages/mod.rs.
-$metadata = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+$metadata = cargo metadata --manifest-path (Join-Path $repo 'Cargo.toml') --no-deps --format-version 1 | ConvertFrom-Json
 $workspaceVersion = ($metadata.packages | Where-Object name -eq "herogpui-gallery").version
 $currentVersionPage = "v$workspaceVersion"
 $pages = @(
@@ -83,7 +86,7 @@ function Start-Gallery {
     Write-GalleryControl -Path $ControlPath -Lines $lines
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $exe
-    $psi.WorkingDirectory = "E:\work\HeroGPUI"
+    $psi.WorkingDirectory = $repo
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
     $psi.RedirectStandardError = $true

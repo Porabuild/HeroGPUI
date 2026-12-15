@@ -13,6 +13,7 @@
 //! motion=reduce
 //! specimen=btn-v-DangerSoft
 //! input=move:120,300 down:120,300 wait:200 up:120,300 key:tab type:hi exit
+//! state=1
 //! ```
 //!
 //! `input` runs after the requested view draws: space-separated `move`,
@@ -22,6 +23,15 @@
 //! `wait:<ms>`. They are dispatched through `Window::dispatch_event`, so
 //! hover, press and keyboard modality follow real input; the ack follows the
 //! frame drawn after the last step.
+//!
+//! `move`, `down`, `up` and `click` also take `@<id>` in place of `x,y`, and
+//! `scroll`/`scroll-x` take `@<id>,<delta>`. The id is resolved against the
+//! controls painted in the most recent frame (see `resolve_id`) and the
+//! action lands on the center of that control's bounds. An id that matches no
+//! control, or more than one, is reported in `.error`, never acknowledged.
+//!
+//! `state=1` writes `<control-stem>.state.json` (see `state_json`) after the
+//! acknowledged frame, before the `.ack` file appears.
 //!
 //! `section`, `theme` and `overlays` default to all sections, light and closed.
 //! An absent `page`, `preview` or `motion` preserves that setting. `reset=1`
@@ -37,7 +47,8 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use gpui::{App, AsyncApp, Global, Window, WindowHandle};
+use gpui::{App, AsyncApp, ElementId, Global, Window, WindowHandle};
+use herogpui_components::a11y::observer::{Observer, PaintedControl};
 use herogpui_theme::ActiveTheme;
 
 use crate::app::Gallery;
@@ -206,7 +217,6 @@ pub fn preview_only(cx: &App) -> bool {
 /// string cannot report an error back to its reader, so the web bootstrap
 /// ignores unknown values here, consistently with how an unknown `?theme=`
 /// falls back to light.
-#[allow(dead_code)] // the web bootstrap is its only production reader; the native control file has its own parser
 pub fn overlays_requested(value: Option<&str>) -> bool {
     matches!(value, Some("1" | "true"))
 }
@@ -277,7 +287,6 @@ pub(crate) fn include_section(heading: &str, cx: &App) -> bool {
 /// `interaction_sweep` is compiled into the lib's test target only, so in
 /// the bin's test build the recording/exact entry points have no caller.
 #[cfg(test)]
-#[allow(dead_code)]
 pub(crate) mod sweep_hooks {
     use std::cell::{Cell, RefCell};
 
@@ -374,6 +383,183 @@ pub(crate) enum Step {
     Type(String),
     Exit,
     Wait(u64),
+    /// An action at the center of the painted control named by `@<id>` or a
+    /// semantic `@role=...&name=...` selector.
+    ById(IdAction, Target),
+}
+
+/// What an `@` step names: an element id, or an accessible role and name.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Target {
+    Id(String),
+    Select(Selector),
+}
+
+impl From<&str> for Target {
+    fn from(id: &str) -> Self {
+        Self::Id(id.to_owned())
+    }
+}
+
+/// A semantic selector, `role=<Role>&name=<Name>[&nth=<n>][&within=<id>]`.
+///
+/// Fields are joined by `&` (never whitespace or comma, so it survives the
+/// whitespace-separated step list and the `@sel,delta` scroll form). In a
+/// value, `_` is a space and `%XX` is a literal byte (`%5F` for `_`, `%26`
+/// for `&`, `%2C` for `,`, `%25` for `%`). `role` and `name` compare exactly
+/// and case-sensitively with the dump's `role` and `name`; `within` is an
+/// element id that must appear among the control's named path segments;
+/// `nth` is 1-based among the remaining matches in paint order.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct Selector {
+    role: Option<String>,
+    name: Option<String>,
+    nth: Option<usize>,
+    within: Option<String>,
+}
+
+fn decode_value(raw: &str) -> Result<String, String> {
+    let mut bytes = Vec::new();
+    let mut input = raw.bytes();
+    while let Some(byte) = input.next() {
+        match byte {
+            b'_' => bytes.push(b' '),
+            b'%' => {
+                let hex: Vec<u8> = input.by_ref().take(2).collect();
+                let text = std::str::from_utf8(&hex).unwrap_or("");
+                let value = (hex.len() == 2)
+                    .then(|| u8::from_str_radix(text, 16).ok())
+                    .flatten()
+                    .ok_or_else(|| format!("bad %-escape in {raw}"))?;
+                bytes.push(value);
+            }
+            other => bytes.push(other),
+        }
+    }
+    String::from_utf8(bytes).map_err(|_| format!("not UTF-8 after decoding: {raw}"))
+}
+
+fn encode_value(value: &str) -> String {
+    let mut out = String::new();
+    for ch in value.chars() {
+        match ch {
+            ' ' => out.push('_'),
+            '_' | '%' | '&' | ',' | '@' | '=' => out.push_str(&format!("%{:02X}", ch as u32)),
+            c if c.is_whitespace() || c.is_control() => {
+                let mut buf = [0u8; 4];
+                for byte in c.encode_utf8(&mut buf).bytes() {
+                    out.push_str(&format!("%{byte:02X}"));
+                }
+            }
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+impl Selector {
+    fn parse(text: &str) -> Result<Self, String> {
+        let mut selector = Self::default();
+        for part in text.split('&') {
+            let (key, value) = part
+                .split_once('=')
+                .ok_or_else(|| format!("expected key=value in selector: {part}"))?;
+            let value = decode_value(value)?;
+            if value.is_empty() {
+                return Err(format!("selector {key}= needs a value"));
+            }
+            let duplicate = || format!("selector repeats {key}");
+            match key {
+                "role" => selector.role.replace(value).map(|_| duplicate()),
+                "name" => selector.name.replace(value).map(|_| duplicate()),
+                "within" => selector.within.replace(value).map(|_| duplicate()),
+                "nth" => {
+                    let n: usize = value
+                        .parse()
+                        .ok()
+                        .filter(|n| *n >= 1)
+                        .ok_or_else(|| format!("nth is a 1-based number: {value}"))?;
+                    selector.nth.replace(n).map(|_| duplicate())
+                }
+                _ => {
+                    return Err(format!(
+                        "unknown selector key {key} (role, name, nth, within)"
+                    ))
+                }
+            }
+            .map_or(Ok(()), Err)?;
+        }
+        if selector.role.is_none() && selector.name.is_none() {
+            return Err("a selector needs role= or name=".to_owned());
+        }
+        if selector.within.as_deref() == Some("") {
+            return Err("within= needs an id".to_owned());
+        }
+        Ok(selector)
+    }
+
+    /// Whether `control` satisfies role, name and within (not nth).
+    fn matches(&self, control: &PaintedControl) -> bool {
+        !control.bounds.is_empty()
+            && self
+                .role
+                .as_deref()
+                .is_none_or(|role| role_of(control) == role)
+            && self
+                .name
+                .as_deref()
+                .is_none_or(|name| control.node.label() == Some(name))
+            && self
+                .within
+                .as_deref()
+                .is_none_or(|within| named_path(&control.path).iter().any(|s| s == within))
+    }
+
+    /// The `@...` text a driver pastes after `click:`.
+    fn render(&self) -> String {
+        let mut parts = Vec::new();
+        if let Some(role) = &self.role {
+            parts.push(format!("role={}", encode_value(role)));
+        }
+        if let Some(name) = &self.name {
+            parts.push(format!("name={}", encode_value(name)));
+        }
+        if let Some(within) = &self.within {
+            parts.push(format!("within={}", encode_value(within)));
+        }
+        if let Some(nth) = self.nth {
+            parts.push(format!("nth={nth}"));
+        }
+        format!("@{}", parts.join("&"))
+    }
+}
+
+fn role_of(control: &PaintedControl) -> String {
+    if control.is_separator {
+        "Separator".to_owned()
+    } else {
+        format!("{:?}", control.node.role())
+    }
+}
+
+/// The pointer action of an `@<id>` step.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum IdAction {
+    Move,
+    Down,
+    Up,
+    Click,
+    /// Scroll by this delta.
+    Scroll(gpui::Point<gpui::Pixels>),
+}
+
+fn parse_id(arg: &str) -> Result<Option<Target>, String> {
+    match arg.strip_prefix('@') {
+        None => Ok(None),
+        Some("") => Err("expected an id or selector after @".to_owned()),
+        Some(text) if text.contains('=') => Ok(Some(Target::Select(Selector::parse(text)?))),
+        Some(id) => Ok(Some(Target::Id(id.to_owned()))),
+    }
 }
 
 fn parse_point(value: &str) -> Result<gpui::Point<gpui::Pixels>, String> {
@@ -395,6 +581,16 @@ fn parse_steps(raw: &str) -> Result<Vec<Step>, String> {
     raw.split_whitespace()
         .map(|token| {
             let (verb, arg) = token.split_once(':').unwrap_or((token, ""));
+            let by_id = |action| parse_id(arg).map(|id| id.map(|id| Step::ById(action, id)));
+            if let Some(step) = match verb {
+                "move" => by_id(IdAction::Move)?,
+                "down" => by_id(IdAction::Down)?,
+                "up" => by_id(IdAction::Up)?,
+                "click" => by_id(IdAction::Click)?,
+                _ => None,
+            } {
+                return Ok(step);
+            }
             Ok(match verb {
                 "move" => Step::Move(parse_point(arg)?),
                 "drag" => Step::Drag(parse_point(arg)?),
@@ -415,7 +611,11 @@ fn parse_steps(raw: &str) -> Result<Vec<Step>, String> {
                     } else {
                         (0., amount)
                     };
-                    Step::Scroll(parse_point(at)?, gpui::point(gpui::px(dx), gpui::px(dy)))
+                    let delta = gpui::point(gpui::px(dx), gpui::px(dy));
+                    match parse_id(at)? {
+                        Some(id) => Step::ById(IdAction::Scroll(delta), id),
+                        None => Step::Scroll(parse_point(at)?, delta),
+                    }
                 }
                 "key" if !arg.is_empty() => Step::Key(arg.to_owned()),
                 "type" if !arg.is_empty() => Step::Type(arg.replace('_', " ")),
@@ -515,8 +715,317 @@ pub(crate) fn dispatch_step(step: &Step, window: &mut Window, cx: &mut App) -> R
             );
         }
         Step::Wait(_) => {}
+        Step::ById(action, target) => {
+            let at = SEEN.with_borrow(|frame| resolve_target(frame, target))?;
+            let step = match action {
+                IdAction::Move => Step::Move(at),
+                IdAction::Down => Step::Down(at),
+                IdAction::Up => Step::Up(at),
+                IdAction::Click => Step::Click(at),
+                IdAction::Scroll(delta) => Step::Scroll(at, *delta),
+            };
+            return dispatch_step(&step, window, cx);
+        }
     }
     Ok(())
+}
+
+thread_local! {
+    /// The controls painted in the most recent frame, replaced by the
+    /// observer after every draw. Only filled while a control file is active.
+    static SEEN: RefCell<Vec<PaintedControl>> = const { RefCell::new(Vec::new()) };
+}
+
+fn remember_frame(controls: Vec<PaintedControl>, _: &Window) {
+    SEEN.set(controls);
+}
+
+/// The element-id segments a driver can name: string ids, with or without an
+/// integer or child suffix. View, focus-handle, integer and code-location
+/// segments are internal and never match, and neither are the `module::Type`
+/// names components give their own root element.
+fn named_path(path: &[ElementId]) -> Vec<String> {
+    path.iter()
+        .filter(|segment| {
+            matches!(
+                segment,
+                ElementId::Name(_) | ElementId::NamedInteger(..) | ElementId::NamedChild(..)
+            )
+        })
+        .map(ToString::to_string)
+        .filter(|name| !name.contains("::"))
+        .collect()
+}
+
+/// Whether `wanted` names the control at `path`.
+///
+/// The control's own id is the last named segment of its path, so `@trigger`
+/// matches a control whose last named segment is exactly `trigger` and never
+/// its descendants. `@a/b` matches when the path's named segments end with
+/// `a`, `b`, which tells apart repeated helpers that share a leaf id.
+fn id_matches(path: &[ElementId], wanted: &str) -> bool {
+    let named = named_path(path);
+    if named.last().is_some_and(|last| last == wanted) {
+        return true;
+    }
+    let wanted: Vec<&str> = wanted.split('/').collect();
+    named.len() >= wanted.len()
+        && named[named.len() - wanted.len()..]
+            .iter()
+            .zip(&wanted)
+            .all(|(have, want)| have == want)
+}
+
+fn display_path(path: &[ElementId]) -> String {
+    named_path(path).join("/")
+}
+
+/// Resolves `@<id>` against a painted frame to the center of its bounds.
+///
+/// Exactly one control must match; zero or several is an error naming up to
+/// ten candidates.
+pub(crate) fn resolve_id(
+    controls: &[PaintedControl],
+    id: &str,
+) -> Result<gpui::Point<gpui::Pixels>, String> {
+    const LISTED: usize = 10;
+    let hits: Vec<&PaintedControl> = controls
+        .iter()
+        .filter(|control| !control.bounds.is_empty() && id_matches(&control.path, id))
+        .collect();
+    match hits.as_slice() {
+        [one] => Ok(one.bounds.center()),
+        [] => {
+            let needle = id.to_lowercase();
+            let mut near: Vec<String> = controls
+                .iter()
+                .map(|control| display_path(&control.path))
+                .filter(|path| !path.is_empty() && path.to_lowercase().contains(&needle))
+                .collect();
+            near.dedup();
+            near.truncate(LISTED);
+            Err(if near.is_empty() {
+                format!(
+                    "no painted control matches @{id} ({} painted)",
+                    controls.len()
+                )
+            } else {
+                format!(
+                    "no painted control matches @{id}; similar: {}",
+                    near.join(", ")
+                )
+            })
+        }
+        many => {
+            let listed: Vec<String> = many
+                .iter()
+                .take(LISTED)
+                .map(|control| display_path(&control.path))
+                .collect();
+            Err(format!(
+                "@{id} matches {} controls; qualify it as a/b: {}{}",
+                many.len(),
+                listed.join(", "),
+                if many.len() > LISTED { ", ..." } else { "" }
+            ))
+        }
+    }
+}
+
+/// Resolves an `@` target of either kind to the center of its bounds.
+pub(crate) fn resolve_target(
+    controls: &[PaintedControl],
+    target: &Target,
+) -> Result<gpui::Point<gpui::Pixels>, String> {
+    match target {
+        Target::Id(id) => resolve_id(controls, id),
+        Target::Select(selector) => resolve_selector(controls, selector),
+    }
+}
+
+/// Resolves a semantic selector. Exactly one control must match (after `nth`,
+/// when given); zero or several is an error listing up to ten candidates with
+/// role and name, never a guess.
+pub(crate) fn resolve_selector(
+    controls: &[PaintedControl],
+    selector: &Selector,
+) -> Result<gpui::Point<gpui::Pixels>, String> {
+    const LISTED: usize = 10;
+    let wanted = selector.render();
+    let hits: Vec<&PaintedControl> = controls.iter().filter(|c| selector.matches(c)).collect();
+    let describe = |list: &[&PaintedControl]| {
+        list.iter()
+            .take(LISTED)
+            .map(|c| {
+                let mut text = format!("{} | {}", role_of(c), c.node.label().unwrap_or(""));
+                if let Some(path) = Some(display_path(&c.path)).filter(|p| !p.is_empty()) {
+                    text.push_str(&format!(" ({path})"));
+                }
+                text
+            })
+            .collect::<Vec<_>>()
+            .join("; ")
+    };
+    if let Some(n) = selector.nth {
+        return match hits.get(n - 1) {
+            Some(control) => Ok(control.bounds.center()),
+            None => Err(format!(
+                "{wanted}: nth={n} but only {} controls match{}",
+                hits.len(),
+                if hits.is_empty() {
+                    String::new()
+                } else {
+                    format!(": {}", describe(&hits))
+                }
+            )),
+        };
+    }
+    match hits.as_slice() {
+        [one] => Ok(one.bounds.center()),
+        [] => {
+            // Show controls sharing the role or the name as near misses.
+            let near: Vec<&PaintedControl> = controls
+                .iter()
+                .filter(|c| {
+                    !c.bounds.is_empty()
+                        && (selector.role.as_deref().is_some_and(|r| role_of(c) == r)
+                            || selector
+                                .name
+                                .as_deref()
+                                .is_some_and(|n| c.node.label() == Some(n)))
+                })
+                .collect();
+            Err(if near.is_empty() {
+                format!(
+                    "no painted control matches {wanted} ({} painted)",
+                    controls.len()
+                )
+            } else {
+                format!(
+                    "no painted control matches {wanted}; same role or name: {}",
+                    describe(&near)
+                )
+            })
+        }
+        many => Err(format!(
+            "{wanted} matches {} controls; add nth=<n> or within=<id>: {}{}",
+            many.len(),
+            describe(many),
+            if many.len() > LISTED { "; ..." } else { "" }
+        )),
+    }
+}
+
+/// The stable `@...` selector for each painted control, in order: role and
+/// name, plus `nth` when other controls share both. `None` for hidden ones.
+fn selectors_for(controls: &[PaintedControl]) -> Vec<Option<String>> {
+    controls
+        .iter()
+        .map(|control| {
+            if control.bounds.is_empty() {
+                return None;
+            }
+            let mut selector = Selector {
+                role: Some(role_of(control)),
+                name: control
+                    .node
+                    .label()
+                    .filter(|n| !n.is_empty())
+                    .map(str::to_owned),
+                ..Selector::default()
+            };
+            let twins: Vec<&PaintedControl> =
+                controls.iter().filter(|c| selector.matches(c)).collect();
+            if twins.len() > 1 {
+                selector.nth = twins
+                    .iter()
+                    .position(|c| std::ptr::eq(*c, control))
+                    .map(|i| i + 1);
+            }
+            Some(selector.render())
+        })
+        .collect()
+}
+
+/// The index of the control holding keyboard focus. A list and its active
+/// option share a handle; prefer the option.
+fn focused_control(controls: &[PaintedControl], window: &Window) -> Option<usize> {
+    controls
+        .iter()
+        .enumerate()
+        .filter(|(_, control)| {
+            control
+                .focus
+                .as_ref()
+                .and_then(|weak| weak.upgrade())
+                .is_some_and(|focus| focus.is_focused(window))
+        })
+        .min_by_key(|(_, control)| control.node.role() != gpui::accesskit::Role::ListBoxOption)
+        .map(|(index, _)| index)
+}
+
+/// The `state=1` dump. Schema (`gallery.md` documents it for drivers):
+/// `seq`, `page`, `section` (comma-joined filters), `theme`, `focused` (the
+/// focused control's id path, or null) and `controls`, each with `path` (named
+/// element-id segments), `id` (the last one, what `@id` matches), `role`,
+/// `name`, `selector` (stable `@role=..&name=..[&nth=n]`, entity-number free), `bounds` (`[x, y, width, height]` in window points), `focused`,
+/// and, when set, `description`, `value`, `disabled`, `readonly`, `required`,
+/// `invalid`, `expanded`, `selected`, `toggled`, `haspopup`, `valuenow`,
+/// `valuemin`, `valuemax`.
+pub(crate) fn state_json(
+    seq: &str,
+    page: &str,
+    section: &str,
+    theme: &str,
+    controls: &[PaintedControl],
+    window: &Window,
+) -> serde_json::Value {
+    use serde_json::{json, Value};
+    let focused = focused_control(controls, window);
+    let selectors = selectors_for(controls);
+    let rows: Vec<Value> = controls
+        .iter()
+        .enumerate()
+        .map(|(index, control)| {
+            let n = &control.node;
+            let b = control.bounds;
+            let path = named_path(&control.path);
+            let mut row = json!({
+                "id": path.last(),
+                "path": path,
+                "role": if control.is_separator { "Separator".to_owned() } else { format!("{:?}", n.role()) },
+                "name": n.label(),
+                "selector": selectors[index],
+                "bounds": [f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height)],
+                "focused": focused == Some(index),
+                "description": n.description(),
+                "value": n.value(),
+                "disabled": n.is_disabled().then_some(true),
+                "readonly": n.is_read_only().then_some(true),
+                "required": n.is_required().then_some(true),
+                "invalid": n.invalid().map(|v| format!("{v:?}").to_lowercase()),
+                "expanded": n.is_expanded(),
+                "selected": n.is_selected(),
+                "toggled": n.toggled().map(|v| format!("{v:?}").to_lowercase()),
+                "haspopup": n.has_popup().map(|v| format!("{v:?}").to_lowercase()),
+                "valuenow": n.numeric_value(),
+                "valuemin": n.min_numeric_value(),
+                "valuemax": n.max_numeric_value(),
+            });
+            if let Value::Object(map) = &mut row {
+                map.retain(|_, value| !value.is_null());
+            }
+            row
+        })
+        .collect();
+    json!({
+        "seq": seq,
+        "page": page,
+        "section": section,
+        "theme": theme,
+        "focused": focused.map(|index| named_path(&controls[index].path)),
+        "controls": rows,
+    })
 }
 
 #[derive(Debug)]
@@ -531,6 +1040,8 @@ pub(crate) struct Request {
     reduce_motion: Option<bool>,
     specimen: Option<String>,
     input: Vec<Step>,
+    /// Write `<control-stem>.state.json` after the acknowledged frame.
+    state: bool,
     /// Only `seq` and `input`: the steps continue the current view (an open
     /// menu, a typed value) instead of re-applying page, section and overlays.
     input_only: bool,
@@ -549,6 +1060,7 @@ impl Request {
             reduce_motion: None,
             specimen: None,
             input: Vec::new(),
+            state: false,
             input_only: false,
         };
         let mut seen = HashSet::new();
@@ -582,6 +1094,7 @@ impl Request {
                     request.specimen = Some(value.to_owned());
                 }
                 "input" => request.input = parse_steps(value)?,
+                "state" => request.state = choice(value, "0", "1", key)?,
                 _ => return Err(format!("unknown key: {key}")),
             }
         }
@@ -591,7 +1104,9 @@ impl Request {
         if request.specimen.is_some() && request.preview != Some(true) {
             return Err("specimen requires preview=component".to_owned());
         }
-        request.input_only = seen.iter().all(|key| matches!(*key, "seq" | "input"));
+        request.input_only = seen
+            .iter()
+            .all(|key| matches!(*key, "seq" | "input" | "state"));
         Ok(request)
     }
 }
@@ -764,9 +1279,15 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
         eprintln!("HEROGPUI_CONTROL must use a different extension from .ack and .error");
         return;
     }
+    // Record the painted controls so `@id` steps and `state=1` can use them.
+    // Installed only here: without a control file nothing is observed. A
+    // redraw publishes the first frame, which was drawn before this ran.
+    cx.set_global(Observer(remember_frame));
+    let _ = window.update(cx, |_, _, cx| cx.notify());
+    let state_path = path.with_extension("state.json");
     cx.spawn(async move |cx: &mut AsyncApp| {
         let mut last = String::new();
-        let mut pending: Option<(String, FrameAck, Vec<Step>)> = None;
+        let mut pending: Option<(String, FrameAck, Vec<Step>, bool)> = None;
         #[cfg(all(target_os = "macos", feature = "native-capture"))]
         let mut trace = None;
         loop {
@@ -797,17 +1318,18 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
                         let completion = FrameAck::default();
                         let seq = request.seq.clone();
                         let input = std::mem::take(&mut request.input);
+                        let want_state = request.state;
                         if request.input_only {
                             completion.0.set(Some(true));
                         } else if !cx.update(|cx| apply(request, window, completion.clone(), cx)) {
                             break;
                         }
-                        pending = Some((seq, completion, input));
+                        pending = Some((seq, completion, input, want_state));
                     }
                     Err(message) => report_error(&error, &text, &message),
                 }
             }
-            if let Some((seq, completion, input)) = &mut pending {
+            if let Some((seq, completion, input, want_state)) = &mut pending {
                 #[cfg(all(target_os = "macos", feature = "native-capture"))]
                 if capture.is_some() && completion.0.get().is_none() {
                     if let Err(message) = drive_frames(cx, window, 0, None, trace.as_mut()).await {
@@ -887,6 +1409,28 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
                                 trace.take().map_or(Ok(()), |trace| trace.save(&path))
                             }) {
                                 report_error(&error, &text, &message);
+                                pending = None;
+                                continue;
+                            }
+                        }
+                        if *want_state {
+                            let dump = window.update(cx, |gallery, window, cx| {
+                                let section = cx.global::<SectionFilter>().sections.join(",");
+                                SEEN.with_borrow(|controls| {
+                                    state_json(
+                                        seq,
+                                        gallery.page.title(),
+                                        &section,
+                                        &cx.theme().id,
+                                        controls,
+                                        window,
+                                    )
+                                })
+                            });
+                            let Ok(dump) = dump else { return };
+                            let json = serde_json::to_string_pretty(&dump).unwrap_or_default();
+                            if let Err(message) = write_atomic(&state_path, &json) {
+                                report_error(&error, &text, &message.to_string());
                                 pending = None;
                                 continue;
                             }
@@ -975,6 +1519,267 @@ mod tests {
         for bad in ["scroll-x:20,50", "scroll-x:20,50,NaN", "scroll:20,50,inf"] {
             assert!(parse_steps(bad).is_err());
         }
+    }
+
+    #[test]
+    fn id_steps_parse_beside_coordinate_steps() {
+        let at = parse_point("20,50").unwrap();
+        assert_eq!(
+            parse_steps("click:@trigger move:@a/b down:@x up:@x click:3,4 scroll:@list,-30 scroll-x:@list,40")
+                .unwrap(),
+            vec![
+                Step::ById(IdAction::Click, "trigger".into()),
+                Step::ById(IdAction::Move, "a/b".into()),
+                Step::ById(IdAction::Down, "x".into()),
+                Step::ById(IdAction::Up, "x".into()),
+                Step::Click(parse_point("3,4").unwrap()),
+                Step::ById(IdAction::Scroll(parse_point("0,-30").unwrap()), "list".into()),
+                Step::ById(IdAction::Scroll(parse_point("40,0").unwrap()), "list".into()),
+            ]
+        );
+        assert_eq!(parse_steps("move:20,50").unwrap(), vec![Step::Move(at)]);
+        for bad in ["click:@", "scroll:@list", "scroll:@list,NaN", "scroll:@,5"] {
+            assert!(parse_steps(bad).is_err(), "{bad:?} must fail");
+        }
+        let request = Request::parse("seq=1\ninput=click:@x\nstate=1").unwrap();
+        assert!(request.state && request.input_only);
+        assert!(Request::parse("seq=1\nstate=yes").is_err());
+    }
+
+    fn fake_control(path: &[&str], x: f32, y: f32, w: f32, h: f32) -> PaintedControl {
+        PaintedControl {
+            path: path
+                .iter()
+                .map(|name| match name.split_once('#') {
+                    Some((name, n)) => ElementId::NamedInteger(
+                        gpui::SharedString::from(name.to_owned()),
+                        n.parse().unwrap(),
+                    ),
+                    None => ElementId::Name(gpui::SharedString::from(name.to_owned())),
+                })
+                .collect(),
+            bounds: gpui::Bounds {
+                origin: gpui::point(gpui::px(x), gpui::px(y)),
+                size: gpui::size(gpui::px(w), gpui::px(h)),
+            },
+            node: gpui::accesskit::Node::new(gpui::accesskit::Role::Button),
+            is_separator: false,
+            focus: None,
+        }
+    }
+
+    #[test]
+    fn id_resolution_requires_exactly_one_painted_match() {
+        let mut controls = vec![
+            // A container and its descendants: the id names the last segment only.
+            fake_control(&["root", "combo", "trigger"], 100., 200., 40., 20.),
+            fake_control(&["root", "combo", "trigger", "icon"], 100., 200., 10., 10.),
+            // A component's own type-name root is not an id a driver can name.
+            fake_control(&["pkg::Widget", "typed"], 7., 7., 2., 2.),
+            fake_control(&["root", "menu#3", "item"], 0., 0., 10., 10.),
+            fake_control(&["root", "menu#4", "item"], 0., 50., 10., 10.),
+            // Hidden: zero bounds never count as a candidate.
+            fake_control(&["root", "ghost"], 0., 0., 0., 0.),
+        ];
+        // One match: the center of its bounds.
+        assert_eq!(
+            resolve_id(&controls, "trigger").unwrap(),
+            gpui::point(gpui::px(120.), gpui::px(210.))
+        );
+        // A qualified suffix, including an integer-suffixed segment.
+        assert_eq!(
+            resolve_id(&controls, "menu-4/item").unwrap(),
+            gpui::point(gpui::px(5.), gpui::px(55.))
+        );
+        assert_eq!(
+            resolve_id(&controls, "combo/trigger").unwrap(),
+            gpui::point(gpui::px(120.), gpui::px(210.))
+        );
+        // Zero matches name similar ids, or the count painted.
+        let none = resolve_id(&controls, "trig").unwrap_err();
+        assert!(none.contains("no painted control matches @trig"), "{none}");
+        assert!(none.contains("root/combo/trigger"), "{none}");
+        let unknown = resolve_id(&controls, "zzz").unwrap_err();
+        assert!(unknown.contains("6 painted"), "{unknown}");
+        assert!(resolve_id(&controls, "pkg::Widget").is_err());
+        assert_eq!(
+            resolve_id(&controls, "typed").unwrap(),
+            gpui::point(gpui::px(8.), gpui::px(8.))
+        );
+        let ghost = resolve_id(&controls, "ghost").unwrap_err();
+        assert!(ghost.contains("no painted control"), "{ghost}");
+        // Many matches are an error, never a guess, and list at most ten.
+        let many = resolve_id(&controls, "item").unwrap_err();
+        assert!(many.contains("matches 2 controls"), "{many}");
+        for i in 0..12 {
+            controls.push(fake_control(&["row", "cell"], 0., i as f32, 4., 4.));
+        }
+        let many = resolve_id(&controls, "cell").unwrap_err();
+        assert!(many.contains("matches 12 controls"), "{many}");
+        assert_eq!(many.matches("row/cell").count(), 10, "{many}");
+        assert!(many.ends_with(", ..."), "{many}");
+        // Internal segment kinds never match.
+        assert!(resolve_id(&controls, "view-1").is_err());
+    }
+
+    fn labeled(path: &[&str], role: gpui::accesskit::Role, name: &str, y: f32) -> PaintedControl {
+        let mut control = fake_control(path, 0., y, 10., 10.);
+        let mut node = gpui::accesskit::Node::new(role);
+        node.set_label(name);
+        control.node = node;
+        control
+    }
+
+    #[test]
+    fn selector_steps_parse_and_round_trip() {
+        use gpui::accesskit::Role;
+        let steps = parse_steps(
+            "click:@role=Button&name=Show_suggestions scroll:@role=List&nth=2,-30 click:@name=Cat",
+        )
+        .unwrap();
+        assert_eq!(
+            steps[0],
+            Step::ById(
+                IdAction::Click,
+                Target::Select(Selector {
+                    role: Some("Button".into()),
+                    name: Some("Show suggestions".into()),
+                    ..Selector::default()
+                })
+            )
+        );
+        assert!(matches!(
+            &steps[1],
+            Step::ById(
+                IdAction::Scroll(_),
+                Target::Select(Selector { nth: Some(2), .. })
+            )
+        ));
+        assert!(matches!(&steps[2], Step::ById(_, Target::Select(_))));
+        // Escapes survive a render/parse round trip.
+        let tricky = labeled(&["a"], Role::Button, "a_b&c,d 100%", 0.);
+        let rendered = selectors_for(&[tricky])[0].clone().unwrap();
+        assert_eq!(rendered, "@role=Button&name=a%5Fb%26c%2Cd_100%25");
+        let Target::Select(parsed) = parse_id(&rendered).unwrap().unwrap() else {
+            panic!("not a selector")
+        };
+        assert_eq!(parsed.name.as_deref(), Some("a_b&c,d 100%"));
+        for bad in [
+            "click:@role=",
+            "click:@role=Button&role=Link",
+            "click:@nth=2",
+            "click:@name=x&nth=0",
+            "click:@name=x&bogus=1",
+            "click:@name=x&within=",
+            "click:@name=%zz",
+            "click:@name",
+        ] {
+            let result = parse_steps(bad);
+            // A bare `@name` is an id, not a selector.
+            if bad == "click:@name" {
+                assert!(result.is_ok());
+            } else {
+                assert!(result.is_err(), "{bad:?} must fail");
+            }
+        }
+    }
+
+    #[test]
+    fn selector_resolution_requires_exactly_one_match() {
+        use gpui::accesskit::Role;
+        let controls = vec![
+            labeled(
+                &["root", "combo", "trigger"],
+                Role::Button,
+                "Show suggestions",
+                10.,
+            ),
+            labeled(&["root", "list", "opt"], Role::ListBoxOption, "Cat", 40.),
+            labeled(&["root", "list", "opt"], Role::ListBoxOption, "Dog", 60.),
+            labeled(&["root", "a", "close"], Role::Button, "Close", 80.),
+            labeled(&["root", "b", "close"], Role::Button, "Close", 100.),
+        ];
+        let select = |text: &str| match parse_id(text).unwrap().unwrap() {
+            Target::Select(selector) => resolve_selector(&controls, &selector),
+            Target::Id(_) => panic!("not a selector"),
+        };
+        let at = |y: f32| gpui::point(gpui::px(5.), gpui::px(y + 5.));
+        assert_eq!(
+            select("@role=Button&name=Show_suggestions").unwrap(),
+            at(10.)
+        );
+        assert_eq!(select("@name=Cat").unwrap(), at(40.));
+        assert_eq!(select("@role=ListBoxOption&name=Dog").unwrap(), at(60.));
+        // Ambiguity is an error listing role and name, until disambiguated.
+        let many = select("@role=Button&name=Close").unwrap_err();
+        assert!(many.contains("matches 2 controls"), "{many}");
+        assert!(many.contains("Button | Close"), "{many}");
+        let many = select("@role=ListBoxOption").unwrap_err();
+        assert!(
+            many.contains("ListBoxOption | Cat") && many.contains("ListBoxOption | Dog"),
+            "{many}"
+        );
+        assert_eq!(select("@role=Button&name=Close&nth=2").unwrap(), at(100.));
+        assert_eq!(select("@name=Close&within=a").unwrap(), at(80.));
+        let out = select("@role=Button&name=Close&nth=3").unwrap_err();
+        assert!(out.contains("only 2 controls"), "{out}");
+        // No match names controls sharing the role or the name.
+        let none = select("@role=Button&name=Hide").unwrap_err();
+        assert!(
+            none.contains("no painted control matches") && none.contains("Button | Close"),
+            "{none}"
+        );
+        let nothing = select("@role=Slider").unwrap_err();
+        assert!(nothing.contains("5 painted"), "{nothing}");
+        // Matching is exact and case-sensitive.
+        assert!(select("@name=cat").is_err());
+        // The dump's selector resolves back to its own control.
+        for (index, selector) in selectors_for(&controls).into_iter().enumerate() {
+            let selector = selector.unwrap();
+            assert_eq!(
+                select(&selector).unwrap(),
+                controls[index].bounds.center(),
+                "{selector}"
+            );
+        }
+        let selectors: Vec<String> = selectors_for(&controls).into_iter().flatten().collect();
+        assert_eq!(selectors[0], "@role=Button&name=Show_suggestions");
+        assert_eq!(selectors[3], "@role=Button&name=Close&nth=1");
+        assert_eq!(selectors[4], "@role=Button&name=Close&nth=2");
+    }
+
+    #[gpui::test]
+    fn observer_does_not_change_the_painted_scene(cx: &mut TestAppContext) {
+        let window = open_gallery(cx);
+        let mut visual = gpui::VisualTestContext::from_window(window.into(), cx);
+        let scene = |visual: &mut gpui::VisualTestContext| {
+            visual.update(|window, cx| {
+                // A new frame from the gallery root, as a request would cause.
+                window.refresh();
+                window.draw(cx).clear(cx);
+                format!(
+                    "{:?}|{:?}",
+                    window.painted_quads(),
+                    window.painted_underlines()
+                )
+            })
+        };
+        for _ in 0..3 {
+            scene(&mut visual);
+        }
+        let without = scene(&mut visual);
+        visual.update(|_, cx| cx.set_global(Observer(remember_frame)));
+        for _ in 0..3 {
+            scene(&mut visual);
+        }
+        let with = scene(&mut visual);
+        assert!(
+            without.contains("Quad"),
+            "the scene must contain painted quads"
+        );
+        assert_eq!(without, with, "installing the observer changed what paints");
+        // And the observer did record the page's controls.
+        assert!(SEEN.with_borrow(|controls| !controls.is_empty()));
     }
 
     fn open_gallery(cx: &mut TestAppContext) -> WindowHandle<Gallery> {

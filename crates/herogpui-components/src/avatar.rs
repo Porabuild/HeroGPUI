@@ -448,6 +448,22 @@ fn clipped_fill(
     .inset_0()
 }
 
+fn avatar_image(
+    data: Arc<RenderImage>,
+    radius: Pixels,
+    sx_corners: &gpui::Corners<Option<Pixels>>,
+) -> gpui::Img {
+    crate::util::round_sx_corners(
+        gpui::img(data)
+            .absolute()
+            .inset_0()
+            .size_full()
+            .object_fit(gpui::ObjectFit::Fill)
+            .rounded(radius),
+        sx_corners,
+    )
+}
+
 impl RenderOnce for Avatar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.colors();
@@ -605,7 +621,7 @@ impl RenderOnce for Avatar {
         // image latches must reset when an image is removed and later re-added
         // with the same source, while the mounted fallback timer survives.
         let key = element_id::scoped(&self.id, "image");
-        let state = window.use_keyed_state(key, cx, |_, _| AvatarImageState::default());
+        let state = element_id::own_state(window, cx, &key, |_, _| AvatarImageState::default());
         let source = self.source;
         let identity = source
             .as_ref()
@@ -745,15 +761,7 @@ impl RenderOnce for Avatar {
                     // `absolute inset-0 aspect-square size-full` with no
                     // object-fit — the browser default `fill`, which crops
                     // rather than letterboxes a non-square source.
-                    Some(Ok(data)) => el.child(crate::util::round_sx_corners(
-                        gpui::img(data)
-                            .absolute()
-                            .inset_0()
-                            .size_full()
-                            .object_fit(gpui::ObjectFit::Fill)
-                            .rounded(radius),
-                        &sx_corners,
-                    )),
+                    Some(Ok(data)) => el.child(avatar_image(data, radius, &sx_corners)),
                     // Pending and error both keep the fallback box; with a
                     // `delay_ms` window still running the box stays empty.
                     Some(Err(_)) | None => {
@@ -772,19 +780,82 @@ impl RenderOnce for Avatar {
 
 // The pinned `.avatar` fills `bg-default` for every color and paints the
 // initials `text-{role}-soft-foreground`; a solid role fill or a muted
-// fallback looks plausible on screen, so the check is mechanical.
+// fallback looks plausible on screen, so every variant, colour and size is
+// verified on the rendered frame.
 #[cfg(test)]
 mod fill_tokens {
-    #[test]
-    fn fallback_and_image_keep_the_roots_explicit_corners() {
-        use gpui::{px, AbsoluteLength, Styled};
+    use std::{cell::RefCell, rc::Rc};
+
+    use super::*;
+    use crate::test_probe::{painted_quads, render_in};
+
+    fn has_exact_fill(quads: &[gpui::Quad], color: gpui::Hsla) -> bool {
+        quads.iter().any(|q| q.background.as_solid() == Some(color))
+    }
+
+    fn style_probe(sink: &Rc<RefCell<Option<gpui::TextStyle>>>) -> gpui::AnyElement {
+        let sink = sink.clone();
+        gpui::canvas(
+            move |_, window, _| {
+                *sink.borrow_mut() = Some(window.text_style());
+            },
+            |_, _, _, _| {},
+        )
+        .size(px(1.))
+        .into_any_element()
+    }
+
+    #[gpui::test]
+    fn fallback_and_image_keep_the_roots_explicit_corners(cx: &mut gpui::TestAppContext) {
+        for variant in AvatarVariant::ALL {
+            let (_, window) = render_in(cx, move |_, _| {
+                Avatar::new("av-corners")
+                    .name("Ada Lovelace")
+                    .color(Color::Accent)
+                    .variant(variant)
+                    .radius(px(8.))
+                    .sx(|el| el.rounded_tl(px(0.)).rounded_br(px(3.)))
+                    .into_any_element()
+            });
+            let (expected_fill, scale) = window.update(|window, cx| {
+                let fill = match variant {
+                    AvatarVariant::Default => cx.colors().default.color,
+                    AvatarVariant::Soft => cx.colors().accent.soft(),
+                };
+                (fill, window.scale_factor())
+            });
+            let quads = painted_quads(window);
+            let rounded: Vec<[f32; 4]> = quads
+                .iter()
+                .filter(|q| q.background.as_solid() == Some(expected_fill))
+                .map(|q| {
+                    let c = q.corner_radii;
+                    [c.top_left, c.top_right, c.bottom_right, c.bottom_left].map(|r| r.0 / scale)
+                })
+                .filter(|corners| corners.iter().any(|r| *r > 0.01))
+                .collect();
+            assert!(
+                !rounded.is_empty(),
+                "{variant:?}: avatar must paint rounded quads for its root and fallback"
+            );
+            for actual in rounded {
+                for (got, want) in actual.into_iter().zip([0., 8., 3., 8.]) {
+                    assert!(
+                        (got - want).abs() < 0.05,
+                        "{variant:?}: root and fallback must preserve explicit sx corners \
+                         [0, 8, 3, 8], got {actual:?}"
+                    );
+                }
+            }
+        }
 
         let sx = Some(crate::util::capture_sx(|el| {
             el.rounded_tl(px(0.)).rounded_br(px(3.))
         }));
         let corners = crate::util::sx_radius(&sx);
-        let mut image =
-            crate::util::round_sx_corners(gpui::img("avatar.png").rounded(px(8.)), &corners);
+        let pixels = image::RgbaImage::from_pixel(2, 2, image::Rgba([255, 0, 0, 255]));
+        let data = Arc::new(RenderImage::new([image::Frame::new(pixels)]));
+        let mut image = avatar_image(data, px(8.), &corners);
         let radii = image.style().corner_radii.clone();
         for (actual, expected) in [
             (radii.top_left, 0.),
@@ -792,84 +863,178 @@ mod fill_tokens {
             (radii.bottom_left, 8.),
             (radii.bottom_right, 3.),
         ] {
-            assert_eq!(actual, Some(AbsoluteLength::Pixels(px(expected))));
+            assert_eq!(actual, Some(gpui::AbsoluteLength::Pixels(px(expected))));
         }
+        assert_eq!(image.style().position, Some(gpui::Position::Absolute));
+        assert_eq!(image.style().size.width, Some(gpui::relative(1.).into()));
+        assert_eq!(image.style().size.height, Some(gpui::relative(1.).into()));
 
-        let source = include_str!("avatar.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .unwrap();
-        let compact: String = source.split_whitespace().collect();
-        for consumer in [
-            "letsx_corners=crate::util::sx_radius(&self.sx);",
-            "letfallback=crate::util::round_sx_corners(fallback,&sx_corners);",
-            "crate::util::round_sx_corners(gpui::img(data).absolute().inset_0().size_full().object_fit(gpui::ObjectFit::Fill).rounded(radius),&sx_corners,)",
-            "crate::util::apply_sx(el,&self.sx)",
-        ] {
-            assert!(compact.contains(consumer), "missing corner consumer: {consumer}");
-        }
-    }
-
-    #[test]
-    fn the_fills_and_foregrounds_follow_the_pinned_css() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessors.
+        // Minimal source pin: GPUI 0.3.0 keeps `ImageStyle::object_fit` private
+        // and does not expose painted polychrome sprites on `Window`, so the
+        // Fill crop mode has no headless readback handle.
         let source = include_str!("avatar.rs")
             .split("#[cfg(test)]")
             .next()
             .expect("the implementation section is always present");
         assert!(
-            source
-                .contains("AvatarVariant::Default => (colors.default.color, colors.default.color)"),
-            "the base avatar and its fallback slot must fill `bg-default` \
-             (pinned `.avatar` + `.avatar__fallback`)"
+            source.contains(".object_fit(gpui::ObjectFit::Fill)"),
+            "the loaded avatar image must use Fill because v3 `.avatar__image` has no object-fit"
         );
-        assert!(
-            source.contains("AvatarVariant::Soft => (gpui::transparent_black(), fb_role.soft())"),
-            "the soft avatar root must be transparent and its fallback slot \
-             must fill `bg-{{role}}-soft` (pinned `.avatar--soft`)"
+    }
+
+    #[gpui::test]
+    fn the_fills_and_foregrounds_follow_the_pinned_css(cx: &mut gpui::TestAppContext) {
+        const COLORS: [Color; 5] = [
+            Color::Default,
+            Color::Accent,
+            Color::Success,
+            Color::Warning,
+            Color::Danger,
+        ];
+
+        for color in COLORS {
+            // Default variant: `bg-default` fill, soft-foreground initials, full-size fallback.
+            let seen: Rc<RefCell<Option<gpui::TextStyle>>> = Rc::default();
+            let probe = seen.clone();
+            let (_, window) = render_in(cx, move |_, _| {
+                Avatar::new("av-def")
+                    .color(color)
+                    .variant(AvatarVariant::Default)
+                    .fallback(style_probe(&probe))
+                    .into_any_element()
+            });
+            let (colors, role) = window.update(|_, cx| (cx.colors().clone(), *cx.role(color)));
+            let quads = painted_quads(window);
+            assert!(
+                has_exact_fill(&quads, colors.default.color),
+                "{color:?} Default: base avatar and fallback must fill `bg-default`"
+            );
+            assert!(
+                !has_exact_fill(&quads, colors.surface_tertiary),
+                "{color:?} Default: base avatar must fill `bg-default`, not `surface_tertiary`"
+            );
+            assert!(
+                !has_exact_fill(&quads, role.soft()),
+                "{color:?} Default: default variant must not paint a soft role wash"
+            );
+            if color != Color::Default {
+                assert!(
+                    !has_exact_fill(&quads, role.color),
+                    "{color:?} Default: base avatar must never paint a solid role fill"
+                );
+            }
+            let style = seen.borrow().clone().expect("fallback style probe painted");
+            assert_eq!(
+                style.color,
+                role.soft_foreground(colors.foreground),
+                "{color:?} Default: initials must paint `text-{{role}}-soft-foreground`"
+            );
+            if color == Color::Default {
+                assert_ne!(
+                    style.color, colors.muted,
+                    "default initials use `text-default-soft-foreground`, not muted"
+                );
+            }
+            let root_bounds = window
+                .debug_bounds("avatar[av-def]--md--default")
+                .expect("avatar root must lay out");
+            let fallback_key: &'static str = Box::leak(
+                format!("avatar__fallback[av-def]--{}", color.label().to_lowercase())
+                    .into_boxed_str(),
+            );
+            let fallback_bounds = window
+                .debug_bounds(fallback_key)
+                .expect("full-size fallback slot must lay out");
+            assert_eq!(
+                fallback_bounds, root_bounds,
+                "{color:?}: fallback must fill the root's full size"
+            );
+
+            // Soft variant: transparent root, `bg-{role}-soft` fallback, soft-foreground initials.
+            let seen: Rc<RefCell<Option<gpui::TextStyle>>> = Rc::default();
+            let probe = seen.clone();
+            let (_, window) = render_in(cx, move |_, _| {
+                Avatar::new("av-soft")
+                    .color(color)
+                    .variant(AvatarVariant::Soft)
+                    .fallback(style_probe(&probe))
+                    .into_any_element()
+            });
+            let quads = painted_quads(window);
+            assert!(
+                has_exact_fill(&quads, role.soft()),
+                "{color:?} Soft: fallback must paint `bg-{{role}}-soft`"
+            );
+            assert!(
+                !has_exact_fill(&quads, colors.default.color),
+                "{color:?} Soft: soft root must be transparent, not `bg-default`"
+            );
+            assert!(
+                !has_exact_fill(&quads, role.color),
+                "{color:?} Soft: soft avatar must never paint a solid role fill"
+            );
+            let style = seen
+                .borrow()
+                .clone()
+                .expect("soft fallback style probe painted");
+            assert_eq!(
+                style.color,
+                role.soft_foreground(colors.foreground),
+                "{color:?} Soft: initials must paint `text-{{role}}-soft-foreground`"
+            );
+        }
+
+        // `Avatar.Fallback.color` overrides the parent color for fallback painting.
+        let seen: Rc<RefCell<Option<gpui::TextStyle>>> = Rc::default();
+        let probe = seen.clone();
+        let (_, window) = render_in(cx, move |_, _| {
+            Avatar::new("av-override")
+                .color(Color::Accent)
+                .fallback_color(Color::Danger)
+                .variant(AvatarVariant::Soft)
+                .fallback(style_probe(&probe))
+                .into_any_element()
+        });
+        let colors = window.update(|_, cx| cx.colors().clone());
+        let quads = painted_quads(window);
+        assert!(has_exact_fill(&quads, colors.danger.soft()));
+        assert!(!has_exact_fill(&quads, colors.accent.soft()));
+        let style = seen.borrow().clone().expect("override style probe painted");
+        assert_eq!(
+            style.color,
+            colors.danger.soft_foreground(colors.foreground)
         );
-        assert!(
-            source.contains("cx.role(self.fallback_color.unwrap_or(self.color))"),
-            "`Avatar.Fallback.color` must override the parent color for the \
-             fallback painting, not alias it"
+        assert_ne!(
+            style.color,
+            colors.accent.soft_foreground(colors.foreground)
         );
-        assert!(
-            source
-                .split_whitespace()
-                .collect::<String>()
-                .contains("letfont=ifself.large{px(16.)}elseifself.small{px(12.)}else{px(14.)};"),
-            "`.avatar__fallback` is `text-sm`, `.avatar--sm .avatar__fallback` \
-             steps it down to `text-xs` (12px) and `.avatar--lg \
-             .avatar__fallback` up to `text-base` (16px)"
-        );
-        assert!(
-            source.contains(".size_full()") && source.contains(".bg(fallback_bg)"),
-            "the fallback must be the pinned full-size fallback slot, not a \
-             raw child of the root"
-        );
-        let compact: String = source.split_whitespace().collect();
-        assert!(
-            compact.contains(
-                "gpui::img(data).absolute().inset_0().size_full().object_fit(gpui::ObjectFit::Fill).rounded(radius)"
-            ),
-            "the loaded image must carry the avatar radius because not every \
-             renderer clips image content at a rounded parent, and Fill \
-             because v3's `.avatar__image` has no object-fit"
-        );
-        assert!(
-            !source.contains("colors().muted"),
-            "the soft default initials are `text-default-soft-foreground`, \
-             not the muted tone"
-        );
-        assert!(
-            !source.contains("surface_tertiary"),
-            "the base avatar fills `bg-default`, not a surface level"
-        );
-        assert!(
-            !source.contains("(fb_role.color, fb_role.foreground)"),
-            "the base avatar never paints a solid role fill"
-        );
+
+        // Fallback text steps: Sm -> 12/16, Md -> 14/20, Lg -> 16/24.
+        for (size, expected_font, expected_leading) in [
+            (herogpui_core::Size::Sm, 12., 16.),
+            (herogpui_core::Size::Md, 14., 20.),
+            (herogpui_core::Size::Lg, 16., 24.),
+        ] {
+            let seen: Rc<RefCell<Option<gpui::TextStyle>>> = Rc::default();
+            let probe = seen.clone();
+            let _ = render_in(cx, move |_, _| {
+                Avatar::new("av-size")
+                    .size(size)
+                    .fallback(style_probe(&probe))
+                    .into_any_element()
+            });
+            let style = seen.borrow().clone().expect("size style probe painted");
+            assert_eq!(
+                style.font_size,
+                gpui::AbsoluteLength::Pixels(px(expected_font)),
+                "{size:?}: fallback font size"
+            );
+            assert_eq!(
+                style.line_height,
+                gpui::DefiniteLength::Absolute(gpui::AbsoluteLength::Pixels(px(expected_leading))),
+                "{size:?}: fallback line height"
+            );
+        }
     }
 }
 

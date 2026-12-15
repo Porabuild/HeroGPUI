@@ -231,13 +231,91 @@ fn kbd_key_symbols_and_labels_match_v3() {
 }
 
 /// `<Kbd.Abbr keyValue>` resolves its symbol through `KbdKey::symbol()` —
-/// the render path must hand that string to the key, not a hard-coded glyph.
-#[test]
-fn kbd_abbr_renders_the_key_symbol() {
-    let src = include_str!("../src/kbd.rs");
+/// each rendered abbreviation must match the layout width of `key.symbol()`
+/// across all 22 keys, distinguishing single-char symbols (`⌘`) from
+/// multi-char symbols (`Fn`) and from the full accessible label (`Command`).
+#[gpui::test]
+fn kbd_abbr_renders_the_key_symbol(cx: &mut TestAppContext) {
+    use std::{cell::Cell, rc::Rc};
+
+    use herogpui_components::{KbdAbbr, KbdKey};
+
+    let active = Rc::new(Cell::new(KbdKey::Command));
+    let for_view = active.clone();
+    let cx = open_host(cx, move || {
+        let key = for_view.get();
+        gpui::div()
+            .flex()
+            .flex_col()
+            .items_start()
+            .child(
+                gpui::div()
+                    .flex()
+                    .child(Kbd::new().child(KbdAbbr::new(key)))
+                    .child(square("kbd-abbr-end", 4.)),
+            )
+            .child(
+                gpui::div()
+                    .flex()
+                    .child(
+                        Kbd::new().child(
+                            gpui::div()
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .w_full()
+                                .h_full()
+                                .child(key.symbol()),
+                        ),
+                    )
+                    .child(square("kbd-sym-end", 4.)),
+            )
+            .child(
+                gpui::div()
+                    .flex()
+                    .child(Kbd::new().child(KbdKey::Command.label()))
+                    .child(square("kbd-cmd-label-end", 4.)),
+            )
+            .into_any_element()
+    });
+
+    let mut command_w = None;
+    let mut fn_w = None;
+    for key in KbdKey::ALL {
+        active.set(key);
+        cx.update(|window, cx| {
+            window.refresh();
+            window.draw(cx).clear(cx);
+        });
+        let abbr_w = need(cx, "kbd-abbr-end").origin.x;
+        let sym_w = need(cx, "kbd-sym-end").origin.x;
+        assert!(
+            abbr_w > px(16.),
+            "{key:?}: KbdAbbr must render non-empty symbol text (got {abbr_w:?})"
+        );
+        assert_eq!(
+            abbr_w,
+            sym_w,
+            "{key:?}: KbdAbbr width must match rendering `key.symbol()` ({:?})",
+            key.symbol()
+        );
+        if key == KbdKey::Command {
+            command_w = Some(abbr_w);
+        } else if key == KbdKey::Fn {
+            fn_w = Some(abbr_w);
+        }
+    }
+    let command_w = command_w.expect("Command is in KbdKey::ALL");
+    let fn_w = fn_w.expect("Fn is in KbdKey::ALL");
+    let label_w = need(cx, "kbd-cmd-label-end").origin.x;
     assert!(
-        src.contains(".child(self.key.symbol())"),
-        "KbdAbbr must render `key.symbol()`"
+        fn_w > command_w,
+        "two-char `Fn` ({fn_w:?}) must measure wider than one-char `⌘` ({command_w:?}), \
+         ruling out a hard-coded single glyph"
+    );
+    assert!(
+        command_w < label_w,
+        "`Command` abbr ({command_w:?}) must render its symbol, not its label ({label_w:?})"
     );
 }
 

@@ -465,28 +465,23 @@ impl RenderOnce for TreeView {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let base = self.id.clone();
         let selector = selector_base(&base);
-        let focus_handle = window
-            .use_keyed_state(element_id::scoped(&base, "focus"), cx, |_, cx| {
-                cx.focus_handle()
-            })
-            .read(cx)
-            .clone()
-            .tab_stop(!self.is_disabled);
-        let cursor = window.use_keyed_state(element_id::scoped(&base, "cursor"), cx, |_, _| {
-            None::<SharedString>
-        });
-        let typed = window.use_keyed_state(element_id::scoped(&base, "typed"), cx, |_, _| {
+        let focus_handle =
+            element_id::keyed_state(window, cx, &base, "focus", |_, cx| cx.focus_handle())
+                .read(cx)
+                .clone()
+                .tab_stop(!self.is_disabled);
+        let cursor =
+            element_id::keyed_state(window, cx, &base, "cursor", |_, _| None::<SharedString>);
+        let typed = element_id::keyed_state(window, cx, &base, "typed", |_, _| {
             crate::list_nav::Typeahead::default()
         });
-        let range = window.use_keyed_state(element_id::scoped(&base, "range"), cx, |_, _| {
-            SelectionRange::default()
-        });
-        let list = window
-            .use_keyed_state(element_id::scoped(&base, "list"), cx, |_, _| {
-                crate::VirtualListHandle::uniform(0)
-            })
-            .read(cx)
-            .clone();
+        let range =
+            element_id::keyed_state(window, cx, &base, "range", |_, _| SelectionRange::default());
+        let list = element_id::keyed_state(window, cx, &base, "list", |_, _| {
+            crate::VirtualListHandle::uniform(0)
+        })
+        .read(cx)
+        .clone();
         let (selected, selected_own) = util::controlled(
             window,
             cx,

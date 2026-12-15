@@ -117,26 +117,26 @@ class ReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / '.shots').mkdir()
-            (root / '.shots/reader.py').write_text('reader')
+            (root / '.shots/reader.py').write_text('reader', encoding='utf-8')
             names = ('web/src/data/reference.json', 'web/src/data/rust-examples.json', 'llms.txt',
                      'README.md', 'RELEASING.md', 'NOTICE', 'LICENSE', 'deny.toml',
                      '.github/workflows/ci.yml', '.github/workflows/release.yml')
             for name in names:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text('original')
+                path.write_text('original', encoding='utf-8')
             bundle = root / 'bundle.txt'
-            bundle.write_text('pinned docs')
+            bundle.write_text('pinned docs', encoding='utf-8')
             css = root / 'css'
             css.mkdir()
-            (css / 'button.css').write_text('pinned style')
+            (css / 'button.css').write_text('pinned style', encoding='utf-8')
             with patch.object(report, 'source_snapshot', side_effect=lambda root: {'files': {}}), \
                  patch.object(report, 'resolve', return_value=str(bundle)), \
                  patch.object(report, 'css_cache', return_value=True), \
                  patch.object(report, 'CSS_CACHE', str(css)):
                 previous = report.inputs(root)
                 for name in (*names, 'bundle.txt', 'css/button.css'):
-                    (root / name).write_text('changed')
+                    (root / name).write_text('changed', encoding='utf-8')
                     current = report.inputs(root)
                     self.assertNotEqual(previous, current, name)
                     previous = current

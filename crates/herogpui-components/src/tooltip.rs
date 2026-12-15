@@ -130,7 +130,6 @@ pub struct TooltipPresentationRequest {
     /// and custom [`Tooltip::body`]).
     pub tip_size: Option<Size<Pixels>>,
     /// Custom tip body factory supplied via [`Tooltip::body`], if any.
-    #[allow(clippy::type_complexity)]
     pub body: Option<Arc<dyn Fn(&mut Window, &mut App) -> AnyElement + 'static>>,
 }
 
@@ -920,7 +919,6 @@ fn clear_separate_tooltip_failed(window_id: WindowId, key: &ElementId, cx: &mut 
 struct SeparateTooltipView {
     key: ElementId,
     content: SharedString,
-    #[allow(clippy::type_complexity)]
     body: Option<Arc<dyn Fn(&mut Window, &mut App) -> AnyElement + 'static>>,
     radius: Pixels,
     padding: Pixels,
@@ -972,7 +970,7 @@ impl Render for SeparateTooltipView {
                     let key = key.clone();
                     let _ = owner_handle.update(cx, |_, owner_window, cx| {
                         let state = owner_window.with_id(std::any::type_name::<Tooltip>(), |w| {
-                            w.use_keyed_state(key.clone(), cx, |_, _| TooltipHover::new())
+                            element_id::own_state(w, cx, &key, |_, _| TooltipHover::new())
                         });
                         state.update(cx, |s, cx| {
                             if s.close(true) {
@@ -1743,7 +1741,6 @@ pub struct Tooltip {
     presenter: Option<Arc<dyn TooltipPresenter>>,
     exclude_from_capture: bool,
     /// A caller-drawn tip body, in place of the measured single line.
-    #[allow(clippy::type_complexity)]
     body: Option<Arc<dyn Fn(&mut Window, &mut App) -> AnyElement + 'static>>,
     children: Vec<AnyElement>,
     /// The corner radius, in place of the owning `small_radius` helper.
@@ -1952,34 +1949,30 @@ fn get_or_init_presenter_lease(
     window: &mut Window,
     cx: &mut App,
 ) -> Entity<PresenterLease> {
-    window.use_keyed_state(
-        element_id::scoped(key, "presenter-lease"),
-        cx,
-        |window, cx| {
-            cx.on_release(|lease: &mut PresenterLease, cx| {
-                let Some(active) = lease.active.take() else {
+    element_id::keyed_state(window, cx, key, "presenter-lease", |window, cx| {
+        cx.on_release(|lease: &mut PresenterLease, cx| {
+            let Some(active) = lease.active.take() else {
+                return;
+            };
+            let map_key = (lease.window_id, active.key.clone());
+            let window_handle = lease.window_handle;
+            cx.defer(move |cx| {
+                if !take_active_presentation_if_current(&map_key, active.generation, cx) {
                     return;
-                };
-                let map_key = (lease.window_id, active.key.clone());
-                let window_handle = lease.window_handle;
-                cx.defer(move |cx| {
-                    if !take_active_presentation_if_current(&map_key, active.generation, cx) {
-                        return;
-                    }
-                    let mut dismissed_with_window = false;
-                    let _ = window_handle.update(cx, |_, window, cx| {
-                        active.presenter.dismiss(&active.key, Some(window), cx);
-                        dismissed_with_window = true;
-                    });
-                    if !dismissed_with_window {
-                        active.presenter.dismiss(&active.key, None, cx);
-                    }
+                }
+                let mut dismissed_with_window = false;
+                let _ = window_handle.update(cx, |_, window, cx| {
+                    active.presenter.dismiss(&active.key, Some(window), cx);
+                    dismissed_with_window = true;
                 });
-            })
-            .detach();
-            PresenterLease::new(window)
-        },
-    )
+                if !dismissed_with_window {
+                    active.presenter.dismiss(&active.key, None, cx);
+                }
+            });
+        })
+        .detach();
+        PresenterLease::new(window)
+    })
 }
 
 impl RenderOnce for Tooltip {
@@ -2018,12 +2011,10 @@ impl RenderOnce for Tooltip {
 
         // The state entity has to be created before the theme tokens are read;
         // `use_keyed_state` takes `cx` mutably and would conflict with them.
-        let state = window.use_keyed_state(key.clone(), cx, |_, _| TooltipHover::new());
+        let state = element_id::own_state(window, cx, &key, |_, _| TooltipHover::new());
         let weak_hover_activation = state.downgrade();
-        let _activation_watch = window.use_keyed_state(
-            element_id::scoped(&key, "activation-watch"),
-            cx,
-            move |window, cx| {
+        let _activation_watch =
+            element_id::keyed_state(window, cx, &key, "activation-watch", move |window, cx| {
                 cx.observe_window_activation(window, move |_, window, cx| {
                     if !window.is_window_active()
                         && let Some(hover) = weak_hover_activation.upgrade()
@@ -2035,8 +2026,7 @@ impl RenderOnce for Tooltip {
                         });
                     }
                 })
-            },
-        );
+            });
         let current_tooltip = state.downgrade();
         let (
             theme_radius,
@@ -2085,9 +2075,7 @@ impl RenderOnce for Tooltip {
         // caller's trigger is the stop, and this handle only reports whether a
         // descendant currently owns focus.
         let wrap_focus =
-            window.use_keyed_state(element_id::scoped(&key, "wrap-focus"), cx, |_, cx| {
-                cx.focus_handle()
-            });
+            element_id::keyed_state(window, cx, &key, "wrap-focus", |_, cx| cx.focus_handle());
         let wrap_handle = wrap_focus.read(cx).clone();
         let focus_held = wrap_handle.contains_focused(window, cx);
         // Escape's dismissal is per focus *session*: once the focus leaves the
@@ -2183,12 +2171,11 @@ impl RenderOnce for Tooltip {
         let foreground = theme_foreground.map(|color| color.resolve(cx.colors()));
 
         let using_external_presenter = external_presenter.is_some();
-        let trigger_bounds = window
-            .use_keyed_state(element_id::scoped(&key, "trigger-bounds"), cx, |_, _| {
-                std::rc::Rc::new(std::cell::Cell::new(None::<Bounds<Pixels>>))
-            })
-            .read(cx)
-            .clone();
+        let trigger_bounds = element_id::keyed_state(window, cx, &key, "trigger-bounds", |_, _| {
+            std::rc::Rc::new(std::cell::Cell::new(None::<Bounds<Pixels>>))
+        })
+        .read(cx)
+        .clone();
         let trigger: AnyElement = if let Some(presenter) = external_presenter {
             let lease = lease.expect("external presenter always allocates a lease");
             let request = if phase != util::OverlayPhase::Closed {
@@ -2222,9 +2209,11 @@ impl RenderOnce for Tooltip {
                     );
                     Some(size(measured.width.ceil(), measured.height.ceil()))
                 } else {
-                    let measure_cache = window.use_keyed_state(
-                        element_id::scoped(&key, "presenter-measure-cache"),
+                    let measure_cache = element_id::keyed_state(
+                        window,
                         cx,
+                        &key,
+                        "presenter-measure-cache",
                         |_, _| None::<(TooltipMeasureKey, Size<Pixels>)>,
                     );
                     let hairline_width = {
@@ -2604,7 +2593,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // the rotations are quarter-turn constants
     fn arrow_rotations_face_the_tooltip_side() {
         assert_eq!(arrow_rotation(TooltipPlacement::Top), 0.);
         assert_eq!(arrow_rotation(TooltipPlacement::TopRight), 0.);

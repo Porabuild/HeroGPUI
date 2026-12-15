@@ -98,13 +98,13 @@ const INVENTORY: &[Part] = &[
     Part::wired(
         "button.rs",
         "fill and hover-fade endpoints",
-        "crate::anim::hover_fade_with_press(",
+        "crate::anim::hover_fade(",
         "util::sx_background",
     ),
     Part::wired(
         "toggle_button.rs",
         "fill and hover-fade endpoints",
-        "crate::anim::hover_fade_with_press(",
+        "crate::anim::hover_fade(",
         "util::sx_background",
     ),
     Part::wired(
@@ -153,7 +153,7 @@ const INVENTORY: &[Part] = &[
     Part::wired(
         "accordion.rs",
         "surface trigger resting fade endpoint",
-        "crate::anim::hover_fade_with_duration(",
+        "crate::anim::hover_fade(",
         "util::sx_background",
     ),
     // Independent: each decided against forwarding; see the reason.
@@ -177,7 +177,7 @@ const INVENTORY: &[Part] = &[
         // The trigger's hover endpoint moved into the fade's `hover_border`
         // argument when `anim` took ownership of the element's gpui hover
         // style; the call is the consumer now.
-        "crate::anim::hover_fade_with_duration_and_easing_suppressed(",
+        "crate::anim::hover_fade(",
         "util::sx_background",
         FIELD_CHROME,
     ),
@@ -233,7 +233,7 @@ const INVENTORY: &[Part] = &[
     Part::independent(
         "tag_group.rs",
         "tag hover fill",
-        "hover_fade_with_duration_and_easing(",
+        "crate::anim::hover_fade(",
         "util::sx_background",
         OWN_CONTROL,
     ),
@@ -256,7 +256,7 @@ const INVENTORY: &[Part] = &[
         "group hover fill",
         // Same move as select.rs: the border endpoint is now the fade's
         // `hover_border` argument rather than a `.hover(..)` on the group.
-        "crate::anim::hover_fade_with_duration_and_easing(",
+        "crate::anim::hover_fade(",
         "util::sx_background",
         FIELD_CHROME,
     ),

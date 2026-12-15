@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from component_source import list_modules, module_exists, read_module, read_path
 from bundle import resolve as _resolve_bundle
 from design_audit import mask_literals, strip_cfg_test
+from test_evidence import TestEvidence, problems as test_evidence_problems
 
 # The pinned v3.2.7 bundle. See .shots/bundle.py: reading upstream live would
 # measure this port against whatever HeroUI shipped most recently.
@@ -1058,44 +1059,25 @@ EVIDENCE = {
         r'(?=.*range\.is_all = false;)'
         r'(?=.*ev\.modifiers\(\)\.shift && mode == SelectionMode::Multiple)',
     ),
-    # Select's Shift range halves, on option indices instead of keys: the same
-    # range helper with its raw `all` collapse and replace-old-range semantics,
-    # the anchor held in keyed state beside the cursor
-    # (`use_keyed_state(element_id::scoped(&self.id, "range"))`, named off the
-    # instance id) so it survives closing and reopening the popover, the
-    # extension gate that
-    # extends from plain Shift on the arrows and pages but only from
-    # Control+Shift Home/End off macOS and reuses the registration map --
-    # and never from a typeahead match, which pinned `useTypeSelect` answers
-    # with `setFocusedKey` alone -- the mode-independent registration gate
-    # that leaves an unregistered chord entirely inert in either mode, the
-    # null-cursor Shift+Home/End guard, both ahead of the shared core that
-    # would otherwise seat the cursor, the core's `Moved` answer (with its
-    # typeahead flag) routed into the extension, the pointer cursor seat for
-    # the following keyboard move, and the Shift+Click route.
+    # Select's Shift range halves are observed, not read: a source pattern over
+    # the extension gate broke on two pure refactors (round 2's ids, round 3's
+    # parameter structs). Each behaviour the old pattern listed has a test that
+    # drives the real keys and pointer -- Shift+Arrow extend and reverse-shrink,
+    # Shift+Click, the registered Home/End chords per platform, the null-cursor
+    # guard, the held-boundary silence, the pointer cursor seat, and the raw
+    # `all` collapse -- and the audit verifies those tests still exist.
     ('Select', 'shift-range'): (
         'select.rs',
-        r'(?s)\A(?=.*fn extend_selection_range\()(?=.*if range\.is_all \{)'
-        r'(?=.*range\.anchor\.as_ref\(\)\.unwrap_or\(target\))'
-        r'(?=.*range\.current\.as_ref\(\)\.unwrap_or\(target\))'
-        r'(?=.*use_keyed_state\(element_id::scoped\(&self\.id, "range"\), cx)'
-        r'(?=.*let extends_selection = !typed\s*\n\s*&& multiple\s*\n\s*&& modifiers\.shift)'
-        r'(?=.*fn home_end_registered\(modifiers: gpui::Modifiers, macos: bool\) -> bool \{)'
-        r'(?=.*if macos \{\s*\n\s*!modifiers\.control && !modifiers\.platform\s*\n\s*\} else \{\s*\n\s*!modifiers\.alt && !modifiers\.platform\s*\n\s*\})'
-        r'(?=.*if matches!\(key, "home" \| "end"\) \{\s*\n\s*if !home_end_registered\(modifiers, is_mac\) \{\s*\n\s*return;\s*\n\s*\}'
-        r'\s*\n\s*if modifiers\.shift && from\.is_none\(\) \{\s*\n\s*return;\s*\n\s*\}\s*\n\s*\}'
-        r'\s*\n\s*match core\.key_down\(&rows, key, &modifiers, cx\) \{'
-        r'\s*crate::list_core::ListKey::Moved \{\s*from,\s*to,\s*typed,?\s*\} => \{'
-        r'\s*self\.moved\(to, from, typed, key, modifiers, window, cx\);)'
-        r'(?=.*let exact_shift_navigation =\s*home_end_registered\(modifiers, is_mac\);)'
-        r'(?=.*fn shift_home_end_extends\(key_name: &str, control: bool, macos: bool\) -> bool \{)'
-        r'(?=.*!matches!\(key_name, "home" \| "end"\) \|\| \(!macos && control\))'
-        r'(?=.*shift_home_end_extends\(\s*key,\s*modifiers\.control,\s*is_mac,?\s*\))'
-        r'(?=.*range\.current = Some\(next\);)'
-        r'(?=.*range\.is_all = false;)'
-        r'(?=.*let click_core = self\.core\.clone\(\);)'
-        r'(?=.*click_core\.set_cursor\(Some\(picked_key\.clone\(\)\), cx\);)'
-        r'(?=.*ev\.modifiers\(\)\.shift)',
+        TestEvidence('tests/calendars_and_more.rs', [
+            'select_shift_arrows_extend_and_reverse_shrink',
+            'select_shift_click_extends_and_disabled_keys_stay_out',
+            'select_shift_home_end_follow_the_registered_chords',
+            'select_registered_shift_home_end_reports_when_the_end_is_already_held',
+            'select_held_shift_arrow_stays_silent_at_the_boundary',
+            'select_pointer_press_seats_the_cursor_for_shift_navigation',
+            'select_shift_home_end_from_a_null_cursor_stay_inert',
+            'select_mod_a_then_shift_navigation_collapses_to_the_target',
+        ]),
     ),
     # Select's select-all is the one member that must stay silent: pinned
     # SelectState drops the symbolic `all`, so the evidence demands the Mod+A
@@ -1436,6 +1418,8 @@ def delegation_matches(key, component_source=None):
 
 
 def evidence_matches(key, evidence, source):
+    if isinstance(evidence, TestEvidence):
+        return not test_evidence_problems(evidence)
     if key == ('ListBox', 'select-all'):
         if not re.search(r'let selectable = if multiple \{\s*stops\.iter\(\)\.map\(\|&i\| order\[positions\[i\]\]\.clone\(\)\)\.collect\(\)', mask_literals(strip_cfg_test(source))):
             return False
@@ -1478,6 +1462,16 @@ def main():
             if evidence_matches(key, pattern, mutant):
                 print('AUDIT READER ERROR: %s accepts %s' % (key, label))
                 return 1
+
+    # Test evidence must fail when a named test is gone.
+    shift = EVIDENCE[('Select', 'shift-range')][1]
+    if not isinstance(shift, TestEvidence) or not evidence_matches(('Select', 'shift-range'), shift, ''):
+        print('AUDIT READER ERROR: Select shift-range test evidence is not satisfied')
+        return 1
+    gone = TestEvidence(shift.path, list(shift.names) + ['select_shift_test_that_was_deleted'])
+    if evidence_matches(('Select', 'shift-range'), gone, ''):
+        print('AUDIT READER ERROR: test evidence accepts a deleted test')
+        return 1
 
     for key, delegation in DELEGATED_EVIDENCE.items():
         module = delegation.module

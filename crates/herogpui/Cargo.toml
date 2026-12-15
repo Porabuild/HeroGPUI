@@ -57,6 +57,12 @@ herogpui-core = { workspace = true, optional = true }
 herogpui-theme = { workspace = true, optional = true }
 herogpui-components = { workspace = true, optional = true }
 
+# llms.txt shows `ThemeDocument`, which exists only under `serde`; the self
+# dependency turns the feature on for this crate's own doctests so the
+# `LlmsTxtSnippets` examples compile under a plain `cargo test -p herogpui`.
+[dev-dependencies]
+herogpui = { path = ".", features = ["serde"] }
+
 [lints]
 workspace = true
 

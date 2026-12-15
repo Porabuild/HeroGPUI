@@ -13,6 +13,10 @@
 *.txt text eol=lf
 *.svg text eol=lf
 *.yaml text eol=lf
+# Hashed by the wasm key (ci.yml) and the interaction inventory (ax_dump.swift):
+# LF on every OS so Windows and CI compute the same digests.
+*.yml text eol=lf
+*.swift text eol=lf
 *.json text eol=lf
 # The git hooks have no extension, so `* text=auto` above would check them out
 # with the platform's native endings -- CRLF on Windows, where Git Bash then
@@ -46,3 +50,9 @@ web/public/gallery/index.html text eol=lf
 crates/herogpui-components/assets/lucide/* text eol=lf
 # The site's copy of that license stays byte-identical to it.
 web/public/LICENSE-lucide.txt text eol=lf
+# Licence texts are packaged verbatim into crates.io tarballs and release assets;
+# LF everywhere keeps a Windows-built `cargo package` byte-identical to CI's.
+# (.shots/package_audit.py also tolerates CRLF, so this is reproducibility, not a gate.)
+NOTICE text eol=lf
+LICENSE text eol=lf
+LICENSE-* text eol=lf

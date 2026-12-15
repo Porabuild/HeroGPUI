@@ -4,6 +4,11 @@ v3 say it does?
 An excuse recorded once and never revisited is how a gap hides. This prints, for
 each excluded prop, the components that document it and the doc row, so each
 reason can be checked against what the prop actually is.
+
+It also holds the other kind of recorded excuse: a lint suppression. Lints in
+`DENIED_LINTS` may not be allowed, expected or warned anywhere in the Rust
+sources or the lint configuration, whatever reason is written beside them. The
+fix for such a lint is in the code, not in an attribute.
 """
 import contextlib
 import io
@@ -96,6 +101,109 @@ for comp in FILES:
                     row.group(1).split('.')[0], (heading, desc))
 
 
+# Lints that may not be suppressed. Add a name with the remedy a reader should
+# take instead; a suppression of one fails this audit (and so `parity_report`).
+DENIED_LINTS = {
+    'too_many_arguments': 'group the parameters into a cohesive struct, or '
+                          'split the function',
+}
+LEVELS_THAT_WEAKEN = ('allow', 'expect', 'warn')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKIPPED_DIRS = {'target', 'node_modules', '.git', 'docs', '.poracode'}
+
+
+def _strip_strings(text):
+    """Blank string literals so a reason that names a lint is not a use of it."""
+    return re.sub(r'"(?:\\.|[^"\\])*"', '""', text)
+
+
+def _attributes(text):
+    """Yield every `#[..]` / `#![..]` attribute span, string-literal aware."""
+    for start in re.finditer(r'#!?\[', text):
+        depth, i, in_string = 0, start.end() - 1, False
+        while i < len(text):
+            ch = text[i]
+            if in_string:
+                if ch == '\\':
+                    i += 1
+                elif ch == '"':
+                    in_string = False
+            elif ch == '"':
+                in_string = True
+            elif ch == '[':
+                depth += 1
+            elif ch == ']':
+                depth -= 1
+                if depth == 0:
+                    yield text[start.start():i + 1]
+                    break
+            i += 1
+
+
+def denied_in_rust(text):
+    """The denied lints a Rust source weakens with an attribute."""
+    found = []
+    for attribute in _attributes(text):
+        code = _strip_strings(attribute)
+        if not re.search(r'\b(?:%s)\s*\(' % '|'.join(LEVELS_THAT_WEAKEN), code):
+            continue
+        for lint in DENIED_LINTS:
+            if re.search(r'(?<![A-Za-z0-9_])(?:clippy::)?%s\b' % lint, code):
+                found.append(lint)
+    return found
+
+
+def denied_in_config(name, text):
+    """The denied lints a Cargo.toml or clippy.toml weakens."""
+    found = []
+    for lint in DENIED_LINTS:
+        dashed = lint.replace('_', '-')
+        for line in text.splitlines():
+            line = line.split('#', 1)[0]
+            if not re.search(r'\b%s\b' % lint, line):
+                continue
+            if name == 'Cargo.toml' and re.search(r'\b(?:%s)\b' % '|'.join(LEVELS_THAT_WEAKEN), line):
+                found.append(lint)
+        # `too-many-arguments-threshold` raises the bar instead of suppressing,
+        # which is the same escape.
+        if name == 'clippy.toml' and re.search(r'^\s*%s-threshold\b' % dashed, text, re.M):
+            found.append(lint)
+    return found
+
+
+def denied_suppressions(root=ROOT):
+    """Walk the tree: (files scanned, [(path, lint)])."""
+    scanned, violations = 0, []
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in SKIPPED_DIRS]
+        for filename in files:
+            if filename.endswith('.rs'):
+                lints = denied_in_rust
+            elif filename in ('Cargo.toml', 'clippy.toml'):
+                def lints(text, filename=filename):
+                    return denied_in_config(filename, text)
+            else:
+                continue
+            path = os.path.join(folder, filename)
+            with io.open(path, encoding='utf-8', errors='replace') as handle:
+                found = lints(handle.read())
+            scanned += 1
+            for lint in found:
+                violations.append((os.path.relpath(path, root).replace(os.sep, '/'), lint))
+    return scanned, violations
+
+
+def report_denied_suppressions():
+    """Print the audit's summary lines; return its failure count."""
+    scanned, violations = denied_suppressions()
+    for path, lint in violations:
+        print('DENIED LINT SUPPRESSION: %s suppresses %s -- %s'
+              % (path, lint, DENIED_LINTS[lint]))
+    print('rust and lint-config files scanned for denied lints: %d' % scanned)
+    print('denied lint suppressions: %d' % len(violations))
+    return len(violations)
+
+
 def print_entry(key, comps):
     print('  %s' % key)
     for comp, (heading, desc) in sorted(comps.items()):
@@ -136,6 +244,24 @@ def self_test():
            '(no matching doc row -- stale entry?)' in stale_output.getvalue(),
            'unknown omission key no longer produces the stale-entry report')
 
+    multi_line = ('#[expect(\n    clippy::float_cmp,\n    clippy::too_many_arguments,\n'
+                  '    reason = "x"\n)]\nfn f() {}\n')
+    expect(denied_in_rust(multi_line) == ['too_many_arguments'],
+           'a multi-line expect that names too_many_arguments was not caught')
+    expect(denied_in_rust('#![allow(clippy::too_many_arguments)]') == ['too_many_arguments'],
+           'an inner allow of too_many_arguments was not caught')
+    expect(denied_in_rust('#[expect(clippy::float_cmp, reason = "clippy::too_many_arguments")]')
+           == [], 'a reason that merely names the lint was flagged')
+    expect(denied_in_rust('#[deny(clippy::too_many_arguments)]') == [],
+           'raising the lint to deny was flagged')
+    expect(denied_in_config('Cargo.toml', 'too_many_arguments = "allow"')
+           == ['too_many_arguments'], 'a manifest allow was not caught')
+    expect(denied_in_config('clippy.toml', 'too-many-arguments-threshold = 12')
+           == ['too_many_arguments'], 'a raised threshold was not caught')
+    live_files, live = denied_suppressions()
+    expect(live_files > 0 and not live,
+           'the tree suppresses a denied lint: %r' % (live,))
+
     if failures:
         print('self-test FAIL')
         for failure in failures:
@@ -143,7 +269,7 @@ def self_test():
         return 1
     print('self-test PASS: documented UNSTABLE_portalContainer resolves for '
           'AlertDialog and Modal; unknown omission keys still print the '
-          'stale-entry marker')
+          'stale-entry marker; denied lint suppressions are caught')
     return 0
 
 
@@ -194,3 +320,7 @@ for reason in sorted(by_reason):
                   % (key, ', '.join(sorted(live))))
         comps = {c: v for c, v in comps.items() if c not in live}
         print_entry(key, comps)
+
+print('=' * 78)
+if report_denied_suppressions():
+    sys.exit(1)

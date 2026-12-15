@@ -24,7 +24,6 @@ mod tests {
     use super::swatch_visual_scale;
 
     #[test]
-    #[allow(clippy::float_cmp)] // the scale ladder is declared exactly
     fn selected_scale_wins_over_hover_and_rest() {
         assert_eq!(swatch_visual_scale(false, false), 1.0);
         assert_eq!(swatch_visual_scale(false, true), 1.1);
@@ -245,8 +244,7 @@ impl RenderOnce for ColorSwatchPicker {
         // one cannot take the picker out of the tab order. The state precedes
         // the theme borrow.
         let swatch_focus = util::tab_stop_handle(element_id::scoped(&self.id, "focus"), window, cx);
-        let cursor =
-            window.use_keyed_state(element_id::scoped(&self.id, "cursor"), cx, |_, _| 0usize);
+        let cursor = element_id::keyed_state(window, cx, &self.id, "cursor", |_, _| 0usize);
         let enabled: Vec<usize> = (0..self.swatches.len())
             .filter(|index| !(self.is_disabled || self.disabled_keys.contains(index)))
             .collect();
@@ -272,9 +270,7 @@ impl RenderOnce for ColorSwatchPicker {
             })
             .collect();
         let pointer_focus =
-            window.use_keyed_state(element_id::scoped(&self.id, "pointer-focus"), cx, |_, _| {
-                None::<usize>
-            });
+            element_id::keyed_state(window, cx, &self.id, "pointer-focus", |_, _| None::<usize>);
         let item_edge = self.size.swatch_px();
         let border_width = match self.size {
             SizeXl::Xs => px(1.),
@@ -296,12 +292,11 @@ impl RenderOnce for ColorSwatchPicker {
         };
         // RAC's grid delegate moves Up and Down between the same column of the
         // adjacent row. Measure the available width after parent and sx constraints.
-        let columns = window
-            .use_keyed_state(element_id::scoped(&self.id, "columns"), cx, |_, _| {
-                Rc::new(Cell::new(0usize))
-            })
-            .read(cx)
-            .clone();
+        let columns = element_id::keyed_state(window, cx, &self.id, "columns", |_, _| {
+            Rc::new(Cell::new(0usize))
+        })
+        .read(cx)
+        .clone();
         let grid = self.layout == SwatchLayout::Grid;
         let wraps =
             self.sx.as_ref().and_then(|style| style.flex_wrap) != Some(gpui::FlexWrap::NoWrap);

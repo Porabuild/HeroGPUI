@@ -1,5 +1,4 @@
 //! Collections gallery pages.
-#![allow(clippy::redundant_clone)]
 
 use super::*;
 
@@ -821,14 +820,16 @@ impl Gallery {
                 .into_any_element()
         };
         let selection = self.list_selection.clone();
-        let items = vec![
-            h::ListBoxItem::section("Mail"),
-            h::ListBoxItem::new("inbox", "Inbox").description("24 unread"),
-            h::ListBoxItem::new("sent", "Sent"),
-            h::ListBoxItem::new("drafts", "Drafts").is_disabled(true),
-            h::ListBoxItem::separator(),
-            h::ListBoxItem::new("trash", "Move to trash").danger(),
-        ];
+        let items = || {
+            vec![
+                h::ListBoxItem::section("Mail"),
+                h::ListBoxItem::new("inbox", "Inbox").description("24 unread"),
+                h::ListBoxItem::new("sent", "Sent"),
+                h::ListBoxItem::new("drafts", "Drafts").is_disabled(true),
+                h::ListBoxItem::separator(),
+                h::ListBoxItem::new("trash", "Move to trash").danger(),
+            ]
+        };
         component_doc_page!(
             "List Box",
             crate::pages::Page::ListBox.description(),
@@ -1123,7 +1124,7 @@ impl Gallery {
                     specimen_body("lb-single", col(vec![gpui::div()
                         .w(px(280.))
                         .child(
-                            h::ListBox::new("lb-single", items.clone())
+                            h::ListBox::new("lb-single", items())
                                 .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Single)
                                 .selected_keys(selection.iter().cloned())
@@ -1141,7 +1142,7 @@ impl Gallery {
                     specimen_body("lb-multiple-selection", col(vec![gpui::div()
                         .w(px(280.))
                         .child(
-                            h::ListBox::new("lb-multi", items)
+                            h::ListBox::new("lb-multi", items())
                                 .aria_label("Mail folders")
                                 .selection_mode(SelectionMode::Multiple)
                                 .selected_keys(selection.iter().cloned())

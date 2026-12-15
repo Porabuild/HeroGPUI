@@ -209,6 +209,8 @@ impl RenderOnce for Spinner {
             Color::Default => cx.colors().muted,
             other => cx.role(other).color,
         });
+        #[cfg(test)]
+        crate::test_probe::record_spinner_color(color);
         let diameter = self.diameter();
 
         let glyph = match self.glyph {

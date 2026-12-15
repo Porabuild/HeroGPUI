@@ -830,11 +830,11 @@ fn tabs_vertical_overflow_chevrons_scroll_the_list(cx: &mut TestAppContext) {
     flush_frame(cx);
 
     let indicator = cx
-        .debug_bounds(r#"Name("tb-vertical-overflow")-indicator"#)
+        .debug_bounds(r#"tb-vertical-overflow-indicator"#)
         .expect("indicator paints");
     wheel_h(cx, 40., 80., -40.);
     assert_eq!(
-        cx.debug_bounds(r#"Name("tb-vertical-overflow")-indicator"#),
+        cx.debug_bounds(r#"tb-vertical-overflow-indicator"#),
         Some(indicator),
         "horizontal wheel must not scroll vertical tabs"
     );
@@ -1228,28 +1228,18 @@ fn accordion_default_open_is_immediate_but_reopening_respects_motion(cx: &mut Te
     }
 }
 
-/// Remaining source-text check. The chevrons are `svg()` glyphs turned by a
-/// paint transformation: the test platform draws no svg and exposes no
-/// transforms, so the path and its 250ms rotation leave no trace.
+/// Remaining source-text check. The chevron *glyph* is an `svg()` the test
+/// platform draws no pixels for, so which path it names leaves no trace; the
+/// 250ms half turn is observed in `accordion::tests` and `disclosure::tests`
+/// through the rotating-indicator probe, and the panel's 200ms height and
+/// opacity constants are asserted in `anim::tests`.
 #[test]
-fn accordion_and_disclosure_indicators_use_shared_rotating_chevrons() {
+fn accordion_and_disclosure_indicators_use_the_down_chevron() {
     let accordion = source_scan::component_src("accordion.rs");
     let disclosure = source_scan::component_src("disclosure.rs");
-    let animation = source_scan::component_src("anim.rs");
 
-    assert!(accordion.contains("crate::anim::rotating_indicator"));
     assert!(accordion.contains(".path(icons::CHEVRON_DOWN)"));
-    assert!(disclosure.contains("crate::anim::rotating_indicator"));
     assert!(disclosure.contains(".path(crate::icons::CHEVRON_DOWN)"));
-    assert!(animation.contains("INDICATOR_ROTATION_MS: u64 = 250"));
-    // A declared but unused 250ms constant previously hid a 200ms rotation.
-    assert!(animation.contains(
-        "rotating_indicator_with_duration(id, expanded, svg, INDICATOR_ROTATION_MS, window, cx)"
-    ));
-    assert!(animation.contains("Motion::DISCLOSURE_OPACITY,"));
-    assert!(animation.contains("with_easing(tailwind_default_ease())"));
-    assert!(animation.contains("rotation.target() * angle"));
-    assert!(animation.contains("progress * angle"));
 }
 
 /// `allowsMultipleExpanded` opted in to true: expanding a second item must
@@ -1399,7 +1389,7 @@ fn horizontal_components_keep_vertical_wheels_on_the_page(cx: &mut TestAppContex
         let page_scroll = gpui::ScrollHandle::new();
         let page_for_view = page_scroll.clone();
         let probe_name = if kind == 1 {
-            r#"Name("axis-tabs")-indicator"#
+            r#"axis-tabs-indicator"#
         } else {
             "axis-content"
         };

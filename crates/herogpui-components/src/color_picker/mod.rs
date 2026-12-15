@@ -16,7 +16,6 @@ use gpui::{
     InteractiveElement, IntoElement, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
     RenderOnce, SharedString, Styled, Window,
 };
-#[allow(unused_imports)] // children import these through `use super::*`
 use herogpui_core::{element_id, FieldVariant, Placement, SizeXl};
 use herogpui_theme::ActiveTheme;
 
@@ -246,7 +245,7 @@ pub(super) fn color_focus_ring_motion(
     window: &mut Window,
     cx: &mut App,
 ) -> ColorFocusRingMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, "focus-ring-motion"), cx, |_, _| {
+    let state = element_id::keyed_state(window, cx, id, "focus-ring-motion", |_, _| {
         ColorFocusRingMotion {
             focused,
             generation: 0,
@@ -502,7 +501,6 @@ impl PickerColor {
     // `max` is `r.max(g).max(b)`, so `max == r` asks which channel won, not
     // whether two computed floats are near each other. An epsilon here would
     // make two equally-large channels both match.
-    #[allow(clippy::float_cmp)]
     pub fn from_rgb(r: f32, g: f32, b: f32) -> Self {
         let max = r.max(g).max(b);
         let min = r.min(g).min(b);
@@ -510,7 +508,10 @@ impl PickerColor {
         // `max` is by construction one of `r`/`g`/`b`, so these comparisons
         // select a branch rather than test a quantity; comparing within a
         // tolerance would pick the wrong one when two channels are merely close.
-        #[allow(clippy::float_cmp)]
+        #[expect(
+            clippy::float_cmp,
+            reason = "the equalities select a branch rather than test a quantity; a tolerance would pick the wrong branch when two channels are merely close"
+        )]
         let hue = if delta <= f32::EPSILON {
             0.0
         } else if max == r {
@@ -714,7 +715,10 @@ impl PickerColor {
 
 // React Stately preserves the exact endpoint 360 as a distinct slider
 // position even though it renders the same color as 0.
-#[allow(clippy::float_cmp)]
+#[expect(
+    clippy::float_cmp,
+    reason = "React Stately preserves the exact endpoint 360 as a distinct slider position even though it renders the same colour as 0"
+)]
 pub(super) fn normalize_hue(hue: f32) -> f32 {
     if hue == 360.0 {
         hue
@@ -746,6 +750,14 @@ fn report_color_change(
     if let Some(callback) = on_change {
         callback(&next, window, cx);
     }
+}
+
+/// The colour a pointer drag edits: the value being dragged from and the
+/// colour space its channels are read and written in.
+#[derive(Clone, Copy)]
+struct DragColor {
+    current: PickerColor,
+    color_space: ColorSpace,
 }
 
 #[derive(Clone, Copy)]
@@ -874,23 +886,11 @@ mod swatch;
 mod swatch_picker;
 
 pub use area::*;
-#[allow(unused_imports)]
-pub(super) use area::*;
 pub use field::*;
-#[allow(unused_imports)]
-pub(super) use field::*;
 pub use picker::*;
-#[allow(unused_imports)]
-pub(super) use picker::*;
 pub use slider::*;
-#[allow(unused_imports)]
-pub(super) use slider::*;
 pub use swatch::*;
-#[allow(unused_imports)]
-pub(super) use swatch::*;
 pub use swatch_picker::*;
-#[allow(unused_imports)]
-pub(super) use swatch_picker::*;
 
 #[cfg(test)]
 mod tests {
@@ -898,35 +898,99 @@ mod tests {
 
     /// Every colour-picker ring is the shared offset overlay: a spread shadow
     /// keeps the element's corner radius, so on the round slider thumb and
-    /// swatches it squared the ring off. The motion frame animates the
-    /// overlay child's opacity, and each caller passes its part's radius.
-    #[test]
-    fn color_focus_rings_use_the_shared_overlay_geometry() {
-        let source = include_str!("mod.rs");
-        let implementation = source
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the render implementation must precede this test module");
-        assert!(implementation.contains("util::focus_ring_overlay(radius, offset, cx)"));
-        assert!(
-            !implementation.contains("util::focus_ring_shadows"),
-            "the colour rings moved to the overlay; a shadow ring squares off round parts"
-        );
+    /// swatches it squared the ring off. Focusing each control via keyboard
+    /// must paint the overlay's offset gap quad at the part's own radius plus
+    /// the theme's `ring_offset_width`.
+    #[gpui::test]
+    fn color_focus_rings_use_the_shared_overlay_geometry(cx: &mut gpui::TestAppContext) {
+        use crate::test_probe::{painted_quads, render_in, ring_gap_state};
 
-        let swatch = include_str!("swatch_picker.rs");
-        assert!(swatch.contains("focus_motion.render(cell, shadows, item_radius, true, cx)"));
-        let slider = include_str!("slider.rs");
-        let slider_render = slider
-            .split("focus_motion.render(")
-            .nth(1)
-            .expect("the slider thumb must render through the shared motion frame");
-        assert!(slider_render.contains("px(16.)"));
-        let picker = include_str!("picker.rs");
-        let trigger_render = picker
-            .split("trigger_focus_motion.render(")
-            .nth(1)
-            .expect("the trigger must render through the shared motion frame");
-        assert!(trigger_render.contains("util::hairline_radius(cx)"));
+        let check_control = |cx: &mut gpui::TestAppContext,
+                             label: &str,
+                             build: fn() -> gpui::AnyElement,
+                             expected_radius: fn(&App, f32) -> f32| {
+            let (_, window) = render_in(cx, move |_, _| {
+                div().p(px(16.)).child(build()).into_any_element()
+            });
+            let (bg, gap, expected, scale) = window.update(|window, cx| {
+                let bg = cx.colors().background;
+                let gap = f32::from(cx.layout().ring_offset_width);
+                let expected = expected_radius(cx, gap);
+                (bg, gap, expected, window.scale_factor())
+            });
+            let rest = painted_quads(window);
+            assert!(
+                ring_gap_state(&rest, scale, bg, gap).is_none(),
+                "{label}: unfocused control must not paint a focus ring overlay"
+            );
+
+            window.update(|window, cx| {
+                util::set_focus_visible(true, cx);
+                window.focus_next(cx);
+                assert!(
+                    window.focused(cx).is_some(),
+                    "{label}: focus_next must land on the control"
+                );
+            });
+            let _ = painted_quads(window);
+            window.executor().advance_clock(Duration::from_millis(200));
+            let focused = painted_quads(window);
+            let (alpha, corners) = ring_gap_state(&focused, scale, bg, gap).unwrap_or_else(|| {
+                panic!("{label}: keyboard-focused control must paint the shared ring overlay gap")
+            });
+            assert!(
+                (alpha - 1.0).abs() < 0.02,
+                "{label}: settled focus ring overlay gap must be opaque, got {alpha}"
+            );
+            for actual in corners {
+                assert!(
+                    (actual - expected).abs() < 0.1,
+                    "{label}: expected overlay gap corners {expected:.2}, got {corners:?}"
+                );
+            }
+        };
+
+        check_control(
+            cx,
+            "ColorSwatchPicker (Circle Md)",
+            || {
+                ColorSwatchPicker::new("sw-circle", vec![PickerColor::default()])
+                    .size(SizeXl::Md)
+                    .shape(SwatchShape::Circle)
+                    .into_any_element()
+            },
+            |_, gap| 16.0 + gap,
+        );
+        check_control(
+            cx,
+            "ColorSwatchPicker (Square Md)",
+            || {
+                ColorSwatchPicker::new("sw-square", vec![PickerColor::default()])
+                    .size(SizeXl::Md)
+                    .shape(SwatchShape::Square)
+                    .into_any_element()
+            },
+            |_, gap| 12.0 + gap,
+        );
+        check_control(
+            cx,
+            "ColorSlider thumb",
+            || {
+                ColorSlider::new("sl-ring", PickerColor::default(), ColorChannel::Hue)
+                    .show_label(false)
+                    .into_any_element()
+            },
+            // 16px thumb with 3px border has a 10px padding box, so the
+            // overlay expands to (10 + 2*gap), clamping its 16px+gap corner
+            // radius to half the outer side (5 + gap).
+            |_, gap| (16.0 + gap).min(5.0 + gap),
+        );
+        check_control(
+            cx,
+            "ColorPicker trigger",
+            || ColorPicker::new("cp-ring", PickerColor::default()).into_any_element(),
+            |cx, gap| f32::from(util::hairline_radius(cx)) + gap,
+        );
     }
 
     #[test]
@@ -1047,44 +1111,161 @@ mod tests {
         assert!((previous - 0.0).abs() < 1e-5);
     }
 
-    #[test]
-    fn the_slider_ramp_is_one_full_length_element_over_nothing_but_the_checkerboard() {
-        let source = include_str!("slider.rs");
-        // The stop-percentage design replaced the end bases, the alpha end
-        // piece and the short-track fallback caps: with `opacity()` applied
-        // per element, anything under the ramp shows through when disabled.
-        for gone in [
-            "END_BASE_PX",
-            "wide_ends",
-            "wide_opaque_ends",
-            "start_cap",
-            "end_cap",
+    #[gpui::test]
+    fn the_slider_ramp_is_one_full_length_element_over_nothing_but_the_checkerboard(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        use crate::test_probe::{painted_quads, render_in};
+
+        let is_thumb = |q: &gpui::Quad, scale: f32| {
+            let w = q.bounds.size.width.0 / scale;
+            let h = q.bounds.size.height.0 / scale;
+            (w - 16.).abs() < 0.5 && (h - 16.).abs() < 0.5
+        };
+        let value = PickerColor::hsb(210.0, 0.8, 0.9);
+        let length = 200.0f32;
+        let inset = 10.0 / length;
+        let checker_bg = gpui::solid_background(gpui::rgb(CHECKER_LIGHT));
+
+        // Enabled Alpha slider (both horizontal and vertical): only the
+        // full-length checkerboard base and the single full-length r10 gradient
+        // ramp with inset stop percentages may paint inside the track.
+        for (orientation, exp_w, exp_h, angle) in [
+            (herogpui_core::Orientation::Horizontal, length, 20.0, 90.0),
+            (herogpui_core::Orientation::Vertical, 20.0, length, 0.0),
         ] {
+            let (_, window) = render_in(cx, move |_, _| {
+                ColorSlider::new("alpha-ramp", value, ColorChannel::Alpha)
+                    .orientation(orientation)
+                    .length(px(length))
+                    .show_label(false)
+                    .into_any_element()
+            });
+            let scale = window.update(|w, _| w.scale_factor());
+            let quads = painted_quads(window);
+            let start_color = value.with_channel(ColorChannel::Alpha, 0.0).to_hsla();
+            let end_color = value.with_channel(ColorChannel::Alpha, 1.0).to_hsla();
+            let expected_ramp = gpui::linear_gradient(
+                angle,
+                gpui::linear_color_stop(start_color, inset),
+                gpui::linear_color_stop(end_color, 1.0 - inset),
+            );
+            let track_quads: Vec<_> = quads.iter().filter(|q| !is_thumb(q, scale)).collect();
+            assert!(!track_quads.is_empty(), "{orientation:?}: track must paint");
+            let mut saw_checker = false;
+            let mut saw_ramp_r10 = false;
+            for q in track_quads {
+                let w = q.bounds.size.width.0 / scale;
+                let h = q.bounds.size.height.0 / scale;
+                assert!(
+                    (w - exp_w).abs() < 0.5 && (h - exp_h).abs() < 0.5,
+                    "{orientation:?}: no sub-length end caps may be painted; got {w}x{h}"
+                );
+                assert!(
+                    q.background == checker_bg || q.background == expected_ramp,
+                    "{orientation:?}: only checkerboard and inset-stop ramp may paint, got {:?}",
+                    q.background
+                );
+                if q.background == checker_bg {
+                    saw_checker = true;
+                }
+                if q.background == expected_ramp {
+                    let c = q.corner_radii;
+                    let corners = [c.top_left, c.top_right, c.bottom_right, c.bottom_left]
+                        .map(|r| r.0 / scale);
+                    if corners.iter().any(|r| *r > 0.01) {
+                        assert!(
+                            corners.iter().all(|r| (*r - 10.0).abs() < 0.1),
+                            "{orientation:?}: full-length ramp must keep unclamped r10 corners, got {corners:?}"
+                        );
+                        saw_ramp_r10 = true;
+                    }
+                }
+            }
             assert!(
-                !source.contains(gone),
-                "`{gone}` must not come back: it paints under or over the ramp"
+                saw_checker,
+                "{orientation:?}: alpha track must paint checkerboard base"
+            );
+            assert!(
+                saw_ramp_r10,
+                "{orientation:?}: alpha ramp must paint full-length r10 gradient with inset stops"
             );
         }
-        // Enabled tracks can add the alpha checkerboard. The disabled branch
-        // draws exactly one composited texture instead of either layer.
-        let painted: Vec<&str> = source
-            .lines()
-            .map(str::trim)
-            .filter(|line| line.starts_with("layers = layers"))
-            .collect();
-        assert_eq!(
-            painted,
-            vec![
-                "layers = layers.child(disabled.render(&self.id, window, cx));",
-                "layers = layers",
-                "layers = layers.child(ramp);"
-            ],
-            "only the checkerboard and the ramp may be painted into the clip"
+
+        // Enabled non-alpha channel (Saturation): full-length r10 ramp with no
+        // checkerboard and no sub-length end caps.
+        let (_, window) = render_in(cx, move |_, _| {
+            ColorSlider::new("sat-ramp", value, ColorChannel::Saturation)
+                .length(px(length))
+                .show_label(false)
+                .into_any_element()
+        });
+        let scale = window.update(|w, _| w.scale_factor());
+        let quads = painted_quads(window);
+        let sat_start = value
+            .with_alpha(1.0)
+            .with_channel(ColorChannel::Saturation, 0.0)
+            .to_hsla();
+        let sat_end = value
+            .with_alpha(1.0)
+            .with_channel(ColorChannel::Saturation, 1.0)
+            .to_hsla();
+        let sat_base = gpui::solid_background(sat_start);
+        let sat_overlay = gpui::linear_gradient(
+            90.0,
+            gpui::linear_color_stop(sat_end.alpha(0.), inset),
+            gpui::linear_color_stop(sat_end, 1.0 - inset),
         );
-        // The ramp is full-length, so its r10 corners are never clamped.
-        assert!(source.contains("let ramp = div().absolute().inset_0().rounded(track_r);"));
-        assert!(source.contains("gpui::linear_color_stop(start_color, inset)"));
-        assert!(source.contains("gpui::linear_color_stop(end_color, 1.0 - inset)"));
+        let sat_quads: Vec<_> = quads.iter().filter(|q| !is_thumb(q, scale)).collect();
+        assert!(!sat_quads.is_empty());
+        for q in sat_quads {
+            let w = q.bounds.size.width.0 / scale;
+            let h = q.bounds.size.height.0 / scale;
+            assert!(
+                (w - length).abs() < 0.5 && (h - 20.0).abs() < 0.5,
+                "saturation ramp must be full-length with no caps, got {w}x{h}"
+            );
+            assert_ne!(
+                q.background, checker_bg,
+                "non-alpha slider must not paint checkerboard"
+            );
+            assert!(
+                q.background == sat_base || q.background == sat_overlay,
+                "unexpected saturation track quad {:?}",
+                q.background
+            );
+        }
+
+        // Disabled tracks paint one composited texture image (no checkerboard
+        // or ramp quads underneath that would double-composite under opacity).
+        for channel in [ColorChannel::Alpha, ColorChannel::Hue] {
+            let (_, window) = render_in(cx, move |_, _| {
+                ColorSlider::new("disabled-ramp", value, channel)
+                    .length(px(length))
+                    .show_label(false)
+                    .is_disabled(true)
+                    .into_any_element()
+            });
+            let scale = window.update(|w, _| w.scale_factor());
+            let quads = painted_quads(window);
+            let mut thumb_bounds = Vec::new();
+            for q in quads.iter().filter(|q| is_thumb(q, scale)) {
+                if !thumb_bounds.contains(&q.bounds) {
+                    thumb_bounds.push(q.bounds);
+                }
+            }
+            assert_eq!(
+                thumb_bounds.len(),
+                1,
+                "{channel:?} disabled slider must paint its single thumb box"
+            );
+            let track_quads: Vec<_> = quads.iter().filter(|q| !is_thumb(q, scale)).collect();
+            assert!(
+                track_quads.is_empty(),
+                "{channel:?} disabled track must paint only the composited texture (0 track quads), got {}",
+                track_quads.len()
+            );
+        }
     }
 
     #[test]
@@ -1097,7 +1278,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // the two spaces must agree bit for bit
     fn channel_in_only_diverges_for_saturation() {
         let c = PickerColor::hsb(30.0, 0.4, 0.8);
         for ch in [
@@ -1271,7 +1451,6 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // the clamp bounds are exact
     fn channel_values_stay_in_range() {
         let c = PickerColor::default();
         assert!((c.with_channel(ColorChannel::Alpha, 5.0).alpha - 1.0).abs() < 1e-6);

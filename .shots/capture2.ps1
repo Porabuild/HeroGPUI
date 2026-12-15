@@ -1,6 +1,8 @@
 param(
     [string]$PageList = "",
-    [string]$OutDir = "E:\work\HeroGPUI\.shots",
+    [string]$OutDir = (Join-Path $PSScriptRoot "."),
+    # Run a launcher whose build stamp no longer matches the tree (warns).
+    [switch]$AllowStale,
     # The gallery's nav rail plus its content column come to about 1200px, so a
     # wider window only adds empty margin. Pages are long instead, so the
     # default is narrow and as tall as the monitor allows: most pages then fit
@@ -52,6 +54,10 @@ param(
 # including unrelated windows. PrintWindow asks the window to render itself into
 # a bitmap, so the capture is correct whether or not the window is focused,
 # visible, or even on screen.
+
+. (Join-Path $PSScriptRoot "control.ps1")
+$repo = Get-GalleryRepo
+$exe = Assert-GalleryLauncher -AllowStale:$AllowStale
 
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
@@ -136,8 +142,8 @@ foreach ($pg in $Pages) {
     # window from taking focus.
     if (-not $interactive) { $env:HEROGPUI_UNFOCUSED = "1" }
     $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = "E:\work\HeroGPUI\target\debug\herogpui-gallery.exe"
-    $psi.WorkingDirectory = "E:\work\HeroGPUI"
+    $psi.FileName = $exe
+    $psi.WorkingDirectory = $repo
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
     $p = [System.Diagnostics.Process]::Start($psi)

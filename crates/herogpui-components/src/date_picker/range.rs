@@ -250,7 +250,10 @@ impl DateRangePicker {
         let restore_end_field = end_field_state.clone();
         // FormField's restore slot is an Arc, but this callback is intentionally
         // confined to the single-threaded GPUI app and captures its live state.
-        #[allow(clippy::arc_with_non_send_sync)]
+        #[expect(
+            clippy::arc_with_non_send_sync,
+            reason = "FormField's restore slot is an Arc, but this callback is confined to the single-threaded GPUI app and captures its live state"
+        )]
         let restore: std::sync::Arc<dyn Fn(&mut Window, &mut App)> =
             std::sync::Arc::new(move |window, cx| {
                 let (start, end) = restore_default
@@ -702,30 +705,26 @@ impl RenderOnce for DateRangePicker {
         let start_text = endpoint_text(start, self.clock.as_ref(), 0, cx);
         let end_text = endpoint_text(end, self.clock.as_ref(), 1, cx);
         let start_initial = start_text.clone();
-        let start_field_state = window
-            .use_keyed_state(
-                element_id::scoped(&base_id, "start-field"),
-                cx,
-                move |_, cx| cx.new(|cx| crate::input::InputState::with_value(cx, start_initial)),
-            )
+        let start_field_state =
+            element_id::keyed_state(window, cx, &base_id, "start-field", move |_, cx| {
+                cx.new(|cx| crate::input::InputState::with_value(cx, start_initial))
+            })
             .read(cx)
             .clone();
         let end_initial = end_text.clone();
-        let end_field_state = window
-            .use_keyed_state(
-                element_id::scoped(&base_id, "end-field"),
-                cx,
-                move |_, cx| cx.new(|cx| crate::input::InputState::with_value(cx, end_initial)),
-            )
+        let end_field_state =
+            element_id::keyed_state(window, cx, &base_id, "end-field", move |_, cx| {
+                cx.new(|cx| crate::input::InputState::with_value(cx, end_initial))
+            })
             .read(cx)
             .clone();
         *self.start_field_state.borrow_mut() = Some(start_field_state.clone());
         *self.end_field_state.borrow_mut() = Some(end_field_state.clone());
-        let start_sync = window.use_keyed_state(element_id::scoped(&base_id, "start-sync"), cx, {
+        let start_sync = element_id::keyed_state(window, cx, &base_id, "start-sync", {
             let start_text = start_text.clone();
             move |_, _| start_text
         });
-        let end_sync = window.use_keyed_state(element_id::scoped(&base_id, "end-sync"), cx, {
+        let end_sync = element_id::keyed_state(window, cx, &base_id, "end-sync", {
             let end_text = end_text.clone();
             move |_, _| end_text
         });
@@ -737,11 +736,10 @@ impl RenderOnce for DateRangePicker {
         // to its side, that field holds stale text — replace it. A typed date
         // that *became* the selection parses back to it, so the user's own
         // text is never rewritten.
-        let last_range = window.use_keyed_state(
-            element_id::scoped(&base_id, "last-range-selected"),
-            cx,
-            move |_, _| (start, end),
-        );
+        let last_range =
+            element_id::keyed_state(window, cx, &base_id, "last-range-selected", move |_, _| {
+                (start, end)
+            });
         if *last_range.read(cx) != (start, end) {
             let (start_parsed, _) = parse_value(&start_value);
             if start_parsed != start {
@@ -821,16 +819,14 @@ impl RenderOnce for DateRangePicker {
             crate::validation::resolve(false, &[], custom_error.clone(), start_constraint_error);
         let pending_end =
             crate::validation::resolve(false, &[], custom_error, end_constraint_error);
-        let start_display_state = window.use_keyed_state(
-            element_id::scoped(&base_id, "validation-start"),
-            cx,
-            |_, _| crate::validation::ValidationDisplay::default(),
-        );
-        let end_display_state = window.use_keyed_state(
-            element_id::scoped(&base_id, "validation-end"),
-            cx,
-            |_, _| crate::validation::ValidationDisplay::default(),
-        );
+        let start_display_state =
+            element_id::keyed_state(window, cx, &base_id, "validation-start", |_, _| {
+                crate::validation::ValidationDisplay::default()
+            });
+        let end_display_state =
+            element_id::keyed_state(window, cx, &base_id, "validation-end", |_, _| {
+                crate::validation::ValidationDisplay::default()
+            });
         start_display_state.update(cx, |d, _| d.sync(pending_start));
         end_display_state.update(cx, |d, _| d.sync(pending_end));
 
@@ -928,12 +924,10 @@ impl RenderOnce for DateRangePicker {
             );
         }
         if let Some(render) = self.content.clone() {
-            let content_scope = window
-                .use_keyed_state(
-                    element_id::scoped(&base_id, "content-focus"),
-                    cx,
-                    |_, cx| cx.focus_handle().tab_stop(false),
-                )
+            let content_scope =
+                element_id::keyed_state(window, cx, &base_id, "content-focus", |_, cx| {
+                    cx.focus_handle().tab_stop(false)
+                })
                 .read(cx)
                 .clone();
             let is_focus_within = content_scope.contains_focused(window, cx);
@@ -967,16 +961,14 @@ impl RenderOnce for DateRangePicker {
         // The positioner discovers a viewport flip during prepaint. Keep the
         // requested and resolved sides in keyed state so the next render's
         // entry animation follows the physical side that is actually painted.
-        let requested_placement = window.use_keyed_state(
-            element_id::scoped(&base_id, "requested-placement"),
-            cx,
-            |_, _| self.placement,
-        );
-        let resolved_placement = window.use_keyed_state(
-            element_id::scoped(&base_id, "resolved-placement"),
-            cx,
-            |_, _| Rc::new(Cell::new(None::<crate::popover::PopoverPlacement>)),
-        );
+        let requested_placement =
+            element_id::keyed_state(window, cx, &base_id, "requested-placement", |_, _| {
+                self.placement
+            });
+        let resolved_placement =
+            element_id::keyed_state(window, cx, &base_id, "resolved-placement", |_, _| {
+                Rc::new(Cell::new(None::<crate::popover::PopoverPlacement>))
+            });
         if *requested_placement.read(cx) != self.placement {
             requested_placement.update(cx, |placement, _| *placement = self.placement);
             resolved_placement.read(cx).set(None);
@@ -997,8 +989,7 @@ impl RenderOnce for DateRangePicker {
                     callback(&false, window, cx);
                 }
             });
-        let initiator =
-            window.use_keyed_state(element_id::scoped(&base_id, "initiator"), cx, |_, _| 0usize);
+        let initiator = element_id::keyed_state(window, cx, &base_id, "initiator", |_, _| 0usize);
         let trigger_focus =
             crate::util::tab_stop_handle(element_id::scoped(&base_id, "trigger-focus"), window, cx);
         let colors = cx.colors();
@@ -1305,8 +1296,8 @@ impl RenderOnce for DateRangePicker {
 
         // Keep the trigger outside the horizontally scrolling input container.
         // The separator supplies its own padding, with no additional flex gap.
-        let (scroll, previous_focus) = window
-            .use_keyed_state(element_id::scoped(&base_id, "range-scroll"), cx, |_, _| {
+        let (scroll, previous_focus) =
+            element_id::keyed_state(window, cx, &base_id, "range-scroll", |_, _| {
                 (gpui::ScrollHandle::new(), Rc::new(Cell::new(None)))
             })
             .read(cx)
@@ -1358,8 +1349,8 @@ impl RenderOnce for DateRangePicker {
             })
             .child(inputs)
             .child(trigger);
-        let anchor_bounds = window
-            .use_keyed_state(element_id::scoped(&base_id, "anchor-bounds"), cx, |_, _| {
+        let anchor_bounds =
+            element_id::keyed_state(window, cx, &base_id, "anchor-bounds", |_, _| {
                 Rc::new(Cell::new(None::<gpui::Bounds<Pixels>>))
             })
             .read(cx)

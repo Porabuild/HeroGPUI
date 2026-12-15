@@ -250,8 +250,8 @@ installs the artifact. Both JSON files are regenerated with
 **HeroUI v3.2.7 is Apache-2.0**, Copyright 2025 NextUI Inc. Verify this against
 `https://raw.githubusercontent.com/heroui-inc/heroui/v3.2.7/LICENSE` rather
 than the `@heroui/react` npm manifest, whose `license` field says "MIT" while
-the tarball ships the Apache-2.0 text. The repository's own
-`E:\work\HeroGPUI\NOTICE` already states Apache-2.0; match its wording.
+the tarball ships the Apache-2.0 text. The repository's root
+`NOTICE` already states Apache-2.0; match its wording.
 
 HeroGPUI itself is Apache-2.0 and derives from HeroUI, Copyright 2025 NextUI
 Inc., also Apache-2.0. The site footer credits HeroUI and links to

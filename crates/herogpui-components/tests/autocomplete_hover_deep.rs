@@ -5,16 +5,12 @@
 //! own hover fill must be suppressed — the exact double-hover effect the
 //! upstream `:not(:has(..))` rule exists to prevent.
 //!
-//! gpui 0.2.2 cannot express `:has` on a parent and a parent hitbox stays
-//! hovered while a child's is, so the component carries the decision in keyed
-//! state fed by the clear button's own hover listener. These tests drive real
-//! hover coordinates through that listener and read the *rendered decision*
-//! through the trigger's `debug_selector` probe (`…-trigger-suppressed-…`).
-//!
-//! Painted colors are not observable headlessly (`Frame` is `pub(crate)`), so
-//! the painted refinement itself — suppress leaves the resting style, else
-//! the pinned hover token — is pinned by the source-shape unit test inside
-//! `autocomplete.rs`, the same split `chip_deep.rs` documents.
+//! GPUI cannot express `:has` on a parent and a parent hitbox stays hovered
+//! while a child's is, so the component carries the decision in keyed state
+//! fed by the clear button's own hover listener. These tests drive real hover
+//! coordinates through that listener and verify both the rendered suppression
+//! decision (`…-trigger-suppressed-…`) and the painted trigger fill and border
+//! on the headless scene (`harness::painted`).
 //!
 //! GPUI clears debug bounds each frame and recomputes hover after layout,
 //! so the current probe also tracks a stationary pointer when controls move.
@@ -64,19 +60,69 @@ fn same_bounds(a: Bounds<Pixels>, b: Bounds<Pixels>) -> bool {
         && near(a.size.height, b.size.height)
 }
 
+/// The painted trigger quad whose bounds match `target`.
+fn trigger_quad(cx: &mut VisualTestContext, target: Bounds<Pixels>) -> gpui::Quad {
+    let scene = harness::painted(cx);
+    scene
+        .quads
+        .iter()
+        .copied()
+        .find(|q| {
+            same_bounds(scene.bounds(q), target)
+                && q.background.as_solid().is_some_and(|c| c.a > 0.)
+        })
+        .unwrap_or_else(|| {
+            panic!(
+                "the trigger at {target:?} must paint a solid quad\n{}",
+                scene.describe()
+            )
+        })
+}
+
+/// The border colour painted on the trigger box at `target`.
+fn trigger_border(cx: &mut VisualTestContext, target: Bounds<Pixels>) -> gpui::Hsla {
+    let scene = harness::painted(cx);
+    scene
+        .quads
+        .iter()
+        .find(|q| same_bounds(scene.bounds(q), target) && scene.borders(q).iter().any(|w| *w > 0.))
+        .map_or_else(
+            || {
+                panic!(
+                    "the trigger at {target:?} must paint a border quad\n{}",
+                    scene.describe()
+                )
+            },
+            |q| q.border_color,
+        )
+}
+
 /// One suppression cycle against real hover coordinates: resting, onto the
 /// clear button, a repaint under suppression, then back onto the trigger's
-/// value area. Fails against an unsuppressed trigger because the suppressed
-/// decision is never rendered at all.
-fn assert_suppression_cycle(cx: &mut VisualTestContext, base: &str) {
+/// value area. Verifies both the rendered suppression decision and the painted
+/// trigger fill (suppressed stays at `idle_bg`; hovering the trigger outside
+/// clear paints `hover_bg`).
+fn assert_suppression_cycle(cx: &mut VisualTestContext, base: &str, variant: FieldVariant) {
     let suppressed = probe(format!("{base}-trigger-suppressed-true"));
     let unsuppressed = probe(format!("{base}-trigger-suppressed-false"));
     let clear_probe = probe(format!("{base}-clear"));
+    let (idle_bg, hover_bg) = cx.update(|_, cx| {
+        let c = herogpui_theme::ActiveTheme::colors(cx);
+        match variant {
+            FieldVariant::Primary => (c.field.background, c.field.hover()),
+            FieldVariant::Secondary => (c.default.color, c.default.hover()),
+        }
+    });
 
     flush_frame(cx);
     let resting = cx
         .debug_bounds(unsuppressed)
         .expect("the resting frame must render the unsuppressed decision");
+    assert_eq!(
+        trigger_quad(cx, resting).background.as_solid(),
+        Some(idle_bg),
+        "{variant:?}: resting trigger must paint its idle fill"
+    );
     let clear = cx
         .debug_bounds(clear_probe)
         .expect("a selected Autocomplete must render its clear button");
@@ -93,6 +139,11 @@ fn assert_suppression_cycle(cx: &mut VisualTestContext, base: &str) {
         same_bounds(held, resting),
         "the suppressed decision must repaint the same resting trigger box"
     );
+    assert_eq!(
+        trigger_quad(cx, held).background.as_solid(),
+        Some(idle_bg),
+        "{variant:?}: hovering clear must suppress the trigger's hover fill"
+    );
 
     // Resizing moves the clear button away from the stationary pointer.
     cx.simulate_resize(size(px(2400.), px(800.)));
@@ -108,12 +159,16 @@ fn assert_suppression_cycle(cx: &mut VisualTestContext, base: &str) {
 
     cx.simulate_mouse_move(clear_wide.center(), None::<MouseButton>, Modifiers::none());
     flush_frame(cx);
-    assert!(same_bounds(
-        cx.debug_bounds(suppressed)
-            .expect("the new clear position suppresses hover"),
-        wide
-    ));
+    let held_wide = cx
+        .debug_bounds(suppressed)
+        .expect("the new clear position suppresses hover");
+    assert!(same_bounds(held_wide, wide));
     assert!(cx.debug_bounds(unsuppressed).is_none());
+    assert_eq!(
+        trigger_quad(cx, held_wide).background.as_solid(),
+        Some(idle_bg),
+        "{variant:?}: hovering the moved clear button must keep trigger fill at rest"
+    );
 
     cx.simulate_mouse_move(
         point(px(60.), px(18.)),
@@ -126,12 +181,18 @@ fn assert_suppression_cycle(cx: &mut VisualTestContext, base: &str) {
         .expect("leaving clear lifts suppression");
     assert!(same_bounds(lifted, wide));
     assert!(cx.debug_bounds(suppressed).is_none());
+    assert_eq!(
+        trigger_quad(cx, lifted).background.as_solid(),
+        Some(hover_bg),
+        "{variant:?}: hovering the trigger outside clear must paint its hover fill"
+    );
 }
 
 fn open_autocomplete(
     cx: &mut TestAppContext,
     variant: FieldVariant,
 ) -> (&mut VisualTestContext, String) {
+    harness::still();
     let state = cx.new(|cx| InputState::new(cx));
     let base = format!("autocomplete-{}", state.entity_id().as_u64());
     let state_for_view = state;
@@ -150,7 +211,7 @@ fn open_autocomplete(
 #[gpui::test]
 fn hovering_the_clear_button_suppresses_the_primary_trigger_hover(cx: &mut TestAppContext) {
     let (cx, base) = open_autocomplete(cx, FieldVariant::Primary);
-    assert_suppression_cycle(cx, &base);
+    assert_suppression_cycle(cx, &base, FieldVariant::Primary);
 }
 
 #[gpui::test]
@@ -159,7 +220,80 @@ fn hovering_the_clear_button_suppresses_the_secondary_trigger_hover(cx: &mut Tes
     // `&:hover:not(:has(.autocomplete__clear-button:hover))` over
     // `--autocomplete-trigger-bg-hover`.
     let (cx, base) = open_autocomplete(cx, FieldVariant::Secondary);
-    assert_suppression_cycle(cx, &base);
+    assert_suppression_cycle(cx, &base, FieldVariant::Secondary);
+}
+
+#[gpui::test]
+fn hovering_the_clear_button_suppresses_the_trigger_border_hover(cx: &mut TestAppContext) {
+    // With a visible field border, hovering the clear button must suppress both
+    // the trigger's hover fill and its `field.border_hover()` border refinement;
+    // moving onto the trigger outside clear must paint both.
+    let (cx, base) = open_autocomplete(cx, FieldVariant::Primary);
+    let (idle_bg, hover_bg, idle_border, hover_border) = cx.update(|_, cx| {
+        let mut theme = herogpui_theme::Theme::light();
+        theme.layout.field_border_width = px(1.);
+        theme.colors.field.border = gpui::hsla(0.55, 0.7, 0.45, 1.0);
+        let idle_bg = theme.colors.field.background;
+        let hover_bg = theme.colors.field.hover();
+        let idle_border = theme.colors.field.border;
+        let hover_border = theme.colors.field.border_hover();
+        herogpui_theme::ThemeProvider::init_with(theme, cx);
+        herogpui_theme::set_reduce_motion(true, cx);
+        (idle_bg, hover_bg, idle_border, hover_border)
+    });
+    assert_ne!(idle_border, hover_border);
+
+    let suppressed = probe(format!("{base}-trigger-suppressed-true"));
+    let unsuppressed = probe(format!("{base}-trigger-suppressed-false"));
+    let clear_probe = probe(format!("{base}-clear"));
+
+    flush_frame(cx);
+    let resting = cx
+        .debug_bounds(unsuppressed)
+        .expect("resting trigger renders");
+    let clear = cx.debug_bounds(clear_probe).expect("clear button renders");
+
+    let q_rest = trigger_quad(cx, resting);
+    assert_eq!(q_rest.background.as_solid(), Some(idle_bg));
+    assert_eq!(trigger_border(cx, resting), idle_border);
+
+    cx.simulate_mouse_move(clear.center(), None::<MouseButton>, Modifiers::none());
+    flush_frame(cx);
+    let held = cx
+        .debug_bounds(suppressed)
+        .expect("hovering clear suppresses trigger");
+    let q_clear = trigger_quad(cx, held);
+    assert_eq!(
+        q_clear.background.as_solid(),
+        Some(idle_bg),
+        "hovering clear must not paint the trigger hover fill"
+    );
+    assert_eq!(
+        trigger_border(cx, held),
+        idle_border,
+        "hovering clear must not paint `field.border_hover()` on the trigger"
+    );
+
+    cx.simulate_mouse_move(
+        point(px(60.), px(18.)),
+        None::<MouseButton>,
+        Modifiers::none(),
+    );
+    flush_frame(cx);
+    let lifted = cx
+        .debug_bounds(unsuppressed)
+        .expect("moving onto the trigger lifts suppression");
+    let q_hover = trigger_quad(cx, lifted);
+    assert_eq!(
+        q_hover.background.as_solid(),
+        Some(hover_bg),
+        "hovering the trigger outside clear must paint its hover fill"
+    );
+    assert_eq!(
+        trigger_border(cx, lifted),
+        hover_border,
+        "hovering the trigger outside clear must paint `field.border_hover()`"
+    );
 }
 
 /// A real press at `at`: down, a repaint, up, a repaint — so a keyed press
@@ -273,7 +407,7 @@ fn clearing_then_reselecting_does_not_leak_a_stale_suppression(cx: &mut TestAppC
 #[gpui::test]
 fn pressing_the_clear_button_scales_the_visual_to_0_93(cx: &mut TestAppContext) {
     // `.autocomplete__clear-button:active, &[data-pressed="true"]` is
-    // `transform: scale(0.93)`. gpui 0.2.2 cannot scale a div, so the hit box
+    // `transform: scale(0.93)`. GPUI cannot scale a div, so the hit box
     // stays put and a centered visual box carries the scale; both are
     // observable through `debug_bounds`.
     let (cx, base) = open_autocomplete(cx, FieldVariant::Primary);
@@ -551,4 +685,28 @@ fn suppression_is_instance_scoped(cx: &mut TestAppContext) {
         cx.debug_bounds(unsuppressed_a).is_none(),
         "A must only paint its suppressed decision while hovered"
     );
+}
+
+#[gpui::test]
+fn the_clear_button_hovers_the_role_hover_token(cx: &mut TestAppContext) {
+    // `.autocomplete__clear-button:hover` fills `bg-default-hover`, the
+    // role-hover mix -- not the lighter soft-hover wash.
+    let (cx, base) = open_autocomplete(cx, FieldVariant::Primary);
+    let (hover, soft_hover) = cx.update(|_window, cx| {
+        (
+            herogpui_theme::ActiveTheme::colors(cx).default.hover(),
+            herogpui_theme::ActiveTheme::colors(cx).default.soft_hover(),
+        )
+    });
+    flush_frame(cx);
+    let clear = cx
+        .debug_bounds(probe(format!("{base}-clear-visual")))
+        .expect("a selected Autocomplete renders its clear button")
+        .center();
+    let rest = harness::painted(cx).solids();
+    assert!(!harness::has_color(&rest, hover), "nothing hovers at rest");
+    cx.simulate_mouse_move(clear, None::<MouseButton>, Modifiers::none());
+    let hovered = harness::painted(cx).solids();
+    assert!(harness::has_color(&hovered, hover));
+    assert!(!harness::has_color(&hovered, soft_hover));
 }

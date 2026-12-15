@@ -47,7 +47,7 @@ use harness::{click, events, open_host, press};
 /// reads it. The grid took an id this wave, so a derived (column, row) would
 /// silently miss if the path nested; the selector is the cell's own id.
 fn click_cal_day(cx: &mut VisualTestContext, entity_id: u64, year: i32, month: u32, day: u32) {
-    let key = format!(r#"NamedInteger("cal", {entity_id})-{year}-{month}-d{day}"#);
+    let key = format!(r#"cal-{entity_id}-{year}-{month}-d{day}"#);
     let bounds = cx
         .debug_bounds(Box::leak(key.into_boxed_str()))
         .unwrap_or_else(|| panic!("missing calendar cell {year}-{month}-{day}"));

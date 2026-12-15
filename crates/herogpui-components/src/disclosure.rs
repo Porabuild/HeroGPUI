@@ -421,4 +421,29 @@ impl RenderOnce for DisclosureGroup {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `.disclosure__indicator` turns 180 degrees over the bare 250ms
+    /// transition (Tailwind's default curve), open when expanded. The glyph
+    /// is an `svg()` the test platform does not draw, so the turn is read
+    /// from what the shared helper was asked to run.
+    #[gpui::test]
+    fn the_indicator_turns_half_a_circle_over_250ms(cx: &mut gpui::TestAppContext) {
+        for open in [false, true] {
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                Disclosure::new("d", "Title")
+                    .default_expanded(open)
+                    .into_any_element()
+            });
+            let turn = rendered.indicator("indicator");
+            assert_eq!(turn.duration_ms, 250);
+            assert_eq!(turn.angle, std::f32::consts::PI);
+            assert!(!turn.ease_out, "Tailwind's default curve");
+            assert_eq!(turn.expanded, open);
+        }
+    }
+}
+
 crate::util::impl_component_styled!(Disclosure, DisclosureGroup);

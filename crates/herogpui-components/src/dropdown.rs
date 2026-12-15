@@ -659,13 +659,12 @@ impl RenderOnce for Menu {
         // `ElementId` (`{id}-sub-{key}`), which is also the id the child menu
         // renders under. `use_keyed_state` takes `cx` mutably, so it precedes
         // everything that borrows the theme.
-        let submenu_state =
-            window.use_keyed_state(element_id::scoped(&base_id, "submenu"), cx, |_, _| {
-                None::<gpui::ElementId>
-            });
+        let submenu_state = element_id::keyed_state(window, cx, &base_id, "submenu", |_, _| {
+            None::<gpui::ElementId>
+        });
         let mut submenu_open = submenu_state.read(cx).clone();
         let submenu_focus =
-            window.use_keyed_state(element_id::scoped(&base_id, "submenu-focus"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &base_id, "submenu-focus", |_, _| {
                 None::<crate::list_core::OpenFocus>
             });
         // The open strategy the trigger left for this open, if any: `Some` is
@@ -691,12 +690,11 @@ impl RenderOnce for Menu {
         // The keyboard's own state: which row it is on, the handle that receives
         // the keys, and the letters typed so far.
         let focus_handle = self.focus_handle.clone().unwrap_or_else(|| {
-            window
-                .use_keyed_state(element_id::scoped(&base_id, "focus"), cx, |_, cx| {
-                    cx.focus_handle().tab_stop(true)
-                })
-                .read(cx)
-                .clone()
+            element_id::keyed_state(window, cx, &base_id, "focus", |_, cx| {
+                cx.focus_handle().tab_stop(true)
+            })
+            .read(cx)
+            .clone()
         });
         // The keyboard's cursor is the shared list core's keyed cursor: it
         // holds the focused item's *key*, so it follows the item across a
@@ -706,10 +704,9 @@ impl RenderOnce for Menu {
         // `.dropdown__popover` is `overflow-y-auto`, and React Aria keeps the
         // focused row in view. `use_keyed_state` takes `cx` mutably, so the
         // handle precedes the theme.
-        let menu_scroll =
-            window.use_keyed_state(element_id::scoped(&base_id, "scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            });
+        let menu_scroll = element_id::keyed_state(window, cx, &base_id, "scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        });
         let menu_scroll_now = menu_scroll.read(cx).clone();
         // The menu does not wrap its arrows and pages to the enabled ends;
         // its letters typeahead through the shared buffer.
@@ -752,7 +749,7 @@ impl RenderOnce for Menu {
         // hands the focus back to the trigger -- is keyboard-driven again.
         let autofocus = element_id::scoped(&base_id, "autofocus");
         if self.exiting {
-            let done = window.use_keyed_state(autofocus, cx, |_, _| false);
+            let done = element_id::own_state(window, cx, &autofocus, |_, _| false);
             done.update(cx, |d, _| *d = false);
             // A trigger toggle or a controlled close shuts the menu without
             // running `dismiss`, so an open child would paint full-size
@@ -859,12 +856,11 @@ impl RenderOnce for Menu {
             .iter()
             .map(|item| match item {
                 MenuItem::Item { key, submenu, .. } if !submenu.is_empty() => {
-                    Some(window.use_keyed_state(
-                        element_id::scoped(
-                            &element_id::scoped(&element_id::scoped(&base_id, "item"), key.clone()),
-                            "bounds",
-                        ),
+                    Some(element_id::keyed_state(
+                        window,
                         cx,
+                        &element_id::scoped(&element_id::scoped(&base_id, "item"), key.clone()),
+                        "bounds",
                         |_, _| None::<Bounds<Pixels>>,
                     ))
                 }
@@ -1730,10 +1726,12 @@ impl RenderOnce for Menu {
             panel,
             &base_id,
             zoom,
-            !self.exiting,
-            crate::anim::Motion::POPOVER_IN,
-            crate::anim::Motion::LIST_OUT,
-            !self.animate_entry,
+            crate::anim::ReversibleZoom {
+                open: !self.exiting,
+                enter: crate::anim::Motion::POPOVER_IN,
+                exit: crate::anim::Motion::LIST_OUT,
+                instant_entry: !self.animate_entry,
+            },
             window,
             cx,
         );
@@ -2206,34 +2204,28 @@ impl RenderOnce for Dropdown {
             is_open,
             !cx.reduce_motion(),
         );
-        let focus_first = window.use_keyed_state(
-            element_id::scoped(&wrap_base_id, "focus-first"),
-            cx,
-            |_, _| None::<crate::list_core::OpenFocus>,
-        );
+        let focus_first =
+            element_id::keyed_state(window, cx, &wrap_base_id, "focus-first", |_, _| {
+                None::<crate::list_core::OpenFocus>
+            });
 
         // `trigger="longPress"` needs to know whether the button is still down
         // when the timer fires, so the press is a piece of state rather than a
         // local.
-        let holding =
-            window.use_keyed_state(element_id::scoped(&wrap_base_id, "holding"), cx, |_, _| {
-                false
-            });
+        let holding = element_id::keyed_state(window, cx, &wrap_base_id, "holding", |_, _| false);
 
         // Keep a non-tab-stop fallback for custom triggers with no focusable child.
-        let trigger_focus = window.use_keyed_state(
-            element_id::scoped(&wrap_base_id, "trigger-focus"),
-            cx,
-            |_, cx| cx.focus_handle(),
-        );
+        let trigger_focus =
+            element_id::keyed_state(window, cx, &wrap_base_id, "trigger-focus", |_, cx| {
+                cx.focus_handle()
+            });
         let trigger_handle = trigger_focus.read(cx).clone();
         // Capture the actual opening button before Menu takes focus. Focusing
         // only its wrapper loses the button's focus ring and accessible focus.
         // Never borrow an unrelated control on a programmatic open.
-        let opener =
-            window.use_keyed_state(element_id::scoped(&wrap_base_id, "opener"), cx, |_, _| {
-                None::<gpui::WeakFocusHandle>
-            });
+        let opener = element_id::keyed_state(window, cx, &wrap_base_id, "opener", |_, _| {
+            None::<gpui::WeakFocusHandle>
+        });
         if !is_open {
             if opener.read(cx).is_some() {
                 opener.update(cx, |saved, _| *saved = None);
@@ -2243,12 +2235,10 @@ impl RenderOnce for Dropdown {
                 opener.update(cx, |saved, _| *saved = Some(child.downgrade()));
             }
         }
-        let anchor_bounds = window
-            .use_keyed_state(
-                element_id::scoped(&wrap_base_id, "anchor-bounds"),
-                cx,
-                |_, _| std::rc::Rc::new(std::cell::Cell::new(None::<Bounds<Pixels>>)),
-            )
+        let anchor_bounds =
+            element_id::keyed_state(window, cx, &wrap_base_id, "anchor-bounds", |_, _| {
+                std::rc::Rc::new(std::cell::Cell::new(None::<Bounds<Pixels>>))
+            })
             .read(cx)
             .clone();
         let mut trigger_wrap = gpui::div()
@@ -2519,31 +2509,104 @@ impl RenderOnce for Dropdown {
     }
 }
 
-// The pinned `.menu-item:hover` fills with `bg-default`, the full token.
-// `soft()` is a lighter wash that looks plausible on screen, so the check is
-// mechanical.
+// The pinned `.menu-item:hover` fills with `bg-default`, the full token, and
+// honours `.row_hover_bg(...)` when set; observed directly through painted
+// quads on a rendered `Menu`.
 #[cfg(test)]
 mod hover_tokens {
-    #[test]
-    fn menu_rows_hover_the_full_default() {
-        // Scan the implementation only.
-        let source = include_str!("dropdown.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    use std::{cell::RefCell, rc::Rc};
+
+    use super::*;
+    use crate::test_probe::{painted_quads, paints_fill, render_in};
+
+    fn render_menu_and_hover_first_row(
+        cx: &mut gpui::TestAppContext,
+        id: &'static str,
+        override_bg: Option<gpui::Hsla>,
+    ) -> (Vec<gpui::Quad>, Vec<gpui::Quad>, gpui::Hsla, gpui::Hsla) {
+        cx.update(|cx| {
+            if !cx.has_global::<herogpui_theme::ThemeProvider>() {
+                herogpui_theme::ThemeProvider::init(cx);
+            }
+            herogpui_theme::set_reduce_motion(true, cx);
+        });
+        let row_bounds: Rc<RefCell<Option<Bounds<Pixels>>>> = Rc::default();
+        let sink = row_bounds.clone();
+        let (_, vcx) = render_in(cx, move |_, _| {
+            let sink = sink.clone();
+            let mut menu = Menu::new(
+                id,
+                vec![MenuItem::new("a", "Alpha"), MenuItem::new("b", "Beta")],
+            )
+            .item_content(move |key, _| {
+                if key == "a" {
+                    let sink = sink.clone();
+                    gpui::canvas(
+                        move |bounds, _, _| {
+                            *sink.borrow_mut() = Some(bounds);
+                        },
+                        |_, _, _, _| {},
+                    )
+                    .w_full()
+                    .h(px(20.))
+                    .into_any_element()
+                } else {
+                    gpui::div().child(key.clone()).into_any_element()
+                }
+            });
+            if let Some(bg) = override_bg {
+                menu = menu.row_hover_bg(bg);
+            }
+            menu.into_any_element()
+        });
+
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        let idle = painted_quads(vcx);
+        let bounds = row_bounds
+            .borrow()
+            .expect("the first menu row must be laid out");
+        vcx.simulate_mouse_move(bounds.center(), None, gpui::Modifiers::none());
+        let hovered = painted_quads(vcx);
+        let (default_color, default_soft) =
+            vcx.update(|_, cx| (cx.colors().default.color, cx.colors().default.soft()));
+        (idle, hovered, default_color, default_soft)
+    }
+
+    #[gpui::test]
+    fn menu_rows_hover_the_full_default(cx: &mut gpui::TestAppContext) {
+        let (idle, hovered, default_color, default_soft) =
+            render_menu_and_hover_first_row(cx, "menu-default", None);
         assert!(
-            source
-                .contains("let row_hover_bg = self.row_hover_bg.unwrap_or(colors.default.color);"),
-            "menu rows must default to the full `bg-default` and honor the \
-             named override (pinned `.menu-item:hover`)"
+            !paints_fill(&idle, default_color),
+            "an unhovered menu row must not paint the hover fill"
         );
         assert!(
-            source.contains("row = row.hover(move |s| s.bg(row_hover_bg));"),
-            "the row hover must consume the resolved fill"
+            paints_fill(&hovered, default_color),
+            "hovering a menu row must fill with the full `bg-default` token"
         );
         assert!(
-            !source.contains("colors.default.soft()"),
-            "no menu surface may hover a soft token"
+            !paints_fill(&hovered, default_soft),
+            "no menu row may hover the soft wash token"
+        );
+
+        let custom = gpui::hsla(0.8, 0.7, 0.5, 1.0);
+        let (idle_custom, hovered_custom, default_color, _) =
+            render_menu_and_hover_first_row(cx, "menu-custom", Some(custom));
+        assert!(
+            !paints_fill(&idle_custom, custom),
+            "an unhovered menu row must not paint its custom hover fill"
+        );
+        assert!(
+            paints_fill(&hovered_custom, custom),
+            "hovering a menu row must honour `row_hover_bg`"
+        );
+        assert!(
+            !paints_fill(&hovered_custom, default_color),
+            "a custom `row_hover_bg` must replace the default hover fill"
         );
     }
 }

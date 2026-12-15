@@ -240,9 +240,7 @@ fn virtual_select_gap_reveals_and_selects_the_final_row(cx: &mut TestAppContext)
     let last = cx
         .debug_bounds("long-gap-79")
         .expect("the final row must be revealed");
-    let panel = cx
-        .debug_bounds("select-list-Name(\"long-gap\")-panel")
-        .unwrap();
+    let panel = cx.debug_bounds("select-list-long-gap-panel").unwrap();
     assert!(last.top() >= panel.top() && last.bottom() <= panel.bottom());
     harness::click(cx, f32::from(last.center().x), f32::from(last.center().y));
     assert_eq!(&*selected.borrow(), &[Some("79".into())]);
@@ -268,10 +266,8 @@ fn icon_select_popover_respects_minimum_width_and_centred_placement(cx: &mut Tes
             )
             .into_any_element()
     });
-    let panel = cx
-        .debug_bounds("select-list-Name(\"narrow\")-panel")
-        .unwrap();
-    let trigger = cx.debug_bounds("select-trigger-Name(\"narrow\")").unwrap();
+    let panel = cx.debug_bounds("select-list-narrow-panel").unwrap();
+    let trigger = cx.debug_bounds("select-trigger-narrow").unwrap();
     assert_eq!(panel.size.width, px(64.));
     assert!((f32::from(panel.center().x - trigger.center().x)).abs() < 0.01);
 }

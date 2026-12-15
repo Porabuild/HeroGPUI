@@ -29,9 +29,77 @@ def manifest(path):
         return tomllib.load(source)
 
 
+def read_lf(path):
+    """File bytes with CRLF folded to LF, so comparisons do not depend on the
+    checkout's line-ending settings (Windows `core.autocrlf` yields CRLF)."""
+    return path.read_bytes().replace(b"\r\n", b"\n")
+
+
+def contains_license(notice, license_text):
+    """True when `notice` embeds `license_text`, ignoring line endings and
+    surrounding whitespace."""
+    needle = license_text.replace(b"\r\n", b"\n").strip()
+    return bool(needle) and needle in notice.replace(b"\r\n", b"\n")
+
+
 def inherited(package, key):
     value = package.get(key)
     return isinstance(value, dict) and value.get("workspace") is True
+
+
+SKILL = ROOT / "skills/herogpui/SKILL.md"
+
+
+def skill_version_errors(skill_text, package_version):
+    """The agent skill advertises the release it documents: its frontmatter
+    `version` must equal `[workspace.package].version`."""
+    match = re.match(r"---\r?\n(.*?)\r?\n---\r?\n", skill_text, re.S)
+    if match is None:
+        return ["skills/herogpui/SKILL.md has no YAML frontmatter"], None
+    found = re.search(r'(?m)^\s+version:\s*"?([^"\s]+)"?\s*$', match.group(1))
+    if found is None:
+        return ["skills/herogpui/SKILL.md frontmatter has no metadata version"], None
+    if found.group(1) != package_version:
+        return [
+            f"skills/herogpui/SKILL.md version {found.group(1)!r} differs from "
+            f"[workspace.package] version {package_version!r}"
+        ], found.group(1)
+    return [], found.group(1)
+
+
+def self_test():
+    """Prove the SKILL.md version check fails on bad input."""
+    good = '---\nname: x\nmetadata:\n  version: "1.2.3"\n---\nbody\n'
+    cases = {
+        "matching version": (good, "1.2.3", False),
+        "stale version": (good, "1.2.4", True),
+        "no frontmatter": ("body\n", "1.2.3", True),
+        "no version key": ("---\nname: x\n---\nbody\n", "1.2.3", True),
+    }
+    failures = [
+        name for name, (text, version, should_fail) in cases.items()
+        if bool(skill_version_errors(text, version)[0]) != should_fail
+    ]
+    # NOTICE matching must not depend on the checkout's line endings.
+    lic = b"Copyright (c) 2022 YANDEX LLC\nPermission is hereby granted\n"
+    notice_cases = {
+        "notice LF contains license": (b"head\n" + lic + b"tail\n", lic, True),
+        "notice CRLF contains LF license": (
+            (b"head\n" + lic + b"tail\n").replace(b"\n", b"\r\n"), lic, True),
+        "notice LF contains CRLF license": (
+            b"head\n" + lic, lic.replace(b"\n", b"\r\n"), True),
+        "notice CRLF without license": (b"head\r\nother\r\n", lic, False),
+        "empty license never matches": (b"head\n", b"\r\n", False),
+    }
+    failures += [
+        name for name, (notice, text, expected) in notice_cases.items()
+        if contains_license(notice, text) != expected
+    ]
+    cases = {**cases, **notice_cases}
+    for name in failures:
+        print(f"! self-test: {name} misjudged")
+    print("self-test FAIL" if failures else f"self-test PASS: {len(cases)} cases")
+    return int(bool(failures))
 
 
 def main():
@@ -153,7 +221,7 @@ def main():
     site_copy = ROOT / "web/public/LICENSE-lucide.txt"
     if not lucide.is_file():
         errors.append("herogpui-components: assets/lucide/LICENSE is missing")
-    elif not site_copy.is_file() or site_copy.read_bytes() != lucide.read_bytes():
+    elif not site_copy.is_file() or read_lf(site_copy) != read_lf(lucide):
         errors.append("web/public/LICENSE-lucide.txt is not a copy of the Lucide license")
 
     components = manifest(PACKAGES["herogpui-components"] / "Cargo.toml")
@@ -187,16 +255,16 @@ def main():
     if "LICENSE-lucide" not in release:
         errors.append("release workflow does not attach the Lucide license")
     gravity = ROOT / "web/public/LICENSE-gravity-ui.txt"
-    if not gravity.is_file() or b"Copyright (c) 2022 YANDEX LLC" not in gravity.read_bytes():
+    if not gravity.is_file() or b"Copyright (c) 2022 YANDEX LLC" not in read_lf(gravity):
         errors.append("website is missing the Gravity UI license")
     else:
         for directory in (ROOT, PACKAGES["herogpui-gallery"]):
             notice = directory / "NOTICE"
-            if not notice.is_file() or gravity.read_bytes().strip() not in notice.read_bytes():
+            if not notice.is_file() or not contains_license(notice.read_bytes(), gravity.read_bytes()):
                 errors.append(f"{directory}: NOTICE must include the Gravity UI license")
     fonts = PACKAGES["herogpui-gallery"] / "assets/fonts/OFL.txt"
     web_fonts = ROOT / "web/public/LICENSE-fonts.txt"
-    if not fonts.is_file() or not web_fonts.is_file() or fonts.read_bytes() != web_fonts.read_bytes():
+    if not fonts.is_file() or not web_fonts.is_file() or read_lf(fonts) != read_lf(web_fonts):
         errors.append("gallery and website must ship the same font license")
     if "gallery/assets/fonts/OFL.txt" not in release:
         errors.append("release workflow does not attach the font license")
@@ -317,7 +385,13 @@ def main():
                     "GPUI so herogpui is the only dependency a consumer adds"
                 )
 
+    skill_errors, skill_version = skill_version_errors(
+        SKILL.read_text(encoding="utf-8"), shared["version"]
+    )
+    errors.extend(skill_errors)
+
     print(f"source packages      : {len(PACKAGES)}")
+    print(f"skill version        : {skill_version} (workspace {shared['version']})")
     print(f"library install      : {registry_dep} (the only dependency)")
     print(f"facade features      : {' '.join(sorted(facade_features))}")
     print(f"msrv                 : {msrv} (toolchain pin {channel or 'missing'})")
@@ -330,4 +404,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--self-test" in sys.argv[1:]:
+        sys.exit(self_test())
     sys.exit(main())

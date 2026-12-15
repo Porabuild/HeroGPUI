@@ -455,14 +455,12 @@ impl RenderOnce for TagGroup {
         // precede the theme.
         let group_focus =
             crate::util::tab_stop_handle(element_id::scoped(&self.id, "focus"), window, cx);
-        let cursor =
-            window.use_keyed_state(element_id::scoped(&self.id, "cursor"), cx, |_, _| 0usize);
+        let cursor = element_id::keyed_state(window, cx, &self.id, "cursor", |_, _| 0usize);
         // The Shift-range anchor lives beside the cursor, keyed off the same
         // instance id so two groups never share an anchor.
-        let selection_range =
-            window.use_keyed_state(element_id::scoped(&self.id, "range"), cx, |_, _| {
-                TagSelectionRange::default()
-            });
+        let selection_range = element_id::keyed_state(window, cx, &self.id, "range", |_, _| {
+            TagSelectionRange::default()
+        });
         let (selected_keys, selection_own) = crate::util::controlled(
             window,
             cx,
@@ -701,10 +699,10 @@ impl RenderOnce for TagGroup {
                 // render-prop state, and the child inherits the same radius so
                 // a mid-transition frame cannot leak square corners.
                 if let Some(slot) = interaction.get(index) {
-                    chip = crate::anim::hover_fade_with_duration_and_easing(
+                    chip = crate::anim::hover_fade(
                         chip,
                         element_id::scoped(&element_id::indexed(&self.id, "tag", index), "fade"),
-                        (
+                        crate::anim::HoverFadeSpec::new((
                             if selected {
                                 colors.accent.soft()
                             } else {
@@ -714,12 +712,11 @@ impl RenderOnce for TagGroup {
                                 }
                             },
                             hover,
-                        ),
-                        Some(slot),
-                        None,
+                        ))
+                        .interaction(Some(slot))
+                        .duration_ms(100)
+                        .easing(crate::anim::HoverFadeEasing::EaseSmooth),
                         move |fill| fill.rounded(tag_radius),
-                        Some(100),
-                        crate::anim::HoverFadeEasing::EaseSmooth,
                         window,
                         cx,
                     );

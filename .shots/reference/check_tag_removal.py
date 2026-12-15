@@ -15,7 +15,7 @@ ACTIONS = ('move:-1,-1 exit wait:50 move:339,384 wait:50 down:339,384 '
 def check(native, trace):
     folder = native.with_suffix('.frames')
     capture = read(native.with_suffix('.json'))
-    job = plan(capture, (folder / 'frames.csv').read_text())
+    job = plan(capture, (folder / 'frames.csv').read_text(encoding='utf-8'))
     recorded = read(trace / 'plan.json')
     browser = read(trace / 'browser.json')
     if (any(recorded[k] != v for k, v in job.items())

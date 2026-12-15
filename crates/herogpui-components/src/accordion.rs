@@ -484,12 +484,14 @@ impl RenderOnce for Accordion {
                 // the bottom pair (an open last item's panel continues below
                 // it, and open rows never hover). The Default variant paints
                 // no card, so its fills stay square like everything else.
-                header = crate::anim::hover_fade_with_duration(
+                header = crate::anim::hover_fade(
                     header.cursor(crate::util::interactive_cursor(cx)),
                     element_id::scoped(&element_id::scoped(&id, item.key.clone()), "hover-fade"),
-                    (idle_bg, if is_open { idle_bg } else { hover_bg }),
-                    None,
-                    None,
+                    crate::anim::HoverFadeSpec::new((
+                        idle_bg,
+                        if is_open { idle_bg } else { hover_bg },
+                    ))
+                    .duration_ms(crate::anim::ACCORDION_TRIGGER_HOVER_MS),
                     |fill| {
                         fill.when(surface && first, |fill| {
                             fill.rounded_tl(surface_radius).rounded_tr(surface_radius)
@@ -498,7 +500,6 @@ impl RenderOnce for Accordion {
                             fill.rounded_bl(surface_radius).rounded_br(surface_radius)
                         })
                     },
-                    Some(crate::anim::ACCORDION_TRIGGER_HOVER_MS),
                     window,
                     cx,
                 );
@@ -733,38 +734,62 @@ mod tests {
         assert!(next_expanded(&set(&["a"]), &SharedString::from("a"), false).is_empty());
     }
 
+    /// `.accordion__indicator` is one down-chevron that the expanded rule turns
+    /// 180 degrees over 250ms on Tailwind's default curve.
+    #[gpui::test]
+    fn the_indicator_turns_half_a_circle_over_250ms(cx: &mut gpui::TestAppContext) {
+        for open in [false, true] {
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                let accordion = Accordion::new(vec![AccordionItem::new("a", "Row")]);
+                if open {
+                    accordion.default_expanded("a")
+                } else {
+                    accordion
+                }
+                .into_any_element()
+            });
+            let turn = rendered.indicators.last().expect("the item's indicator");
+            assert_eq!(turn.duration_ms, 250);
+            assert_eq!(turn.angle, std::f32::consts::PI);
+            assert!(!turn.ease_out, "Tailwind's default curve");
+            assert_eq!(turn.expanded, open);
+        }
+    }
+
     // The pinned default trigger hover is
     // `color-mix(in oklab, var(--foreground) 3%, transparent 90%)` -- whose
     // weights normalise to 3/93 -- and `.accordion--surface` overrides it
-    // with the full `bg-default`. `soft()` is a lighter, wrong token, so the
-    // check is mechanical.
-    #[test]
-    fn the_trigger_hover_uses_the_exact_pinned_tokens() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = include_str!("accordion.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("herogpui_core::soft_mix(colors.foreground, 3.0 / 93.0)"),
-            "the default trigger must hover the 3/93 foreground wash \
-             (pinned `color-mix(in oklab, var(--foreground) 3%, transparent 90%)`)"
-        );
-        assert!(
-            source.contains("AccordionVariant::Surface => colors.default.color"),
-            "the surface trigger must hover the full `bg-default` \
-             (pinned `.accordion--surface .accordion__trigger:hover`)"
-        );
-        assert!(
-            !source.contains("colors.default.soft()"),
-            "no accordion trigger may hover a soft token"
-        );
-        assert!(
-            source.contains("crate::anim::hover_fade_with_duration(")
-                && source.contains("ACCORDION_TRIGGER_HOVER_MS"),
-            "the trigger wash must use the shared 150ms hover transition"
-        );
+    // with the full `bg-default`. Both wash over the same 150ms ease the
+    // trigger's stylesheet declares. Observed through the fade the rendered
+    // trigger actually requests.
+    #[gpui::test]
+    fn the_trigger_hover_uses_the_exact_pinned_tokens(cx: &mut gpui::TestAppContext) {
+        use herogpui_theme::ActiveTheme as _;
+
+        for variant in [AccordionVariant::Default, AccordionVariant::Surface] {
+            let rendered = crate::test_probe::render(cx, move |_, _| {
+                Accordion::new(vec![AccordionItem::new("a", "Closed row")])
+                    .variant(variant)
+                    .into_any_element()
+            });
+            let fade = rendered.fade("hover-fade");
+            let colors = cx.update(|cx| cx.colors().clone());
+            let expected = match variant {
+                AccordionVariant::Default => herogpui_core::soft_mix(colors.foreground, 3.0 / 93.0),
+                AccordionVariant::Surface => colors.default.color,
+            };
+            assert_eq!(fade.hovered, expected, "{variant:?} hover wash");
+            assert_ne!(
+                fade.hovered,
+                colors.default.soft(),
+                "no accordion trigger may hover a soft token"
+            );
+            assert_eq!(
+                fade.duration_ms,
+                Some(crate::anim::ACCORDION_TRIGGER_HOVER_MS),
+                "the trigger wash uses the shared 150ms hover transition"
+            );
+        }
     }
 }
 

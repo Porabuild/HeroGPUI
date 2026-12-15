@@ -3032,16 +3032,16 @@ fn select_value_render_props_flip_placeholder_with_a_pick(cx: &mut TestAppContex
     // Pick row 2 (Gamma), centre y = 66 + 2*36 = 138.
     eprintln!(
         "DEBUG before {:?} {:?} {:?}",
-        cx.debug_bounds("select-list-Name(\"sel-ph\")-opt-0"),
-        cx.debug_bounds("select-list-Name(\"sel-ph\")-opt-1"),
-        cx.debug_bounds("select-list-Name(\"sel-ph\")-opt-2")
+        cx.debug_bounds("select-list-sel-ph-opt-0"),
+        cx.debug_bounds("select-list-sel-ph-opt-1"),
+        cx.debug_bounds("select-list-sel-ph-opt-2")
     );
     click(cx, 60., 18.);
     eprintln!(
         "DEBUG after {:?} {:?} {:?}",
-        cx.debug_bounds("select-list-Name(\"sel-ph\")-opt-0"),
-        cx.debug_bounds("select-list-Name(\"sel-ph\")-opt-1"),
-        cx.debug_bounds("select-list-Name(\"sel-ph\")-opt-2")
+        cx.debug_bounds("select-list-sel-ph-opt-0"),
+        cx.debug_bounds("select-list-sel-ph-opt-1"),
+        cx.debug_bounds("select-list-sel-ph-opt-2")
     );
     click(cx, 60., 138.);
     assert_eq!(picked.borrow().as_slice(), ["Some(\"Gamma\")"]);
@@ -4118,10 +4118,10 @@ fn select_panel_flips_above_and_keeps_every_row_reachable(cx: &mut TestAppContex
     assert_eq!(opens.borrow().as_slice(), ["true"]);
 
     let trigger = cx
-        .debug_bounds("select-trigger-Name(\"sel-vp\")")
+        .debug_bounds("select-trigger-sel-vp")
         .expect("the trigger must be laid out");
     let panel = cx
-        .debug_bounds("select-list-Name(\"sel-vp\")-panel")
+        .debug_bounds("select-list-sel-vp-panel")
         .expect("the open panel must be laid out");
 
     // The natural list (~444px) fits nowhere below the trigger, so the panel
@@ -4157,7 +4157,7 @@ fn select_panel_flips_above_and_keeps_every_row_reachable(cx: &mut TestAppContex
 
     // The last row starts below the capped panel; scrolling the panel must
     // bring it into view and keep it clickable without moving the page.
-    let last_selector = "select-list-Name(\"sel-vp\")-opt-11";
+    let last_selector = "select-list-sel-vp-opt-11";
     let hidden = cx
         .debug_bounds(last_selector)
         .expect("rows must be laid out");
@@ -4166,7 +4166,7 @@ fn select_panel_flips_above_and_keeps_every_row_reachable(cx: &mut TestAppContex
         "the last row must start out of view in a capped panel: row={hidden:?} panel={panel:?}"
     );
     let trigger_before = cx
-        .debug_bounds("select-trigger-Name(\"sel-vp\")")
+        .debug_bounds("select-trigger-sel-vp")
         .expect("the trigger must be laid out");
     for _ in 0..3 {
         cx.simulate_event(gpui::ScrollEvent {
@@ -4180,7 +4180,7 @@ fn select_panel_flips_above_and_keeps_every_row_reachable(cx: &mut TestAppContex
         cx.run_until_parked();
     }
     let panel = cx
-        .debug_bounds("select-list-Name(\"sel-vp\")-panel")
+        .debug_bounds("select-list-sel-vp-panel")
         .expect("the open panel must be laid out");
     let last = cx
         .debug_bounds(last_selector)
@@ -4196,7 +4196,7 @@ fn select_panel_flips_above_and_keeps_every_row_reachable(cx: &mut TestAppContex
         "scrolling the popup must not move the page"
     );
     let trigger_after = cx
-        .debug_bounds("select-trigger-Name(\"sel-vp\")")
+        .debug_bounds("select-trigger-sel-vp")
         .expect("the trigger must be laid out");
     assert_eq!(
         trigger_after.origin, trigger_before.origin,
@@ -4254,10 +4254,10 @@ fn select_virtual_panel_flips_caps_and_tracks_resize(cx: &mut TestAppContext) {
     assert_eq!(opens.borrow().as_slice(), ["true"]);
 
     let trigger = cx
-        .debug_bounds("select-trigger-Name(\"sel-vv\")")
+        .debug_bounds("select-trigger-sel-vv")
         .expect("the trigger must be laid out");
     let panel = cx
-        .debug_bounds("select-list-Name(\"sel-vv\")-panel")
+        .debug_bounds("select-list-sel-vv-panel")
         .expect("the open panel must be laid out");
 
     // A 200-row virtual list never fits uncapped: it flips above and caps at
@@ -4280,10 +4280,10 @@ fn select_virtual_panel_flips_caps_and_tracks_resize(cx: &mut TestAppContext) {
     // trigger now has the most room, so it flips back and stays inset.
     settle_select(cx, 640., 1100.);
     let trigger = cx
-        .debug_bounds("select-trigger-Name(\"sel-vv\")")
+        .debug_bounds("select-trigger-sel-vv")
         .expect("the trigger must be laid out");
     let panel = cx
-        .debug_bounds("select-list-Name(\"sel-vv\")-panel")
+        .debug_bounds("select-list-sel-vv-panel")
         .expect("the open panel must be laid out");
     assert!(
         near_px(panel.top(), f32::from(trigger.bottom()) + 8.),
@@ -4298,7 +4298,7 @@ fn select_virtual_panel_flips_caps_and_tracks_resize(cx: &mut TestAppContext) {
     // the popup must not move the page, and clicking the revealed row picks
     // it and closes the panel.
     let trigger_before = cx
-        .debug_bounds("select-trigger-Name(\"sel-vv\")")
+        .debug_bounds("select-trigger-sel-vv")
         .expect("the trigger must be laid out");
     for _ in 0..10 {
         cx.simulate_event(gpui::ScrollEvent {
@@ -4312,10 +4312,10 @@ fn select_virtual_panel_flips_caps_and_tracks_resize(cx: &mut TestAppContext) {
         cx.run_until_parked();
     }
     let panel = cx
-        .debug_bounds("select-list-Name(\"sel-vv\")-panel")
+        .debug_bounds("select-list-sel-vv-panel")
         .expect("the open panel must be laid out");
     let last = cx
-        .debug_bounds("select-list-Name(\"sel-vv\")-opt-199")
+        .debug_bounds("select-list-sel-vv-opt-199")
         .expect("rows must be laid out");
     assert!(
         f32::from(last.top()) >= f32::from(panel.top()) - 1.5
@@ -4328,7 +4328,7 @@ fn select_virtual_panel_flips_caps_and_tracks_resize(cx: &mut TestAppContext) {
         "scrolling the virtual popup must not move the page"
     );
     let trigger_after = cx
-        .debug_bounds("select-trigger-Name(\"sel-vv\")")
+        .debug_bounds("select-trigger-sel-vv")
         .expect("the trigger must be laid out");
     assert_eq!(
         trigger_after.origin, trigger_before.origin,
@@ -4346,10 +4346,10 @@ fn select_virtual_panel_flips_caps_and_tracks_resize(cx: &mut TestAppContext) {
     press(cx, "end");
     flush_frame(cx);
     let panel = cx
-        .debug_bounds("select-list-Name(\"sel-vv\")-panel")
+        .debug_bounds("select-list-sel-vv-panel")
         .expect("the open panel must be laid out");
     let last = cx
-        .debug_bounds("select-list-Name(\"sel-vv\")-opt-199")
+        .debug_bounds("select-list-sel-vv-opt-199")
         .expect("rows must be laid out");
     assert!(
         f32::from(last.top()) >= f32::from(panel.top()) - 1.5
@@ -4393,14 +4393,14 @@ fn select_panel_anchors_to_the_trigger_and_dismisses_with_escape(cx: &mut TestAp
     // bounds, not to the label-to-description wrapper root. Three rows fit
     // below, so the preferred side stays below with RAC's 8px gap.
     let trigger = cx
-        .debug_bounds("select-trigger-Name(\"sel-vl\")")
+        .debug_bounds("select-trigger-sel-vl")
         .expect("the trigger must be laid out");
     click(cx, 200., f32::from(trigger.center().y));
     settle_select(cx, 640., 480.);
     assert_eq!(opens.borrow().as_slice(), ["true"]);
 
     let panel = cx
-        .debug_bounds("select-list-Name(\"sel-vl\")-panel")
+        .debug_bounds("select-list-sel-vl-panel")
         .expect("the open panel must be laid out");
     assert!(
         near_px(panel.top(), f32::from(trigger.bottom()) + 8.),
@@ -4414,7 +4414,7 @@ fn select_panel_anchors_to_the_trigger_and_dismisses_with_escape(cx: &mut TestAp
     // Escape dismisses; clicking where the last row was must then hit
     // nothing and record nothing.
     let last = cx
-        .debug_bounds("select-list-Name(\"sel-vl\")-opt-2")
+        .debug_bounds("select-list-sel-vl-opt-2")
         .expect("rows must be laid out");
     let stale = (f32::from(last.center().x), f32::from(last.center().y));
     press(cx, "escape");
@@ -5654,7 +5654,7 @@ fn select_option_visuals_follow_the_pinned_indicator_only_contract(cx: &mut Test
         "a selected Select row must keep the normal row foreground"
     );
 
-    let row = "select-list-Name(\"sel-visuals\")-opt-1";
+    let row = "select-list-sel-visuals-opt-1";
     let before = cx
         .debug_bounds(row)
         .expect("the second row must be laid out");
@@ -5720,24 +5720,22 @@ fn picker_option_labels_never_add_a_virtual_row_ellipsis() {
 /// `picker_indicators_sit_in_the_pinned_absolute_end_slot`.
 #[test]
 fn picker_trigger_chevrons_use_one_rotating_down_svg() {
-    let select = source_scan::component_src("select.rs");
-    let autocomplete = source_scan::component_src("autocomplete.rs");
-    let combo_box = source_scan::component_src("combo_box.rs");
-    for (name, source) in [
-        ("Select", &select),
-        ("Autocomplete", &autocomplete),
-        ("ComboBox", &combo_box),
+    for (name, file) in [
+        ("Select", "select.rs"),
+        ("Autocomplete", "autocomplete.rs"),
+        ("ComboBox", "combo_box.rs"),
     ] {
+        let source = source_scan::component_src(file);
         assert!(
             source.contains("rotating_indicator_with_duration")
                 && source.contains(".path(icons::CHEVRON_DOWN)"),
             "{name}'s trigger chevron must use the shared rotation helper"
         );
+        assert!(
+            !source.contains(".path(if "),
+            "{name} trigger must not swap up/down paths as an immediate state change"
+        );
     }
-    assert!(
-        !select.contains(".path(if is_open") && !autocomplete.contains(".path(if open"),
-        "picker triggers must not swap up/down paths as an immediate state change"
-    );
 }
 #[gpui::test]
 fn select_custom_trigger_indicator_receives_open_state(cx: &mut TestAppContext) {
@@ -5801,7 +5799,7 @@ fn picker_indicators_sit_in_the_pinned_absolute_end_slot(cx: &mut TestAppContext
     });
     settle_select(cx, 640., 900.);
     let trigger = cx
-        .debug_bounds("select-trigger-Name(\"sel-slot\")")
+        .debug_bounds("select-trigger-sel-slot")
         .expect("the trigger must be laid out");
     assert_slot(
         "Select trigger",
@@ -5811,7 +5809,7 @@ fn picker_indicators_sit_in_the_pinned_absolute_end_slot(cx: &mut TestAppContext
     click(cx, 60., 18.);
     settle_select(cx, 640., 900.);
     let row = cx
-        .debug_bounds("select-list-Name(\"sel-slot\")-opt-1")
+        .debug_bounds("select-list-sel-slot-opt-1")
         .expect("the long row must be laid out");
     assert_slot("Select row", row, cx.debug_bounds("sel-row-ind").unwrap());
 
@@ -5893,7 +5891,7 @@ fn select_long_values_wrap_the_trigger_and_natural_option_row(cx: &mut TestAppCo
     flush_frame(cx);
 
     let trigger = cx
-        .debug_bounds("select-trigger-Name(\"sel-wrap\")")
+        .debug_bounds("select-trigger-sel-wrap")
         .expect("the selected value trigger must be laid out");
     assert!(
         f32::from(trigger.size.height) > f32::from(herogpui_components::extend::FIELD_HEIGHT) + 8.,
@@ -5901,7 +5899,7 @@ fn select_long_values_wrap_the_trigger_and_natural_option_row(cx: &mut TestAppCo
     );
 
     let option = cx
-        .debug_bounds("select-list-Name(\"sel-wrap\")-opt-0")
+        .debug_bounds("select-list-sel-wrap-opt-0")
         .expect("the long option must be laid out");
     assert!(
         f32::from(option.size.height) > f32::from(herogpui_components::extend::FIELD_HEIGHT) + 8.,
@@ -6000,10 +5998,10 @@ fn select_row_height_sizes_the_option_inside_the_row(cx: &mut TestAppContext) {
     flush_frame(cx);
 
     let first = cx
-        .debug_bounds("select-list-Name(\"sel-rh\")-opt-0")
+        .debug_bounds("select-list-sel-rh-opt-0")
         .expect("the first option must be laid out");
     let second = cx
-        .debug_bounds("select-list-Name(\"sel-rh\")-opt-1")
+        .debug_bounds("select-list-sel-rh-opt-1")
         .expect("the second option must be laid out");
     assert!(
         near_px(second.origin.y - first.origin.y, ROW),
@@ -6029,7 +6027,7 @@ fn select_without_row_height_keeps_the_thirty_six_pixel_option_floor(cx: &mut Te
     flush_frame(cx);
 
     let first = cx
-        .debug_bounds("select-list-Name(\"sel-rh-default\")-opt-0")
+        .debug_bounds("select-list-sel-rh-default-opt-0")
         .expect("the first option must be laid out");
     assert!(
         near_px(
@@ -6069,10 +6067,10 @@ fn select_trigger_height_replaces_the_min_height(cx: &mut TestAppContext) {
     flush_frame(cx);
 
     let default = cx
-        .debug_bounds("select-trigger-Name(\"sel-h-default\")")
+        .debug_bounds("select-trigger-sel-h-default")
         .expect("the default trigger must be laid out");
     let short = cx
-        .debug_bounds("select-trigger-Name(\"sel-h-short\")")
+        .debug_bounds("select-trigger-sel-h-short")
         .expect("the short trigger must be laid out");
     assert!(
         near_px(
@@ -6101,7 +6099,7 @@ fn select_row_padding_y_sizes_the_option_box(cx: &mut TestAppContext) {
     flush_frame(cx);
 
     let first = cx
-        .debug_bounds("select-list-Name(\"sel-pad\")-opt-0")
+        .debug_bounds("select-list-sel-pad-opt-0")
         .expect("the first option must be laid out");
     assert!(
         near_px(first.size.height, 44.),
@@ -6509,7 +6507,7 @@ fn select_hover_seats_the_cursor_for_the_next_arrow(cx: &mut TestAppContext) {
     click(cx, 60., 18.);
     harness::settle(cx);
     let row = cx
-        .debug_bounds(r#"select-list-Name("sel-hover-cursor")-opt-2"#)
+        .debug_bounds(r#"select-list-sel-hover-cursor-opt-2"#)
         .expect("the third option row must be laid out");
     cx.simulate_mouse_move(row.center(), None, Modifiers::none());
     // Down walks from the hovered row to the fourth; Enter reports Delta.
@@ -6545,7 +6543,7 @@ fn select_hover_keeps_a_keyboard_seated_cursor(cx: &mut TestAppContext) {
     press(cx, "down");
     // Resting the pointer on Gamma must not move it.
     let row = cx
-        .debug_bounds(r#"select-list-Name("sel-hover-keyboard")-opt-2"#)
+        .debug_bounds(r#"select-list-sel-hover-keyboard-opt-2"#)
         .expect("the third option row must be laid out");
     cx.simulate_mouse_move(row.center(), None, Modifiers::none());
     // Down continues from Alpha to Beta; Enter reports Beta — had the hover
@@ -6599,8 +6597,7 @@ fn select_outside_press_does_not_reach_the_sibling(cx: &mut TestAppContext) {
     harness::settle(cx);
 
     assert!(
-        cx.debug_bounds(r#"select-list-Name("sel-modal")-opt-0"#)
-            .is_some(),
+        cx.debug_bounds(r#"select-list-sel-modal-opt-0"#).is_some(),
         "the select's panel must start open"
     );
 
@@ -6618,8 +6615,7 @@ fn select_outside_press_does_not_reach_the_sibling(cx: &mut TestAppContext) {
         "the modal underlay must consume the press: the button never sees it"
     );
     assert!(
-        cx.debug_bounds(r#"select-list-Name("sel-modal")-opt-0"#)
-            .is_none(),
+        cx.debug_bounds(r#"select-list-sel-modal-opt-0"#).is_none(),
         "the same press still dismisses the open select"
     );
 }
@@ -6652,7 +6648,7 @@ fn select_controlled_trigger_click_opens_the_panel(cx: &mut TestAppContext) {
     harness::settle(cx);
 
     let trigger = cx
-        .debug_bounds(r#"select-trigger-Name("sel-controlled-open")"#)
+        .debug_bounds(r#"select-trigger-sel-controlled-open"#)
         .expect("the trigger must be laid out");
     cx.simulate_click(trigger.center(), Modifiers::none());
     harness::settle(cx);
@@ -6663,7 +6659,7 @@ fn select_controlled_trigger_click_opens_the_panel(cx: &mut TestAppContext) {
         "the trigger click must report the open through on_open_change"
     );
     assert!(
-        cx.debug_bounds(r#"select-list-Name("sel-controlled-open")-opt-0"#)
+        cx.debug_bounds(r#"select-list-sel-controlled-open-opt-0"#)
             .is_some(),
         "the controlled panel must lay out a row after the click"
     );
@@ -6849,10 +6845,10 @@ fn select_typeahead_scrolls_the_found_row_into_view(cx: &mut TestAppContext) {
     settle_select(cx, 640., 480.);
 
     let panel = cx
-        .debug_bounds("select-list-Name(\"sel-ta-scroll\")-panel")
+        .debug_bounds("select-list-sel-ta-scroll-panel")
         .expect("the open panel must be laid out");
     let hidden = cx
-        .debug_bounds("select-list-Name(\"sel-ta-scroll\")-opt-13")
+        .debug_bounds("select-list-sel-ta-scroll-opt-13")
         .expect("the last row must be laid out");
     assert!(
         f32::from(hidden.top()) >= f32::from(panel.bottom()),
@@ -6864,7 +6860,7 @@ fn select_typeahead_scrolls_the_found_row_into_view(cx: &mut TestAppContext) {
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
     let revealed = cx
-        .debug_bounds("select-list-Name(\"sel-ta-scroll\")-opt-13")
+        .debug_bounds("select-list-sel-ta-scroll-opt-13")
         .expect("the last row must still be laid out");
     assert!(
         f32::from(revealed.top()) < f32::from(panel.bottom())

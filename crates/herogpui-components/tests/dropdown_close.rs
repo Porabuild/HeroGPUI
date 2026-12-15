@@ -69,8 +69,7 @@ fn submenu_open_probe(dropdown_id: &'static str, seen: harness::Events) -> AnyEl
             let key = element_id::scoped(&menu_id, "submenu");
             let open = window.with_id(std::any::type_name::<Dropdown>(), |window| {
                 window.with_id(std::any::type_name::<Menu>(), |window| {
-                    window
-                        .use_keyed_state(key, cx, |_, _| None::<ElementId>)
+                    element_id::own_state(window, cx, &key, |_, _| None::<ElementId>)
                         .read(cx)
                         .is_some()
                 })

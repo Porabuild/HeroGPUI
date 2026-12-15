@@ -30,6 +30,9 @@ rather than a preference.
 | `.id(self.id.clone())`, `ElementId::named_usize(name, entity_id)` | derived |
 | `.id("literal")`, `ElementId::Name("literal".into())` | CONSTANT -- rejected |
 | `ElementId::Name(format!(..))`, `.id(format!(..))` | FORMAT -- rejected |
+| `format!("{:?}", self.id)`, `format!("{id:?}-x")`, or a `let` of one | DEBUG -- rejected |
+| `element_id::keyed_state(window, cx, &self.id, "part", ..)` | the rule, for state |
+| `window.use_keyed_state(..)` | clippy `disallowed-methods`; only the wrappers may |
 
 `format!` is rejected for a reason separate from constancy: the separator is
 not reserved, so `format!("{parent}-{part}")` with parent `"a-b"` and part
@@ -39,16 +42,30 @@ parent as a compared-and-hashed field of its own, so those two cannot fold
 together -- and it allocates nothing per frame. See
 `crates/herogpui-core/src/element_id.rs`.
 
-Scope: `crates/*/src/**.rs` only. A *caller* is entitled to a constant --
-`gallery/` naming its own demo elements is correct use of the override API, and
-so is a behaviour test in `crates/herogpui-components/tests/`. Top-level
-`#[cfg(test)] mod` blocks inside a source file are skipped for the same reason.
+DEBUG is the same ambiguity one step earlier. `format!("{:?}", id)` is the
+`Debug` text of an id (`Name("code-a90...")`), so it is not a key, and when it
+is used as one -- or becomes a base that is later spliced into an id, a key or a
+`debug_selector` -- it leaks quotes and a variant name into accessibility ids
+and state keys (a state dump once showed `Name("code-a9..")-copy-press-slot`).
+The rule is lexical: any `format!` that applies `{:?}` to something named like
+an id (`id`, `base`, `*_id`, `.id`, `.base`) is rejected, and so is a `let`
+bound to one. Use the id's `Display` (`id.to_string()`) for a label and
+`element_id::scoped` / `indexed` for an id.
 
-What this cannot see: an id built into a local and passed on
-(`let key = format!(..); div().id(key)`), and whether an
-`(name, index)` sibling id has a properly scoped parent. Both stay review
-questions. The shapes it does read are the ones that produced every collision
-the `element_id` module was written for.
+Scope: `crates/*/src/**.rs` and `gallery/src/**.rs`. A *caller* is entitled to a
+constant -- naming a demo element is correct use of the override API, and so is
+a behaviour test in `crates/herogpui-components/tests/`. Top-level
+`#[cfg(test)] mod` blocks inside a source file are skipped for the same reason.
+The constant rule is not applied to `gallery/`, which is a caller; the FORMAT
+and DEBUG rules are, because a gallery page that builds its own parts from text
+produces the same colliding or leaking ids.
+
+What this cannot see: an id built into a local from something other than
+`format!` and passed on, and whether an `(name, index)` sibling id has a
+properly scoped parent. Both stay review questions. A raw
+`window.use_keyed_state(..)` is not read here at all: clippy's
+`disallowed-methods` (clippy.toml) owns that line, and `util`/`element_id`
+wrappers are the only code allowed past it.
 
 Run from the repository root:
 
@@ -67,6 +84,7 @@ import sys
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 SCAN_ROOT = 'crates'
+GALLERY_ROOT = 'gallery'
 
 # (path, literal) -> why this component is allowed to mint a constant id.
 #
@@ -158,6 +176,17 @@ FORMAT_PATTERNS = (
     re.compile(r'el_name\(\s*format!'),
 )
 
+# `format!` applying `Debug` to something named like an id: `format!("{:?}", self.id)`,
+# `format!("{base_id:?}-x")`, `format!("{:?}-x", view.base)`. An identifier
+# counts as id-like when it is `id`/`base` or ends in `_id`/`_base`.
+_IDLIKE = r'(?:[A-Za-z_][\w.]*\.)?(?:id|base|\w+_id|\w+_base)'
+DEBUG_PATTERNS = (
+    # inline capture: `{id:?}`, `{self_id:?}` -- `{:?}` is handled below
+    re.compile(r'format!\(\s*"[^"]*\{(?:id|base|\w+_id|\w+_base):\?\}[^"]*"'),
+    # positional: `format!("{:?}-x", self.id)` -- first argument after the string
+    re.compile(r'format!\(\s*"[^"]*\{:\?\}[^"]*"\s*,\s*' + _IDLIKE + r'\s*[,)]'),
+)
+
 # Everything that mints or passes an id, for the floor. Not a rule -- a
 # liveness check on the parser and the walk.
 ID_SITE_PATTERN = re.compile(
@@ -167,6 +196,78 @@ ID_SITE_PATTERN = re.compile(
 
 # The two helpers the migration moved everything onto.
 STRUCTURED_PATTERN = re.compile(r'element_id::scoped\(|element_id::indexed\(')
+
+
+# `let NAME = format!("..{:?}..", x)` -- any Debug-formatted string bound to a
+# name, whatever `x` is called.
+_DEBUG_LET = re.compile(
+    r'let\s+(?:mut\s+)?(\w+)\s*(?::\s*[\w:<>]+\s*)?=\s*format!\(\s*"[^"]*\{[\w.]*:\?\}')
+_ANY_LET_FORMAT = re.compile(
+    r'let\s+(?:mut\s+)?(\w+)\s*(?::\s*[\w:<>]+\s*)?=\s*format!\(\s*"([^"]*)"')
+_ID_SINK = (r'(?:\.id|ElementId::Name|ElementId::NamedInteger|named_usize|el_name|'
+            r'scoped|indexed|keyed_state|own_state|window_global_state)\(')
+
+
+def block_end(body, start):
+    """Offset where the block enclosing `start` closes (string-literal aware)."""
+    depth = 0
+    length = len(body)
+    # `start` may sit inside a format string; resume after the statement's `;`.
+    semicolon = body.find(';', start)
+    index = length if semicolon < 0 else semicolon
+    while index < length:
+        char = body[index]
+        if char == '"':
+            index += 1
+            while index < length and body[index] != '"':
+                index += 2 if body[index] == '\\' else 1
+        elif char == '{':
+            depth += 1
+        elif char == '}':
+            if depth == 0:
+                return index
+            depth -= 1
+        index += 1
+    return length
+
+
+def tainted_ids(body):
+    """`(name, offset)` for every Debug-formatted `let` that reaches an id.
+
+    A `let base = format!("{:?}", x)` is a base for ids even when `x` is not
+    called `id`. Taint spreads through later `let y = format!("{base}-z")`, and
+    a binding is only followed to the end of the block that declares it, so a
+    same-named closure parameter elsewhere is not mistaken for it.
+    """
+    # (name, let offset, end of the declaring block)
+    bindings = []
+    for match in _DEBUG_LET.finditer(body):
+        bindings.append((match.group(1), match.start(),
+                         block_end(body, match.end())))
+    seen = {(name, start) for name, start, _ in bindings}
+    changed = True
+    while changed:
+        changed = False
+        for match in _ANY_LET_FORMAT.finditer(body):
+            name, template = match.group(1), match.group(2)
+            if (name, match.start()) in seen:
+                continue
+            for tname, tstart, tend in list(bindings):
+                if tstart < match.start() < tend and re.search(
+                        r'\{%s(?::[^}]*)?\}' % re.escape(tname), template):
+                    bindings.append((name, match.start(),
+                                     block_end(body, match.end())))
+                    seen.add((name, match.start()))
+                    changed = True
+                    break
+    hits = []
+    for name, start, end in bindings:
+        sink = re.search(
+            _ID_SINK + r'[^;]{0,240}?(?<![\w.])%s(?!\w)' % re.escape(name),
+            body[start:end])
+        if sink:
+            hits.append((name, start + sink.start()))
+    return hits
 
 
 def rust_files(root):
@@ -269,7 +370,7 @@ def findings(path, source):
     body = readable(source)
     failures = []
 
-    for pattern in CONSTANT_PATTERNS:
+    for pattern in () if path.startswith(GALLERY_ROOT + '/') else CONSTANT_PATTERNS:
         for match in pattern.finditer(body):
             literal = match.group(1)
             if (path, literal) in CONSTANT_ALLOWED:
@@ -286,6 +387,16 @@ def findings(path, source):
             failures.append(('FORMAT', path, line_of(body, match.start()),
                              spelling, None))
 
+    for pattern in DEBUG_PATTERNS:
+        for match in pattern.finditer(body):
+            failures.append(('DEBUG', path, line_of(body, match.start()),
+                             match.group(0).split('\n')[0].strip(), None))
+
+    for name, offset in tainted_ids(body):
+        failures.append(('DEBUG', path, line_of(body, offset),
+                         'a `{:?}`-formatted string `%s` is used as an id or '
+                         'state key' % name, None))
+
     sites = len(ID_SITE_PATTERN.findall(body))
     structured = len(STRUCTURED_PATTERN.findall(body))
     return failures, sites, structured
@@ -298,7 +409,8 @@ def scan(files):
     what makes a stale allowlist entry detectable.
     """
     failures = []
-    counts = {'sites': 0, 'structured': 0, 'constant': 0, 'format': 0}
+    counts = {'sites': 0, 'structured': 0, 'constant': 0, 'format': 0,
+              'debug': 0}
     seen = {'constant': set(), 'format': set()}
 
     for path in files:
@@ -323,6 +435,7 @@ def scan(files):
 
     counts['constant'] = sum(1 for f in failures if f[0] == 'CONSTANT')
     counts['format'] = sum(1 for f in failures if f[0] == 'FORMAT')
+    counts['debug'] = sum(1 for f in failures if f[0] == 'DEBUG')
     failures.sort(key=lambda f: (f[1], f[2]))
     return failures, counts, seen
 
@@ -354,8 +467,15 @@ FORMAT_ADVICE = (
     'as structure. See crates/herogpui-core/src/element_id.rs.')
 
 
+DEBUG_ADVICE = (
+    '`{:?}` of an id is its Debug text (`Name("x")`), not a key and not a '
+    'label. Use `id.to_string()` (Display) for a label, and '
+    '`element_id::scoped` / `indexed` for an id or a state key. See '
+    'crates/herogpui-core/src/element_id.rs.')
+
+
 def main():
-    files = rust_files(SCAN_ROOT)
+    files = rust_files(SCAN_ROOT) + rust_files(GALLERY_ROOT)
     if len(files) < RS_FILE_FLOOR:
         raise SystemExit(
             'ELEMENT ID SCAN READ NOTHING: walked %s/ and found %d Rust '
@@ -368,8 +488,9 @@ def main():
 
     for verdict, path, line, spelling, _literal in failures:
         print('%-8s %s:%d  %s' % (verdict, path, line, spelling))
-        print('         %s'
-              % (CONSTANT_ADVICE if verdict == 'CONSTANT' else FORMAT_ADVICE))
+        print('         %s' % {'CONSTANT': CONSTANT_ADVICE,
+                              'FORMAT': FORMAT_ADVICE,
+                              'DEBUG': DEBUG_ADVICE}[verdict])
     for name, entry, reason in stale:
         print('STALE    `%s` still allows %r in %s (%s), but nothing there '
               'matches any more. Delete the entry.'
@@ -383,14 +504,16 @@ def main():
     print('allowlisted constants     : %d' % len(CONSTANT_ALLOWED))
     print('CONSTANT ids              : %d' % counts['constant'])
     print('FORMAT-built ids          : %d' % counts['format'])
+    print('DEBUG-formatted ids       : %d' % counts['debug'])
     print('stale allowlist entries   : %d' % len(stale))
 
     if counts['sites'] < ID_SITE_FLOOR:
         raise SystemExit(
             '\nELEMENT ID SCAN READ NOTHING: found only %d id sites under '
-            '%s/, expected at least %d. The scanner is reading nothing, and '
-            'its "no constant ids anywhere" verdict means nothing either.'
-            % (counts['sites'], SCAN_ROOT, ID_SITE_FLOOR))
+            '%s/ and %s/, expected at least %d. The scanner is reading '
+            'nothing, and its "no constant ids anywhere" verdict means '
+            'nothing either.'
+            % (counts['sites'], SCAN_ROOT, GALLERY_ROOT, ID_SITE_FLOOR))
     if counts['structured'] < STRUCTURED_FLOOR:
         raise SystemExit(
             '\nSTRUCTURED IDS LOST: only %d uses of `element_id::scoped` / '
@@ -440,6 +563,38 @@ mod tests {
 '''
 
 
+# What the DEBUG rule must flag, and must leave alone. Each is its own source so
+# that no line number has to be kept in step with the big sample above.
+DEBUG_POSITIVES = (
+    ('the pre-fix tabs.rs base',
+     'let base_id = format!("{:?}", self.id);'),
+    ('an inline-captured id',
+     'let key = format!("{id:?}-icon");'),
+    ('a view base',
+     'let base = format!("{:?}", view.base);'),
+    ('a weekday key spelled with a positional id',
+     'let key = format!("{:?}-weekday-{column}", self.id);'),
+    ('a Debug string bound to a neutral name and used as an id',
+     'let label = format!("{:?}", thing);\n'
+     'div().id(element_id::scoped(&parent, label))'),
+    ('a Debug base spliced into a second string that becomes a key',
+     'let a = format!("{:?}", thing);\n'
+     'let b = format!("{a}-x");\n'
+     'window.use_keyed_state(b, cx, |_, _| 0)'),
+)
+DEBUG_NEGATIVES = (
+    ('Display of an id', 'let base = self.id.to_string();'),
+    ('Debug of a role', 'let role = format!("{:?}", node.role());'),
+    ('Debug of a plain value', 'let text = format!("{value:?}");'),
+    ('an id word inside the literal only', 'let m = format!("{:?} wants an id", kind);'),
+    ('a Debug string that never reaches an id',
+     'let note = format!("{:?}", thing);\nlog(note);'),
+    ('a same-named closure parameter outside the declaring block',
+     'a.map(|c| { let key = format!("x-{c:?}"); log(&key); });\n'
+     'b.map(|(key, l)| div().id(element_id::scoped(&p, key)));'),
+)
+
+
 def self_test():
     """Known-positive and known-negative proof for the scanner.
 
@@ -472,9 +627,28 @@ def self_test():
            '`el_name(format!(..))` and the rustfmt-wrapped '
            '`ElementId::Name(\\n format!(..))` -- should all be flagged: %r'
            % (formats,))
-    expect(len(found) == 5,
-           'the scan should find exactly the five synthetic offenders: %r'
-           % (found,))
+    debug_lines = sorted(line for line, _ in by_verdict.get('DEBUG', []))
+    expect(debug_lines == [11, 22],
+           'the two `format!("{:?}..", self.id)` ids in the sample should '
+           'also be flagged as DEBUG: %r' % (debug_lines,))
+    expect(len(found) == 7,
+           'the scan should find the five synthetic offenders plus their two '
+           'DEBUG shadows: %r' % (found,))
+
+    # --- Debug-formatted id bases ------------------------------------------
+    def debug_hits(source):
+        return [f for f in findings(path, source)[0] if f[0] == 'DEBUG']
+
+    for why, source in DEBUG_POSITIVES:
+        expect(debug_hits(source), 'DEBUG must flag %s' % why)
+    for why, source in DEBUG_NEGATIVES:
+        expect(not debug_hits(source), 'DEBUG must not flag %s' % why)
+    gallery = findings('gallery/src/pages/x.rs',
+                       'Button::new(ElementId::Name(format!("{:?}-copy", self.id).into()))')[0]
+    expect({f[0] for f in gallery} == {'FORMAT', 'DEBUG'},
+           'the gallery is scanned for formatted and Debug ids: %r' % (gallery,))
+    expect(findings('gallery/src/pages/x.rs', 'div().id("demo")')[0] == [],
+           'a gallery page may name its own demo element')
 
     # --- known negatives ---------------------------------------------------
     flagged_lines = {line for _v, _p, line, _s, _l in found}

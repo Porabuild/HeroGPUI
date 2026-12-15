@@ -21,7 +21,10 @@
 // Each feature suite compiles this module separately, so a helper that one
 // suite does not call is dead code there even though another uses it. The
 // allow keeps the shared surface from sprouting per-suite copies.
-#![allow(dead_code)]
+#![allow(
+    dead_code,
+    reason = "shared test surface: each suite uses a subset, and per-suite copies would drift"
+)]
 
 use std::{
     cell::{Cell, RefCell},
@@ -68,11 +71,13 @@ pub fn tooltip_open_probe(id: &'static str, seen: Events, focus_open: bool) -> A
     canvas(
         move |_, window, cx| {
             let open = window.with_id(std::any::type_name::<Tooltip>(), |window| {
-                let state = window
-                    .use_keyed_state(gpui::ElementId::Name(id.into()), cx, |_, _| {
-                        TooltipHover::closed()
-                    })
-                    .read(cx);
+                let state = herogpui_core::element_id::own_state(
+                    window,
+                    cx,
+                    &gpui::ElementId::Name(id.into()),
+                    |_, _| TooltipHover::closed(),
+                )
+                .read(cx);
                 if focus_open {
                     state.is_focus_open()
                 } else {

@@ -81,6 +81,12 @@ web-time = "=1.1.0"
 # text fields, so Backspace never splits an emoji or a combining sequence.
 # Already in the graph through GPUI; MIT OR Apache-2.0.
 unicode-segmentation = "1.13"
+# Property tests for the pure list-navigation and selection cores
+# (`herogpui-components/src/{list_nav,selection}.rs`). Dev-only. Default
+# features (`std`, `fork`, `timeout`, `bit-set`) are off except `std`: the
+# cores are pure functions, so neither process forking nor a timeout thread
+# is needed, and the rusty-fork/tempfile chain stays out of the graph.
+proptest = { version = "1", default-features = false, features = ["std"] }
 prettyplease = "0.3.0"
 syn = { version = "3.0.9", features = ["full", "parsing"] }
 herogpui-core = { version = "0.16.3", path = "crates/herogpui-core" }
@@ -119,6 +125,11 @@ collapsible_if = "allow"
 # Left in the tree by accident, never on purpose.
 dbg_macro = "deny"
 todo = "warn"
+
+# An `#[allow]` never reports when it stops being needed; `#[expect]` does.
+# Every suppression is an expectation with a reason a reader can check.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
 
 # Colour math is f32 all the way down; `==` on a float is a real bug here.
 float_cmp = "warn"

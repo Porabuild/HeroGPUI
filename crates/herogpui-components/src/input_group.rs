@@ -443,21 +443,20 @@ impl RenderOnce for InputGroup {
             // Keep the group identity and focus listeners stable while only
             // the hover surface interpolates over HeroUI's 150ms ease-smooth
             // transition. The border endpoint remains an immediate refinement.
-            group = crate::anim::hover_fade_with_duration_and_easing(
+            group = crate::anim::hover_fade(
                 group,
                 element_id::scoped(&group_id, "hover-fade"),
-                (
+                crate::anim::HoverFadeSpec::new((
                     match self.variant {
                         FieldVariant::Primary => colors.field.background,
                         FieldVariant::Secondary => colors.default.color,
                     },
                     hover_bg,
-                ),
-                None,
-                Some(hover_border),
+                ))
+                .hover_border(Some(hover_border))
+                .duration_ms(150)
+                .easing(crate::anim::HoverFadeEasing::EaseSmooth),
                 |fill| fill.rounded(radius),
-                Some(150),
-                crate::anim::HoverFadeEasing::EaseSmooth,
                 window,
                 cx,
             );
@@ -631,110 +630,192 @@ impl RenderOnce for InputGroup {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use crate::input::{Input, InputState};
+    use crate::test_probe::{painted_quads, paints_fill, render, render_in};
+    use gpui::{AppContext as _, Entity};
+
+    fn group(
+        variant: FieldVariant,
+        disabled: bool,
+        invalid: bool,
+        state: &Entity<InputState>,
+    ) -> AnyElement {
+        InputGroup::new()
+            .variant(variant)
+            .is_disabled(disabled)
+            .is_invalid(invalid)
+            .input(Input::new(state.clone()))
+            .into_any_element()
+    }
+
     // The pinned `.input-group--secondary:hover` fill is
     // `--input-group-bg-hover: var(--default-hover)`, which
     // `RoleColor::hover()` computes; `soft_hover()` is a different, lighter
-    // token. The two accessors differ by one word and the wrong one still
-    // looks plausible on screen, so the check is mechanical: the source must
-    // name the pinned accessor, and the wrong one must not appear at all.
-    #[test]
-    fn secondary_hover_uses_the_pinned_default_hover_token() {
-        // Scan the implementation only; this test module's own text mentions
-        // the wrong accessor to forbid it.
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    // token. Group hover eases over HeroUI's 150ms ease-smooth transition and
+    // keeps the immediate border endpoint. v3's `status-disabled` is
+    // `pointer-events: none` before it is an opacity, so a disabled (or
+    // invalid) group owns no hover transition at all.
+    #[gpui::test]
+    fn group_hover_uses_the_pinned_tokens_and_smooth_transition(cx: &mut gpui::TestAppContext) {
+        for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
+            let state = cx.new(|cx| InputState::new(cx));
+            let rendered = render(cx, move |_, _| group(variant, false, false, &state));
+            let colors = cx.update(|cx| cx.colors().clone());
+            let fade = rendered.fade("hover-fade");
+            let (idle, hovered) = match variant {
+                FieldVariant::Primary => (colors.field.background, colors.field.hover()),
+                FieldVariant::Secondary => (colors.default.color, colors.default.hover()),
+            };
+            assert_eq!((fade.idle, fade.hovered), (idle, hovered), "{variant:?}");
+            assert_ne!(fade.hovered, colors.default.soft_hover());
+            assert_eq!(fade.hover_border, Some(colors.field.border_hover()));
+            assert_eq!(fade.duration_ms, Some(150));
+            assert_eq!(fade.easing, crate::anim::HoverFadeEasing::EaseSmooth);
+        }
+        for (disabled, invalid) in [(true, false), (false, true)] {
+            let state = cx.new(|cx| InputState::new(cx));
+            let rendered = render(cx, move |_, _| {
+                group(FieldVariant::Primary, disabled, invalid, &state)
+            });
+            assert!(
+                !rendered.has_fade("hover-fade"),
+                "disabled={disabled} invalid={invalid} must not hover"
+            );
+        }
+    }
+
+    // Focus-within and invalid group states paint the HeroUI field-focus
+    // endpoint as the group's own fill.
+    #[gpui::test]
+    fn an_invalid_group_paints_the_pinned_field_focus_fill(cx: &mut gpui::TestAppContext) {
+        let state = cx.new(|cx| InputState::new(cx));
+        let (_, window) = render_in(cx, move |_, _| {
+            group(FieldVariant::Primary, false, true, &state)
+        });
+        let focus = window.update(|_, cx| cx.colors().field.focus());
+        assert!(paints_fill(&painted_quads(window), focus));
+        let state = cx.new(|cx| InputState::new(cx));
+        let (_, window) = render_in(cx, move |_, _| {
+            group(FieldVariant::Primary, false, false, &state)
+        });
+        let focus = window.update(|_, cx| cx.colors().field.focus());
         assert!(
-            source.contains("FieldVariant::Secondary => colors.default.hover()"),
-            "the secondary group hover must read `colors.default.hover()` \
-             (pinned `--input-group-bg-hover: var(--default-hover)`)"
-        );
-        assert!(
-            !source.contains("soft_hover()"),
-            "`soft_hover()` is not the pinned hover token for the group and \
-             must not come back"
+            !paints_fill(&painted_quads(window), focus),
+            "a valid, unfocused group rests on the field background"
         );
     }
 
-    // v3's `status-disabled` is `pointer-events: none` before it is an
-    // opacity, so a disabled group paints the hover refinement never.
-    #[test]
-    fn the_disabled_group_paints_no_hover() {
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    // The group carries the whole `status-disabled` opacity on its box. (That
+    // the propagated field skips its own coat is observed at the field:
+    // `input::dim_tests::a_group_dimmed_field_skips_its_own_coat`.)
+    #[gpui::test]
+    fn the_disabled_group_dims_its_box(cx: &mut gpui::TestAppContext) {
+        let state = cx.new(|cx| InputState::new(cx));
+        let (_, window) = render_in(cx, move |_, _| {
+            group(FieldVariant::Primary, true, false, &state)
+        });
+        let (background, dim) =
+            window.update(|_, cx| (cx.colors().field.background, cx.layout().disabled_opacity));
+        let quads = painted_quads(window);
+        assert!(dim < 1. && dim > 0.);
         assert!(
-            source.contains(
-                "if !field_box.is_bare && !focus_within && !is_invalid && !is_disabled {"
-            ),
-            "the hover refinement must be gated off while the group is \
-             disabled, not only while the focus is inside"
+            paints_fill(&quads, background.opacity(dim)),
+            "the group box carries the disabled opacity"
         );
     }
 
-    #[test]
-    fn focus_and_invalid_use_the_pinned_field_focus_fill() {
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("if focus_within || is_invalid")
-                && source.contains("FieldVariant::Primary => colors.field.focus()")
-                && source.contains("FieldVariant::Secondary => colors.default.color"),
-            "focus-within and invalid group states must paint the HeroUI field-focus \
-             endpoint for both variants"
-        );
-    }
+    // Prefix and suffix slots carry their own inner field-border seam
+    // (`border_r` on prefix, `border_l` on suffix) when a theme sets a visible
+    // `field_border_width`.
+    #[gpui::test]
+    fn addon_slots_keep_the_pinned_side_seams(cx: &mut gpui::TestAppContext) {
+        let seam = gpui::hsla(0.55, 0.7, 0.45, 1.0);
+        let seam_width = 2.0_f32;
+        let mut theme = herogpui_theme::Theme::light();
+        theme.layout.field_border_width = px(seam_width);
+        theme.colors.field.border = seam;
+        cx.update(|cx| herogpui_theme::ThemeProvider::init_with(theme, cx));
 
-    #[test]
-    fn group_hover_uses_the_pinned_smooth_transition() {
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("hover_fade_with_duration_and_easing")
-                && source.contains("Some(150)")
-                && source.contains("HoverFadeEasing::EaseSmooth"),
-            "InputGroup hover must animate with HeroUI's 150ms ease-smooth \
-             transition"
-        );
-    }
+        let state = cx.new(|cx| InputState::new(cx));
+        let entity = state.entity_id().as_u64();
+        let (_, window) = render_in(cx, move |_, _| {
+            InputGroup::new()
+                .prefix(InputAddon::new("https://"))
+                .input(Input::new(state.clone()))
+                .suffix(InputAddon::new(".com"))
+                .into_any_element()
+        });
+        let quads = painted_quads(window);
+        let scale = window.update(|window, _| window.scale_factor());
+        let prefix = window
+            .debug_bounds(Box::leak(
+                format!("input-group-{entity}-prefix").into_boxed_str(),
+            ))
+            .expect("prefix slot bounds");
+        let suffix = window
+            .debug_bounds(Box::leak(
+                format!("input-group-{entity}-suffix").into_boxed_str(),
+            ))
+            .expect("suffix slot bounds");
 
-    #[test]
-    fn addon_slots_keep_the_pinned_side_seams() {
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains("slot.border_r(layout.field_border_width)")
-                && source.contains("slot.border_l(layout.field_border_width)"),
-            "prefix and suffix slots must own their respective field-border seams"
-        );
-    }
+        let has_side_seam = |slot: gpui::Bounds<Pixels>, right_edge: bool| {
+            let slot_x = f32::from(slot.origin.x);
+            let slot_y = f32::from(slot.origin.y);
+            let slot_w = f32::from(slot.size.width);
+            let slot_h = f32::from(slot.size.height);
+            quads.iter().any(|q| {
+                let qx = q.bounds.origin.x.0 / scale;
+                let qy = q.bounds.origin.y.0 / scale;
+                let qw = q.bounds.size.width.0 / scale;
+                let qh = q.bounds.size.height.0 / scale;
+                if (qx - slot_x).abs() > 0.5
+                    || (qy - slot_y).abs() > 0.5
+                    || (qw - slot_w).abs() > 0.5
+                    || (qh - slot_h).abs() > 0.5
+                    || q.border_color != seam
+                {
+                    return false;
+                }
+                let direct = if right_edge {
+                    q.border_widths.right.0 / scale
+                } else {
+                    q.border_widths.left.0 / scale
+                };
+                if (direct - seam_width).abs() < 0.25 {
+                    return true;
+                }
+                // GPUI 0.3.0 splits unrounded border quads into edge strips
+                // filled with the border colour and masked to the border edge.
+                let mask = q.content_mask.bounds;
+                let mx = mask.origin.x.0 / scale;
+                let mw = mask.size.width.0 / scale;
+                let edge_matches = if right_edge {
+                    ((mx + mw) - (slot_x + slot_w)).abs() < 0.5
+                } else {
+                    (mx - slot_x).abs() < 0.5
+                };
+                q.background.as_solid() == Some(seam)
+                    && (mw - seam_width).abs() < 0.25
+                    && edge_matches
+            })
+        };
 
-    // One dim per box: the group carries the whole `status-disabled` opacity
-    // and the propagated field skips its own coat, so the opacity must not
-    // nest (`group_dim`), and the dim must sit on the group box so composed
-    // children dim with it.
-    #[test]
-    fn the_disabled_dim_covers_the_box_once() {
-        let source = include_str!("input_group.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
         assert!(
-            source.contains("input.is_disabled(true).group_dim(true)"),
-            "the propagated field must be told the group already dims the box"
+            has_side_seam(prefix, true),
+            "prefix slot must paint a right-side seam in `field.border` at `field_border_width`"
         );
         assert!(
-            source.contains("group = group.opacity(layout.disabled_opacity)"),
-            "the one dim must sit on the group box so composed children dim \
-             with it"
+            !has_side_seam(prefix, false),
+            "prefix slot must not paint a left-side seam"
+        );
+        assert!(
+            has_side_seam(suffix, false),
+            "suffix slot must paint a left-side seam in `field.border` at `field_border_width`"
+        );
+        assert!(
+            !has_side_seam(suffix, true),
+            "suffix slot must not paint a right-side seam"
         );
     }
 }

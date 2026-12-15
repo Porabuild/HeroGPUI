@@ -28,7 +28,7 @@ import { createServer } from "node:http";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, extname, join, resolve } from "node:path";
+import { dirname, extname, join, posix, resolve, win32 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -180,6 +180,13 @@ const MAC_CHROMES = [
   "/Applications/Chromium.app/Contents/MacOS/Chromium",
 ];
 const PATH_CHROMES = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"];
+const WIN_PATH_CHROMES = ["chrome.exe", "chromium.exe"];
+// Per-user and machine-wide install locations, as (environment variable, subpath).
+const WIN_INSTALL_CHROMES = [
+  ["PROGRAMFILES", "Google\\Chrome\\Application\\chrome.exe"],
+  ["PROGRAMFILES(X86)", "Google\\Chrome\\Application\\chrome.exe"],
+  ["LOCALAPPDATA", "Google\\Chrome\\Application\\chrome.exe"],
+];
 
 /**
  * Ordered Chrome candidates: `--chrome`, `$CHROME`, the macOS app bundles,
@@ -197,14 +204,24 @@ export function chromeCandidates({
   if (flag) candidates.push(flag);
   if (env.CHROME) candidates.push(env.CHROME);
   if (platform === "darwin") candidates.push(...MAC_CHROMES);
-  const separator = platform === "win32" ? ";" : ":";
-  for (const name of PATH_CHROMES) {
+  // Join with the target platform's rules, not the host's, so the result (and
+  // its unit test) does not depend on which OS runs the script.
+  const win = platform === "win32";
+  const { join: joinPath } = win ? win32 : posix;
+  const separator = win ? ";" : ":";
+  const names = win ? WIN_PATH_CHROMES : PATH_CHROMES;
+  for (const name of names) {
     const hit = pathEnv
       .split(separator)
       .filter(Boolean)
-      .map((dir) => join(dir, name))
+      .map((dir) => joinPath(dir, name))
       .find(exists);
     if (hit) candidates.push(hit);
+  }
+  if (win) {
+    for (const [variable, subpath] of WIN_INSTALL_CHROMES) {
+      if (env[variable]) candidates.push(joinPath(env[variable], subpath));
+    }
   }
   return candidates;
 }

@@ -85,6 +85,10 @@ STALE = (
      'component and page totals change with each HeroUI release; the catalog '
      '(web/src/data/catalog.json) and the reference audit report them',
      ()),
+    (r'\bZed git revision\b|\bpinned git source\b|\bexact Zed\b',
+     'Cargo.lock pins the registry crate gpui 0.3.0, not a Zed git revision; '
+     'run `bash .shots/gpui-src.sh` for the locked source directory',
+     ()),
 )
 
 
@@ -128,7 +132,10 @@ def self_test():
             'run .shots/lint.ps1 first\n'
             'key: wasm32-nightly-2026-08-30\n'
             'it implements 71 documented components\n'
-            'the catalog groups them into 66 pages\n',
+            'the catalog groups them into 66 pages\n'
+            'Verify GPUI APIs against the exact Zed git revision in Cargo.lock\n'
+            'verify alternatives against the pinned git source\n'
+            'the exact Zed commit the lockfile names\n',
             encoding='utf-8')
         good = root / 'CONTRIBUTING.md'
         good.write_text(
@@ -140,7 +147,9 @@ def self_test():
             '`.shots/lint.ps1` forwards to `.shots/lint.sh`\n'
             'the catalog derives its counts from catalog.json\n'
             'entries cover a component and its slot siblings across pages\n'
-            'one page per documented component\n',
+            'one page per documented component\n'
+            'run bash .shots/gpui-src.sh for the locked gpui source\n'
+            'read that tree, not a Zed git checkout\n',
             encoding='utf-8')
         wrapper = root / '.shots' / 'lint.ps1'
         wrapper.write_text('#   .shots/lint.ps1 -Fix\n', encoding='utf-8')
@@ -150,7 +159,7 @@ def self_test():
         for rel, number, _reason, _line in hits:
             by_file.setdefault(rel, []).append(number)
         # Line 3 carries two stale phrases, so it is reported twice.
-        if by_file.get('AGENTS.md') != [1, 2, 3, 3, 4, 5, 6, 7, 8]:
+        if by_file.get('AGENTS.md') != [1, 2, 3, 3, 4, 5, 6, 7, 8, 9, 10, 11]:
             failures.append('known-stale lines not all reported: %r' % by_file.get('AGENTS.md'))
         if 'CONTRIBUTING.md' in by_file:
             failures.append('current wording flagged: %r' % by_file['CONTRIBUTING.md'])

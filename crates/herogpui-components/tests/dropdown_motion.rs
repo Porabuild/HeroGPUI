@@ -286,7 +286,9 @@ struct MountProbe(Rc<Cell<u32>>);
 
 impl RenderOnce for MountProbe {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        window.use_keyed_state("mount-probe-state", cx, |_, _| self.0.set(self.0.get() + 1));
+        herogpui_core::element_id::window_global_state(window, cx, "mount-probe-state", |_, _| {
+            self.0.set(self.0.get() + 1);
+        });
         div()
             .w(px(90.))
             .h(px(22.))

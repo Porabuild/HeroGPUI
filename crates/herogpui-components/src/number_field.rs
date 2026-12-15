@@ -1026,15 +1026,17 @@ impl RenderOnce for NumberField {
                 &element_id::scoped(&base_id, "group"),
                 idle,
                 hovered,
-                match self.variant {
-                    FieldVariant::Primary => layout.field_shadow.clone(),
-                    FieldVariant::Secondary => Vec::new(),
+                crate::anim::ChromeShell {
+                    base_shadows: match self.variant {
+                        FieldVariant::Primary => layout.field_shadow.clone(),
+                        FieldVariant::Secondary => Vec::new(),
+                    },
+                    radius: group_radius,
+                    // The group is `overflow-hidden` — no child, deferred or
+                    // not, can paint the outset ring inside its clip, so the
+                    // ramp hands the hollow overlay back for the carrier below.
+                    ring_escapes_clip: true,
                 },
-                group_radius,
-                // The group is `overflow-hidden` — no child, deferred or
-                // not, can paint the outset ring inside its clip, so the
-                // ramp hands the hollow overlay back for the carrier below.
-                true,
                 window,
                 cx,
             );
@@ -1070,6 +1072,11 @@ impl RenderOnce for NumberField {
                 .into_any_element()
         });
         let field = gpui::div().flex_1().min_w_0().child(field);
+        let validity_sources = ValiditySources {
+            is_invalid: self.is_invalid,
+            errors: self.validation_errors.clone(),
+            validate: self.validate.clone(),
+        };
         // A vertical stepper column stacks two half-height buttons; an
         // explicit group height shrinks them so both stay reachable inside
         // the overflow-hidden box.
@@ -1091,38 +1098,42 @@ impl RenderOnce for NumberField {
                     .child(stepper_btn(
                         &self.state,
                         &self.on_change,
-                        self.is_invalid,
-                        self.validation_errors.clone(),
-                        self.validate.clone(),
-                        &colors,
-                        layout.field_border_width,
-                        stepper_corner,
-                        StepperCorners::TopRight,
-                        vertical_stepper_h,
-                        px(24.),
-                        increment_icon,
-                        1.0,
-                        self.is_disabled || self.is_read_only,
-                        &a11y_name,
+                        validity_sources.clone(),
+                        StepperLook {
+                            colors: &colors,
+                            field_border_width: layout.field_border_width,
+                            corner_radius: stepper_corner,
+                            outer_corners: StepperCorners::TopRight,
+                            h: vertical_stepper_h,
+                            btn_px: px(24.),
+                        },
+                        StepperAction {
+                            icon: increment_icon,
+                            dir: 1.0,
+                            is_disabled: self.is_disabled || self.is_read_only,
+                            field_name: &a11y_name,
+                        },
                         window,
                         cx,
                     ))
                     .child(stepper_btn(
                         &self.state,
                         &self.on_change,
-                        self.is_invalid,
-                        self.validation_errors.clone(),
-                        self.validate.clone(),
-                        &colors,
-                        layout.field_border_width,
-                        stepper_corner,
-                        StepperCorners::BottomRight,
-                        vertical_stepper_h,
-                        px(24.),
-                        decrement_icon,
-                        -1.0,
-                        self.is_disabled || self.is_read_only,
-                        &a11y_name,
+                        validity_sources.clone(),
+                        StepperLook {
+                            colors: &colors,
+                            field_border_width: layout.field_border_width,
+                            corner_radius: stepper_corner,
+                            outer_corners: StepperCorners::BottomRight,
+                            h: vertical_stepper_h,
+                            btn_px: px(24.),
+                        },
+                        StepperAction {
+                            icon: decrement_icon,
+                            dir: -1.0,
+                            is_disabled: self.is_disabled || self.is_read_only,
+                            field_name: &a11y_name,
+                        },
                         window,
                         cx,
                     )),
@@ -1133,19 +1144,21 @@ impl RenderOnce for NumberField {
                     stepper_btn(
                         &self.state,
                         &self.on_change,
-                        self.is_invalid,
-                        self.validation_errors.clone(),
-                        self.validate.clone(),
-                        &colors,
-                        layout.field_border_width,
-                        stepper_corner,
-                        StepperCorners::Left,
-                        h,
-                        btn_px,
-                        decrement_icon,
-                        -1.0,
-                        self.is_disabled || self.is_read_only,
-                        &a11y_name,
+                        validity_sources.clone(),
+                        StepperLook {
+                            colors: &colors,
+                            field_border_width: layout.field_border_width,
+                            corner_radius: stepper_corner,
+                            outer_corners: StepperCorners::Left,
+                            h,
+                            btn_px,
+                        },
+                        StepperAction {
+                            icon: decrement_icon,
+                            dir: -1.0,
+                            is_disabled: self.is_disabled || self.is_read_only,
+                            field_name: &a11y_name,
+                        },
                         window,
                         cx,
                     )
@@ -1157,19 +1170,21 @@ impl RenderOnce for NumberField {
                     stepper_btn(
                         &self.state,
                         &self.on_change,
-                        self.is_invalid,
-                        self.validation_errors.clone(),
-                        self.validate.clone(),
-                        &colors,
-                        layout.field_border_width,
-                        stepper_corner,
-                        StepperCorners::Right,
-                        h,
-                        btn_px,
-                        increment_icon,
-                        1.0,
-                        self.is_disabled || self.is_read_only,
-                        &a11y_name,
+                        validity_sources.clone(),
+                        StepperLook {
+                            colors: &colors,
+                            field_border_width: layout.field_border_width,
+                            corner_radius: stepper_corner,
+                            outer_corners: StepperCorners::Right,
+                            h,
+                            btn_px,
+                        },
+                        StepperAction {
+                            icon: increment_icon,
+                            dir: 1.0,
+                            is_disabled: self.is_disabled || self.is_read_only,
+                            field_name: &a11y_name,
+                        },
                         window,
                         cx,
                     )
@@ -1184,9 +1199,7 @@ impl RenderOnce for NumberField {
         if !self.is_disabled && !self.is_read_only {
             let key_state = self.state.clone();
             let key_change = self.on_change.clone();
-            let key_is_invalid = self.is_invalid;
-            let key_validation_errors = self.validation_errors.clone();
-            let key_validate = self.validate.clone();
+            let key_validity = validity_sources.clone();
             let (min_value, max_value) = self.state.read(cx).bounds();
             group = group.on_key_down(move |ev: &gpui::KeyDownEvent, window, cx| {
                 let dir = match ev.keystroke.key.as_str() {
@@ -1213,13 +1226,7 @@ impl RenderOnce for NumberField {
                             cx.notify();
                         });
                         if set_number_value(&key_state, min, cx) {
-                            suppress_routed_server_errors(
-                                &key_state,
-                                key_is_invalid,
-                                &key_validation_errors,
-                                key_validate.as_ref(),
-                                cx,
-                            );
+                            key_validity.suppress_routed_server_errors(&key_state, cx);
                             if let Some(cb) = &key_change {
                                 cb(&key_state.read(cx).value(), window, cx);
                             }
@@ -1235,13 +1242,7 @@ impl RenderOnce for NumberField {
                             cx.notify();
                         });
                         if set_number_value(&key_state, max, cx) {
-                            suppress_routed_server_errors(
-                                &key_state,
-                                key_is_invalid,
-                                &key_validation_errors,
-                                key_validate.as_ref(),
-                                cx,
-                            );
+                            key_validity.suppress_routed_server_errors(&key_state, cx);
                             if let Some(cb) = &key_change {
                                 cb(&key_state.read(cx).value(), window, cx);
                             }
@@ -1250,24 +1251,13 @@ impl RenderOnce for NumberField {
                     }
                     _ => return,
                 };
-                report_bump(
-                    &key_state,
-                    dir,
-                    &key_change,
-                    key_is_invalid,
-                    &key_validation_errors,
-                    key_validate.as_ref(),
-                    window,
-                    cx,
-                );
+                report_bump(&key_state, dir, &key_change, &key_validity, window, cx);
             });
         }
         if !self.is_disabled && !self.is_read_only && !self.is_wheel_disabled {
             let wheel_state = self.state.clone();
             let wheel_change = self.on_change.clone();
-            let wheel_is_invalid = self.is_invalid;
-            let wheel_validation_errors = self.validation_errors.clone();
-            let wheel_validate = self.validate.clone();
+            let wheel_validity = validity_sources;
             let wheel_focus = self.state.read(cx).input.read(cx).focus_handle.clone();
             group = group.on_scroll(move |event, window, cx| {
                 if !wheel_focus.contains_focused(window, cx) {
@@ -1286,9 +1276,7 @@ impl RenderOnce for NumberField {
                         &wheel_state,
                         f64::from(direction),
                         &wheel_change,
-                        wheel_is_invalid,
-                        &wheel_validation_errors,
-                        wheel_validate.as_ref(),
+                        &wheel_validity,
                         window,
                         cx,
                     );
@@ -1380,28 +1368,71 @@ enum StepperCorners {
     BottomRight,
 }
 
-/// One stepper cell: `flex h-full w-10 items-center justify-center
-/// rounded-none bg-transparent`, pressed at `bg-field-foreground/10`.
-#[allow(clippy::too_many_arguments)]
-fn stepper_btn(
-    state: &Entity<NumberState>,
-    on_change: &Option<OnChange>,
+/// The three sources a number field's validity is routed from: the controlled
+/// flag, the server's messages and the `validate` callback.
+#[derive(Clone)]
+struct ValiditySources {
     is_invalid: bool,
-    validation_errors: Vec<SharedString>,
+    errors: Vec<SharedString>,
     validate: Option<crate::validation::Validator<f64>>,
-    colors: &herogpui_theme::ThemeColors,
+}
+
+impl ValiditySources {
+    fn suppress_routed_server_errors(&self, state: &Entity<NumberState>, cx: &mut App) {
+        suppress_routed_server_errors(
+            state,
+            self.is_invalid,
+            &self.errors,
+            self.validate.as_ref(),
+            cx,
+        );
+    }
+}
+
+/// A stepper cell's theme metrics and geometry.
+struct StepperLook<'a> {
+    colors: &'a herogpui_theme::ThemeColors,
     field_border_width: gpui::Pixels,
     corner_radius: gpui::Pixels,
     outer_corners: StepperCorners,
     h: gpui::Pixels,
     btn_px: gpui::Pixels,
+}
+
+/// What a stepper cell does: its icon, step direction, disabled state and the
+/// field name its accessible label is spelled from.
+struct StepperAction<'a> {
     icon: gpui::AnyElement,
     dir: f64,
     is_disabled: bool,
-    field_name: &crate::a11y::Name,
+    field_name: &'a crate::a11y::Name,
+}
+
+/// One stepper cell: `flex h-full w-10 items-center justify-center
+/// rounded-none bg-transparent`, pressed at `bg-field-foreground/10`.
+fn stepper_btn(
+    state: &Entity<NumberState>,
+    on_change: &Option<OnChange>,
+    validity: ValiditySources,
+    look: StepperLook<'_>,
+    action: StepperAction<'_>,
     window: &mut Window,
     cx: &mut App,
 ) -> gpui::Stateful<gpui::Div> {
+    let StepperLook {
+        colors,
+        field_border_width,
+        corner_radius,
+        outer_corners,
+        h,
+        btn_px,
+    } = look;
+    let StepperAction {
+        icon,
+        dir,
+        is_disabled,
+        field_name,
+    } = action;
     // A tiny valid step must not be mistaken for a clamped endpoint.
     let current = state.read(cx);
     let at_limit =
@@ -1409,17 +1440,13 @@ fn stepper_btn(
     let is_disabled = is_disabled || at_limit;
     let st = state.clone();
     let on_change = on_change.clone();
-    let edit_validation_errors = validation_errors;
-    let edit_validate = validate.clone();
     // `dir` is the +1/-1 step, so the part is named rather than formatted:
     // `-1` would otherwise put a second hyphen in the middle of the key.
     let id = element_id::scoped(
         &gpui::ElementId::named_usize("num", state.entity_id().as_u64() as usize),
         if dir >= 0.0 { "increment" } else { "decrement" },
     );
-    let press = window.use_keyed_state(element_id::scoped(&id, "press"), cx, |_, _| {
-        StepperPress::default()
-    });
+    let press = element_id::keyed_state(window, cx, &id, "press", |_, _| StepperPress::default());
     let focus_handle = state.read(cx).input.read(cx).focus_handle.clone();
     // `useNumberField` names each stepper "Increase {label}" / "Decrease
     // {label}", spelling the field's name into the button's own `aria-label`
@@ -1494,22 +1521,12 @@ fn stepper_btn(
                     press.generation = press.generation.wrapping_add(1);
                     press.generation
                 });
-                report_bump(
-                    &st,
-                    dir,
-                    &on_change,
-                    is_invalid,
-                    &edit_validation_errors,
-                    edit_validate.as_ref(),
-                    window,
-                    cx,
-                );
+                report_bump(&st, dir, &on_change, &validity, window, cx);
 
                 let repeat_press = press.downgrade();
                 let repeat_state = st.clone();
                 let repeat_change = on_change.clone();
-                let repeat_errors = edit_validation_errors.clone();
-                let repeat_validate = edit_validate.clone();
+                let repeat_validity = validity.clone();
                 window
                     .spawn(cx, async move |cx| {
                         cx.background_executor()
@@ -1532,9 +1549,7 @@ fn stepper_btn(
                                         &repeat_state,
                                         dir,
                                         &repeat_change,
-                                        is_invalid,
-                                        &repeat_errors,
-                                        repeat_validate.as_ref(),
+                                        &repeat_validity,
                                         window,
                                         cx,
                                     );
@@ -1652,14 +1667,11 @@ fn suppress_routed_server_errors(
     }
 }
 
-#[allow(clippy::too_many_arguments)] // one user change: state, direction, callback and the three validity sources
 fn report_bump(
     state: &Entity<NumberState>,
     dir: f64,
     on_change: &Option<OnChange>,
-    is_invalid: bool,
-    validation_errors: &[SharedString],
-    validate: Option<&crate::validation::Validator<f64>>,
+    validity: &ValiditySources,
     window: &mut Window,
     cx: &mut App,
 ) -> bool {
@@ -1672,7 +1684,7 @@ fn report_bump(
         next
     });
     let Some(next) = next else { return false };
-    suppress_routed_server_errors(state, is_invalid, validation_errors, validate, cx);
+    validity.suppress_routed_server_errors(state, cx);
     if let Some(callback) = on_change {
         callback(&next, window, cx);
     }
@@ -1680,51 +1692,315 @@ fn report_bump(
 }
 
 // The pinned `.number-field--secondary` hover fill is
-// `--number-field-group-bg-hover: var(--default-hover)`, which
-// `RoleColor::hover()` computes; `soft_hover()` is a different, lighter
-// token. The two accessors differ by one word and the wrong one still looks
-// plausible on screen, so the check is mechanical.
+// `--number-field-group-bg-hover: var(--default-hover)`, stepper cells carry
+// the theme's `field_border_width` in `field.border`, and the group chrome
+// eases hover, focus and danger rings through `anim::field_chrome_ramp`.
 #[cfg(test)]
 mod hover_tokens {
-    #[test]
-    fn secondary_group_uses_the_pinned_default_hover_token() {
-        // Scan the implementation only.
-        let source = include_str!("number_field.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    use std::{cell::Cell, rc::Rc};
+
+    use super::*;
+    use crate::test_probe::{painted_quads, paints_fill, render_in, ring_gap_state, same_rgb};
+
+    #[gpui::test]
+    fn secondary_group_uses_the_pinned_default_hover_token(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            herogpui_theme::ThemeProvider::init(cx);
+            herogpui_theme::set_reduce_motion(true, cx);
+        });
+        let state = cx.new(|cx| NumberState::new(cx, 5.0));
+        let (_, vcx) = render_in(cx, move |_, _| {
+            gpui::div()
+                .p(px(24.))
+                .child(NumberField::new(state.clone()).variant(FieldVariant::Secondary))
+                .into_any_element()
+        });
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        let idle = painted_quads(vcx);
+        let (default_bg, default_hover, default_soft_hover) = vcx.update(|_, cx| {
+            let c = cx.colors();
+            (c.default.color, c.default.hover(), c.default.soft_hover())
+        });
+        let scale = vcx.update(|window, _| window.scale_factor());
+        let group_center = idle
+            .iter()
+            .find_map(|q| {
+                if q.background.as_solid() != Some(default_bg) {
+                    return None;
+                }
+                let w = q.bounds.size.width.0 / scale;
+                let h = q.bounds.size.height.0 / scale;
+                ((w - 220.).abs() < 1. && (h - 36.).abs() < 1.).then(|| {
+                    gpui::point(
+                        px((q.bounds.origin.x.0 + q.bounds.size.width.0 / 2.) / scale),
+                        px((q.bounds.origin.y.0 + q.bounds.size.height.0 / 2.) / scale),
+                    )
+                })
+            })
+            .expect("secondary group must paint its 220x36 resting surface");
         assert!(
-            source.contains("FieldVariant::Secondary => colors.default.hover()"),
-            "the secondary group hover must read `colors.default.hover()` \
-             (pinned `--number-field-group-bg-hover: var(--default-hover)`)"
+            !paints_fill(&idle, default_hover),
+            "an unhovered secondary group must not paint `default.hover()`"
+        );
+
+        vcx.simulate_mouse_move(group_center, None, gpui::Modifiers::none());
+        let hovered = painted_quads(vcx);
+        assert!(
+            paints_fill(&hovered, default_hover),
+            "hovering the secondary group must paint `default.hover()`"
+        );
+        assert!(
+            !paints_fill(&hovered, default_soft_hover),
+            "secondary group hover must not use the lighter `default.soft_hover()` token"
         );
     }
 
-    #[test]
-    fn stepper_cells_carry_the_shared_field_border_token() {
-        let source = include_str!("number_field.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(".border(field_border_width)")
-                && source.contains(".border_color(colors.field.border)"),
-            "spin buttons must preserve the configured field border token"
+    #[gpui::test]
+    fn stepper_cells_carry_the_shared_field_border_token(cx: &mut gpui::TestAppContext) {
+        let border_color = gpui::hsla(0.55, 0.7, 0.45, 1.0);
+        let border_width = 2.0_f32;
+        let mut theme = herogpui_theme::Theme::light();
+        theme.layout.field_border_width = px(border_width);
+        theme.colors.field.border = border_color;
+        cx.update(|cx| herogpui_theme::ThemeProvider::init_with(theme, cx));
+
+        let state = cx.new(|cx| NumberState::new(cx, 5.0));
+        let (_, vcx) = render_in(cx, move |_, _| {
+            gpui::div()
+                .p(px(24.))
+                .child(NumberField::new(state.clone()))
+                .into_any_element()
+        });
+        let quads = painted_quads(vcx);
+        let scale = vcx.update(|window, _| window.scale_factor());
+        let mut seen: Vec<gpui::Bounds<gpui::ScaledPixels>> = Vec::new();
+        for q in &quads {
+            if q.border_color != border_color || seen.contains(&q.bounds) {
+                continue;
+            }
+            let w = q.bounds.size.width.0 / scale;
+            let h = q.bounds.size.height.0 / scale;
+            let edges = [
+                q.border_widths.top,
+                q.border_widths.right,
+                q.border_widths.bottom,
+                q.border_widths.left,
+            ];
+            if (w - 40.).abs() < 1.
+                && (30. ..=38.).contains(&h)
+                && edges
+                    .iter()
+                    .all(|edge| (edge.0 / scale - border_width).abs() < 0.25)
+            {
+                seen.push(q.bounds);
+            }
+        }
+        assert_eq!(
+            seen.len(),
+            2,
+            "both decrement and increment stepper cells must paint `field_border_width` in `field.border`"
         );
     }
 
-    #[test]
-    fn group_chrome_uses_the_pinned_shell_transition() {
-        let source = include_str!("number_field.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
+    #[gpui::test]
+    fn group_chrome_uses_the_pinned_shell_transition(cx: &mut gpui::TestAppContext) {
+        let state = cx.new(|cx| NumberState::new(cx, 5.0));
+        let focus_handle = cx.read(|cx| state.read(cx).input.read(cx).focus_handle.clone());
+        let invalid = Rc::new(Cell::new(false));
+        let invalid_in_view = invalid.clone();
+        let custom_hover = gpui::hsla(0.6, 0.8, 0.5, 1.0);
+        let (_, vcx) = render_in(cx, move |_, _| {
+            gpui::div()
+                .p(px(24.))
+                .child(
+                    NumberField::new(state.clone())
+                        .variant(FieldVariant::Secondary)
+                        .group_hover_bg(custom_hover)
+                        .is_invalid(invalid_in_view.get()),
+                )
+                .into_any_element()
+        });
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "an unfocused NumberField must mount settled"
+        );
+
+        let (default_bg, page_bg, danger_color, gap) = vcx.update(|_, cx| {
+            (
+                cx.colors().default.color,
+                cx.colors().background,
+                cx.colors().danger.color,
+                f32::from(cx.layout().ring_offset_width),
+            )
+        });
+        let scale = vcx.update(|window, _| window.scale_factor());
+        let idle_quads = vcx.update(|w, _| w.painted_quads());
+        let group_center = idle_quads
+            .iter()
+            .find_map(|q| {
+                if q.background.as_solid() != Some(default_bg) {
+                    return None;
+                }
+                let w = q.bounds.size.width.0 / scale;
+                let h = q.bounds.size.height.0 / scale;
+                ((w - 220.).abs() < 1. && (h - 36.).abs() < 1.).then(|| {
+                    gpui::point(
+                        px((q.bounds.origin.x.0 + q.bounds.size.width.0 / 2.) / scale),
+                        px((q.bounds.origin.y.0 + q.bounds.size.height.0 / 2.) / scale),
+                    )
+                })
+            })
+            .expect("220x36 resting group quad");
+
+        // 1. Hover eases through `field_chrome_ramp` over 150ms instead of
+        // snapping in a single frame.
+        vcx.simulate_mouse_move(group_center, None, gpui::Modifiers::none());
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
         assert!(
-            source.contains("crate::anim::field_chrome_ramp(")
-                && source.contains("crate::anim::focus_ring_endpoint(cx)")
-                && source.contains("crate::anim::danger_ring_endpoint(cx)"),
-            "the group must move focus, invalid and hover chrome through the \
-             shared keyed ramp, not one-frame endpoint swaps"
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "hovering the group must start the chrome ramp"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(60));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "150ms hover ramp must still be running at 60ms"
+        );
+        let mid_quads = vcx.update(|w, _| w.painted_quads());
+        assert!(
+            !paints_fill(&mid_quads, custom_hover),
+            "mid-flight hover fill must still be interpolating toward the hover endpoint"
+        );
+        let has_intermediate_fill = mid_quads.iter().any(|q| {
+            let w = q.bounds.size.width.0 / scale;
+            let h = q.bounds.size.height.0 / scale;
+            (w - 220.).abs() < 1.
+                && (h - 36.).abs() < 1.
+                && q.background.as_solid().is_some_and(|c| {
+                    c.a > 0. && !same_rgb(c, default_bg) && !same_rgb(c, custom_hover)
+                })
+        });
+        assert!(
+            has_intermediate_fill,
+            "60ms into the hover ramp the group must paint an intermediate colour"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(150));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "hover ramp must settle after 210ms"
+        );
+        assert!(paints_fill(
+            &vcx.update(|w, _| w.painted_quads()),
+            custom_hover
+        ));
+
+        // Leave hover and settle before exercising focus and danger rings.
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(210));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+
+        let ring_gap_alpha = |quads: &[gpui::Quad]| -> Option<f32> {
+            ring_gap_state(quads, scale, page_bg, gap).map(|(alpha, _)| alpha)
+        };
+
+        // 2. Focus brings in `focus_ring_endpoint` (which carries the theme's
+        // offset gap band) smoothly over 150ms.
+        assert!(
+            ring_gap_alpha(&vcx.update(|w, _| w.painted_quads())).is_none(),
+            "an unfocused NumberField must not paint a focus-ring gap band"
+        );
+        vcx.update(|window, cx| window.focus(&focus_handle, cx));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(60));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        let mid_ring_alpha = ring_gap_alpha(&vcx.update(|w, _| w.painted_quads()))
+            .expect("focused NumberField must paint its easing focus-ring gap band");
+        assert!(
+            mid_ring_alpha > 0.05 && mid_ring_alpha < 0.95,
+            "60ms into the 150ms focus-ring ramp the gap band opacity must be intermediate, got {mid_ring_alpha}"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(150));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        let full_ring_alpha = ring_gap_alpha(&vcx.update(|w, _| w.painted_quads()))
+            .expect("settled focus ring must paint its gap band");
+        assert!(
+            (full_ring_alpha - 1.0).abs() < 0.02,
+            "settled focus ring must reach full opacity, got {full_ring_alpha}"
+        );
+
+        // 3. Marking the focused field invalid switches to `danger_ring_endpoint`
+        // (solid danger ring with no offset gap), and blurring eases it out
+        // over 150ms while revealing the unfocused danger outline.
+        invalid.set(true);
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(210));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert!(
+            ring_gap_alpha(&vcx.update(|w, _| w.painted_quads())).is_none(),
+            "invalid focused NumberField must switch from the offset focus ring to `danger_ring_endpoint`"
+        );
+
+        vcx.update(|window, cx| window.blur(cx));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.executor().advance_clock(Duration::from_millis(60));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        assert!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)) > 0,
+            "blurring an invalid NumberField must animate its danger ring and outline over 150ms"
+        );
+        vcx.executor().advance_clock(Duration::from_millis(150));
+        vcx.update(|w, cx| w.simulate_next_frame(cx));
+        assert_eq!(
+            vcx.update(|w, cx| w.simulate_next_frame(cx)),
+            0,
+            "blurred invalid NumberField must settle after 210ms"
+        );
+        let settled_invalid = vcx.update(|w, _| w.painted_quads());
+        assert!(
+            settled_invalid
+                .iter()
+                .any(|q| q.border_color == danger_color && q.border_widths.top.0 > 0.),
+            "blurred invalid NumberField must paint the settled danger outline"
         );
     }
 }

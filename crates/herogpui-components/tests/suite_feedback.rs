@@ -21,6 +21,10 @@ mod feedback_compose;
 mod icon;
 #[path = "kbd_deep.rs"]
 mod kbd_deep;
+#[path = "progress_observed.rs"]
+mod progress_observed;
+#[path = "toast_observed.rs"]
+mod toast_observed;
 #[path = "toast_promise_deep.rs"]
 mod toast_promise_deep;
 #[path = "toast_stack_deep.rs"]

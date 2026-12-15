@@ -130,7 +130,7 @@ def main():
         parser.error('keep the compiled demo under target/ in the checkout')
     native = read(args.native.with_suffix('.json'))
     folder = args.native.with_suffix('.frames')
-    job = plan(native, (folder/'frames.csv').read_text())
+    job = plan(native, (folder/'frames.csv').read_text(encoding='utf-8'))
     if args.sync_loop:
         enable_loop_sync(job)
     job['nativeDigests'] = [digest((folder/row[0]).read_bytes()) for row in job['frames']]
@@ -145,10 +145,10 @@ def main():
         raise ValueError('stale local gallery artifact')
     job['web'] = build
     path.mkdir()
-    (path/'plan.json').write_text(json.dumps(job, indent=2) + '\n')
+    (path/'plan.json').write_text(json.dumps(job, indent=2) + '\n', encoding='utf-8')
     subprocess.run(['node', HERE/'replay.mjs', path], cwd=ROOT, check=True)
     result = measure(path, folder, job)
-    (path/'comparison.json').write_text(json.dumps(result, indent=2) + '\n')
+    (path/'comparison.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(f"{len(result['frames'])} frames on each surface. Inspect {path}/comparison.json")
 
 

@@ -225,7 +225,7 @@ pub(crate) fn claim_dialog_focus(
     window: &mut Window,
     cx: &mut App,
 ) {
-    let restore = window.use_keyed_state(dialog_key(id, "focus-return"), cx, |_, _| {
+    let restore = element_id::own_state(window, cx, &dialog_key(id, "focus-return"), |_, _| {
         None::<gpui::FocusHandle>
     });
     if focus_handle.contains_focused(window, cx) {
@@ -245,7 +245,7 @@ pub(crate) fn claim_dialog_focus(
 /// Called from every dismissal path. Does nothing when the dialog never took
 /// the focus from anything, which is the controlled-open case.
 pub(crate) fn release_dialog_focus(id: &gpui::ElementId, window: &mut Window, cx: &mut App) {
-    let restore = window.use_keyed_state(dialog_key(id, "focus-return"), cx, |_, _| {
+    let restore = element_id::own_state(window, cx, &dialog_key(id, "focus-return"), |_, _| {
         None::<gpui::FocusHandle>
     });
     let previous = restore.read(cx).clone();
@@ -656,8 +656,9 @@ impl RenderOnce for Modal {
         // focused element and its ancestors. Claiming focus while nothing
         // inside holds it makes Escape work immediately; once a field inside
         // takes focus the event still bubbles up to here.
-        let focus =
-            window.use_keyed_state(dialog_key(&self.id, "focus"), cx, |_, cx| cx.focus_handle());
+        let focus = element_id::own_state(window, cx, &dialog_key(&self.id, "focus"), |_, cx| {
+            cx.focus_handle()
+        });
         let focus_handle = focus.read(cx).clone();
         claim_dialog_focus(&self.id, &focus_handle, window, cx);
 

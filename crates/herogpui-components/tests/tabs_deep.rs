@@ -14,7 +14,11 @@
 use crate::harness;
 use crate::source_scan;
 
-use std::{cell::RefCell, rc::Rc, time::Duration};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+    time::Duration,
+};
 
 use gpui::{
     point, prelude::*, px, Font, FontFeatures, FontStyle, FontWeight, KeyDownEvent, Keystroke,
@@ -227,13 +231,13 @@ fn tabs_select_on_mouse_down_and_keep_a_drag_out(cx: &mut TestAppContext) {
         cx,
         TabsVariant::Primary,
         "tb-primary-pointer-timing",
-        "Name(\"tb-primary-pointer-timing\")-indicator",
+        "tb-primary-pointer-timing-indicator",
     );
     assert_pointer_selection_timing(
         cx,
         TabsVariant::Secondary,
         "tb-secondary-pointer-timing",
-        "Name(\"tb-secondary-pointer-timing\")-indicator",
+        "tb-secondary-pointer-timing-indicator",
     );
 }
 
@@ -623,7 +627,7 @@ fn tabs_indicator_moves_between_measured_tab_boxes(cx: &mut TestAppContext) {
     flush_frame(cx);
     flush_frame(cx);
     let first = cx
-        .debug_bounds("Name(\"tb-indicator-geometry\")-indicator")
+        .debug_bounds("tb-indicator-geometry-indicator")
         .expect("the measured selected-tab indicator must be painted");
     let expected_width = cx.update(|window, _| text_width(window.text_system(), "First")) + 32.;
     assert!(
@@ -639,7 +643,7 @@ fn tabs_indicator_moves_between_measured_tab_boxes(cx: &mut TestAppContext) {
     press(cx, "right");
     flush_frame(cx);
     let moving = cx
-        .debug_bounds("Name(\"tb-indicator-geometry\")-indicator")
+        .debug_bounds("tb-indicator-geometry-indicator")
         .expect("the moving indicator must remain painted");
     assert!(
         f32::from(moving.origin.x) < f32::from(first.origin.x + first.size.width) - 1.,
@@ -648,7 +652,7 @@ fn tabs_indicator_moves_between_measured_tab_boxes(cx: &mut TestAppContext) {
     cx.executor().advance_clock(Duration::from_millis(300));
     flush_frame(cx);
     let second = cx
-        .debug_bounds("Name(\"tb-indicator-geometry\")-indicator")
+        .debug_bounds("tb-indicator-geometry-indicator")
         .expect("the indicator must remain painted after moving");
     assert!(
         f32::from(second.origin.x) >= f32::from(first.origin.x + first.size.width) - 1.,
@@ -852,7 +856,7 @@ fn tabs_vertical_scroller_keeps_the_full_tab_and_tray_insets(cx: &mut TestAppCon
     for _ in 0..4 {
         flush_frame(cx);
     }
-    let indicator = cx.debug_bounds("Name(\"tb-tray\")-indicator").unwrap();
+    let indicator = cx.debug_bounds("tb-tray-indicator").unwrap();
     let body = cx.debug_bounds("panel-body").unwrap();
     assert_eq!(indicator.size.width, px(136.));
     // trailing tray inset, root gap, panel margin and panel inset
@@ -899,7 +903,7 @@ fn tabs_vertical_labels_wrap_inside_the_pinned_fixed_height(cx: &mut TestAppCont
         flush_frame(cx);
     }
     let indicator = cx
-        .debug_bounds("Name(\"tb-vertical-wrap\")-indicator")
+        .debug_bounds("tb-vertical-wrap-indicator")
         .expect("the selected vertical tab indicator must be painted");
     assert_eq!(
         indicator.size.height,
@@ -1439,7 +1443,7 @@ fn tabs_alignment_preserves_indicator_geometry_and_keyboard_selection(cx: &mut T
                         })
                         .into_any_element()
                 });
-                let boxes = measure_tabs(cx, "Name(\"aligned\")-indicator", 2);
+                let boxes = measure_tabs(cx, "aligned-indicator", 2);
                 assert_eq!(
                     recorded.borrow().as_slice(),
                     ["b"],
@@ -1526,7 +1530,7 @@ fn tabs_full_width_divides_the_container_equally(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-full-width\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-full-width-indicator", 3);
     let widths: Vec<f32> = boxes.iter().map(|b| f32::from(b.size.width)).collect();
     for width in &widths {
         assert!(
@@ -1569,7 +1573,7 @@ fn tabs_default_width_stays_content_sized(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-content-width\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-content-width-indicator", 3);
     let expected: Vec<f32> = ["First", "Second", "Third"]
         .iter()
         .map(|label| cx.update(|window, _| text_width(window.text_system(), label)) + 32.)
@@ -1613,7 +1617,7 @@ fn tabs_full_width_does_not_overflow_the_scroller(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-full-width-overflow\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-full-width-overflow-indicator", 3);
     let right = f32::from(boxes[2].origin.x + boxes[2].size.width);
     assert!(
         (right - 240.).abs() < 1.,
@@ -1689,7 +1693,7 @@ fn tabs_icon_triggers_render_activate_and_measure(cx: &mut TestAppContext) {
     );
 
     let indicator = cx
-        .debug_bounds("Name(\"tb-icon-trigger\")-indicator")
+        .debug_bounds("tb-icon-trigger-indicator")
         .expect("the selected icon segment's indicator must be painted");
     assert!(
         (f32::from(indicator.size.width) - 48.).abs() < 1.,
@@ -1715,7 +1719,7 @@ fn tabs_icon_triggers_render_activate_and_measure(cx: &mut TestAppContext) {
     );
     flush_frame(cx);
     let eye = cx
-        .debug_bounds("Name(\"tb-icon-trigger\")-indicator")
+        .debug_bounds("tb-icon-trigger-indicator")
         .expect("the indicator must remain painted after the selection");
     assert!(
         (f32::from(eye.origin.x) - 52.).abs() < 1.,
@@ -1733,7 +1737,7 @@ fn tabs_icon_triggers_render_activate_and_measure(cx: &mut TestAppContext) {
     );
     flush_frame(cx);
     let gear = cx
-        .debug_bounds("Name(\"tb-icon-trigger\")-indicator")
+        .debug_bounds("tb-icon-trigger-indicator")
         .expect("the indicator must follow the keyboard selection");
     let gear_icon = cx
         .debug_bounds("icon-gear")
@@ -1772,7 +1776,7 @@ fn tabs_segment_box_overrides_beat_the_size_step_in_both_variants(cx: &mut TestA
         )
         .into_any_element()
     });
-    let boxes = measure_tabs(cx, "Name(\"tb-segment-box\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-segment-box-indicator", 3);
     assert_eq!(
         boxes[0].size.width,
         px(64.),
@@ -1824,7 +1828,7 @@ fn tabs_segment_box_overrides_beat_the_size_step_in_both_variants(cx: &mut TestA
         .variant(TabsVariant::Secondary)
         .into_any_element()
     });
-    let boxes = measure_tabs(cx, "Name(\"tb-segment-box-underline\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-segment-box-underline-indicator", 3);
     assert_eq!(
         boxes[0].size.width,
         px(64.),
@@ -1879,7 +1883,7 @@ fn tabs_explicit_width_wins_over_full_width_shares(cx: &mut TestAppContext) {
             .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-width-vs-stretch\")-indicator", 3);
+    let boxes = measure_tabs(cx, "tb-width-vs-stretch-indicator", 3);
     assert_eq!(
         boxes[0].size.width,
         px(64.),
@@ -1917,7 +1921,7 @@ fn tabs_explicit_width_replaces_the_vertical_minimum(cx: &mut TestAppContext) {
         .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-vertical-width\")-indicator", 1);
+    let boxes = measure_tabs(cx, "tb-vertical-width-indicator", 1);
     assert_eq!(
         boxes[0].size.width,
         px(48.),
@@ -1972,7 +1976,7 @@ fn tabs_icon_toolbar_fixed_segments_measure_slide_and_activate(cx: &mut TestAppC
         flush_frame(cx);
     }
     let first = cx
-        .debug_bounds("Name(\"tb-icon-toolbar\")-indicator")
+        .debug_bounds("tb-icon-toolbar-indicator")
         .expect("the selected segment's indicator must be painted");
     assert_eq!(
         first.origin.x,
@@ -2003,7 +2007,7 @@ fn tabs_icon_toolbar_fixed_segments_measure_slide_and_activate(cx: &mut TestAppC
     );
     flush_frame(cx);
     let moving = cx
-        .debug_bounds("Name(\"tb-icon-toolbar\")-indicator")
+        .debug_bounds("tb-icon-toolbar-indicator")
         .expect("the indicator must remain painted while moving");
     assert!(
         f32::from(moving.origin.x) < f32::from(first.origin.x + first.size.width) - 1.,
@@ -2012,7 +2016,7 @@ fn tabs_icon_toolbar_fixed_segments_measure_slide_and_activate(cx: &mut TestAppC
     cx.executor().advance_clock(Duration::from_millis(300));
     flush_frame(cx);
     let second = cx
-        .debug_bounds("Name(\"tb-icon-toolbar\")-indicator")
+        .debug_bounds("tb-icon-toolbar-indicator")
         .expect("the indicator must remain painted after settling");
     assert_eq!(
         second.origin.x,
@@ -2090,7 +2094,7 @@ fn tabs_hover_fill_false_removes_the_wash(cx: &mut TestAppContext) {
     let default_solids = hovered_unselected_tab_solids(
         cx,
         "tb-wash-default",
-        "Name(\"tb-wash-default\")-indicator",
+        "tb-wash-default-indicator",
         false,
         None,
     );
@@ -2099,13 +2103,8 @@ fn tabs_hover_fill_false_removes_the_wash(cx: &mut TestAppContext) {
         "the default must keep painting the hover wash, painted: {default_solids:?}"
     );
 
-    let on_solids = hovered_unselected_tab_solids(
-        cx,
-        "tb-wash-on",
-        "Name(\"tb-wash-on\")-indicator",
-        false,
-        Some(true),
-    );
+    let on_solids =
+        hovered_unselected_tab_solids(cx, "tb-wash-on", "tb-wash-on-indicator", false, Some(true));
     assert!(
         on_solids.contains(&stock_wash(cx)),
         "hover_fill(true) is today's rendering, painted: {on_solids:?}"
@@ -2114,7 +2113,7 @@ fn tabs_hover_fill_false_removes_the_wash(cx: &mut TestAppContext) {
     let off_solids = hovered_unselected_tab_solids(
         cx,
         "tb-wash-off",
-        "Name(\"tb-wash-off\")-indicator",
+        "tb-wash-off-indicator",
         false,
         Some(false),
     );
@@ -2129,7 +2128,7 @@ fn tabs_hover_fill_false_removes_the_wash(cx: &mut TestAppContext) {
     let composed_solids = hovered_unselected_tab_solids(
         cx,
         "tb-wash-composed",
-        "Name(\"tb-wash-composed\")-indicator",
+        "tb-wash-composed-indicator",
         true,
         Some(false),
     );
@@ -2166,7 +2165,7 @@ fn tabs_secondary_indicator_bg_keeps_underline_geometry_and_activation(cx: &mut 
         .into_any_element()
     });
 
-    let boxes = measure_tabs(cx, "Name(\"tb-secondary-indicator-bg\")-indicator", 2);
+    let boxes = measure_tabs(cx, "tb-secondary-indicator-bg-indicator", 2);
     assert_eq!(
         selected.borrow().as_slice(),
         ["second"],
@@ -2205,7 +2204,7 @@ fn tabs_hover_wash_fades_from_the_list_bg_override(cx: &mut TestAppContext) {
     // Drive the roving selection through both tabs: the indicator laid over
     // each selected tab reports that tab's box, the only handle a headless
     // test has on an unselected tab's position.
-    let boxes = measure_tabs(cx, "Name(\"tb-wash\")-indicator", 2);
+    let boxes = measure_tabs(cx, "tb-wash-indicator", 2);
     press(cx, "left");
     flush_frame(cx);
 
@@ -2250,7 +2249,7 @@ fn indicator_and_tray(
     cx: &mut VisualTestContext,
     id: &'static str,
 ) -> (harness::Painted, gpui::Quad, Option<gpui::Quad>) {
-    let selector = Box::leak(format!("Name(\"{id}\")-indicator").into_boxed_str());
+    let selector = Box::leak(format!("{id}-indicator").into_boxed_str());
     let boxes = measure_tabs(cx, selector, 1);
     let scene = harness::painted(cx);
     let indicator = scene
@@ -2351,24 +2350,202 @@ fn tabs_paint_overrides_reach_their_parts(cx: &mut TestAppContext) {
     }
 }
 
-/// Remaining source-text checks, each for a reason the painted scene cannot
-/// cover: the indicator's `surface_shadow` (shadows are not exposed); the
-/// pre-measurement fallback the active tab paints until the indicator has
-/// geometry (the test window's first presented frame already has it, so the
-/// fallback frame is never the one `painted_quads` returns); and the tab's
-/// accessible name (the headless platform builds no AccessKit tree;
-/// `a11y_deep.rs` pins why). That an element `trigger` replaces the label
-/// is measured by `tabs_icon_triggers_render_activate_and_measure`.
+/// Both Primary and Secondary tabs publish `item.label` as their AccessKit
+/// `Tab` name, including when `.trigger(..)` replaces the visible label text
+/// with a custom element.
+#[gpui::test]
+fn tabs_publish_their_labels_as_accesskit_tab_names(cx: &mut TestAppContext) {
+    harness::still();
+    let vcx = open_host(cx, || {
+        gpui::div()
+            .flex()
+            .flex_col()
+            .gap(px(12.))
+            .child(Tabs::new(
+                "tb-a11y-p",
+                vec![
+                    TabItem::new("overview", "Overview"),
+                    TabItem::new("settings", "Settings").trigger(gpui::div().w(px(16.)).h(px(16.))),
+                ],
+                "overview",
+            ))
+            .child(
+                Tabs::new(
+                    "tb-a11y-s",
+                    vec![
+                        TabItem::new("overview", "Overview"),
+                        TabItem::new("settings", "Settings")
+                            .trigger(gpui::div().w(px(16.)).h(px(16.))),
+                    ],
+                    "settings",
+                )
+                .variant(TabsVariant::Secondary),
+            )
+            .into_any_element()
+    });
+    vcx.simulate_accessibility_activation();
+
+    let tree: serde_json::Value = vcx.update(|window, cx| {
+        window.draw(cx).clear(cx);
+        serde_json::from_str(&window.debug_a11y_tree_json().expect("active tree")).unwrap()
+    });
+    let nodes = tree["nodes"].as_object().expect("nodes object");
+    for (id, key, expected_label, expected_selected) in [
+        ("tb-a11y-p", "overview", "Overview", true),
+        ("tb-a11y-p", "settings", "Settings", false),
+        ("tb-a11y-s", "overview", "Overview", false),
+        ("tb-a11y-s", "settings", "Settings", true),
+    ] {
+        let needle = format!("Name({id:?}), \"tab\"), {key:?}");
+        let matched: Vec<_> = nodes
+            .values()
+            .filter(|n| {
+                n["element_id"]
+                    .as_str()
+                    .is_some_and(|elem| elem.contains(&needle))
+            })
+            .collect();
+        assert_eq!(matched.len(), 1, "{id}/{key}: expected one Tab node");
+        assert_eq!(
+            matched[0]["aria"]["role"].as_str(),
+            Some("Tab"),
+            "{id}/{key}: must expose Tab role"
+        );
+        assert_eq!(
+            matched[0]["aria"]["label"].as_str(),
+            Some(expected_label),
+            "{id}/{key}: tab must restate `label` as its accessible name"
+        );
+        assert_eq!(
+            matched[0]["aria"]["selected"].as_bool(),
+            Some(expected_selected),
+            "{id}/{key}: selected state must match active tab"
+        );
+    }
+}
+
+/// On the very first painted frame — before the measurement canvas notifies
+/// with tab bounds — the active tab paints its own fallback indicator using
+/// `indicator_bg` (or the variant's default segment/accent token).
+#[gpui::test]
+fn tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults(cx: &mut TestAppContext) {
+    let fill: gpui::Hsla = gpui::rgb(0x00aa44).into();
+
+    // Primary: on the first draw, the active tab paints its fallback fill with
+    // the tab's own `control_radius` rather than the floating indicator's
+    // overridden `radius(2)`.
+    for (id, over) in [("tb-fb-p-stock", None), ("tb-fb-p-over", Some(fill))] {
+        harness::still();
+        let mounted = Rc::new(Cell::new(false));
+        let show = mounted.clone();
+        let vcx = open_host(cx, move || {
+            if !show.get() {
+                return gpui::div().into_any_element();
+            }
+            let tabs = two_tabs(id).radius(px(2.));
+            match over {
+                Some(color) => tabs.indicator_bg(color),
+                None => tabs,
+            }
+            .into_any_element()
+        });
+        mounted.set(true);
+        let (scene, expected, control) = vcx.update(|window, cx| {
+            window.refresh();
+            window.draw(cx).clear(cx);
+            (
+                harness::Painted::new(window),
+                over.unwrap_or(cx.colors().segment.background),
+                f32::from(herogpui_components::extend::control_radius(cx)),
+            )
+        });
+        let fallback_tabs: Vec<_> = scene
+            .quads
+            .iter()
+            .filter(|q| {
+                let h = f32::from(scene.bounds(q).size.height);
+                (h - 32.).abs() < 0.5 && q.background.as_solid() == Some(expected)
+            })
+            .collect();
+        assert_eq!(
+            fallback_tabs.len(),
+            1,
+            "{id}: pre-measurement primary frame must paint one active-tab fallback quad\n{}",
+            scene.describe()
+        );
+        assert!(
+            scene.is_uniform(fallback_tabs[0], control) && !scene.is_uniform(fallback_tabs[0], 2.),
+            "{id}: fallback quad must be the tab itself (control_radius), not the radius(2) floating indicator: {:?}",
+            scene.corners(fallback_tabs[0])
+        );
+    }
+
+    // Secondary: on the first draw, no 2px floating underline quad exists yet;
+    // the 32px active tab paints a 2px bottom border in the resolved color.
+    for (id, over) in [("tb-fb-s-stock", None), ("tb-fb-s-over", Some(fill))] {
+        harness::still();
+        let mounted = Rc::new(Cell::new(false));
+        let show = mounted.clone();
+        let vcx = open_host(cx, move || {
+            if !show.get() {
+                return gpui::div().into_any_element();
+            }
+            let tabs = two_tabs(id).variant(TabsVariant::Secondary);
+            match over {
+                Some(color) => tabs.indicator_bg(color),
+                None => tabs,
+            }
+            .into_any_element()
+        });
+        mounted.set(true);
+        let (scene, expected) = vcx.update(|window, cx| {
+            window.refresh();
+            window.draw(cx).clear(cx);
+            (
+                harness::Painted::new(window),
+                over.unwrap_or(cx.colors().accent.color),
+            )
+        });
+        let floating_bars = scene
+            .quads
+            .iter()
+            .filter(|q| (f32::from(scene.bounds(q).size.height) - 2.).abs() < 0.5)
+            .count();
+        assert_eq!(
+            floating_bars, 0,
+            "{id}: pre-measurement secondary frame must not paint the floating underline bar"
+        );
+        let fallback_tabs: Vec<_> = scene
+            .quads
+            .iter()
+            .filter(|q| {
+                let h = f32::from(scene.bounds(q).size.height);
+                let borders = scene.borders(q);
+                (h - 32.).abs() < 0.5
+                    && (borders[2] - 2.).abs() < 0.05
+                    && q.border_color == expected
+            })
+            .collect();
+        assert_eq!(
+            fallback_tabs.len(),
+            1,
+            "{id}: pre-measurement secondary frame must paint one active tab with a 2px bottom border\n{}",
+            scene.describe()
+        );
+    }
+}
+
+/// Remaining source-text checks for what the painted scene cannot expose: the
+/// indicator's `surface_shadow` (shadows are not exposed on `Painted`) and the
+/// `.rounded(crate::util::control_radius(cx))` anchor required by
+/// `design_audit.py` (audit-reader integrity). The tab's accessible name is
+/// observed in `tabs_publish_their_labels_as_accesskit_tab_names`, and the
+/// pre-measurement fallback in
+/// `tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults`.
 #[test]
-fn tabs_shadow_and_accessible_name_are_wired_at_their_parts() {
+fn tabs_shadow_and_control_radius_are_wired_at_their_parts() {
     let source = source_scan::component_src("tabs.rs");
     assert!(source.contains("indicator_shadow && !layout.surface_shadow.is_empty()"));
-    assert!(source.contains("tab.bg(indicator_bg.unwrap_or(colors.segment.background))"));
-    assert!(source.contains("tab.border_color(indicator_bg.unwrap_or(colors.accent.color))"));
-    assert!(
-        source.contains("a11y_named(a11y::Role::Tab, &a11y::Name::labelled(item.label.clone()))"),
-        "the tab element must restate `label` as its accessible name"
-    );
     assert!(
         source.contains(".rounded(crate::util::control_radius(cx))"),
         "the indicator's default radius call is the design-audit fixture anchor"

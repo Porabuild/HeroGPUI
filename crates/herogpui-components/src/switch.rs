@@ -53,6 +53,12 @@ const TRACK_TRANSITION_MS: u64 = 250;
 /// `--ease-out`, independently of the 300ms margin travel.
 const THUMB_COLOR_TRANSITION_MS: u64 = 200;
 
+/// The thumb's margin travel: [`THUMB_TRANSITION_MS`] over `--ease-out-fluid`.
+fn thumb_slide() -> Animation {
+    Animation::new(Duration::from_millis(THUMB_TRANSITION_MS))
+        .with_easing(|t| crate::anim::Curve::OutFluid.at(t))
+}
+
 #[derive(Clone)]
 struct ThumbMotion {
     selected: bool,
@@ -82,16 +88,11 @@ impl ThumbMotionFrame {
         let from = self.from;
         let to = self.to;
         thumb
-            .with_animation(
-                slide,
-                Animation::new(Duration::from_millis(THUMB_TRANSITION_MS))
-                    .with_easing(|t| crate::anim::Curve::OutFluid.at(t)),
-                move |thumb, delta| {
-                    let fraction = from + (to - from) * delta;
-                    position.set(fraction);
-                    thumb.ml(travel * fraction)
-                },
-            )
+            .with_animation(slide, thumb_slide(), move |thumb, delta| {
+                let fraction = from + (to - from) * delta;
+                position.set(fraction);
+                thumb.ml(travel * fraction)
+            })
             .into_any_element()
     }
 }
@@ -147,13 +148,11 @@ fn thumb_motion(
     window: &mut Window,
     cx: &mut App,
 ) -> ThumbMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, "thumb-motion"), cx, |_, _| {
-        ThumbMotion {
-            selected,
-            generation: 0,
-            from: if selected { 1.0 } else { 0.0 },
-            position: Rc::new(Cell::new(if selected { 1.0 } else { 0.0 })),
-        }
+    let state = element_id::keyed_state(window, cx, id, "thumb-motion", |_, _| ThumbMotion {
+        selected,
+        generation: 0,
+        from: if selected { 1.0 } else { 0.0 },
+        position: Rc::new(Cell::new(if selected { 1.0 } else { 0.0 })),
     });
     let mut current = state.read(cx).clone();
     let to = if selected { 1.0 } else { 0.0 };
@@ -180,18 +179,35 @@ fn thumb_motion(
     }
 }
 
-#[allow(clippy::too_many_arguments)] // one parameter per motion track channel
-fn color_motion(
-    id: &gpui::ElementId,
-    target: gpui::Hsla,
+/// One colour track's keyed-state slot, animation slot and timing.
+#[derive(Clone, Copy)]
+struct ColorTrack {
     state_key: &'static str,
     animation_key: &'static str,
     duration_ms: u64,
     curve: crate::anim::Curve,
+}
+
+fn color_motion(
+    id: &gpui::ElementId,
+    target: gpui::Hsla,
+    track: ColorTrack,
     window: &mut Window,
     cx: &mut App,
 ) -> TrackMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, state_key), cx, |_, _| TrackMotion {
+    let ColorTrack {
+        state_key,
+        animation_key,
+        duration_ms,
+        curve,
+    } = track;
+    #[cfg(test)]
+    crate::test_probe::record_motion(crate::test_probe::MotionCall {
+        key: animation_key,
+        duration_ms,
+        curve,
+    });
+    let state = element_id::keyed_state(window, cx, id, state_key, |_, _| TrackMotion {
         target,
         generation: 0,
         from: target,
@@ -233,10 +249,12 @@ fn track_motion(
     color_motion(
         id,
         target,
-        "track-motion",
-        "track-background",
-        TRACK_TRANSITION_MS,
-        crate::anim::Curve::Smooth,
+        ColorTrack {
+            state_key: "track-motion",
+            animation_key: "track-background",
+            duration_ms: TRACK_TRANSITION_MS,
+            curve: crate::anim::Curve::Smooth,
+        },
         window,
         cx,
     )
@@ -251,10 +269,12 @@ fn thumb_color_motion(
     color_motion(
         id,
         target,
-        "thumb-color-motion",
-        "thumb-background",
-        THUMB_COLOR_TRANSITION_MS,
-        crate::anim::Curve::Out,
+        ColorTrack {
+            state_key: "thumb-color-motion",
+            animation_key: "thumb-background",
+            duration_ms: THUMB_COLOR_TRANSITION_MS,
+            curve: crate::anim::Curve::Out,
+        },
         window,
         cx,
     )
@@ -679,7 +699,7 @@ impl RenderOnce for Switch {
         // the gated half is the snapshot.
         let pending = crate::validation::resolve(false, &[], validate_result, None);
         let validation_display =
-            window.use_keyed_state(element_id::scoped(&self.id, "validation"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &self.id, "validation", |_, _| {
                 crate::validation::ValidationDisplay::default()
             });
         validation_display.update(cx, |d, _| d.sync(pending));
@@ -1139,6 +1159,50 @@ impl RenderOnce for SwitchGroup {
                 .children(self.items),
         );
         crate::util::apply_sx(root, &self.sx)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::anim::Curve;
+
+    /// The v3 `switch.css` transitions as `(what, ms, curve)`.
+    /// `.shots/anim_audit.py` cross-checks this table against the pinned
+    /// stylesheet, and the test below holds the component to it.
+    const V3_TRANSITIONS: &[(&str, u64, Curve)] = &[
+        ("track-background", 250, Curve::Smooth),
+        ("thumb-margin", 300, Curve::OutFluid),
+        ("thumb-background", 200, Curve::Out),
+    ];
+
+    /// The track and thumb fills transition over the pinned durations and
+    /// curves, and the thumb travels over its own: observed from what a
+    /// rendered Switch asks its colour tracks to run, not from the source.
+    #[gpui::test]
+    fn switch_motion_matches_the_pinned_v3_css(cx: &mut gpui::TestAppContext) {
+        let rendered = crate::test_probe::render(cx, |_, _| {
+            Switch::new("motion").is_selected(true).into_any_element()
+        });
+        for (what, ms, curve) in V3_TRANSITIONS {
+            match *what {
+                "thumb-margin" => {
+                    let slide = thumb_slide();
+                    assert_eq!(slide.duration, Duration::from_millis(*ms), "{what}");
+                    for t in [0.1, 0.5, 0.9] {
+                        assert_eq!((slide.easing)(t), curve.at(t), "{what} at {t}");
+                    }
+                }
+                key => {
+                    let motion = rendered
+                        .motions
+                        .iter()
+                        .rfind(|m| m.key == key)
+                        .unwrap_or_else(|| panic!("a Switch renders its {key} motion"));
+                    assert_eq!((motion.duration_ms, motion.curve), (*ms, *curve), "{key}");
+                }
+            }
+        }
     }
 }
 

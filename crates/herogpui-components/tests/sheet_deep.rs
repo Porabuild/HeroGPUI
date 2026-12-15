@@ -305,10 +305,15 @@ fn dragging_preserves_child_keyed_identity(cx: &mut TestAppContext) {
             .child(
                 gpui::canvas(
                     move |_, window, cx| {
-                        window.use_keyed_state("child-state", cx, move |_, _| {
-                            held.set(held.get() + 1);
-                            false
-                        });
+                        herogpui_core::element_id::window_global_state(
+                            window,
+                            cx,
+                            "child-state",
+                            move |_, _| {
+                                held.set(held.get() + 1);
+                                false
+                            },
+                        );
                     },
                     |_, _, _, _| {},
                 )

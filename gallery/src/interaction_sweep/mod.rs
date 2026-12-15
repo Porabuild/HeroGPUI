@@ -91,6 +91,16 @@ struct Expected {
 
 const EXPECTED: &[Expected] = &[];
 
+/// Where a check ran: the example page and heading, the sweep pass, and the
+/// pointer position when the check is about one.
+#[derive(Clone, Copy)]
+struct FindingSite<'a> {
+    page: Page,
+    heading: &'a str,
+    pass: &'static str,
+    point: Option<(f32, f32)>,
+}
+
 struct Finding {
     page: &'static str,
     heading: String,
@@ -546,17 +556,13 @@ impl Driver<'_> {
 
     /// Check (1): `a` must equal `b`; on failure, records a finding with up
     /// to five mismatching points and the differing quads' bounds.
-    #[allow(clippy::too_many_arguments)] // the two snapshots plus the finding's page/pass/point context
-    fn check_equivalent(
-        &mut self,
-        a: &Snapshot,
-        b: &Snapshot,
-        page: Page,
-        heading: &str,
-        pass: &'static str,
-        check: u8,
-        point: Option<(f32, f32)>,
-    ) {
+    fn check_equivalent(&mut self, a: &Snapshot, b: &Snapshot, site: FindingSite<'_>, check: u8) {
+        let FindingSite {
+            page,
+            heading,
+            pass,
+            point,
+        } = site;
         if let scene::Equivalence::Different { points } = scene::equivalent(a, b, self.scale) {
             let difference = scene::diff(a, b);
             let quads = difference
@@ -592,18 +598,20 @@ impl Driver<'_> {
     /// rest composite. `prev` is the frame before the leave step, `next` the
     /// frame after. Aggregates to one finding per (target, leg) — the count
     /// of failing points and the worst one.
-    #[allow(clippy::too_many_arguments)] // the three snapshots plus the finding's page/pass/leg/point context
     fn check_monotonic(
         &mut self,
         rest: &Snapshot,
         prev: &Snapshot,
         next: &Snapshot,
-        page: Page,
-        heading: &str,
-        pass: &'static str,
+        site: FindingSite<'_>,
         leg: &'static str,
-        point: Option<(f32, f32)>,
     ) {
+        let FindingSite {
+            page,
+            heading,
+            pass,
+            point,
+        } = site;
         let Some(target) = point else { return };
         let violations = scene::monotonic_leave_violations(rest, prev, next, target, self.scale);
         if violations.is_empty() {
@@ -740,11 +748,13 @@ impl Driver<'_> {
                 rest,
                 &mid,
                 &left0,
-                page,
-                heading,
-                "hover",
+                FindingSite {
+                    page,
+                    heading,
+                    pass: "hover",
+                    point: Some(target),
+                },
                 "leave0",
-                Some(target),
             );
             self.tick(16);
             let left1 = self.snapshot();
@@ -752,11 +762,13 @@ impl Driver<'_> {
                 rest,
                 &left0,
                 &left1,
-                page,
-                heading,
-                "hover",
+                FindingSite {
+                    page,
+                    heading,
+                    pass: "hover",
+                    point: Some(target),
+                },
                 "leave1",
-                Some(target),
             );
         }
         if self.nonconverged {
@@ -766,18 +778,30 @@ impl Driver<'_> {
         }
         self.settle();
         let final_frame = self.snapshot();
-        self.check_equivalent(rest, &final_frame, page, heading, "hover", 1, None);
+        self.check_equivalent(
+            rest,
+            &final_frame,
+            FindingSite {
+                page,
+                heading,
+                pass: "hover",
+                point: None,
+            },
+            1,
+        );
         self.tick(1_000);
         self.settle();
         let converged = self.snapshot();
         self.check_equivalent(
             &final_frame,
             &converged,
-            page,
-            heading,
-            "hover",
+            FindingSite {
+                page,
+                heading,
+                pass: "hover",
+                point: None,
+            },
             CHECK_CONVERGENCE,
-            None,
         );
     }
 
@@ -895,11 +919,13 @@ impl Driver<'_> {
             self.check_equivalent(
                 &rest,
                 &after_discovery,
-                page,
-                &heading,
-                "discovery",
+                FindingSite {
+                    page,
+                    heading: &heading,
+                    pass: "discovery",
+                    point: None,
+                },
                 1,
-                None,
             );
             match self.mount_example(page, &heading) {
                 Some((remounted, _)) => rest = remounted,

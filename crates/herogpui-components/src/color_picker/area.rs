@@ -81,7 +81,7 @@ pub(super) fn color_area_thumb_motion(
     window: &mut Window,
     cx: &mut App,
 ) -> ColorAreaThumbMotionFrame {
-    let state = window.use_keyed_state(element_id::scoped(id, "thumb-motion"), cx, |_, _| {
+    let state = element_id::keyed_state(window, cx, id, "thumb-motion", |_, _| {
         ColorAreaThumbMotion {
             dragging,
             generation: 0,
@@ -283,21 +283,15 @@ impl RenderOnce for ColorArea {
         let area_focus =
             util::tab_stop_handle(element_id::scoped(&self.id, "area-focus"), window, cx);
         let bounds_slot =
-            window.use_keyed_state(element_id::scoped(&self.id, "area-bounds"), cx, |_, _| {
-                Bounds::<f32> {
-                    origin: gpui::point(0., 0.),
-                    size: gpui::size(0., 0.),
-                }
+            element_id::keyed_state(window, cx, &self.id, "area-bounds", |_, _| Bounds::<f32> {
+                origin: gpui::point(0., 0.),
+                size: gpui::size(0., 0.),
             });
-        let drag_state =
-            window.use_keyed_state(element_id::scoped(&self.id, "area-dragging"), cx, |_, _| {
-                ColorDragState::Idle
-            });
-        let thumb_hovered = window.use_keyed_state(
-            element_id::scoped(&self.id, "area-thumb-hovered"),
-            cx,
-            |_, _| false,
-        );
+        let drag_state = element_id::keyed_state(window, cx, &self.id, "area-dragging", |_, _| {
+            ColorDragState::Idle
+        });
+        let thumb_hovered =
+            element_id::keyed_state(window, cx, &self.id, "area-thumb-hovered", |_, _| false);
         // The CSS edge is an unblurred inset shadow, with no theme border.
         // A single inside stroke avoids stacking two translucent edges.
         let (edge_width, edge_color) = match util::sx_border_color(&self.sx) {
@@ -351,17 +345,14 @@ impl RenderOnce for ColorArea {
                 x: self.x_channel,
                 y: self.y_channel,
             };
-            let cached = window.use_keyed_state(
-                element_id::scoped(&self.id, "disabled-plane"),
-                cx,
-                |_, cx| {
+            let cached =
+                element_id::keyed_state(window, cx, &self.id, "disabled-plane", |_, cx| {
                     cx.on_release(|entry: &mut DisabledTexture, cx| {
                         cx.drop_image(entry.image.clone(), None);
                     })
                     .detach();
                     plane.texture()
-                },
-            );
+                });
             if cached.read(cx).plane != plane {
                 cached.update(cx, |entry, cx| {
                     let old = std::mem::replace(entry, plane.texture());
@@ -741,8 +732,10 @@ impl RenderOnce for ColorArea {
                         &down_bounds,
                         event.position,
                         None,
-                        down_value,
-                        color_space,
+                        DragColor {
+                            current: down_value,
+                            color_space,
+                        },
                         x_channel,
                         y_channel,
                         cx,
@@ -793,8 +786,10 @@ impl RenderOnce for ColorArea {
                                 &move_bounds,
                                 event.position,
                                 anchor,
-                                current,
-                                color_space,
+                                DragColor {
+                                    current,
+                                    color_space,
+                                },
                                 x_channel,
                                 y_channel,
                                 cx,
@@ -831,8 +826,10 @@ impl RenderOnce for ColorArea {
                                             &up_bounds,
                                             event.position,
                                             anchor,
-                                            current,
-                                            color_space,
+                                            DragColor {
+                                                current,
+                                                color_space,
+                                            },
                                             x_channel,
                                             y_channel,
                                             cx,
@@ -1286,17 +1283,23 @@ pub(super) fn color_area_channel_grid(
     grid
 }
 
-#[allow(clippy::float_cmp, clippy::too_many_arguments)] // snapped channel values are exact state coordinates
+#[expect(
+    clippy::float_cmp,
+    reason = "snapped channel values are exact state coordinates"
+)]
 pub(super) fn area_color_from_drag(
     bounds: &Entity<Bounds<f32>>,
     position: gpui::Point<Pixels>,
     anchor: Option<ColorThumbAnchor>,
-    current: PickerColor,
-    color_space: ColorSpace,
+    drag: DragColor,
     x_channel: ColorChannel,
     y_channel: ColorChannel,
     cx: &App,
 ) -> Option<PointerColor> {
+    let DragColor {
+        current,
+        color_space,
+    } = drag;
     let bounds = *bounds.read(cx);
     if bounds.size.width <= 0.0 || bounds.size.height <= 0.0 {
         return None;

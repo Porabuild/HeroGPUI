@@ -1,5 +1,4 @@
 //! Colors gallery pages.
-#![allow(clippy::redundant_clone)]
 
 use super::forms::pending_submit;
 use super::*;

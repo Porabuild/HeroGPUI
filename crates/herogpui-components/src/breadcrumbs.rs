@@ -174,7 +174,7 @@ impl RenderOnce for Breadcrumbs {
         // The `debug_selector` spelling the deep tests query on. It is the
         // id's `Debug` form, not an id: `debug_selector` is a label, and
         // keeping it verbatim keeps those queries readable.
-        let base = format!("{base_id:?}");
+        let base = base_id.to_string();
         let colors = cx.colors();
         let text_size = self.text_size.unwrap_or(px(14.));
         let muted = colors.muted;

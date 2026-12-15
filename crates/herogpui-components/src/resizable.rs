@@ -619,12 +619,11 @@ impl RenderOnce for ResizablePanelGroup {
         let selector = selector_base(&base);
         let count = self.panels.len();
         let horizontal = self.orientation == Orientation::Horizontal;
-        let group_bounds = window
-            .use_keyed_state(element_id::scoped(&base, "bounds"), cx, |_, _| {
-                Rc::new(Cell::new(None::<Bounds<Pixels>>))
-            })
-            .read(cx)
-            .clone();
+        let group_bounds = element_id::keyed_state(window, cx, &base, "bounds", |_, _| {
+            Rc::new(Cell::new(None::<Bounds<Pixels>>))
+        })
+        .read(cx)
+        .clone();
         let handle_total = f32::from(RESIZABLE_HANDLE_SIZE) * count.saturating_sub(1) as f32;
         // Pixel limits need the space the panels share, which the last frame
         // measured (none before the first layout).
@@ -644,7 +643,7 @@ impl RenderOnce for ResizablePanelGroup {
         );
         let defaults = default_sizes(&self.panels, &limits);
 
-        let store = window.use_keyed_state(element_id::scoped(&base, "sizes"), cx, {
+        let store = element_id::keyed_state(window, cx, &base, "sizes", {
             let defaults = defaults.clone();
             move |_, _| defaults
         });
@@ -665,8 +664,7 @@ impl RenderOnce for ResizablePanelGroup {
                 normal
             }
         };
-        let drag =
-            window.use_keyed_state(element_id::scoped(&base, "drag"), cx, |_, _| None::<Drag>);
+        let drag = element_id::keyed_state(window, cx, &base, "drag", |_, _| None::<Drag>);
         // Panels removed mid-drag can take the dragged handle with them.
         if drag
             .read(cx)
@@ -675,7 +673,7 @@ impl RenderOnce for ResizablePanelGroup {
         {
             drag.update(cx, |value, _| *value = None);
         }
-        let restore = window.use_keyed_state(element_id::scoped(&base, "restore"), cx, |_, _| {
+        let restore = element_id::keyed_state(window, cx, &base, "restore", |_, _| {
             Vec::<Option<f32>>::new()
         });
         if restore.read(cx).len() != count {
@@ -683,15 +681,15 @@ impl RenderOnce for ResizablePanelGroup {
         }
         let handles: Vec<gpui::FocusHandle> = (0..count.saturating_sub(1))
             .map(|ix| {
-                window
-                    .use_keyed_state(
-                        element_id::indexed(&base, "handle-focus", ix),
-                        cx,
-                        |_, cx| cx.focus_handle(),
-                    )
-                    .read(cx)
-                    .clone()
-                    .tab_stop(!self.is_disabled)
+                element_id::own_state(
+                    window,
+                    cx,
+                    &element_id::indexed(&base, "handle-focus", ix),
+                    |_, cx| cx.focus_handle(),
+                )
+                .read(cx)
+                .clone()
+                .tab_stop(!self.is_disabled)
             })
             .collect();
 

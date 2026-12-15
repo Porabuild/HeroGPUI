@@ -1,0 +1,17 @@
+# Keeps the commit-SHA pins in .github/workflows and .github/actions current.
+# workflow_audit.py enforces the pins; this proposes the bumps (the `# vX.Y.Z`
+# comment is updated with the SHA). Cargo and npm are deliberately not listed:
+# gpui is pinned exactly (see RELEASING.md) and parity is held to the pinned
+# HeroUI v3.2.7 stack, so dependency bumps there are deliberate, reviewed work.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"

@@ -94,7 +94,7 @@ fn component_card(
     cx: &mut Context<'_, Gallery>,
 ) -> AnyElement {
     let colors = cx.colors();
-    let id = gpui::ElementId::Name(format!("component-card-{label}").into());
+    let id = herogpui_core::element_id::scoped(&gpui::ElementId::from("component-card"), label);
     gpui::div()
         .id(id)
         .w(px(270.))

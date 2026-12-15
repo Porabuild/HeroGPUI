@@ -39,7 +39,7 @@ fn color_picker_readout_does_not_flip_a_fitting_panel(cx: &mut TestAppContext) {
     cx.simulate_resize(gpui::size(px(360.), px(640.)));
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
-    let panel = cx.debug_bounds(r#"Name("fitting-picker")-panel"#).unwrap();
+    let panel = cx.debug_bounds(r#"fitting-picker-panel"#).unwrap();
     // Area 224 (square), tracks 40, readout 16, gaps 36 and vertical padding 20.
     assert_eq!(panel.size.height, px(336.), "{panel:?}");
     assert_eq!(panel.top(), px(244.), "{panel:?}");
@@ -65,7 +65,7 @@ fn color_picker_flips_and_shifts_inside_the_viewport(cx: &mut TestAppContext) {
     cx.simulate_resize(gpui::size(px(640.), px(540.)));
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
-    let panel = cx.debug_bounds(r#"Name("edge-picker")-panel"#).unwrap();
+    let panel = cx.debug_bounds(r#"edge-picker-panel"#).unwrap();
     assert!(
         panel.left() >= px(12.) && panel.right() <= px(628.),
         "{panel:?}"
@@ -98,7 +98,7 @@ fn color_picker_initial_open_with_motion_mounts_and_settles(cx: &mut TestAppCont
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
     let panel = cx
-        .debug_bounds(r#"Name("motion-open-picker")-panel"#)
+        .debug_bounds(r#"motion-open-picker-panel"#)
         .expect("an initially-open picker must render its panel");
     assert!(panel.size.height > px(250.), "{panel:?}");
 }
@@ -134,7 +134,7 @@ fn color_picker_scrolls_to_alpha_in_a_short_viewport(cx: &mut TestAppContext) {
     cx.simulate_resize(gpui::size(px(640.), px(300.)));
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
-    let panel = cx.debug_bounds(r#"Name("short-picker")-panel"#).unwrap();
+    let panel = cx.debug_bounds(r#"short-picker-panel"#).unwrap();
     assert_eq!(panel.top(), px(152.));
     assert_eq!(panel.bottom(), px(288.));
     assert!(
@@ -142,10 +142,7 @@ fn color_picker_scrolls_to_alpha_in_a_short_viewport(cx: &mut TestAppContext) {
         "{panel:?}"
     );
     cx.simulate_click(panel.center(), Modifiers::none());
-    for selector in [
-        r#"Name("short-picker")-hue"#,
-        r#"Name("short-picker")-alpha"#,
-    ] {
+    for selector in [r#"short-picker-hue"#, r#"short-picker-alpha"#] {
         press(cx, "tab");
         let focused = cx.debug_bounds(selector).unwrap();
         assert!(
@@ -154,7 +151,7 @@ fn color_picker_scrolls_to_alpha_in_a_short_viewport(cx: &mut TestAppContext) {
         );
     }
     press(cx, "shift-tab shift-tab");
-    let hidden_alpha = cx.debug_bounds(r#"Name("short-picker")-alpha"#).unwrap();
+    let hidden_alpha = cx.debug_bounds(r#"short-picker-alpha"#).unwrap();
     assert!(
         hidden_alpha.top() >= panel.bottom(),
         "returning to the area must reveal its beginning"
@@ -168,7 +165,7 @@ fn color_picker_scrolls_to_alpha_in_a_short_viewport(cx: &mut TestAppContext) {
     });
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
-    let alpha = cx.debug_bounds(r#"Name("short-picker")-alpha"#).unwrap();
+    let alpha = cx.debug_bounds(r#"short-picker-alpha"#).unwrap();
     assert!(
         alpha.top() >= panel.top() && alpha.bottom() <= panel.bottom(),
         "{alpha:?} outside {panel:?}"
@@ -195,7 +192,7 @@ fn color_picker_scrolls_to_alpha_in_a_short_viewport(cx: &mut TestAppContext) {
     cx.simulate_resize(gpui::size(px(640.), px(540.)));
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
-    let expanded = cx.debug_bounds(r#"Name("short-picker")-panel"#).unwrap();
+    let expanded = cx.debug_bounds(r#"short-picker-panel"#).unwrap();
     assert_eq!(expanded.top(), px(152.));
     assert!(
         expanded.size.height > px(250.),
@@ -225,7 +222,7 @@ fn color_picker_reopen_starts_at_area_after_full_close(cx: &mut TestAppContext) 
     // Uncontrolled trigger opens the short panel.
     click(cx, 560., 132.);
     cx.run_until_parked();
-    let panel = cx.debug_bounds(r#"Name("reopen-picker")-panel"#).unwrap();
+    let panel = cx.debug_bounds(r#"reopen-picker-panel"#).unwrap();
     assert_eq!(panel.top(), px(152.));
     assert_eq!(panel.bottom(), px(288.));
 
@@ -239,8 +236,8 @@ fn color_picker_reopen_starts_at_area_after_full_close(cx: &mut TestAppContext) 
     });
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
-    let panel = cx.debug_bounds(r#"Name("reopen-picker")-panel"#).unwrap();
-    let alpha = cx.debug_bounds(r#"Name("reopen-picker")-alpha"#).unwrap();
+    let panel = cx.debug_bounds(r#"reopen-picker-panel"#).unwrap();
+    let alpha = cx.debug_bounds(r#"reopen-picker-alpha"#).unwrap();
     assert!(
         alpha.top() >= panel.top() && alpha.bottom() <= panel.bottom(),
         "scrolling down must reveal the alpha slider: {alpha:?} outside {panel:?}"
@@ -257,7 +254,7 @@ fn color_picker_reopen_starts_at_area_after_full_close(cx: &mut TestAppContext) 
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
     assert!(
-        cx.debug_bounds(r#"Name("reopen-picker")-panel"#).is_none(),
+        cx.debug_bounds(r#"reopen-picker-panel"#).is_none(),
         "the panel must be fully closed before reopening"
     );
 
@@ -265,8 +262,8 @@ fn color_picker_reopen_starts_at_area_after_full_close(cx: &mut TestAppContext) 
     // alpha slider is below the viewport again.
     click(cx, 560., 132.);
     cx.run_until_parked();
-    let panel = cx.debug_bounds(r#"Name("reopen-picker")-panel"#).unwrap();
-    let alpha = cx.debug_bounds(r#"Name("reopen-picker")-alpha"#).unwrap();
+    let panel = cx.debug_bounds(r#"reopen-picker-panel"#).unwrap();
+    let alpha = cx.debug_bounds(r#"reopen-picker-alpha"#).unwrap();
     assert!(
         alpha.top() >= panel.bottom(),
         "reopening must show the area at the beginning, got {alpha:?} inside {panel:?}"
@@ -604,7 +601,7 @@ fn color_picker_custom_panel_reveals_tabbed_controls_in_both_directions(cx: &mut
     });
     cx.simulate_resize(gpui::size(px(360.), px(320.)));
     click(cx, 52., 98.);
-    let panel = cx.debug_bounds(r#"Name("custom-scroll")-panel"#).unwrap();
+    let panel = cx.debug_bounds(r#"custom-scroll-panel"#).unwrap();
     assert!(cx.debug_bounds("last").unwrap().top() > panel.bottom());
     for (key, id) in [("tab", "first"), ("tab", "last"), ("shift-tab", "first")] {
         press(cx, key);

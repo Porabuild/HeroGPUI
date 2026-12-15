@@ -1,0 +1,93 @@
+[
+  {
+    "id": "element-id-format-debug",
+    "date": "2026-09-07",
+    "what": "Element ids built with format!(\"{:?}\") were unstable and collided.",
+    "root_cause": "Debug output is not a stable identity and nothing flagged ad-hoc id construction.",
+    "guard_kind": "audit",
+    "guard_path": ".shots/element_id_audit.py",
+    "guard_marker": "FORMAT-built ids"
+  },
+  {
+    "id": "element-id-raw-keyed-state",
+    "date": "2026-08-23",
+    "what": "Raw Window::use_keyed_state with a literal key shared state across every instance of a component.",
+    "root_cause": "The GPUI signature accepts impl Into<ElementId>, so a bare literal is a legal window-global key.",
+    "guard_kind": "clippy",
+    "guard_path": "clippy.toml",
+    "guard_marker": "gpui::Window::use_keyed_state"
+  },
+  {
+    "id": "allow-without-reason",
+    "date": "2026-12-15",
+    "what": "#[allow] attributes were added without a reason and never reported when stale.",
+    "root_cause": "#[allow] is silent when no longer needed and carries no justification.",
+    "guard_kind": "clippy",
+    "guard_path": "Cargo.toml",
+    "guard_marker": "allow_attributes_without_reason"
+  },
+  {
+    "id": "too-many-arguments-suppression",
+    "date": "2026-12-15",
+    "what": "too_many_arguments was suppressed instead of grouping parameters into a struct.",
+    "root_cause": "A suppression is cheaper than a refactor and no check denied it.",
+    "guard_kind": "audit",
+    "guard_path": ".shots/reason_audit.py",
+    "guard_marker": "too_many_arguments"
+  },
+  {
+    "id": "python-text-io-encoding",
+    "date": "2026-12-15",
+    "what": "Python text I/O without encoding= crashed parity_report on a cp1251 Windows locale.",
+    "root_cause": "The platform default encoding leaks into text-mode open/read_text/write_text/subprocess.",
+    "guard_kind": "audit",
+    "guard_path": ".shots/encoding_audit.py",
+    "guard_marker": "read_text() without encoding="
+  },
+  {
+    "id": "ci-workflow-drift",
+    "date": "2026-12-15",
+    "what": "CI aggregate job needs, step outputs and referenced scripts drifted from the jobs and files they name.",
+    "root_cause": "Workflow YAML is not type-checked and aggregate lists were maintained by hand.",
+    "guard_kind": "audit",
+    "guard_path": ".shots/workflow_audit.py",
+    "guard_marker": "aggregate job %s does not need %s"
+  },
+  {
+    "id": "agent-docs-bloat-dead-links",
+    "date": "2026-12-15",
+    "what": "Agent guides grew unbounded and kept dead links and backticked paths.",
+    "root_cause": "Advisory prose has no size limit and no link checker.",
+    "guard_kind": "audit",
+    "guard_path": ".shots/agent_docs_audit.py",
+    "guard_marker": "over its %d-line budget"
+  },
+  {
+    "id": "stale-zed-git-revision",
+    "date": "2026-09-29",
+    "what": "Guidance told agents to verify GPUI against a Zed git revision after the pin moved to the registry crate.",
+    "root_cause": "Rotting facts were only caught by reading; nothing searched for retired phrases.",
+    "guard_kind": "audit",
+    "guard_path": ".shots/stale_docs_audit.py",
+    "guard_marker": "Zed git revision"
+  },
+  {
+    "id": "windows-crlf-byte-exact",
+    "date": "2026-08-23",
+    "what": "Windows autocrlf checkouts broke byte-exact files and NOTICE license matching.",
+    "root_cause": "Line endings followed the checkout's core.autocrlf instead of the repository.",
+    "guard_kind": "gitattributes",
+    "guard_path": ".gitattributes",
+    "guard_marker": "*.rs text eol=lf"
+  },
+  {
+    "id": "tests-readme-count-column",
+    "date": "2026-12-15",
+    "what": "The tests README count column was wrong in 55 of 113 rows.",
+    "root_cause": "A hand-maintained derived number drifts with every test added.",
+    "guard_kind": "removed",
+    "guard_path": "crates/herogpui-components/tests/README.md",
+    "guard_marker": "| Module | Covers |",
+    "guard_absent": "| Module | Covers | Tests |"
+  }
+]

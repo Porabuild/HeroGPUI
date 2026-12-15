@@ -197,7 +197,7 @@ fn indicator_motion(
     window: &mut Window,
     cx: &mut App,
 ) -> IndicatorMotionFrame {
-    let state = window.use_keyed_state(id.clone(), cx, |_, _| IndicatorMotion {
+    let state = element_id::own_state(window, cx, &id, |_, _| IndicatorMotion {
         target,
         generation: 0,
         from: target,
@@ -370,7 +370,7 @@ fn separator_motion(
     cx: &mut App,
 ) -> SeparatorMotionFrame {
     let target = if hidden { 0. } else { 1. };
-    let state = window.use_keyed_state(id.clone(), cx, |_, _| SeparatorMotion {
+    let state = element_id::own_state(window, cx, &id, |_, _| SeparatorMotion {
         hidden,
         generation: 0,
         from: target,
@@ -888,9 +888,9 @@ impl Tabs {
 impl RenderOnce for Tabs {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let base = self.id.clone();
-        // Only the `debug_selector` below still needs the id as a string, and
-        // it keeps that string's exact original spelling.
-        let base_id = format!("{:?}", self.id);
+        // Only the `debug_selector` below needs the id as a string: its
+        // `Display` form, which is not an id and never reaches one.
+        let base_id = self.id.to_string();
 
         // `selectedKey` wins; without it the tabs hold the selection, seeded
         // from `defaultSelectedKey` (falling back to the first tab so something
@@ -954,12 +954,10 @@ impl RenderOnce for Tabs {
             .map(|item| item.key.clone())
             .collect();
         let focus_state =
-            window.use_keyed_state(element_id::scoped(&base, "focused-key"), cx, |_, _| {
-                TabFocusState {
-                    key: focus_seed.clone(),
-                    selected_key: selected_key.clone(),
-                    enabled_keys: enabled_keys.clone(),
-                }
+            element_id::keyed_state(window, cx, &base, "focused-key", |_, _| TabFocusState {
+                key: focus_seed.clone(),
+                selected_key: selected_key.clone(),
+                enabled_keys: enabled_keys.clone(),
             });
         let mut focus_now = focus_state.read(cx).clone();
         let selection_changed = focus_now.selected_key != selected_key;
@@ -996,32 +994,27 @@ impl RenderOnce for Tabs {
         // `.tabs__list-container__scroller` is the box `.tabs__list` scrolls
         // inside; the handle is what says how far it has, which is what decides
         // whether each chevron shows.
-        let scroll = window
-            .use_keyed_state(element_id::scoped(&base, "scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            })
-            .read(cx)
-            .clone();
+        let scroll = element_id::keyed_state(window, cx, &base, "scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        })
+        .read(cx)
+        .clone();
 
         // The two chevrons' visibility, measured a frame ago; `use_keyed_state`
         // takes `cx` mutably, so it precedes the theme borrow.
-        let arrows = window.use_keyed_state(element_id::scoped(&base, "arrows"), cx, |_, _| {
-            (false, false)
-        });
+        let arrows = element_id::keyed_state(window, cx, &base, "arrows", |_, _| (false, false));
         let vertical = self.orientation == Orientation::Vertical;
         // `full_width` is a horizontal contract: equal shares of the list's
         // width. A vertical list's tabs are already `w_full`.
         let stretch = self.full_width && !vertical;
         let secondary = self.variant == TabsVariant::Secondary;
         let (tab_h, tab_padding_x, size_text) = self.size.metrics();
-        let geometry = window.use_keyed_state(element_id::scoped(&base, "geometry"), cx, |_, _| {
+        let geometry = element_id::keyed_state(window, cx, &base, "geometry", |_, _| {
             TabsGeometry::default()
         });
         let keyboard_focus = list_focus.is_focused(window) && crate::util::focus_visible(cx);
         let focus_presence =
-            window.use_keyed_state(element_id::scoped(&base, "keyboard-focus"), cx, |_, _| {
-                false
-            });
+            element_id::keyed_state(window, cx, &base, "keyboard-focus", |_, _| false);
         if *focus_presence.read(cx) != keyboard_focus {
             focus_presence.update(cx, |focused, _| *focused = keyboard_focus);
             if keyboard_focus {
@@ -1045,8 +1038,8 @@ impl RenderOnce for Tabs {
         let recover_replaced_panel_focus =
             selection_changed && panel_focus.contains_focused(window, cx);
         let panel_focus = active_has_content.then_some(panel_focus);
-        let recovery_focus = window
-            .use_keyed_state(element_id::scoped(&base, "focus-recovery"), cx, |_, cx| {
+        let recovery_focus =
+            element_id::keyed_state(window, cx, &base, "focus-recovery", |_, cx| {
                 cx.focus_handle()
             })
             .read(cx)
@@ -1446,9 +1439,10 @@ impl RenderOnce for Tabs {
                             tab = crate::anim::hover_fade(
                                 tab,
                                 element_id::scoped(&base, format!("tab-hover-{}", item.key)),
-                                (colors.default.color.alpha(0.0), tab_overlay),
-                                None,
-                                None,
+                                crate::anim::HoverFadeSpec::new((
+                                    colors.default.color.alpha(0.0),
+                                    tab_overlay,
+                                )),
                                 move |fill| fill.rounded(radius),
                                 window,
                                 cx,
@@ -1690,9 +1684,10 @@ impl RenderOnce for Tabs {
                             tab = crate::anim::hover_fade(
                                 tab,
                                 element_id::scoped(&base, format!("tab-hover-{}", item.key)),
-                                (colors.background.alpha(0.0), tab_overlay),
-                                None,
-                                None,
+                                crate::anim::HoverFadeSpec::new((
+                                    colors.background.alpha(0.0),
+                                    tab_overlay,
+                                )),
                                 move |fill| fill.rounded(radius),
                                 window,
                                 cx,
@@ -1785,16 +1780,14 @@ impl RenderOnce for Tabs {
                 let arrow = crate::anim::hover_fade(
                     arrow,
                     element_id::scoped(&arrow_id, "hover-fade"),
-                    (
+                    crate::anim::HoverFadeSpec::new((
                         if secondary {
                             colors.background.alpha(0.0)
                         } else {
                             colors.default.color.alpha(0.0)
                         },
                         tab_overlay,
-                    ),
-                    None,
-                    None,
+                    )),
                     move |fill| fill.rounded_full(),
                     window,
                     cx,

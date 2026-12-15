@@ -315,18 +315,14 @@ impl RenderOnce for ScrollShadow {
         // Where the content sits, as of the last frame: `use_keyed_state` takes
         // `cx` mutably, so both slots precede the theme borrow.
         let scroll = self.external_scroll.clone().unwrap_or_else(|| {
-            window
-                .use_keyed_state(element_id::scoped(&self.id, "scroll"), cx, |_, _| {
-                    ScrollHandle::new()
-                })
+            element_id::keyed_state(window, cx, &self.id, "scroll", |_, _| ScrollHandle::new())
                 .read(cx)
                 .clone()
         });
-        let reported = window.use_keyed_state(
-            element_id::scoped(&self.id, "shadow-visibility"),
-            cx,
-            |_, _| ScrollShadowVisibility::None,
-        );
+        let reported =
+            element_id::keyed_state(window, cx, &self.id, "shadow-visibility", |_, _| {
+                ScrollShadowVisibility::None
+            });
         let bg = self.fade_color.unwrap_or(cx.colors().background);
         let horizontal = self.orientation.is_horizontal();
 

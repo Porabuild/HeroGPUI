@@ -1049,8 +1049,8 @@ impl ComboBox {
             crate::popover::field_placement_feedback(window, cx, base_id, self.placement);
 
         // Owned copies: `input.render` below needs `cx` mutably.
-        let anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>> = window
-            .use_keyed_state(element_id::scoped(base_id, "anchor-bounds"), cx, |_, _| {
+        let anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>> =
+            element_id::keyed_state(window, cx, base_id, "anchor-bounds", |_, _| {
                 Rc::new(Cell::new(None))
             })
             .read(cx)
@@ -1087,13 +1087,9 @@ impl ComboBox {
         self.sync_form(&controlled, &raw_query, &focus_handle, window, cx);
 
         let show_all_items =
-            window.use_keyed_state(element_id::scoped(base_id, "show-all-items"), cx, |_, _| {
-                false
-            });
+            element_id::keyed_state(window, cx, base_id, "show-all-items", |_, _| false);
         let last_query =
-            window.use_keyed_state(element_id::scoped(base_id, "last-query"), cx, |_, _| {
-                raw_query.clone()
-            });
+            element_id::keyed_state(window, cx, base_id, "last-query", |_, _| raw_query.clone());
         if *last_query.read(cx) != raw_query {
             last_query.update(cx, |value, _| value.clone_from(&raw_query));
             show_all_items.update(cx, |value, _| *value = false);
@@ -1112,20 +1108,17 @@ impl ComboBox {
         // "this key was retained while the query read `query`". Any other
         // cursor write clears it, so a stale pair cannot resurrect a cursor
         // the user has since moved.
-        let retained = window.use_keyed_state(
-            element_id::scoped(base_id, "cursor-retained"),
-            cx,
-            |_, _| None::<(SharedString, String)>,
-        );
+        let retained = element_id::keyed_state(window, cx, base_id, "cursor-retained", |_, _| {
+            None::<(SharedString, String)>
+        });
         // The previous frame's row keys, which the removed-row repair walks.
         let previous_rows = crate::list_core::ListCore::rows_state(base_id, window, cx);
         // The open strategy the trigger left for this open -- ArrowDown
         // `First`, ArrowUp `Last`, a button press or typed query `None` --
         // consumed by `seat_on_open` on the first open render.
-        let open_focus =
-            window.use_keyed_state(element_id::scoped(base_id, "open-focus"), cx, |_, _| {
-                None::<crate::list_core::OpenFocus>
-            });
+        let open_focus = element_id::keyed_state(window, cx, base_id, "open-focus", |_, _| {
+            None::<crate::list_core::OpenFocus>
+        });
 
         let matches = self.matches(
             &controlled,
@@ -1161,14 +1154,12 @@ impl ComboBox {
         });
         // React Aria keeps the focused row in view; the panel scrolls and the
         // virtual list scrolls itself. `use_keyed_state` takes `cx` mutably.
-        let list_scroll =
-            window.use_keyed_state(element_id::scoped(base_id, "list-scroll"), cx, |_, _| {
-                crate::VirtualListHandle::uniform(0)
-            });
-        let panel_scroll =
-            window.use_keyed_state(element_id::scoped(base_id, "panel-scroll"), cx, |_, _| {
-                gpui::ScrollHandle::new()
-            });
+        let list_scroll = element_id::keyed_state(window, cx, base_id, "list-scroll", |_, _| {
+            crate::VirtualListHandle::uniform(0)
+        });
+        let panel_scroll = element_id::keyed_state(window, cx, base_id, "panel-scroll", |_, _| {
+            gpui::ScrollHandle::new()
+        });
         let list_scroll_now = list_scroll.read(cx).clone();
         let panel_scroll_now = panel_scroll.read(cx).clone();
         // The list's shared navigation core owns the keyed cursor, the move
@@ -1331,7 +1322,7 @@ impl ComboBox {
         // clears the input; a key with no item resolves to no label.
         if self.selected_key_sync {
             let applied_key =
-                window.use_keyed_state(element_id::scoped(base_id, "applied-key"), cx, |_, _| {
+                element_id::keyed_state(window, cx, base_id, "applied-key", |_, _| {
                     None::<SharedString>
                 });
             let owned_key = self.selected_keys.first().cloned().unwrap_or_default();
@@ -1429,19 +1420,17 @@ impl ComboBox {
         // empty query, and its configuration cannot join a cache key — its
         // results are never cached and it only runs while the matches are
         // consumed.
-        let matches_cache =
-            window.use_keyed_state(element_id::scoped(base_id, "matches"), cx, |_, _| {
-                MatchesCache::default()
-            });
+        let matches_cache = element_id::keyed_state(window, cx, base_id, "matches", |_, _| {
+            MatchesCache::default()
+        });
         // Keep the last open collection for the retained exit frame. Closing
         // a row can update the input text in the same dispatch; React Aria
         // keeps the old rows under its fade and does not re-run a custom
         // filter for that committed label.
-        let retained_matches = window.use_keyed_state(
-            element_id::scoped(base_id, "retained-matches"),
-            cx,
-            |_, _| empty_matches(),
-        );
+        let retained_matches =
+            element_id::keyed_state(window, cx, base_id, "retained-matches", |_, _| {
+                empty_matches()
+            });
         let consume_matches = overlay_active
             || cursor.read(cx).is_some()
             || (self.allows_custom_value && !raw_query.is_empty());
@@ -1510,9 +1499,11 @@ impl ComboBox {
         // session opens again.
         let focus_open =
             if self.menu_trigger == MenuTrigger::Focus && !self.is_disabled && !self.is_read_only {
-                Some(window.use_keyed_state(
-                    element_id::scoped(base_id, "focus-open"),
+                Some(element_id::keyed_state(
+                    window,
                     cx,
+                    base_id,
+                    "focus-open",
                     |_, _| FocusOpen {
                         can_open: true,
                         was_open: false,
@@ -3090,27 +3081,94 @@ impl ComboRows {
 }
 
 // The pinned `.combo-box__trigger` hovers `text-field-foreground` and stays
-// `bg-transparent`; a filled hover looks plausible on screen, so the check is
-// mechanical.
+// `bg-transparent`; observed directly on the rendered trigger's inherited text
+// colour and painted quads.
 #[cfg(test)]
 mod hover_tokens {
-    #[test]
-    fn the_trigger_hover_recolours_the_text_and_fills_nothing() {
-        // Scan the implementation only; this test's own text names the
-        // forbidden accessor.
-        let source = include_str!("combo_box.rs")
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the implementation section is always present");
-        assert!(
-            source.contains(".hover(move |s| s.text_color(trigger_hover_fg))"),
-            "the trigger hover must recolour the text to `text-field-foreground` \
-             (pinned `.combo-box__trigger:hover`)"
+    use super::*;
+    use crate::test_probe::{painted_quads, paints_fill, render_in};
+
+    #[gpui::test]
+    fn the_trigger_hover_recolours_the_text_and_fills_nothing(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            herogpui_theme::ThemeProvider::init(cx);
+            herogpui_theme::set_reduce_motion(true, cx);
+        });
+        let state = cx.new(|cx| InputState::new(cx));
+        let trigger_bounds: Rc<RefCell<Option<gpui::Bounds<Pixels>>>> = Rc::default();
+        let trigger_color: Rc<RefCell<Option<gpui::Hsla>>> = Rc::default();
+        let bounds_sink = trigger_bounds.clone();
+        let color_sink = trigger_color.clone();
+        let (_, vcx) = render_in(cx, move |_, _| {
+            let bounds_sink = bounds_sink.clone();
+            let color_sink = color_sink.clone();
+            ComboBox::new(state.clone(), vec![PickerItem::new("a", "Alpha")])
+                .trigger_indicator(move |_| {
+                    let bounds_sink = bounds_sink.clone();
+                    let color_sink = color_sink.clone();
+                    gpui::canvas(
+                        |_, _, _| (),
+                        move |bounds, (), window, _| {
+                            *bounds_sink.borrow_mut() = Some(bounds);
+                            *color_sink.borrow_mut() = Some(window.text_style().color);
+                        },
+                    )
+                    .size(px(16.))
+                    .into_any_element()
+                })
+                .into_any_element()
+        });
+
+        vcx.simulate_mouse_move(
+            gpui::point(px(-100.), px(-100.)),
+            None,
+            gpui::Modifiers::none(),
+        );
+        let idle_quads = painted_quads(vcx);
+        let (muted, field_fg, default_hover) = vcx.update(|_, cx| {
+            let c = cx.colors();
+            (c.muted, c.field.foreground, c.default.hover())
+        });
+        assert_eq!(
+            *trigger_color.borrow(),
+            Some(muted),
+            "at rest the trigger inherits muted text colour"
         );
         assert!(
-            !source.contains("let hover_bg = colors.default.hover();"),
-            "the trigger hover must not fill a background \
-             (pinned `.combo-box__trigger` is `bg-transparent`)"
+            !paints_fill(&idle_quads, default_hover),
+            "resting trigger must not paint a default-hover fill"
+        );
+
+        let bounds = trigger_bounds
+            .borrow()
+            .expect("the trigger indicator must be laid out");
+        vcx.simulate_mouse_move(bounds.center(), None, gpui::Modifiers::none());
+        let hovered_quads = painted_quads(vcx);
+        assert_eq!(
+            *trigger_color.borrow(),
+            Some(field_fg),
+            "hovering the trigger must recolour its text to `text-field-foreground`"
+        );
+        assert!(
+            !paints_fill(&hovered_quads, default_hover),
+            "hovering the trigger must not fill with `default.hover()`"
+        );
+        let scale = vcx.update(|window, _| window.scale_factor());
+        let center = bounds.center();
+        let trigger_has_fill = hovered_quads.iter().any(|q| {
+            let w = q.bounds.size.width.0 / scale;
+            let h = q.bounds.size.height.0 / scale;
+            let cx_q = (q.bounds.origin.x.0 + q.bounds.size.width.0 / 2.) / scale;
+            let cy_q = (q.bounds.origin.y.0 + q.bounds.size.height.0 / 2.) / scale;
+            (w - 20.).abs() < 1.
+                && (h - 20.).abs() < 1.
+                && (cx_q - f32::from(center.x)).abs() < 1.
+                && (cy_q - f32::from(center.y)).abs() < 1.
+                && q.background.as_solid().is_some_and(|c| c.a > 0.)
+        });
+        assert!(
+            !trigger_has_fill,
+            "pinned `.combo-box__trigger` stays `bg-transparent` while hovered"
         );
     }
 }

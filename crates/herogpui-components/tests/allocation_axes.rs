@@ -19,7 +19,7 @@ fn axis_probe<C: 'static, T: Default + 'static>(
             }
             created.set(Some(false));
             window.with_id(std::any::type_name::<C>(), |window| {
-                window.use_keyed_state(element_id::scoped(&id.into(), axis), cx, |_, _| {
+                element_id::keyed_state(window, cx, &id.into(), axis, |_, _| {
                     created.set(Some(true));
                     T::default()
                 });

@@ -71,7 +71,7 @@ def text_content(images, dark):
 def check(native, trace, *, initial=False):
     folder = native.with_suffix('.frames')
     capture = read(native.with_suffix('.json'))
-    job = plan(capture, (folder / 'frames.csv').read_text())
+    job = plan(capture, (folder / 'frames.csv').read_text(encoding='utf-8'))
     recorded = read(trace / 'plan.json')
     browser = read(trace / 'browser.json')
     fps = capture['capture']['frames']['fps']

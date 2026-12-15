@@ -20,6 +20,7 @@ sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from component_source import list_modules, read_module, read_path
+from test_evidence import TestEvidence, problems as test_evidence_problems
 from bundle import css_cache as _css_cache, resolve as _resolve_bundle
 
 # The pinned v3.2.7 bundle. See .shots/bundle.py: reading upstream live would
@@ -233,6 +234,22 @@ def switch_child_fill(src):
     )
 
 
+SWITCH_MOTION_TEST = TestEvidence(
+    'src/switch.rs', ['switch_motion_matches_the_pinned_v3_css'])
+
+
+def switch_pinned_transitions(src):
+    """`{what: (ms, curve)}` from the `V3_TRANSITIONS` table in switch.rs's tests."""
+    table = re.search(r'const V3_TRANSITIONS:[^=]*=\s*&\[(.*?)\];', src, re.S)
+    rows = {}
+    for what, ms, curve in re.findall(
+        r'\(\s*"([\w-]+)"\s*,\s*(\d+)\s*,\s*(?:crate::anim::)?Curve::(\w+)\s*,?\s*\)',
+        table.group(1) if table else '',
+    ):
+        rows[what] = (int(ms), curve)
+    return rows
+
+
 def check_switch_motion():
     """The Switch property transitions against its component CSS."""
     css_path = os.path.join(CACHE, 'switch.css')
@@ -262,29 +279,15 @@ def check_switch_motion():
         r'background-color\s+(\d+)ms\s+var\(--ease-([\w-]+)\)',
         thumb.group(1) if thumb else '',
     )
-    got_track_ms = re.search(r'const TRACK_TRANSITION_MS:\s*u64\s*=\s*(\d+)', src)
-    got_track_curve = re.search(
-        r'"track-background"\s*,\s*TRACK_TRANSITION_MS\s*,\s*'
-        r'crate::anim::Curve::(\w+)',
-        src,
-        re.S,
-    )
-    got_thumb_ms = re.search(r'const THUMB_TRANSITION_MS:\s*u64\s*=\s*(\d+)', src)
-    got_thumb_curve = re.search(
-        r'THUMB_TRANSITION_MS\)\)\s*\.with_easing\(\|t\|\s*'
-        r'crate::anim::Curve::(\w+)\.at\(t\)\)',
-        src,
-        re.S,
-    )
-    got_thumb_color_ms = re.search(
-        r'"thumb-background"\s*,\s*THUMB_COLOR_TRANSITION_MS\s*,\s*'
-        r'crate::anim::Curve::(\w+)',
-        src,
-        re.S,
-    )
-    got_thumb_color_duration = re.search(
-        r'const THUMB_COLOR_TRANSITION_MS:\s*u64\s*=\s*(\d+)', src
-    )
+    # The component side is observed, not read: a `switch.rs` test renders a
+    # Switch and holds each transition to the table below, which this audit
+    # cross-checks against the stylesheet. (Patterns over the animation call
+    # shapes broke on the parameter-struct refactor.)
+    pinned = switch_pinned_transitions(src)
+    got_track = pinned.get('track-background')
+    got_thumb = pinned.get('thumb-margin')
+    got_thumb_color = pinned.get('thumb-background')
+    switch_test_ok = not test_evidence_problems(SWITCH_MOTION_TEST)
     color_parts = src.split('fn color_motion(', 1)
     color_source = (
         color_parts[1].split('fn track_motion(', 1)[0]
@@ -311,45 +314,29 @@ def check_switch_motion():
         want_track is None
         or want_thumb is None
         or want_thumb_color is None
-        or got_track_ms is None
-        or got_track_curve is None
-        or got_thumb_ms is None
-        or got_thumb_curve is None
+        or got_track is None
+        or got_thumb is None
     ):
         print('switch motion: unreadable')
         return 1
     want_track_curve = CURVES.get(want_track.group(2))
     want_thumb_curve = CURVES.get(want_thumb.group(2))
     want_thumb_color_curve = CURVES.get(want_thumb_color.group(2))
+    def row(name, want, got):
+        return (
+            got is not None
+            and switch_test_ok
+            and int(want[0].group(1)) == got[0]
+            and want[1] == got[1],
+            name,
+            '%sms %s' % (want[0].group(1), want[1]),
+            '%dms %s' % got if got is not None and switch_test_ok else 'not observed',
+        )
+
     rows = [
-        (
-            int(want_track.group(1)) == int(got_track_ms.group(1))
-            and want_track_curve == got_track_curve.group(1),
-            'track background',
-            '%sms %s' % (want_track.group(1), want_track_curve),
-            '%sms %s' % (got_track_ms.group(1), got_track_curve.group(1)),
-        ),
-        (
-            int(want_thumb.group(1)) == int(got_thumb_ms.group(1))
-            and want_thumb_curve == got_thumb_curve.group(1),
-            'thumb margin',
-            '%sms %s' % (want_thumb.group(1), want_thumb_curve),
-            '%sms %s' % (got_thumb_ms.group(1), got_thumb_curve.group(1)),
-        ),
-        (
-            got_thumb_color_duration is not None
-            and got_thumb_color_ms is not None
-            and int(want_thumb_color.group(1)) == int(got_thumb_color_duration.group(1))
-            and want_thumb_color_curve == got_thumb_color_ms.group(1),
-            'thumb background',
-            '%sms %s' % (want_thumb_color.group(1), want_thumb_color_curve),
-            (
-                '%sms %s'
-                % (got_thumb_color_duration.group(1), got_thumb_color_ms.group(1))
-                if got_thumb_color_duration is not None and got_thumb_color_ms is not None
-                else 'not wired'
-            ),
-        ),
+        row('track background', (want_track, want_track_curve), got_track),
+        row('thumb margin', (want_thumb, want_thumb_curve), got_thumb),
+        row('thumb background', (want_thumb_color, want_thumb_color_curve), got_thumb_color),
         (reduced, 'reduced motion', 'transition-none', 'direct fill' if reduced else 'missing'),
         (child_fill, 'animation owner', 'listener-free fill', 'child fill' if child_fill else 'track'),
     ]
@@ -1117,10 +1104,23 @@ def self_test():
             continue
         if switch_child_fill(broken):
             failures.append('the Switch reader must reject broken wiring: ' + old)
+    pinned = switch_pinned_transitions(src)
+    if set(pinned) != {'track-background', 'thumb-margin', 'thumb-background'}:
+        failures.append('the Switch transition table must be readable: %r' % pinned)
+    if switch_pinned_transitions(src.replace('V3_TRANSITIONS', 'RENAMED')):
+        failures.append('a renamed transition table must be unreadable')
+    skewed = src.replace('("track-background", 250,', '("track-background", 999,')
+    if skewed == src or switch_pinned_transitions(skewed).get('track-background') != (999, 'Smooth'):
+        failures.append('the transition table reader must report a changed duration')
+    if test_evidence_problems(SWITCH_MOTION_TEST):
+        failures.append('the Switch motion test evidence must resolve')
+    if not test_evidence_problems(TestEvidence('src/switch.rs', ['switch_motion_test_that_was_deleted'])):
+        failures.append('Switch motion test evidence must fail when the test is gone')
     for failure in failures:
         print('! self-test: ' + failure)
     if not failures:
-        print('self-test PASS: Switch fill ownership, corner refinement and interaction wiring')
+        print('self-test PASS: Switch fill ownership, corner refinement and interaction wiring; '
+              'the observed-transition table and its test evidence')
     return int(bool(failures))
 
 

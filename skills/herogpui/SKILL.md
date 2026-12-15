@@ -4,7 +4,7 @@ description: "HeroGPUI — native Rust/GPUI port of HeroUI v3.2.7. Use when buil
 metadata:
   author: herogpui
   source: https://github.com/Porabuild/HeroGPUI/blob/master/skills/herogpui/SKILL.md
-  version: "0.16.2"
+  version: "0.16.3"
 ---
 
 # HeroGPUI Development Guide

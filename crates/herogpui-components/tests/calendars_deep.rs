@@ -227,7 +227,7 @@ fn range_picking_keeps_the_selection_aligned_view(cx: &mut TestAppContext) {
                     range_cell_selector(id, 2025, 12, day)
                 } else {
                     format!(
-                        r#"NamedInteger("range-cal", {id})-{}"#,
+                        r#"range-cal-{id}-{}"#,
                         Date::new(2025, 12, day).format_iso()
                     )
                 }
@@ -282,9 +282,9 @@ fn calendar_spacing_matches_the_pinned_rendered_grids(cx: &mut TestAppContext) {
             }
             .as_u64();
             let base = if range {
-                format!(r#"NamedInteger("range-cal", {id})"#)
+                format!(r#"range-cal-{id}"#)
             } else {
-                format!(r#"NamedInteger("cal", {id})"#)
+                format!(r#"cal-{id}"#)
             };
             let cx = open_host(cx, move || {
                 let content = if range {
@@ -451,7 +451,7 @@ fn calendar_headers_do_not_inherit_host_line_height(cx: &mut TestAppContext) {
 fn calendar_days_align_with_the_seven_weekday_columns(cx: &mut TestAppContext) {
     for duration in [VisibleDuration::Months(1), VisibleDuration::Weeks(1)] {
         let state = cx.new(|cx| CalendarState::new(cx));
-        let base = format!(r#"NamedInteger("cal", {})"#, state.entity_id().as_u64());
+        let base = format!(r#"cal-{}"#, state.entity_id().as_u64());
         let cx = open_host(cx, move || {
             Calendar::new(state.clone())
                 .default_value(Date::new(2026, 8, 3))
@@ -618,12 +618,9 @@ fn multi_month_year_picker_reveals_its_active_column(cx: &mut TestAppContext) {
             let state = cx.new(|cx| CalendarState::new(cx));
             let range_state = cx.new(|cx| DateRangeState::new(cx));
             let base = if range {
-                format!(
-                    r#"NamedInteger("range-cal", {})"#,
-                    range_state.entity_id().as_u64()
-                )
+                format!(r#"range-cal-{}"#, range_state.entity_id().as_u64())
             } else {
-                format!(r#"NamedInteger("cal", {})"#, state.entity_id().as_u64())
+                format!(r#"cal-{}"#, state.entity_id().as_u64())
             };
             let open = Rc::new(std::cell::Cell::new(false));
             let view_open = open.clone();
@@ -1902,12 +1899,9 @@ fn year_picker_reveals_the_opening_and_keyboard_year(cx: &mut TestAppContext) {
         let calendar = cx.new(|cx| CalendarState::new(cx));
         let range_calendar = cx.new(|cx| DateRangeState::new(cx));
         let base = if range {
-            format!(
-                r#"NamedInteger("range-cal", {})"#,
-                range_calendar.entity_id().as_u64()
-            )
+            format!(r#"range-cal-{}"#, range_calendar.entity_id().as_u64())
         } else {
-            format!(r#"NamedInteger("cal", {})"#, calendar.entity_id().as_u64())
+            format!(r#"cal-{}"#, calendar.entity_id().as_u64())
         };
         let lower_bound = Rc::new(std::cell::Cell::new(2000));
         let view_lower_bound = lower_bound.clone();
@@ -2909,28 +2903,28 @@ fn leak(selector: String) -> &'static str {
 }
 
 /// A cell registers its bounds under its element-id key, whose prefix is the
-/// component id's Debug form (`NamedInteger("cal", N)`).
+/// component id's Display form (`cal-N`).
 fn cal_cell_selector(entity_id: u64, year: i32, month: u32, day: u32) -> String {
-    format!(r#"NamedInteger("cal", {entity_id})-{year}-{month}-d{day}"#)
+    format!(r#"cal-{entity_id}-{year}-{month}-d{day}"#)
 }
 
 /// The cell indicator registers its bounds under the day circle's key plus
 /// `-indicator`.
 fn cal_indicator_selector(entity_id: u64, year: i32, month: u32, day: u32) -> String {
-    format!(r#"NamedInteger("cal", {entity_id})-{year}-{month}-d{day}-indicator"#)
+    format!(r#"cal-{entity_id}-{year}-{month}-d{day}-indicator"#)
 }
 
 /// A pressed cell registers its bounds under its element-id key, whose
-/// prefix is the component id's Debug form (`NamedInteger("range-cal", N)`).
+/// prefix is the component id's Display form (`range-cal-N`).
 fn range_cell_selector(entity_id: u64, year: i32, month: u32, day: u32) -> String {
-    format!(r#"NamedInteger("range-cal", {entity_id})-{year}-{month}-day-{day}"#)
+    format!(r#"range-cal-{entity_id}-{year}-{month}-day-{day}"#)
 }
 
 /// The outer `.range-calendar__cell` around a day registers its bounds under
 /// the inner button's key plus `-track`. It carries the range track fill,
 /// which must not scale with the pressed inner button.
 fn range_track_selector(entity_id: u64, year: i32, month: u32, day: u32) -> String {
-    format!(r#"NamedInteger("range-cal", {entity_id})-{year}-{month}-day-{day}-track"#)
+    format!(r#"range-cal-{entity_id}-{year}-{month}-day-{day}-track"#)
 }
 
 /// The centre of a probed cell, so the simulated press lands on the cell the
@@ -3055,10 +3049,10 @@ fn calendar_day_press_scales_and_still_selects(cx: &mut TestAppContext) {
 }
 
 /// A nav button registers its bounds under its element-id key, whose prefix is
-/// the component id's Debug form (`NamedInteger("cal", N)`). The month header and the
+/// the component id's Display form (`cal-N`). The month header and the
 /// week/day header share one `nav_btn` builder, so the same key serves both.
 fn cal_nav_selector(entity_id: u64, side: &str) -> String {
-    format!(r#"NamedInteger("cal", {entity_id})-{side}"#)
+    format!(r#"cal-{entity_id}-{side}"#)
 }
 
 /// The pinned `.calendar__nav-button:active` is a bare `transform: scale(0.95)`
@@ -3551,15 +3545,15 @@ fn range_calendar_invalid_press_scales_the_inner_button_and_keeps_the_track(
 }
 
 /// A range nav button registers its bounds under its element-id key, whose
-/// prefix is the component id's Debug form (`NamedInteger("range-cal", N)`).
+/// prefix is the component id's Display form (`range-cal-N`).
 fn range_nav_selector(entity_id: u64, side: &str) -> String {
-    format!(r#"NamedInteger("range-cal", {entity_id})-{side}"#)
+    format!(r#"range-cal-{entity_id}-{side}"#)
 }
 
 /// The cell indicator registers its bounds under the inner button's key plus
 /// `-indicator`.
 fn range_indicator_selector(entity_id: u64, year: i32, month: u32, day: u32) -> String {
-    format!(r#"NamedInteger("range-cal", {entity_id})-{year}-{month}-day-{day}-indicator"#)
+    format!(r#"range-cal-{entity_id}-{year}-{month}-day-{day}-indicator"#)
 }
 
 /// The pinned range track runs under the caps too, and it stays continuous

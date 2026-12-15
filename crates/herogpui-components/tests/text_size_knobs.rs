@@ -83,7 +83,7 @@ fn crumb_box(cx: &mut TestAppContext, size: Option<f32>) -> (f32, f32) {
     });
     settle(vcx);
     let item = vcx
-        .debug_bounds("Name(\"bc\")-item-0")
+        .debug_bounds("bc-item-0")
         .expect("the first crumb must be laid out");
     (f32::from(item.size.width), f32::from(item.size.height))
 }

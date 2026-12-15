@@ -2520,6 +2520,7 @@ version = "0.16.3"
 dependencies = [
  "gpui",
  "gpui_platform",
+ "herogpui",
  "herogpui-components",
  "herogpui-core",
  "herogpui-theme",
@@ -2539,6 +2540,7 @@ dependencies = [
  "image",
  "jiff",
  "objc2-foundation 0.3.2",
+ "proptest",
  "serde_json",
  "sys-locale",
  "unicode-segmentation",

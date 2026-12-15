@@ -121,6 +121,101 @@ try {
         Assert-Control ([System.IO.File]::ReadAllText($control) -eq $before) 'failed publication must preserve the previous request'
         Assert-Control (@(Get-ChildItem $directory -Filter '*.tmp').Count -eq 0) 'failed publication must remove its temporary file'
     }
+    # -- launcher resolver, build-info and stamp checks ------------------------
+    $repoRoot = Get-GalleryRepo
+    Assert-Control ((Get-GalleryLauncher) -eq (Join-Path $repoRoot 'target\gallery\herogpui-gallery.exe')) 'the launcher is per checkout, under <repo>\target\gallery'
+    Assert-Control ((Get-GalleryLauncher) -notlike 'E:\work\HeroGPUI\target\debug*') 'the launcher must not be the fixed main-checkout path'
+
+    $info = '{"source_dir":"' + (Join-Path $repoRoot 'gallery').Replace('\', '\\') + '","version":"1","debug_assertions":true}'
+    Assert-Control ($null -eq (Test-GalleryBuildInfo -InfoText $info -Repo $repoRoot)) 'build-info naming this checkout must pass'
+    $upper = $info.Replace((Join-Path $repoRoot 'gallery').Replace('\', '\\'), (Join-Path $repoRoot 'gallery').ToUpperInvariant().Replace('\', '/'))
+    Assert-Control ($null -eq (Test-GalleryBuildInfo -InfoText $upper -Repo $repoRoot)) 'source_dir compares case-insensitively and normalized'
+    $other = '{"source_dir":"C:\\somewhere\\else\\gallery"}'
+    $problem = Test-GalleryBuildInfo -InfoText $other -Repo $repoRoot
+    Assert-Control ($problem -and $problem.Contains('somewhere') -and $problem.Contains((Join-Path $repoRoot 'gallery'))) 'a foreign source_dir must be refused naming both paths'
+    Assert-Control ($null -ne (Test-GalleryBuildInfo -InfoText 'not json' -Repo $repoRoot)) 'unreadable build-info must be refused'
+
+    # A throwaway git repository stands in for a checkout.
+    $fake = Join-Path $directory 'checkout'
+    [void][System.IO.Directory]::CreateDirectory((Join-Path $fake 'gallery'))
+    [void][System.IO.Directory]::CreateDirectory((Join-Path $fake 'docs'))
+    [System.IO.File]::WriteAllText((Join-Path $fake 'gallery\a.rs'), "fn a() {}`n")
+    [System.IO.File]::WriteAllText((Join-Path $fake 'Cargo.toml'), "[workspace]`n")
+    [System.IO.File]::WriteAllText((Join-Path $fake 'docs\note.md'), "note`n")
+    & git -C $fake init -q 2>$null
+    & git -C $fake -c user.name=t -c user.email=t@example.com add -A 2>$null
+    & git -C $fake -c user.name=t -c user.email=t@example.com commit -q -m base 2>$null
+    $clean = Get-GalleryTreeState -Repo $fake
+    $fresh = @{ repo = $fake; head = $clean.head; diff_sha256 = $clean.diff_sha256; exe_length = 10 }
+    $verdict = Test-GalleryStamp -Stamp ([pscustomobject]$fresh) -Repo $fake -Tree $clean -ExeLength 10
+    Assert-Control (-not $verdict.fatal -and -not $verdict.stale) 'a stamp of the current tree must pass'
+    Assert-Control ((Get-GalleryTreeState -Repo $fake).diff_sha256 -eq $clean.diff_sha256) 'the tree hash must be stable'
+
+    # Known negative: a stamp written for another repository path is refused.
+    $moved = $fresh.Clone(); $moved.repo = Join-Path $directory 'another-checkout'
+    $foreign = [pscustomobject]$moved
+    $verdict = Test-GalleryStamp -Stamp $foreign -Repo $fake -Tree $clean -ExeLength 10
+    Assert-Control ($verdict.fatal -and $verdict.fatal.Contains('another checkout')) 'a stamp from another repo path must be refused'
+    $threw = $false
+    try { Resolve-GalleryStampVerdict -Verdict $verdict -AllowStale } catch { $threw = $true }
+    Assert-Control $threw '-AllowStale must not override a foreign stamp'
+
+    # Known negative: changing a tracked source marks the launcher stale.
+    [System.IO.File]::WriteAllText((Join-Path $fake 'gallery\a.rs'), "fn a() { 1; }`n")
+    $changed = Get-GalleryTreeState -Repo $fake
+    Assert-Control ($changed.diff_sha256 -ne $clean.diff_sha256) 'editing a tracked source must change the tree hash'
+    $verdict = Test-GalleryStamp -Stamp ([pscustomobject]$fresh) -Repo $fake -Tree $changed -ExeLength 10
+    Assert-Control ($verdict.stale -and $verdict.stale.Contains('stale') -and $verdict.stale.Contains('rebuild.ps1')) 'a changed tree must be refused as stale'
+    $threw = $false
+    try { Resolve-GalleryStampVerdict -Verdict $verdict } catch { $threw = $_.Exception.Message.Contains('-AllowStale') }
+    Assert-Control $threw 'a stale launcher must be refused unless -AllowStale is given'
+    $warnings = Resolve-GalleryStampVerdict -Verdict $verdict -AllowStale 3>&1
+    Assert-Control (("$warnings") -match 'AllowStale' -and ("$warnings") -match 'stale') '-AllowStale must warn instead of refusing'
+    [System.IO.File]::WriteAllText((Join-Path $fake 'gallery\a.rs'), "fn a() {}`n")
+    Assert-Control ((Get-GalleryTreeState -Repo $fake).diff_sha256 -eq $clean.diff_sha256) 'reverting the edit must restore the hash'
+
+    # An untracked build input, or a content edit of one, is stale too; a file
+    # outside the build inputs is not.
+    [System.IO.File]::WriteAllText((Join-Path $fake 'gallery\new.rs'), "fn n() {}`n")
+    $untracked = Get-GalleryTreeState -Repo $fake
+    Assert-Control ($untracked.diff_sha256 -ne $clean.diff_sha256) 'a new untracked source must change the tree hash'
+    [System.IO.File]::WriteAllText((Join-Path $fake 'gallery\new.rs'), "fn n() { 2; }`n")
+    Assert-Control ((Get-GalleryTreeState -Repo $fake).diff_sha256 -ne $untracked.diff_sha256) 'editing an untracked source must change the tree hash'
+    Remove-Item (Join-Path $fake 'gallery\new.rs')
+    [System.IO.File]::WriteAllText((Join-Path $fake 'docs\note.md'), "edited`n")
+    Assert-Control ((Get-GalleryTreeState -Repo $fake).diff_sha256 -eq $clean.diff_sha256) 'docs outside the build inputs must not make the launcher stale'
+    $verdict = Test-GalleryStamp -Stamp $null -Repo $fake -Tree $clean
+    Assert-Control ($verdict.stale -and $verdict.stale.Contains('no build stamp')) 'a missing stamp must be refused as stale'
+
+    # A launcher that is not there says how to build it.
+    $threw = $false
+    try { [void](Assert-GalleryLauncher -Repo $fake) } catch { $threw = $_.Exception.Message.Contains('rebuild.ps1') }
+    Assert-Control $threw 'a missing launcher must point at rebuild.ps1'
+
+    # Only this checkout's processes are stopped, never by name.
+    $scripts = Get-ChildItem $PSScriptRoot -Filter '*.ps1' | Where-Object Name -ne 'test-control.ps1'
+    foreach ($script in $scripts) {
+        $text = [System.IO.File]::ReadAllText($script.FullName)
+        Assert-Control ($text -notmatch 'Get-Process\s+-Name' -and $text -notmatch 'taskkill') "$($script.Name) must not kill processes by name"
+        Assert-Control ($text -notmatch 'E:\\work\\HeroGPUI\\target') "$($script.Name) must not hard-code the main checkout's binary"
+    }
+
+    # `@id` targets and chords select the in-process path; plain steps stay posted.
+    Assert-Control (Test-GalleryNeedsControlInput 'click:@trigger') '@id steps need in-process input'
+    Assert-Control (Test-GalleryNeedsControlInput 'click:1,2 key:shift+tab') 'a modifier chord needs in-process input'
+    Assert-Control (Test-GalleryNeedsControlInput 'key:ctrl-a') 'a dash chord needs in-process input'
+    Assert-Control (-not (Test-GalleryNeedsControlInput 'click:1,2 key:tab key:down*3 type:hi wait:50')) 'plain steps stay posted'
+    $converted = ConvertTo-GalleryInput -Do 'click:@a/b key:shift+tab key:ctrl+a*2 scroll:@l,-5 wheel:1' -Scale 1
+    Assert-Control ($converted -eq 'click:@a/b key:shift-tab key:ctrl-a key:ctrl-a scroll:@l,-5 scroll:600,400,-120') "unexpected conversion: $converted"
+    Assert-Control (Test-GalleryNeedsControlInput 'click:@role=Button&name=Show_suggestions') 'semantic selectors need in-process input'
+    $selector = ConvertTo-GalleryInput -Do 'click:@role=Button&name=Show_suggestions scroll:@role=List&nth=2,-5' -Scale 1
+    Assert-Control ($selector -eq 'click:@role=Button&name=Show_suggestions scroll:@role=List&nth=2,-5') "selectors must pass through unchanged: $selector"
+    $scaled = ConvertTo-GalleryInput -Do 'click:158,121' -OffX 8 -OffY 31 -Scale 1.5
+    Assert-Control ($scaled -eq 'click:100,60') "client pixels must become points: $scaled"
+    $threw = $false
+    try { [void](ConvertTo-GalleryInput -Do 'key:@x') } catch { $threw = $true }
+    Assert-Control $threw 'an @id on a step that takes none must be refused'
+
     Write-Host 'Control protocol tests passed.'
 } finally {
     Remove-Item $directory -Recurse -Force

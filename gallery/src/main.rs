@@ -1,50 +1,22 @@
 //! HeroGPUI Gallery — living documentation for the HeroGPUI component
 //! library, mirroring heroui.com/docs.
-
-mod app;
-mod assets;
-mod control;
-mod highlight;
-mod pages;
+//!
+//! The native entry point of the `herogpui_gallery` library: it owns only the
+//! window, environment variables and theme watcher, and compiles none of the
+//! gallery's modules a second time.
 
 use gpui::{prelude::*, px, size, App, Bounds, TitlebarOptions, WindowBounds, WindowOptions};
 use herogpui_theme::ThemeProvider;
 
-use crate::app::Gallery;
-use crate::pages::Page;
-
-/// The page whose nav title is `name`, if there is one.
-pub fn page_named(name: &str) -> Option<Page> {
-    herogpui_gallery_pages::all_pages()
-        .into_iter()
-        .find(|p| section_title(*p) == name)
-}
+use herogpui_gallery::app::Gallery;
+use herogpui_gallery::pages::Page;
+use herogpui_gallery::{assets, control, page_named};
 
 fn initial_page() -> Page {
     std::env::var("HEROGPUI_PAGE")
         .ok()
         .and_then(|arg| page_named(&arg))
         .unwrap_or(Page::Introduction)
-}
-
-/// Flat list of every page for CLI lookup.
-mod herogpui_gallery_pages {
-    pub fn all_pages() -> Vec<crate::pages::Page> {
-        use crate::pages::{nav_sections, Page};
-        let mut out = Vec::new();
-        for s in nav_sections() {
-            for p in &s.items {
-                out.push(*p);
-            }
-        }
-        let _ = std::marker::PhantomData::<Page>;
-        out
-    }
-}
-
-fn section_title(p: Page) -> String {
-    // match on the enum's Debug-ish title used by nav (e.g. "Date Picker")
-    p.title().to_owned()
 }
 
 fn initial_theme() -> herogpui_theme::Theme {
@@ -65,7 +37,13 @@ fn reduce_motion_requested(value: Option<&str>) -> bool {
 }
 
 /// Keeps the `HEROGPUI_THEME_DIR` watcher alive for the life of the app.
-struct ThemeDirWatch(#[allow(dead_code)] herogpui_theme::ThemeWatcher);
+struct ThemeDirWatch(
+    #[expect(
+        dead_code,
+        reason = "held only so the watcher's Drop runs with the app; nothing reads the field"
+    )]
+    herogpui_theme::ThemeWatcher,
+);
 
 impl gpui::Global for ThemeDirWatch {}
 
@@ -157,7 +135,23 @@ fn setup(cx: &mut App, theme: herogpui_theme::Theme, reduce_motion: bool) -> (f3
     (w, h)
 }
 
+/// One JSON line naming the source tree this binary was built from, so a
+/// driver can refuse an image built in a different checkout.
+fn build_info() -> String {
+    serde_json::json!({
+        "source_dir": env!("CARGO_MANIFEST_DIR"),
+        "version": env!("CARGO_PKG_VERSION"),
+        "debug_assertions": cfg!(debug_assertions),
+    })
+    .to_string()
+}
+
 fn main() {
+    // Answer before any platform or window initialization.
+    if std::env::args().skip(1).any(|arg| arg == "--build-info") {
+        println!("{}", build_info());
+        return;
+    }
     let page = initial_page();
     let theme = initial_theme();
     let reduce_motion =
@@ -236,7 +230,16 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::reduce_motion_requested;
+    use super::{build_info, reduce_motion_requested};
+
+    #[test]
+    fn build_info_names_this_source_tree() {
+        let info: serde_json::Value = serde_json::from_str(&build_info()).unwrap();
+        let dir = std::path::Path::new(info["source_dir"].as_str().unwrap());
+        assert!(dir.join("src").join("main.rs").is_file());
+        assert_eq!(info["version"], env!("CARGO_PKG_VERSION"));
+        assert!(info["debug_assertions"].is_boolean());
+    }
 
     #[test]
     fn the_reduce_motion_variable_keeps_its_0_12_meaning() {

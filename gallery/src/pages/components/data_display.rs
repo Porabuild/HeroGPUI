@@ -1,5 +1,4 @@
 //! Data display gallery pages.
-#![allow(clippy::redundant_clone)]
 
 use super::*;
 

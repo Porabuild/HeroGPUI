@@ -146,7 +146,7 @@ impl RenderOnce for ColorPicker {
             util::tab_stop_handle(element_id::scoped(&self.id, "picker-focus"), window, cx);
         // Only the `debug_selector` spelling the smoke tests query on; every
         // element id below scopes off `self.id` structurally instead.
-        let base = format!("{:?}", self.id);
+        let base = self.id.to_string();
         let overlay_open = is_open && !self.is_disabled;
         let (phase, dismissal_token) = util::overlay_scope(
             window,
@@ -173,15 +173,14 @@ impl RenderOnce for ColorPicker {
                 }
             }
         });
-        let panel_state =
-            window.use_keyed_state(element_id::scoped(&self.id, "panel-scroll"), cx, |_, cx| {
-                (
-                    gpui::ScrollHandle::new(),
-                    std::array::from_fn::<_, 3, _>(|_| cx.focus_handle()),
-                    None::<usize>,
-                    None::<gpui::WeakFocusHandle>,
-                )
-            });
+        let panel_state = element_id::keyed_state(window, cx, &self.id, "panel-scroll", |_, cx| {
+            (
+                gpui::ScrollHandle::new(),
+                std::array::from_fn::<_, 3, _>(|_| cx.focus_handle()),
+                None::<usize>,
+                None::<gpui::WeakFocusHandle>,
+            )
+        });
         let (panel_scroll, child_focus, reveal_focus) =
             panel_state.update(cx, |(scroll, scopes, previous, last_focus), cx| {
                 let mut reveal = false;
@@ -217,16 +216,14 @@ impl RenderOnce for ColorPicker {
         // requested placement and the resolved physical side in keyed state
         // so a resize, flip, or initially-open mount can rebuild the motion
         // with the side that is actually on screen.
-        let requested_placement = window.use_keyed_state(
-            element_id::scoped(&self.id, "requested-placement"),
-            cx,
-            |_, _| self.placement,
-        );
-        let resolved_placement = window.use_keyed_state(
-            element_id::scoped(&self.id, "resolved-placement"),
-            cx,
-            |_, _| Rc::new(Cell::new(None::<Placement>)),
-        );
+        let requested_placement =
+            element_id::keyed_state(window, cx, &self.id, "requested-placement", |_, _| {
+                self.placement
+            });
+        let resolved_placement =
+            element_id::keyed_state(window, cx, &self.id, "resolved-placement", |_, _| {
+                Rc::new(Cell::new(None::<Placement>))
+            });
         let placement_changed = *requested_placement.read(cx) != self.placement;
         if placement_changed {
             requested_placement.update(cx, |placement, _| *placement = self.placement);
@@ -235,8 +232,8 @@ impl RenderOnce for ColorPicker {
         let resolved_placement = resolved_placement.read(cx).clone();
         let entry_placement = resolved_placement.get().unwrap_or(self.placement);
 
-        let anchor_bounds = window
-            .use_keyed_state(element_id::scoped(&self.id, "anchor-bounds"), cx, |_, _| {
+        let anchor_bounds =
+            element_id::keyed_state(window, cx, &self.id, "anchor-bounds", |_, _| {
                 Rc::new(Cell::new(None::<Bounds<Pixels>>))
             })
             .read(cx)
@@ -597,16 +594,94 @@ impl RenderOnce for ColorPicker {
 
 #[cfg(test)]
 mod tests {
-    #[test]
-    fn trigger_focus_uses_the_shared_color_ring_transition() {
-        let source = include_str!("picker.rs");
-        let render_source = source
-            .split("#[cfg(test)]")
-            .next()
-            .expect("the render implementation must precede this test module");
-        assert!(source.contains("color_focus_ring_motion"));
-        assert!(source.contains("trigger_focused"));
-        assert!(source.contains("trigger_focus_motion.render"));
-        assert!(render_source.contains("util::ring_if_focused(trigger"));
+    use super::*;
+    use crate::test_probe::{painted_quads, render_in, ring_gap_state};
+
+    #[gpui::test]
+    fn trigger_focus_uses_the_shared_color_ring_transition(cx: &mut gpui::TestAppContext) {
+        let (_, window) = render_in(cx, |_, _| {
+            div()
+                .p(px(16.))
+                .child(ColorPicker::new("cp-trigger-ring", PickerColor::default()))
+                .into_any_element()
+        });
+        let (bg, gap, expected_radius, scale) = window.update(|window, cx| {
+            let bg = cx.colors().background;
+            let gap = f32::from(cx.layout().ring_offset_width);
+            let expected_radius = f32::from(util::hairline_radius(cx)) + gap;
+            (bg, gap, expected_radius, window.scale_factor())
+        });
+
+        assert!(
+            ring_gap_state(&painted_quads(window), scale, bg, gap).is_none(),
+            "unfocused trigger must not paint a focus ring"
+        );
+
+        // Pointer focus (`focus_visible == false`) must not paint the ring.
+        window.update(|window, cx| {
+            util::set_focus_visible(false, cx);
+            window.focus_next(cx);
+            assert!(window.focused(cx).is_some());
+        });
+        let _ = painted_quads(window);
+        window.executor().advance_clock(Duration::from_millis(200));
+        assert!(
+            ring_gap_state(&painted_quads(window), scale, bg, gap).is_none(),
+            "pointer focus must not paint the keyboard focus ring"
+        );
+
+        window.update(|window, cx| window.blur(cx));
+        let _ = painted_quads(window);
+
+        // Keyboard focus (`focus_visible == true`) runs the 150ms ease-out
+        // overlay ring transition at `hairline_radius + ring_offset_width`.
+        window.update(|window, cx| {
+            util::set_focus_visible(true, cx);
+            window.focus_next(cx);
+            assert!(window.focused(cx).is_some());
+        });
+        let at_start = ring_gap_state(&painted_quads(window), scale, bg, gap);
+        assert!(
+            at_start.is_none_or(|(alpha, _)| alpha < 0.05),
+            "trigger focus ring must ease in rather than snapping on frame 0, got {at_start:?}"
+        );
+
+        window.executor().advance_clock(Duration::from_millis(40));
+        let (mid_alpha, _) = ring_gap_state(&painted_quads(window), scale, bg, gap)
+            .expect("trigger focus ring must interpolate 40ms into the 150ms tween");
+        assert!(
+            mid_alpha > 0.05 && mid_alpha < 0.95,
+            "expected mid-transition opacity in (0.05, 0.95), got {mid_alpha}"
+        );
+
+        window.executor().advance_clock(Duration::from_millis(200));
+        let (full_alpha, corners) = ring_gap_state(&painted_quads(window), scale, bg, gap)
+            .expect("settled keyboard-focused trigger must paint full focus ring overlay");
+        assert!(
+            (full_alpha - 1.0).abs() < 0.02,
+            "settled focus ring must reach full opacity, got {full_alpha}"
+        );
+        for actual in corners {
+            assert!(
+                (actual - expected_radius).abs() < 0.1,
+                "trigger focus ring gap must follow hairline_radius + gap ({expected_radius:.2}), got {corners:?}"
+            );
+        }
+
+        // Blurring eases the same ring back out over 150ms before disappearing.
+        window.update(|window, cx| window.blur(cx));
+        let _ = painted_quads(window);
+        window.executor().advance_clock(Duration::from_millis(40));
+        let (mid_out, _) = ring_gap_state(&painted_quads(window), scale, bg, gap)
+            .expect("trigger focus ring must interpolate while fading out on blur");
+        assert!(
+            mid_out > 0.05 && mid_out < 0.95,
+            "expected fade-out opacity in (0.05, 0.95), got {mid_out}"
+        );
+        window.executor().advance_clock(Duration::from_millis(200));
+        assert!(
+            ring_gap_state(&painted_quads(window), scale, bg, gap).is_none(),
+            "blurred trigger focus ring must disappear once the 150ms tween settles"
+        );
     }
 }

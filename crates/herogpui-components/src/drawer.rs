@@ -376,28 +376,33 @@ impl RenderOnce for Drawer {
         // focused element and its ancestors. Claiming focus while nothing
         // inside holds it makes Escape work immediately; once a field inside
         // takes focus the event still bubbles up to here.
-        let focus =
-            window.use_keyed_state(crate::modal::dialog_key(&self.id, "focus"), cx, |_, cx| {
-                cx.focus_handle()
-            });
+        let focus = element_id::own_state(
+            window,
+            cx,
+            &crate::modal::dialog_key(&self.id, "focus"),
+            |_, cx| cx.focus_handle(),
+        );
         let focus_handle = focus.read(cx).clone();
         crate::modal::claim_dialog_focus(&self.id, &focus_handle, window, cx);
 
         // A drag in progress: where it started along the dismissal axis, and how
         // far it has come. `use_keyed_state` takes `cx` mutably, so it precedes
         // the theme tokens.
-        let drag =
-            window.use_keyed_state(crate::modal::dialog_key(&self.id, "drag"), cx, |_, _| {
-                None::<DragState>
-            });
+        let drag = element_id::own_state(
+            window,
+            cx,
+            &crate::modal::dialog_key(&self.id, "drag"),
+            |_, _| None::<DragState>,
+        );
         let drag_now = *drag.read(cx);
         // How far the panel has been pulled toward its edge, which is what the
         // panel is offset by while the pointer is down.
         let drag_offset = drag_now.map_or(0.0, |state| state.offset.max(0.0));
 
-        let panel_bounds = window.use_keyed_state(
-            crate::modal::dialog_key(&self.id, "panel-bounds"),
+        let panel_bounds = element_id::own_state(
+            window,
             cx,
+            &crate::modal::dialog_key(&self.id, "panel-bounds"),
             |_, _| Bounds::default(),
         );
         let colors = cx.colors();

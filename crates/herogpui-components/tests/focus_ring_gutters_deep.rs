@@ -181,10 +181,10 @@ fn virtualized_select_all_four_ring_edges_with_zero_padding_narrow_panel_and_scr
     settle(vcx);
 
     let panel_bounds = vcx
-        .debug_bounds("select-list-Name(\"sel-virt\")-panel")
+        .debug_bounds("select-list-sel-virt-panel")
         .expect("panel must open");
     let selected_bounds = vcx
-        .debug_bounds("select-list-Name(\"sel-virt\")-opt-1")
+        .debug_bounds("select-list-sel-virt-opt-1")
         .expect("selected row 1 bounds");
     assert_eq!(
         selected_bounds.size,
@@ -203,7 +203,7 @@ fn virtualized_select_all_four_ring_edges_with_zero_padding_narrow_panel_and_scr
     press(vcx, "home");
     settle(vcx);
     let first_bounds = vcx
-        .debug_bounds("select-list-Name(\"sel-virt\")-opt-0")
+        .debug_bounds("select-list-sel-virt-opt-0")
         .expect("first row 0 bounds");
     assert_eq!(first_bounds.origin.x, panel_bounds.origin.x);
     assert_eq!(
@@ -222,7 +222,7 @@ fn virtualized_select_all_four_ring_edges_with_zero_padding_narrow_panel_and_scr
     press(vcx, "end");
     settle(vcx);
     let last_bounds = vcx
-        .debug_bounds("select-list-Name(\"sel-virt\")-opt-17")
+        .debug_bounds("select-list-sel-virt-opt-17")
         .expect("last row 17 bounds");
     assert_eq!(last_bounds.origin.x, panel_bounds.origin.x);
     assert_eq!(
@@ -275,10 +275,10 @@ fn non_virtualized_select_all_four_ring_edges_with_zero_padding_narrow_panel_and
     settle(vcx);
 
     let panel_bounds = vcx
-        .debug_bounds("select-list-Name(\"sel-nat\")-panel")
+        .debug_bounds("select-list-sel-nat-panel")
         .expect("natural panel");
     let selected_bounds = vcx
-        .debug_bounds("select-list-Name(\"sel-nat\")-opt-1")
+        .debug_bounds("select-list-sel-nat-opt-1")
         .expect("natural selected row 1");
     assert_eq!(selected_bounds.origin.x, panel_bounds.origin.x);
     assert_eq!(selected_bounds.size.width, panel_bounds.size.width);
@@ -293,7 +293,7 @@ fn non_virtualized_select_all_four_ring_edges_with_zero_padding_narrow_panel_and
     press(vcx, "home");
     settle(vcx);
     let first_bounds = vcx
-        .debug_bounds("select-list-Name(\"sel-nat\")-opt-0")
+        .debug_bounds("select-list-sel-nat-opt-0")
         .expect("natural first row 0");
     assert_eq!(first_bounds.origin.y, panel_bounds.origin.y);
     assert_all_four_ring_edges_unclipped(
@@ -307,7 +307,7 @@ fn non_virtualized_select_all_four_ring_edges_with_zero_padding_narrow_panel_and
     press(vcx, "end");
     settle(vcx);
     let last_bounds = vcx
-        .debug_bounds("select-list-Name(\"sel-nat\")-opt-31")
+        .debug_bounds("select-list-sel-nat-opt-31")
         .expect("natural last row 31");
     assert!(
         f32::from(last_bounds.origin.y + last_bounds.size.height)
@@ -483,7 +483,7 @@ fn focus_ring_gutters_survive_fractional_dpi_scaling(cx: &mut TestAppContext) {
         press(vcx, "enter");
         settle(vcx);
         let b1 = vcx
-            .debug_bounds("select-list-Name(\"sel-dpi\")-opt-1")
+            .debug_bounds("select-list-sel-dpi-opt-1")
             .expect("dpi row 1");
         assert_all_four_ring_edges_unclipped(
             vcx,
@@ -496,7 +496,7 @@ fn focus_ring_gutters_survive_fractional_dpi_scaling(cx: &mut TestAppContext) {
         press(vcx, "home");
         settle(vcx);
         let b0 = vcx
-            .debug_bounds("select-list-Name(\"sel-dpi\")-opt-0")
+            .debug_bounds("select-list-sel-dpi-opt-0")
             .expect("dpi row 0");
         assert_all_four_ring_edges_unclipped(
             vcx,
@@ -509,7 +509,7 @@ fn focus_ring_gutters_survive_fractional_dpi_scaling(cx: &mut TestAppContext) {
         press(vcx, "end");
         settle(vcx);
         let b15 = vcx
-            .debug_bounds("select-list-Name(\"sel-dpi\")-opt-15")
+            .debug_bounds("select-list-sel-dpi-opt-15")
             .expect("dpi row 15");
         assert_all_four_ring_edges_unclipped(
             vcx,

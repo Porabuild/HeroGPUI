@@ -84,10 +84,8 @@ fn text_width(system: &WindowTextSystem, text: &str, size: f32) -> f32 {
 
 /// The primary pill's bounds: the selected tab's own box.
 fn pill(cx: &mut VisualTestContext, id: &'static str) -> Bounds<Pixels> {
-    cx.debug_bounds(Box::leak(
-        format!("Name(\"{id}\")-indicator").into_boxed_str(),
-    ))
-    .unwrap_or_else(|| panic!("the `{id}` tab pill must paint"))
+    cx.debug_bounds(Box::leak(format!("{id}-indicator").into_boxed_str()))
+        .unwrap_or_else(|| panic!("the `{id}` tab pill must paint"))
 }
 
 /// Asserts the two boxes are the same box: identical size and left edge.
@@ -295,7 +293,6 @@ fn radio_size_steps_the_control_circle_and_md_is_the_default(cx: &mut TestAppCon
     );
     // The default-vs-Md identity is exact on purpose: identical layout must
     // produce bit-identical boxes, so the comparison tolerates no epsilon.
-    #[allow(clippy::float_cmp)]
     {
         assert_eq!(
             md.origin.x, default.origin.x,

@@ -402,25 +402,17 @@ impl RenderOnce for CommandPalette {
         // The query lives only while the palette is on screen, so every
         // opening starts from an empty search.
         let query_state =
-            window.use_keyed_state(element_id::scoped(&base, "query"), cx, |_, cx| {
-                InputState::new(cx)
-            });
-        let cursor = window.use_keyed_state(element_id::scoped(&base, "cursor"), cx, |_, _| {
-            None::<SharedString>
-        });
+            element_id::keyed_state(window, cx, &base, "query", |_, cx| InputState::new(cx));
+        let cursor =
+            element_id::keyed_state(window, cx, &base, "cursor", |_, _| None::<SharedString>);
         let last_query =
-            window.use_keyed_state(element_id::scoped(&base, "last-query"), cx, |_, _| {
-                None::<String>
-            });
-        let scroll = window
-            .use_keyed_state(element_id::scoped(&base, "scroll"), cx, |_, _| {
-                ScrollHandle::new()
-            })
-            .read(cx)
-            .clone();
-        let cache = window.use_keyed_state(element_id::scoped(&base, "matches"), cx, |_, _| {
-            MatchesCache::default()
-        });
+            element_id::keyed_state(window, cx, &base, "last-query", |_, _| None::<String>);
+        let scroll =
+            element_id::keyed_state(window, cx, &base, "scroll", |_, _| ScrollHandle::new())
+                .read(cx)
+                .clone();
+        let cache =
+            element_id::keyed_state(window, cx, &base, "matches", |_, _| MatchesCache::default());
         let input_focus = query_state.read(cx).focus_handle(cx);
         // Claimed on every frame the palette is on screen, the exit included,
         // so the remembered return target survives until the close.
@@ -799,12 +791,10 @@ impl RenderOnce for CommandPalette {
             })
         };
 
-        let focus_scope = window
-            .use_keyed_state(element_id::scoped(&base, "scope"), cx, |_, cx| {
-                cx.focus_handle()
-            })
-            .read(cx)
-            .clone();
+        let focus_scope =
+            element_id::keyed_state(window, cx, &base, "scope", |_, cx| cx.focus_handle())
+                .read(cx)
+                .clone();
         let mut overlay = util::trap_tab(
             div()
                 .id(element_id::scoped(&base, "overlay"))

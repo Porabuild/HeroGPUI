@@ -1,4 +1,4 @@
-# macOS native-surface capture driver
+# Native-surface capture driver (macOS and Windows)
 
 `.shots/native_capture.py` builds the gallery with the opt-in
 `native-capture` feature. GPUI draws a hidden, untitled macOS window using
@@ -14,7 +14,7 @@ python3 .shots/native_capture.py --page Button --section Usage \
     --out-template 'docs/parity/evidence/native-button-usage/native-usage-{theme}.png'
 ```
 
-Use macOS, Python 3.11 or newer and the workspace Rust toolchain.
+Use macOS or Windows, Python 3.11 or newer and the workspace Rust toolchain.
 `--skip-build` requires the matching profile and feature set. One gallery
 process handles all theme steps. The driver resolves the binary from the
 manifest and Cargo metadata, publishes each request by atomic replacement
@@ -39,6 +39,21 @@ input and frame traces keep their requested sequence.
   window chrome. This method needs Screen Recording permission on the host
   terminal or app and a presenting window. The driver checks the aspect
   ratio against the window bounds. An occluded window may stop acknowledging.
+
+### Windows: `--method printwindow`
+
+The default on Windows. The driver runs `.shots/rebuild.ps1` (skip with
+`--skip-build`), validates the per-checkout launcher with
+`Assert-GalleryLauncher` (`--allow-stale` as in the PowerShell drivers),
+launches it unfocused with `CreateNoWindow`, parks the window at -32000,-32000
+and, after the same seq/ack handshake, reads the window with
+`PrintWindow(hwnd, hdc, PW_RENDERFULLCONTENT)`. The non-client frame is cropped
+so the PNG is the client area in physical pixels; `dpr` is the window DPI / 96.
+`--input` coordinates are window points, as on macOS. `--foreground`,
+`--expect-focus`, `--frames`, `--fps` and `--release` are rejected. The JSON
+carries the same fields as macOS plus `capture.platform` and
+`capture.baseline_key`; `baseline_key()` / `comparable()` in the driver keep
+Windows and macOS captures from being pixel-compared with each other.
 
 ### Check keyboard focus in the foreground
 
@@ -123,10 +138,13 @@ animation phase. Use `--motion reduce` for resting geometry checks.
 `python3 .shots/test_native_capture.py` covers the protocol port
 (publication atomicity, result retirement, ack and error matching including
 case sensitivity, dead-process reporting), binary resolution from the
-manifest, the CGWindow choice filter, and the PNG verifier (filters,
-uniformity, truncated input). Nothing there launches the gallery, Cargo, or
-any GUI, so CI runs it on every platform; the driver itself remains
-macOS-only and says so loudly when launched elsewhere.
+manifest, the CGWindow choice filter, the Windows `PrintWindow` backend
+(BGRA crop, PNG writer round-trip, atomic destination preservation on blank
+capture, provenance `baseline_key`/`comparable`, CLI option guards), and the
+PNG verifier (filters, uniformity, truncated input). Nothing there launches
+the gallery, Cargo, or any GUI, so CI runs it on every platform; the driver
+supports macOS (`metal`, `window`) and Windows (`printwindow`) and fails
+loudly on other platforms.
 
 ## Comparing the entire gallery
 

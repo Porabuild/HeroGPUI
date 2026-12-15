@@ -525,18 +525,29 @@ pub(super) fn format_color_channel_value(
     }
 }
 
-#[allow(clippy::too_many_arguments)] // mirrors the state, callback and field channels in one event
+/// Where a colour-field change is reported: the text input mirroring the
+/// channel, the field's own value slot when it holds its colour, and the
+/// caller's callback.
+pub(super) struct ColorFieldSink<'a> {
+    pub state: &'a Entity<crate::input::InputState>,
+    pub own: &'a Option<Entity<Option<PickerColor>>>,
+    pub on_change: &'a Option<OnColorFieldChange>,
+}
+
 pub(super) fn report_color_field_change(
     previous: Option<PickerColor>,
     next: PickerColor,
     channel: ColorChannel,
     color_space: ColorSpace,
-    state: &Entity<crate::input::InputState>,
-    own: &Option<Entity<Option<PickerColor>>>,
-    on_change: &Option<OnColorFieldChange>,
+    sink: ColorFieldSink<'_>,
     window: &mut Window,
     cx: &mut App,
 ) {
+    let ColorFieldSink {
+        state,
+        own,
+        on_change,
+    } = sink;
     let text = format_color_channel_value(next, channel, color_space);
     state.update(cx, |state, cx| {
         state.set_value(text);
@@ -586,7 +597,7 @@ impl RenderOnce for ColorField {
         // stay live, the gated half is the snapshot.
         let pending = crate::validation::resolve(false, &[], validate_result, None);
         let validation_display =
-            window.use_keyed_state(element_id::scoped(&self.id, "validation"), cx, |_, _| {
+            element_id::keyed_state(window, cx, &self.id, "validation", |_, _| {
                 crate::validation::ValidationDisplay::default()
             });
         validation_display.update(cx, |d, _| d.sync(pending));
@@ -620,11 +631,10 @@ impl RenderOnce for ColorField {
             })
             .into_any_element();
         }
-        let form_default = window.use_keyed_state(
-            element_id::scoped(&self.id, "field-form-default"),
-            cx,
-            |_, _| None::<Option<PickerColor>>,
-        );
+        let form_default =
+            element_id::keyed_state(window, cx, &self.id, "field-form-default", |_, _| {
+                None::<Option<PickerColor>>
+            });
         if form_default.read(cx).is_none() {
             let initial = self.value;
             form_default.update(cx, |slot, cx| {
@@ -731,24 +741,19 @@ impl RenderOnce for ColorField {
             // out of render. Both consume the same flag, so one blur reverts
             // exactly once.
             let blur_focus = state.read(cx).focus_handle.clone();
-            let blur_seen = window.use_keyed_state(
-                element_id::scoped(&self.id, "field-blur-seen"),
-                cx,
-                |_, _| false,
-            );
-            let blur_subscription = window.use_keyed_state(
-                element_id::scoped(&self.id, "field-blur-subscription"),
-                cx,
-                |_, _| None::<gpui::Subscription>,
-            );
+            let blur_seen =
+                element_id::keyed_state(window, cx, &self.id, "field-blur-seen", |_, _| false);
+            let blur_subscription =
+                element_id::keyed_state(window, cx, &self.id, "field-blur-subscription", |_, _| {
+                    None::<gpui::Subscription>
+                });
             // The text the field held when focus arrived; the blur commit
             // below compares it to the departing text, as the native `change`
             // event does. `Some` doubles as "a focus session is open".
-            let focus_text = window.use_keyed_state(
-                element_id::scoped(&self.id, "field-focus-text"),
-                cx,
-                |_, _| None::<String>,
-            );
+            let focus_text =
+                element_id::keyed_state(window, cx, &self.id, "field-focus-text", |_, _| {
+                    None::<String>
+                });
             let revert: Rc<dyn Fn(&mut Window, &mut App)> = {
                 let hook = self.on_blur.clone();
                 let seen = blur_seen.clone();
@@ -990,9 +995,11 @@ impl RenderOnce for ColorField {
                         next,
                         channel,
                         key_space,
-                        &key_state,
-                        &key_own,
-                        &key_change,
+                        ColorFieldSink {
+                            state: &key_state,
+                            own: &key_own,
+                            on_change: &key_change,
+                        },
                         window,
                         cx,
                     );
@@ -1031,9 +1038,11 @@ impl RenderOnce for ColorField {
                             next,
                             channel,
                             wheel_space,
-                            &wheel_state,
-                            &wheel_own,
-                            &wheel_change,
+                            ColorFieldSink {
+                                state: &wheel_state,
+                                own: &wheel_own,
+                                on_change: &wheel_change,
+                            },
                             window,
                             cx,
                         );
@@ -1107,15 +1116,14 @@ impl RenderOnce for ColorField {
                 // only the visual fill interpolates over HeroUI's 150ms
                 // ease-smooth hover transition. The border endpoint remains
                 // an immediate hover refinement, matching the field family.
-                field = crate::anim::hover_fade_with_duration_and_easing(
+                field = crate::anim::hover_fade(
                     field,
                     element_id::scoped(&self.id, "field-hover-fade"),
-                    (idle_bg, hover_bg),
-                    None,
-                    Some(hover_border),
+                    crate::anim::HoverFadeSpec::new((idle_bg, hover_bg))
+                        .hover_border(Some(hover_border))
+                        .duration_ms(150)
+                        .easing(crate::anim::HoverFadeEasing::EaseSmooth),
                     |fill| fill.rounded(radius),
-                    Some(150),
-                    crate::anim::HoverFadeEasing::EaseSmooth,
                     window,
                     cx,
                 );

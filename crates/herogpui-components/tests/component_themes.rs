@@ -409,7 +409,7 @@ fn select_and_input_theme_heights_resolve_live(cx: &mut TestAppContext) {
         ),
     );
     assert_eq!(
-        cx.debug_bounds("select-trigger-Name(\"theme-sel\")")
+        cx.debug_bounds("select-trigger-theme-sel")
             .unwrap()
             .size
             .height,
@@ -419,7 +419,7 @@ fn select_and_input_theme_heights_resolve_live(cx: &mut TestAppContext) {
 
     restore_stock(cx);
     assert_eq!(
-        cx.debug_bounds("select-trigger-Name(\"theme-sel\")")
+        cx.debug_bounds("select-trigger-theme-sel")
             .unwrap()
             .size
             .height,
@@ -806,7 +806,7 @@ fn tabs_theme_defaults_recipes_and_instance_overrides(cx: &mut TestAppContext) {
         )
     });
     let recipe_ind = vcx
-        .debug_bounds("Name(\"tabs-recipe\")-indicator")
+        .debug_bounds("tabs-recipe-indicator")
         .expect("recipe indicator bounds");
     let rec_ind_quad = quads
         .iter()
@@ -825,7 +825,7 @@ fn tabs_theme_defaults_recipes_and_instance_overrides(cx: &mut TestAppContext) {
     );
 
     let ovr_ind = vcx
-        .debug_bounds("Name(\"tabs-override\")-indicator")
+        .debug_bounds("tabs-override-indicator")
         .expect("override indicator bounds");
     let ovr_ind_quad = quads
         .iter()
@@ -1137,7 +1137,11 @@ fn bare_textarea_and_input_group_suppress_theme_background_and_popover_arrow_mat
         "Input inside InputGroup must suppress TextFieldStyle::background"
     );
 
-    // Popover dialog paints with `pop_bg`, and PopoverArrow receives the same resolved color.
+    // Popover dialog paints with `pop_bg`, and PopoverArrow mounts with the
+    // same resolved panel color. Because the default arrow is an `svg()` sprite
+    // (no asset source and no sprite tint readback on headless GPUI), verify
+    // the mounted arrow bounds headlessly and keep the narrow source check for
+    // the `panel_bg` -> `.text_color(color)` wiring.
     let has_popover_bg = quads
         .iter()
         .any(|q| q.background == gpui::Background::from(pop_bg));
@@ -1145,11 +1149,14 @@ fn bare_textarea_and_input_group_suppress_theme_background_and_popover_arrow_mat
         has_popover_bg,
         "Popover panel must paint PopoverStyle::background"
     );
-    let popover_src = include_str!("../src/popover.rs");
     assert!(
-        popover_src.contains("arrow.background = Some(panel_bg);")
-            && popover_src.contains("background: Option<gpui::Hsla>")
-            && popover_src.contains(".text_color(color)"),
+        vcx.debug_bounds("popover-arrow").is_some(),
+        "PopoverArrow must mount when composed into an open Popover"
+    );
+    let source = crate::source_scan::component_src("popover.rs");
+    assert!(
+        source.contains("arrow.background = Some(panel_bg);")
+            && source.contains(".text_color(color)"),
         "PopoverArrow must inherit resolved panel_bg from Popover"
     );
 }

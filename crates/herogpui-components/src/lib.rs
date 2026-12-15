@@ -21,9 +21,12 @@
 //! Button::new("save").label("Save")
 //! # }
 //! ```
-#![allow(clippy::type_complexity)]
 // Every public item is documented; `clippy -D warnings` keeps it that way.
 #![warn(missing_docs)]
+#![expect(
+    clippy::type_complexity,
+    reason = "builders store boxed callbacks (`Rc<dyn Fn(..) -> ..>` and nested options of them) once each per prop; a named alias per signature would only move the type away from its single use"
+)]
 
 pub mod a11y;
 pub mod accordion;
@@ -101,6 +104,8 @@ mod system_locale;
 pub mod table;
 pub mod tabs;
 pub mod tag_group;
+#[cfg(test)]
+mod test_probe;
 pub mod textarea;
 pub mod time_field;
 pub mod title_bar;

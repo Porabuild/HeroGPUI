@@ -679,16 +679,12 @@ pub(crate) fn field_placement_feedback(
     base: &gpui::ElementId,
     placement: PopoverPlacement,
 ) -> (ResolvedPlacementHandle, PopoverPlacement) {
-    let requested_placement = window.use_keyed_state(
-        element_id::scoped(base, "requested-placement"),
-        cx,
-        |_, _| placement,
-    );
-    let resolved_placement = window.use_keyed_state(
-        element_id::scoped(base, "resolved-placement"),
-        cx,
-        |_, _| std::rc::Rc::new(std::cell::Cell::new(None::<PopoverPlacement>)),
-    );
+    let requested_placement =
+        element_id::keyed_state(window, cx, base, "requested-placement", |_, _| placement);
+    let resolved_placement =
+        element_id::keyed_state(window, cx, base, "resolved-placement", |_, _| {
+            std::rc::Rc::new(std::cell::Cell::new(None::<PopoverPlacement>))
+        });
     if *requested_placement.read(cx) != placement {
         requested_placement.update(cx, |requested, _| *requested = placement);
         resolved_placement.read(cx).set(None);
@@ -1014,16 +1010,14 @@ impl RenderOnce for Popover {
         // already chosen the panel's entry direction. Keep the requested
         // placement and the resolved physical side in keyed state so a flip,
         // resize, or initially-open mount can feed the next entry frame.
-        let requested_placement = window.use_keyed_state(
-            element_id::scoped(&self.id, "requested-placement"),
-            cx,
-            |_, _| self.placement,
-        );
-        let resolved_placement = window.use_keyed_state(
-            element_id::scoped(&self.id, "resolved-placement"),
-            cx,
-            |_, _| std::rc::Rc::new(std::cell::Cell::new(None::<PopoverPlacement>)),
-        );
+        let requested_placement =
+            element_id::keyed_state(window, cx, &self.id, "requested-placement", |_, _| {
+                self.placement
+            });
+        let resolved_placement =
+            element_id::keyed_state(window, cx, &self.id, "resolved-placement", |_, _| {
+                std::rc::Rc::new(std::cell::Cell::new(None::<PopoverPlacement>))
+            });
         if *requested_placement.read(cx) != self.placement {
             requested_placement.update(cx, |placement, _| *placement = self.placement);
             resolved_placement.read(cx).set(None);
@@ -1040,19 +1034,18 @@ impl RenderOnce for Popover {
         // deliberately not a tab stop: the popover adds no stop of its own.
         // Both `use_keyed_state` calls take `cx` mutably, so they precede the
         // theme tokens.
-        let anchor_bounds = window
-            .use_keyed_state(element_id::scoped(&self.id, "anchor-bounds"), cx, |_, _| {
+        let anchor_bounds =
+            element_id::keyed_state(window, cx, &self.id, "anchor-bounds", |_, _| {
                 std::rc::Rc::new(std::cell::Cell::new(None::<Bounds<Pixels>>))
             })
             .read(cx)
             .clone();
         let resolved = std::rc::Rc::new(std::cell::Cell::new(None::<PopoverResolved>));
-        let root_focus = window
-            .use_keyed_state(element_id::scoped(&self.id, "root-focus"), cx, |_, cx| {
-                cx.focus_handle()
-            })
-            .read(cx)
-            .clone();
+        let root_focus = element_id::keyed_state(window, cx, &self.id, "root-focus", |_, cx| {
+            cx.focus_handle()
+        })
+        .read(cx)
+        .clone();
         // A v3 popover is a dialog focus scope. It claims focus on every open
         // transition, contains Tab inside the panel, and restores the handle
         // that opened it when it closes.

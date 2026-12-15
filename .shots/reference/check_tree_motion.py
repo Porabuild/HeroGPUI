@@ -56,7 +56,7 @@ def check_turn(rows, opening, reduced):
 def check(native, trace):
     folder = native.with_suffix('.frames')
     capture = read(native.with_suffix('.json'))
-    job = plan(capture, (folder / 'frames.csv').read_text())
+    job = plan(capture, (folder / 'frames.csv').read_text(encoding='utf-8'))
     recorded = read(trace / 'plan.json')
     browser = read(trace / 'browser.json')
     if (any(recorded[k] != value for k, value in job.items())

@@ -416,10 +416,12 @@ impl RenderOnce for AlertDialog {
         // focused element and its ancestors. Claiming focus while nothing
         // inside holds it makes Escape work immediately; once a field inside
         // takes focus the event still bubbles up to here.
-        let focus =
-            window.use_keyed_state(crate::modal::dialog_key(&self.id, "focus"), cx, |_, cx| {
-                cx.focus_handle()
-            });
+        let focus = element_id::own_state(
+            window,
+            cx,
+            &crate::modal::dialog_key(&self.id, "focus"),
+            |_, cx| cx.focus_handle(),
+        );
         let focus_handle = focus.read(cx).clone();
         crate::modal::claim_dialog_focus(&self.id, &focus_handle, window, cx);
 

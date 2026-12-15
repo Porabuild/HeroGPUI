@@ -613,7 +613,7 @@ fn close_button_press_scale_follows_the_override(cx: &mut TestAppContext) {
         });
         settle(vcx);
         let resting = vcx
-            .debug_bounds("Name(\"cb\")")
+            .debug_bounds("cb")
             .expect("the close button must be laid out");
         hold(vcx, resting.center());
         let scene = painted(vcx);

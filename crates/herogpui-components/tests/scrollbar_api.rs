@@ -91,8 +91,17 @@ fn scale_of(cx: &mut VisualTestContext) -> f32 {
     cx.update(|window, _| window.scale_factor())
 }
 
-#[allow(clippy::too_many_arguments)] // one parameter per asserted dimension
-fn assert_thumb(label: &str, quad: &Quad, scale: f32, x: f32, y: f32, w: f32, h: f32, radius: f32) {
+/// The expected thumb geometry, in CSS pixels.
+struct ThumbRect {
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+    radius: f32,
+}
+
+fn assert_thumb(label: &str, quad: &Quad, scale: f32, expected: ThumbRect) {
+    let ThumbRect { x, y, w, h, radius } = expected;
     let close = |what: &str, actual: f32, expected: f32| {
         assert!(
             (actual - expected).abs() < 0.5,
@@ -152,11 +161,13 @@ fn default_geometry_and_token_fill_are_unchanged(cx: &mut TestAppContext) {
         "default vertical",
         &quad,
         scale,
-        TRACK_W - 8.,
-        0.,
-        8.,
-        thumb_len,
-        4.,
+        ThumbRect {
+            x: TRACK_W - 8.,
+            y: 0.,
+            w: 8.,
+            h: thumb_len,
+            radius: 4.,
+        },
     );
     let token = cx.update(|_, app| app.colors().scrollbar);
     assert_fill("default vertical", &quad, token);
@@ -170,11 +181,13 @@ fn default_geometry_and_token_fill_are_unchanged(cx: &mut TestAppContext) {
         "default vertical, scrolled",
         &quad,
         scale,
-        TRACK_W - 8.,
-        40.,
-        8.,
-        thumb_len,
-        4.,
+        ThumbRect {
+            x: TRACK_W - 8.,
+            y: 40.,
+            w: 8.,
+            h: thumb_len,
+            radius: 4.,
+        },
     );
 }
 
@@ -197,11 +210,13 @@ fn horizontal_default_matches_the_vertical_geometry_rules(cx: &mut TestAppContex
         "default horizontal",
         &quad,
         scale,
-        0.,
-        H_VIEWPORT - 8.,
-        thumb_len,
-        8.,
-        4.,
+        ThumbRect {
+            x: 0.,
+            y: H_VIEWPORT - 8.,
+            w: thumb_len,
+            h: 8.,
+            radius: 4.,
+        },
     );
 }
 
@@ -224,11 +239,13 @@ fn track_override_resizes_the_track_and_rederives_the_radius(cx: &mut TestAppCon
         "track 12",
         &quad,
         scale,
-        TRACK_W - 12.,
-        0.,
-        12.,
-        thumb_len,
-        6.,
+        ThumbRect {
+            x: TRACK_W - 12.,
+            y: 0.,
+            w: 12.,
+            h: thumb_len,
+            radius: 6.,
+        },
     );
 }
 
@@ -253,11 +270,13 @@ fn horizontal_track_override_rederives_its_radius(cx: &mut TestAppContext) {
         "horizontal track 12",
         &quad,
         scale,
-        0.,
-        H_VIEWPORT - 12.,
-        thumb_len,
-        12.,
-        6.,
+        ThumbRect {
+            x: 0.,
+            y: H_VIEWPORT - 12.,
+            w: thumb_len,
+            h: 12.,
+            radius: 6.,
+        },
     );
 }
 
@@ -282,11 +301,13 @@ fn radius_override_shapes_the_thumb(cx: &mut TestAppContext) {
         "radius 2",
         &quad,
         scale,
-        TRACK_W - 12.,
-        0.,
-        12.,
-        thumb_len,
-        2.,
+        ThumbRect {
+            x: TRACK_W - 12.,
+            y: 0.,
+            w: 12.,
+            h: thumb_len,
+            radius: 2.,
+        },
     );
 }
 
@@ -311,11 +332,13 @@ fn inset_shrinks_the_painted_thumb(cx: &mut TestAppContext) {
         "inset 2",
         &quad,
         scale,
-        TRACK_W - 6.,
-        2.,
-        4.,
-        thumb_len - 4.,
-        4.,
+        ThumbRect {
+            x: TRACK_W - 6.,
+            y: 2.,
+            w: 4.,
+            h: thumb_len - 4.,
+            radius: 4.,
+        },
     );
 }
 
@@ -340,11 +363,13 @@ fn an_sx_pixel_size_sizes_the_track(cx: &mut TestAppContext) {
         "sx w 16",
         &quad,
         scale,
-        TRACK_W - 16.,
-        0.,
-        16.,
-        thumb_len,
-        8.,
+        ThumbRect {
+            x: TRACK_W - 16.,
+            y: 0.,
+            w: 16.,
+            h: thumb_len,
+            radius: 8.,
+        },
     );
 }
 
@@ -369,11 +394,13 @@ fn sx_radii_shape_the_thumb(cx: &mut TestAppContext) {
         "sx radius 3",
         &quad,
         scale,
-        TRACK_W - 12.,
-        0.,
-        12.,
-        thumb_len,
-        3.,
+        ThumbRect {
+            x: TRACK_W - 12.,
+            y: 0.,
+            w: 12.,
+            h: thumb_len,
+            radius: 3.,
+        },
     );
 }
 
@@ -497,10 +524,12 @@ fn auto_hide_false_keeps_the_thumb_painted(cx: &mut TestAppContext) {
         "auto_hide(false)",
         &quad,
         scale,
-        TRACK_W - 8.,
-        0.,
-        8.,
-        thumb_len,
-        4.,
+        ThumbRect {
+            x: TRACK_W - 8.,
+            y: 0.,
+            w: 8.,
+            h: thumb_len,
+            radius: 4.,
+        },
     );
 }

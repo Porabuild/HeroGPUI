@@ -77,7 +77,7 @@ fn every_hover_override_reaches_its_painted_fill() {
             "tag_group.rs",
             "hover_bg",
             "let hover = self.hover_bg.unwrap_or_else(|| {",
-            "hover_fade_with_duration_and_easing(",
+            "crate::anim::hover_fade(",
         ),
         (
             "tag_group.rs",
@@ -95,7 +95,7 @@ fn every_hover_override_reaches_its_painted_fill() {
             "accordion.rs",
             "hover_bg",
             "let hover_bg = self.hover_bg.unwrap_or_else(|| match self.variant {",
-            "(idle_bg, if is_open { idle_bg } else { hover_bg }),",
+            "if is_open { idle_bg } else { hover_bg },",
         ),
         (
             "time_field.rs",
@@ -161,7 +161,7 @@ fn every_hover_override_reaches_its_painted_fill() {
             // `.calendar__nav-button` hovers through the pinned 100ms
             // background transition, so the override resolves into the
             // fade's hover endpoint rather than an immediate fill.
-            "colors.default.color, 0.0), hover_bg),",
+            "herogpui_core::with_alpha(colors.default.color, 0.0),",
         ),
         (
             "calendar.rs",
@@ -173,7 +173,7 @@ fn every_hover_override_reaches_its_painted_fill() {
             "range_calendar.rs",
             "nav_hover_bg",
             "let hover_bg = self.nav_hover_bg.unwrap_or(colors.default.color);",
-            "colors.default.color, 0.0), hover_bg),",
+            "herogpui_core::with_alpha(colors.default.color, 0.0),",
         ),
         (
             "range_calendar.rs",

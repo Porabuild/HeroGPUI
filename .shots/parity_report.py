@@ -40,12 +40,20 @@ CONTRACTS = {
     'fence_audit.py': (('rust files walked', 'doc-comment fences'),
                      ('IGNORED (never compiled)', 'unjustified / unknown', 'stale allowlist entries')),
     'inert_audit.py': (('controlled components', 'driven instances'), ('FROZEN', 'SHARED KEYS')),
+    'llms_audit.py': (('source files read', 'backticked spans', 'rust fences'),
+                      ('STALE REFERENCES', 'IGNORED FENCES', 'stale allowlist entries')),
     'package_audit.py': (('source packages',), ('PACKAGING ERRORS',)),
     'part_audit.py': (('parts v3 declares',), ('UNVERIFIED',)),
-    'reason_audit.py': ((), ()),
+    'reason_audit.py': (('rust and lint-config files scanned for denied lints',),
+                        ('denied lint suppressions',)),
     'reference_audit.py': (('component pages', 'metadata pages'), ('generic fallback',)),
+    'source_pin_audit.py': (('rust files scanned', 'source-text pins counted'),
+                            ('PINS OVER BASELINE',)),
     'state_audit.py': (('states claimed',), ('MISSING', 'UNMAPPED')),
     'stale_docs_audit.py': (('files scanned', 'phrases guarded'), ('STALE PHRASES',)),
+    'agent_docs_audit.py': (('files checked', 'budgeted files', 'ledger entries'), ('PROBLEMS',)),
+    'encoding_audit.py': (('files checked',), ('PROBLEMS',)),
+    'workflow_audit.py': (('workflows checked', 'jobs checked'), ('PROBLEMS',)),
     'theme_serde_audit.py': (('builder methods read', 'document fields read'), ('failures',)),
     'token_audit.py': (('variables declared', 'values compared'), ('MISSING', 'WRONG VALUES')),
     'write_only.py': ((), ()),
@@ -178,7 +186,7 @@ def main():
         for name in names:
             try:
                 process = subprocess.run([sys.executable, str(ROOT / '.shots' / name)],
-                                         cwd=ROOT, capture_output=True, text=True, timeout=180)
+                                         cwd=ROOT, capture_output=True, text=True, timeout=180, encoding='utf-8')
                 output = process.stdout + process.stderr
                 row = analyze(name, output, process.returncode)
             except subprocess.TimeoutExpired as error:

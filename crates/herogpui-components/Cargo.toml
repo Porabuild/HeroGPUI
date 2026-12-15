@@ -49,6 +49,7 @@ sys-locale = { workspace = true, features = ["js"] }
 # control *works* rather than that it draws.
 [dev-dependencies]
 serde_json = "1"
+proptest = { workspace = true }
 gpui = { workspace = true, features = ["test-support"] }
 
 [[test]]
