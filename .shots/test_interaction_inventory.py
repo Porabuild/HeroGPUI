@@ -22,7 +22,11 @@ class InventoryTests(unittest.TestCase):
                            (inventory.REFERENCE, {'button': {'version': '3.2.7'}}),
                            (inventory.CATALOG, {'components': {'button': {}}})):
             self.write_json(path, data)
-        self.snapshot = {'sha256': 'initial', 'files': {'button.rs': 'first'}}
+        self.snapshot = {'sha256': 'initial', 'files': {
+            'crates/herogpui-components/src/button.rs': 'button-1',
+            'crates/herogpui-components/src/util.rs': 'util-1',
+            'Cargo.toml': 'cargo-1',
+        }}
         self.mock = patch.object(inventory, 'source_snapshot', side_effect=lambda root: deepcopy(self.snapshot))
         self.mock.start()
         self.addCleanup(self.mock.stop)
@@ -35,6 +39,25 @@ class InventoryTests(unittest.TestCase):
 
     def current(self):
         return inventory.refresh_gallery(self.old, self.root)
+
+    def refresh(self, inv):
+        return inventory.refresh_gallery(inv, self.root)
+
+    def verified(self, inv, row):
+        """Add a specimen the way a reviewer does: record its scoped fingerprint."""
+        row = {'status': 'verified', 'evidence': {}, **row}
+        row['inputs'] = {'sha256': inventory.specimen_fingerprint(inv, row)}
+        row['verified_snapshot'] = row['inputs']['sha256']
+        inv['specimens'].append(row)
+        return row
+
+    def add_badge(self):
+        """Second component, so one's edits can be told apart from the other's."""
+        self.examples['badge'] = [{'heading': 'Usage', 'code': 'Badge::new("a")', 'description': 'One'}]
+        self.write_json(inventory.EXAMPLES, self.examples)
+        self.write_json(inventory.REFERENCE, {'button': {'version': '3.2.7'}, 'badge': {'version': '3.2.7'}})
+        self.write_json(inventory.CATALOG, {'components': {'button': {}, 'badge': {}}})
+        self.snapshot['files']['crates/herogpui-components/src/badge.rs'] = 'badge-1'
 
     def test_hashed_driver_files_have_identical_checkout_bytes(self):
         checkout = self.root / 'checkout'
@@ -98,15 +121,170 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(row['history'][-1]['status'], 'verified')
             self.assertEqual(row['code_sha256'], self.old['gallery_sections']['button'][0]['code_sha256'])
 
-    def test_source_change_invalidates_specimen_and_retains_evidence(self):
-        self.old = self.current()
-        self.old['specimens'] = [{'id': 'button/light', 'status': 'verified', 'evidence': {'native': ['retained']}}]
+    def reviewed(self, module='button', status='platform-limited', sid=None):
+        """Refreshed inventory holding one reviewed specimen for `module`."""
+        inv = self.current()
+        inv['specimens'].append({'id': sid or f'{module}/state', 'scope': 'component-state', 'status': status,
+                                 'port': {'module': module, 'gallerySection': 'Usage'},
+                                 'evidence': {'native': ['retained']}})
+        return self.refresh(inv)
+
+    def specimen(self, inv, sid):
+        return next(row for row in inv['specimens'] if row['id'] == sid)
+
+    def test_global_input_change_invalidates_every_reviewed_specimen(self):
+        self.add_badge()
+        inv = self.reviewed('button')
+        inv['specimens'].append({'id': 'badge/state', 'scope': 'component-state', 'status': 'intentional-deviation',
+                                 'port': {'module': 'badge', 'gallerySection': 'Usage'}, 'evidence': {}})
+        self.old = self.refresh(inv)
+        self.assertEqual(self.specimen(self.old, 'badge/state')['status'], 'intentional-deviation')
+        for path in ('Cargo.toml', 'crates/herogpui-components/src/util.rs'):
+            self.snapshot['files'][path] += 'x'
+            current = self.refresh(self.old)
+            for sid in ('button/state', 'badge/state'):
+                row = self.specimen(current, sid)
+                self.assertEqual(row['status'], 'implemented-unverified', (path, sid))
+                self.assertEqual(row['invalidation']['changed_inputs'], [f'global:file:{path}'])
+                self.assertEqual(row['review_history'][-1]['evidence']['native'] if sid == 'button/state' else [],
+                                 ['retained'] if sid == 'button/state' else [])
+            self.assertEqual(self.refresh(current), current)
+            self.old = self.refresh(inv)
+            self.snapshot['files'][path] = self.snapshot['files'][path][:-1]
+            self.old = self.refresh(inv)
+
+    def test_component_source_change_invalidates_only_that_component(self):
+        self.add_badge()
+        inv = self.reviewed('button')
+        inv['specimens'].append({'id': 'badge/state', 'scope': 'component-state', 'status': 'platform-limited',
+                                 'port': {'module': 'badge', 'gallerySection': 'Usage'}, 'evidence': {}})
+        old = self.refresh(inv)
+        self.snapshot['files']['crates/herogpui-components/src/badge.rs'] = 'badge-2'
+        self.snapshot['sha256'] = 'whole-tree-changed'
+        current = self.refresh(old)
+        self.assertEqual(self.specimen(current, 'button/state')['status'], 'platform-limited')
+        self.assertNotIn('review_history', self.specimen(current, 'button/state'))
+        badge = self.specimen(current, 'badge/state')
+        self.assertEqual(badge['status'], 'implemented-unverified')
+        self.assertEqual(badge['invalidation']['changed_inputs'],
+                         ['component:file:crates/herogpui-components/src/badge.rs'])
+        self.assertEqual(badge['review_history'][-1]['status'], 'platform-limited')
+        self.assertEqual(self.refresh(current), current)
+
+    def test_own_example_section_and_reference_row_are_inputs_of_only_their_specimens(self):
+        self.add_badge()
+        inv = self.reviewed('button')
+        old = self.refresh(inv)
+        rows = deepcopy(self.examples)
+        rows['badge'][0]['code'] = 'Badge::new("b")'
+        self.write_json(inventory.EXAMPLES, rows)
+        self.assertEqual(self.specimen(self.refresh(old), 'button/state')['status'], 'platform-limited')
+        rows = deepcopy(self.examples)
+        rows['button'][0]['code'] = 'Button::new("b")'
+        self.write_json(inventory.EXAMPLES, rows)
+        row = self.specimen(self.refresh(old), 'button/state')
+        self.assertEqual(row['status'], 'implemented-unverified')
+        self.assertEqual(row['invalidation']['changed_inputs'], ['section'])
+        self.write_json(inventory.EXAMPLES, self.examples)
+        self.write_json(inventory.REFERENCE, {'button': {'version': '3.2.7', 'api': 1}, 'badge': {'version': '3.2.7'}})
+        row = self.specimen(self.refresh(old), 'button/state')
+        self.assertEqual(row['invalidation']['changed_inputs'], ['component:data:reference'])
+
+    def test_direct_crate_dependency_is_an_input_but_unrelated_modules_are_not(self):
+        self.add_badge()
+        source = self.root / 'crates/herogpui-components/src/button.rs'
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text('use crate::chip::Chip;\nuse crate::util::x;\n')
+        self.snapshot['files']['crates/herogpui-components/src/chip.rs'] = 'chip-1'
+        self.snapshot['files']['crates/herogpui-components/tests/button_geometry.rs'] = 'test-1'
+        old = self.reviewed('button')
+        self.snapshot['files']['crates/herogpui-components/src/badge.rs'] = 'badge-2'
+        self.assertEqual(self.specimen(self.refresh(old), 'button/state')['status'], 'platform-limited')
+        for path in ('src/chip.rs', 'tests/button_geometry.rs'):
+            files = self.snapshot['files']
+            files['crates/herogpui-components/' + path] += 'x'
+            row = self.specimen(self.refresh(old), 'button/state')
+            self.assertEqual(row['invalidation']['changed_inputs'], ['component:file:crates/herogpui-components/' + path])
+            files['crates/herogpui-components/' + path] = files['crates/herogpui-components/' + path][:-1]
+
+    def test_unrelated_files_invalidate_nothing(self):
+        old = self.reviewed('button')
+        self.snapshot['files'].update({
+            '.shots/driver.ps1': 'x', '.shots/regen.sh': 'x', '.shots/lint.sh': 'x',
+            'docs/agents/parity.md': 'x', 'web/src/app/page.tsx': 'x', 'gallery/src/pages/overview.rs': 'x'})
+        self.snapshot['sha256'] = 'whole-tree-changed'
+        current = self.refresh(old)
+        self.assertEqual(current['specimens'], old['specimens'])
+        self.assertNotEqual(current['verification_sha256'], old['verification_sha256'])
+
+    def test_whole_tree_change_no_longer_voids_reviews(self):
+        """Known negative: the retired global rule moved every review to unverified."""
+        inv = self.current()
+        self.verified(inv, {'id': 'button/light', 'port': {'module': 'button'}})
+        old = self.refresh(inv)
         self.snapshot['sha256'] = 'changed'
-        current = self.current()
-        self.assertEqual(current['specimens'][0]['status'], 'implemented-unverified')
-        self.assertEqual(current['specimens'][0]['review_history'][0]['status'], 'verified')
-        self.assertEqual(current['specimens'][0]['evidence']['native'], ['retained'])
-        self.assertEqual(inventory.refresh_gallery(current, self.root), current)
+        self.snapshot['files']['unrelated/notes.txt'] = 'x'
+        current = self.refresh(old)
+        self.assertNotEqual(current['verification_sha256'], old['verification_sha256'])
+        self.assertEqual(self.specimen(current, 'button/light')['status'], 'verified')
+
+    def test_unmapped_module_is_unscoped_and_depends_on_every_component_source(self):
+        old = self.reviewed('app_focus_root', sid='shared/focus')
+        self.assertEqual(self.specimen(old, 'shared/focus')['inputs']['scope'], 'unscoped')
+        self.snapshot['files']['docs/x.md'] = 'x'
+        self.assertEqual(self.specimen(self.refresh(old), 'shared/focus')['status'], 'platform-limited')
+        self.snapshot['files']['crates/herogpui-components/src/button.rs'] = 'button-2'
+        row = self.specimen(self.refresh(old), 'shared/focus')
+        self.assertEqual(row['status'], 'implemented-unverified')
+
+    def test_reverting_the_change_restores_the_review_without_growing_history(self):
+        old = self.reviewed('button')
+        self.snapshot['files']['crates/herogpui-components/src/button.rs'] = 'button-2'
+        broken = self.refresh(old)
+        self.assertEqual(self.specimen(broken, 'button/state')['status'], 'implemented-unverified')
+        again = self.refresh(broken)
+        self.assertEqual(len(self.specimen(again, 'button/state')['review_history']), 1)
+        self.snapshot['files']['crates/herogpui-components/src/button.rs'] = 'button-1'
+        restored = self.specimen(self.refresh(broken), 'button/state')
+        self.assertEqual(restored['status'], 'platform-limited')
+        self.assertNotIn('invalidation', restored)
+        self.assertNotIn('review_history', restored)
+
+    def test_identical_history_entries_are_not_repeated(self):
+        row = {'id': 'a', 'status': 'platform-limited', 'evidence': {}}
+        inventory.invalidate(row, {'sha256': 'one'}, ['x'])
+        row['status'] = 'platform-limited'
+        inventory.invalidate(row, {'sha256': 'one'}, ['x'])
+        self.assertEqual(len(row['review_history']), 1)
+        row['status'] = 'platform-limited'
+        inventory.invalidate(row, {'sha256': 'two'}, ['x'])
+        self.assertEqual(len(row['review_history']), 2)
+
+    def test_stale_verified_snapshot_on_unverified_entries_does_not_make_them_distinct(self):
+        row = {'id': 'a', 'status': 'implemented-unverified', 'review_history': [
+            {'id': 'a', 'status': 'platform-limited', 'verified_snapshot': 'old-1'},
+            {'id': 'a', 'status': 'platform-limited', 'verified_snapshot': 'old-2'},
+            {'id': 'a', 'status': 'verified', 'verified_snapshot': 'v1'},
+            {'id': 'a', 'status': 'verified', 'verified_snapshot': 'v2'}]}
+        inventory.compact_history(row)
+        self.assertEqual([e['verified_snapshot'] for e in row['review_history']], ['old-2', 'v1', 'v2'])
+
+    def test_unmapped_gallery_component_fails_loudly(self):
+        self.examples['mystery'] = self.examples['button']
+        self.write_json(inventory.EXAMPLES, self.examples)
+        self.write_json(inventory.REFERENCE, {'button': {'version': '3.2.7'}, 'mystery': {'version': '3.2.7'}})
+        self.write_json(inventory.CATALOG, {'components': {'button': {}, 'mystery': {}}})
+        with self.assertRaisesRegex(ValueError, 'COMPONENT_MODULES'):
+            self.current()
+
+    def test_component_module_map_matches_the_repository(self):
+        root = Path(__file__).resolve().parents[1]
+        catalog = inventory.read_json(root / inventory.CATALOG)['components']
+        self.assertEqual(set(catalog), set(inventory.COMPONENT_MODULES))
+        for slug in catalog:
+            module = inventory.COMPONENT_MODULES[slug]
+            self.assertTrue((root / inventory.SRC_DIR / f'{module}.rs').is_file()
+                            or (root / inventory.SRC_DIR / module / 'mod.rs').is_file(), slug)
 
     def test_removed_sections_are_retained_once_as_history(self):
         self.old = self.current()
@@ -132,9 +310,9 @@ class InventoryTests(unittest.TestCase):
         evidence_file = self.root / 'capture.png'
         evidence_file.write_bytes(b'fixture evidence')
         record = {'path': 'capture.png', 'sha256': inventory.digest(evidence_file.read_bytes())}
-        specimen = {'id': 'button/light', 'status': 'verified', 'verified_snapshot': current['verification_sha256'],
-                    'evidence': {name: [record] for name in ('upstream', 'native', 'wasm', 'tests')}}
-        current['specimens'] = [specimen]
+        current['specimens'] = []
+        specimen = self.verified(current, {
+            'id': 'button/light', 'evidence': {name: [record] for name in ('upstream', 'native', 'wasm', 'tests')}})
         inventory.validate_specimens(current, self.root)
         for surface in specimen['evidence']:
             broken = deepcopy(current)
@@ -150,10 +328,10 @@ class InventoryTests(unittest.TestCase):
         path = self.root / 'recording.json'
         ref = {'path': path.name, 'run': 'button/usage/press'}
         state = dict(theme='dark', viewport={'width': 360}, motion='full', fps=60)
-        current['specimens'] = [dict(
-            id='button/usage/press', status='verified', port=dict(gallerySection='Usage'),
-            verified_snapshot=current['verification_sha256'], configuration=state,
-            evidence={k: [ref] for k in ('upstream', 'native', 'wasm', 'tests')})]
+        current['specimens'] = []
+        self.verified(current, dict(
+            id='button/usage/press', port=dict(module='button', gallerySection='Usage'), configuration=state,
+            evidence={k: [ref] for k in ('upstream', 'native', 'wasm', 'tests')}))
 
         def validate(run):
             path.write_text(json.dumps({'runs': {'button/usage/press': run}}))
@@ -262,8 +440,8 @@ class InventoryTests(unittest.TestCase):
 
     def test_upstream_change_invalidates_review_even_with_unchanged_local_sources(self):
         current, target, baseline = self.upstream_fixture()
-        current['specimens'] = [{'id': 'button/light', 'status': 'verified',
-                                'verified_snapshot': current['verification_sha256'], 'evidence': {}}]
+        current['specimens'] = []
+        self.verified(current, {'id': 'button/light', 'port': {'module': 'button'}})
         original = current['verification_sha256']
         (target / 'packages/react/src/button.tsx').write_text('changed upstream')
         changed = inventory.refresh_upstream(current, target, baseline)

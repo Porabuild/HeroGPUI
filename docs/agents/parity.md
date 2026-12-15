@@ -160,8 +160,22 @@ recorded target and baseline commits. This command does not change the release
 pin or fetch a moving branch.
 
 The inventory preserves unchanged reviews and retired rows, invalidates stale
-specimen verdicts, and writes atomically. A `verified` specimen needs existing,
-hashed upstream/native/WASM/test evidence tied to the current input fingerprint.
+specimen verdicts, and writes atomically. Each reviewed specimen carries its own
+`inputs` fingerprint: its component's module, the modules that module names with
+`crate::`, the tests named after them, its gallery section, its reference and
+upstream demo/change rows, the web host for `platform-harness` specimens, and a
+small global set (workspace pins, theme/core/facade crates, `util`, `anim`,
+`a11y`, `traits`, `lib.rs`, source fonts, pinned upstream). The mapping lives in
+`interaction_inventory.py` (`COMPONENT_MODULES`, `is_global_input`); a new
+component must be added there or the refresh fails. Only a specimen whose own
+inputs changed loses its review, and its `invalidation.changed_inputs` says
+which; a specimen whose `port.module` maps to no component hashes every
+component module. The whole-tree `verification_sha256` is only a freshness
+stamp. An invalidated review returns when its inputs return to the recorded
+value, and `review_history` collapses consecutive duplicates. A `verified`
+specimen needs existing, hashed upstream/native/WASM/test evidence and a
+`verified_snapshot` equal to its `inputs.sha256`; print it with
+`python .shots/interaction_inventory.py --check --fingerprint SPECIMEN_ID`.
 An empty specimen list or a current gallery-section inventory is not completed
 state coverage. See [the implementation plan](../parity/ui-design-plan.md) for
 the required expansion and [execution progress](../parity/ui-design-progress.md)

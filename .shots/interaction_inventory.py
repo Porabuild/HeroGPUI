@@ -2,6 +2,11 @@
 
     python .shots/interaction_inventory.py --refresh
     python .shots/interaction_inventory.py --check
+    python .shots/interaction_inventory.py --check --fingerprint SPECIMEN_ID
+
+Each specimen is invalidated only by its own scoped inputs (see "Scoped
+(per-specimen) verification inputs" below); `--fingerprint` prints the value a
+reviewer records as `verified_snapshot`.
 
 Pass --upstream and --baseline to refresh tagged demo/source inventories too.
 Those directories must be verified extractions of the commits already recorded
@@ -104,6 +109,247 @@ def source_snapshot(root):
     return {'sha256': json_digest(hashes), 'files': hashes}
 
 
+# --- Scoped (per-specimen) verification inputs ---------------------------------
+#
+# A specimen review is only voided by inputs that can change *that specimen's*
+# verdict. The whole-tree digest (`verification_fingerprint`) is kept as an
+# informational freshness stamp for the checked-in file, never as an
+# invalidation trigger. A specimen's fingerprint (`specimen['inputs']`) hashes:
+#
+#   global     -> `is_global_input`: workspace/toolchain pins, the theme, core
+#                 and facade crates, the shared `util`/`anim`/`a11y`/`traits`
+#                 modules and `lib.rs`, source fonts, the pinned upstream
+#                 archives, and the pinned upstream release record plus the
+#                 tagged upstream changes that belong to no single component.
+#   component  -> `COMPONENT_MODULES[slug]`'s Rust module, the modules it names
+#                 with `crate::` (one level; a transitive closure covers the
+#                 whole crate because the modules reference each other in a
+#                 cycle), the integration tests named after those modules, its
+#                 `reference.json` row, its upstream demo rows and the tagged
+#                 upstream changes for it.
+#   section    -> the specimen's own gallery example body (content hash of its
+#                 `port.gallerySection`; the whole page's sections when the
+#                 specimen names none).
+#   platform-harness specimens also hash the web host (`crates/herogpui-web`,
+#   the gallery host page, the preview frame).
+#
+# A specimen whose `port.module` names no mapped component is `unscoped`: it
+# hashes every component module as well, so it is invalidated by any
+# implementation change (conservative, never silent). Drivers, scripts, docs,
+# the catalog and unrelated components' sources are not inputs.
+SRC_DIR = 'crates/herogpui-components/src'
+TESTS_DIR = 'crates/herogpui-components/tests'
+REVIEWED_STATUSES = ('verified', 'intentional-deviation', 'platform-limited', 'not-applicable')
+GLOBAL_MODULES = frozenset({'lib', 'util', 'anim', 'a11y', 'traits'})
+GLOBAL_EXACT = frozenset({
+    'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml',
+    'crates/herogpui-components/Cargo.toml',
+    '.shots/heroui-bundle.txt.gz', '.shots/heroui-css-v3.2.7.tar.gz',
+    '.shots/heroui-demos-v3.2.7.tar.gz',
+})
+GLOBAL_PREFIXES = ('crates/herogpui-theme/', 'crates/herogpui-core/', 'crates/herogpui/',
+                   SRC_DIR + '/a11y/')
+HARNESS_EXACT = frozenset({'web/public/gallery/index.html', 'crates/herogpui-web/index.html',
+                           'web/src/components/preview/gallery-frame.tsx'})
+HARNESS_PREFIXES = ('crates/herogpui-web/src/',)
+# Gallery slug -> the module under SRC_DIR that implements it (file or directory).
+COMPONENT_MODULES = {
+    'accordion': 'accordion', 'alert': 'alert', 'alert-dialog': 'alert_dialog',
+    'autocomplete': 'autocomplete', 'avatar': 'avatar', 'avatar-group': 'avatar_group',
+    'badge': 'badge', 'breadcrumbs': 'breadcrumbs', 'button': 'button',
+    'button-group': 'button_group', 'calendar': 'calendar', 'card': 'card',
+    'checkbox': 'checkbox', 'checkbox-group': 'checkbox', 'chip': 'chip',
+    'close-button': 'close_button', 'color-area': 'color_picker',
+    'color-field': 'color_picker', 'color-picker': 'color_picker',
+    'color-slider': 'color_picker', 'color-swatch': 'color_picker',
+    'color-swatch-picker': 'color_picker', 'combo-box': 'combo_box',
+    'date-field': 'date_picker', 'date-picker': 'date_picker',
+    'date-range-picker': 'date_picker', 'disclosure': 'disclosure', 'drawer': 'drawer',
+    'dropdown': 'dropdown', 'fieldset': 'field', 'form': 'form', 'input': 'input',
+    'input-group': 'input_group', 'input-otp': 'input_otp', 'kbd': 'kbd',
+    'label-messages': 'field', 'link': 'link', 'list-box': 'list_box', 'meter': 'meter',
+    'modal': 'modal', 'number-field': 'number_field', 'pagination': 'pagination',
+    'popover': 'popover', 'progress-bar': 'progress', 'progress-circle': 'progress',
+    'radio-group': 'radio_group', 'range-calendar': 'range_calendar',
+    'scroll-shadow': 'scroll_shadow', 'search-field': 'input', 'select': 'select',
+    'separator': 'separator', 'sheet': 'sheet', 'skeleton': 'skeleton', 'slider': 'slider',
+    'spinner': 'spinner', 'surface': 'surface', 'switch': 'switch', 'table': 'table',
+    'tabs': 'tabs', 'tag-group': 'tag_group', 'text-area': 'textarea',
+    'text-field': 'input', 'time-field': 'time_field', 'toast': 'toast',
+    'toggle-button': 'toggle_button', 'toolbar': 'toolbar', 'tooltip': 'tooltip',
+    'typography': 'typography',
+}
+# Upstream component directory/stylesheet names that differ from the gallery slug.
+UPSTREAM_ALIASES = {
+    'textfield': 'text-field', 'textarea': 'text-area', 'radio': 'radio-group',
+    'tag': 'tag-group', 'menu': 'dropdown', 'menu-item': 'dropdown',
+    'menu-section': 'dropdown', 'list-box-item': 'list-box', 'list-box-section': 'list-box',
+    'switch-group': 'switch', 'calendar-year-picker': 'calendar',
+    'color-input-group': 'color-picker', 'date-input-group': 'date-picker',
+    'disclosure-group': 'disclosure', 'toggle-button-group': 'toggle-button',
+    'label': 'label-messages', 'description': 'label-messages',
+    'field-error': 'label-messages', 'error-message': 'label-messages',
+}
+_UPSTREAM_PATHS = (re.compile(r'packages/react/src/components/([^/]+)/'),
+                   re.compile(r'packages/styles/src/components/([^/]+)/'),
+                   re.compile(r'packages/styles/components/([^/]+)\.css$'))
+
+
+def is_global_input(path):
+    if path in GLOBAL_EXACT or path.startswith(GLOBAL_PREFIXES):
+        return True
+    if path in (f'{SRC_DIR}/{name}.rs' for name in GLOBAL_MODULES):
+        return True
+    return path.endswith('.source.ttf') and path.startswith('crates/herogpui-web/fonts/')
+
+
+def is_harness_input(path):
+    return path in HARNESS_EXACT or path.startswith(HARNESS_PREFIXES)
+
+
+def upstream_owner(name, slugs):
+    """Gallery slug that owns an upstream component name, or None."""
+    name = UPSTREAM_ALIASES.get(name, name)
+    return name if name in slugs else None
+
+
+def upstream_change_owner(path, slugs):
+    for pattern in _UPSTREAM_PATHS:
+        match = pattern.match(path)
+        if match:
+            return upstream_owner(match.group(1), slugs)
+    return None
+
+
+def module_files(files, module):
+    return sorted(p for p in files if p == f'{SRC_DIR}/{module}.rs' or p.startswith(f'{SRC_DIR}/{module}/'))
+
+
+def module_dependencies(root, paths):
+    """Top-level modules a module names through `crate::` (direct, one level)."""
+    names = set()
+    for path in paths:
+        file = root / path
+        if not file.is_file():
+            continue
+        text = file.read_text(encoding='utf-8')
+        names.update(re.findall(r'\bcrate::(\w+)', text))
+        for block in re.findall(r'use crate::\{([^}]*)\}', text):
+            names.update(re.findall(r'\b(\w+)', block))
+    return names
+
+
+def component_file_parts(files, root, slug):
+    module = COMPONENT_MODULES[slug]
+    own = module_files(files, module)
+    if not own:
+        raise ValueError(f'{slug}: no sources found for module {module!r} under {SRC_DIR}')
+    paths = set(own)
+    for dep in sorted(module_dependencies(root, own) - GLOBAL_MODULES - {module}):
+        paths.update(module_files(files, dep))
+    stems = {module, *(p[len(SRC_DIR) + 1:].split('/')[0].removesuffix('.rs') for p in paths)}
+    paths.update(p for p in files if p.startswith(TESTS_DIR + '/') and p.endswith('.rs') and any(
+        p.rsplit('/', 1)[1][:-3] == stem or p.rsplit('/', 1)[1].startswith(stem + '_') for stem in stems))
+    return {f'file:{p}': files[p] for p in sorted(paths)}
+
+
+def compute_scoped_inputs(inventory, root, reference):
+    """Label -> hash maps for the global inputs and for each component slug."""
+    files = inventory['source_snapshot']['files']
+    slugs = set(inventory.get('gallery_sections', {}))
+    missing = sorted(slugs - COMPONENT_MODULES.keys())
+    if missing:
+        raise ValueError(f'no source module mapped for {missing}; add them to COMPONENT_MODULES')
+    changes = inventory.get('source_changes', [])
+    unowned = [(r['path'], r['before_sha256'], r['after_sha256']) for r in changes
+               if upstream_change_owner(r['path'], slugs) is None]
+    shared = {f'file:{p}': h for p, h in sorted(files.items()) if is_global_input(p)}
+    shared['upstream:pin'] = json_digest(inventory.get('upstream'))
+    shared['upstream:shared-changes'] = json_digest(unowned)
+    demos = {}
+    for name, rows in inventory.get('upstream_demos', {}).items():
+        owner = upstream_owner(name, slugs)
+        if owner:
+            demos.setdefault(owner, []).extend((row['path'], row['sha256']) for row in rows)
+        else:
+            shared.setdefault('upstream:unowned-demos', []).extend((row['path'], row['sha256']) for row in rows)
+    if 'upstream:unowned-demos' in shared:
+        shared['upstream:unowned-demos'] = json_digest(sorted(shared['upstream:unowned-demos']))
+    components = {}
+    for slug in sorted(slugs):
+        parts = component_file_parts(files, root, slug)
+        parts['data:reference'] = json_digest(reference.get(slug))
+        parts['upstream:demos'] = json_digest(sorted(demos.get(slug, [])))
+        parts['upstream:changes'] = json_digest(sorted(
+            (r['path'], r['before_sha256'], r['after_sha256']) for r in changes
+            if upstream_change_owner(r['path'], slugs) == slug))
+        components[slug] = parts
+    return {'global': shared, 'components': components}
+
+
+def refresh_upstream_inputs(inventory):
+    """Recompute only the `upstream:*` labels after the upstream data changed."""
+    scoped = inventory['scoped_inputs']
+    slugs = set(inventory.get('gallery_sections', {}))
+    changes = inventory.get('source_changes', [])
+    scoped['global']['upstream:pin'] = json_digest(inventory.get('upstream'))
+    scoped['global']['upstream:shared-changes'] = json_digest([
+        (r['path'], r['before_sha256'], r['after_sha256']) for r in changes
+        if upstream_change_owner(r['path'], slugs) is None])
+    scoped['global'].pop('upstream:unowned-demos', None)
+    demos = {}
+    unowned = []
+    for name, rows in inventory.get('upstream_demos', {}).items():
+        owner = upstream_owner(name, slugs)
+        target = demos.setdefault(owner, []) if owner else unowned
+        target.extend((row['path'], row['sha256']) for row in rows)
+    if unowned:
+        scoped['global']['upstream:unowned-demos'] = json_digest(sorted(unowned))
+    for slug, parts in scoped['components'].items():
+        parts['upstream:demos'] = json_digest(sorted(demos.get(slug, [])))
+        parts['upstream:changes'] = json_digest(sorted(
+            (r['path'], r['before_sha256'], r['after_sha256']) for r in changes
+            if upstream_change_owner(r['path'], slugs) == slug))
+
+
+def specimen_component(specimen):
+    module = (specimen.get('port') or {}).get('module')
+    slug = module.replace('_', '-') if isinstance(module, str) else None
+    return slug if slug in COMPONENT_MODULES else None
+
+
+def section_digest(inventory, specimen, slug):
+    rows = inventory.get('gallery_sections', {}).get(slug, [])
+    heading = (specimen.get('port') or {}).get('gallerySection')
+    match = [row['content_sha256'] for row in rows if row['heading'] == heading]
+    return match[0] if match else json_digest([row['content_sha256'] for row in rows])
+
+
+def specimen_parts(inventory, specimen):
+    """Every input hash that can change this specimen's verdict, by label."""
+    scoped = inventory['scoped_inputs']
+    slug = specimen_component(specimen)
+    parts = {f'global:{label}': value for label, value in scoped['global'].items()}
+    files = inventory['source_snapshot']['files']
+    if slug is None:
+        parts.update({f'unscoped:{p}': h for p, h in files.items()
+                      if p.startswith((SRC_DIR + '/', TESTS_DIR + '/'))})
+    else:
+        parts.update({f'component:{label}': value for label, value in scoped['components'][slug].items()})
+        parts['section'] = section_digest(inventory, specimen, slug)
+    if specimen.get('scope') == 'platform-harness':
+        parts.update({f'harness:{p}': h for p, h in files.items() if is_harness_input(p)})
+    return parts
+
+
+def specimen_fingerprint(inventory, specimen):
+    return json_digest(specimen_parts(inventory, specimen))
+
+
+def changed_labels(before, after):
+    return sorted(label for label in before.keys() | after.keys() if before.get(label) != after.get(label))
+
+
 def verification_fingerprint(inventory):
     inputs = {key: inventory.get(key) for key in (
         'source_snapshot', 'gallery_source', 'reference_source', 'catalog_source',
@@ -115,16 +361,116 @@ def verification_fingerprint(inventory):
     return json_digest(inputs)
 
 
+def review_core(entry):
+    """What makes two history entries the same review.
+
+    `verified_snapshot` only means something on a `verified` entry; elsewhere it
+    is the stale whole-tree fingerprint the retired global rule copied along.
+    `invalidation` describes the transition that retired the review, and
+    `inputs` is compared separately in `same_review`.
+    """
+    return {k: v for k, v in entry.items()
+            if k not in ('invalidation', 'inputs') and (k != 'verified_snapshot' or entry.get('status') == 'verified')}
+
+
+def same_review(first, second):
+    if review_core(first) != review_core(second):
+        return False
+    a, b = first.get('inputs'), second.get('inputs')
+    return a is None or b is None or a == b
+
+
+def compact_history(specimen):
+    """Drop consecutive duplicate reviews (keeping the latest of each run).
+
+    History grows only when a reviewed specimen's own inputs change, so no cap
+    is applied: a cap would silently discard evidence, whereas duplicates carry
+    none. Git retains whatever this collapses. An entry with no recorded inputs
+    is the same review as a neighbour that has them.
+    """
+    kept = []
+    for entry in specimen.get('review_history', []):
+        if kept and same_review(kept[-1], entry):
+            kept[-1] = entry if 'inputs' in entry or 'inputs' not in kept[-1] else {**entry, 'inputs': kept[-1]['inputs']}
+        else:
+            kept.append(entry)
+    if kept:
+        specimen['review_history'] = kept
+
+
+def invalidate(specimen, reviewed_inputs, changed):
+    """Retire a review: keep it once in history, then mark the specimen unverified."""
+    entry = deepcopy({k: v for k, v in specimen.items() if k not in ('review_history', 'invalidation', 'inputs')})
+    if reviewed_inputs is not None:
+        entry['inputs'] = reviewed_inputs
+    history = specimen.setdefault('review_history', [])
+    history.append(entry)
+    compact_history(specimen)
+    specimen['status'] = 'implemented-unverified'
+    specimen.pop('inputs', None)
+    specimen['invalidation'] = {'reason': 'scoped inputs changed', 'changed_inputs': changed[:20],
+                                'changed_inputs_total': len(changed)}
+
+
+def restore_review(specimen, inputs):
+    """Re-instate the last invalidated review when its inputs are exactly current."""
+    history = specimen.get('review_history') or []
+    if specimen.get('status') != 'implemented-unverified' or 'invalidation' not in specimen or not history:
+        return
+    last = history[-1]
+    new_sha = inputs['sha256']
+    recorded = (last.get('inputs') or {}).get('sha256')
+    if last.get('status') not in REVIEWED_STATUSES or recorded != new_sha:
+        return
+    if last['status'] == 'verified' and last.get('verified_snapshot') != new_sha:
+        return
+    kept = history[:-1]
+    specimen.clear()
+    specimen.update({k: v for k, v in last.items() if k != 'inputs'})
+    specimen['inputs'] = inputs
+    if kept:
+        specimen['review_history'] = kept
+
+
+def apply_scoped_inputs(previous, current):
+    """Invalidate exactly the reviewed specimens whose own inputs changed."""
+    before = {row['id']: row for row in previous.get('specimens', [])}
+    has_baseline = 'scoped_inputs' in previous
+    for specimen in current.get('specimens', []):
+        compact_history(specimen)
+        if isinstance(specimen.get('invalidation'), str):  # pre-scoped records carried a bare sentence
+            specimen['invalidation'] = {'reason': specimen['invalidation'], 'changed_inputs': ['unrecorded (pre-scoped rule)'],
+                                        'changed_inputs_total': 1}
+        if specimen.get('scope') == 'gallery-section' and specimen.get('status') == 'unreviewed':
+            specimen.pop('inputs', None)
+            continue
+        parts = specimen_parts(current, specimen)
+        sha = json_digest(parts)
+        old = before.get(specimen['id']) or {}
+        old_inputs = old.get('inputs') if isinstance(old.get('inputs'), dict) else None
+        inputs = {'sha256': sha, 'scope': specimen_component(specimen) or 'unscoped'}
+        status = specimen.get('status')
+        if status in REVIEWED_STATUSES:
+            specimen['inputs'] = inputs
+        if status == 'verified':
+            stale = specimen.get('verified_snapshot') != sha
+        elif status in REVIEWED_STATUSES:
+            stale = old_inputs is not None and old_inputs['sha256'] != sha
+        else:
+            specimen.pop('inputs', None)
+            restore_review(specimen, inputs)
+            continue
+        if stale:
+            if old_inputs is not None and has_baseline:
+                changed = changed_labels(specimen_parts(previous, old), parts)
+            else:
+                changed = ['unrecorded baseline']
+            invalidate(specimen, old_inputs, changed)
+
+
 def finish_refresh(previous, current):
-    fingerprint = verification_fingerprint(current)
-    current['verification_sha256'] = fingerprint
-    if fingerprint != previous.get('verification_sha256'):
-        for specimen in current.get('specimens', []):
-            if specimen.get('status') in ('verified', 'intentional-deviation', 'platform-limited', 'not-applicable'):
-                specimen.setdefault('review_history', []).append(deepcopy({
-                    k: v for k, v in specimen.items() if k != 'review_history'}))
-                specimen['status'] = 'implemented-unverified'
-                specimen['invalidation'] = 'upstream, implementation, artifact or documentation inputs changed'
+    current['verification_sha256'] = verification_fingerprint(current)
+    apply_scoped_inputs(previous, current)
     if current != previous:
         current['recorded_on'] = date.today().isoformat()
     return current
@@ -297,7 +643,8 @@ def refresh_gallery(old, root):
     output['retired_gallery_sections'] = retired
     prior_specimens = {row['id']: row for row in old.get('specimens', [])
                        if row.get('scope') == 'gallery-section'}
-    manual_specimens = [row for row in old.get('specimens', [])
+    # Copies: the refresh rewrites reviewed rows and must never mutate `old`.
+    manual_specimens = [deepcopy(row) for row in old.get('specimens', [])
                         if row.get('scope') != 'gallery-section']
     generated_specimens = []
     active_specimen_ids = set()
@@ -320,6 +667,7 @@ def refresh_gallery(old, root):
     output['specimens'] = [*manual_specimens, *generated_specimens]
     output['retired_specimens'] = retired_specimens
     output['scripted_runs'] = scripted_runs(output, root)
+    output['scoped_inputs'] = compute_scoped_inputs(output, root, reference)
     return finish_refresh(old, output)
 
 
@@ -382,6 +730,7 @@ def refresh_upstream(old, target, baseline):
     output['retired_upstream_demos'] = retired_demos
     hashes = dict(sorted((after | demo_hashes).items()))
     output['upstream_source_snapshot'] = {'sha256': json_digest(hashes), 'files': hashes}
+    refresh_upstream_inputs(output)
     return finish_refresh(old, output)
 
 
@@ -457,8 +806,11 @@ def validate_specimens(inventory, root):
             raise ValueError(f'{sid}: unknown verification status')
         if specimen['status'] != 'verified':
             continue
-        if specimen.get('verified_snapshot') != inventory['verification_sha256']:
+        recorded = (specimen.get('inputs') or {}).get('sha256')
+        if recorded is None or specimen.get('verified_snapshot') != recorded:
             raise ValueError(f'{sid}: verified evidence has no matching source snapshot')
+        if 'scoped_inputs' in inventory and recorded != specimen_fingerprint(inventory, specimen):
+            raise ValueError(f'{sid}: verified evidence predates its current scoped inputs')
         for surface in ('upstream', 'native', 'wasm', 'tests'):
             evidence = specimen.get('evidence', {}).get(surface, [])
             if not evidence:
@@ -488,6 +840,8 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--check', action='store_true')
     mode.add_argument('--refresh', action='store_true')
+    parser.add_argument('--fingerprint', metavar='SPECIMEN_ID',
+                        help='print the scoped inputs fingerprint a reviewer records as verified_snapshot')
     parser.add_argument('--upstream', type=Path)
     parser.add_argument('--baseline', type=Path)
     args = parser.parse_args()
@@ -500,6 +854,12 @@ def main():
         current = refresh_gallery(old, ROOT)
         if args.upstream:
             current = refresh_upstream(current, args.upstream, args.baseline)
+        if args.fingerprint:
+            rows = [row for row in current['specimens'] if row['id'] == args.fingerprint]
+            if len(rows) != 1:
+                raise ValueError(f'unknown specimen id: {args.fingerprint}')
+            print(specimen_fingerprint(current, rows[0]))
+            return 0
         validate_specimens(current, ROOT)
         if args.check and current != old:
             print('STALE: refresh the interaction inventory; existing verification is not current')
