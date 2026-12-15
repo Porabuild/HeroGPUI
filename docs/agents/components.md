@@ -255,16 +255,11 @@ Harness rules:
   `anim::pressed`'s slot, which changes the intrinsic width of the surrounding
   layout.
 
-Observe behavior, not source text. A test that asserts
-`include_str!("x.rs").contains(..)` breaks on a pure refactor and passes on dead
-code. In-crate tests use `src/test_probe.rs`: `test_probe::render` draws a
-component in a test window and returns what it resolved -- each
-`anim::hover_fade` colour pair, duration, easing and suppression, each press
-helper's scale and background, each Switch colour motion -- and
-`painted_quads` reads the painted frame (hover by moving the pointer onto a
-`debug_bounds` cell). `.shots/source_pin_audit.py` fails when any file gains a
-source-text pin; an audit claim backed by a test names it with
-`test_evidence.TestEvidence`.
+Observe behavior, not source text (`.shots/source_pin_audit.py` ratchets
+source pins). `test_probe::render` (`src/test_probe.rs`) draws a component in a
+test window and returns each resolved `anim::hover_fade`, press and Switch
+motion; `painted_quads` reads the painted frame. An audit claim backed by a
+test names it with `test_evidence.TestEvidence`.
 
 An intentionally failing test is useful only after its expectation is checked
 against the exact upstream contract. Correct the expectation when it encodes
