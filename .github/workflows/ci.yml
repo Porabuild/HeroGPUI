@@ -177,7 +177,11 @@ jobs:
           python .shots/stale_docs_audit.py --self-test
           python .shots/agent_docs_audit.py --self-test
           python .shots/encoding_audit.py --self-test
+          python .shots/workflow_audit.py --self-test
           python .shots/demo_audit.py --self-test
+
+      - name: Workflow consistency
+        run: python .shots/workflow_audit.py
 
       - name: Feature map freshness
         run: |

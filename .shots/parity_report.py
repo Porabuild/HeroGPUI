@@ -48,6 +48,7 @@ CONTRACTS = {
     'stale_docs_audit.py': (('files scanned', 'phrases guarded'), ('STALE PHRASES',)),
     'agent_docs_audit.py': (('files checked', 'budgeted files'), ('PROBLEMS',)),
     'encoding_audit.py': (('files checked',), ('PROBLEMS',)),
+    'workflow_audit.py': (('workflows checked', 'jobs checked'), ('PROBLEMS',)),
     'theme_serde_audit.py': (('builder methods read', 'document fields read'), ('failures',)),
     'token_audit.py': (('variables declared', 'values compared'), ('MISSING', 'WRONG VALUES')),
     'write_only.py': ((), ()),
